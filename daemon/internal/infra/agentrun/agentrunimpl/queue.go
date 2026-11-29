@@ -73,6 +73,9 @@ func (q *queueChange) content() (agentrun.QueueContent, error) {
 	out := agentrun.QueueContent{Queue: agentrun.Queue{Revision: q.row.Revision, Paused: q.row.Paused != 0, Reason: reason(q.row.ErrorCode, q.row.ErrorMsg), PrioritySubmissionID: q.row.PriorityTarget.String, SubmissionIDs: []string{}}}
 	for i := range rows {
 		out.Queue.SubmissionIDs = append(out.Queue.SubmissionIDs, rows[i].ID)
+		if systemQueuedItem(rows[i].Item) {
+			out.Queue.HiddenCount++
+		}
 		out.Submissions = append(out.Submissions, submissionResource(&rows[i]))
 	}
 	return out, nil
@@ -85,6 +88,7 @@ func (q *queueChange) changed() error {
 		return err
 	}
 	q.row.QueuedCount = int64(len(content.Queue.SubmissionIDs))
+	q.row.HiddenCount = content.Queue.HiddenCount
 	if err := q.save(); err != nil {
 		return err
 	}
@@ -167,7 +171,7 @@ func (s *Sessions) QueueStates(ctx context.Context, ids []string) (map[string]ag
 				return err
 			}
 			if s.preparer(session.OwnerKind) != nil {
-				out[r.SessionID] = agentrun.QueueState{QueuedCount: r.QueuedCount, Paused: r.Paused != 0, PrioritySubmissionID: r.PriorityTarget.String}
+				out[r.SessionID] = agentrun.QueueState{QueuedCount: r.QueuedCount, HiddenCount: r.HiddenCount, Paused: r.Paused != 0, PrioritySubmissionID: r.PriorityTarget.String}
 			}
 		}
 		return nil
@@ -210,7 +214,15 @@ func (s *Sessions) SubmissionForRequest(ctx context.Context, id, requestID strin
 // Submit accepts input atomically and returns provider delivery only after durable acceptance.
 func (s *Sessions) Submit(ctx context.Context, id string, input *agentrun.SubmitInput) (agentrun.SubmitResult, error) {
 	var out agentrun.SubmitResult
-	err := s.queueChange(ctx, id, func(q *queueChange) error { var err error; out, err = s.acceptSubmission(q, input); return err })
+	err := s.queueChange(ctx, id, func(q *queueChange) error {
+		var err error
+		out, err = s.acceptSubmission(q, input)
+		if err == nil && input.NotifyOwner {
+			q.tx.notify = true
+			out.Events = nil
+		}
+		return err
+	})
 	return out, err
 }
 
@@ -226,20 +238,9 @@ func (s *Sessions) acceptSubmission(q *queueChange, input *agentrun.SubmitInput)
 		return out, err
 	}
 	if !found {
-		if err := q.checkAdmission(input); err != nil {
-			return out, err
-		}
-		row, err = s.insertQueued(q, input, fingerprint)
+		row, out.Turn, err = s.createAccepted(q, input, fingerprint)
 		if err != nil {
 			return out, err
-		}
-		var turn agentrun.Turn
-		turn, err = s.dispatchAccepted(q, &row, input)
-		if err != nil {
-			return out, err
-		}
-		if turn.ID != "" {
-			out.Turn = &turn
 		}
 	}
 	out.Submission = submissionResource(&row)
@@ -248,6 +249,29 @@ func (s *Sessions) acceptSubmission(q *queueChange, input *agentrun.SubmitInput)
 	content, err := q.content()
 	out.Queue = content.Queue
 	return out, err
+}
+
+func (s *Sessions) createAccepted(q *queueChange, input *agentrun.SubmitInput, fingerprint string) (db.AgentrunSubmission, *agentrun.Turn, error) {
+	if err := q.checkAdmission(input); err != nil {
+		return db.AgentrunSubmission{}, nil, err
+	}
+	row, err := s.insertQueued(q, input, fingerprint)
+	if err != nil {
+		return row, nil, err
+	}
+	if input.HoldReason != nil {
+		if err := q.hold(input.HoldReason); err != nil {
+			return row, nil, err
+		}
+	}
+	turn, err := s.dispatchAccepted(q, &row, input)
+	if err != nil {
+		return row, nil, err
+	}
+	if turn.ID == "" {
+		return row, nil, nil
+	}
+	return row, &turn, nil
 }
 
 func (s *Sessions) dispatchAccepted(q *queueChange, row *db.AgentrunSubmission, input *agentrun.SubmitInput) (agentrun.Turn, error) {
@@ -288,14 +312,14 @@ func (q *queueChange) checkAdmission(input *agentrun.SubmitInput) error {
 		}
 		return nil
 	}
-	if q.row.QueuedCount >= agentrun.MaxQueued {
+	if !systemQueuedItem(string(input.Item)) && q.row.QueuedCount-q.row.HiddenCount >= agentrun.MaxQueued {
 		return agentrun.ErrQueueFull
 	}
 	return nil
 }
 
 func (q *queueChange) dispatchImmediately(input *agentrun.SubmitInput) bool {
-	return !input.Deferred && (len(input.Resumes) > 0 || (q.row.Paused == 0 && !q.tx.row.ActiveTurnID.Valid && q.row.QueuedCount == 1))
+	return !input.Deferred && input.HoldReason == nil && (len(input.Resumes) > 0 || (q.row.Paused == 0 && !q.tx.row.ActiveTurnID.Valid && q.row.QueuedCount == 1))
 }
 
 func (s *Sessions) insertQueued(q *queueChange, input *agentrun.SubmitInput, fingerprint string) (db.AgentrunSubmission, error) {
@@ -307,8 +331,8 @@ func (s *Sessions) insertQueued(q *queueChange, input *agentrun.SubmitInput, fin
 	if err != nil {
 		return db.AgentrunSubmission{}, err
 	}
-	row := db.AgentrunSubmission{ID: id, SessionID: q.row.SessionID, Position: q.row.Revision + 1, Item: item, Status: agentrun.SubmissionQueued, CreatedAt: q.tx.now, ClientRequestID: stringValue(input.RequestID), RequestFingerprint: stringValue(fingerprint)}
-	if err := q.tx.q.InsertSubmission(q.tx.ctx, db.InsertSubmissionParams{ID: row.ID, SessionID: row.SessionID, Position: row.Position, Item: row.Item, CreatedAt: row.CreatedAt, ClientRequestID: row.ClientRequestID, RequestFingerprint: row.RequestFingerprint}); err != nil {
+	row := db.AgentrunSubmission{ID: id, SessionID: q.row.SessionID, Position: q.row.Revision + 1, Item: item, Status: agentrun.SubmissionQueued, Context: input.Context, CreatedAt: q.tx.now, ClientRequestID: stringValue(input.RequestID), RequestFingerprint: stringValue(fingerprint)}
+	if err := q.tx.q.InsertSubmission(q.tx.ctx, db.InsertSubmissionParams{ID: row.ID, SessionID: row.SessionID, Position: row.Position, Item: row.Item, CreatedAt: row.CreatedAt, ClientRequestID: row.ClientRequestID, RequestFingerprint: row.RequestFingerprint, Context: row.Context}); err != nil {
 		return row, fmt.Errorf("insert submission: %w", err)
 	}
 	if err := q.emit(&row); err != nil {

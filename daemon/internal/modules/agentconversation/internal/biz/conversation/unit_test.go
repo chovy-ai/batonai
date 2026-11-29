@@ -127,10 +127,10 @@ func (r *memRepo) InsertImportedConversation(_ context.Context, id, sessionID, t
 	return nil
 }
 
-func (r *memRepo) InsertChildConversation(_ context.Context, id, sessionID, title, titleState, parentID string, now int64) error {
+func (r *memRepo) InsertChildConversation(_ context.Context, id, sessionID, title, titleState string, now int64) error {
 	r.rows[id] = Record{
 		ID: id, SessionID: sessionID, Kind: "main", Title: title, TitleState: titleState,
-		ParentConversationID: parentID, CreatedAt: now, UpdatedAt: now,
+		CreatedAt: now, UpdatedAt: now,
 	}
 	return nil
 }
@@ -160,17 +160,6 @@ func (r *memRepo) RecordConversationCreation(_ context.Context, receipt Creation
 func (r *memRepo) ConversationCreation(_ context.Context, clientRequestID string) (CreationReceipt, bool, error) {
 	rec, ok := r.receipts[clientRequestID]
 	return rec, ok, nil
-}
-
-func (r *memRepo) ChildConversations(_ context.Context, parentID string) ([]Record, error) {
-	var out []Record
-	for id := range r.rows {
-		row := r.rows[id]
-		if row.ParentConversationID == parentID {
-			out = append(out, row)
-		}
-	}
-	return out, nil
 }
 
 type memRuntime struct {
@@ -363,7 +352,16 @@ func newTestManager() (*Manager, *memRepo, *memRuntime, *memPublisher, *memFiles
 	cleaner := &memChildCleaner{}
 	clk := clock.NewManual(time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC))
 	mgr := New(repo, rt, pub, &memTx{}, clk, &memIDs{}, slog.New(slog.DiscardHandler))
-	mgr.SetCollaborators(memProjects{}, memQueueReader{}, cleaner)
+	mgr.SetCollaborators(memProjects{}, memQueueReader{})
+	mgr.BeforeDelete(func(_ context.Context, runtimeID string) error {
+		for key := range repo.rows {
+			row := repo.rows[key]
+			if row.SessionID == runtimeID {
+				cleaner.cleaned = append(cleaner.cleaned, row.ID)
+			}
+		}
+		return nil
+	})
 	return mgr, repo, rt, pub, files, cleaner
 }
 
@@ -401,8 +399,7 @@ func TestChangeUnitAndHelpers(t *testing.T) {
 		t.Fatal("main conversation should enable delegation")
 	}
 	childRow := row
-	childRow.ParentConversationID = "parent"
-	if spec := LaunchFor(&childRow, &RuntimeSession{}); spec.EnableDelegation {
+	if spec := LaunchFor(&childRow, &RuntimeSession{ParentSessionID: "parent"}); spec.EnableDelegation {
 		t.Fatal("child conversation must not enable delegation")
 	}
 	sideRow := row
@@ -417,4 +414,12 @@ func TestChangeUnitAndHelpers(t *testing.T) {
 
 func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
 	return map[string]contract.QueueState{}, nil
+}
+
+func (rt *memRuntime) CreateChild(ctx context.Context, in *RuntimeCreateInput) (RuntimeSession, error) {
+	return rt.Create(ctx, in)
+}
+
+func (rt *memRuntime) CancelChild(context.Context, string, string, string) (Followup, error) {
+	return func(context.Context) error { return nil }, nil
 }

@@ -77,11 +77,9 @@ Codex 的恢复和 fork 会保留旧的 developer 消息。指令变更时，适
 
 session 的 `kind` 由 `SessionKind` 定义：`main` 是普通 session，`delegation` 是 BatonAI 发起的子 session，`subagent` 是保留的 Provider 原生子 session 取值，当前不写入。子 session 带 `parent_session_id` 和 `parent_item_id`：后者指向父 session 里的入口条目。父 session 删除时子 session 级联删除，只有一层。普通对话的 `Launch.DisableNativeSubagents` 由 adapter 转为 Provider 配置。设计见架构文档 9.3.27。
 
-`CreateChild` 在调用方的事务里建委派子 session，要求父 session 是 `main`、正在运行一轮且没有中断请求，否则返回 `ErrNoRunningTurn` 或 `ErrInvalid`。它在父 session 的这一轮写入口条目的 `item.started`（标为 `final`），父 session 的 `running_delegations` 加一，并在 `CreateResult.ParentEvents` 里返回这些事件：调用方自己开的写入不回调 `Observer`。权限等设置由调用方给出。
+`CreateChild` 在调用方事务里创建子 session，要求父 session 为 main、有进行中的轮次且未请求中断。父会话写完成态、final 的 `item.completed`，仅作为不可变入口；事件经父 owner 的 `OnEvents` 交付。`AddChildEntry` 为继续发送新增同类入口。任务状态、轮次绑定和唤醒由 `modules/delegation` 维护，不再有 running_delegations 或 SettleDelegations。
 
-子 session 的第一轮结束后，提交后另开任务（key 是父 session）写入口条目的 `item.completed` 并回调父 session 的 owner。状态按轮次换算：完成是 `completed`，失败是 `failed`，中断是 `cancelled`。任务可重复执行，入口已结束时不做事。`SettleDelegations` 在所有 `Recover` 之后补做重启前没收尾的入口。
-
-`Interrupt(stopChildren = true)`、`StopBackgroundTasks` 和 `CancelChild` 停下第一轮仍在运行的委派子 session，并在那一轮记下 `interrupt_code`。轮次收尾时用它代替通常的原因，入口条目的 `error` 是 `ErrCancelledByParent`（`202016`）。使用方据此区分“父 session 一方停的”和其他结束。
+`Interrupt` 只停止指定会话；`StopBackgroundTasks` 只停 provider 后台任务。`CancelChild(parentID,childID,turnID)` 验证父子关系与当前活动轮，记录 `202016 agent_cancelled_by_parent` 并返回提交后停止动作，不会取消用户的其他轮次。删除主会话之前由委派模块经所属模块删除业务记录和子 session，不能仅依赖外键级联。
 
 `SessionInput.Kind` 原样存进 `message.kind`，写进 `message.created`。取值由使用方定义，agentrun 不解释。
 
@@ -105,10 +103,16 @@ Managed homes read the Provider's global MCP catalog before each launch fingerpr
 | `ResumeText`                              | 已回答 detached 交互的续接文本；普通会话和智能体使用，issue 保持自己的文字。 |
 | `queue.updated` / `submission.updated`    | 本模块写入的队列和提交完整状态事件。                                         |
 
-每个队列最多 100 条。完成后自动发下一条；失败或中断后暂停非空运行队列，原因 `202021`；重启恢复清除切换并以 `202014` 暂停所有非空队列，不调度。立即发送先记录暂停及目标，提交后送达停止请求，再用不随请求取消的第二事务确认；失败清除目标并保存暂停原因，成功等待对应轮次结束后发送目标。
+每个队列最多 100 条用户输入，`kind=delegation` 的系统输入不占上限，`hidden_count` 返回其条数。用户移除、替换、取出和立即发送不能选系统项；重排仍传全部 ID。完成后自动发下一条；失败或中断后暂停非空运行队列，原因 `202021`；重启恢复清除切换并以 `202014` 暂停所有非空队列，不调度。立即发送先记录暂停及目标，提交后送达停止请求，再用不随请求取消的第二事务确认；失败清除目标并保存暂停原因，成功等待对应轮次结束后发送目标。
 
 `PrepareTurn` 在写事务内只读：使用传入的当前 session，不重新 Get，不写表、不调用该 session 的写方法、没有外部 IO。业务行必须先写入才能 Submit。返回 Settings、用户消息前的 Events、Launch 和上下文；Hold 留在队列，resume 触发不接受 Hold。错误回滚命令，自动完成时由现有失败补救暂停队列。
 
 `SubmitInput.RequestID` 是可选的按 session 去重参数，比较原始输入字节 SHA-256；不带时存 NULL。普通会话有明确的重试需求，其他调用方必须先有自己的幂等需求才能传入。替换不改原始回执或指纹。
 
 升级迁移丢弃旧排队记录及旧回执、释放旧 conversation 文件绑定，但从旧队列延续 revision。历史消息、事件、已发送文件保持。五个队列错误迁入 `202017`–`202021`，原因均以 `agent_` 开头；旧 `201004/201005/201006/201010/201040` 停用且不得复用。
+
+## 全局名额和系统输入（2026-11-29）
+
+全局默认 100 个活动轮次，沿用配置 `agents.max_running_turns`。队列在写事务中按 session.active_turn_id 检查，名额不足保留 queued、不暂停；轮次结束并通知 owner 后安排补位。直接 Send 仍返回上限错误，带 Resumes 的续接绕过名额检查。send_now 没抢到名额时把目标留在队首并按 priority_resume 恢复或保留暂停。
+
+SubmitInput.Context 保存到独立 context 列，发出时拼到准备回调上下文之后，不进入外部资源和事件。NotifyOwner 在同一事务交付事件且返回 Events 为空，Followup 仍交给调用方。HoldReason 将受理与带原因的暂停合为一次操作。AmendSubmission/WithdrawSubmission 只操作尚未发出的系统输入，通知 owner；已发出返回 false，不重复执行。

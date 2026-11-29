@@ -6178,12 +6178,10 @@ type Conversation struct {
 	Fork                    *ForkLineage           `protobuf:"bytes,18,opt,name=fork,proto3" json:"fork,omitempty"`
 	ProjectId               string                 `protobuf:"bytes,19,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	BackgroundTasks         int32                  `protobuf:"varint,20,opt,name=background_tasks,json=backgroundTasks,proto3" json:"background_tasks,omitempty"`
-	// The conversation that delegated this one (9.3.27); the list hides such conversations.
-	ParentConversationId string `protobuf:"bytes,21,opt,name=parent_conversation_id,json=parentConversationId,proto3" json:"parent_conversation_id,omitempty"`
-	// Delegated children whose task is still running.
-	RunningDelegations int32 `protobuf:"varint,22,opt,name=running_delegations,json=runningDelegations,proto3" json:"running_delegations,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Runtime parent session, including parents owned by the agent module.
+	ParentSessionId string `protobuf:"bytes,23,opt,name=parent_session_id,json=parentSessionId,proto3" json:"parent_session_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Conversation) Reset() {
@@ -6356,18 +6354,11 @@ func (x *Conversation) GetBackgroundTasks() int32 {
 	return 0
 }
 
-func (x *Conversation) GetParentConversationId() string {
+func (x *Conversation) GetParentSessionId() string {
 	if x != nil {
-		return x.ParentConversationId
+		return x.ParentSessionId
 	}
 	return ""
-}
-
-func (x *Conversation) GetRunningDelegations() int32 {
-	if x != nil {
-		return x.RunningDelegations
-	}
-	return 0
 }
 
 type ForkLineage struct {
@@ -7450,6 +7441,7 @@ type Queue struct {
 	Reason               *Reason                `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	SubmissionIds        []string               `protobuf:"bytes,4,rep,name=submission_ids,json=submissionIds,proto3" json:"submission_ids,omitempty"`
 	PrioritySubmissionId string                 `protobuf:"bytes,5,opt,name=priority_submission_id,json=prioritySubmissionId,proto3" json:"priority_submission_id,omitempty"`
+	HiddenCount          int32                  `protobuf:"varint,6,opt,name=hidden_count,json=hiddenCount,proto3" json:"hidden_count,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -7517,6 +7509,13 @@ func (x *Queue) GetPrioritySubmissionId() string {
 		return x.PrioritySubmissionId
 	}
 	return ""
+}
+
+func (x *Queue) GetHiddenCount() int32 {
+	if x != nil {
+		return x.HiddenCount
+	}
+	return 0
 }
 
 var File_batonai_daemon_v1_agent_conversation_proto protoreflect.FileDescriptor
@@ -7972,7 +7971,7 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x126\n" +
 	"\x04data\x18\x04 \x01(\v2\".batonai.daemon.v1.UpdateQueueDataR\x04data\"A\n" +
 	"\x0fUpdateQueueData\x12.\n" +
-	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\"\xbe\a\n" +
+	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\"\xbc\a\n" +
 	"\fConversation\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x19\n" +
 	"\blist_seq\x18\x02 \x01(\x03R\alistSeq\x12\x1a\n" +
@@ -8000,9 +7999,8 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04fork\x18\x12 \x01(\v2\x1e.batonai.daemon.v1.ForkLineageR\x04fork\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x13 \x01(\tR\tprojectId\x12)\n" +
-	"\x10background_tasks\x18\x14 \x01(\x05R\x0fbackgroundTasks\x124\n" +
-	"\x16parent_conversation_id\x18\x15 \x01(\tR\x14parentConversationId\x12/\n" +
-	"\x13running_delegations\x18\x16 \x01(\x05R\x12runningDelegations\"i\n" +
+	"\x10background_tasks\x18\x14 \x01(\x05R\x0fbackgroundTasks\x12*\n" +
+	"\x11parent_session_id\x18\x17 \x01(\tR\x0fparentSessionIdJ\x04\b\x15\x10\x16J\x04\b\x16\x10\x17R\x16parent_conversation_idR\x13running_delegations\"i\n" +
 	"\vForkLineage\x124\n" +
 	"\x16source_conversation_id\x18\x01 \x01(\tR\x14sourceConversationId\x12$\n" +
 	"\x0esource_turn_id\x18\x02 \x01(\tR\fsourceTurnId\"\x7f\n" +
@@ -8103,13 +8101,14 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04item\x18\x04 \x01(\tR\x04item\x129\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12*\n" +
-	"\x11client_request_id\x18\x06 \x01(\tR\x0fclientRequestId\"\xcb\x01\n" +
+	"\x11client_request_id\x18\x06 \x01(\tR\x0fclientRequestId\"\xee\x01\n" +
 	"\x05Queue\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\x03R\brevision\x12\x16\n" +
 	"\x06paused\x18\x02 \x01(\bR\x06paused\x121\n" +
 	"\x06reason\x18\x03 \x01(\v2\x19.batonai.daemon.v1.ReasonR\x06reason\x12%\n" +
 	"\x0esubmission_ids\x18\x04 \x03(\tR\rsubmissionIds\x124\n" +
-	"\x16priority_submission_id\x18\x05 \x01(\tR\x14prioritySubmissionId2\xfc\x1a\n" +
+	"\x16priority_submission_id\x18\x05 \x01(\tR\x14prioritySubmissionId\x12!\n" +
+	"\fhidden_count\x18\x06 \x01(\x05R\vhiddenCount2\xfc\x1a\n" +
 	"\x18AgentConversationService\x12n\n" +
 	"\x11ListConversations\x12+.batonai.daemon.v1.ListConversationsRequest\x1a,.batonai.daemon.v1.ListConversationsResponse\x12k\n" +
 	"\x10AddFolderProject\x12*.batonai.daemon.v1.AddFolderProjectRequest\x1a+.batonai.daemon.v1.AddFolderProjectResponse\x12h\n" +

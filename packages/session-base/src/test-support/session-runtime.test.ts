@@ -1,7 +1,7 @@
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { Emitter } from '@batonai/bedrock/event';
 import { type ConversationEvent, IFileDataService } from '@batonai/data-service';
-import { type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
+import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { vi } from 'vitest';
 import { configureSessionBase } from '../register';
 import {
@@ -80,6 +80,13 @@ export function createHarness() {
     navigation: { getTurnNavigation: (query, signal) => data.getTurnNavigation(id, query, signal) },
   });
   const registry = new ServiceRegistry()
+    .registerInstance(IHostFileService, {
+      _serviceBrand: undefined,
+      getPathForFile: () => undefined,
+      chooseDirectory: async () => undefined,
+      chooseWorkspaceResource: async () => undefined,
+      openDirectoryInEditor: async () => undefined,
+    })
     .registerInstance(IDaemonStreamService, {
       _serviceBrand: undefined,
       status: 'connected',

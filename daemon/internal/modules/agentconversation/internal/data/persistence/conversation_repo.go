@@ -89,11 +89,11 @@ func (r *ConversationRepo) InsertImportedConversation(ctx context.Context, id, s
 	return nil
 }
 
-// InsertChildConversation inserts a delegated child conversation linked to parentID.
-func (r *ConversationRepo) InsertChildConversation(ctx context.Context, id, sessionID, title, titleState, parentID string, now int64) error {
+// InsertChildConversation inserts a delegated child conversation; lineage belongs to the runtime session.
+func (r *ConversationRepo) InsertChildConversation(ctx context.Context, id, sessionID, title, titleState string, now int64) error {
 	if err := r.q(ctx).InsertChildConversation(ctx, InsertChildConversationParams{
 		ID: id, SessionID: sessionID, Title: title, TitleState: titleState,
-		ParentConversationID: nullString(parentID), CreatedAt: now, UpdatedAt: now,
+		CreatedAt: now, UpdatedAt: now,
 	}); err != nil {
 		return fmt.Errorf("insert child conversation: %w", err)
 	}
@@ -169,15 +169,6 @@ func (r *ConversationRepo) ConversationCreation(ctx context.Context, clientReque
 	}, true, nil
 }
 
-// ChildConversations returns all delegated children of parentID ordered by creation time.
-func (r *ConversationRepo) ChildConversations(ctx context.Context, parentID string) ([]conversation.Record, error) {
-	rows, err := r.q(ctx).ChildConversations(ctx, nullString(parentID))
-	if err != nil {
-		return nil, fmt.Errorf("list child conversations: %w", err)
-	}
-	return toConversationRecords(rows), nil
-}
-
 func (r *ConversationRepo) q(ctx context.Context) *Queries { return New(r.store.DB(ctx)) }
 
 func toConversationRecords(rows []Conversation) []conversation.Record {
@@ -190,30 +181,29 @@ func toConversationRecords(rows []Conversation) []conversation.Record {
 
 func toConversationRecord(row *Conversation) conversation.Record {
 	return conversation.Record{
-		ID:                   row.ID,
-		SessionID:            row.SessionID,
-		Kind:                 row.Kind,
-		Title:                row.Title,
-		TitleState:           row.TitleState,
-		Archived:             row.Archived != 0,
-		Pinned:               row.Pinned != 0,
-		ListSeq:              row.ListSeq,
-		LastMessagePreview:   row.LastMessagePreview,
-		QueueCount:           row.QueueCount,
-		CreatedAt:            row.CreatedAt,
-		UpdatedAt:            row.UpdatedAt,
-		LastTurnSentAt:       row.LastTurnSentAt.Int64,
-		HasLastTurnSentAt:    row.LastTurnSentAt.Valid,
-		CompletedTurnID:      row.CompletedTurnID.String,
-		CompletionSeq:        row.CompletionSeq,
-		ReadCompletionSeq:    row.ReadCompletionSeq,
-		SideSourceID:         row.SideSourceID.String,
-		SideSourceTurnID:     row.SideSourceTurnID.String,
-		SideQuote:            row.SideQuote.String,
-		SideContext:          row.SideContext.String,
-		ForkSourceID:         row.ForkSourceID.String,
-		ForkSourceTurnID:     row.ForkSourceTurnID.String,
-		ProjectID:            row.ProjectID.String,
-		ParentConversationID: row.ParentConversationID.String,
+		ID:                 row.ID,
+		SessionID:          row.SessionID,
+		Kind:               row.Kind,
+		Title:              row.Title,
+		TitleState:         row.TitleState,
+		Archived:           row.Archived != 0,
+		Pinned:             row.Pinned != 0,
+		ListSeq:            row.ListSeq,
+		LastMessagePreview: row.LastMessagePreview,
+		QueueCount:         row.QueueCount,
+		CreatedAt:          row.CreatedAt,
+		UpdatedAt:          row.UpdatedAt,
+		LastTurnSentAt:     row.LastTurnSentAt.Int64,
+		HasLastTurnSentAt:  row.LastTurnSentAt.Valid,
+		CompletedTurnID:    row.CompletedTurnID.String,
+		CompletionSeq:      row.CompletionSeq,
+		ReadCompletionSeq:  row.ReadCompletionSeq,
+		SideSourceID:       row.SideSourceID.String,
+		SideSourceTurnID:   row.SideSourceTurnID.String,
+		SideQuote:          row.SideQuote.String,
+		SideContext:        row.SideContext.String,
+		ForkSourceID:       row.ForkSourceID.String,
+		ForkSourceTurnID:   row.ForkSourceTurnID.String,
+		ProjectID:          row.ProjectID.String,
 	}
 }

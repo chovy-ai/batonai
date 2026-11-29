@@ -3,26 +3,25 @@ package agentrunimpl
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	db "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/persistence"
 )
 
 func (s *Sessions) dispatchQueued(q *queueChange, row *db.AgentrunSubmission, trigger agentrun.TurnTrigger, resumes []string) (agentrun.Turn, error) {
+	admitted, err := s.admitQueued(q, row.ID, trigger, len(resumes) > 0)
+	if err != nil || !admitted {
+		return agentrun.Turn{}, err
+	}
+
 	session := sessionResource(&q.tx.row)
 	prep, err := s.preparer(q.tx.row.OwnerKind).PrepareTurn(q.tx.ctx, &session, &agentrun.TurnRequest{Submission: submissionResource(row), Trigger: trigger})
 	if err != nil {
 		return agentrun.Turn{}, fmt.Errorf("prepare queued turn: %w", err)
 	}
 	if prep.Hold {
-		if trigger == agentrun.TurnTriggerResume {
-			return agentrun.Turn{}, agentrun.ErrInvalid
-		}
-		if trigger == agentrun.TurnTriggerPriority && q.row.PriorityTarget.Valid {
-			q.clearPriority()
-			return agentrun.Turn{}, q.changed()
-		}
-		return agentrun.Turn{}, nil
+		return holdPreparedQueue(q, trigger)
 	}
 	if trigger == agentrun.TurnTriggerPriority && q.row.PriorityTarget.Valid {
 		resume := q.row.PriorityResume != 0
@@ -46,7 +45,7 @@ func (s *Sessions) dispatchQueued(q *queueChange, row *db.AgentrunSubmission, tr
 	if err := json.Unmarshal([]byte(row.Item), &item); err != nil {
 		return agentrun.Turn{}, fmt.Errorf("decode dispatched input: %w", err)
 	}
-	result, err := s.sendInChange(q.tx, &agentrun.SessionInput{Text: item.Text, Files: item.Files, Paths: item.Paths, Kind: item.Kind, SubmissionID: row.ID, ResumesInteractions: resumes, ResetSettings: prep.Settings, Launch: prep.Launch, Context: prep.Context, ReferencePrefix: prep.ReferencePrefix, PromptPrefix: prep.PromptPrefix, ObserveWorkspace: prep.ObserveWorkspace})
+	result, err := s.sendInChange(q.tx, &agentrun.SessionInput{Queued: true, Text: item.Text, Files: item.Files, Paths: item.Paths, Kind: item.Kind, SubmissionID: row.ID, ResumesInteractions: resumes, ResetSettings: prep.Settings, Launch: prep.Launch, Context: strings.TrimSpace(prep.Context + "\n\n" + row.Context), ReferencePrefix: prep.ReferencePrefix, PromptPrefix: prep.PromptPrefix, ObserveWorkspace: prep.ObserveWorkspace})
 	if err != nil {
 		return agentrun.Turn{}, err
 	}
@@ -149,4 +148,15 @@ func (s *Sessions) recoverQueueCallback(tx *change) error {
 	q.clearPriority()
 	q.clearPause()
 	return q.hold(agentrun.ErrQueuePaused)
+}
+
+func holdPreparedQueue(q *queueChange, trigger agentrun.TurnTrigger) (agentrun.Turn, error) {
+	if trigger == agentrun.TurnTriggerResume {
+		return agentrun.Turn{}, agentrun.ErrInvalid
+	}
+	if trigger == agentrun.TurnTriggerPriority && q.row.PriorityTarget.Valid {
+		q.clearPriority()
+		return agentrun.Turn{}, q.changed()
+	}
+	return agentrun.Turn{}, nil
 }

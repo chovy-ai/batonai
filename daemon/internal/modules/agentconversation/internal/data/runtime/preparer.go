@@ -29,6 +29,9 @@ func (p *Preparer) PrepareTurn(ctx context.Context, session *agentrun.Session, r
 	out := agentrun.TurnPreparation{Hold: prepared.Hold, Settings: prepared.Settings, Context: prepared.Input.Context, ReferencePrefix: prepared.Input.ReferencePrefix, PromptPrefix: prepared.Input.PromptPrefix, ObserveWorkspace: prepared.Input.ObserveWorkspace}
 	if !prepared.Hold {
 		out.Launch = p.gateway.buildLaunch(prepared.Input.Launch)
+		if p.gateway.tools.Mentions != nil {
+			out.Context += "\n" + p.gateway.tools.Mentions(request.Submission.Item)
+		}
 	}
 	for _, ev := range prepared.Events {
 		out.Events = append(out.Events, agentrun.AppendEvent{Type: ev.Type, Payload: ev.Payload})

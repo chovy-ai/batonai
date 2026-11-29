@@ -27,6 +27,7 @@ const messageKeys: Readonly<Partial<Record<number, (typeof agentCoreMessages.key
   [StatusCode.agentSessionInvalidInteractionAnswer]: 'errorInvalidInteractionAnswer',
   [StatusCode.invalidConversationStarter]: 'errorInvalidConversationStarter',
   [StatusCode.invalidAgentDescription]: 'errorInvalidAgentDescription',
+  [StatusCode.agentChildSessionProtected]: 'errorAgentChildSessionProtected',
   [StatusCode.agentSessionBusy]: 'errorAgentSessionBusy',
 };
 

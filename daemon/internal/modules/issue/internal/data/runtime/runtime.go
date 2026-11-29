@@ -151,7 +151,7 @@ func (g *Gateway) IsSteerRaceErr(err error) bool {
 
 // Interrupt interrupts an active runtime turn and returns its post-commit delivery followup.
 func (g *Gateway) Interrupt(ctx context.Context, sessionID, turnID string) (execution.Followup, error) {
-	followup, err := g.runtime.Interrupt(ctx, sessionID, turnID, false)
+	followup, err := g.runtime.Interrupt(ctx, sessionID, turnID)
 	if err != nil {
 		return nil, fmt.Errorf("interrupt issue runtime turn: %w", err)
 	}

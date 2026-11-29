@@ -180,7 +180,7 @@ func (s *Sessions) completeTurn(tx *change, turn *db.Turn, status agentrun.TurnS
 		if err := tx.cancelPending(turn.ID, false); err != nil {
 			return err
 		}
-		s.afterTaskTurn(tx, turn)
+		tx.refill = true
 		return s.afterQueueTurn(tx, turn)
 	}
 	return nil

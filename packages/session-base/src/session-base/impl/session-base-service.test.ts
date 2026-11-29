@@ -1,8 +1,8 @@
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { EmptyDispose } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
-import { IFileDataService } from '@batonai/data-service';
-import { type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
+import { IFileDataService, type SessionComposerDraft } from '@batonai/data-service';
+import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { expect, it, vi } from 'vitest';
 import { envelope, turn } from '../../test-support/session-fixture.test';
 import {
@@ -31,6 +31,13 @@ function harness() {
       fileUrl: vi.fn(),
       readFile: vi.fn(),
       readImage: vi.fn(),
+    })
+    .registerInstance(IHostFileService, {
+      _serviceBrand: undefined,
+      chooseDirectory: vi.fn(),
+      chooseWorkspaceResource: vi.fn(),
+      openDirectoryInEditor: vi.fn(),
+      getPathForFile: vi.fn(),
     })
     .register(ISessionBaseService, SessionBaseService);
   const container = new InstantiationService(registry);
@@ -179,3 +186,198 @@ it('does not overwrite an outbox that could not be read', async () => {
   expect(service.session('unread')?.commandError?.message).toContain('storage unavailable');
   container.dispose();
 });
+
+it('retains composer identity and drafts until the last owner releases it', () => {
+  const { container, service } = harness();
+  try {
+    const drafts = new Map<string, SessionComposerDraft>();
+    const store = {
+      read: (key: string) => drafts.get(key),
+      save: (key: string, value: SessionComposerDraft) => {
+        drafts.set(key, value);
+      },
+      remove: (key: string) => {
+        drafts.delete(key);
+      },
+    };
+    const first = service.initComposer('chat', { store }),
+      second = service.initComposer('chat', { store });
+    const model = service.composer('chat');
+    service.setComposerText('chat', 'Review @Alpha');
+    service.setComposerMentions('chat', [{ kind: 'agent', id: 'stable-id', name: 'Alpha' }]);
+    first.dispose();
+    expect(service.composer('chat')).toBe(model);
+    second.dispose();
+    const restored = service.initComposer('chat', { store });
+    expect(service.composer('chat').text).toBe('Review @Alpha');
+    expect(service.stageComposer('chat')?.mentions).toEqual([
+      { kind: 'agent', id: 'stable-id', name: 'Alpha' },
+    ]);
+    restored.dispose();
+  } finally {
+    container.dispose();
+  }
+});
+it('preserves mention identity through queue editing and restoring the original draft', () => {
+  const { container, service } = harness();
+  try {
+    service.initComposer('chat', {});
+    service.setComposerText('chat', 'Original');
+    expect(
+      service.beginComposerQueueEdit('chat', 'queued', 2, {
+        text: 'Ask @Reviewer',
+        files: [],
+        paths: [],
+        mentions: [{ kind: 'agent', id: 'reviewer-id', name: 'Reviewer' }],
+      }),
+    ).toBe(true);
+    const draft = service.captureComposer('chat');
+    service.releaseComposer('chat');
+    service.initComposer('chat', { store: { read: () => draft, save() {}, remove() {} } });
+    expect(service.prepareComposerQueueEdit('chat')?.item.mentions).toEqual([
+      { kind: 'agent', id: 'reviewer-id', name: 'Reviewer' },
+    ]);
+    service.finishComposerQueueEdit('chat', true);
+    expect(service.composer('chat').text).toBe('Original');
+    expect(service.composer('chat').mentions).toBeUndefined();
+  } finally {
+    container.dispose();
+  }
+});
+it('keeps the original composer when moving its persisted draft fails', () => {
+  const { container, service } = harness();
+  try {
+    service.initComposer('old', {
+      store: {
+        read: () => undefined,
+        save(key) {
+          if (key === 'new') {
+            throw new Error('Storage full');
+          }
+        },
+        remove() {},
+      },
+    });
+    service.setComposerText('old', 'Retain me');
+    const model = service.composer('old');
+    expect(() => service.moveComposer('old', 'new')).toThrow('Storage full');
+    expect(service.composer('old')).toBe(model);
+    expect(model.text).toBe('Retain me');
+  } finally {
+    container.dispose();
+  }
+});
+
+it('reorders visible messages while preserving hidden wake positions', async () => {
+  const { container, service } = harness();
+  try {
+    const queue = { revision: 2, paused: false, submissionIds: ['a', 'wake', 'b'], hiddenCount: 1 };
+    const updateQueue = vi
+      .fn()
+      .mockResolvedValue({ ...queue, revision: 3, submissionIds: ['b', 'wake', 'a'] });
+    service.open('queue', {
+      source: {
+        ...source(),
+        load: async () => ({
+          turns: [],
+          hasOlderTurns: false,
+          lastSeq: 0,
+          queue,
+          submissions: queue.submissionIds.map((submissionId) => ({
+            submissionId,
+            status: 'queued',
+            createdAt: '2026-11-30T00:00:00Z',
+            item: {
+              text: submissionId,
+              files: [],
+              paths: [],
+              ...(submissionId === 'wake' ? { kind: 'delegation' as const } : {}),
+            },
+          })),
+        }),
+        queue: { getQueue: vi.fn(), updateQueue },
+      },
+    });
+    await service.ready('queue');
+    service.moveQueued('queue', 'a', 'b', 2);
+    await Promise.resolve();
+    expect(updateQueue).toHaveBeenCalledWith(
+      { type: 'reorder', submissionIds: ['b', 'wake', 'a'] },
+      2,
+    );
+  } finally {
+    container.dispose();
+  }
+});
+
+it.each(['agent-session:chat', 'delegation:task'])(
+  'retains standalone snapshot approvals and retries answers for %s',
+  async (key) => {
+    const { container, service } = harness();
+    const data = source();
+    const approval = {
+      interactionId: 'standalone',
+      turnId: turn.turnId,
+      kind: 'approval' as const,
+      status: 'pending' as const,
+      detached: false,
+      createdAt: turn.startedAt,
+      request: {
+        tool: 'Bash',
+        command: 'echo ui-e2e',
+        cwd: '',
+        paths: [],
+        reason: '',
+        input: null,
+      },
+    };
+    data.load.mockResolvedValue({
+      turns: [{ turn, messages: [], events: [], interactions: [approval] }],
+      hasOlderTurns: false,
+      lastSeq: 0,
+    });
+    let receive: ((push: SessionPush) => void) | undefined;
+    data.subscribe.mockImplementation((listener) => {
+      receive = listener;
+      return { ready: Promise.resolve(true), dispose() {} };
+    });
+    try {
+      service.open(key, { source: data });
+      await service.ready(key);
+      const model = service.session(key);
+      expect(model?.items.size).toBe(0);
+      expect(model?.pendingApprovalIds).toEqual(['standalone']);
+      data.answerInteraction.mockRejectedValueOnce(new Error('temporary failure'));
+      service.answer(key, 'standalone', { status: 'approved', scope: 'once' });
+      await vi.waitFor(() =>
+        expect(model?.interactions.get('standalone')?.error?.message).toContain(
+          'temporary failure',
+        ),
+      );
+      expect(model?.pendingApprovalIds).toEqual(['standalone']);
+      expect(model?.interactions.get('standalone')?.answering).toBe(false);
+      data.answerInteraction.mockResolvedValueOnce(undefined);
+      service.answer(key, 'standalone', { status: 'approved', scope: 'once' });
+      expect(data.answerInteraction).toHaveBeenLastCalledWith('standalone', {
+        status: 'approved',
+        scope: 'once',
+      });
+      expect(model?.interactions.get('standalone')?.answering).toBe(true);
+      receive?.({
+        fromSeq: 1,
+        toSeq: 1,
+        events: [
+          {
+            ...envelope(1),
+            type: 'interaction.resolved',
+            payload: { ...approval, status: 'approved' },
+          },
+        ],
+      });
+      expect(model?.pendingApprovalIds).toEqual([]);
+      expect(model?.interactions.get('standalone')?.answering).toBe(false);
+    } finally {
+      container.dispose();
+    }
+  },
+);

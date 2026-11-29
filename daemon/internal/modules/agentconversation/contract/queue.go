@@ -52,9 +52,8 @@ type SubmitItem struct {
 	ServiceTier     json.RawMessage `json:"service_tier,omitempty"`
 	PermissionMode  json.RawMessage `json:"permission_mode,omitempty"`
 	// Kind is empty for user input and KindDelegation for a wake message the daemon submits.
-	Kind string `json:"kind,omitempty"`
-	// ChildConversationID names the finished delegation of a wake message.
-	ChildConversationID string `json:"child_conversation_id,omitempty"`
+	Kind     string          `json:"kind,omitempty"`
+	Mentions json.RawMessage `json:"mentions,omitempty"`
 }
 
 // Submission is the server-assigned identity and outcome of one queued input.

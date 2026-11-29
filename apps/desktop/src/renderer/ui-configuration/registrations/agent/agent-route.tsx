@@ -24,6 +24,16 @@ export const AgentRoute = observer(function AgentRoute({
   const createBlank = usePersistCallback(() => create());
   const list = usePersistCallback(() => ui.navigatePage(agentRoutes.list));
   const open = usePersistCallback((id: string) => ui.openPage(agentRoutes.detail, { agentId: id }));
+  const startChat = usePersistCallback(() => {
+    if (agentId) {
+      ui.openPage(agentRoutes.newChat, { agentId });
+    }
+  });
+  const openChat = usePersistCallback((sessionId: string) => {
+    if (agentId) {
+      ui.openPage(agentRoutes.chat, { agentId, sessionId });
+    }
+  });
   const openSkill = usePersistCallback((skillId: string) =>
     ui.openPage(skillRoutes.detail, { skillId }),
   );
@@ -83,6 +93,8 @@ export const AgentRoute = observer(function AgentRoute({
         onOpenList={list}
         onDuplicate={create}
         onOpenSkill={openSkill}
+        onStartConversation={startChat}
+        onOpenChat={openChat}
       />
     );
   }

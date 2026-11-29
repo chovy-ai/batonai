@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
@@ -24,9 +25,19 @@ func NewPublisher(hub stream.Hub, logger *slog.Logger) *Publisher {
 
 // PublishSessionEvents publishes committed session events to the session's topic.
 func (p *Publisher) PublishSessionEvents(ctx context.Context, sessionID string, events []contract.SessionEvent) {
-	p.publish(ctx, "agent-session:"+sessionID, sessionEventsMessage{
-		Type: contract.PushAgentSessionEvents, ID: sessionID, Events: events,
-	})
+	if len(events) == 0 {
+		return
+	}
+	push := sessionEventsMessage{Type: contract.PushAgentSessionEvents, ID: sessionID, Events: events, FromSeq: events[0].Seq, ToSeq: events[len(events)-1].Seq}
+	data, err := json.Marshal(push)
+	if err != nil {
+		p.logger.ErrorContext(ctx, "encode agent session events", "error", err)
+	}
+	if err != nil || len(data) > 256*1024 {
+		push.FromSeq = 0
+		push.Events = nil
+	}
+	p.publish(ctx, "agent-session:"+sessionID, push)
 }
 
 // PublishSessionUpdated publishes a committed summary change to the agent sessions topic.
@@ -50,9 +61,11 @@ func (p *Publisher) publish(ctx context.Context, topic string, value any) {
 }
 
 type sessionEventsMessage struct {
-	Type   string                  `json:"type"`
-	ID     string                  `json:"agent_session_id"`
-	Events []contract.SessionEvent `json:"events"`
+	FromSeq int64                   `json:"from_seq,omitempty"`
+	ToSeq   int64                   `json:"to_seq"`
+	Type    string                  `json:"type"`
+	ID      string                  `json:"agent_session_id"`
+	Events  []contract.SessionEvent `json:"events,omitempty"`
 }
 
 type sessionSummariesMessage struct {

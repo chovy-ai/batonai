@@ -1,0 +1,88 @@
+{
+  "code": 0,
+  "msg": "",
+  "trace_id": "",
+  "data": {
+    "tasks": [
+      {
+        "task_id": "runtime-child",
+        "parent": {
+          "kind": "agentconversation",
+          "id": "parent",
+          "agent_id": ""
+        },
+        "owner": {
+          "kind": "agent",
+          "id": "child-chat",
+          "agent_id": "reviewer"
+        },
+        "target": {
+          "kind": "agent",
+          "id": "reviewer",
+          "name": "Reviewer",
+          "description": "",
+          "models": []
+        },
+        "title": "Review changes",
+        "status": "waiting_answer",
+        "rounds": 2,
+        "interaction": {
+          "interaction_id": "question",
+          "turn_id": "turn",
+          "item_id": "",
+          "kind": "question",
+          "status": "pending",
+          "detached": false,
+          "created_at": "2026-11-29T00:00:00Z",
+          "request": "{\"questions\":[{\"id\":\"choice\",\"header\":\"Choose\",\"text\":\"Which behavior?\",\"options\":[],\"multi_select\":false,\"allow_other\":true,\"secret\":false}]}",
+          "answer": ""
+        },
+        "question": {
+          "route": "user",
+          "note": "Choose the intended behavior",
+          "answered_by": ""
+        },
+        "last_message_preview": "Need a decision",
+        "grant_uses": 1,
+        "updated_at": "2026-11-29T00:00:00.123456789Z"
+      },
+      {
+        "task_id": "runtime-approval",
+        "parent": {
+          "kind": "agentconversation",
+          "id": "parent",
+          "agent_id": ""
+        },
+        "owner": {
+          "kind": "agent",
+          "id": "child-chat",
+          "agent_id": "reviewer"
+        },
+        "target": {
+          "kind": "agent",
+          "id": "reviewer",
+          "name": "Reviewer",
+          "description": "",
+          "models": []
+        },
+        "title": "Review changes",
+        "status": "waiting_approval",
+        "rounds": 2,
+        "interaction": {
+          "interaction_id": "approval",
+          "turn_id": "turn-approval",
+          "item_id": "",
+          "kind": "approval",
+          "status": "pending",
+          "detached": false,
+          "created_at": "2026-11-29T00:00:00Z",
+          "request": "{\"tool\":\"Bash\",\"command\":\"git status\",\"cwd\":\"/repo\",\"paths\":[],\"reason\":\"Inspect changes\",\"input\":null}",
+          "answer": ""
+        },
+        "last_message_preview": "Need a decision",
+        "grant_uses": 1,
+        "updated_at": "2026-11-29T00:00:00.123456789Z"
+      }
+    ]
+  }
+}

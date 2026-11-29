@@ -12,7 +12,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/branch"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/delegation"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/importer"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/workspace"
@@ -39,6 +38,7 @@ type Deps struct {
 	Credentials credential.Service
 	Listener    httpserver.Server
 	Executable  string
+	Tools       contract.ToolLaunch
 }
 
 // Module exposes the agentconversation module's narrow contracts, Connect routes, and startup recovery unit.
@@ -46,7 +46,6 @@ type Module struct {
 	Conversations contract.ConversationService
 	Queue         contract.QueueService
 	Branches      contract.BranchService
-	Delegations   contract.DelegationService
 	Workspace     contract.WorkspaceService
 	Importer      contract.ImporterService
 	ConnectRoutes []route.Connect
@@ -62,38 +61,33 @@ func New(deps *Deps) *Module {
 	histRepo := persistence.NewHistoryRepo(deps.Store)
 
 	rtGateway := runtime.NewGateway(deps.Runtime, deps.Credentials, deps.Listener, deps.Executable)
+	rtGateway.ConfigureTools(&deps.Tools)
 	publisher := runtime.NewPublisher(deps.Stream, deps.Logger)
 	localFS := workspacefs.New(deps.Paths)
 
 	conversations := conversation.New(convRepo, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
 	submissionQueue := queue.New(conversations, rtGateway, tx)
-	delegations := delegation.New(conversations, convRepo, rtGateway, publisher, tx, deps.Credentials, submissionQueue, deps.Logger)
 	branches := branch.New(conversations, convRepo, submissionQueue, histRepo, rtGateway, tx, deps.Clock)
 	explorer := workspace.NewExplorer(conversations, wsRepo, localFS, tx, deps.IDs)
 	projects := workspace.NewProjectCatalog(wsRepo, localFS, localFS, conversations, explorer, tx, deps.Clock, deps.IDs)
 	historyImporter := importer.New(conversations, convRepo, histRepo, rtGateway, deps.Clock, deps.Logger)
 
-	conversations.SetCollaborators(projects, submissionQueue, delegations)
-	submissionQueue.SetDelegationWaker(delegations)
+	conversations.SetCollaborators(projects, submissionQueue)
 	deps.Runtime.Observe(conversation.OwnerKind, runtime.NewObserver(submissionQueue))
 	deps.Runtime.Prepare(conversation.OwnerKind, runtime.NewPreparer(rtGateway, submissionQueue))
 
 	convSvc := service.NewConversationService(conversations, submissionQueue, branches, projects, historyImporter)
-	delegationToolSvc := service.NewDelegationToolService(delegations)
 
 	return &Module{
 		Conversations: conversations,
 		Queue:         submissionQueue,
 		Branches:      branches,
-		Delegations:   delegations,
 		Workspace:     projects,
 		Importer:      historyImporter,
 		ConnectRoutes: []route.Connect{
 			convSvc.Route,
 		},
-		ToolRoutes: []route.Connect{
-			delegationToolSvc.Route,
-		},
+
 		Unit: lifecycle.Unit{
 			Name:    "modules/agentconversation",
 			Service: lifecycle.StarterFunc(submissionQueue.RecoverAll),

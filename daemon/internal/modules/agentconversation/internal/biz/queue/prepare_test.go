@@ -12,18 +12,18 @@ func TestPreparationUsesSuppliedSessionWithoutWriting(t *testing.T) {
 	q, _, repo, runtime, _ := newTestQueue()
 	row := conversation.Record{ID: "conversation", SessionID: "session"}
 	session := conversation.RuntimeSession{Instructions: "current instructions"}
-	item := contract.SubmitItem{Text: "wake", Kind: contract.KindDelegation, ChildConversationID: "child"}
+	item := contract.SubmitItem{Text: "wake", Kind: contract.KindDelegation}
 	input, err := q.prepareTurn(t.Context(), &row, &session, &item)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if input.Launch.BaseInstructions != session.Instructions || !input.Launch.EnableDelegation || input.Context != "wake-ctx" || !input.ObserveWorkspace {
+	if input.Launch.BaseInstructions != session.Instructions || !input.Launch.EnableDelegation || input.Context != "" || !input.ObserveWorkspace {
 		t.Fatalf("prepared input = %+v", input)
 	}
 	if len(repo.rows) != 0 || len(runtime.sessions) != 0 || runtime.nextSeq != 0 {
 		t.Fatal("preparation wrote conversation, submission, session or event state")
 	}
-	row.ParentConversationID = "parent"
+	session.ParentSessionID = "parent"
 	input, err = q.prepareTurn(t.Context(), &row, &session, &item)
 	if err != nil || input.Launch.EnableDelegation {
 		t.Fatalf("child preparation = %+v, %v", input, err)

@@ -2,23 +2,45 @@ import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedr
 import { Disposable, DisposableStore } from '@batonai/bedrock/dispose';
 import {
   type AgentDraft,
+  type AgentSession,
+  type DelegationTask,
   IAgentDataService,
   IAgentDraftDataService,
   IAgentMemoryDataService,
   IAgentPresentationDataService,
+  IAgentSessionDataService,
   IDaemonInfoDataService,
+  IDelegationDataService,
   IFileDataService,
+  type Interaction,
   IProviderDataService,
+  ISessionDraftDataService,
   ISkillDataService,
 } from '@batonai/data-service';
+import { IDelegationBaseService } from '@batonai/delegation-base';
+import { configureDelegationBase } from '@batonai/delegation-base/register';
+import { IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { configureLifecycle } from '@batonai/infra/register';
+import { ISessionBaseService } from '@batonai/session-base';
+import { configureSessionBase } from '@batonai/session-base/register';
 import { IAgentService } from '../src/agent/agent.interface';
 import { configureAgentFeature } from '../src/register';
 import { configAgent, configSkills, timestamp } from './agent-config-data';
 import { configMemoryAdapter } from './agent-config-memory';
 
 export async function prepareAgentConfigFixture(
-  scenario: 'default' | 'empty' | 'archived' | 'long' | 'failures' = 'default',
+  scenario:
+    | 'default'
+    | 'empty'
+    | 'archived'
+    | 'long'
+    | 'failures'
+    | 'chat'
+    | 'chat-new'
+    | 'delegation-approval'
+    | 'delegation-question'
+    | 'standalone-approval'
+    | 'archived-approval' = 'default',
 ) {
   let agent = structuredClone(configAgent);
   let prepared = false;
@@ -211,6 +233,292 @@ export async function prepareAgentConfigFixture(
       drafts.delete(key);
     };
   }
+  const chat: AgentSession = {
+    agentSessionId: 'chat-fixture',
+    agentId: agent.agentId,
+    title: '审查登录模块',
+    archived: scenario === 'archived-approval',
+    lastMessagePreview: '请核对重试流程',
+    listSeq: 1,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    provider: agent.provider,
+    cwd: '/workspace/batonai',
+    settings: {
+      model: agent.model ?? '',
+      reasoningEffort: agent.reasoningEffort ?? '',
+      serviceTier: agent.serviceTier ?? '',
+      permissionMode: 'default',
+    },
+    lastSeq: 0,
+    pendingInteractions: 0,
+    source: 'chat',
+  };
+  const delegationScenario = scenario.startsWith('delegation-');
+  const delegation: DelegationTask = {
+    taskId: 'delegation-fixture',
+    parent: { kind: 'agent', id: chat.agentSessionId, agentId: agent.agentId },
+    owner: { kind: 'agent', id: 'child-fixture', agentId: agent.agentId },
+    target: { kind: 'agent', id: agent.agentId, name: agent.name },
+    title: '核对错误恢复流程',
+    status: scenario === 'delegation-question' ? 'waiting_answer' : 'waiting_approval',
+    rounds: 1,
+    lastMessagePreview: '已定位到重试入口，继续之前需要确认。',
+    grantUses: 2,
+    updatedAt: timestamp,
+    interaction: {
+      interactionId: 'interaction-fixture',
+      turnId: 'child-turn',
+      kind: scenario === 'delegation-question' ? 'question' : 'approval',
+      status: 'pending',
+      detached: false,
+      createdAt: timestamp,
+      request:
+        scenario === 'delegation-question'
+          ? {
+              questions: [
+                {
+                  id: 'coverage',
+                  header: '验证范围',
+                  text: '需要覆盖哪些失败场景？',
+                  options: [
+                    { label: '网络超时', description: '检查请求重试与提示' },
+                    { label: '凭证过期', description: '检查重新登录路径' },
+                  ],
+                  multiSelect: true,
+                  allowOther: true,
+                  secret: false,
+                },
+              ],
+            }
+          : {
+              tool: 'shell',
+              command: 'pnpm test --filter auth',
+              cwd: chat.cwd,
+              paths: [],
+              reason: '运行登录模块的回归测试',
+              input: {},
+            },
+    },
+  };
+  const standaloneApproval = scenario === 'standalone-approval' || scenario === 'archived-approval';
+  const approval: Interaction = {
+    interactionId: 'standalone-approval',
+    turnId: 'approval-turn',
+    kind: 'approval',
+    status: 'pending',
+    detached: false,
+    createdAt: timestamp,
+    request: {
+      tool: 'Bash',
+      command: 'echo ui-e2e',
+      cwd: chat.cwd,
+      paths: [],
+      reason: '验证独立审批',
+      input: { command: 'echo ui-e2e' },
+    },
+  };
+  let receiveSession: Parameters<IAgentSessionDataService['subscribeSession']>[1] | undefined;
+  let answerAttempts = 0;
+  class ConfigAgentSessionDataService extends Disposable implements IAgentSessionDataService {
+    declare readonly _serviceBrand: undefined;
+    createSession: IAgentSessionDataService['createSession'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    listSessions: IAgentSessionDataService['listSessions'] = async (_agentId, archived) => ({
+      sessions: scenario !== 'empty' && archived === chat.archived ? [chat] : [],
+      listSeq: 0,
+    });
+    getSession: IAgentSessionDataService['getSession'] = async () => chat;
+    getSnapshot: IAgentSessionDataService['getSnapshot'] = async () => ({
+      session: chat,
+      turns: standaloneApproval
+        ? [
+            {
+              turn: { turnId: 'approval-turn', index: 1, status: 'running', startedAt: timestamp },
+              messages: [],
+              events: [],
+              interactions: [approval],
+            },
+          ]
+        : delegationScenario
+          ? [
+              {
+                turn: {
+                  turnId: 'parent-turn',
+                  index: 1,
+                  status: 'completed',
+                  startedAt: timestamp,
+                  completedAt: timestamp,
+                },
+                messages: [
+                  {
+                    messageId: 'message-fixture',
+                    turnId: 'parent-turn',
+                    role: 'user',
+                    submissionId: 'submit-fixture',
+                    text: '请让代码审查员核对错误恢复流程。',
+                    files: [],
+                    paths: [],
+                    steered: false,
+                    createdAt: timestamp,
+                  },
+                ],
+                interactions: [],
+                events: [
+                  {
+                    type: 'item.completed',
+                    seq: 1,
+                    turnId: 'parent-turn',
+                    turnSeq: 1,
+                    itemId: 'delegation-item',
+                    final: true,
+                    createdAt: timestamp,
+                    firstSeq: 1,
+                    firstAt: timestamp,
+                    payload: {
+                      itemId: 'delegation-item',
+                      kind: 'delegation',
+                      status: 'completed',
+                      text: delegation.title,
+                      sessionId: delegation.taskId,
+                    },
+                  },
+                ],
+              },
+            ]
+          : [],
+      hasOlderTurns: false,
+      lastSeq: delegationScenario ? 1 : 0,
+      queue: { revision: 0, paused: false, submissionIds: [] },
+      submissions: [],
+    });
+    listTurns: IAgentSessionDataService['listTurns'] = async () => ({
+      turns: [],
+      hasOlderTurns: false,
+    });
+    listEvents: IAgentSessionDataService['listEvents'] = async () => ({ events: [], lastSeq: 0 });
+    getQueue: IAgentSessionDataService['getQueue'] = async () => ({
+      queue: { revision: 0, paused: false, submissionIds: [] },
+      submissions: [],
+    });
+    submit: IAgentSessionDataService['submit'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    steer: IAgentSessionDataService['steer'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    steerCurrent: IAgentSessionDataService['steerCurrent'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    interruptTurn: IAgentSessionDataService['interruptTurn'] = async () => {};
+    answerInteraction: IAgentSessionDataService['answerInteraction'] = async (
+      _agentId,
+      agentSessionId,
+      interactionId,
+      answer,
+    ) => {
+      if (!standaloneApproval) {
+        return;
+      }
+      answerAttempts++;
+      if (answerAttempts === 1) {
+        throw new Error('Approval request failed');
+      }
+      receiveSession?.({
+        type: 'agent_session.events',
+        agentSessionId,
+        fromSeq: 1,
+        toSeq: 1,
+        events: [
+          {
+            type: 'interaction.resolved',
+            seq: 1,
+            turnId: approval.turnId,
+            turnSeq: 1,
+            itemId: '',
+            final: true,
+            createdAt: timestamp,
+            firstSeq: 0,
+            firstAt: timestamp,
+            payload: { ...approval, interactionId, status: answer.status, answer },
+          },
+        ],
+      });
+    };
+    updateQueue: IAgentSessionDataService['updateQueue'] = async () => ({
+      revision: 0,
+      paused: false,
+      submissionIds: [],
+    });
+    updateSession: IAgentSessionDataService['updateSession'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    updateSettings: IAgentSessionDataService['updateSettings'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    setDirectory: IAgentSessionDataService['setDirectory'] = async () => {
+      throw new Error('No chat fixture');
+    };
+    deleteSession: IAgentSessionDataService['deleteSession'] = async () => {};
+    subscribeSessions: IAgentSessionDataService['subscribeSessions'] = () => ({
+      ready: Promise.resolve(true),
+      dispose() {},
+    });
+    subscribeSession: IAgentSessionDataService['subscribeSession'] = (_id, receive) => {
+      receiveSession = receive;
+      return {
+        ready: Promise.resolve(true),
+        dispose() {
+          receiveSession = undefined;
+        },
+      };
+    };
+  }
+
+  class ConfigHostFileService extends Disposable implements IHostFileService {
+    declare readonly _serviceBrand: undefined;
+    chooseDirectory: IHostFileService['chooseDirectory'] = async () => '/workspace/batonai';
+    chooseWorkspaceResource: IHostFileService['chooseWorkspaceResource'] = async () => undefined;
+    openDirectoryInEditor: IHostFileService['openDirectoryInEditor'] = async () => undefined;
+    getPathForFile: IHostFileService['getPathForFile'] = () => undefined;
+  }
+
+  class ConfigDaemonStreamService extends Disposable implements IDaemonStreamService {
+    declare readonly _serviceBrand: undefined;
+    status: IDaemonStreamService['status'] = 'connected';
+    start: IDaemonStreamService['start'] = () => {};
+    onDidChangeStatus: IDaemonStreamService['onDidChangeStatus'] = () => ({ dispose() {} });
+    onResync: IDaemonStreamService['onResync'] = () => ({ dispose() {} });
+    subscribe: IDaemonStreamService['subscribe'] = () => ({
+      ready: Promise.resolve(true),
+      dispose() {},
+    });
+  }
+
+  class ConfigSessionDraftDataService extends Disposable implements ISessionDraftDataService {
+    declare readonly _serviceBrand: undefined;
+    read: ISessionDraftDataService['read'] = () => undefined;
+    save: ISessionDraftDataService['save'] = () => {};
+    remove: ISessionDraftDataService['remove'] = () => {};
+  }
+
+  class ConfigDelegationDataService extends Disposable implements IDelegationDataService {
+    declare readonly _serviceBrand: undefined;
+    getTasks: IDelegationDataService['getTasks'] = async () =>
+      delegationScenario ? [delegation] : [];
+    listSummaries: IDelegationDataService['listSummaries'] = async () =>
+      delegationScenario ? [{ parent: delegation.parent, running: 1, waiting: 1 }] : [];
+    listTargets: IDelegationDataService['listTargets'] = async () => [delegation.target];
+    listGrantUses: IDelegationDataService['listGrantUses'] = async () => [];
+    answerQuestion: IDelegationDataService['answerQuestion'] = async () => {};
+    answerApproval: IDelegationDataService['answerApproval'] = async () => {};
+    subscribe: IDelegationDataService['subscribe'] = () => ({
+      ready: Promise.resolve(true),
+      dispose() {},
+    });
+  }
+
   const registry = configureLifecycle(new ServiceRegistry())
     .register(IAgentDataService, ConfigAgentDataService)
     .register(ISkillDataService, ConfigSkillDataService)
@@ -223,7 +531,15 @@ export async function prepareAgentConfigFixture(
     .register(IDaemonInfoDataService, ConfigDaemonInfoDataService)
     .register(IProviderDataService, ConfigProviderDataService)
     .register(IFileDataService, ConfigFileDataService);
-  const container = new InstantiationService(configureAgentFeature(registry));
+  const withChat = registry
+    .register(IDelegationDataService, ConfigDelegationDataService)
+    .register(ISessionDraftDataService, ConfigSessionDraftDataService)
+    .register(IDaemonStreamService, ConfigDaemonStreamService)
+    .register(IHostFileService, ConfigHostFileService)
+    .register(IAgentSessionDataService, ConfigAgentSessionDataService);
+  const container = new InstantiationService(
+    configureAgentFeature(configureDelegationBase(configureSessionBase(withChat))),
+  );
   const feature = getService(container, IAgentService);
   await feature.loadProviderCatalog();
   await feature.refreshList('agents');
@@ -239,6 +555,20 @@ export async function prepareAgentConfigFixture(
       kind: 'entry',
       path: 'feedback/pr-review-style.md',
     });
+  }
+  holds.add(feature.openChats(agent.agentId));
+  getService(container, IDelegationBaseService).start();
+  if (scenario === 'chat' || delegationScenario || standaloneApproval) {
+    holds.add(feature.openChat(agent.agentId, chat.agentSessionId));
+    await getService(container, ISessionBaseService).ready(`agent-session:${chat.agentSessionId}`);
+  }
+  if (scenario === 'chat-new') {
+    holds.add(feature.openNewChat(agent.agentId));
+    await feature.chooseChatDirectory(agent.agentId);
+    getService(container, ISessionBaseService).setComposerText(
+      `agent-chat-new:${agent.agentId}`,
+      '请审查登录模块，重点检查错误恢复路径。',
+    );
   }
   prepared = true;
   return {

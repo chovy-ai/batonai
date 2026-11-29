@@ -9,6 +9,8 @@ package daemonv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -22,11 +24,11 @@ const (
 )
 
 type DelegationCaller struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	Token          string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	Token         string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DelegationCaller) Reset() {
@@ -59,9 +61,9 @@ func (*DelegationCaller) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *DelegationCaller) GetConversationId() string {
+func (x *DelegationCaller) GetSessionId() string {
 	if x != nil {
-		return x.ConversationId
+		return x.SessionId
 	}
 	return ""
 }
@@ -75,8 +77,11 @@ func (x *DelegationCaller) GetToken() string {
 
 type DelegationTarget struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Provider      string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
-	Models        []*ProviderModel       `protobuf:"bytes,2,rep,name=models,proto3" json:"models,omitempty"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Models        []*ProviderModel       `protobuf:"bytes,5,rep,name=models,proto3" json:"models,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -111,9 +116,30 @@ func (*DelegationTarget) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *DelegationTarget) GetProvider() string {
+func (x *DelegationTarget) GetKind() string {
 	if x != nil {
-		return x.Provider
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *DelegationTarget) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DelegationTarget) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DelegationTarget) GetDescription() string {
+	if x != nil {
+		return x.Description
 	}
 	return ""
 }
@@ -125,33 +151,29 @@ func (x *DelegationTarget) GetModels() []*ProviderModel {
 	return nil
 }
 
-type Delegation struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	Title          string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Provider       string                 `protobuf:"bytes,3,opt,name=provider,proto3" json:"provider,omitempty"`
-	// in_progress, completed, failed or cancelled, as the parent's delegation item.
-	Status        string  `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
-	Result        string  `protobuf:"bytes,5,opt,name=result,proto3" json:"result,omitempty"`
-	Error         *Reason `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+type DelegationOwner struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	AgentId       string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *Delegation) Reset() {
-	*x = Delegation{}
+func (x *DelegationOwner) Reset() {
+	*x = DelegationOwner{}
 	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *Delegation) String() string {
+func (x *DelegationOwner) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*Delegation) ProtoMessage() {}
+func (*DelegationOwner) ProtoMessage() {}
 
-func (x *Delegation) ProtoReflect() protoreflect.Message {
+func (x *DelegationOwner) ProtoReflect() protoreflect.Message {
 	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -163,51 +185,562 @@ func (x *Delegation) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use Delegation.ProtoReflect.Descriptor instead.
-func (*Delegation) Descriptor() ([]byte, []int) {
+// Deprecated: Use DelegationOwner.ProtoReflect.Descriptor instead.
+func (*DelegationOwner) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *Delegation) GetConversationId() string {
+func (x *DelegationOwner) GetKind() string {
 	if x != nil {
-		return x.ConversationId
+		return x.Kind
 	}
 	return ""
 }
 
-func (x *Delegation) GetTitle() string {
+func (x *DelegationOwner) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DelegationOwner) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+type DelegationQuestion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Route         string                 `protobuf:"bytes,1,opt,name=route,proto3" json:"route,omitempty"`
+	Note          string                 `protobuf:"bytes,2,opt,name=note,proto3" json:"note,omitempty"`
+	AnsweredBy    string                 `protobuf:"bytes,3,opt,name=answered_by,json=answeredBy,proto3" json:"answered_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationQuestion) Reset() {
+	*x = DelegationQuestion{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationQuestion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationQuestion) ProtoMessage() {}
+
+func (x *DelegationQuestion) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationQuestion.ProtoReflect.Descriptor instead.
+func (*DelegationQuestion) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *DelegationQuestion) GetRoute() string {
+	if x != nil {
+		return x.Route
+	}
+	return ""
+}
+
+func (x *DelegationQuestion) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *DelegationQuestion) GetAnsweredBy() string {
+	if x != nil {
+		return x.AnsweredBy
+	}
+	return ""
+}
+
+type DelegationTask struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	TaskId             string                 `protobuf:"bytes,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	Parent             *DelegationOwner       `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	Owner              *DelegationOwner       `protobuf:"bytes,3,opt,name=owner,proto3" json:"owner,omitempty"`
+	Target             *DelegationTarget      `protobuf:"bytes,4,opt,name=target,proto3" json:"target,omitempty"`
+	Title              string                 `protobuf:"bytes,5,opt,name=title,proto3" json:"title,omitempty"`
+	Status             string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
+	Rounds             int32                  `protobuf:"varint,7,opt,name=rounds,proto3" json:"rounds,omitempty"`
+	Interaction        *Interaction           `protobuf:"bytes,8,opt,name=interaction,proto3" json:"interaction,omitempty"`
+	Question           *DelegationQuestion    `protobuf:"bytes,9,opt,name=question,proto3" json:"question,omitempty"`
+	LastMessagePreview string                 `protobuf:"bytes,10,opt,name=last_message_preview,json=lastMessagePreview,proto3" json:"last_message_preview,omitempty"`
+	GrantUses          int32                  `protobuf:"varint,11,opt,name=grant_uses,json=grantUses,proto3" json:"grant_uses,omitempty"`
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *DelegationTask) Reset() {
+	*x = DelegationTask{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationTask) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationTask) ProtoMessage() {}
+
+func (x *DelegationTask) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationTask.ProtoReflect.Descriptor instead.
+func (*DelegationTask) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *DelegationTask) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *DelegationTask) GetParent() *DelegationOwner {
+	if x != nil {
+		return x.Parent
+	}
+	return nil
+}
+
+func (x *DelegationTask) GetOwner() *DelegationOwner {
+	if x != nil {
+		return x.Owner
+	}
+	return nil
+}
+
+func (x *DelegationTask) GetTarget() *DelegationTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *DelegationTask) GetTitle() string {
 	if x != nil {
 		return x.Title
 	}
 	return ""
 }
 
-func (x *Delegation) GetProvider() string {
-	if x != nil {
-		return x.Provider
-	}
-	return ""
-}
-
-func (x *Delegation) GetStatus() string {
+func (x *DelegationTask) GetStatus() string {
 	if x != nil {
 		return x.Status
 	}
 	return ""
 }
 
-func (x *Delegation) GetResult() string {
+func (x *DelegationTask) GetRounds() int32 {
 	if x != nil {
-		return x.Result
+		return x.Rounds
+	}
+	return 0
+}
+
+func (x *DelegationTask) GetInteraction() *Interaction {
+	if x != nil {
+		return x.Interaction
+	}
+	return nil
+}
+
+func (x *DelegationTask) GetQuestion() *DelegationQuestion {
+	if x != nil {
+		return x.Question
+	}
+	return nil
+}
+
+func (x *DelegationTask) GetLastMessagePreview() string {
+	if x != nil {
+		return x.LastMessagePreview
 	}
 	return ""
 }
 
-func (x *Delegation) GetError() *Reason {
+func (x *DelegationTask) GetGrantUses() int32 {
+	if x != nil {
+		return x.GrantUses
+	}
+	return 0
+}
+
+func (x *DelegationTask) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type DelegationSummary struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        *DelegationOwner       `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Running       int32                  `protobuf:"varint,2,opt,name=running,proto3" json:"running,omitempty"`
+	Waiting       int32                  `protobuf:"varint,3,opt,name=waiting,proto3" json:"waiting,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationSummary) Reset() {
+	*x = DelegationSummary{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationSummary) ProtoMessage() {}
+
+func (x *DelegationSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationSummary.ProtoReflect.Descriptor instead.
+func (*DelegationSummary) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *DelegationSummary) GetParent() *DelegationOwner {
+	if x != nil {
+		return x.Parent
+	}
+	return nil
+}
+
+func (x *DelegationSummary) GetRunning() int32 {
+	if x != nil {
+		return x.Running
+	}
+	return 0
+}
+
+func (x *DelegationSummary) GetWaiting() int32 {
+	if x != nil {
+		return x.Waiting
+	}
+	return 0
+}
+
+type DelegationGrantUse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InteractionId string                 `protobuf:"bytes,1,opt,name=interaction_id,json=interactionId,proto3" json:"interaction_id,omitempty"`
+	Action        string                 `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
+	Pattern       string                 `protobuf:"bytes,3,opt,name=pattern,proto3" json:"pattern,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationGrantUse) Reset() {
+	*x = DelegationGrantUse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationGrantUse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationGrantUse) ProtoMessage() {}
+
+func (x *DelegationGrantUse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationGrantUse.ProtoReflect.Descriptor instead.
+func (*DelegationGrantUse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DelegationGrantUse) GetInteractionId() string {
+	if x != nil {
+		return x.InteractionId
+	}
+	return ""
+}
+
+func (x *DelegationGrantUse) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *DelegationGrantUse) GetPattern() string {
+	if x != nil {
+		return x.Pattern
+	}
+	return ""
+}
+
+func (x *DelegationGrantUse) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type DelegationResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	Error         *Reason                `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationResult) Reset() {
+	*x = DelegationResult{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationResult) ProtoMessage() {}
+
+func (x *DelegationResult) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationResult.ProtoReflect.Descriptor instead.
+func (*DelegationResult) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DelegationResult) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *DelegationResult) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *DelegationResult) GetError() *Reason {
 	if x != nil {
 		return x.Error
 	}
 	return nil
+}
+
+type DelegationStep struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	Command       string                 `protobuf:"bytes,4,opt,name=command,proto3" json:"command,omitempty"`
+	ExitCode      *int32                 `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3,oneof" json:"exit_code,omitempty"`
+	Paths         []string               `protobuf:"bytes,6,rep,name=paths,proto3" json:"paths,omitempty"`
+	Tool          string                 `protobuf:"bytes,7,opt,name=tool,proto3" json:"tool,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationStep) Reset() {
+	*x = DelegationStep{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationStep) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationStep) ProtoMessage() {}
+
+func (x *DelegationStep) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationStep.ProtoReflect.Descriptor instead.
+func (*DelegationStep) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *DelegationStep) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *DelegationStep) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *DelegationStep) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *DelegationStep) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *DelegationStep) GetExitCode() int32 {
+	if x != nil && x.ExitCode != nil {
+		return *x.ExitCode
+	}
+	return 0
+}
+
+func (x *DelegationStep) GetPaths() []string {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+func (x *DelegationStep) GetTool() string {
+	if x != nil {
+		return x.Tool
+	}
+	return ""
+}
+
+type DelegationStepDetail struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Step          *DelegationStep        `protobuf:"bytes,1,opt,name=step,proto3" json:"step,omitempty"`
+	Content       string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	OmittedBytes  int32                  `protobuf:"varint,3,opt,name=omitted_bytes,json=omittedBytes,proto3" json:"omitted_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationStepDetail) Reset() {
+	*x = DelegationStepDetail{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationStepDetail) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationStepDetail) ProtoMessage() {}
+
+func (x *DelegationStepDetail) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationStepDetail.ProtoReflect.Descriptor instead.
+func (*DelegationStepDetail) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DelegationStepDetail) GetStep() *DelegationStep {
+	if x != nil {
+		return x.Step
+	}
+	return nil
+}
+
+func (x *DelegationStepDetail) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *DelegationStepDetail) GetOmittedBytes() int32 {
+	if x != nil {
+		return x.OmittedBytes
+	}
+	return 0
 }
 
 type ListTargetsRequest struct {
@@ -219,7 +752,7 @@ type ListTargetsRequest struct {
 
 func (x *ListTargetsRequest) Reset() {
 	*x = ListTargetsRequest{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[3]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -231,7 +764,7 @@ func (x *ListTargetsRequest) String() string {
 func (*ListTargetsRequest) ProtoMessage() {}
 
 func (x *ListTargetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[3]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -244,80 +777,12 @@ func (x *ListTargetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTargetsRequest.ProtoReflect.Descriptor instead.
 func (*ListTargetsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{3}
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListTargetsRequest) GetCaller() *DelegationCaller {
 	if x != nil {
 		return x.Caller
-	}
-	return nil
-}
-
-type ListTargetsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
-	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Data          *ListTargetsData       `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListTargetsResponse) Reset() {
-	*x = ListTargetsResponse{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListTargetsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListTargetsResponse) ProtoMessage() {}
-
-func (x *ListTargetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListTargetsResponse.ProtoReflect.Descriptor instead.
-func (*ListTargetsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *ListTargetsResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *ListTargetsResponse) GetMsg() string {
-	if x != nil {
-		return x.Msg
-	}
-	return ""
-}
-
-func (x *ListTargetsResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *ListTargetsResponse) GetData() *ListTargetsData {
-	if x != nil {
-		return x.Data
 	}
 	return nil
 }
@@ -331,7 +796,7 @@ type ListTargetsData struct {
 
 func (x *ListTargetsData) Reset() {
 	*x = ListTargetsData{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[5]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -343,7 +808,7 @@ func (x *ListTargetsData) String() string {
 func (*ListTargetsData) ProtoMessage() {}
 
 func (x *ListTargetsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[5]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -356,7 +821,7 @@ func (x *ListTargetsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTargetsData.ProtoReflect.Descriptor instead.
 func (*ListTargetsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{5}
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListTargetsData) GetTargets() []*DelegationTarget {
@@ -369,18 +834,19 @@ func (x *ListTargetsData) GetTargets() []*DelegationTarget {
 type CreateDelegationRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Caller          *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
-	Provider        string                 `protobuf:"bytes,2,opt,name=provider,proto3" json:"provider,omitempty"`
+	Target          *DelegationTarget      `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
 	Task            string                 `protobuf:"bytes,3,opt,name=task,proto3" json:"task,omitempty"`
 	Title           string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
 	Model           string                 `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`
 	ReasoningEffort string                 `protobuf:"bytes,6,opt,name=reasoning_effort,json=reasoningEffort,proto3" json:"reasoning_effort,omitempty"`
+	Paths           []*PathRef             `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CreateDelegationRequest) Reset() {
 	*x = CreateDelegationRequest{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[6]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -392,7 +858,7 @@ func (x *CreateDelegationRequest) String() string {
 func (*CreateDelegationRequest) ProtoMessage() {}
 
 func (x *CreateDelegationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[6]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -405,7 +871,7 @@ func (x *CreateDelegationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDelegationRequest.ProtoReflect.Descriptor instead.
 func (*CreateDelegationRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{6}
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreateDelegationRequest) GetCaller() *DelegationCaller {
@@ -415,11 +881,11 @@ func (x *CreateDelegationRequest) GetCaller() *DelegationCaller {
 	return nil
 }
 
-func (x *CreateDelegationRequest) GetProvider() string {
+func (x *CreateDelegationRequest) GetTarget() *DelegationTarget {
 	if x != nil {
-		return x.Provider
+		return x.Target
 	}
-	return ""
+	return nil
 }
 
 func (x *CreateDelegationRequest) GetTask() string {
@@ -450,6 +916,1086 @@ func (x *CreateDelegationRequest) GetReasoningEffort() string {
 	return ""
 }
 
+func (x *CreateDelegationRequest) GetPaths() []*PathRef {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+type CreateDelegationData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Task          *DelegationTask        `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateDelegationData) Reset() {
+	*x = CreateDelegationData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateDelegationData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateDelegationData) ProtoMessage() {}
+
+func (x *CreateDelegationData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateDelegationData.ProtoReflect.Descriptor instead.
+func (*CreateDelegationData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CreateDelegationData) GetTask() *DelegationTask {
+	if x != nil {
+		return x.Task
+	}
+	return nil
+}
+
+type SendDelegationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Caller        *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
+	TaskId        string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	Paths         []*PathRef             `protobuf:"bytes,4,rep,name=paths,proto3" json:"paths,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendDelegationRequest) Reset() {
+	*x = SendDelegationRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendDelegationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendDelegationRequest) ProtoMessage() {}
+
+func (x *SendDelegationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendDelegationRequest.ProtoReflect.Descriptor instead.
+func (*SendDelegationRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SendDelegationRequest) GetCaller() *DelegationCaller {
+	if x != nil {
+		return x.Caller
+	}
+	return nil
+}
+
+func (x *SendDelegationRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *SendDelegationRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *SendDelegationRequest) GetPaths() []*PathRef {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+type SendDelegationData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Task          *DelegationTask        `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendDelegationData) Reset() {
+	*x = SendDelegationData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendDelegationData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendDelegationData) ProtoMessage() {}
+
+func (x *SendDelegationData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendDelegationData.ProtoReflect.Descriptor instead.
+func (*SendDelegationData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SendDelegationData) GetTask() *DelegationTask {
+	if x != nil {
+		return x.Task
+	}
+	return nil
+}
+
+type ReadDelegationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Caller        *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
+	TaskId        string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	View          string                 `protobuf:"bytes,3,opt,name=view,proto3" json:"view,omitempty"`
+	Round         int32                  `protobuf:"varint,4,opt,name=round,proto3" json:"round,omitempty"`
+	StepId        string                 `protobuf:"bytes,5,opt,name=step_id,json=stepId,proto3" json:"step_id,omitempty"`
+	After         string                 `protobuf:"bytes,6,opt,name=after,proto3" json:"after,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadDelegationRequest) Reset() {
+	*x = ReadDelegationRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadDelegationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadDelegationRequest) ProtoMessage() {}
+
+func (x *ReadDelegationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadDelegationRequest.ProtoReflect.Descriptor instead.
+func (*ReadDelegationRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ReadDelegationRequest) GetCaller() *DelegationCaller {
+	if x != nil {
+		return x.Caller
+	}
+	return nil
+}
+
+func (x *ReadDelegationRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *ReadDelegationRequest) GetView() string {
+	if x != nil {
+		return x.View
+	}
+	return ""
+}
+
+func (x *ReadDelegationRequest) GetRound() int32 {
+	if x != nil {
+		return x.Round
+	}
+	return 0
+}
+
+func (x *ReadDelegationRequest) GetStepId() string {
+	if x != nil {
+		return x.StepId
+	}
+	return ""
+}
+
+func (x *ReadDelegationRequest) GetAfter() string {
+	if x != nil {
+		return x.After
+	}
+	return ""
+}
+
+type ReadDelegationData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Task          *DelegationTask        `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
+	Result        *DelegationResult      `protobuf:"bytes,2,opt,name=result,proto3" json:"result,omitempty"`
+	Steps         []*DelegationStep      `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
+	Next          string                 `protobuf:"bytes,4,opt,name=next,proto3" json:"next,omitempty"`
+	Step          *DelegationStepDetail  `protobuf:"bytes,5,opt,name=step,proto3" json:"step,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadDelegationData) Reset() {
+	*x = ReadDelegationData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadDelegationData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadDelegationData) ProtoMessage() {}
+
+func (x *ReadDelegationData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadDelegationData.ProtoReflect.Descriptor instead.
+func (*ReadDelegationData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ReadDelegationData) GetTask() *DelegationTask {
+	if x != nil {
+		return x.Task
+	}
+	return nil
+}
+
+func (x *ReadDelegationData) GetResult() *DelegationResult {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+func (x *ReadDelegationData) GetSteps() []*DelegationStep {
+	if x != nil {
+		return x.Steps
+	}
+	return nil
+}
+
+func (x *ReadDelegationData) GetNext() string {
+	if x != nil {
+		return x.Next
+	}
+	return ""
+}
+
+func (x *ReadDelegationData) GetStep() *DelegationStepDetail {
+	if x != nil {
+		return x.Step
+	}
+	return nil
+}
+
+type CancelDelegationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Caller        *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
+	TaskId        string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelDelegationRequest) Reset() {
+	*x = CancelDelegationRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelDelegationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelDelegationRequest) ProtoMessage() {}
+
+func (x *CancelDelegationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelDelegationRequest.ProtoReflect.Descriptor instead.
+func (*CancelDelegationRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CancelDelegationRequest) GetCaller() *DelegationCaller {
+	if x != nil {
+		return x.Caller
+	}
+	return nil
+}
+
+func (x *CancelDelegationRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+type CancelDelegationData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Task          *DelegationTask        `protobuf:"bytes,1,opt,name=task,proto3" json:"task,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelDelegationData) Reset() {
+	*x = CancelDelegationData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelDelegationData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelDelegationData) ProtoMessage() {}
+
+func (x *CancelDelegationData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelDelegationData.ProtoReflect.Descriptor instead.
+func (*CancelDelegationData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *CancelDelegationData) GetTask() *DelegationTask {
+	if x != nil {
+		return x.Task
+	}
+	return nil
+}
+
+type AnswerDelegationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Caller        *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
+	TaskId        string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	InteractionId string                 `protobuf:"bytes,3,opt,name=interaction_id,json=interactionId,proto3" json:"interaction_id,omitempty"`
+	// Provider-neutral question answers encoded as the existing answer JSON.
+	Answers       string `protobuf:"bytes,4,opt,name=answers,proto3" json:"answers,omitempty"`
+	Handover      bool   `protobuf:"varint,5,opt,name=handover,proto3" json:"handover,omitempty"`
+	Note          string `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerDelegationRequest) Reset() {
+	*x = AnswerDelegationRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerDelegationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerDelegationRequest) ProtoMessage() {}
+
+func (x *AnswerDelegationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerDelegationRequest.ProtoReflect.Descriptor instead.
+func (*AnswerDelegationRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *AnswerDelegationRequest) GetCaller() *DelegationCaller {
+	if x != nil {
+		return x.Caller
+	}
+	return nil
+}
+
+func (x *AnswerDelegationRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *AnswerDelegationRequest) GetInteractionId() string {
+	if x != nil {
+		return x.InteractionId
+	}
+	return ""
+}
+
+func (x *AnswerDelegationRequest) GetAnswers() string {
+	if x != nil {
+		return x.Answers
+	}
+	return ""
+}
+
+func (x *AnswerDelegationRequest) GetHandover() bool {
+	if x != nil {
+		return x.Handover
+	}
+	return false
+}
+
+func (x *AnswerDelegationRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+type AnswerDelegationData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Applied       bool                   `protobuf:"varint,1,opt,name=applied,proto3" json:"applied,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerDelegationData) Reset() {
+	*x = AnswerDelegationData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerDelegationData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerDelegationData) ProtoMessage() {}
+
+func (x *AnswerDelegationData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerDelegationData.ProtoReflect.Descriptor instead.
+func (*AnswerDelegationData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AnswerDelegationData) GetApplied() bool {
+	if x != nil {
+		return x.Applied
+	}
+	return false
+}
+
+type GetTasksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskIds       []string               `protobuf:"bytes,1,rep,name=task_ids,json=taskIds,proto3" json:"task_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTasksRequest) Reset() {
+	*x = GetTasksRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTasksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTasksRequest) ProtoMessage() {}
+
+func (x *GetTasksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTasksRequest.ProtoReflect.Descriptor instead.
+func (*GetTasksRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *GetTasksRequest) GetTaskIds() []string {
+	if x != nil {
+		return x.TaskIds
+	}
+	return nil
+}
+
+type GetTasksData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tasks         []*DelegationTask      `protobuf:"bytes,1,rep,name=tasks,proto3" json:"tasks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTasksData) Reset() {
+	*x = GetTasksData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTasksData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTasksData) ProtoMessage() {}
+
+func (x *GetTasksData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTasksData.ProtoReflect.Descriptor instead.
+func (*GetTasksData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *GetTasksData) GetTasks() []*DelegationTask {
+	if x != nil {
+		return x.Tasks
+	}
+	return nil
+}
+
+type ListSummariesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSummariesRequest) Reset() {
+	*x = ListSummariesRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSummariesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSummariesRequest) ProtoMessage() {}
+
+func (x *ListSummariesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSummariesRequest.ProtoReflect.Descriptor instead.
+func (*ListSummariesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{24}
+}
+
+type ListSummariesData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Summaries     []*DelegationSummary   `protobuf:"bytes,1,rep,name=summaries,proto3" json:"summaries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSummariesData) Reset() {
+	*x = ListSummariesData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSummariesData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSummariesData) ProtoMessage() {}
+
+func (x *ListSummariesData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSummariesData.ProtoReflect.Descriptor instead.
+func (*ListSummariesData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ListSummariesData) GetSummaries() []*DelegationSummary {
+	if x != nil {
+		return x.Summaries
+	}
+	return nil
+}
+
+type DelegationServiceListTargetsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationServiceListTargetsRequest) Reset() {
+	*x = DelegationServiceListTargetsRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationServiceListTargetsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationServiceListTargetsRequest) ProtoMessage() {}
+
+func (x *DelegationServiceListTargetsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationServiceListTargetsRequest.ProtoReflect.Descriptor instead.
+func (*DelegationServiceListTargetsRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{26}
+}
+
+type DelegationServiceListTargetsData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Targets       []*DelegationTarget    `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationServiceListTargetsData) Reset() {
+	*x = DelegationServiceListTargetsData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationServiceListTargetsData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationServiceListTargetsData) ProtoMessage() {}
+
+func (x *DelegationServiceListTargetsData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationServiceListTargetsData.ProtoReflect.Descriptor instead.
+func (*DelegationServiceListTargetsData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *DelegationServiceListTargetsData) GetTargets() []*DelegationTarget {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+type AnswerQuestionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        string                 `protobuf:"bytes,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	InteractionId string                 `protobuf:"bytes,2,opt,name=interaction_id,json=interactionId,proto3" json:"interaction_id,omitempty"`
+	Answers       string                 `protobuf:"bytes,3,opt,name=answers,proto3" json:"answers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerQuestionRequest) Reset() {
+	*x = AnswerQuestionRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerQuestionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerQuestionRequest) ProtoMessage() {}
+
+func (x *AnswerQuestionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerQuestionRequest.ProtoReflect.Descriptor instead.
+func (*AnswerQuestionRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *AnswerQuestionRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *AnswerQuestionRequest) GetInteractionId() string {
+	if x != nil {
+		return x.InteractionId
+	}
+	return ""
+}
+
+func (x *AnswerQuestionRequest) GetAnswers() string {
+	if x != nil {
+		return x.Answers
+	}
+	return ""
+}
+
+type AnswerApprovalRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        string                 `protobuf:"bytes,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	InteractionId string                 `protobuf:"bytes,2,opt,name=interaction_id,json=interactionId,proto3" json:"interaction_id,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	Scope         string                 `protobuf:"bytes,4,opt,name=scope,proto3" json:"scope,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerApprovalRequest) Reset() {
+	*x = AnswerApprovalRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerApprovalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerApprovalRequest) ProtoMessage() {}
+
+func (x *AnswerApprovalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerApprovalRequest.ProtoReflect.Descriptor instead.
+func (*AnswerApprovalRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *AnswerApprovalRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *AnswerApprovalRequest) GetInteractionId() string {
+	if x != nil {
+		return x.InteractionId
+	}
+	return ""
+}
+
+func (x *AnswerApprovalRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *AnswerApprovalRequest) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+type ListGrantUsesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        string                 `protobuf:"bytes,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGrantUsesRequest) Reset() {
+	*x = ListGrantUsesRequest{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGrantUsesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGrantUsesRequest) ProtoMessage() {}
+
+func (x *ListGrantUsesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGrantUsesRequest.ProtoReflect.Descriptor instead.
+func (*ListGrantUsesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ListGrantUsesRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+type ListGrantUsesData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Uses          []*DelegationGrantUse  `protobuf:"bytes,1,rep,name=uses,proto3" json:"uses,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGrantUsesData) Reset() {
+	*x = ListGrantUsesData{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGrantUsesData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGrantUsesData) ProtoMessage() {}
+
+func (x *ListGrantUsesData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGrantUsesData.ProtoReflect.Descriptor instead.
+func (*ListGrantUsesData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ListGrantUsesData) GetUses() []*DelegationGrantUse {
+	if x != nil {
+		return x.Uses
+	}
+	return nil
+}
+
+type ListTargetsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListTargetsData       `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListTargetsResponse) Reset() {
+	*x = ListTargetsResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListTargetsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListTargetsResponse) ProtoMessage() {}
+
+func (x *ListTargetsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListTargetsResponse.ProtoReflect.Descriptor instead.
+func (*ListTargetsResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ListTargetsResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListTargetsResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListTargetsResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListTargetsResponse) GetData() *ListTargetsData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 type CreateDelegationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -462,7 +2008,7 @@ type CreateDelegationResponse struct {
 
 func (x *CreateDelegationResponse) Reset() {
 	*x = CreateDelegationResponse{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[7]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -474,7 +2020,7 @@ func (x *CreateDelegationResponse) String() string {
 func (*CreateDelegationResponse) ProtoMessage() {}
 
 func (x *CreateDelegationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[7]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -487,7 +2033,7 @@ func (x *CreateDelegationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDelegationResponse.ProtoReflect.Descriptor instead.
 func (*CreateDelegationResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{7}
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *CreateDelegationResponse) GetCode() int32 {
@@ -518,28 +2064,31 @@ func (x *CreateDelegationResponse) GetData() *CreateDelegationData {
 	return nil
 }
 
-type CreateDelegationData struct {
+type SendDelegationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Delegation    *Delegation            `protobuf:"bytes,1,opt,name=delegation,proto3" json:"delegation,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *SendDelegationData    `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateDelegationData) Reset() {
-	*x = CreateDelegationData{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[8]
+func (x *SendDelegationResponse) Reset() {
+	*x = SendDelegationResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateDelegationData) String() string {
+func (x *SendDelegationResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateDelegationData) ProtoMessage() {}
+func (*SendDelegationResponse) ProtoMessage() {}
 
-func (x *CreateDelegationData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[8]
+func (x *SendDelegationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -550,68 +2099,37 @@ func (x *CreateDelegationData) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateDelegationData.ProtoReflect.Descriptor instead.
-func (*CreateDelegationData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{8}
+// Deprecated: Use SendDelegationResponse.ProtoReflect.Descriptor instead.
+func (*SendDelegationResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{34}
 }
 
-func (x *CreateDelegationData) GetDelegation() *Delegation {
+func (x *SendDelegationResponse) GetCode() int32 {
 	if x != nil {
-		return x.Delegation
+		return x.Code
 	}
-	return nil
+	return 0
 }
 
-type ReadDelegationRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Caller         *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
-	ConversationId string                 `protobuf:"bytes,2,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *ReadDelegationRequest) Reset() {
-	*x = ReadDelegationRequest{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReadDelegationRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReadDelegationRequest) ProtoMessage() {}
-
-func (x *ReadDelegationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[9]
+func (x *SendDelegationResponse) GetMsg() string {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ReadDelegationRequest.ProtoReflect.Descriptor instead.
-func (*ReadDelegationRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *ReadDelegationRequest) GetCaller() *DelegationCaller {
-	if x != nil {
-		return x.Caller
-	}
-	return nil
-}
-
-func (x *ReadDelegationRequest) GetConversationId() string {
-	if x != nil {
-		return x.ConversationId
+		return x.Msg
 	}
 	return ""
+}
+
+func (x *SendDelegationResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *SendDelegationResponse) GetData() *SendDelegationData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
 }
 
 type ReadDelegationResponse struct {
@@ -626,7 +2144,7 @@ type ReadDelegationResponse struct {
 
 func (x *ReadDelegationResponse) Reset() {
 	*x = ReadDelegationResponse{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -638,7 +2156,7 @@ func (x *ReadDelegationResponse) String() string {
 func (*ReadDelegationResponse) ProtoMessage() {}
 
 func (x *ReadDelegationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -651,7 +2169,7 @@ func (x *ReadDelegationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadDelegationResponse.ProtoReflect.Descriptor instead.
 func (*ReadDelegationResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{10}
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ReadDelegationResponse) GetCode() int32 {
@@ -682,102 +2200,6 @@ func (x *ReadDelegationResponse) GetData() *ReadDelegationData {
 	return nil
 }
 
-type ReadDelegationData struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Delegation    *Delegation            `protobuf:"bytes,1,opt,name=delegation,proto3" json:"delegation,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ReadDelegationData) Reset() {
-	*x = ReadDelegationData{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReadDelegationData) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReadDelegationData) ProtoMessage() {}
-
-func (x *ReadDelegationData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ReadDelegationData.ProtoReflect.Descriptor instead.
-func (*ReadDelegationData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *ReadDelegationData) GetDelegation() *Delegation {
-	if x != nil {
-		return x.Delegation
-	}
-	return nil
-}
-
-type CancelDelegationRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Caller         *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
-	ConversationId string                 `protobuf:"bytes,2,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *CancelDelegationRequest) Reset() {
-	*x = CancelDelegationRequest{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CancelDelegationRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CancelDelegationRequest) ProtoMessage() {}
-
-func (x *CancelDelegationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CancelDelegationRequest.ProtoReflect.Descriptor instead.
-func (*CancelDelegationRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *CancelDelegationRequest) GetCaller() *DelegationCaller {
-	if x != nil {
-		return x.Caller
-	}
-	return nil
-}
-
-func (x *CancelDelegationRequest) GetConversationId() string {
-	if x != nil {
-		return x.ConversationId
-	}
-	return ""
-}
-
 type CancelDelegationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -790,7 +2212,7 @@ type CancelDelegationResponse struct {
 
 func (x *CancelDelegationResponse) Reset() {
 	*x = CancelDelegationResponse{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -802,7 +2224,7 @@ func (x *CancelDelegationResponse) String() string {
 func (*CancelDelegationResponse) ProtoMessage() {}
 
 func (x *CancelDelegationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -815,7 +2237,7 @@ func (x *CancelDelegationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelDelegationResponse.ProtoReflect.Descriptor instead.
 func (*CancelDelegationResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{13}
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CancelDelegationResponse) GetCode() int32 {
@@ -846,28 +2268,31 @@ func (x *CancelDelegationResponse) GetData() *CancelDelegationData {
 	return nil
 }
 
-type CancelDelegationData struct {
+type AnswerDelegationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Delegation    *Delegation            `protobuf:"bytes,1,opt,name=delegation,proto3" json:"delegation,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *AnswerDelegationData  `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CancelDelegationData) Reset() {
-	*x = CancelDelegationData{}
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[14]
+func (x *AnswerDelegationResponse) Reset() {
+	*x = AnswerDelegationResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CancelDelegationData) String() string {
+func (x *AnswerDelegationResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CancelDelegationData) ProtoMessage() {}
+func (*AnswerDelegationResponse) ProtoMessage() {}
 
-func (x *CancelDelegationData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[14]
+func (x *AnswerDelegationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -878,14 +2303,443 @@ func (x *CancelDelegationData) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CancelDelegationData.ProtoReflect.Descriptor instead.
-func (*CancelDelegationData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{14}
+// Deprecated: Use AnswerDelegationResponse.ProtoReflect.Descriptor instead.
+func (*AnswerDelegationResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{37}
 }
 
-func (x *CancelDelegationData) GetDelegation() *Delegation {
+func (x *AnswerDelegationResponse) GetCode() int32 {
 	if x != nil {
-		return x.Delegation
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AnswerDelegationResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *AnswerDelegationResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *AnswerDelegationResponse) GetData() *AnswerDelegationData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type GetTasksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *GetTasksData          `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTasksResponse) Reset() {
+	*x = GetTasksResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTasksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTasksResponse) ProtoMessage() {}
+
+func (x *GetTasksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTasksResponse.ProtoReflect.Descriptor instead.
+func (*GetTasksResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *GetTasksResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetTasksResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *GetTasksResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *GetTasksResponse) GetData() *GetTasksData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListSummariesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListSummariesData     `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSummariesResponse) Reset() {
+	*x = ListSummariesResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSummariesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSummariesResponse) ProtoMessage() {}
+
+func (x *ListSummariesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSummariesResponse.ProtoReflect.Descriptor instead.
+func (*ListSummariesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *ListSummariesResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListSummariesResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListSummariesResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListSummariesResponse) GetData() *ListSummariesData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type DelegationServiceListTargetsResponse struct {
+	state         protoimpl.MessageState            `protogen:"open.v1"`
+	Code          int32                             `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                            `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                            `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *DelegationServiceListTargetsData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DelegationServiceListTargetsResponse) Reset() {
+	*x = DelegationServiceListTargetsResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DelegationServiceListTargetsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DelegationServiceListTargetsResponse) ProtoMessage() {}
+
+func (x *DelegationServiceListTargetsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DelegationServiceListTargetsResponse.ProtoReflect.Descriptor instead.
+func (*DelegationServiceListTargetsResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *DelegationServiceListTargetsResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DelegationServiceListTargetsResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *DelegationServiceListTargetsResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *DelegationServiceListTargetsResponse) GetData() *DelegationServiceListTargetsData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type AnswerQuestionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *emptypb.Empty         `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerQuestionResponse) Reset() {
+	*x = AnswerQuestionResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerQuestionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerQuestionResponse) ProtoMessage() {}
+
+func (x *AnswerQuestionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerQuestionResponse.ProtoReflect.Descriptor instead.
+func (*AnswerQuestionResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *AnswerQuestionResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AnswerQuestionResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *AnswerQuestionResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *AnswerQuestionResponse) GetData() *emptypb.Empty {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type AnswerApprovalResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *emptypb.Empty         `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerApprovalResponse) Reset() {
+	*x = AnswerApprovalResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerApprovalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerApprovalResponse) ProtoMessage() {}
+
+func (x *AnswerApprovalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerApprovalResponse.ProtoReflect.Descriptor instead.
+func (*AnswerApprovalResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *AnswerApprovalResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AnswerApprovalResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *AnswerApprovalResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *AnswerApprovalResponse) GetData() *emptypb.Empty {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListGrantUsesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListGrantUsesData     `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGrantUsesResponse) Reset() {
+	*x = ListGrantUsesResponse{}
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGrantUsesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGrantUsesResponse) ProtoMessage() {}
+
+func (x *ListGrantUsesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_delegation_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGrantUsesResponse.ProtoReflect.Descriptor instead.
+func (*ListGrantUsesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ListGrantUsesResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListGrantUsesResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListGrantUsesResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListGrantUsesResponse) GetData() *ListGrantUsesData {
+	if x != nil {
+		return x.Data
 	}
 	return nil
 }
@@ -894,75 +2748,215 @@ var File_batonai_daemon_v1_delegation_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_delegation_proto_rawDesc = "" +
 	"\n" +
-	"\"batonai/daemon/v1/delegation.proto\x12\x11batonai.daemon.v1\x1a*batonai/daemon/v1/agent_conversation.proto\x1a batonai/daemon/v1/provider.proto\"Q\n" +
-	"\x10DelegationCaller\x12'\n" +
-	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x14\n" +
-	"\x05token\x18\x02 \x01(\tR\x05token\"h\n" +
-	"\x10DelegationTarget\x12\x1a\n" +
-	"\bprovider\x18\x01 \x01(\tR\bprovider\x128\n" +
-	"\x06models\x18\x02 \x03(\v2 .batonai.daemon.v1.ProviderModelR\x06models\"\xc8\x01\n" +
+	"\"batonai/daemon/v1/delegation.proto\x12\x11batonai.daemon.v1\x1a*batonai/daemon/v1/agent_conversation.proto\x1a batonai/daemon/v1/provider.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"G\n" +
+	"\x10DelegationCaller\x12\x1d\n" +
 	"\n" +
-	"Delegation\x12'\n" +
-	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
-	"\bprovider\x18\x03 \x01(\tR\bprovider\x12\x16\n" +
-	"\x06status\x18\x04 \x01(\tR\x06status\x12\x16\n" +
-	"\x06result\x18\x05 \x01(\tR\x06result\x12/\n" +
-	"\x05error\x18\x06 \x01(\v2\x19.batonai.daemon.v1.ReasonR\x05error\"Q\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x14\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\"\xa6\x01\n" +
+	"\x10DelegationTarget\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x128\n" +
+	"\x06models\x18\x05 \x03(\v2 .batonai.daemon.v1.ProviderModelR\x06models\"P\n" +
+	"\x0fDelegationOwner\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12\x19\n" +
+	"\bagent_id\x18\x03 \x01(\tR\aagentId\"_\n" +
+	"\x12DelegationQuestion\x12\x14\n" +
+	"\x05route\x18\x01 \x01(\tR\x05route\x12\x12\n" +
+	"\x04note\x18\x02 \x01(\tR\x04note\x12\x1f\n" +
+	"\vanswered_by\x18\x03 \x01(\tR\n" +
+	"answeredBy\"\xb3\x04\n" +
+	"\x0eDelegationTask\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\tR\x06taskId\x12:\n" +
+	"\x06parent\x18\x02 \x01(\v2\".batonai.daemon.v1.DelegationOwnerR\x06parent\x128\n" +
+	"\x05owner\x18\x03 \x01(\v2\".batonai.daemon.v1.DelegationOwnerR\x05owner\x12;\n" +
+	"\x06target\x18\x04 \x01(\v2#.batonai.daemon.v1.DelegationTargetR\x06target\x12\x14\n" +
+	"\x05title\x18\x05 \x01(\tR\x05title\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\tR\x06status\x12\x16\n" +
+	"\x06rounds\x18\a \x01(\x05R\x06rounds\x12@\n" +
+	"\vinteraction\x18\b \x01(\v2\x1e.batonai.daemon.v1.InteractionR\vinteraction\x12A\n" +
+	"\bquestion\x18\t \x01(\v2%.batonai.daemon.v1.DelegationQuestionR\bquestion\x120\n" +
+	"\x14last_message_preview\x18\n" +
+	" \x01(\tR\x12lastMessagePreview\x12\x1d\n" +
+	"\n" +
+	"grant_uses\x18\v \x01(\x05R\tgrantUses\x129\n" +
+	"\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x83\x01\n" +
+	"\x11DelegationSummary\x12:\n" +
+	"\x06parent\x18\x01 \x01(\v2\".batonai.daemon.v1.DelegationOwnerR\x06parent\x12\x18\n" +
+	"\arunning\x18\x02 \x01(\x05R\arunning\x12\x18\n" +
+	"\awaiting\x18\x03 \x01(\x05R\awaiting\"\xa8\x01\n" +
+	"\x12DelegationGrantUse\x12%\n" +
+	"\x0einteraction_id\x18\x01 \x01(\tR\rinteractionId\x12\x16\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\x12\x18\n" +
+	"\apattern\x18\x03 \x01(\tR\apattern\x129\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"o\n" +
+	"\x10DelegationResult\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x12/\n" +
+	"\x05error\x18\x03 \x01(\v2\x19.batonai.daemon.v1.ReasonR\x05error\"\xc9\x01\n" +
+	"\x0eDelegationStep\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12\x18\n" +
+	"\acommand\x18\x04 \x01(\tR\acommand\x12 \n" +
+	"\texit_code\x18\x05 \x01(\x05H\x00R\bexitCode\x88\x01\x01\x12\x14\n" +
+	"\x05paths\x18\x06 \x03(\tR\x05paths\x12\x12\n" +
+	"\x04tool\x18\a \x01(\tR\x04toolB\f\n" +
+	"\n" +
+	"_exit_code\"\x8c\x01\n" +
+	"\x14DelegationStepDetail\x125\n" +
+	"\x04step\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationStepR\x04step\x12\x18\n" +
+	"\acontent\x18\x02 \x01(\tR\acontent\x12#\n" +
+	"\romitted_bytes\x18\x03 \x01(\x05R\fomittedBytes\"Q\n" +
 	"\x12ListTargetsRequest\x12;\n" +
-	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\"\x8e\x01\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\"P\n" +
+	"\x0fListTargetsData\x12=\n" +
+	"\atargets\x18\x01 \x03(\v2#.batonai.daemon.v1.DelegationTargetR\atargets\"\xb0\x02\n" +
+	"\x17CreateDelegationRequest\x12;\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12;\n" +
+	"\x06target\x18\x02 \x01(\v2#.batonai.daemon.v1.DelegationTargetR\x06target\x12\x12\n" +
+	"\x04task\x18\x03 \x01(\tR\x04task\x12\x14\n" +
+	"\x05title\x18\x04 \x01(\tR\x05title\x12\x14\n" +
+	"\x05model\x18\x05 \x01(\tR\x05model\x12)\n" +
+	"\x10reasoning_effort\x18\x06 \x01(\tR\x0freasoningEffort\x120\n" +
+	"\x05paths\x18\a \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\"M\n" +
+	"\x14CreateDelegationData\x125\n" +
+	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\xb3\x01\n" +
+	"\x15SendDelegationRequest\x12;\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\tR\x06taskId\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\x120\n" +
+	"\x05paths\x18\x04 \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\"K\n" +
+	"\x12SendDelegationData\x125\n" +
+	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\xc6\x01\n" +
+	"\x15ReadDelegationRequest\x12;\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\tR\x06taskId\x12\x12\n" +
+	"\x04view\x18\x03 \x01(\tR\x04view\x12\x14\n" +
+	"\x05round\x18\x04 \x01(\x05R\x05round\x12\x17\n" +
+	"\astep_id\x18\x05 \x01(\tR\x06stepId\x12\x14\n" +
+	"\x05after\x18\x06 \x01(\tR\x05after\"\x92\x02\n" +
+	"\x12ReadDelegationData\x125\n" +
+	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\x12;\n" +
+	"\x06result\x18\x02 \x01(\v2#.batonai.daemon.v1.DelegationResultR\x06result\x127\n" +
+	"\x05steps\x18\x03 \x03(\v2!.batonai.daemon.v1.DelegationStepR\x05steps\x12\x12\n" +
+	"\x04next\x18\x04 \x01(\tR\x04next\x12;\n" +
+	"\x04step\x18\x05 \x01(\v2'.batonai.daemon.v1.DelegationStepDetailR\x04step\"o\n" +
+	"\x17CancelDelegationRequest\x12;\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\tR\x06taskId\"M\n" +
+	"\x14CancelDelegationData\x125\n" +
+	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\xe0\x01\n" +
+	"\x17AnswerDelegationRequest\x12;\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\tR\x06taskId\x12%\n" +
+	"\x0einteraction_id\x18\x03 \x01(\tR\rinteractionId\x12\x18\n" +
+	"\aanswers\x18\x04 \x01(\tR\aanswers\x12\x1a\n" +
+	"\bhandover\x18\x05 \x01(\bR\bhandover\x12\x12\n" +
+	"\x04note\x18\x06 \x01(\tR\x04note\"0\n" +
+	"\x14AnswerDelegationData\x12\x18\n" +
+	"\aapplied\x18\x01 \x01(\bR\aapplied\",\n" +
+	"\x0fGetTasksRequest\x12\x19\n" +
+	"\btask_ids\x18\x01 \x03(\tR\ataskIds\"G\n" +
+	"\fGetTasksData\x127\n" +
+	"\x05tasks\x18\x01 \x03(\v2!.batonai.daemon.v1.DelegationTaskR\x05tasks\"\x16\n" +
+	"\x14ListSummariesRequest\"W\n" +
+	"\x11ListSummariesData\x12B\n" +
+	"\tsummaries\x18\x01 \x03(\v2$.batonai.daemon.v1.DelegationSummaryR\tsummaries\"%\n" +
+	"#DelegationServiceListTargetsRequest\"a\n" +
+	" DelegationServiceListTargetsData\x12=\n" +
+	"\atargets\x18\x01 \x03(\v2#.batonai.daemon.v1.DelegationTargetR\atargets\"q\n" +
+	"\x15AnswerQuestionRequest\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\tR\x06taskId\x12%\n" +
+	"\x0einteraction_id\x18\x02 \x01(\tR\rinteractionId\x12\x18\n" +
+	"\aanswers\x18\x03 \x01(\tR\aanswers\"\x85\x01\n" +
+	"\x15AnswerApprovalRequest\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\tR\x06taskId\x12%\n" +
+	"\x0einteraction_id\x18\x02 \x01(\tR\rinteractionId\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12\x14\n" +
+	"\x05scope\x18\x04 \x01(\tR\x05scope\"/\n" +
+	"\x14ListGrantUsesRequest\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\tR\x06taskId\"N\n" +
+	"\x11ListGrantUsesData\x129\n" +
+	"\x04uses\x18\x01 \x03(\v2%.batonai.daemon.v1.DelegationGrantUseR\x04uses\"\x8e\x01\n" +
 	"\x13ListTargetsResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x126\n" +
-	"\x04data\x18\x04 \x01(\v2\".batonai.daemon.v1.ListTargetsDataR\x04data\"P\n" +
-	"\x0fListTargetsData\x12=\n" +
-	"\atargets\x18\x01 \x03(\v2#.batonai.daemon.v1.DelegationTargetR\atargets\"\xdd\x01\n" +
-	"\x17CreateDelegationRequest\x12;\n" +
-	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12\x1a\n" +
-	"\bprovider\x18\x02 \x01(\tR\bprovider\x12\x12\n" +
-	"\x04task\x18\x03 \x01(\tR\x04task\x12\x14\n" +
-	"\x05title\x18\x04 \x01(\tR\x05title\x12\x14\n" +
-	"\x05model\x18\x05 \x01(\tR\x05model\x12)\n" +
-	"\x10reasoning_effort\x18\x06 \x01(\tR\x0freasoningEffort\"\x98\x01\n" +
+	"\x04data\x18\x04 \x01(\v2\".batonai.daemon.v1.ListTargetsDataR\x04data\"\x98\x01\n" +
 	"\x18CreateDelegationResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12;\n" +
-	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.CreateDelegationDataR\x04data\"U\n" +
-	"\x14CreateDelegationData\x12=\n" +
-	"\n" +
-	"delegation\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.DelegationR\n" +
-	"delegation\"}\n" +
-	"\x15ReadDelegationRequest\x12;\n" +
-	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12'\n" +
-	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\"\x94\x01\n" +
+	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.CreateDelegationDataR\x04data\"\x94\x01\n" +
+	"\x16SendDelegationResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x129\n" +
+	"\x04data\x18\x04 \x01(\v2%.batonai.daemon.v1.SendDelegationDataR\x04data\"\x94\x01\n" +
 	"\x16ReadDelegationResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x129\n" +
-	"\x04data\x18\x04 \x01(\v2%.batonai.daemon.v1.ReadDelegationDataR\x04data\"S\n" +
-	"\x12ReadDelegationData\x12=\n" +
-	"\n" +
-	"delegation\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.DelegationR\n" +
-	"delegation\"\x7f\n" +
-	"\x17CancelDelegationRequest\x12;\n" +
-	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12'\n" +
-	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\"\x98\x01\n" +
+	"\x04data\x18\x04 \x01(\v2%.batonai.daemon.v1.ReadDelegationDataR\x04data\"\x98\x01\n" +
 	"\x18CancelDelegationResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12;\n" +
-	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.CancelDelegationDataR\x04data\"U\n" +
-	"\x14CancelDelegationData\x12=\n" +
-	"\n" +
-	"delegation\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.DelegationR\n" +
-	"delegation2\xb6\x03\n" +
+	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.CancelDelegationDataR\x04data\"\x98\x01\n" +
+	"\x18AnswerDelegationResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12;\n" +
+	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.AnswerDelegationDataR\x04data\"\x88\x01\n" +
+	"\x10GetTasksResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x123\n" +
+	"\x04data\x18\x04 \x01(\v2\x1f.batonai.daemon.v1.GetTasksDataR\x04data\"\x92\x01\n" +
+	"\x15ListSummariesResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x128\n" +
+	"\x04data\x18\x04 \x01(\v2$.batonai.daemon.v1.ListSummariesDataR\x04data\"\xb0\x01\n" +
+	"$DelegationServiceListTargetsResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12G\n" +
+	"\x04data\x18\x04 \x01(\v23.batonai.daemon.v1.DelegationServiceListTargetsDataR\x04data\"\x85\x01\n" +
+	"\x16AnswerQuestionResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\x85\x01\n" +
+	"\x16AnswerApprovalResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\x92\x01\n" +
+	"\x15ListGrantUsesResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x128\n" +
+	"\x04data\x18\x04 \x01(\v2$.batonai.daemon.v1.ListGrantUsesDataR\x04data2\x8a\x05\n" +
 	"\x15DelegationToolService\x12\\\n" +
 	"\vListTargets\x12%.batonai.daemon.v1.ListTargetsRequest\x1a&.batonai.daemon.v1.ListTargetsResponse\x12k\n" +
 	"\x10CreateDelegation\x12*.batonai.daemon.v1.CreateDelegationRequest\x1a+.batonai.daemon.v1.CreateDelegationResponse\x12e\n" +
+	"\x0eSendDelegation\x12(.batonai.daemon.v1.SendDelegationRequest\x1a).batonai.daemon.v1.SendDelegationResponse\x12e\n" +
 	"\x0eReadDelegation\x12(.batonai.daemon.v1.ReadDelegationRequest\x1a).batonai.daemon.v1.ReadDelegationResponse\x12k\n" +
-	"\x10CancelDelegation\x12*.batonai.daemon.v1.CancelDelegationRequest\x1a+.batonai.daemon.v1.CancelDelegationResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
+	"\x10CancelDelegation\x12*.batonai.daemon.v1.CancelDelegationRequest\x1a+.batonai.daemon.v1.CancelDelegationResponse\x12k\n" +
+	"\x10AnswerDelegation\x12*.batonai.daemon.v1.AnswerDelegationRequest\x1a+.batonai.daemon.v1.AnswerDelegationResponse2\xfe\x04\n" +
+	"\x11DelegationService\x12S\n" +
+	"\bGetTasks\x12\".batonai.daemon.v1.GetTasksRequest\x1a#.batonai.daemon.v1.GetTasksResponse\x12b\n" +
+	"\rListSummaries\x12'.batonai.daemon.v1.ListSummariesRequest\x1a(.batonai.daemon.v1.ListSummariesResponse\x12~\n" +
+	"\vListTargets\x126.batonai.daemon.v1.DelegationServiceListTargetsRequest\x1a7.batonai.daemon.v1.DelegationServiceListTargetsResponse\x12e\n" +
+	"\x0eAnswerQuestion\x12(.batonai.daemon.v1.AnswerQuestionRequest\x1a).batonai.daemon.v1.AnswerQuestionResponse\x12e\n" +
+	"\x0eAnswerApproval\x12(.batonai.daemon.v1.AnswerApprovalRequest\x1a).batonai.daemon.v1.AnswerApprovalResponse\x12b\n" +
+	"\rListGrantUses\x12'.batonai.daemon.v1.ListGrantUsesRequest\x1a(.batonai.daemon.v1.ListGrantUsesResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
 
 var (
 	file_batonai_daemon_v1_delegation_proto_rawDescOnce sync.Once
@@ -976,54 +2970,133 @@ func file_batonai_daemon_v1_delegation_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_delegation_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_delegation_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_batonai_daemon_v1_delegation_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_batonai_daemon_v1_delegation_proto_goTypes = []any{
-	(*DelegationCaller)(nil),         // 0: batonai.daemon.v1.DelegationCaller
-	(*DelegationTarget)(nil),         // 1: batonai.daemon.v1.DelegationTarget
-	(*Delegation)(nil),               // 2: batonai.daemon.v1.Delegation
-	(*ListTargetsRequest)(nil),       // 3: batonai.daemon.v1.ListTargetsRequest
-	(*ListTargetsResponse)(nil),      // 4: batonai.daemon.v1.ListTargetsResponse
-	(*ListTargetsData)(nil),          // 5: batonai.daemon.v1.ListTargetsData
-	(*CreateDelegationRequest)(nil),  // 6: batonai.daemon.v1.CreateDelegationRequest
-	(*CreateDelegationResponse)(nil), // 7: batonai.daemon.v1.CreateDelegationResponse
-	(*CreateDelegationData)(nil),     // 8: batonai.daemon.v1.CreateDelegationData
-	(*ReadDelegationRequest)(nil),    // 9: batonai.daemon.v1.ReadDelegationRequest
-	(*ReadDelegationResponse)(nil),   // 10: batonai.daemon.v1.ReadDelegationResponse
-	(*ReadDelegationData)(nil),       // 11: batonai.daemon.v1.ReadDelegationData
-	(*CancelDelegationRequest)(nil),  // 12: batonai.daemon.v1.CancelDelegationRequest
-	(*CancelDelegationResponse)(nil), // 13: batonai.daemon.v1.CancelDelegationResponse
-	(*CancelDelegationData)(nil),     // 14: batonai.daemon.v1.CancelDelegationData
-	(*ProviderModel)(nil),            // 15: batonai.daemon.v1.ProviderModel
-	(*Reason)(nil),                   // 16: batonai.daemon.v1.Reason
+	(*DelegationCaller)(nil),                     // 0: batonai.daemon.v1.DelegationCaller
+	(*DelegationTarget)(nil),                     // 1: batonai.daemon.v1.DelegationTarget
+	(*DelegationOwner)(nil),                      // 2: batonai.daemon.v1.DelegationOwner
+	(*DelegationQuestion)(nil),                   // 3: batonai.daemon.v1.DelegationQuestion
+	(*DelegationTask)(nil),                       // 4: batonai.daemon.v1.DelegationTask
+	(*DelegationSummary)(nil),                    // 5: batonai.daemon.v1.DelegationSummary
+	(*DelegationGrantUse)(nil),                   // 6: batonai.daemon.v1.DelegationGrantUse
+	(*DelegationResult)(nil),                     // 7: batonai.daemon.v1.DelegationResult
+	(*DelegationStep)(nil),                       // 8: batonai.daemon.v1.DelegationStep
+	(*DelegationStepDetail)(nil),                 // 9: batonai.daemon.v1.DelegationStepDetail
+	(*ListTargetsRequest)(nil),                   // 10: batonai.daemon.v1.ListTargetsRequest
+	(*ListTargetsData)(nil),                      // 11: batonai.daemon.v1.ListTargetsData
+	(*CreateDelegationRequest)(nil),              // 12: batonai.daemon.v1.CreateDelegationRequest
+	(*CreateDelegationData)(nil),                 // 13: batonai.daemon.v1.CreateDelegationData
+	(*SendDelegationRequest)(nil),                // 14: batonai.daemon.v1.SendDelegationRequest
+	(*SendDelegationData)(nil),                   // 15: batonai.daemon.v1.SendDelegationData
+	(*ReadDelegationRequest)(nil),                // 16: batonai.daemon.v1.ReadDelegationRequest
+	(*ReadDelegationData)(nil),                   // 17: batonai.daemon.v1.ReadDelegationData
+	(*CancelDelegationRequest)(nil),              // 18: batonai.daemon.v1.CancelDelegationRequest
+	(*CancelDelegationData)(nil),                 // 19: batonai.daemon.v1.CancelDelegationData
+	(*AnswerDelegationRequest)(nil),              // 20: batonai.daemon.v1.AnswerDelegationRequest
+	(*AnswerDelegationData)(nil),                 // 21: batonai.daemon.v1.AnswerDelegationData
+	(*GetTasksRequest)(nil),                      // 22: batonai.daemon.v1.GetTasksRequest
+	(*GetTasksData)(nil),                         // 23: batonai.daemon.v1.GetTasksData
+	(*ListSummariesRequest)(nil),                 // 24: batonai.daemon.v1.ListSummariesRequest
+	(*ListSummariesData)(nil),                    // 25: batonai.daemon.v1.ListSummariesData
+	(*DelegationServiceListTargetsRequest)(nil),  // 26: batonai.daemon.v1.DelegationServiceListTargetsRequest
+	(*DelegationServiceListTargetsData)(nil),     // 27: batonai.daemon.v1.DelegationServiceListTargetsData
+	(*AnswerQuestionRequest)(nil),                // 28: batonai.daemon.v1.AnswerQuestionRequest
+	(*AnswerApprovalRequest)(nil),                // 29: batonai.daemon.v1.AnswerApprovalRequest
+	(*ListGrantUsesRequest)(nil),                 // 30: batonai.daemon.v1.ListGrantUsesRequest
+	(*ListGrantUsesData)(nil),                    // 31: batonai.daemon.v1.ListGrantUsesData
+	(*ListTargetsResponse)(nil),                  // 32: batonai.daemon.v1.ListTargetsResponse
+	(*CreateDelegationResponse)(nil),             // 33: batonai.daemon.v1.CreateDelegationResponse
+	(*SendDelegationResponse)(nil),               // 34: batonai.daemon.v1.SendDelegationResponse
+	(*ReadDelegationResponse)(nil),               // 35: batonai.daemon.v1.ReadDelegationResponse
+	(*CancelDelegationResponse)(nil),             // 36: batonai.daemon.v1.CancelDelegationResponse
+	(*AnswerDelegationResponse)(nil),             // 37: batonai.daemon.v1.AnswerDelegationResponse
+	(*GetTasksResponse)(nil),                     // 38: batonai.daemon.v1.GetTasksResponse
+	(*ListSummariesResponse)(nil),                // 39: batonai.daemon.v1.ListSummariesResponse
+	(*DelegationServiceListTargetsResponse)(nil), // 40: batonai.daemon.v1.DelegationServiceListTargetsResponse
+	(*AnswerQuestionResponse)(nil),               // 41: batonai.daemon.v1.AnswerQuestionResponse
+	(*AnswerApprovalResponse)(nil),               // 42: batonai.daemon.v1.AnswerApprovalResponse
+	(*ListGrantUsesResponse)(nil),                // 43: batonai.daemon.v1.ListGrantUsesResponse
+	(*ProviderModel)(nil),                        // 44: batonai.daemon.v1.ProviderModel
+	(*Interaction)(nil),                          // 45: batonai.daemon.v1.Interaction
+	(*timestamppb.Timestamp)(nil),                // 46: google.protobuf.Timestamp
+	(*Reason)(nil),                               // 47: batonai.daemon.v1.Reason
+	(*PathRef)(nil),                              // 48: batonai.daemon.v1.PathRef
+	(*emptypb.Empty)(nil),                        // 49: google.protobuf.Empty
 }
 var file_batonai_daemon_v1_delegation_proto_depIdxs = []int32{
-	15, // 0: batonai.daemon.v1.DelegationTarget.models:type_name -> batonai.daemon.v1.ProviderModel
-	16, // 1: batonai.daemon.v1.Delegation.error:type_name -> batonai.daemon.v1.Reason
-	0,  // 2: batonai.daemon.v1.ListTargetsRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	5,  // 3: batonai.daemon.v1.ListTargetsResponse.data:type_name -> batonai.daemon.v1.ListTargetsData
-	1,  // 4: batonai.daemon.v1.ListTargetsData.targets:type_name -> batonai.daemon.v1.DelegationTarget
-	0,  // 5: batonai.daemon.v1.CreateDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	8,  // 6: batonai.daemon.v1.CreateDelegationResponse.data:type_name -> batonai.daemon.v1.CreateDelegationData
-	2,  // 7: batonai.daemon.v1.CreateDelegationData.delegation:type_name -> batonai.daemon.v1.Delegation
-	0,  // 8: batonai.daemon.v1.ReadDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	11, // 9: batonai.daemon.v1.ReadDelegationResponse.data:type_name -> batonai.daemon.v1.ReadDelegationData
-	2,  // 10: batonai.daemon.v1.ReadDelegationData.delegation:type_name -> batonai.daemon.v1.Delegation
-	0,  // 11: batonai.daemon.v1.CancelDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	14, // 12: batonai.daemon.v1.CancelDelegationResponse.data:type_name -> batonai.daemon.v1.CancelDelegationData
-	2,  // 13: batonai.daemon.v1.CancelDelegationData.delegation:type_name -> batonai.daemon.v1.Delegation
-	3,  // 14: batonai.daemon.v1.DelegationToolService.ListTargets:input_type -> batonai.daemon.v1.ListTargetsRequest
-	6,  // 15: batonai.daemon.v1.DelegationToolService.CreateDelegation:input_type -> batonai.daemon.v1.CreateDelegationRequest
-	9,  // 16: batonai.daemon.v1.DelegationToolService.ReadDelegation:input_type -> batonai.daemon.v1.ReadDelegationRequest
-	12, // 17: batonai.daemon.v1.DelegationToolService.CancelDelegation:input_type -> batonai.daemon.v1.CancelDelegationRequest
-	4,  // 18: batonai.daemon.v1.DelegationToolService.ListTargets:output_type -> batonai.daemon.v1.ListTargetsResponse
-	7,  // 19: batonai.daemon.v1.DelegationToolService.CreateDelegation:output_type -> batonai.daemon.v1.CreateDelegationResponse
-	10, // 20: batonai.daemon.v1.DelegationToolService.ReadDelegation:output_type -> batonai.daemon.v1.ReadDelegationResponse
-	13, // 21: batonai.daemon.v1.DelegationToolService.CancelDelegation:output_type -> batonai.daemon.v1.CancelDelegationResponse
-	18, // [18:22] is the sub-list for method output_type
-	14, // [14:18] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	44, // 0: batonai.daemon.v1.DelegationTarget.models:type_name -> batonai.daemon.v1.ProviderModel
+	2,  // 1: batonai.daemon.v1.DelegationTask.parent:type_name -> batonai.daemon.v1.DelegationOwner
+	2,  // 2: batonai.daemon.v1.DelegationTask.owner:type_name -> batonai.daemon.v1.DelegationOwner
+	1,  // 3: batonai.daemon.v1.DelegationTask.target:type_name -> batonai.daemon.v1.DelegationTarget
+	45, // 4: batonai.daemon.v1.DelegationTask.interaction:type_name -> batonai.daemon.v1.Interaction
+	3,  // 5: batonai.daemon.v1.DelegationTask.question:type_name -> batonai.daemon.v1.DelegationQuestion
+	46, // 6: batonai.daemon.v1.DelegationTask.updated_at:type_name -> google.protobuf.Timestamp
+	2,  // 7: batonai.daemon.v1.DelegationSummary.parent:type_name -> batonai.daemon.v1.DelegationOwner
+	46, // 8: batonai.daemon.v1.DelegationGrantUse.created_at:type_name -> google.protobuf.Timestamp
+	47, // 9: batonai.daemon.v1.DelegationResult.error:type_name -> batonai.daemon.v1.Reason
+	8,  // 10: batonai.daemon.v1.DelegationStepDetail.step:type_name -> batonai.daemon.v1.DelegationStep
+	0,  // 11: batonai.daemon.v1.ListTargetsRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	1,  // 12: batonai.daemon.v1.ListTargetsData.targets:type_name -> batonai.daemon.v1.DelegationTarget
+	0,  // 13: batonai.daemon.v1.CreateDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	1,  // 14: batonai.daemon.v1.CreateDelegationRequest.target:type_name -> batonai.daemon.v1.DelegationTarget
+	48, // 15: batonai.daemon.v1.CreateDelegationRequest.paths:type_name -> batonai.daemon.v1.PathRef
+	4,  // 16: batonai.daemon.v1.CreateDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	0,  // 17: batonai.daemon.v1.SendDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	48, // 18: batonai.daemon.v1.SendDelegationRequest.paths:type_name -> batonai.daemon.v1.PathRef
+	4,  // 19: batonai.daemon.v1.SendDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	0,  // 20: batonai.daemon.v1.ReadDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 21: batonai.daemon.v1.ReadDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	7,  // 22: batonai.daemon.v1.ReadDelegationData.result:type_name -> batonai.daemon.v1.DelegationResult
+	8,  // 23: batonai.daemon.v1.ReadDelegationData.steps:type_name -> batonai.daemon.v1.DelegationStep
+	9,  // 24: batonai.daemon.v1.ReadDelegationData.step:type_name -> batonai.daemon.v1.DelegationStepDetail
+	0,  // 25: batonai.daemon.v1.CancelDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 26: batonai.daemon.v1.CancelDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	0,  // 27: batonai.daemon.v1.AnswerDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 28: batonai.daemon.v1.GetTasksData.tasks:type_name -> batonai.daemon.v1.DelegationTask
+	5,  // 29: batonai.daemon.v1.ListSummariesData.summaries:type_name -> batonai.daemon.v1.DelegationSummary
+	1,  // 30: batonai.daemon.v1.DelegationServiceListTargetsData.targets:type_name -> batonai.daemon.v1.DelegationTarget
+	6,  // 31: batonai.daemon.v1.ListGrantUsesData.uses:type_name -> batonai.daemon.v1.DelegationGrantUse
+	11, // 32: batonai.daemon.v1.ListTargetsResponse.data:type_name -> batonai.daemon.v1.ListTargetsData
+	13, // 33: batonai.daemon.v1.CreateDelegationResponse.data:type_name -> batonai.daemon.v1.CreateDelegationData
+	15, // 34: batonai.daemon.v1.SendDelegationResponse.data:type_name -> batonai.daemon.v1.SendDelegationData
+	17, // 35: batonai.daemon.v1.ReadDelegationResponse.data:type_name -> batonai.daemon.v1.ReadDelegationData
+	19, // 36: batonai.daemon.v1.CancelDelegationResponse.data:type_name -> batonai.daemon.v1.CancelDelegationData
+	21, // 37: batonai.daemon.v1.AnswerDelegationResponse.data:type_name -> batonai.daemon.v1.AnswerDelegationData
+	23, // 38: batonai.daemon.v1.GetTasksResponse.data:type_name -> batonai.daemon.v1.GetTasksData
+	25, // 39: batonai.daemon.v1.ListSummariesResponse.data:type_name -> batonai.daemon.v1.ListSummariesData
+	27, // 40: batonai.daemon.v1.DelegationServiceListTargetsResponse.data:type_name -> batonai.daemon.v1.DelegationServiceListTargetsData
+	49, // 41: batonai.daemon.v1.AnswerQuestionResponse.data:type_name -> google.protobuf.Empty
+	49, // 42: batonai.daemon.v1.AnswerApprovalResponse.data:type_name -> google.protobuf.Empty
+	31, // 43: batonai.daemon.v1.ListGrantUsesResponse.data:type_name -> batonai.daemon.v1.ListGrantUsesData
+	10, // 44: batonai.daemon.v1.DelegationToolService.ListTargets:input_type -> batonai.daemon.v1.ListTargetsRequest
+	12, // 45: batonai.daemon.v1.DelegationToolService.CreateDelegation:input_type -> batonai.daemon.v1.CreateDelegationRequest
+	14, // 46: batonai.daemon.v1.DelegationToolService.SendDelegation:input_type -> batonai.daemon.v1.SendDelegationRequest
+	16, // 47: batonai.daemon.v1.DelegationToolService.ReadDelegation:input_type -> batonai.daemon.v1.ReadDelegationRequest
+	18, // 48: batonai.daemon.v1.DelegationToolService.CancelDelegation:input_type -> batonai.daemon.v1.CancelDelegationRequest
+	20, // 49: batonai.daemon.v1.DelegationToolService.AnswerDelegation:input_type -> batonai.daemon.v1.AnswerDelegationRequest
+	22, // 50: batonai.daemon.v1.DelegationService.GetTasks:input_type -> batonai.daemon.v1.GetTasksRequest
+	24, // 51: batonai.daemon.v1.DelegationService.ListSummaries:input_type -> batonai.daemon.v1.ListSummariesRequest
+	26, // 52: batonai.daemon.v1.DelegationService.ListTargets:input_type -> batonai.daemon.v1.DelegationServiceListTargetsRequest
+	28, // 53: batonai.daemon.v1.DelegationService.AnswerQuestion:input_type -> batonai.daemon.v1.AnswerQuestionRequest
+	29, // 54: batonai.daemon.v1.DelegationService.AnswerApproval:input_type -> batonai.daemon.v1.AnswerApprovalRequest
+	30, // 55: batonai.daemon.v1.DelegationService.ListGrantUses:input_type -> batonai.daemon.v1.ListGrantUsesRequest
+	32, // 56: batonai.daemon.v1.DelegationToolService.ListTargets:output_type -> batonai.daemon.v1.ListTargetsResponse
+	33, // 57: batonai.daemon.v1.DelegationToolService.CreateDelegation:output_type -> batonai.daemon.v1.CreateDelegationResponse
+	34, // 58: batonai.daemon.v1.DelegationToolService.SendDelegation:output_type -> batonai.daemon.v1.SendDelegationResponse
+	35, // 59: batonai.daemon.v1.DelegationToolService.ReadDelegation:output_type -> batonai.daemon.v1.ReadDelegationResponse
+	36, // 60: batonai.daemon.v1.DelegationToolService.CancelDelegation:output_type -> batonai.daemon.v1.CancelDelegationResponse
+	37, // 61: batonai.daemon.v1.DelegationToolService.AnswerDelegation:output_type -> batonai.daemon.v1.AnswerDelegationResponse
+	38, // 62: batonai.daemon.v1.DelegationService.GetTasks:output_type -> batonai.daemon.v1.GetTasksResponse
+	39, // 63: batonai.daemon.v1.DelegationService.ListSummaries:output_type -> batonai.daemon.v1.ListSummariesResponse
+	40, // 64: batonai.daemon.v1.DelegationService.ListTargets:output_type -> batonai.daemon.v1.DelegationServiceListTargetsResponse
+	41, // 65: batonai.daemon.v1.DelegationService.AnswerQuestion:output_type -> batonai.daemon.v1.AnswerQuestionResponse
+	42, // 66: batonai.daemon.v1.DelegationService.AnswerApproval:output_type -> batonai.daemon.v1.AnswerApprovalResponse
+	43, // 67: batonai.daemon.v1.DelegationService.ListGrantUses:output_type -> batonai.daemon.v1.ListGrantUsesResponse
+	56, // [56:68] is the sub-list for method output_type
+	44, // [44:56] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_delegation_proto_init() }
@@ -1033,15 +3106,16 @@ func file_batonai_daemon_v1_delegation_proto_init() {
 	}
 	file_batonai_daemon_v1_agent_conversation_proto_init()
 	file_batonai_daemon_v1_provider_proto_init()
+	file_batonai_daemon_v1_delegation_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_delegation_proto_rawDesc), len(file_batonai_daemon_v1_delegation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   44,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_batonai_daemon_v1_delegation_proto_goTypes,
 		DependencyIndexes: file_batonai_daemon_v1_delegation_proto_depIdxs,

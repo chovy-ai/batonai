@@ -23,6 +23,8 @@ const _ = connect.IsAtLeastVersion1_13_0
 const (
 	// DelegationToolServiceName is the fully-qualified name of the DelegationToolService service.
 	DelegationToolServiceName = "batonai.daemon.v1.DelegationToolService"
+	// DelegationServiceName is the fully-qualified name of the DelegationService service.
+	DelegationServiceName = "batonai.daemon.v1.DelegationService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -39,24 +41,46 @@ const (
 	// DelegationToolServiceCreateDelegationProcedure is the fully-qualified name of the
 	// DelegationToolService's CreateDelegation RPC.
 	DelegationToolServiceCreateDelegationProcedure = "/batonai.daemon.v1.DelegationToolService/CreateDelegation"
+	// DelegationToolServiceSendDelegationProcedure is the fully-qualified name of the
+	// DelegationToolService's SendDelegation RPC.
+	DelegationToolServiceSendDelegationProcedure = "/batonai.daemon.v1.DelegationToolService/SendDelegation"
 	// DelegationToolServiceReadDelegationProcedure is the fully-qualified name of the
 	// DelegationToolService's ReadDelegation RPC.
 	DelegationToolServiceReadDelegationProcedure = "/batonai.daemon.v1.DelegationToolService/ReadDelegation"
 	// DelegationToolServiceCancelDelegationProcedure is the fully-qualified name of the
 	// DelegationToolService's CancelDelegation RPC.
 	DelegationToolServiceCancelDelegationProcedure = "/batonai.daemon.v1.DelegationToolService/CancelDelegation"
+	// DelegationToolServiceAnswerDelegationProcedure is the fully-qualified name of the
+	// DelegationToolService's AnswerDelegation RPC.
+	DelegationToolServiceAnswerDelegationProcedure = "/batonai.daemon.v1.DelegationToolService/AnswerDelegation"
+	// DelegationServiceGetTasksProcedure is the fully-qualified name of the DelegationService's
+	// GetTasks RPC.
+	DelegationServiceGetTasksProcedure = "/batonai.daemon.v1.DelegationService/GetTasks"
+	// DelegationServiceListSummariesProcedure is the fully-qualified name of the DelegationService's
+	// ListSummaries RPC.
+	DelegationServiceListSummariesProcedure = "/batonai.daemon.v1.DelegationService/ListSummaries"
+	// DelegationServiceListTargetsProcedure is the fully-qualified name of the DelegationService's
+	// ListTargets RPC.
+	DelegationServiceListTargetsProcedure = "/batonai.daemon.v1.DelegationService/ListTargets"
+	// DelegationServiceAnswerQuestionProcedure is the fully-qualified name of the DelegationService's
+	// AnswerQuestion RPC.
+	DelegationServiceAnswerQuestionProcedure = "/batonai.daemon.v1.DelegationService/AnswerQuestion"
+	// DelegationServiceAnswerApprovalProcedure is the fully-qualified name of the DelegationService's
+	// AnswerApproval RPC.
+	DelegationServiceAnswerApprovalProcedure = "/batonai.daemon.v1.DelegationService/AnswerApproval"
+	// DelegationServiceListGrantUsesProcedure is the fully-qualified name of the DelegationService's
+	// ListGrantUses RPC.
+	DelegationServiceListGrantUsesProcedure = "/batonai.daemon.v1.DelegationService/ListGrantUses"
 )
 
 // DelegationToolServiceClient is a client for the batonai.daemon.v1.DelegationToolService service.
 type DelegationToolServiceClient interface {
-	// ListTargets lists the providers and models a conversation can delegate to.
 	ListTargets(context.Context, *connect.Request[v1.ListTargetsRequest]) (*connect.Response[v1.ListTargetsResponse], error)
-	// CreateDelegation starts a child conversation whose first turn runs the task.
 	CreateDelegation(context.Context, *connect.Request[v1.CreateDelegationRequest]) (*connect.Response[v1.CreateDelegationResponse], error)
-	// ReadDelegation reports a child's status and, once it ended, its final answer.
+	SendDelegation(context.Context, *connect.Request[v1.SendDelegationRequest]) (*connect.Response[v1.SendDelegationResponse], error)
 	ReadDelegation(context.Context, *connect.Request[v1.ReadDelegationRequest]) (*connect.Response[v1.ReadDelegationResponse], error)
-	// CancelDelegation stops a child's task turn without waking the caller.
 	CancelDelegation(context.Context, *connect.Request[v1.CancelDelegationRequest]) (*connect.Response[v1.CancelDelegationResponse], error)
+	AnswerDelegation(context.Context, *connect.Request[v1.AnswerDelegationRequest]) (*connect.Response[v1.AnswerDelegationResponse], error)
 }
 
 // NewDelegationToolServiceClient constructs a client for the
@@ -82,6 +106,12 @@ func NewDelegationToolServiceClient(httpClient connect.HTTPClient, baseURL strin
 			connect.WithSchema(delegationToolServiceMethods.ByName("CreateDelegation")),
 			connect.WithClientOptions(opts...),
 		),
+		sendDelegation: connect.NewClient[v1.SendDelegationRequest, v1.SendDelegationResponse](
+			httpClient,
+			baseURL+DelegationToolServiceSendDelegationProcedure,
+			connect.WithSchema(delegationToolServiceMethods.ByName("SendDelegation")),
+			connect.WithClientOptions(opts...),
+		),
 		readDelegation: connect.NewClient[v1.ReadDelegationRequest, v1.ReadDelegationResponse](
 			httpClient,
 			baseURL+DelegationToolServiceReadDelegationProcedure,
@@ -94,6 +124,12 @@ func NewDelegationToolServiceClient(httpClient connect.HTTPClient, baseURL strin
 			connect.WithSchema(delegationToolServiceMethods.ByName("CancelDelegation")),
 			connect.WithClientOptions(opts...),
 		),
+		answerDelegation: connect.NewClient[v1.AnswerDelegationRequest, v1.AnswerDelegationResponse](
+			httpClient,
+			baseURL+DelegationToolServiceAnswerDelegationProcedure,
+			connect.WithSchema(delegationToolServiceMethods.ByName("AnswerDelegation")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -101,8 +137,10 @@ func NewDelegationToolServiceClient(httpClient connect.HTTPClient, baseURL strin
 type delegationToolServiceClient struct {
 	listTargets      *connect.Client[v1.ListTargetsRequest, v1.ListTargetsResponse]
 	createDelegation *connect.Client[v1.CreateDelegationRequest, v1.CreateDelegationResponse]
+	sendDelegation   *connect.Client[v1.SendDelegationRequest, v1.SendDelegationResponse]
 	readDelegation   *connect.Client[v1.ReadDelegationRequest, v1.ReadDelegationResponse]
 	cancelDelegation *connect.Client[v1.CancelDelegationRequest, v1.CancelDelegationResponse]
+	answerDelegation *connect.Client[v1.AnswerDelegationRequest, v1.AnswerDelegationResponse]
 }
 
 // ListTargets calls batonai.daemon.v1.DelegationToolService.ListTargets.
@@ -115,6 +153,11 @@ func (c *delegationToolServiceClient) CreateDelegation(ctx context.Context, req 
 	return c.createDelegation.CallUnary(ctx, req)
 }
 
+// SendDelegation calls batonai.daemon.v1.DelegationToolService.SendDelegation.
+func (c *delegationToolServiceClient) SendDelegation(ctx context.Context, req *connect.Request[v1.SendDelegationRequest]) (*connect.Response[v1.SendDelegationResponse], error) {
+	return c.sendDelegation.CallUnary(ctx, req)
+}
+
 // ReadDelegation calls batonai.daemon.v1.DelegationToolService.ReadDelegation.
 func (c *delegationToolServiceClient) ReadDelegation(ctx context.Context, req *connect.Request[v1.ReadDelegationRequest]) (*connect.Response[v1.ReadDelegationResponse], error) {
 	return c.readDelegation.CallUnary(ctx, req)
@@ -125,17 +168,20 @@ func (c *delegationToolServiceClient) CancelDelegation(ctx context.Context, req 
 	return c.cancelDelegation.CallUnary(ctx, req)
 }
 
+// AnswerDelegation calls batonai.daemon.v1.DelegationToolService.AnswerDelegation.
+func (c *delegationToolServiceClient) AnswerDelegation(ctx context.Context, req *connect.Request[v1.AnswerDelegationRequest]) (*connect.Response[v1.AnswerDelegationResponse], error) {
+	return c.answerDelegation.CallUnary(ctx, req)
+}
+
 // DelegationToolServiceHandler is an implementation of the batonai.daemon.v1.DelegationToolService
 // service.
 type DelegationToolServiceHandler interface {
-	// ListTargets lists the providers and models a conversation can delegate to.
 	ListTargets(context.Context, *connect.Request[v1.ListTargetsRequest]) (*connect.Response[v1.ListTargetsResponse], error)
-	// CreateDelegation starts a child conversation whose first turn runs the task.
 	CreateDelegation(context.Context, *connect.Request[v1.CreateDelegationRequest]) (*connect.Response[v1.CreateDelegationResponse], error)
-	// ReadDelegation reports a child's status and, once it ended, its final answer.
+	SendDelegation(context.Context, *connect.Request[v1.SendDelegationRequest]) (*connect.Response[v1.SendDelegationResponse], error)
 	ReadDelegation(context.Context, *connect.Request[v1.ReadDelegationRequest]) (*connect.Response[v1.ReadDelegationResponse], error)
-	// CancelDelegation stops a child's task turn without waking the caller.
 	CancelDelegation(context.Context, *connect.Request[v1.CancelDelegationRequest]) (*connect.Response[v1.CancelDelegationResponse], error)
+	AnswerDelegation(context.Context, *connect.Request[v1.AnswerDelegationRequest]) (*connect.Response[v1.AnswerDelegationResponse], error)
 }
 
 // NewDelegationToolServiceHandler builds an HTTP handler from the service implementation. It
@@ -157,6 +203,12 @@ func NewDelegationToolServiceHandler(svc DelegationToolServiceHandler, opts ...c
 		connect.WithSchema(delegationToolServiceMethods.ByName("CreateDelegation")),
 		connect.WithHandlerOptions(opts...),
 	)
+	delegationToolServiceSendDelegationHandler := connect.NewUnaryHandler(
+		DelegationToolServiceSendDelegationProcedure,
+		svc.SendDelegation,
+		connect.WithSchema(delegationToolServiceMethods.ByName("SendDelegation")),
+		connect.WithHandlerOptions(opts...),
+	)
 	delegationToolServiceReadDelegationHandler := connect.NewUnaryHandler(
 		DelegationToolServiceReadDelegationProcedure,
 		svc.ReadDelegation,
@@ -169,16 +221,26 @@ func NewDelegationToolServiceHandler(svc DelegationToolServiceHandler, opts ...c
 		connect.WithSchema(delegationToolServiceMethods.ByName("CancelDelegation")),
 		connect.WithHandlerOptions(opts...),
 	)
+	delegationToolServiceAnswerDelegationHandler := connect.NewUnaryHandler(
+		DelegationToolServiceAnswerDelegationProcedure,
+		svc.AnswerDelegation,
+		connect.WithSchema(delegationToolServiceMethods.ByName("AnswerDelegation")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/batonai.daemon.v1.DelegationToolService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DelegationToolServiceListTargetsProcedure:
 			delegationToolServiceListTargetsHandler.ServeHTTP(w, r)
 		case DelegationToolServiceCreateDelegationProcedure:
 			delegationToolServiceCreateDelegationHandler.ServeHTTP(w, r)
+		case DelegationToolServiceSendDelegationProcedure:
+			delegationToolServiceSendDelegationHandler.ServeHTTP(w, r)
 		case DelegationToolServiceReadDelegationProcedure:
 			delegationToolServiceReadDelegationHandler.ServeHTTP(w, r)
 		case DelegationToolServiceCancelDelegationProcedure:
 			delegationToolServiceCancelDelegationHandler.ServeHTTP(w, r)
+		case DelegationToolServiceAnswerDelegationProcedure:
+			delegationToolServiceAnswerDelegationHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -196,10 +258,218 @@ func (UnimplementedDelegationToolServiceHandler) CreateDelegation(context.Contex
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationToolService.CreateDelegation is not implemented"))
 }
 
+func (UnimplementedDelegationToolServiceHandler) SendDelegation(context.Context, *connect.Request[v1.SendDelegationRequest]) (*connect.Response[v1.SendDelegationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationToolService.SendDelegation is not implemented"))
+}
+
 func (UnimplementedDelegationToolServiceHandler) ReadDelegation(context.Context, *connect.Request[v1.ReadDelegationRequest]) (*connect.Response[v1.ReadDelegationResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationToolService.ReadDelegation is not implemented"))
 }
 
 func (UnimplementedDelegationToolServiceHandler) CancelDelegation(context.Context, *connect.Request[v1.CancelDelegationRequest]) (*connect.Response[v1.CancelDelegationResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationToolService.CancelDelegation is not implemented"))
+}
+
+func (UnimplementedDelegationToolServiceHandler) AnswerDelegation(context.Context, *connect.Request[v1.AnswerDelegationRequest]) (*connect.Response[v1.AnswerDelegationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationToolService.AnswerDelegation is not implemented"))
+}
+
+// DelegationServiceClient is a client for the batonai.daemon.v1.DelegationService service.
+type DelegationServiceClient interface {
+	GetTasks(context.Context, *connect.Request[v1.GetTasksRequest]) (*connect.Response[v1.GetTasksResponse], error)
+	ListSummaries(context.Context, *connect.Request[v1.ListSummariesRequest]) (*connect.Response[v1.ListSummariesResponse], error)
+	ListTargets(context.Context, *connect.Request[v1.DelegationServiceListTargetsRequest]) (*connect.Response[v1.DelegationServiceListTargetsResponse], error)
+	AnswerQuestion(context.Context, *connect.Request[v1.AnswerQuestionRequest]) (*connect.Response[v1.AnswerQuestionResponse], error)
+	AnswerApproval(context.Context, *connect.Request[v1.AnswerApprovalRequest]) (*connect.Response[v1.AnswerApprovalResponse], error)
+	ListGrantUses(context.Context, *connect.Request[v1.ListGrantUsesRequest]) (*connect.Response[v1.ListGrantUsesResponse], error)
+}
+
+// NewDelegationServiceClient constructs a client for the batonai.daemon.v1.DelegationService
+// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
+// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
+// the connect.WithGRPC() or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewDelegationServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DelegationServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	delegationServiceMethods := v1.File_batonai_daemon_v1_delegation_proto.Services().ByName("DelegationService").Methods()
+	return &delegationServiceClient{
+		getTasks: connect.NewClient[v1.GetTasksRequest, v1.GetTasksResponse](
+			httpClient,
+			baseURL+DelegationServiceGetTasksProcedure,
+			connect.WithSchema(delegationServiceMethods.ByName("GetTasks")),
+			connect.WithClientOptions(opts...),
+		),
+		listSummaries: connect.NewClient[v1.ListSummariesRequest, v1.ListSummariesResponse](
+			httpClient,
+			baseURL+DelegationServiceListSummariesProcedure,
+			connect.WithSchema(delegationServiceMethods.ByName("ListSummaries")),
+			connect.WithClientOptions(opts...),
+		),
+		listTargets: connect.NewClient[v1.DelegationServiceListTargetsRequest, v1.DelegationServiceListTargetsResponse](
+			httpClient,
+			baseURL+DelegationServiceListTargetsProcedure,
+			connect.WithSchema(delegationServiceMethods.ByName("ListTargets")),
+			connect.WithClientOptions(opts...),
+		),
+		answerQuestion: connect.NewClient[v1.AnswerQuestionRequest, v1.AnswerQuestionResponse](
+			httpClient,
+			baseURL+DelegationServiceAnswerQuestionProcedure,
+			connect.WithSchema(delegationServiceMethods.ByName("AnswerQuestion")),
+			connect.WithClientOptions(opts...),
+		),
+		answerApproval: connect.NewClient[v1.AnswerApprovalRequest, v1.AnswerApprovalResponse](
+			httpClient,
+			baseURL+DelegationServiceAnswerApprovalProcedure,
+			connect.WithSchema(delegationServiceMethods.ByName("AnswerApproval")),
+			connect.WithClientOptions(opts...),
+		),
+		listGrantUses: connect.NewClient[v1.ListGrantUsesRequest, v1.ListGrantUsesResponse](
+			httpClient,
+			baseURL+DelegationServiceListGrantUsesProcedure,
+			connect.WithSchema(delegationServiceMethods.ByName("ListGrantUses")),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// delegationServiceClient implements DelegationServiceClient.
+type delegationServiceClient struct {
+	getTasks       *connect.Client[v1.GetTasksRequest, v1.GetTasksResponse]
+	listSummaries  *connect.Client[v1.ListSummariesRequest, v1.ListSummariesResponse]
+	listTargets    *connect.Client[v1.DelegationServiceListTargetsRequest, v1.DelegationServiceListTargetsResponse]
+	answerQuestion *connect.Client[v1.AnswerQuestionRequest, v1.AnswerQuestionResponse]
+	answerApproval *connect.Client[v1.AnswerApprovalRequest, v1.AnswerApprovalResponse]
+	listGrantUses  *connect.Client[v1.ListGrantUsesRequest, v1.ListGrantUsesResponse]
+}
+
+// GetTasks calls batonai.daemon.v1.DelegationService.GetTasks.
+func (c *delegationServiceClient) GetTasks(ctx context.Context, req *connect.Request[v1.GetTasksRequest]) (*connect.Response[v1.GetTasksResponse], error) {
+	return c.getTasks.CallUnary(ctx, req)
+}
+
+// ListSummaries calls batonai.daemon.v1.DelegationService.ListSummaries.
+func (c *delegationServiceClient) ListSummaries(ctx context.Context, req *connect.Request[v1.ListSummariesRequest]) (*connect.Response[v1.ListSummariesResponse], error) {
+	return c.listSummaries.CallUnary(ctx, req)
+}
+
+// ListTargets calls batonai.daemon.v1.DelegationService.ListTargets.
+func (c *delegationServiceClient) ListTargets(ctx context.Context, req *connect.Request[v1.DelegationServiceListTargetsRequest]) (*connect.Response[v1.DelegationServiceListTargetsResponse], error) {
+	return c.listTargets.CallUnary(ctx, req)
+}
+
+// AnswerQuestion calls batonai.daemon.v1.DelegationService.AnswerQuestion.
+func (c *delegationServiceClient) AnswerQuestion(ctx context.Context, req *connect.Request[v1.AnswerQuestionRequest]) (*connect.Response[v1.AnswerQuestionResponse], error) {
+	return c.answerQuestion.CallUnary(ctx, req)
+}
+
+// AnswerApproval calls batonai.daemon.v1.DelegationService.AnswerApproval.
+func (c *delegationServiceClient) AnswerApproval(ctx context.Context, req *connect.Request[v1.AnswerApprovalRequest]) (*connect.Response[v1.AnswerApprovalResponse], error) {
+	return c.answerApproval.CallUnary(ctx, req)
+}
+
+// ListGrantUses calls batonai.daemon.v1.DelegationService.ListGrantUses.
+func (c *delegationServiceClient) ListGrantUses(ctx context.Context, req *connect.Request[v1.ListGrantUsesRequest]) (*connect.Response[v1.ListGrantUsesResponse], error) {
+	return c.listGrantUses.CallUnary(ctx, req)
+}
+
+// DelegationServiceHandler is an implementation of the batonai.daemon.v1.DelegationService service.
+type DelegationServiceHandler interface {
+	GetTasks(context.Context, *connect.Request[v1.GetTasksRequest]) (*connect.Response[v1.GetTasksResponse], error)
+	ListSummaries(context.Context, *connect.Request[v1.ListSummariesRequest]) (*connect.Response[v1.ListSummariesResponse], error)
+	ListTargets(context.Context, *connect.Request[v1.DelegationServiceListTargetsRequest]) (*connect.Response[v1.DelegationServiceListTargetsResponse], error)
+	AnswerQuestion(context.Context, *connect.Request[v1.AnswerQuestionRequest]) (*connect.Response[v1.AnswerQuestionResponse], error)
+	AnswerApproval(context.Context, *connect.Request[v1.AnswerApprovalRequest]) (*connect.Response[v1.AnswerApprovalResponse], error)
+	ListGrantUses(context.Context, *connect.Request[v1.ListGrantUsesRequest]) (*connect.Response[v1.ListGrantUsesResponse], error)
+}
+
+// NewDelegationServiceHandler builds an HTTP handler from the service implementation. It returns
+// the path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewDelegationServiceHandler(svc DelegationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	delegationServiceMethods := v1.File_batonai_daemon_v1_delegation_proto.Services().ByName("DelegationService").Methods()
+	delegationServiceGetTasksHandler := connect.NewUnaryHandler(
+		DelegationServiceGetTasksProcedure,
+		svc.GetTasks,
+		connect.WithSchema(delegationServiceMethods.ByName("GetTasks")),
+		connect.WithHandlerOptions(opts...),
+	)
+	delegationServiceListSummariesHandler := connect.NewUnaryHandler(
+		DelegationServiceListSummariesProcedure,
+		svc.ListSummaries,
+		connect.WithSchema(delegationServiceMethods.ByName("ListSummaries")),
+		connect.WithHandlerOptions(opts...),
+	)
+	delegationServiceListTargetsHandler := connect.NewUnaryHandler(
+		DelegationServiceListTargetsProcedure,
+		svc.ListTargets,
+		connect.WithSchema(delegationServiceMethods.ByName("ListTargets")),
+		connect.WithHandlerOptions(opts...),
+	)
+	delegationServiceAnswerQuestionHandler := connect.NewUnaryHandler(
+		DelegationServiceAnswerQuestionProcedure,
+		svc.AnswerQuestion,
+		connect.WithSchema(delegationServiceMethods.ByName("AnswerQuestion")),
+		connect.WithHandlerOptions(opts...),
+	)
+	delegationServiceAnswerApprovalHandler := connect.NewUnaryHandler(
+		DelegationServiceAnswerApprovalProcedure,
+		svc.AnswerApproval,
+		connect.WithSchema(delegationServiceMethods.ByName("AnswerApproval")),
+		connect.WithHandlerOptions(opts...),
+	)
+	delegationServiceListGrantUsesHandler := connect.NewUnaryHandler(
+		DelegationServiceListGrantUsesProcedure,
+		svc.ListGrantUses,
+		connect.WithSchema(delegationServiceMethods.ByName("ListGrantUses")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/batonai.daemon.v1.DelegationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case DelegationServiceGetTasksProcedure:
+			delegationServiceGetTasksHandler.ServeHTTP(w, r)
+		case DelegationServiceListSummariesProcedure:
+			delegationServiceListSummariesHandler.ServeHTTP(w, r)
+		case DelegationServiceListTargetsProcedure:
+			delegationServiceListTargetsHandler.ServeHTTP(w, r)
+		case DelegationServiceAnswerQuestionProcedure:
+			delegationServiceAnswerQuestionHandler.ServeHTTP(w, r)
+		case DelegationServiceAnswerApprovalProcedure:
+			delegationServiceAnswerApprovalHandler.ServeHTTP(w, r)
+		case DelegationServiceListGrantUsesProcedure:
+			delegationServiceListGrantUsesHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedDelegationServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedDelegationServiceHandler struct{}
+
+func (UnimplementedDelegationServiceHandler) GetTasks(context.Context, *connect.Request[v1.GetTasksRequest]) (*connect.Response[v1.GetTasksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationService.GetTasks is not implemented"))
+}
+
+func (UnimplementedDelegationServiceHandler) ListSummaries(context.Context, *connect.Request[v1.ListSummariesRequest]) (*connect.Response[v1.ListSummariesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationService.ListSummaries is not implemented"))
+}
+
+func (UnimplementedDelegationServiceHandler) ListTargets(context.Context, *connect.Request[v1.DelegationServiceListTargetsRequest]) (*connect.Response[v1.DelegationServiceListTargetsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationService.ListTargets is not implemented"))
+}
+
+func (UnimplementedDelegationServiceHandler) AnswerQuestion(context.Context, *connect.Request[v1.AnswerQuestionRequest]) (*connect.Response[v1.AnswerQuestionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationService.AnswerQuestion is not implemented"))
+}
+
+func (UnimplementedDelegationServiceHandler) AnswerApproval(context.Context, *connect.Request[v1.AnswerApprovalRequest]) (*connect.Response[v1.AnswerApprovalResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationService.AnswerApproval is not implemented"))
+}
+
+func (UnimplementedDelegationServiceHandler) ListGrantUses(context.Context, *connect.Request[v1.ListGrantUsesRequest]) (*connect.Response[v1.ListGrantUsesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DelegationService.ListGrantUses is not implemented"))
 }

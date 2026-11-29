@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -39,13 +40,38 @@ type launchCapture struct {
 	sent agentrun.SessionInput
 }
 
-func (c *launchCapture) Send(ctx context.Context, id string, in *agentrun.SessionInput) (agentrun.SendResult, error) {
-	c.sent = *in
-	result, err := c.Service.Send(ctx, id, in)
-	if err != nil {
-		return result, fmt.Errorf("capture fixture send: %w", err)
+func (c *launchCapture) Submit(ctx context.Context, id string, in *agentrun.SubmitInput) (agentrun.SubmitResult, error) {
+	c.sent.ResumesInteractions = append([]string(nil), in.Resumes...)
+	return c.Service.Submit(ctx, id, in)
+}
+
+func (c *launchCapture) Prepare(kind string, preparer agentrun.TurnPreparer) {
+	c.Service.Prepare(kind, &capturePreparation{capture: c, preparer: preparer})
+}
+
+type capturePreparation struct {
+	capture  *launchCapture
+	preparer agentrun.TurnPreparer
+}
+
+func (p *capturePreparation) PrepareTurn(ctx context.Context, session *agentrun.Session, request *agentrun.TurnRequest) (agentrun.TurnPreparation, error) {
+	result, err := p.preparer.PrepareTurn(ctx, session, request)
+	if err == nil {
+		p.capture.sent.Launch, p.capture.sent.Context = result.Launch, result.Context
 	}
-	return result, nil
+	return result, err
+}
+
+func (f *managedFixture) submit(ctx context.Context, input *agentcontract.SessionInput) (agentcontract.SubmitResult, error) {
+	raw, err := json.Marshal(struct {
+		Text  string                  `json:"text"`
+		Files []agentcontract.FileRef `json:"files"`
+		Paths []agentcontract.PathRef `json:"paths"`
+	}{input.Text, input.Files, input.Paths})
+	if err != nil {
+		return agentcontract.SubmitResult{}, fmt.Errorf("encode managed input: %w", err)
+	}
+	return f.mod.Sessions.Submit(ctx, f.key, raw, "")
 }
 
 type fixtureEndpoint struct{}
@@ -62,7 +88,12 @@ type managedFixture struct {
 
 func newManagedFixture(t *testing.T, scenario string) *managedFixture {
 	t.Helper()
-	f := newConversationFixture(t, scenario)
+	return newManagedFixtureWithTurns(t, scenario, 1)
+}
+
+func newManagedFixtureWithTurns(t *testing.T, scenario string, maxTurns int) *managedFixture {
+	t.Helper()
+	f := newConversationFixtureWithTurns(t, scenario, maxTurns)
 	paths := home.Paths{Root: t.TempDir()}
 	if err := os.MkdirAll(paths.Data(), 0o700); err != nil {
 		t.Fatal(err)
@@ -103,7 +134,7 @@ func TestDevBuildAgentSessionRetriesReminderAfterRejectedSend(t *testing.T) {
 	f := newManagedFixture(t, managedScenario)
 	ctx := f.conversation.ctx
 	client := f.conversation.subscribeTopics(t, []string{agentcontract.TopicAgentSessions})
-	if _, err := f.mod.Sessions.Send(ctx, f.key, &agentcontract.SessionInput{Text: "First message"}); err != nil {
+	if _, err := f.submit(ctx, &agentcontract.SessionInput{Text: "First message"}); err != nil {
 		t.Fatal(err)
 	}
 	launch := f.capture.sent.Launch
@@ -117,18 +148,14 @@ func TestDevBuildAgentSessionRetriesReminderAfterRejectedSend(t *testing.T) {
 	checkSessionMemoryToken(t, f, tool.Env["BATONAI_TOKEN"])
 	before := launch.Instructions
 	rejected := &agentcontract.SessionInput{Text: "invalid file", Files: []agentcontract.FileRef{{ID: "missing"}}}
-	if _, err := f.mod.Sessions.Send(ctx, f.key, rejected); err == nil {
+	if _, err := f.submit(ctx, rejected); err == nil {
 		t.Fatal("send with a missing attachment succeeded")
 	}
-	reminder := f.capture.sent.Context
-	if !strings.Contains(reminder, "+ reference/guide.md") {
-		t.Fatalf("rejected send did not prepare the reminder: %q", reminder)
-	}
-	if _, err := f.mod.Sessions.Send(ctx, f.key, &agentcontract.SessionInput{Text: "Retry"}); err != nil {
+	if _, err := f.submit(ctx, &agentcontract.SessionInput{Text: "Retry"}); err != nil {
 		t.Fatal(err)
 	}
-	if f.capture.sent.Context != reminder || f.capture.sent.Launch.Instructions != before {
-		t.Fatal("failed send advanced the told state or changed the frozen instructions")
+	if !strings.Contains(f.capture.sent.Context, "+ reference/guide.md") || f.capture.sent.Launch.Instructions != before {
+		t.Fatal("failed submission advanced memory or changed frozen instructions")
 	}
 	f.waitIdle(t, client)
 }
@@ -184,7 +211,7 @@ func TestDevBuildAgentSessionOwnershipAndTokenRevocation(t *testing.T) {
 		t.Fatalf("cross-agent session read: %v", err)
 	}
 	client := f.conversation.subscribeTopics(t, []string{agentcontract.TopicAgentSessions})
-	if _, err := f.mod.Sessions.Send(ctx, f.key, &agentcontract.SessionInput{Text: "First"}); err != nil {
+	if _, err := f.submit(ctx, &agentcontract.SessionInput{Text: "First"}); err != nil {
 		t.Fatal(err)
 	}
 	f.waitIdle(t, client)
@@ -220,15 +247,15 @@ func TestDevBuildAgentSessionRecoversDetachedInteraction(t *testing.T) {
 	f := newManagedFixture(t, managedRecoveryScenario)
 	ctx := f.conversation.ctx
 	client := f.conversation.subscribeTopics(t, []string{agentcontract.TopicAgentSessions})
-	first, err := f.mod.Sessions.Send(ctx, f.key, &agentcontract.SessionInput{Text: "First"})
+	first, err := f.submit(ctx, &agentcontract.SessionInput{Text: "First"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.mod.Sessions.Send(ctx, f.key, &agentcontract.SessionInput{Text: "Busy"}); !errors.Is(err, agentrun.ErrBusy) {
-		t.Fatalf("send while running: %v", err)
+	if queued, err := f.submit(ctx, &agentcontract.SessionInput{Text: "Busy"}); err != nil || queued.Turn != nil || queued.Submission.Status != agentrun.SubmissionQueued {
+		t.Fatalf("submit while running = %+v %v", queued, err)
 	}
 	f.waitSession(t, client, func(s *agentcontract.Session) bool { return s.PendingInteractions == 1 })
-	assertRecoverAndResume(t, f, first.ID)
+	assertRecoverAndResume(t, f, first.Turn.ID)
 }
 
 func assertRecoverAndResume(t *testing.T, f *managedFixture, firstID string) {
@@ -298,7 +325,7 @@ func TestDevBuildMemoryIndexMatchesAgentView(t *testing.T) {
 	if err := errors.Join(err, dir.Close()); err != nil || string(disk) != index {
 		t.Fatalf("MEMORY.md = %q, %v, want %q", disk, err, index)
 	}
-	if _, err := f.mod.Sessions.Send(ctx, f.key, &agentcontract.SessionInput{Text: "First"}); err != nil {
+	if _, err := f.submit(ctx, &agentcontract.SessionInput{Text: "First"}); err != nil {
 		t.Fatal(err)
 	}
 	instructions := f.capture.sent.Launch.Instructions

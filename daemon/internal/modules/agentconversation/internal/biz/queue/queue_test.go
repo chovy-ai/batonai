@@ -93,7 +93,7 @@ func (r *memConvRepo) InsertImportedConversation(context.Context, string, string
 	return nil
 }
 
-func (r *memConvRepo) InsertChildConversation(context.Context, string, string, string, string, string, int64) error {
+func (r *memConvRepo) InsertChildConversation(context.Context, string, string, string, string, int64) error {
 	return nil
 }
 
@@ -115,10 +115,6 @@ func (r *memConvRepo) RecordConversationCreation(context.Context, conversation.C
 
 func (r *memConvRepo) ConversationCreation(context.Context, string) (conversation.CreationReceipt, bool, error) {
 	return conversation.CreationReceipt{}, false, nil
-}
-
-func (r *memConvRepo) ChildConversations(context.Context, string) ([]conversation.Record, error) {
-	return nil, nil
 }
 
 type memRuntime struct {
@@ -219,8 +215,8 @@ func (rt *memRuntime) Steer(_ context.Context, _, turnID string, in *RuntimeStee
 	return contract.Message{ID: "steer-1", TurnID: turnID, Role: "user", Text: in.Text, Steered: true}, nil
 }
 
-func (rt *memRuntime) Interrupt(_ context.Context, _, _ string, stopDelegations bool) (conversation.Followup, error) {
-	rt.interruptStops = append(rt.interruptStops, stopDelegations)
+func (rt *memRuntime) Interrupt(_ context.Context, _, _ string) (conversation.Followup, error) {
+	rt.interruptStops = append(rt.interruptStops, false)
 	return func(context.Context) error { return rt.interruptErr }, nil
 }
 
@@ -274,12 +270,6 @@ func (noopProjects) ListProviderPermissions(context.Context) ([]contract.Provide
 	return nil, nil
 }
 
-type noopCleaner struct{}
-
-func (noopCleaner) DeleteChildren(context.Context, string) ([]conversation.Followup, error) {
-	return nil, nil
-}
-
 func newTestQueue() (*SubmissionQueue, *conversation.Manager, *memConvRepo, *memRuntime, *memWaker) {
 	repo := newMemConvRepo()
 	rt := newMemRuntime()
@@ -288,8 +278,7 @@ func newTestQueue() (*SubmissionQueue, *conversation.Manager, *memConvRepo, *mem
 	mgr := conversation.New(repo, rt, memPublisher{}, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
 	q := New(mgr, rt, tx)
 	waker := &memWaker{}
-	q.SetDelegationWaker(waker)
-	mgr.SetCollaborators(noopProjects{}, q, noopCleaner{})
+	mgr.SetCollaborators(noopProjects{}, q)
 	return q, mgr, repo, rt, waker
 }
 
@@ -315,4 +304,12 @@ func (rt *memRuntime) HoldQueue(context.Context, string, *errs.Error) (contract.
 
 func (rt *memRuntime) SubmissionForRequest(context.Context, string, string) (contract.Submission, bool, error) {
 	return contract.Submission{}, false, nil
+}
+
+func (rt *memRuntime) CreateChild(ctx context.Context, in *conversation.RuntimeCreateInput) (conversation.RuntimeSession, error) {
+	return rt.Create(ctx, in)
+}
+
+func (rt *memRuntime) CancelChild(context.Context, string, string, string) (conversation.Followup, error) {
+	return func(context.Context) error { return nil }, nil
 }

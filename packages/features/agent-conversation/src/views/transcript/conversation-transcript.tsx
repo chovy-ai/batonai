@@ -1,8 +1,8 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { DelegationEntry } from '@batonai/delegation-base/views';
 import { SessionTranscript, type SessionTranscriptProps } from '@batonai/session-base/views';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { ConversationDelegationEntry } from '../slots/conversation-delegation-entry';
 import { ConversationFileChanges } from '../slots/conversation-file-changes';
 import { ConversationOrigin } from '../slots/conversation-origin';
 import { ConversationQueueItem } from '../slots/conversation-queue-item';
@@ -12,7 +12,7 @@ import { ConversationTurnEnd } from '../slots/conversation-turn-end';
 
 const slots = {
   history: ConversationOrigin,
-  delegation: ConversationDelegationEntry,
+  delegation: DelegationEntry,
   reference: ConversationSessionReference,
   fileChanges: ConversationFileChanges,
   turnActions: ConversationTurnActions,

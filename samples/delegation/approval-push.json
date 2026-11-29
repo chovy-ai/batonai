@@ -1,0 +1,45 @@
+{
+  "type": "delegation_task.updated",
+  "task": {
+    "task_id": "runtime-approval",
+    "parent": {
+      "kind": "agentconversation",
+      "id": "parent"
+    },
+    "owner": {
+      "kind": "agent",
+      "id": "child-chat",
+      "agent_id": "reviewer"
+    },
+    "target": {
+      "kind": "agent",
+      "id": "reviewer",
+      "name": "Reviewer"
+    },
+    "title": "Review changes",
+    "status": "waiting_approval",
+    "rounds": 2,
+    "interaction": {
+      "interaction_id": "approval",
+      "turn_id": "turn-approval",
+      "item_id": "",
+      "kind": "approval",
+      "status": "pending",
+      "detached": false,
+      "created_at": "2026-11-29T00:00:00Z",
+      "request": {
+        "tool": "Bash",
+        "command": "git status",
+        "cwd": "/repo",
+        "paths": [],
+        "reason": "Inspect changes",
+        "input": null
+      },
+      "answer": null,
+      "resolved_at": ""
+    },
+    "last_message_preview": "Need a decision",
+    "grant_uses": 1,
+    "updated_at": "2026-11-29T00:00:00.123456789Z"
+  }
+}

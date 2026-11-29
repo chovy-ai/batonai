@@ -78,7 +78,13 @@ func (s *Sessions) Send(ctx context.Context, id string, request *agentrun.Sessio
 	}
 	var out agentrun.SendResult
 	err := s.change(ctx, id, false, func(tx *change) error {
-		var err error
+		running, err := tx.q.CountOtherRunningSessions(tx.ctx, id)
+		if err != nil {
+			return fmt.Errorf("count running sessions before direct send: %w", err)
+		}
+		if running >= int64(s.maxRunningTurns) {
+			return agentrun.ErrTurnLimit
+		}
 		out, err = s.sendInChange(tx, &input)
 		tx.capture = &out.Session
 		return err

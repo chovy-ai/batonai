@@ -21,6 +21,7 @@ import (
 	platformimimpl "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext/sessioncontextimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
@@ -46,6 +47,8 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		provideIssueModule,
 		provideGitHubModule,
 		provideAgentConversationModule,
+		provideDelegationModule,
+		sessioncontextimpl.ProviderSet,
 		provideIMAdapters,
 		platformimimpl.ProviderSet,
 		provideIMModule,

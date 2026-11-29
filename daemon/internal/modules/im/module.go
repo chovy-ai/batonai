@@ -2,6 +2,7 @@
 package im
 
 import (
+	"context"
 	"log/slog"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
@@ -61,7 +62,6 @@ func New(deps *Deps) *Module {
 
 	botMgr.SetBindingResetHook(br.OnBindingReset)
 	rtGateway.SetSink(runtime.NewBotSinkBridge(botMgr.OnBotStatus, br.OnInboundMessage, br.OnInboundAction))
-	agentACL.ObserveEvents(br.OnSessionEvents)
 
 	rpcSvc := service.NewIMService(botMgr)
 
@@ -72,7 +72,7 @@ func New(deps *Deps) *Module {
 		},
 		Unit: lifecycle.Unit{
 			Name:    "modules/im",
-			Service: lifecycle.StarterFunc(br.RecoverAll),
+			Service: lifecycle.StarterFunc(func(context.Context) error { return nil }),
 		},
 	}
 }

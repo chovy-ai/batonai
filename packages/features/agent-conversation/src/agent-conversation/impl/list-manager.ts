@@ -12,6 +12,7 @@ import {
   IConversationPresentationDataService,
   type ListPush,
 } from '@batonai/data-service';
+import { IDelegationBaseService } from '@batonai/delegation-base';
 import { IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
@@ -23,8 +24,9 @@ export class ListManager extends Disposable {
     IAgentConversationDataService,
     IDaemonStreamService,
     IConversationPresentationDataService,
+    IDelegationBaseService,
   ] as const;
-  readonly model = new ConversationListModel();
+  readonly model: ConversationListModel;
   private readonly retryTimer = this._register(new MutableDisposable<IDisposable>());
   private readonly lifetime = new AbortController();
   private readonly buffer: ListPush[] = [];
@@ -41,8 +43,12 @@ export class ListManager extends Disposable {
     private readonly data: IAgentConversationDataService,
     private readonly stream: IDaemonStreamService,
     private readonly presentation: IConversationPresentationDataService,
+    readonly delegation: IDelegationBaseService,
   ) {
     super();
+    this.model = new ConversationListModel((id) =>
+      delegation.summary({ kind: 'agentconversation', id }),
+    );
   }
 
   start(): void {

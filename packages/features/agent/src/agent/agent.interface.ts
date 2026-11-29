@@ -7,6 +7,7 @@ import type {
   AgentInput,
   AgentInspectorLayout,
   AgentProvider,
+  AgentSession,
   AgentStatus,
   ListDisplay,
   ListedSkill,
@@ -21,6 +22,7 @@ import type {
   ProviderRuntime,
   RuntimeSkill,
   Skill,
+  SubmitItem,
 } from '@batonai/data-service';
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -203,7 +205,32 @@ export interface AgentNotice {
 }
 
 /** Owns resident lists and route-held editors. Commands persist through data services, serialize agent writes by ID and report failures through model state and onError. */
+export interface IAgentChatListModel {
+  readonly sessions: ReadonlyMap<string, AgentSession>;
+  readonly ids: readonly string[];
+  readonly status: LoadStatus;
+  readonly error?: string;
+  readonly archived: boolean;
+}
+export interface IAgentNewChatModel {
+  readonly cwd: string;
+  readonly creating: boolean;
+  readonly error?: string;
+}
+/** Owns agent definitions, editors and user chats. Commands retain failures in models; open methods return lifetime holds. */
 export interface IAgentService extends BrandedService {
+  chats(agentId: string): IAgentChatListModel;
+  newChat(agentId: string): IAgentNewChatModel;
+  openChats(agentId: string): IDisposable;
+  openChat(agentId: string, sessionId: string): IDisposable;
+  openNewChat(agentId: string): IDisposable;
+  chooseChatDirectory(agentId: string): Promise<void>;
+  startChat(agentId: string, cwd: string, item?: SubmitItem): Promise<string | undefined>;
+  renameChat(agentId: string, sessionId: string, title: string): void;
+  archiveChat(agentId: string, sessionId: string, archived: boolean): void;
+  deleteChat(agentId: string, sessionId: string): void;
+  showArchivedChats(agentId: string, archived: boolean): void;
+
   readonly agents: IAgentListModel;
   readonly skills: ISkillListModel;
   readonly providers: IProviderCatalogModel;

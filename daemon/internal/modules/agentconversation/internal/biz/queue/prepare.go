@@ -25,12 +25,6 @@ func (q *SubmissionQueue) prepareTurn(ctx context.Context, row *conversation.Rec
 	if err != nil {
 		return RuntimeSendInput{}, fmt.Errorf("build conversation reference prefix: %w", err)
 	}
-	if item.Kind == contract.KindDelegation && q.waker != nil {
-		input.Context, err = q.waker.WakeContext(ctx, item.ChildConversationID)
-		if err != nil {
-			return RuntimeSendInput{}, fmt.Errorf("read delegation result: %w", err)
-		}
-	}
 	return input, nil
 }
 

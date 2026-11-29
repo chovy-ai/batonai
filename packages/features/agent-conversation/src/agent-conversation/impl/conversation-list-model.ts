@@ -23,8 +23,12 @@ export class ConversationListModel implements IConversationListModel {
   sectionExpansion: SidebarSectionExpansion = {};
   readonly returnedAt = new Map<string, number>();
 
-  constructor() {
+  constructor(
+    readonly delegation: (id: string) => { running: number; waiting: number } | undefined = () =>
+      undefined,
+  ) {
     makeAutoObservable(this, {
+      delegation: false,
       summaries: observable.shallow,
       deleted: observable.shallow,
       error: observable.ref,
@@ -51,7 +55,7 @@ export class ConversationListModel implements IConversationListModel {
 
   get referenceConversations(): readonly ConversationSummary[] {
     return [...this.summaries.values()]
-      .filter(({ side, parentConversationId }) => !side && !parentConversationId)
+      .filter(({ side, parentSessionId }) => !side && !parentSessionId)
       .sort(
         (a, b) =>
           Date.parse(b.lastTurnSentAt ?? b.createdAt) -
@@ -78,9 +82,10 @@ export class ConversationListModel implements IConversationListModel {
         if (!row) {
           continue;
         }
-        if (isWorking(row)) {
+        if (isWorking(row, this.delegation(id))) {
           workingIds.push(id);
-          hasPendingInteraction ||= row.pendingInteractionCount > 0;
+          hasPendingInteraction ||=
+            row.pendingInteractionCount > 0 || (this.delegation(id)?.waiting ?? 0) > 0;
         } else {
           completedRows.push(row);
         }
@@ -117,12 +122,16 @@ export class ConversationListModel implements IConversationListModel {
   }
 }
 
-export function isWorking(row: ConversationSummary): boolean {
+export function isWorking(
+  row: ConversationSummary,
+  delegation?: { running: number; waiting: number },
+): boolean {
   return (
     row.status === 'running' ||
     row.pendingInteractionCount > 0 ||
     row.queueCount > 0 ||
-    (row.runningDelegations ?? 0) > 0 ||
+    (delegation?.running ?? 0) > 0 ||
+    (delegation?.waiting ?? 0) > 0 ||
     (row.backgroundTasks ?? 0) > 0
   );
 }
@@ -148,7 +157,7 @@ function groupsFor(
   for (const id of ids) {
     const row = summaries.get(id);
     // Side and delegated conversations open from their source, not from the list.
-    if (!row || row.archived !== archived || row.side || row.parentConversationId) {
+    if (!row || row.archived !== archived || row.side || row.parentSessionId) {
       continue;
     }
     const assigned = row.projectId && byId.get(row.projectId);

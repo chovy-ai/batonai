@@ -6,11 +6,9 @@ package persistence
 
 import (
 	"context"
-	"database/sql"
 )
 
 type Querier interface {
-	ChildConversations(ctx context.Context, parentConversationID sql.NullString) ([]Conversation, error)
 	ConversationCreation(ctx context.Context, clientRequestID string) (ConversationCreationReceipt, error)
 	DeleteConversation(ctx context.Context, id string) error
 	FindCompaction(ctx context.Context, arg FindCompactionParams) (string, error)

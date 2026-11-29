@@ -1,3 +1,5 @@
+export { AgentChatPage } from './chat/agent-chat-page';
+export { AgentNewChatPage } from './chat/agent-new-chat-page';
 export { AgentCreatePage } from './create/agent-create-page';
 export { AgentDetailPage } from './detail/agent-detail-page';
 export { AgentListPage } from './list/agent-list-page';

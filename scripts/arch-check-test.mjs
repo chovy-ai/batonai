@@ -541,13 +541,28 @@ import Services = require('@batonai/data-service');
 `,
     },
   },
+  'TS-DELEGATION-01': {
+    badCount: 2,
+    good: {
+      'packages/delegation-base/src/delegation-base/impl/probe.test.ts': `import { IFileDataService } from '@batonai/data-service';`,
+      'packages/delegation-base/src/delegation-base/impl/probe.ts': `import { type DelegationTask, IDelegationDataService } from '@batonai/data-service';`,
+    },
+    bad: {
+      'packages/delegation-base/src/delegation-base/impl/probe.ts': `import { IAgentSessionDataService } from '@batonai/data-service';`,
+      'packages/delegation-base/src/delegation-base/impl/file-reader.ts': `import { IFileDataService } from '@batonai/data-service';`,
+    },
+  },
   'TS-FEAT-01': {
     good: {
+      'packages/features/agent/stories/agent-config-fixture.ts': `import { configureSessionBase } from '@batonai/session-base/register'; import { configureDelegationBase } from '@batonai/delegation-base/register';`,
       'packages/features/example/src/test-support/assembly.test.ts': `import { configureSessionBase } from '@batonai/session-base/register';`,
       'packages/features/probe/src/probe.ts': `import { foo } from '@batonai/feature-other';`,
     },
+    badCount: 3,
     bad: {
       'packages/features/probe/src/probe.ts': `import { Panel } from '@batonai/feature-other/views';`,
+      'packages/features/agent/stories/unrelated.ts': `import { configureSessionBase } from '@batonai/session-base/register';`,
+      'packages/features/agent/stories/agent-config-view.ts': `import { configureDelegationBase } from '@batonai/delegation-base/register';`,
     },
   },
   'TS-FEAT-02': {

@@ -13,6 +13,9 @@ export interface ConversationDelegationCardProps {
   /** Provider display name, for example "Codex". */
   provider: string;
   status: RunStatusValue;
+  statusLabel?: string;
+  targetLabel?: string;
+  compact?: boolean;
   /** Optional short summary line shown below the title. */
   summary?: string;
   /** Optional formatted timestamp shown beside the status. */
@@ -38,17 +41,21 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
   provider,
   status,
   summary,
+  targetLabel,
+  statusLabel: customStatusLabel,
+  compact,
   timestamp,
   icon,
   onOpen,
 }: ConversationDelegationCardProps) {
   const t = useTranslator(uiMessages);
   const statusLabel =
-    status === 'pending'
+    customStatusLabel ??
+    (status === 'pending'
       ? t('conversationAwaitingConfirm')
       : status === 'completed'
         ? t('done')
-        : t(runStatusConfig[status].labelKey);
+        : t(runStatusConfig[status].labelKey));
   const body: ReactNode = (
     <span className="flex w-full min-w-0 items-center gap-3.5">
       {icon && (
@@ -73,7 +80,10 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
             focusable={false}
           />
         </span>
-        {summary && (
+        {targetLabel && (
+          <span className="truncate text-caption text-muted-foreground">{targetLabel}</span>
+        )}
+        {summary && !compact && (
           <span className="translate-y-px truncate text-caption/4.75 text-muted-foreground">
             {summary}
           </span>
@@ -107,7 +117,11 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       type="button"
       data-slot="conversation-delegation-card"
       data-provider={provider}
-      className={cn(className, 'hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring')}
+      className={cn(
+        className,
+        compact && 'min-h-8 py-1',
+        'hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring',
+      )}
       onClick={onOpen}
     >
       {body}
@@ -117,7 +131,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       data-slot="conversation-delegation-card"
       data-provider={provider}
       aria-label={t('conversationSubtaskLabel', { title })}
-      className={className}
+      className={cn(className, compact && 'min-h-8 py-1')}
     >
       {body}
     </article>

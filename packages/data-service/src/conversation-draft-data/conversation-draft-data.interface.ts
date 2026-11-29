@@ -14,6 +14,7 @@ export interface ComposerDraft {
   readonly files: readonly FileRef[];
   readonly paths: readonly PathRef[];
   readonly references?: readonly ConversationReference[];
+  readonly mentions?: SubmitItem['mentions'];
   readonly pastedFileIds?: readonly string[];
   readonly dirty: Readonly<Pick<Partial<Settings>, 'model' | 'reasoningEffort' | 'serviceTier'>>;
   /** A queue edit retains the prior draft so cancelling, saving and reopening never consume it. */

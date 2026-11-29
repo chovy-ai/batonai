@@ -10,58 +10,6 @@ import (
 	"database/sql"
 )
 
-const childConversations = `-- name: ChildConversations :many
-SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE parent_conversation_id = ? ORDER BY created_at, id
-`
-
-func (q *Queries) ChildConversations(ctx context.Context, parentConversationID sql.NullString) ([]Conversation, error) {
-	rows, err := q.db.QueryContext(ctx, childConversations, parentConversationID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Conversation
-	for rows.Next() {
-		var i Conversation
-		if err := rows.Scan(
-			&i.ID,
-			&i.SessionID,
-			&i.Kind,
-			&i.Title,
-			&i.Pinned,
-			&i.Archived,
-			&i.QueueCount,
-			&i.ListSeq,
-			&i.LastMessagePreview,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.LastTurnSentAt,
-			&i.CompletedTurnID,
-			&i.CompletionSeq,
-			&i.ReadCompletionSeq,
-			&i.SideSourceID,
-			&i.SideSourceTurnID,
-			&i.SideQuote,
-			&i.SideContext,
-			&i.ForkSourceID,
-			&i.ForkSourceTurnID,
-			&i.ProjectID,
-			&i.TitleState,
-			&i.ParentConversationID,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const conversationCreation = `-- name: ConversationCreation :one
 SELECT client_request_id, conversation_id, request_fingerprint FROM conversation_creation_receipt WHERE client_request_id = ?
 `
@@ -126,7 +74,7 @@ func (q *Queries) FolderProjectByPath(ctx context.Context, path string) (Convers
 }
 
 const getConversation = `-- name: GetConversation :one
-SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE id = ?
+SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state FROM conversation WHERE id = ?
 `
 
 func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation, error) {
@@ -156,7 +104,6 @@ func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation,
 		&i.ForkSourceTurnID,
 		&i.ProjectID,
 		&i.TitleState,
-		&i.ParentConversationID,
 	)
 	return i, err
 }
@@ -178,18 +125,17 @@ func (q *Queries) ImportedConversation(ctx context.Context, arg ImportedConversa
 }
 
 const insertChildConversation = `-- name: InsertChildConversation :exec
-INSERT INTO conversation (id, session_id, kind, title, title_state, parent_conversation_id, created_at, updated_at)
-VALUES (?, ?, 'main', ?, ?, ?, ?, ?)
+INSERT INTO conversation (id, session_id, kind, title, title_state, created_at, updated_at)
+VALUES (?, ?, 'main', ?, ?, ?, ?)
 `
 
 type InsertChildConversationParams struct {
-	ID                   string
-	SessionID            string
-	Title                string
-	TitleState           string
-	ParentConversationID sql.NullString
-	CreatedAt            int64
-	UpdatedAt            int64
+	ID         string
+	SessionID  string
+	Title      string
+	TitleState string
+	CreatedAt  int64
+	UpdatedAt  int64
 }
 
 func (q *Queries) InsertChildConversation(ctx context.Context, arg InsertChildConversationParams) error {
@@ -198,7 +144,6 @@ func (q *Queries) InsertChildConversation(ctx context.Context, arg InsertChildCo
 		arg.SessionID,
 		arg.Title,
 		arg.TitleState,
-		arg.ParentConversationID,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -344,7 +289,7 @@ func (q *Queries) InsertSideConversation(ctx context.Context, arg InsertSideConv
 }
 
 const listConversations = `-- name: ListConversations :many
-SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE list_seq > ? ORDER BY list_seq
+SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state FROM conversation WHERE list_seq > ? ORDER BY list_seq
 `
 
 func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conversation, error) {
@@ -380,7 +325,6 @@ func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conve
 			&i.ForkSourceTurnID,
 			&i.ProjectID,
 			&i.TitleState,
-			&i.ParentConversationID,
 		); err != nil {
 			return nil, err
 		}

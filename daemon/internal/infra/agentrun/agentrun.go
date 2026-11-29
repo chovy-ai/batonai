@@ -265,9 +265,11 @@ type Attachment struct {
 
 // Input is one user message.
 type Input struct {
-	Text            string
-	Launch          *Launch
-	Compact         bool
+	Text    string
+	Launch  *Launch
+	Compact bool
+	// Queued means the durable queue already reserved a running slot.
+	Queued          bool
 	Attachments     []Attachment
 	Model           string
 	ReasoningEffort string
@@ -713,7 +715,6 @@ type Session struct {
 	Kind                SessionKind `json:"kind"`
 	ParentSessionID     string      `json:"parent_session_id,omitempty"`
 	ParentItemID        string      `json:"parent_item_id,omitempty"`
-	RunningDelegations  int32       `json:"running_delegations,omitempty"`
 	Provider            Provider    `json:"provider"`
 	Cwd                 string      `json:"cwd"`
 	Home                string      `json:"home,omitempty"`
@@ -747,8 +748,7 @@ type ParentInput struct {
 
 // CreateResult is a new child session and the entry events written on its parent.
 type CreateResult struct {
-	Session      Session
-	ParentEvents []SessionEvent
+	Session Session
 }
 
 // ForkInput binds a new owner to a native fork of a saved session.
@@ -767,6 +767,8 @@ type ForkResult struct {
 
 // SessionInput attaches caller-owned references and optional detached interactions to a turn.
 type SessionInput struct {
+	// Queued bypasses the runtime limit already checked in the queue transaction.
+	Queued              bool
 	Text                string
 	Context             string  // sent only to the provider
 	Launch              *Launch // used for this turn and kept out of daemon storage
@@ -833,6 +835,9 @@ type Service interface {
 	UpdateQueue(context.Context, string, *QueueAction) (QueueResult, error)
 	TakeQueued(context.Context, string, string, int64) (TakeResult, error)
 	HoldQueue(context.Context, string, *errs.Error) (QueueResult, error)
+	// AmendSubmission and WithdrawSubmission affect only queued system messages and notify the owner.
+	AmendSubmission(context.Context, string, string, json.RawMessage, string) (bool, error)
+	WithdrawSubmission(context.Context, string, string) (bool, error)
 	GetQueue(context.Context, string) (QueueContent, error)
 	QueueStates(context.Context, []string) (map[string]QueueState, error)
 	SubmissionForRequest(context.Context, string, string) (Submission, bool, error)
@@ -848,16 +853,16 @@ type Service interface {
 	SetCwd(ctx context.Context, id, cwd string) (bool, error)
 	Send(ctx context.Context, id string, input *SessionInput) (SendResult, error)
 	Answer(ctx context.Context, id, interactionID string, response Response) (AnswerResult, error)
-	// Interrupt stops a running turn. With stopChildren it also stops delegated children whose entry is still in progress.
-	Interrupt(ctx context.Context, id, turnID string, stopChildren bool) (Followup, error)
-	// CancelChild stops one delegated child's first turn on behalf of its parent.
-	CancelChild(ctx context.Context, parentID, childID string) (Followup, error)
+	// Interrupt stops only this session's running turn.
+	Interrupt(ctx context.Context, id, turnID string) (Followup, error)
+	// CancelChild stops the specified current child turn on behalf of its parent.
+	CancelChild(ctx context.Context, parentID, childID, turnID string) (Followup, error)
+	// AddChildEntry records another immutable delegation entry and notifies the parent owner.
+	AddChildEntry(ctx context.Context, parentID, childID string) error
 	Append(ctx context.Context, id string, events []AppendEvent) ([]SessionEvent, error)
 	Delete(ctx context.Context, id string) (Followup, error)
 	Recover(ctx context.Context, id string) ([]SessionEvent, error)
 	ListRecoverable(ctx context.Context, ownerKind string) ([]Session, error)
-	// SettleDelegations completes parent entries whose child finished before a restart. Call after every Recover.
-	SettleDelegations(ctx context.Context) error
 
 	// Steer owns its write transaction. ApplyPermission only invokes the provider.
 	Steer(ctx context.Context, id, turnID string, input *SessionInput) (Message, error)
@@ -871,7 +876,7 @@ type Service interface {
 	ListResources(ctx context.Context, id string, before int64, limit int32) (ResourcePage, error)
 	ReadChange(ctx context.Context, id string, seq int64, index int32) (FileEdit, error)
 	ReadUsage(ctx context.Context, provider Provider, id string, force bool) (ProviderUsage, error)
-	// StopBackgroundTasks stops provider background tasks and delegated children whose entry is still in progress.
+	// StopBackgroundTasks stops only provider background tasks.
 	StopBackgroundTasks(ctx context.Context, id string) error
 	ReadTurn(ctx context.Context, id, turnID string) (TurnContent, error)
 	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
@@ -1170,6 +1175,7 @@ type Submission struct {
 
 // Queue is a revisioned ordering and pause snapshot.
 type Queue struct {
+	HiddenCount          int64    `json:"hidden_count"`
 	Revision             int64    `json:"revision"`
 	Paused               bool     `json:"paused"`
 	Reason               *Reason  `json:"reason,omitempty"`
@@ -1250,10 +1256,13 @@ type (
 // RequestID is optional and requires an explicit caller idempotency requirement.
 type (
 	SubmitInput struct {
-		Item      json.RawMessage
-		RequestID string
-		Resumes   []string
-		Deferred  bool
+		Item        json.RawMessage
+		RequestID   string
+		Resumes     []string
+		Deferred    bool
+		Context     string
+		NotifyOwner bool
+		HoldReason  *errs.Error
 	}
 	// SubmitResult returns durable changes and provider work for after commit and push.
 	SubmitResult struct {
@@ -1278,6 +1287,7 @@ type (
 	// QueueState is the batch-readable projection of queue activity.
 	QueueState struct {
 		QueuedCount          int64
+		HiddenCount          int64
 		Paused               bool
 		PrioritySubmissionID string
 	}

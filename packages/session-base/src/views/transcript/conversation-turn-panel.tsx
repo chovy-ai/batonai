@@ -24,6 +24,7 @@ interface ConversationTurnPanelProps {
   readonly turnId: string;
   readonly preservePosition: (detachFromEnd: boolean) => void;
   readonly onOpenConversation?: (id: string) => void;
+  readonly onOpenDelegation?: (taskId: string) => void;
 }
 
 function isWork(row: TurnRow, finalItemId: string | undefined): boolean {
@@ -74,6 +75,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   turnId,
   preservePosition,
   onOpenConversation,
+  onOpenDelegation,
 }: ConversationTurnPanelProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(ISessionBaseService);
@@ -93,7 +95,12 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   }
   const finalItemId = turn.finalItemId;
   const forkAction = TurnActions ? (
-    <TurnActions sessionKey={sessionKey} turnId={turnId} onOpenConversation={onOpenConversation} />
+    <TurnActions
+      sessionKey={sessionKey}
+      turnId={turnId}
+      onOpenConversation={onOpenConversation}
+      onOpenDelegation={onOpenDelegation}
+    />
   ) : null;
   const visibleRows = visibleTurnRows(turn.rows, conversation.messages);
   const firstWork = visibleRows.findIndex((row) => isWork(row, finalItemId));
@@ -140,6 +147,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
             workOpen={open}
             forkAction={forkAction}
             onOpenConversation={onOpenConversation}
+            onOpenDelegation={onOpenDelegation}
           />
         );
         const content =

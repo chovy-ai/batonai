@@ -56,19 +56,33 @@ export const ConversationQueue = observer(function ConversationQueue({
     clearDrag();
   });
   const focusEditor = usePersistCallback(() => editorRef.current?.focus());
+  const visibleIds =
+    conversation?.queue.submissionIds.filter(
+      (id) => conversation.submissions.get(id)?.item.kind !== 'delegation',
+    ) ?? [];
+  const latest = conversation?.turnIds.at(-1);
+  const waitingForCapacity = Boolean(
+    conversation &&
+      !conversation.queue.paused &&
+      conversation.queue.submissionIds.length &&
+      (!latest || conversation.turns.get(latest)?.turn.status !== 'running'),
+  );
   if (
     !conversation?.capabilities.queue ||
-    (!conversation.queue.paused && !conversation.queue.submissionIds.length)
+    (!conversation.queue.paused && !visibleIds.length && !waitingForCapacity)
   ) {
     return null;
   }
 
-  const { paused, submissionIds, prioritySubmissionId } = conversation.queue;
+  const { paused, prioritySubmissionId } = conversation.queue;
   const { queueErrorMessage } = conversation;
   return (
     <section aria-label={t('queueRegion')} className="baton-conversation grid min-w-0 gap-2">
       {queueErrorMessage && (
         <Banner appearance="conversation" variant="destructive" title={queueErrorMessage} />
+      )}
+      {waitingForCapacity && (
+        <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('waitingCapacity')}</p>
       )}
       {paused && (
         <ConversationQueueStatus
@@ -80,9 +94,9 @@ export const ConversationQueue = observer(function ConversationQueue({
           onAction={resume}
         />
       )}
-      {submissionIds.length > 0 ? (
+      {visibleIds.length > 0 ? (
         <ConversationQueueList>
-          {submissionIds.map((id) => (
+          {visibleIds.map((id) => (
             <QueueItem
               key={id}
               id={id}
@@ -97,9 +111,9 @@ export const ConversationQueue = observer(function ConversationQueue({
             />
           ))}
         </ConversationQueueList>
-      ) : (
+      ) : paused ? (
         <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('queuePausedEmpty')}</p>
-      )}
+      ) : null}
     </section>
   );
 });

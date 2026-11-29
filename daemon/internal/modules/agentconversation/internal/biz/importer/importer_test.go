@@ -78,7 +78,7 @@ func (r *memConvRepo) InsertImportedConversation(_ context.Context, id, sessionI
 	return nil
 }
 
-func (r *memConvRepo) InsertChildConversation(context.Context, string, string, string, string, string, int64) error {
+func (r *memConvRepo) InsertChildConversation(context.Context, string, string, string, string, int64) error {
 	return nil
 }
 
@@ -95,10 +95,6 @@ func (r *memConvRepo) RecordConversationCreation(context.Context, conversation.C
 
 func (r *memConvRepo) ConversationCreation(context.Context, string) (conversation.CreationReceipt, bool, error) {
 	return conversation.CreationReceipt{}, false, nil
-}
-
-func (r *memConvRepo) ChildConversations(context.Context, string) ([]conversation.Record, error) {
-	return nil, nil
 }
 
 type memImportRepo struct {
@@ -267,4 +263,12 @@ func TestHistoryImporterListImportAndSingleFlight(t *testing.T) {
 
 func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
 	return map[string]contract.QueueState{}, nil
+}
+
+func (rt *memRuntime) CreateChild(ctx context.Context, in *conversation.RuntimeCreateInput) (conversation.RuntimeSession, error) {
+	return rt.Create(ctx, in)
+}
+
+func (rt *memRuntime) CancelChild(context.Context, string, string, string) (conversation.Followup, error) {
+	return func(context.Context) error { return nil }, nil
 }

@@ -29,6 +29,7 @@ type AgentrunQueue struct {
 	PriorityTurn   sql.NullString
 	PriorityReady  int64
 	PriorityResume int64
+	HiddenCount    int64
 }
 
 type AgentrunSubmission struct {
@@ -41,6 +42,7 @@ type AgentrunSubmission struct {
 	ClientRequestID    sql.NullString
 	RequestFingerprint sql.NullString
 	CreatedAt          int64
+	Context            string
 }
 
 type Event struct {
@@ -118,7 +120,6 @@ type Session struct {
 	Kind                string
 	ParentSessionID     sql.NullString
 	ParentItemID        sql.NullString
-	RunningDelegations  int64
 }
 
 type Turn struct {

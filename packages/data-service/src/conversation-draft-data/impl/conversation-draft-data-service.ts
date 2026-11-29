@@ -29,6 +29,9 @@ const content = {
   files: z.array(file),
   paths: z.array(path),
   references: z.array(reference).optional(),
+  mentions: z
+    .array(z.object({ kind: z.enum(['provider', 'agent']), id: z.string(), name: z.string() }))
+    .optional(),
 };
 const settings = {
   model: z.string().optional(),

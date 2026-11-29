@@ -167,8 +167,7 @@ type Conversation struct {
 	ReadCompletionSeq       int64               `json:"read_completion_seq,omitempty"`
 	Side                    *SideLineage        `json:"side,omitempty"`
 	Fork                    *ForkLineage        `json:"fork,omitempty"`
-	ParentConversationID    string              `json:"parent_conversation_id,omitempty"`
-	RunningDelegations      int32               `json:"running_delegations,omitempty"`
+	ParentSessionID         string              `json:"parent_session_id,omitempty"`
 	ProjectID               string              `json:"project_id,omitempty"`
 }
 
@@ -268,6 +267,11 @@ type ConversationService interface {
 	UpdateSettings(context.Context, string, SettingsPatch) error
 	SetDirectory(context.Context, string, string) error
 	DeleteConversation(context.Context, string) error
+	CreateChild(context.Context, *ChildInput) (Child, error)
+	CancelChild(context.Context, string, string) error
+	DeleteChild(context.Context, string) error
+	ObserveEvents(SessionEventObserver)
+	BeforeDelete(func(context.Context, string) error)
 }
 
 // BranchService creates forked or side conversations and runs context compaction.

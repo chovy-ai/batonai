@@ -4,26 +4,28 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Reason } from "./agent_conversation_pb";
+import type { Interaction, PathRef, Reason } from "./agent_conversation_pb";
 import { file_batonai_daemon_v1_agent_conversation } from "./agent_conversation_pb";
 import type { ProviderModel } from "./provider_pb";
 import { file_batonai_daemon_v1_provider } from "./provider_pb";
+import type { Empty, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_empty, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file batonai/daemon/v1/delegation.proto.
  */
 export const file_batonai_daemon_v1_delegation: GenFile = /*@__PURE__*/
-  fileDesc("CiJiYXRvbmFpL2RhZW1vbi92MS9kZWxlZ2F0aW9uLnByb3RvEhFiYXRvbmFpLmRhZW1vbi52MSI6ChBEZWxlZ2F0aW9uQ2FsbGVyEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCSJWChBEZWxlZ2F0aW9uVGFyZ2V0EhAKCHByb3ZpZGVyGAEgASgJEjAKBm1vZGVscxgCIAMoCzIgLmJhdG9uYWkuZGFlbW9uLnYxLlByb3ZpZGVyTW9kZWwikAEKCkRlbGVnYXRpb24SFwoPY29udmVyc2F0aW9uX2lkGAEgASgJEg0KBXRpdGxlGAIgASgJEhAKCHByb3ZpZGVyGAMgASgJEg4KBnN0YXR1cxgEIAEoCRIOCgZyZXN1bHQYBSABKAkSKAoFZXJyb3IYBiABKAsyGS5iYXRvbmFpLmRhZW1vbi52MS5SZWFzb24iSQoSTGlzdFRhcmdldHNSZXF1ZXN0EjMKBmNhbGxlchgBIAEoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25DYWxsZXIidAoTTGlzdFRhcmdldHNSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIwCgRkYXRhGAQgASgLMiIuYmF0b25haS5kYWVtb24udjEuTGlzdFRhcmdldHNEYXRhIkcKD0xpc3RUYXJnZXRzRGF0YRI0Cgd0YXJnZXRzGAEgAygLMiMuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvblRhcmdldCKmAQoXQ3JlYXRlRGVsZWdhdGlvblJlcXVlc3QSMwoGY2FsbGVyGAEgASgLMiMuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbkNhbGxlchIQCghwcm92aWRlchgCIAEoCRIMCgR0YXNrGAMgASgJEg0KBXRpdGxlGAQgASgJEg0KBW1vZGVsGAUgASgJEhgKEHJlYXNvbmluZ19lZmZvcnQYBiABKAkifgoYQ3JlYXRlRGVsZWdhdGlvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjUKBGRhdGEYBCABKAsyJy5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVEZWxlZ2F0aW9uRGF0YSJJChRDcmVhdGVEZWxlZ2F0aW9uRGF0YRIxCgpkZWxlZ2F0aW9uGAEgASgLMh0uYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbiJlChVSZWFkRGVsZWdhdGlvblJlcXVlc3QSMwoGY2FsbGVyGAEgASgLMiMuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbkNhbGxlchIXCg9jb252ZXJzYXRpb25faWQYAiABKAkiegoWUmVhZERlbGVnYXRpb25SZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIzCgRkYXRhGAQgASgLMiUuYmF0b25haS5kYWVtb24udjEuUmVhZERlbGVnYXRpb25EYXRhIkcKElJlYWREZWxlZ2F0aW9uRGF0YRIxCgpkZWxlZ2F0aW9uGAEgASgLMh0uYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbiJnChdDYW5jZWxEZWxlZ2F0aW9uUmVxdWVzdBIzCgZjYWxsZXIYASABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uQ2FsbGVyEhcKD2NvbnZlcnNhdGlvbl9pZBgCIAEoCSJ+ChhDYW5jZWxEZWxlZ2F0aW9uUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSNQoEZGF0YRgEIAEoCzInLmJhdG9uYWkuZGFlbW9uLnYxLkNhbmNlbERlbGVnYXRpb25EYXRhIkkKFENhbmNlbERlbGVnYXRpb25EYXRhEjEKCmRlbGVnYXRpb24YASABKAsyHS5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uMrYDChVEZWxlZ2F0aW9uVG9vbFNlcnZpY2USXAoLTGlzdFRhcmdldHMSJS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0VGFyZ2V0c1JlcXVlc3QaJi5iYXRvbmFpLmRhZW1vbi52MS5MaXN0VGFyZ2V0c1Jlc3BvbnNlEmsKEENyZWF0ZURlbGVnYXRpb24SKi5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVEZWxlZ2F0aW9uUmVxdWVzdBorLmJhdG9uYWkuZGFlbW9uLnYxLkNyZWF0ZURlbGVnYXRpb25SZXNwb25zZRJlCg5SZWFkRGVsZWdhdGlvbhIoLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWREZWxlZ2F0aW9uUmVxdWVzdBopLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWREZWxlZ2F0aW9uUmVzcG9uc2USawoQQ2FuY2VsRGVsZWdhdGlvbhIqLmJhdG9uYWkuZGFlbW9uLnYxLkNhbmNlbERlbGVnYXRpb25SZXF1ZXN0GisuYmF0b25haS5kYWVtb24udjEuQ2FuY2VsRGVsZWdhdGlvblJlc3BvbnNlQkNaQWdpdGh1Yi5jb20vY2hvdnktYWkvYmF0b25haS9zaGFyZWQvZ2VuL2JhdG9uYWkvZGFlbW9uL3YxO2RhZW1vbnYxYgZwcm90bzM", [file_batonai_daemon_v1_agent_conversation, file_batonai_daemon_v1_provider]);
+  fileDesc("CiJiYXRvbmFpL2RhZW1vbi92MS9kZWxlZ2F0aW9uLnByb3RvEhFiYXRvbmFpLmRhZW1vbi52MSI1ChBEZWxlZ2F0aW9uQ2FsbGVyEhIKCnNlc3Npb25faWQYASABKAkSDQoFdG9rZW4YAiABKAkigQEKEERlbGVnYXRpb25UYXJnZXQSDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEjAKBm1vZGVscxgFIAMoCzIgLmJhdG9uYWkuZGFlbW9uLnYxLlByb3ZpZGVyTW9kZWwiPQoPRGVsZWdhdGlvbk93bmVyEgwKBGtpbmQYASABKAkSCgoCaWQYAiABKAkSEAoIYWdlbnRfaWQYAyABKAkiRgoSRGVsZWdhdGlvblF1ZXN0aW9uEg0KBXJvdXRlGAEgASgJEgwKBG5vdGUYAiABKAkSEwoLYW5zd2VyZWRfYnkYAyABKAkivAMKDkRlbGVnYXRpb25UYXNrEg8KB3Rhc2tfaWQYASABKAkSMgoGcGFyZW50GAIgASgLMiIuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbk93bmVyEjEKBW93bmVyGAMgASgLMiIuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbk93bmVyEjMKBnRhcmdldBgEIAEoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25UYXJnZXQSDQoFdGl0bGUYBSABKAkSDgoGc3RhdHVzGAYgASgJEg4KBnJvdW5kcxgHIAEoBRIzCgtpbnRlcmFjdGlvbhgIIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLkludGVyYWN0aW9uEjcKCHF1ZXN0aW9uGAkgASgLMiUuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvblF1ZXN0aW9uEhwKFGxhc3RfbWVzc2FnZV9wcmV2aWV3GAogASgJEhIKCmdyYW50X3VzZXMYCyABKAUSLgoKdXBkYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiaQoRRGVsZWdhdGlvblN1bW1hcnkSMgoGcGFyZW50GAEgASgLMiIuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbk93bmVyEg8KB3J1bm5pbmcYAiABKAUSDwoHd2FpdGluZxgDIAEoBSJ9ChJEZWxlZ2F0aW9uR3JhbnRVc2USFgoOaW50ZXJhY3Rpb25faWQYASABKAkSDgoGYWN0aW9uGAIgASgJEg8KB3BhdHRlcm4YAyABKAkSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiWgoQRGVsZWdhdGlvblJlc3VsdBIOCgZzdGF0dXMYASABKAkSDAoEdGV4dBgCIAEoCRIoCgVlcnJvchgDIAEoCzIZLmJhdG9uYWkuZGFlbW9uLnYxLlJlYXNvbiKTAQoORGVsZWdhdGlvblN0ZXASDwoHaXRlbV9pZBgBIAEoCRIMCgRraW5kGAIgASgJEg4KBnN0YXR1cxgDIAEoCRIPCgdjb21tYW5kGAQgASgJEhYKCWV4aXRfY29kZRgFIAEoBUgAiAEBEg0KBXBhdGhzGAYgAygJEgwKBHRvb2wYByABKAlCDAoKX2V4aXRfY29kZSJvChREZWxlZ2F0aW9uU3RlcERldGFpbBIvCgRzdGVwGAEgASgLMiEuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvblN0ZXASDwoHY29udGVudBgCIAEoCRIVCg1vbWl0dGVkX2J5dGVzGAMgASgFIkkKEkxpc3RUYXJnZXRzUmVxdWVzdBIzCgZjYWxsZXIYASABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uQ2FsbGVyIkcKD0xpc3RUYXJnZXRzRGF0YRI0Cgd0YXJnZXRzGAEgAygLMiMuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvblRhcmdldCL0AQoXQ3JlYXRlRGVsZWdhdGlvblJlcXVlc3QSMwoGY2FsbGVyGAEgASgLMiMuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbkNhbGxlchIzCgZ0YXJnZXQYAiABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uVGFyZ2V0EgwKBHRhc2sYAyABKAkSDQoFdGl0bGUYBCABKAkSDQoFbW9kZWwYBSABKAkSGAoQcmVhc29uaW5nX2VmZm9ydBgGIAEoCRIpCgVwYXRocxgHIAMoCzIaLmJhdG9uYWkuZGFlbW9uLnYxLlBhdGhSZWYiRwoUQ3JlYXRlRGVsZWdhdGlvbkRhdGESLwoEdGFzaxgBIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25UYXNrIpYBChVTZW5kRGVsZWdhdGlvblJlcXVlc3QSMwoGY2FsbGVyGAEgASgLMiMuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvbkNhbGxlchIPCgd0YXNrX2lkGAIgASgJEgwKBHRleHQYAyABKAkSKQoFcGF0aHMYBCADKAsyGi5iYXRvbmFpLmRhZW1vbi52MS5QYXRoUmVmIkUKElNlbmREZWxlZ2F0aW9uRGF0YRIvCgR0YXNrGAEgASgLMiEuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvblRhc2simgEKFVJlYWREZWxlZ2F0aW9uUmVxdWVzdBIzCgZjYWxsZXIYASABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uQ2FsbGVyEg8KB3Rhc2tfaWQYAiABKAkSDAoEdmlldxgDIAEoCRINCgVyb3VuZBgEIAEoBRIPCgdzdGVwX2lkGAUgASgJEg0KBWFmdGVyGAYgASgJIvEBChJSZWFkRGVsZWdhdGlvbkRhdGESLwoEdGFzaxgBIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25UYXNrEjMKBnJlc3VsdBgCIAEoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25SZXN1bHQSMAoFc3RlcHMYAyADKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uU3RlcBIMCgRuZXh0GAQgASgJEjUKBHN0ZXAYBSABKAsyJy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uU3RlcERldGFpbCJfChdDYW5jZWxEZWxlZ2F0aW9uUmVxdWVzdBIzCgZjYWxsZXIYASABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uQ2FsbGVyEg8KB3Rhc2tfaWQYAiABKAkiRwoUQ2FuY2VsRGVsZWdhdGlvbkRhdGESLwoEdGFzaxgBIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25UYXNrIqgBChdBbnN3ZXJEZWxlZ2F0aW9uUmVxdWVzdBIzCgZjYWxsZXIYASABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uQ2FsbGVyEg8KB3Rhc2tfaWQYAiABKAkSFgoOaW50ZXJhY3Rpb25faWQYAyABKAkSDwoHYW5zd2VycxgEIAEoCRIQCghoYW5kb3ZlchgFIAEoCBIMCgRub3RlGAYgASgJIicKFEFuc3dlckRlbGVnYXRpb25EYXRhEg8KB2FwcGxpZWQYASABKAgiIwoPR2V0VGFza3NSZXF1ZXN0EhAKCHRhc2tfaWRzGAEgAygJIkAKDEdldFRhc2tzRGF0YRIwCgV0YXNrcxgBIAMoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25UYXNrIhYKFExpc3RTdW1tYXJpZXNSZXF1ZXN0IkwKEUxpc3RTdW1tYXJpZXNEYXRhEjcKCXN1bW1hcmllcxgBIAMoCzIkLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25TdW1tYXJ5IiUKI0RlbGVnYXRpb25TZXJ2aWNlTGlzdFRhcmdldHNSZXF1ZXN0IlgKIERlbGVnYXRpb25TZXJ2aWNlTGlzdFRhcmdldHNEYXRhEjQKB3RhcmdldHMYASADKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uVGFyZ2V0IlEKFUFuc3dlclF1ZXN0aW9uUmVxdWVzdBIPCgd0YXNrX2lkGAEgASgJEhYKDmludGVyYWN0aW9uX2lkGAIgASgJEg8KB2Fuc3dlcnMYAyABKAkiXwoVQW5zd2VyQXBwcm92YWxSZXF1ZXN0Eg8KB3Rhc2tfaWQYASABKAkSFgoOaW50ZXJhY3Rpb25faWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEg0KBXNjb3BlGAQgASgJIicKFExpc3RHcmFudFVzZXNSZXF1ZXN0Eg8KB3Rhc2tfaWQYASABKAkiSAoRTGlzdEdyYW50VXNlc0RhdGESMwoEdXNlcxgBIAMoCzIlLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25HcmFudFVzZSJ0ChNMaXN0VGFyZ2V0c1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjAKBGRhdGEYBCABKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5MaXN0VGFyZ2V0c0RhdGEifgoYQ3JlYXRlRGVsZWdhdGlvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjUKBGRhdGEYBCABKAsyJy5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVEZWxlZ2F0aW9uRGF0YSJ6ChZTZW5kRGVsZWdhdGlvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjMKBGRhdGEYBCABKAsyJS5iYXRvbmFpLmRhZW1vbi52MS5TZW5kRGVsZWdhdGlvbkRhdGEiegoWUmVhZERlbGVnYXRpb25SZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIzCgRkYXRhGAQgASgLMiUuYmF0b25haS5kYWVtb24udjEuUmVhZERlbGVnYXRpb25EYXRhIn4KGENhbmNlbERlbGVnYXRpb25SZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRI1CgRkYXRhGAQgASgLMicuYmF0b25haS5kYWVtb24udjEuQ2FuY2VsRGVsZWdhdGlvbkRhdGEifgoYQW5zd2VyRGVsZWdhdGlvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjUKBGRhdGEYBCABKAsyJy5iYXRvbmFpLmRhZW1vbi52MS5BbnN3ZXJEZWxlZ2F0aW9uRGF0YSJuChBHZXRUYXNrc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi0KBGRhdGEYBCABKAsyHy5iYXRvbmFpLmRhZW1vbi52MS5HZXRUYXNrc0RhdGEieAoVTGlzdFN1bW1hcmllc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U3VtbWFyaWVzRGF0YSKWAQokRGVsZWdhdGlvblNlcnZpY2VMaXN0VGFyZ2V0c1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEkEKBGRhdGEYBCABKAsyMy5iYXRvbmFpLmRhZW1vbi52MS5EZWxlZ2F0aW9uU2VydmljZUxpc3RUYXJnZXRzRGF0YSJrChZBbnN3ZXJRdWVzdGlvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEiQKBGRhdGEYBCABKAsyFi5nb29nbGUucHJvdG9idWYuRW1wdHkiawoWQW5zd2VyQXBwcm92YWxSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIkCgRkYXRhGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IngKFUxpc3RHcmFudFVzZXNSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIyCgRkYXRhGAQgASgLMiQuYmF0b25haS5kYWVtb24udjEuTGlzdEdyYW50VXNlc0RhdGEyigUKFURlbGVnYXRpb25Ub29sU2VydmljZRJcCgtMaXN0VGFyZ2V0cxIlLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RUYXJnZXRzUmVxdWVzdBomLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RUYXJnZXRzUmVzcG9uc2USawoQQ3JlYXRlRGVsZWdhdGlvbhIqLmJhdG9uYWkuZGFlbW9uLnYxLkNyZWF0ZURlbGVnYXRpb25SZXF1ZXN0GisuYmF0b25haS5kYWVtb24udjEuQ3JlYXRlRGVsZWdhdGlvblJlc3BvbnNlEmUKDlNlbmREZWxlZ2F0aW9uEiguYmF0b25haS5kYWVtb24udjEuU2VuZERlbGVnYXRpb25SZXF1ZXN0GikuYmF0b25haS5kYWVtb24udjEuU2VuZERlbGVnYXRpb25SZXNwb25zZRJlCg5SZWFkRGVsZWdhdGlvbhIoLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWREZWxlZ2F0aW9uUmVxdWVzdBopLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWREZWxlZ2F0aW9uUmVzcG9uc2USawoQQ2FuY2VsRGVsZWdhdGlvbhIqLmJhdG9uYWkuZGFlbW9uLnYxLkNhbmNlbERlbGVnYXRpb25SZXF1ZXN0GisuYmF0b25haS5kYWVtb24udjEuQ2FuY2VsRGVsZWdhdGlvblJlc3BvbnNlEmsKEEFuc3dlckRlbGVnYXRpb24SKi5iYXRvbmFpLmRhZW1vbi52MS5BbnN3ZXJEZWxlZ2F0aW9uUmVxdWVzdBorLmJhdG9uYWkuZGFlbW9uLnYxLkFuc3dlckRlbGVnYXRpb25SZXNwb25zZTL+BAoRRGVsZWdhdGlvblNlcnZpY2USUwoIR2V0VGFza3MSIi5iYXRvbmFpLmRhZW1vbi52MS5HZXRUYXNrc1JlcXVlc3QaIy5iYXRvbmFpLmRhZW1vbi52MS5HZXRUYXNrc1Jlc3BvbnNlEmIKDUxpc3RTdW1tYXJpZXMSJy5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U3VtbWFyaWVzUmVxdWVzdBooLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTdW1tYXJpZXNSZXNwb25zZRJ+CgtMaXN0VGFyZ2V0cxI2LmJhdG9uYWkuZGFlbW9uLnYxLkRlbGVnYXRpb25TZXJ2aWNlTGlzdFRhcmdldHNSZXF1ZXN0GjcuYmF0b25haS5kYWVtb24udjEuRGVsZWdhdGlvblNlcnZpY2VMaXN0VGFyZ2V0c1Jlc3BvbnNlEmUKDkFuc3dlclF1ZXN0aW9uEiguYmF0b25haS5kYWVtb24udjEuQW5zd2VyUXVlc3Rpb25SZXF1ZXN0GikuYmF0b25haS5kYWVtb24udjEuQW5zd2VyUXVlc3Rpb25SZXNwb25zZRJlCg5BbnN3ZXJBcHByb3ZhbBIoLmJhdG9uYWkuZGFlbW9uLnYxLkFuc3dlckFwcHJvdmFsUmVxdWVzdBopLmJhdG9uYWkuZGFlbW9uLnYxLkFuc3dlckFwcHJvdmFsUmVzcG9uc2USYgoNTGlzdEdyYW50VXNlcxInLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RHcmFudFVzZXNSZXF1ZXN0GiguYmF0b25haS5kYWVtb24udjEuTGlzdEdyYW50VXNlc1Jlc3BvbnNlQkNaQWdpdGh1Yi5jb20vY2hvdnktYWkvYmF0b25haS9zaGFyZWQvZ2VuL2JhdG9uYWkvZGFlbW9uL3YxO2RhZW1vbnYxYgZwcm90bzM", [file_batonai_daemon_v1_agent_conversation, file_batonai_daemon_v1_provider, file_google_protobuf_empty, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message batonai.daemon.v1.DelegationCaller
  */
 export type DelegationCaller = Message<"batonai.daemon.v1.DelegationCaller"> & {
   /**
-   * @generated from field: string conversation_id = 1;
+   * @generated from field: string session_id = 1;
    */
-  conversationId: string;
+  sessionId: string;
 
   /**
    * @generated from field: string token = 2;
@@ -43,12 +45,27 @@ export const DelegationCallerSchema: GenMessage<DelegationCaller> = /*@__PURE__*
  */
 export type DelegationTarget = Message<"batonai.daemon.v1.DelegationTarget"> & {
   /**
-   * @generated from field: string provider = 1;
+   * @generated from field: string kind = 1;
    */
-  provider: string;
+  kind: string;
 
   /**
-   * @generated from field: repeated batonai.daemon.v1.ProviderModel models = 2;
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 4;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.ProviderModel models = 5;
    */
   models: ProviderModel[];
 };
@@ -61,48 +78,290 @@ export const DelegationTargetSchema: GenMessage<DelegationTarget> = /*@__PURE__*
   messageDesc(file_batonai_daemon_v1_delegation, 1);
 
 /**
- * @generated from message batonai.daemon.v1.Delegation
+ * @generated from message batonai.daemon.v1.DelegationOwner
  */
-export type Delegation = Message<"batonai.daemon.v1.Delegation"> & {
+export type DelegationOwner = Message<"batonai.daemon.v1.DelegationOwner"> & {
   /**
-   * @generated from field: string conversation_id = 1;
+   * @generated from field: string kind = 1;
    */
-  conversationId: string;
+  kind: string;
 
   /**
-   * @generated from field: string title = 2;
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string agent_id = 3;
+   */
+  agentId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationOwner.
+ * Use `create(DelegationOwnerSchema)` to create a new message.
+ */
+export const DelegationOwnerSchema: GenMessage<DelegationOwner> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 2);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationQuestion
+ */
+export type DelegationQuestion = Message<"batonai.daemon.v1.DelegationQuestion"> & {
+  /**
+   * @generated from field: string route = 1;
+   */
+  route: string;
+
+  /**
+   * @generated from field: string note = 2;
+   */
+  note: string;
+
+  /**
+   * @generated from field: string answered_by = 3;
+   */
+  answeredBy: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationQuestion.
+ * Use `create(DelegationQuestionSchema)` to create a new message.
+ */
+export const DelegationQuestionSchema: GenMessage<DelegationQuestion> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 3);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationTask
+ */
+export type DelegationTask = Message<"batonai.daemon.v1.DelegationTask"> & {
+  /**
+   * @generated from field: string task_id = 1;
+   */
+  taskId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationOwner parent = 2;
+   */
+  parent?: DelegationOwner | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationOwner owner = 3;
+   */
+  owner?: DelegationOwner | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationTarget target = 4;
+   */
+  target?: DelegationTarget | undefined;
+
+  /**
+   * @generated from field: string title = 5;
    */
   title: string;
 
   /**
-   * @generated from field: string provider = 3;
-   */
-  provider: string;
-
-  /**
-   * in_progress, completed, failed or cancelled, as the parent's delegation item.
-   *
-   * @generated from field: string status = 4;
+   * @generated from field: string status = 6;
    */
   status: string;
 
   /**
-   * @generated from field: string result = 5;
+   * @generated from field: int32 rounds = 7;
    */
-  result: string;
+  rounds: number;
 
   /**
-   * @generated from field: batonai.daemon.v1.Reason error = 6;
+   * @generated from field: batonai.daemon.v1.Interaction interaction = 8;
+   */
+  interaction?: Interaction | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationQuestion question = 9;
+   */
+  question?: DelegationQuestion | undefined;
+
+  /**
+   * @generated from field: string last_message_preview = 10;
+   */
+  lastMessagePreview: string;
+
+  /**
+   * @generated from field: int32 grant_uses = 11;
+   */
+  grantUses: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 12;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationTask.
+ * Use `create(DelegationTaskSchema)` to create a new message.
+ */
+export const DelegationTaskSchema: GenMessage<DelegationTask> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 4);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationSummary
+ */
+export type DelegationSummary = Message<"batonai.daemon.v1.DelegationSummary"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationOwner parent = 1;
+   */
+  parent?: DelegationOwner | undefined;
+
+  /**
+   * @generated from field: int32 running = 2;
+   */
+  running: number;
+
+  /**
+   * @generated from field: int32 waiting = 3;
+   */
+  waiting: number;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationSummary.
+ * Use `create(DelegationSummarySchema)` to create a new message.
+ */
+export const DelegationSummarySchema: GenMessage<DelegationSummary> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 5);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationGrantUse
+ */
+export type DelegationGrantUse = Message<"batonai.daemon.v1.DelegationGrantUse"> & {
+  /**
+   * @generated from field: string interaction_id = 1;
+   */
+  interactionId: string;
+
+  /**
+   * @generated from field: string action = 2;
+   */
+  action: string;
+
+  /**
+   * @generated from field: string pattern = 3;
+   */
+  pattern: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 4;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationGrantUse.
+ * Use `create(DelegationGrantUseSchema)` to create a new message.
+ */
+export const DelegationGrantUseSchema: GenMessage<DelegationGrantUse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 6);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationResult
+ */
+export type DelegationResult = Message<"batonai.daemon.v1.DelegationResult"> & {
+  /**
+   * @generated from field: string status = 1;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string text = 2;
+   */
+  text: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.Reason error = 3;
    */
   error?: Reason | undefined;
 };
 
 /**
- * Describes the message batonai.daemon.v1.Delegation.
- * Use `create(DelegationSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.DelegationResult.
+ * Use `create(DelegationResultSchema)` to create a new message.
  */
-export const DelegationSchema: GenMessage<Delegation> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 2);
+export const DelegationResultSchema: GenMessage<DelegationResult> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 7);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationStep
+ */
+export type DelegationStep = Message<"batonai.daemon.v1.DelegationStep"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string status = 3;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string command = 4;
+   */
+  command: string;
+
+  /**
+   * @generated from field: optional int32 exit_code = 5;
+   */
+  exitCode?: number | undefined;
+
+  /**
+   * @generated from field: repeated string paths = 6;
+   */
+  paths: string[];
+
+  /**
+   * @generated from field: string tool = 7;
+   */
+  tool: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationStep.
+ * Use `create(DelegationStepSchema)` to create a new message.
+ */
+export const DelegationStepSchema: GenMessage<DelegationStep> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 8);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationStepDetail
+ */
+export type DelegationStepDetail = Message<"batonai.daemon.v1.DelegationStepDetail"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationStep step = 1;
+   */
+  step?: DelegationStep | undefined;
+
+  /**
+   * @generated from field: string content = 2;
+   */
+  content: string;
+
+  /**
+   * @generated from field: int32 omitted_bytes = 3;
+   */
+  omittedBytes: number;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationStepDetail.
+ * Use `create(DelegationStepDetailSchema)` to create a new message.
+ */
+export const DelegationStepDetailSchema: GenMessage<DelegationStepDetail> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 9);
 
 /**
  * @generated from message batonai.daemon.v1.ListTargetsRequest
@@ -119,7 +378,503 @@ export type ListTargetsRequest = Message<"batonai.daemon.v1.ListTargetsRequest">
  * Use `create(ListTargetsRequestSchema)` to create a new message.
  */
 export const ListTargetsRequestSchema: GenMessage<ListTargetsRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 3);
+  messageDesc(file_batonai_daemon_v1_delegation, 10);
+
+/**
+ * @generated from message batonai.daemon.v1.ListTargetsData
+ */
+export type ListTargetsData = Message<"batonai.daemon.v1.ListTargetsData"> & {
+  /**
+   * @generated from field: repeated batonai.daemon.v1.DelegationTarget targets = 1;
+   */
+  targets: DelegationTarget[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListTargetsData.
+ * Use `create(ListTargetsDataSchema)` to create a new message.
+ */
+export const ListTargetsDataSchema: GenMessage<ListTargetsData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 11);
+
+/**
+ * @generated from message batonai.daemon.v1.CreateDelegationRequest
+ */
+export type CreateDelegationRequest = Message<"batonai.daemon.v1.CreateDelegationRequest"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
+   */
+  caller?: DelegationCaller | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationTarget target = 2;
+   */
+  target?: DelegationTarget | undefined;
+
+  /**
+   * @generated from field: string task = 3;
+   */
+  task: string;
+
+  /**
+   * @generated from field: string title = 4;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string model = 5;
+   */
+  model: string;
+
+  /**
+   * @generated from field: string reasoning_effort = 6;
+   */
+  reasoningEffort: string;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.PathRef paths = 7;
+   */
+  paths: PathRef[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CreateDelegationRequest.
+ * Use `create(CreateDelegationRequestSchema)` to create a new message.
+ */
+export const CreateDelegationRequestSchema: GenMessage<CreateDelegationRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 12);
+
+/**
+ * @generated from message batonai.daemon.v1.CreateDelegationData
+ */
+export type CreateDelegationData = Message<"batonai.daemon.v1.CreateDelegationData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationTask task = 1;
+   */
+  task?: DelegationTask | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CreateDelegationData.
+ * Use `create(CreateDelegationDataSchema)` to create a new message.
+ */
+export const CreateDelegationDataSchema: GenMessage<CreateDelegationData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 13);
+
+/**
+ * @generated from message batonai.daemon.v1.SendDelegationRequest
+ */
+export type SendDelegationRequest = Message<"batonai.daemon.v1.SendDelegationRequest"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
+   */
+  caller?: DelegationCaller | undefined;
+
+  /**
+   * @generated from field: string task_id = 2;
+   */
+  taskId: string;
+
+  /**
+   * @generated from field: string text = 3;
+   */
+  text: string;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.PathRef paths = 4;
+   */
+  paths: PathRef[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.SendDelegationRequest.
+ * Use `create(SendDelegationRequestSchema)` to create a new message.
+ */
+export const SendDelegationRequestSchema: GenMessage<SendDelegationRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 14);
+
+/**
+ * @generated from message batonai.daemon.v1.SendDelegationData
+ */
+export type SendDelegationData = Message<"batonai.daemon.v1.SendDelegationData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationTask task = 1;
+   */
+  task?: DelegationTask | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.SendDelegationData.
+ * Use `create(SendDelegationDataSchema)` to create a new message.
+ */
+export const SendDelegationDataSchema: GenMessage<SendDelegationData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 15);
+
+/**
+ * @generated from message batonai.daemon.v1.ReadDelegationRequest
+ */
+export type ReadDelegationRequest = Message<"batonai.daemon.v1.ReadDelegationRequest"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
+   */
+  caller?: DelegationCaller | undefined;
+
+  /**
+   * @generated from field: string task_id = 2;
+   */
+  taskId: string;
+
+  /**
+   * @generated from field: string view = 3;
+   */
+  view: string;
+
+  /**
+   * @generated from field: int32 round = 4;
+   */
+  round: number;
+
+  /**
+   * @generated from field: string step_id = 5;
+   */
+  stepId: string;
+
+  /**
+   * @generated from field: string after = 6;
+   */
+  after: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ReadDelegationRequest.
+ * Use `create(ReadDelegationRequestSchema)` to create a new message.
+ */
+export const ReadDelegationRequestSchema: GenMessage<ReadDelegationRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 16);
+
+/**
+ * @generated from message batonai.daemon.v1.ReadDelegationData
+ */
+export type ReadDelegationData = Message<"batonai.daemon.v1.ReadDelegationData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationTask task = 1;
+   */
+  task?: DelegationTask | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationResult result = 2;
+   */
+  result?: DelegationResult | undefined;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.DelegationStep steps = 3;
+   */
+  steps: DelegationStep[];
+
+  /**
+   * @generated from field: string next = 4;
+   */
+  next: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationStepDetail step = 5;
+   */
+  step?: DelegationStepDetail | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ReadDelegationData.
+ * Use `create(ReadDelegationDataSchema)` to create a new message.
+ */
+export const ReadDelegationDataSchema: GenMessage<ReadDelegationData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 17);
+
+/**
+ * @generated from message batonai.daemon.v1.CancelDelegationRequest
+ */
+export type CancelDelegationRequest = Message<"batonai.daemon.v1.CancelDelegationRequest"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
+   */
+  caller?: DelegationCaller | undefined;
+
+  /**
+   * @generated from field: string task_id = 2;
+   */
+  taskId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CancelDelegationRequest.
+ * Use `create(CancelDelegationRequestSchema)` to create a new message.
+ */
+export const CancelDelegationRequestSchema: GenMessage<CancelDelegationRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 18);
+
+/**
+ * @generated from message batonai.daemon.v1.CancelDelegationData
+ */
+export type CancelDelegationData = Message<"batonai.daemon.v1.CancelDelegationData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationTask task = 1;
+   */
+  task?: DelegationTask | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CancelDelegationData.
+ * Use `create(CancelDelegationDataSchema)` to create a new message.
+ */
+export const CancelDelegationDataSchema: GenMessage<CancelDelegationData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 19);
+
+/**
+ * @generated from message batonai.daemon.v1.AnswerDelegationRequest
+ */
+export type AnswerDelegationRequest = Message<"batonai.daemon.v1.AnswerDelegationRequest"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
+   */
+  caller?: DelegationCaller | undefined;
+
+  /**
+   * @generated from field: string task_id = 2;
+   */
+  taskId: string;
+
+  /**
+   * @generated from field: string interaction_id = 3;
+   */
+  interactionId: string;
+
+  /**
+   * Provider-neutral question answers encoded as the existing answer JSON.
+   *
+   * @generated from field: string answers = 4;
+   */
+  answers: string;
+
+  /**
+   * @generated from field: bool handover = 5;
+   */
+  handover: boolean;
+
+  /**
+   * @generated from field: string note = 6;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AnswerDelegationRequest.
+ * Use `create(AnswerDelegationRequestSchema)` to create a new message.
+ */
+export const AnswerDelegationRequestSchema: GenMessage<AnswerDelegationRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 20);
+
+/**
+ * @generated from message batonai.daemon.v1.AnswerDelegationData
+ */
+export type AnswerDelegationData = Message<"batonai.daemon.v1.AnswerDelegationData"> & {
+  /**
+   * @generated from field: bool applied = 1;
+   */
+  applied: boolean;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AnswerDelegationData.
+ * Use `create(AnswerDelegationDataSchema)` to create a new message.
+ */
+export const AnswerDelegationDataSchema: GenMessage<AnswerDelegationData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 21);
+
+/**
+ * @generated from message batonai.daemon.v1.GetTasksRequest
+ */
+export type GetTasksRequest = Message<"batonai.daemon.v1.GetTasksRequest"> & {
+  /**
+   * @generated from field: repeated string task_ids = 1;
+   */
+  taskIds: string[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetTasksRequest.
+ * Use `create(GetTasksRequestSchema)` to create a new message.
+ */
+export const GetTasksRequestSchema: GenMessage<GetTasksRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 22);
+
+/**
+ * @generated from message batonai.daemon.v1.GetTasksData
+ */
+export type GetTasksData = Message<"batonai.daemon.v1.GetTasksData"> & {
+  /**
+   * @generated from field: repeated batonai.daemon.v1.DelegationTask tasks = 1;
+   */
+  tasks: DelegationTask[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetTasksData.
+ * Use `create(GetTasksDataSchema)` to create a new message.
+ */
+export const GetTasksDataSchema: GenMessage<GetTasksData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 23);
+
+/**
+ * @generated from message batonai.daemon.v1.ListSummariesRequest
+ */
+export type ListSummariesRequest = Message<"batonai.daemon.v1.ListSummariesRequest"> & {
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListSummariesRequest.
+ * Use `create(ListSummariesRequestSchema)` to create a new message.
+ */
+export const ListSummariesRequestSchema: GenMessage<ListSummariesRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 24);
+
+/**
+ * @generated from message batonai.daemon.v1.ListSummariesData
+ */
+export type ListSummariesData = Message<"batonai.daemon.v1.ListSummariesData"> & {
+  /**
+   * @generated from field: repeated batonai.daemon.v1.DelegationSummary summaries = 1;
+   */
+  summaries: DelegationSummary[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListSummariesData.
+ * Use `create(ListSummariesDataSchema)` to create a new message.
+ */
+export const ListSummariesDataSchema: GenMessage<ListSummariesData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 25);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationServiceListTargetsRequest
+ */
+export type DelegationServiceListTargetsRequest = Message<"batonai.daemon.v1.DelegationServiceListTargetsRequest"> & {
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationServiceListTargetsRequest.
+ * Use `create(DelegationServiceListTargetsRequestSchema)` to create a new message.
+ */
+export const DelegationServiceListTargetsRequestSchema: GenMessage<DelegationServiceListTargetsRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 26);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationServiceListTargetsData
+ */
+export type DelegationServiceListTargetsData = Message<"batonai.daemon.v1.DelegationServiceListTargetsData"> & {
+  /**
+   * @generated from field: repeated batonai.daemon.v1.DelegationTarget targets = 1;
+   */
+  targets: DelegationTarget[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationServiceListTargetsData.
+ * Use `create(DelegationServiceListTargetsDataSchema)` to create a new message.
+ */
+export const DelegationServiceListTargetsDataSchema: GenMessage<DelegationServiceListTargetsData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 27);
+
+/**
+ * @generated from message batonai.daemon.v1.AnswerQuestionRequest
+ */
+export type AnswerQuestionRequest = Message<"batonai.daemon.v1.AnswerQuestionRequest"> & {
+  /**
+   * @generated from field: string task_id = 1;
+   */
+  taskId: string;
+
+  /**
+   * @generated from field: string interaction_id = 2;
+   */
+  interactionId: string;
+
+  /**
+   * @generated from field: string answers = 3;
+   */
+  answers: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AnswerQuestionRequest.
+ * Use `create(AnswerQuestionRequestSchema)` to create a new message.
+ */
+export const AnswerQuestionRequestSchema: GenMessage<AnswerQuestionRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 28);
+
+/**
+ * @generated from message batonai.daemon.v1.AnswerApprovalRequest
+ */
+export type AnswerApprovalRequest = Message<"batonai.daemon.v1.AnswerApprovalRequest"> & {
+  /**
+   * @generated from field: string task_id = 1;
+   */
+  taskId: string;
+
+  /**
+   * @generated from field: string interaction_id = 2;
+   */
+  interactionId: string;
+
+  /**
+   * @generated from field: string status = 3;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string scope = 4;
+   */
+  scope: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AnswerApprovalRequest.
+ * Use `create(AnswerApprovalRequestSchema)` to create a new message.
+ */
+export const AnswerApprovalRequestSchema: GenMessage<AnswerApprovalRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 29);
+
+/**
+ * @generated from message batonai.daemon.v1.ListGrantUsesRequest
+ */
+export type ListGrantUsesRequest = Message<"batonai.daemon.v1.ListGrantUsesRequest"> & {
+  /**
+   * @generated from field: string task_id = 1;
+   */
+  taskId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListGrantUsesRequest.
+ * Use `create(ListGrantUsesRequestSchema)` to create a new message.
+ */
+export const ListGrantUsesRequestSchema: GenMessage<ListGrantUsesRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 30);
+
+/**
+ * @generated from message batonai.daemon.v1.ListGrantUsesData
+ */
+export type ListGrantUsesData = Message<"batonai.daemon.v1.ListGrantUsesData"> & {
+  /**
+   * @generated from field: repeated batonai.daemon.v1.DelegationGrantUse uses = 1;
+   */
+  uses: DelegationGrantUse[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListGrantUsesData.
+ * Use `create(ListGrantUsesDataSchema)` to create a new message.
+ */
+export const ListGrantUsesDataSchema: GenMessage<ListGrantUsesData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 31);
 
 /**
  * @generated from message batonai.daemon.v1.ListTargetsResponse
@@ -151,66 +906,7 @@ export type ListTargetsResponse = Message<"batonai.daemon.v1.ListTargetsResponse
  * Use `create(ListTargetsResponseSchema)` to create a new message.
  */
 export const ListTargetsResponseSchema: GenMessage<ListTargetsResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 4);
-
-/**
- * @generated from message batonai.daemon.v1.ListTargetsData
- */
-export type ListTargetsData = Message<"batonai.daemon.v1.ListTargetsData"> & {
-  /**
-   * @generated from field: repeated batonai.daemon.v1.DelegationTarget targets = 1;
-   */
-  targets: DelegationTarget[];
-};
-
-/**
- * Describes the message batonai.daemon.v1.ListTargetsData.
- * Use `create(ListTargetsDataSchema)` to create a new message.
- */
-export const ListTargetsDataSchema: GenMessage<ListTargetsData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 5);
-
-/**
- * @generated from message batonai.daemon.v1.CreateDelegationRequest
- */
-export type CreateDelegationRequest = Message<"batonai.daemon.v1.CreateDelegationRequest"> & {
-  /**
-   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
-   */
-  caller?: DelegationCaller | undefined;
-
-  /**
-   * @generated from field: string provider = 2;
-   */
-  provider: string;
-
-  /**
-   * @generated from field: string task = 3;
-   */
-  task: string;
-
-  /**
-   * @generated from field: string title = 4;
-   */
-  title: string;
-
-  /**
-   * @generated from field: string model = 5;
-   */
-  model: string;
-
-  /**
-   * @generated from field: string reasoning_effort = 6;
-   */
-  reasoningEffort: string;
-};
-
-/**
- * Describes the message batonai.daemon.v1.CreateDelegationRequest.
- * Use `create(CreateDelegationRequestSchema)` to create a new message.
- */
-export const CreateDelegationRequestSchema: GenMessage<CreateDelegationRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 6);
+  messageDesc(file_batonai_daemon_v1_delegation, 32);
 
 /**
  * @generated from message batonai.daemon.v1.CreateDelegationResponse
@@ -242,46 +938,39 @@ export type CreateDelegationResponse = Message<"batonai.daemon.v1.CreateDelegati
  * Use `create(CreateDelegationResponseSchema)` to create a new message.
  */
 export const CreateDelegationResponseSchema: GenMessage<CreateDelegationResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 7);
+  messageDesc(file_batonai_daemon_v1_delegation, 33);
 
 /**
- * @generated from message batonai.daemon.v1.CreateDelegationData
+ * @generated from message batonai.daemon.v1.SendDelegationResponse
  */
-export type CreateDelegationData = Message<"batonai.daemon.v1.CreateDelegationData"> & {
+export type SendDelegationResponse = Message<"batonai.daemon.v1.SendDelegationResponse"> & {
   /**
-   * @generated from field: batonai.daemon.v1.Delegation delegation = 1;
+   * @generated from field: int32 code = 1;
    */
-  delegation?: Delegation | undefined;
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.SendDelegationData data = 4;
+   */
+  data?: SendDelegationData | undefined;
 };
 
 /**
- * Describes the message batonai.daemon.v1.CreateDelegationData.
- * Use `create(CreateDelegationDataSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.SendDelegationResponse.
+ * Use `create(SendDelegationResponseSchema)` to create a new message.
  */
-export const CreateDelegationDataSchema: GenMessage<CreateDelegationData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 8);
-
-/**
- * @generated from message batonai.daemon.v1.ReadDelegationRequest
- */
-export type ReadDelegationRequest = Message<"batonai.daemon.v1.ReadDelegationRequest"> & {
-  /**
-   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
-   */
-  caller?: DelegationCaller | undefined;
-
-  /**
-   * @generated from field: string conversation_id = 2;
-   */
-  conversationId: string;
-};
-
-/**
- * Describes the message batonai.daemon.v1.ReadDelegationRequest.
- * Use `create(ReadDelegationRequestSchema)` to create a new message.
- */
-export const ReadDelegationRequestSchema: GenMessage<ReadDelegationRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 9);
+export const SendDelegationResponseSchema: GenMessage<SendDelegationResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 34);
 
 /**
  * @generated from message batonai.daemon.v1.ReadDelegationResponse
@@ -313,46 +1002,7 @@ export type ReadDelegationResponse = Message<"batonai.daemon.v1.ReadDelegationRe
  * Use `create(ReadDelegationResponseSchema)` to create a new message.
  */
 export const ReadDelegationResponseSchema: GenMessage<ReadDelegationResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 10);
-
-/**
- * @generated from message batonai.daemon.v1.ReadDelegationData
- */
-export type ReadDelegationData = Message<"batonai.daemon.v1.ReadDelegationData"> & {
-  /**
-   * @generated from field: batonai.daemon.v1.Delegation delegation = 1;
-   */
-  delegation?: Delegation | undefined;
-};
-
-/**
- * Describes the message batonai.daemon.v1.ReadDelegationData.
- * Use `create(ReadDelegationDataSchema)` to create a new message.
- */
-export const ReadDelegationDataSchema: GenMessage<ReadDelegationData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 11);
-
-/**
- * @generated from message batonai.daemon.v1.CancelDelegationRequest
- */
-export type CancelDelegationRequest = Message<"batonai.daemon.v1.CancelDelegationRequest"> & {
-  /**
-   * @generated from field: batonai.daemon.v1.DelegationCaller caller = 1;
-   */
-  caller?: DelegationCaller | undefined;
-
-  /**
-   * @generated from field: string conversation_id = 2;
-   */
-  conversationId: string;
-};
-
-/**
- * Describes the message batonai.daemon.v1.CancelDelegationRequest.
- * Use `create(CancelDelegationRequestSchema)` to create a new message.
- */
-export const CancelDelegationRequestSchema: GenMessage<CancelDelegationRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 12);
+  messageDesc(file_batonai_daemon_v1_delegation, 35);
 
 /**
  * @generated from message batonai.daemon.v1.CancelDelegationResponse
@@ -384,35 +1034,239 @@ export type CancelDelegationResponse = Message<"batonai.daemon.v1.CancelDelegati
  * Use `create(CancelDelegationResponseSchema)` to create a new message.
  */
 export const CancelDelegationResponseSchema: GenMessage<CancelDelegationResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 13);
+  messageDesc(file_batonai_daemon_v1_delegation, 36);
 
 /**
- * @generated from message batonai.daemon.v1.CancelDelegationData
+ * @generated from message batonai.daemon.v1.AnswerDelegationResponse
  */
-export type CancelDelegationData = Message<"batonai.daemon.v1.CancelDelegationData"> & {
+export type AnswerDelegationResponse = Message<"batonai.daemon.v1.AnswerDelegationResponse"> & {
   /**
-   * @generated from field: batonai.daemon.v1.Delegation delegation = 1;
+   * @generated from field: int32 code = 1;
    */
-  delegation?: Delegation | undefined;
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.AnswerDelegationData data = 4;
+   */
+  data?: AnswerDelegationData | undefined;
 };
 
 /**
- * Describes the message batonai.daemon.v1.CancelDelegationData.
- * Use `create(CancelDelegationDataSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.AnswerDelegationResponse.
+ * Use `create(AnswerDelegationResponseSchema)` to create a new message.
  */
-export const CancelDelegationDataSchema: GenMessage<CancelDelegationData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_delegation, 14);
+export const AnswerDelegationResponseSchema: GenMessage<AnswerDelegationResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 37);
 
 /**
- * DelegationToolService serves the `mcp delegation` subcommand (9.3.27). Each request carries the
- * calling conversation and its HMAC token instead of the renderer's Bearer token.
+ * @generated from message batonai.daemon.v1.GetTasksResponse
+ */
+export type GetTasksResponse = Message<"batonai.daemon.v1.GetTasksResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.GetTasksData data = 4;
+   */
+  data?: GetTasksData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetTasksResponse.
+ * Use `create(GetTasksResponseSchema)` to create a new message.
+ */
+export const GetTasksResponseSchema: GenMessage<GetTasksResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 38);
+
+/**
+ * @generated from message batonai.daemon.v1.ListSummariesResponse
+ */
+export type ListSummariesResponse = Message<"batonai.daemon.v1.ListSummariesResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.ListSummariesData data = 4;
+   */
+  data?: ListSummariesData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListSummariesResponse.
+ * Use `create(ListSummariesResponseSchema)` to create a new message.
+ */
+export const ListSummariesResponseSchema: GenMessage<ListSummariesResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 39);
+
+/**
+ * @generated from message batonai.daemon.v1.DelegationServiceListTargetsResponse
+ */
+export type DelegationServiceListTargetsResponse = Message<"batonai.daemon.v1.DelegationServiceListTargetsResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.DelegationServiceListTargetsData data = 4;
+   */
+  data?: DelegationServiceListTargetsData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.DelegationServiceListTargetsResponse.
+ * Use `create(DelegationServiceListTargetsResponseSchema)` to create a new message.
+ */
+export const DelegationServiceListTargetsResponseSchema: GenMessage<DelegationServiceListTargetsResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 40);
+
+/**
+ * @generated from message batonai.daemon.v1.AnswerQuestionResponse
+ */
+export type AnswerQuestionResponse = Message<"batonai.daemon.v1.AnswerQuestionResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: google.protobuf.Empty data = 4;
+   */
+  data?: Empty | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AnswerQuestionResponse.
+ * Use `create(AnswerQuestionResponseSchema)` to create a new message.
+ */
+export const AnswerQuestionResponseSchema: GenMessage<AnswerQuestionResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 41);
+
+/**
+ * @generated from message batonai.daemon.v1.AnswerApprovalResponse
+ */
+export type AnswerApprovalResponse = Message<"batonai.daemon.v1.AnswerApprovalResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: google.protobuf.Empty data = 4;
+   */
+  data?: Empty | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AnswerApprovalResponse.
+ * Use `create(AnswerApprovalResponseSchema)` to create a new message.
+ */
+export const AnswerApprovalResponseSchema: GenMessage<AnswerApprovalResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 42);
+
+/**
+ * @generated from message batonai.daemon.v1.ListGrantUsesResponse
+ */
+export type ListGrantUsesResponse = Message<"batonai.daemon.v1.ListGrantUsesResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.ListGrantUsesData data = 4;
+   */
+  data?: ListGrantUsesData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListGrantUsesResponse.
+ * Use `create(ListGrantUsesResponseSchema)` to create a new message.
+ */
+export const ListGrantUsesResponseSchema: GenMessage<ListGrantUsesResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_delegation, 43);
+
+/**
+ * DelegationToolService authenticates the calling runtime session with its signed token.
  *
  * @generated from service batonai.daemon.v1.DelegationToolService
  */
 export const DelegationToolService: GenService<{
   /**
-   * ListTargets lists the providers and models a conversation can delegate to.
-   *
    * @generated from rpc batonai.daemon.v1.DelegationToolService.ListTargets
    */
   listTargets: {
@@ -421,8 +1275,6 @@ export const DelegationToolService: GenService<{
     output: typeof ListTargetsResponseSchema;
   },
   /**
-   * CreateDelegation starts a child conversation whose first turn runs the task.
-   *
    * @generated from rpc batonai.daemon.v1.DelegationToolService.CreateDelegation
    */
   createDelegation: {
@@ -431,8 +1283,14 @@ export const DelegationToolService: GenService<{
     output: typeof CreateDelegationResponseSchema;
   },
   /**
-   * ReadDelegation reports a child's status and, once it ended, its final answer.
-   *
+   * @generated from rpc batonai.daemon.v1.DelegationToolService.SendDelegation
+   */
+  sendDelegation: {
+    methodKind: "unary";
+    input: typeof SendDelegationRequestSchema;
+    output: typeof SendDelegationResponseSchema;
+  },
+  /**
    * @generated from rpc batonai.daemon.v1.DelegationToolService.ReadDelegation
    */
   readDelegation: {
@@ -441,8 +1299,6 @@ export const DelegationToolService: GenService<{
     output: typeof ReadDelegationResponseSchema;
   },
   /**
-   * CancelDelegation stops a child's task turn without waking the caller.
-   *
    * @generated from rpc batonai.daemon.v1.DelegationToolService.CancelDelegation
    */
   cancelDelegation: {
@@ -450,6 +1306,71 @@ export const DelegationToolService: GenService<{
     input: typeof CancelDelegationRequestSchema;
     output: typeof CancelDelegationResponseSchema;
   },
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationToolService.AnswerDelegation
+   */
+  answerDelegation: {
+    methodKind: "unary";
+    input: typeof AnswerDelegationRequestSchema;
+    output: typeof AnswerDelegationResponseSchema;
+  },
 }> = /*@__PURE__*/
   serviceDesc(file_batonai_daemon_v1_delegation, 0);
+
+/**
+ * DelegationService serves task cards and uses the renderer's normal authentication.
+ *
+ * @generated from service batonai.daemon.v1.DelegationService
+ */
+export const DelegationService: GenService<{
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationService.GetTasks
+   */
+  getTasks: {
+    methodKind: "unary";
+    input: typeof GetTasksRequestSchema;
+    output: typeof GetTasksResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationService.ListSummaries
+   */
+  listSummaries: {
+    methodKind: "unary";
+    input: typeof ListSummariesRequestSchema;
+    output: typeof ListSummariesResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationService.ListTargets
+   */
+  listTargets: {
+    methodKind: "unary";
+    input: typeof DelegationServiceListTargetsRequestSchema;
+    output: typeof DelegationServiceListTargetsResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationService.AnswerQuestion
+   */
+  answerQuestion: {
+    methodKind: "unary";
+    input: typeof AnswerQuestionRequestSchema;
+    output: typeof AnswerQuestionResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationService.AnswerApproval
+   */
+  answerApproval: {
+    methodKind: "unary";
+    input: typeof AnswerApprovalRequestSchema;
+    output: typeof AnswerApprovalResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.DelegationService.ListGrantUses
+   */
+  listGrantUses: {
+    methodKind: "unary";
+    input: typeof ListGrantUsesRequestSchema;
+    output: typeof ListGrantUsesResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_batonai_daemon_v1_delegation, 1);
 

@@ -130,8 +130,6 @@ export interface ConversationSummary {
   queueCount: number;
   pendingInteractionCount: number;
   backgroundTasks?: number;
-  /** Delegated children whose task is still running; absent when none. */
-  runningDelegations?: number;
   lastMessagePreview: string;
   createdAt: string;
   updatedAt: string;
@@ -141,8 +139,8 @@ export interface ConversationSummary {
   side?: SideLineage;
   fork?: ForkLineage;
   projectId?: string;
-  /** The conversation that delegated this one; absent for normal conversations. */
-  parentConversationId?: string;
+  /** Parent runtime session, regardless of its owning business module. */
+  parentSessionId?: string;
 }
 /** Marks a message the daemon submitted to wake a parent after its delegation ended. */
 /** The daemon's MCP server name for delegation tool calls. */

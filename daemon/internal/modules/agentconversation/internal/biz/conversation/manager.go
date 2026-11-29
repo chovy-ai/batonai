@@ -24,7 +24,8 @@ type Manager struct {
 
 	projects     ProjectReader
 	queueReader  QueueReader
-	childCleaner ChildCleaner
+	observers    []contract.SessionEventObserver
+	beforeDelete []func(context.Context, string) error
 }
 
 var _ contract.ConversationService = (*Manager)(nil)
@@ -38,10 +39,9 @@ func New(repo Repo, runtime Runtime, publisher Publisher, tx Tx, clk clock.Clock
 }
 
 // SetCollaborators wires the narrow cross-subdomain ports resolved during module assembly.
-func (m *Manager) SetCollaborators(projects ProjectReader, queueReader QueueReader, childCleaner ChildCleaner) {
+func (m *Manager) SetCollaborators(projects ProjectReader, queueReader QueueReader) {
 	m.projects = projects
 	m.queueReader = queueReader
-	m.childCleaner = childCleaner
 }
 
 // ListConversations reads the summaries and their list cursor in the same snapshot.
@@ -282,8 +282,8 @@ func (m *Manager) UpdateConversation(ctx context.Context, id string, patch contr
 		} else {
 			patch.Title = nil
 		}
-		if patch.Archived != nil && u.Row.ParentConversationID != "" {
-			return contract.ErrDelegationDeleteNotAllowed
+		if err := m.checkArchivePatch(u, patch.Archived); err != nil {
+			return err
 		}
 		if patch.Archived != nil && *patch.Archived != u.Row.Archived {
 			u.Row.Archived = *patch.Archived
@@ -354,48 +354,9 @@ func (m *Manager) SetDirectory(ctx context.Context, id, cwd string) error {
 	})
 }
 
-// DeleteConversation removes the conversation and its delegated children and releases their
-// agent sessions after commit. A child is deleted only with its parent.
+// DeleteConversation removes a main conversation and runs registered child cleanup first.
 func (m *Manager) DeleteConversation(ctx context.Context, id string) error {
-	var closeProvider Followup
-	var closeChildren []Followup
-	err := m.tx.InTx(ctx, func(ctx context.Context) error {
-		row, err := m.ReadRecord(ctx, id)
-		if err != nil {
-			return err
-		}
-		if row.ParentConversationID != "" {
-			return contract.ErrDelegationDeleteNotAllowed
-		}
-		if m.childCleaner != nil {
-			closeChildren, err = m.childCleaner.DeleteChildren(ctx, id)
-			if err != nil {
-				return fmt.Errorf("delete delegated children: %w", err)
-			}
-		}
-		if err := m.repo.DeleteConversation(ctx, id); err != nil {
-			return fmt.Errorf("delete conversation row: %w", err)
-		}
-		seq, err := m.repo.NextListSeq(ctx)
-		if err != nil {
-			return fmt.Errorf("allocate deletion list sequence: %w", err)
-		}
-		closeProvider, err = m.runtime.Delete(ctx, row.SessionID)
-		if err != nil {
-			return fmt.Errorf("delete conversation session: %w", err)
-		}
-		m.tx.AfterCommit(ctx, func(post context.Context) {
-			m.publisher.PublishDeleted(post, seq, id)
-		})
-		return nil
-	})
-	if err != nil {
-		return fmt.Errorf("delete conversation: %w", err)
-	}
-	if closeProvider != nil {
-		closeChildren = append(closeChildren, closeProvider)
-	}
-	return RunFollowups(ctx, closeChildren)
+	return m.deleteConversation(ctx, id, false)
 }
 
 // --- Subdomain collaboration methods used by sibling biz packages ---
@@ -533,18 +494,7 @@ func (m *Manager) Commit(ctx context.Context, u *ChangeUnit) error {
 		updated = Summary(&u.Row, &session)
 	}
 	m.tx.AfterCommit(ctx, func(post context.Context) {
-		m.publisher.PublishEvents(post, u.Row.ID, u.Events)
-		if u.Summary {
-			m.publisher.PublishSummaries(post, u.Row.ListSeq, []contract.Conversation{updated})
-		}
-		if u.GenerateTitle {
-			m.ScheduleTitle(post, u.Row.ID, u.Row.SessionID)
-		}
-		if u.Dispatch != nil {
-			if err := u.Dispatch(post); err != nil {
-				m.logger.ErrorContext(post, "schedule conversation turn", "conversation_id", u.Row.ID, "error", err)
-			}
-		}
+		m.publishChange(post, u, &updated)
 	})
 	return nil
 }
@@ -675,4 +625,95 @@ func (m *Manager) verifyCompletion(u *ChangeUnit, shown contract.CompletionPosit
 		return errs.ErrInvalidArgument
 	}
 	return nil
+}
+
+func (m *Manager) checkArchivePatch(u *ChangeUnit, archived *bool) error {
+	if archived == nil {
+		return nil
+	}
+	session, err := m.runtime.Get(u.Ctx, u.Row.SessionID)
+	if err != nil {
+		return fmt.Errorf("read conversation parent: %w", err)
+	}
+	if session.ParentSessionID != "" {
+		return contract.ErrDelegationDeleteNotAllowed
+	}
+	return nil
+}
+
+func (m *Manager) deleteConversation(ctx context.Context, id string, child bool) error {
+	delivered := make(chan error, 1)
+	err := m.tx.InTx(ctx, func(ctx context.Context) error {
+		return m.deleteInTx(ctx, id, child, delivered)
+	})
+	if err != nil {
+		return fmt.Errorf("delete conversation: %w", err)
+	}
+	select {
+	case err := <-delivered:
+		return err
+	default:
+		return nil
+	}
+}
+
+func (m *Manager) deleteInTx(ctx context.Context, id string, child bool, delivered chan<- error) error {
+	row, err := m.ReadRecord(ctx, id)
+	if err != nil {
+		return err
+	}
+	rt, err := m.runtime.Get(ctx, row.SessionID)
+	if err != nil {
+		return fmt.Errorf("read deleting conversation session: %w", err)
+	}
+	if rt.ParentSessionID != "" && !child {
+		return contract.ErrDelegationDeleteNotAllowed
+	}
+	for _, hook := range m.beforeDelete {
+		if err := hook(ctx, row.SessionID); err != nil {
+			return fmt.Errorf("prepare conversation deletion: %w", err)
+		}
+	}
+	if err := m.repo.DeleteConversation(ctx, id); err != nil {
+		return fmt.Errorf("delete conversation owner: %w", err)
+	}
+	seq, err := m.repo.NextListSeq(ctx)
+	if err != nil {
+		return fmt.Errorf("allocate deletion sequence: %w", err)
+	}
+	closeProvider, err := m.runtime.Delete(ctx, row.SessionID)
+	if err != nil {
+		return fmt.Errorf("delete conversation runtime: %w", err)
+	}
+	m.tx.AfterCommit(ctx, func(post context.Context) {
+		m.publisher.PublishDeleted(post, seq, id)
+		if closeProvider != nil {
+			err := closeProvider(post)
+			delivered <- err
+			if err != nil {
+				m.logger.ErrorContext(post, "close deleted conversation", "error", err)
+			}
+		}
+	})
+	return nil
+}
+
+func (m *Manager) publishChange(post context.Context, u *ChangeUnit, updated *contract.Conversation) {
+	m.publisher.PublishEvents(post, u.Row.ID, u.Events)
+	if len(u.Events) > 0 {
+		for _, observe := range m.observers {
+			observe(post, u.Row.ID, u.Row.SessionID, u.Events)
+		}
+	}
+	if u.Summary {
+		m.publisher.PublishSummaries(post, u.Row.ListSeq, []contract.Conversation{*updated})
+	}
+	if u.GenerateTitle {
+		m.ScheduleTitle(post, u.Row.ID, u.Row.SessionID)
+	}
+	if u.Dispatch != nil {
+		if err := u.Dispatch(post); err != nil {
+			m.logger.ErrorContext(post, "schedule conversation turn", "conversation_id", u.Row.ID, "error", err)
+		}
+	}
 }

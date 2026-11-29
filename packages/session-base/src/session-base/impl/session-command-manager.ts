@@ -364,7 +364,10 @@ export class SessionCommandManager extends Disposable {
     if (!this.data.queue) {
       return;
     }
-    const order = [...this.model.queue.submissionIds];
+    const original = [...this.model.queue.submissionIds];
+    const order = original.filter(
+      (id) => this.model.submissions.get(id)?.item.kind !== 'delegation',
+    );
     const start = order.indexOf(submissionId);
     const end = order.indexOf(targetId);
     if (this.model.queue.revision !== revision || start < 0 || end < 0) {
@@ -378,7 +381,11 @@ export class SessionCommandManager extends Disposable {
     if (start !== end) {
       order.splice(start, 1);
       order.splice(end, 0, submissionId);
-      void this.updateQueue({ type: 'reorder', submissionIds: order }, revision);
+      let index = 0;
+      const merged = original.map((id) =>
+        this.model.submissions.get(id)?.item.kind === 'delegation' ? id : (order[index++] ?? id),
+      );
+      void this.updateQueue({ type: 'reorder', submissionIds: merged }, revision);
     }
   }
 

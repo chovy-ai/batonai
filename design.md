@@ -506,6 +506,8 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 本机会话侧栏使用共享页头与侧栏表面。历史导入使用虚拟列表，已导入及失败状态保留在所属条目。侧栏按「已完成」「进行中」「归档」分区，各区显示会话数。运行、排队、等待确认或还有后台工作的会话归入「进行中」，处理完后移到「已完成」的前面。默认展开「已完成」和有待确认会话的「进行中」。分区折叠时保留当前会话，展开偏好随桌面配置保存。有名称的项目保留在分区内。归档会话从普通搜索移出，可以在「归档」里打开或恢复。归档和恢复后提供「撤销」。 [本机会话布局](packages/ui/stories/local-conversation.stories.tsx)
 
+委派卡片使用 `ConversationDelegationCard`，完整卡片展示标题、目标、状态和最近消息；同一子任务后续入口用 `compact` 省略摘要。等待授权、等待回答、等待主会话分别显示对应文案，不能只靠颜色区分。窄屏保留状态与进入操作，长标题截断后可查看全文。授权和提问失败保留操作及输入，重试不丢失选择。共享 `SessionComposer` 用于普通对话、智能体对话和子任务，输入附件、粘贴、队列编辑与草稿恢复一致；系统唤醒消息不出现在队列，但暂停提示和恢复操作仍可见。[委派状态](packages/ui/stories/conversation-delegation.stories.tsx)
+
 每个组合接入共享 UI 时，用真实组件添加可独立查看的 Storybook 场景。页头覆盖有筛选、无筛选和窄屏。空状态分别展示首次为空和筛选无结果，并演示创建入口和清除筛选后的结果。将示例链接到本节。组件可用性以公开入口为准。[公共组件入口](packages/ui/src/components.ts)
 
 [页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [智能体对话工作台](packages/ui/stories/message-composer.stories.tsx) · [本机会话布局](packages/ui/stories/local-conversation.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)
@@ -524,7 +526,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 智能体和技能页面使用共享桌面工作区、列表、编辑器与设置模式。用词按「术语」执行，运行环境统一称为 Provider，新增对象的操作写「创建」。运行和数据规则见[架构文档 9.10](docs/architecture.md#910-智能体的界面第一批2026-11-22-确认)。
 
-当前支持本机 Provider、技能编写与分配、由 BatonAI 管理的 MCP，以及本机 Provider 用户全局 MCP 的继承。BatonAI 同名配置整项覆盖继承项；工作区 MCP 不在继承范围内。云端所有者和权限、团队成员、渠道、工作分派、远程运行、并发管理、技能导入与版本属于后续功能。智能体详情的「发起对话」入口暂提供不可用提示，专属会话服务与路由尚未接入。
+当前支持本机 Provider、技能编写与分配、由 BatonAI 管理的 MCP，以及本机 Provider 用户全局 MCP 的继承。BatonAI 同名配置整项覆盖继承项；工作区 MCP 不在继承范围内。云端所有者和权限、团队成员、渠道、工作分派、远程运行、并发管理、技能导入与版本属于后续功能。智能体详情的「发起对话」进入工作目录选择与首条消息输入；历史对话支持打开、重命名、归档、恢复和删除。归档智能体或对话只展示记录。
 
 ### 入口和标签
 

@@ -4,64 +4,180 @@ package batonai.daemon.v1;
 
 import "batonai/daemon/v1/agent_conversation.proto";
 import "batonai/daemon/v1/provider.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
 
-// DelegationToolService serves the `mcp delegation` subcommand (9.3.27). Each request carries the
-// calling conversation and its HMAC token instead of the renderer's Bearer token.
+// DelegationToolService authenticates the calling runtime session with its signed token.
 service DelegationToolService {
-  // ListTargets lists the providers and models a conversation can delegate to.
   rpc ListTargets(ListTargetsRequest) returns (ListTargetsResponse);
-  // CreateDelegation starts a child conversation whose first turn runs the task.
   rpc CreateDelegation(CreateDelegationRequest) returns (CreateDelegationResponse);
-  // ReadDelegation reports a child's status and, once it ended, its final answer.
+  rpc SendDelegation(SendDelegationRequest) returns (SendDelegationResponse);
   rpc ReadDelegation(ReadDelegationRequest) returns (ReadDelegationResponse);
-  // CancelDelegation stops a child's task turn without waking the caller.
   rpc CancelDelegation(CancelDelegationRequest) returns (CancelDelegationResponse);
+  rpc AnswerDelegation(AnswerDelegationRequest) returns (AnswerDelegationResponse);
+}
+
+// DelegationService serves task cards and uses the renderer's normal authentication.
+service DelegationService {
+  rpc GetTasks(GetTasksRequest) returns (GetTasksResponse);
+  rpc ListSummaries(ListSummariesRequest) returns (ListSummariesResponse);
+  rpc ListTargets(DelegationServiceListTargetsRequest) returns (DelegationServiceListTargetsResponse);
+  rpc AnswerQuestion(AnswerQuestionRequest) returns (AnswerQuestionResponse);
+  rpc AnswerApproval(AnswerApprovalRequest) returns (AnswerApprovalResponse);
+  rpc ListGrantUses(ListGrantUsesRequest) returns (ListGrantUsesResponse);
 }
 
 message DelegationCaller {
-  string conversation_id = 1;
+  string session_id = 1;
   string token = 2;
 }
 
 message DelegationTarget {
-  string provider = 1;
-  repeated ProviderModel models = 2;
+  string kind = 1;
+  string id = 2;
+  string name = 3;
+  string description = 4;
+  repeated ProviderModel models = 5;
 }
 
-message Delegation {
-  string conversation_id = 1;
-  string title = 2;
-  string provider = 3;
-  // in_progress, completed, failed or cancelled, as the parent's delegation item.
-  string status = 4;
-  string result = 5;
-  Reason error = 6;
+message DelegationOwner {
+  string kind = 1;
+  string id = 2;
+  string agent_id = 3;
 }
 
-message ListTargetsRequest {
+message DelegationQuestion {
+  string route = 1;
+  string note = 2;
+  string answered_by = 3;
+}
+
+message DelegationTask {
+  string task_id = 1;
+  DelegationOwner parent = 2;
+  DelegationOwner owner = 3;
+  DelegationTarget target = 4;
+  string title = 5;
+  string status = 6;
+  int32 rounds = 7;
+  Interaction interaction = 8;
+  DelegationQuestion question = 9;
+  string last_message_preview = 10;
+  int32 grant_uses = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message DelegationSummary {
+  DelegationOwner parent = 1;
+  int32 running = 2;
+  int32 waiting = 3;
+}
+
+message DelegationGrantUse {
+  string interaction_id = 1;
+  string action = 2;
+  string pattern = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message DelegationResult {
+  string status = 1;
+  string text = 2;
+  Reason error = 3;
+}
+
+message DelegationStep {
+  string item_id = 1;
+  string kind = 2;
+  string status = 3;
+  string command = 4;
+  optional int32 exit_code = 5;
+  repeated string paths = 6;
+  string tool = 7;
+}
+
+message DelegationStepDetail {
+  DelegationStep step = 1;
+  string content = 2;
+  int32 omitted_bytes = 3;
+}
+
+message ListTargetsRequest { DelegationCaller caller = 1; }
+message ListTargetsData { repeated DelegationTarget targets = 1; }
+message CreateDelegationRequest {
   DelegationCaller caller = 1;
+  DelegationTarget target = 2;
+  string task = 3;
+  string title = 4;
+  string model = 5;
+  string reasoning_effort = 6;
+  repeated PathRef paths = 7;
 }
+message CreateDelegationData { DelegationTask task = 1; }
+message SendDelegationRequest {
+  DelegationCaller caller = 1;
+  string task_id = 2;
+  string text = 3;
+  repeated PathRef paths = 4;
+}
+message SendDelegationData { DelegationTask task = 1; }
+message ReadDelegationRequest {
+  DelegationCaller caller = 1;
+  string task_id = 2;
+  string view = 3;
+  int32 round = 4;
+  string step_id = 5;
+  string after = 6;
+}
+message ReadDelegationData {
+  DelegationTask task = 1;
+  DelegationResult result = 2;
+  repeated DelegationStep steps = 3;
+  string next = 4;
+  DelegationStepDetail step = 5;
+}
+message CancelDelegationRequest {
+  DelegationCaller caller = 1;
+  string task_id = 2;
+}
+message CancelDelegationData { DelegationTask task = 1; }
+message AnswerDelegationRequest {
+  DelegationCaller caller = 1;
+  string task_id = 2;
+  string interaction_id = 3;
+  // Provider-neutral question answers encoded as the existing answer JSON.
+  string answers = 4;
+  bool handover = 5;
+  string note = 6;
+}
+message AnswerDelegationData { bool applied = 1; }
+message GetTasksRequest { repeated string task_ids = 1; }
+message GetTasksData { repeated DelegationTask tasks = 1; }
+message ListSummariesRequest {}
+message ListSummariesData { repeated DelegationSummary summaries = 1; }
+message DelegationServiceListTargetsRequest {}
+message DelegationServiceListTargetsData { repeated DelegationTarget targets = 1; }
+message AnswerQuestionRequest {
+  string task_id = 1;
+  string interaction_id = 2;
+  string answers = 3;
+}
+message AnswerApprovalRequest {
+  string task_id = 1;
+  string interaction_id = 2;
+  string status = 3;
+  string scope = 4;
+}
+message ListGrantUsesRequest { string task_id = 1; }
+message ListGrantUsesData { repeated DelegationGrantUse uses = 1; }
 
 message ListTargetsResponse {
   int32 code = 1;
   string msg = 2;
   string trace_id = 3;
   ListTargetsData data = 4;
-}
-
-message ListTargetsData {
-  repeated DelegationTarget targets = 1;
-}
-
-message CreateDelegationRequest {
-  DelegationCaller caller = 1;
-  string provider = 2;
-  string task = 3;
-  string title = 4;
-  string model = 5;
-  string reasoning_effort = 6;
 }
 
 message CreateDelegationResponse {
@@ -71,13 +187,11 @@ message CreateDelegationResponse {
   CreateDelegationData data = 4;
 }
 
-message CreateDelegationData {
-  Delegation delegation = 1;
-}
-
-message ReadDelegationRequest {
-  DelegationCaller caller = 1;
-  string conversation_id = 2;
+message SendDelegationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SendDelegationData data = 4;
 }
 
 message ReadDelegationResponse {
@@ -87,15 +201,6 @@ message ReadDelegationResponse {
   ReadDelegationData data = 4;
 }
 
-message ReadDelegationData {
-  Delegation delegation = 1;
-}
-
-message CancelDelegationRequest {
-  DelegationCaller caller = 1;
-  string conversation_id = 2;
-}
-
 message CancelDelegationResponse {
   int32 code = 1;
   string msg = 2;
@@ -103,6 +208,51 @@ message CancelDelegationResponse {
   CancelDelegationData data = 4;
 }
 
-message CancelDelegationData {
-  Delegation delegation = 1;
+message AnswerDelegationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  AnswerDelegationData data = 4;
+}
+
+message GetTasksResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetTasksData data = 4;
+}
+
+message ListSummariesResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListSummariesData data = 4;
+}
+
+message DelegationServiceListTargetsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DelegationServiceListTargetsData data = 4;
+}
+
+message AnswerQuestionResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message AnswerApprovalResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message ListGrantUsesResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListGrantUsesData data = 4;
 }

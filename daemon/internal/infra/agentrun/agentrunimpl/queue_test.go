@@ -13,6 +13,7 @@ import (
 	db "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/persistence"
 
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 	"github.com/chovy-ai/batonai/shared/errs"
@@ -42,9 +43,15 @@ func (r *queueRuntime) Interrupt(context.Context, string) error {
 	return r.interruptErr
 }
 
-type queueJobs struct{ enqueued int }
+type queueJobs struct {
+	enqueued int
+	jobs     []func(context.Context) error
+}
 
-func (j *queueJobs) Enqueue(string, func(context.Context) error) { j.enqueued++ }
+func (j *queueJobs) Enqueue(_ string, job func(context.Context) error) {
+	j.enqueued++
+	j.jobs = append(j.jobs, job)
+}
 
 type queueFixture struct {
 	s       *Sessions
@@ -63,7 +70,7 @@ func newQueueFixture(t *testing.T, registered bool) *queueFixture {
 	clk, ids, logger := clock.System{}, idgen.UUIDv7{}, slog.New(slog.DiscardHandler)
 	storage := newQueueStore(t, paths.Data())
 	runtime, jobs, prep := &queueRuntime{}, &queueJobs{}, &queuePreparer{}
-	s := NewSessions(storage, clk, ids, runtime, jobs, nil, nil, logger)
+	s := NewSessions(&config.Config{Agents: config.Agents{MaxRunningTurns: config.DefaultMaxRunningTurns}}, storage, clk, ids, runtime, jobs, nil, nil, logger)
 	if registered {
 		s.Prepare("fixture", prep)
 	}

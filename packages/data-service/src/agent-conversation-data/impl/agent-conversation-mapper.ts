@@ -3,9 +3,6 @@ import type {
   GetConversationData,
   NativeHistoryCandidate as WireNativeHistory,
   FolderProject as WireProject,
-  Queue as WireQueue,
-  Settings as WireSettings,
-  Submission as WireSubmission,
 } from '@batonai/proto/daemon/v1/agent-conversation';
 import {
   encodeAnswer,
@@ -16,30 +13,17 @@ import {
   mapTurn,
   mapTurnContent,
 } from '../../common/agent-event-mapper';
-import { conversationFields } from '../../common/conversation-fields';
-import {
-  decodeJson,
-  parse,
-  providerSchema,
-  required,
-  sequence,
-} from '../../common/daemon-response';
+import { parse, providerSchema, required, sequence } from '../../common/daemon-response';
+import { mapQueue, mapSettings, mapSubmission } from '../../common/session-input-mapper';
 import type {
   ConversationSnapshot,
   ConversationSummary,
   FolderProject,
   NativeImportCandidate,
-  Queue,
-  Settings,
-  Submission,
-  SubmitItem,
 } from '../agent-conversation-data.interface';
-import {
-  conversationStatus,
-  permissionSchema,
-  submissionStatus,
-  submitItemSchema,
-} from './agent-conversation-schema';
+import { conversationStatus } from './agent-conversation-schema';
+
+export { encodeItem, mapQueue, mapSubmission } from '../../common/session-input-mapper';
 
 export { encodeAnswer, mapEvent, mapInteraction, mapMessage, mapTurn, mapTurnContent };
 
@@ -57,8 +41,7 @@ export function mapSummary(wire: Conversation | undefined): ConversationSummary 
     queueCount,
     pendingInteractionCount,
     backgroundTasks,
-    runningDelegations,
-    parentConversationId,
+    parentSessionId,
     lastMessagePreview,
     createdAt,
     updatedAt,
@@ -81,8 +64,7 @@ export function mapSummary(wire: Conversation | undefined): ConversationSummary 
     queueCount,
     pendingInteractionCount,
     ...(backgroundTasks && { backgroundTasks }),
-    ...(runningDelegations && { runningDelegations }),
-    parentConversationId: parentConversationId || undefined,
+    parentSessionId: parentSessionId || undefined,
     lastMessagePreview,
     createdAt: formatTimestamp(createdAt),
     updatedAt: formatTimestamp(updatedAt),
@@ -128,39 +110,6 @@ export function mapProject(wire: WireProject | undefined): FolderProject {
   };
 }
 
-function mapSettings(wire: WireSettings | undefined): Settings {
-  const { model, reasoningEffort, serviceTier, permissionMode } = required(wire);
-  return {
-    model,
-    reasoningEffort,
-    serviceTier,
-    permissionMode: parse(permissionSchema, permissionMode),
-  };
-}
-
-export function mapSubmission(wire: WireSubmission | undefined): Submission {
-  const { submissionId, status, messageId, item, createdAt, clientRequestId } = required(wire);
-  return {
-    submissionId,
-    clientRequestId: clientRequestId || undefined,
-    status: parse(submissionStatus, status),
-    messageId: messageId || undefined,
-    item: parse(submitItemSchema, decodeJson(item)),
-    createdAt: formatTimestamp(createdAt),
-  };
-}
-
-export function mapQueue(wire: WireQueue | undefined): Queue {
-  const { revision, paused, reason, submissionIds, prioritySubmissionId } = required(wire);
-  return {
-    revision: sequence(revision),
-    paused,
-    reason: reason && { code: reason.code, msg: reason.msg },
-    submissionIds,
-    prioritySubmissionId: prioritySubmissionId || undefined,
-  };
-}
-
 export function mapSnapshot(wire: GetConversationData | undefined): ConversationSnapshot {
   const { conversation, settings, turns, hasOlderTurns, queue, submissions, lastSeq } =
     required(wire);
@@ -173,22 +122,4 @@ export function mapSnapshot(wire: GetConversationData | undefined): Conversation
     submissions: submissions.map(mapSubmission),
     lastSeq: sequence(lastSeq),
   };
-}
-
-export function encodeItem(item: SubmitItem): string {
-  return JSON.stringify({
-    text: item.text,
-    files: item.files.map(({ fileId, name, mimeType, size }) => ({
-      [conversationFields.fileId]: fileId,
-      name,
-      [conversationFields.mimeType]: mimeType,
-      size,
-    })),
-    paths: item.paths,
-    references: item.references?.length ? item.references : undefined,
-    model: item.model,
-    [conversationFields.reasoningEffort]: item.reasoningEffort,
-    [conversationFields.serviceTier]: item.serviceTier,
-    [conversationFields.permissionMode]: item.permissionMode,
-  });
 }

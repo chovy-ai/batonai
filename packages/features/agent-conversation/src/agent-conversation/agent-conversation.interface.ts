@@ -1,3 +1,4 @@
+import type { DelegationSummary, DelegationTarget } from '@batonai/data-service';
 import type { ISessionModel } from '@batonai/session-base';
 
 export type {
@@ -24,7 +25,6 @@ import type {
   CreateSideConversationInput,
   FileEdit,
   FolderProject,
-  ItemStatus,
   NativeImportCandidate,
   NativeImportOutcome,
   Provider,
@@ -140,26 +140,6 @@ export interface ConversationGroup {
 export interface IConversationModel {
   readonly summary?: ConversationSummary;
   readonly settings: Settings;
-  readonly delegationSources: ReadonlyMap<string, string>;
-}
-
-/** Card state of a delegation: the item's status, or "pending" while its conversation waits for you. */
-export type DelegationStatus = 'running' | 'pending' | 'completed' | 'failed' | 'interrupted';
-
-export function delegationStatus(
-  status: ItemStatus,
-  child: ConversationSummary | undefined,
-): DelegationStatus {
-  switch (status) {
-    case 'in_progress':
-      return child?.pendingInteractionCount ? 'pending' : 'running';
-    case 'completed':
-    case 'failed':
-      return status;
-    case 'cancelled':
-    case 'declined':
-      return 'interrupted';
-  }
 }
 
 export interface INewConversationModel {
@@ -191,6 +171,10 @@ export type ConversationImageState =
 
 /** Provides observable conversations and commands. Callers release holds from open and holdImage. */
 export interface IAgentConversationService extends BrandedService {
+  delegationSummary(id: string): DelegationSummary | undefined;
+  readonly delegationTargets: readonly DelegationTarget[];
+  selectDelegationTarget(id: string, targetId: string, text: string): void;
+
   readonly list: IConversationListModel;
   readonly providers: IProviderCatalogModel;
   readonly nativeHistory: IConversationImportModel;

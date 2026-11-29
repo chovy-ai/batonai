@@ -27,8 +27,7 @@
         "read_completion_seq": "10",
         "project_id": "",
         "background_tasks": 0,
-        "parent_conversation_id": "",
-        "running_delegations": 0
+        "parent_session_id": ""
       }
     ],
     "projects": [

@@ -10,14 +10,16 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 )
 
-func (s *Sessions) stopTurn(ctx context.Context, id, turnID, session string) error {
+func (s *Sessions) stopTurn(ctx context.Context, id, turnID string) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commandTimeout)
 	defer cancel()
-	err := s.tryInterrupt(ctx, session)
+	row, _, ok, err := s.runningTurn(ctx, id, turnID)
+	if err != nil || !ok {
+		return err
+	}
+	err = s.tryInterrupt(ctx, row.Handle.String)
 	if noRunning(err) {
-		s.enqueue(ctx, id, func(ctx context.Context) error {
-			return s.finishInterrupt(ctx, id, turnID)
-		})
+		s.enqueue(ctx, id, func(ctx context.Context) error { return s.finishInterrupt(ctx, id, turnID) })
 		return nil
 	}
 	if err != nil {
@@ -37,6 +39,8 @@ func (s *Sessions) tryInterrupt(ctx context.Context, session string) error {
 }
 
 func (s *Sessions) finishInterrupt(ctx context.Context, id, turnID string) error {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commandTimeout)
+	defer cancel()
 	row, _, ok, err := s.runningTurn(ctx, id, turnID)
 	if err != nil || !ok {
 		return err
@@ -112,11 +116,8 @@ func (s *Sessions) Steer(ctx context.Context, id, turnID string, request *agentr
 	return out, err
 }
 
-// Interrupt records interrupt intent before delivering it to the provider. With stopChildren it
-// also stops delegated children whose task turn is still running.
-func (s *Sessions) Interrupt(ctx context.Context, id, turnID string, stopChildren bool) (agentrun.Followup, error) {
-	var handle string
-	var children []childStop
+// Interrupt records this session's interrupt intent before delivering it to the provider.
+func (s *Sessions) Interrupt(ctx context.Context, id, turnID string) (agentrun.Followup, error) {
 	err := s.change(ctx, id, false, func(tx *change) error {
 		if turnID == "" || !active(&tx.row, turnID) {
 			return agentrun.ErrNoRunningTurn
@@ -126,15 +127,7 @@ func (s *Sessions) Interrupt(ctx context.Context, id, turnID string, stopChildre
 			return fmt.Errorf("read turn to interrupt: %w", err)
 		}
 		turn.InterruptRequestedAt = intValue(tx.now)
-		handle = tx.row.Handle.String
-		if err := saveTurn(tx, &turn); err != nil {
-			return err
-		}
-		if !stopChildren {
-			return nil
-		}
-		children, err = s.markChildren(tx)
-		return err
+		return saveTurn(tx, &turn)
 	})
 	if err != nil {
 		return nil, err
@@ -143,6 +136,6 @@ func (s *Sessions) Interrupt(ctx context.Context, id, turnID string, stopChildre
 		if store.InWriteTx(ctx) {
 			return fmt.Errorf("deliver session interrupt: %w", store.ErrInWriteTx)
 		}
-		return errors.Join(s.stopTurn(ctx, id, turnID, handle), s.stopChildren(ctx, children))
+		return s.stopTurn(ctx, id, turnID)
 	}, nil
 }

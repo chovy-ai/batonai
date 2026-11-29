@@ -42,7 +42,7 @@ func TestQueueMigrationPreservesRevisionAndHistory(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := migrate.Apply(t.Context(), database, 28, files); err != nil {
+	if err := migrate.Apply(t.Context(), database, 28, files[:29]); err != nil {
 		t.Fatal(err)
 	}
 	checks := map[string]int64{

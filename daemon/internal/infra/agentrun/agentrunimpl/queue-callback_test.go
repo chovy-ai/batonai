@@ -95,7 +95,7 @@ func TestQueueAutomaticDispatchFollowsOwnerPush(t *testing.T) {
 	f.submit(t, "running")
 	f.submit(t, "waiting")
 	f.complete(t, agentrun.TurnCompleted)
-	if !observer.pushed || observer.beforeJobs != 0 || f.jobs.enqueued != 1 {
+	if !observer.pushed || observer.beforeJobs != 0 || f.jobs.enqueued != 2 {
 		t.Fatalf("push=%v before=%d jobs=%d", observer.pushed, observer.beforeJobs, f.jobs.enqueued)
 	}
 }

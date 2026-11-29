@@ -12,6 +12,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { AgentChatList } from '../chat/agent-chat-list';
 import { agentMessages } from '../i18n';
 import { AgentSettingsDialog } from '../settings/agent-settings-dialog';
 import { type AgentSettingsSection, useAgentSettings } from '../settings/use-agent-settings';
@@ -31,6 +32,7 @@ interface AgentDetailPageProps {
   onDuplicate: (agentId: string) => void;
   onOpenSkill: (skillId: string) => void;
   onStartConversation?: () => void;
+  onOpenChat?: (id: string) => void;
 }
 
 export const AgentDetailPage = observer(function AgentDetailPage({
@@ -40,6 +42,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
   onDuplicate,
   onOpenSkill,
   onStartConversation,
+  onOpenChat,
 }: AgentDetailPageProps) {
   const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
@@ -148,6 +151,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
             }
           />
         )}
+        <AgentChatList agentId={agentId} onOpen={onOpenChat} onNew={onStartConversation} />
         <AgentInstructions agentId={agentId} />
         <AgentSkillsSection
           agentId={agentId}

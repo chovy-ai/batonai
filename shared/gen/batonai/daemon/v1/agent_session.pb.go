@@ -39,6 +39,7 @@ type AgentSession struct {
 	ActiveTurnId        string                 `protobuf:"bytes,12,opt,name=active_turn_id,json=activeTurnId,proto3" json:"active_turn_id,omitempty"`
 	LastSeq             int64                  `protobuf:"varint,13,opt,name=last_seq,json=lastSeq,proto3" json:"last_seq,omitempty"`
 	PendingInteractions int32                  `protobuf:"varint,14,opt,name=pending_interactions,json=pendingInteractions,proto3" json:"pending_interactions,omitempty"`
+	Source              string                 `protobuf:"bytes,15,opt,name=source,proto3" json:"source,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -169,6 +170,13 @@ func (x *AgentSession) GetPendingInteractions() int32 {
 		return x.PendingInteractions
 	}
 	return 0
+}
+
+func (x *AgentSession) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
 }
 
 type AgentSessionInput struct {
@@ -763,6 +771,7 @@ type GetSessionRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	AgentId        string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	AgentSessionId string                 `protobuf:"bytes,2,opt,name=agent_session_id,json=agentSessionId,proto3" json:"agent_session_id,omitempty"`
+	TurnLimit      int32                  `protobuf:"varint,3,opt,name=turn_limit,json=turnLimit,proto3" json:"turn_limit,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -809,6 +818,13 @@ func (x *GetSessionRequest) GetAgentSessionId() string {
 		return x.AgentSessionId
 	}
 	return ""
+}
+
+func (x *GetSessionRequest) GetTurnLimit() int32 {
+	if x != nil {
+		return x.TurnLimit
+	}
+	return 0
 }
 
 type GetSessionResponse struct {
@@ -882,6 +898,11 @@ func (x *GetSessionResponse) GetData() *GetSessionData {
 type GetSessionData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Session       *AgentSession          `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	Turns         []*AgentSessionTurn    `protobuf:"bytes,2,rep,name=turns,proto3" json:"turns,omitempty"`
+	HasOlderTurns bool                   `protobuf:"varint,3,opt,name=has_older_turns,json=hasOlderTurns,proto3" json:"has_older_turns,omitempty"`
+	LastSeq       int64                  `protobuf:"varint,4,opt,name=last_seq,json=lastSeq,proto3" json:"last_seq,omitempty"`
+	Queue         *Queue                 `protobuf:"bytes,5,opt,name=queue,proto3" json:"queue,omitempty"`
+	Submissions   []*Submission          `protobuf:"bytes,6,rep,name=submissions,proto3" json:"submissions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -919,6 +940,41 @@ func (*GetSessionData) Descriptor() ([]byte, []int) {
 func (x *GetSessionData) GetSession() *AgentSession {
 	if x != nil {
 		return x.Session
+	}
+	return nil
+}
+
+func (x *GetSessionData) GetTurns() []*AgentSessionTurn {
+	if x != nil {
+		return x.Turns
+	}
+	return nil
+}
+
+func (x *GetSessionData) GetHasOlderTurns() bool {
+	if x != nil {
+		return x.HasOlderTurns
+	}
+	return false
+}
+
+func (x *GetSessionData) GetLastSeq() int64 {
+	if x != nil {
+		return x.LastSeq
+	}
+	return 0
+}
+
+func (x *GetSessionData) GetQueue() *Queue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *GetSessionData) GetSubmissions() []*Submission {
+	if x != nil {
+		return x.Submissions
 	}
 	return nil
 }
@@ -1943,29 +1999,30 @@ func (x *DeleteSessionResponse) GetData() *emptypb.Empty {
 	return nil
 }
 
-type SendRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	AgentId        string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	AgentSessionId string                 `protobuf:"bytes,2,opt,name=agent_session_id,json=agentSessionId,proto3" json:"agent_session_id,omitempty"`
-	Input          *AgentSessionInput     `protobuf:"bytes,3,opt,name=input,proto3" json:"input,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+type AgentSessionServiceSubmitRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	AgentId         string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	AgentSessionId  string                 `protobuf:"bytes,2,opt,name=agent_session_id,json=agentSessionId,proto3" json:"agent_session_id,omitempty"`
+	Item            string                 `protobuf:"bytes,3,opt,name=item,proto3" json:"item,omitempty"`
+	ClientRequestId string                 `protobuf:"bytes,4,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
-func (x *SendRequest) Reset() {
-	*x = SendRequest{}
+func (x *AgentSessionServiceSubmitRequest) Reset() {
+	*x = AgentSessionServiceSubmitRequest{}
 	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SendRequest) String() string {
+func (x *AgentSessionServiceSubmitRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SendRequest) ProtoMessage() {}
+func (*AgentSessionServiceSubmitRequest) ProtoMessage() {}
 
-func (x *SendRequest) ProtoReflect() protoreflect.Message {
+func (x *AgentSessionServiceSubmitRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1977,56 +2034,63 @@ func (x *SendRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SendRequest.ProtoReflect.Descriptor instead.
-func (*SendRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use AgentSessionServiceSubmitRequest.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceSubmitRequest) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{30}
 }
 
-func (x *SendRequest) GetAgentId() string {
+func (x *AgentSessionServiceSubmitRequest) GetAgentId() string {
 	if x != nil {
 		return x.AgentId
 	}
 	return ""
 }
 
-func (x *SendRequest) GetAgentSessionId() string {
+func (x *AgentSessionServiceSubmitRequest) GetAgentSessionId() string {
 	if x != nil {
 		return x.AgentSessionId
 	}
 	return ""
 }
 
-func (x *SendRequest) GetInput() *AgentSessionInput {
+func (x *AgentSessionServiceSubmitRequest) GetItem() string {
 	if x != nil {
-		return x.Input
+		return x.Item
 	}
-	return nil
+	return ""
 }
 
-type SendResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
-	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Data          *SendData              `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+func (x *AgentSessionServiceSubmitRequest) GetClientRequestId() string {
+	if x != nil {
+		return x.ClientRequestId
+	}
+	return ""
+}
+
+type AgentSessionServiceSubmitResponse struct {
+	state         protoimpl.MessageState         `protogen:"open.v1"`
+	Code          int32                          `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                         `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                         `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *AgentSessionServiceSubmitData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SendResponse) Reset() {
-	*x = SendResponse{}
+func (x *AgentSessionServiceSubmitResponse) Reset() {
+	*x = AgentSessionServiceSubmitResponse{}
 	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SendResponse) String() string {
+func (x *AgentSessionServiceSubmitResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SendResponse) ProtoMessage() {}
+func (*AgentSessionServiceSubmitResponse) ProtoMessage() {}
 
-func (x *SendResponse) ProtoReflect() protoreflect.Message {
+func (x *AgentSessionServiceSubmitResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2038,60 +2102,61 @@ func (x *SendResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SendResponse.ProtoReflect.Descriptor instead.
-func (*SendResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use AgentSessionServiceSubmitResponse.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceSubmitResponse) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{31}
 }
 
-func (x *SendResponse) GetCode() int32 {
+func (x *AgentSessionServiceSubmitResponse) GetCode() int32 {
 	if x != nil {
 		return x.Code
 	}
 	return 0
 }
 
-func (x *SendResponse) GetMsg() string {
+func (x *AgentSessionServiceSubmitResponse) GetMsg() string {
 	if x != nil {
 		return x.Msg
 	}
 	return ""
 }
 
-func (x *SendResponse) GetTraceId() string {
+func (x *AgentSessionServiceSubmitResponse) GetTraceId() string {
 	if x != nil {
 		return x.TraceId
 	}
 	return ""
 }
 
-func (x *SendResponse) GetData() *SendData {
+func (x *AgentSessionServiceSubmitResponse) GetData() *AgentSessionServiceSubmitData {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-type SendData struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Turn          *Turn                  `protobuf:"bytes,1,opt,name=turn,proto3" json:"turn,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+type AgentSessionServiceGetQueueRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	AgentId        string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	AgentSessionId string                 `protobuf:"bytes,2,opt,name=agent_session_id,json=agentSessionId,proto3" json:"agent_session_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
-func (x *SendData) Reset() {
-	*x = SendData{}
+func (x *AgentSessionServiceGetQueueRequest) Reset() {
+	*x = AgentSessionServiceGetQueueRequest{}
 	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SendData) String() string {
+func (x *AgentSessionServiceGetQueueRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SendData) ProtoMessage() {}
+func (*AgentSessionServiceGetQueueRequest) ProtoMessage() {}
 
-func (x *SendData) ProtoReflect() protoreflect.Message {
+func (x *AgentSessionServiceGetQueueRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2103,14 +2168,257 @@ func (x *SendData) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SendData.ProtoReflect.Descriptor instead.
-func (*SendData) Descriptor() ([]byte, []int) {
+// Deprecated: Use AgentSessionServiceGetQueueRequest.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceGetQueueRequest) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{32}
 }
 
-func (x *SendData) GetTurn() *Turn {
+func (x *AgentSessionServiceGetQueueRequest) GetAgentId() string {
 	if x != nil {
-		return x.Turn
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceGetQueueRequest) GetAgentSessionId() string {
+	if x != nil {
+		return x.AgentSessionId
+	}
+	return ""
+}
+
+type AgentSessionServiceGetQueueResponse struct {
+	state         protoimpl.MessageState           `protogen:"open.v1"`
+	Code          int32                            `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                           `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                           `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *AgentSessionServiceGetQueueData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSessionServiceGetQueueResponse) Reset() {
+	*x = AgentSessionServiceGetQueueResponse{}
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSessionServiceGetQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSessionServiceGetQueueResponse) ProtoMessage() {}
+
+func (x *AgentSessionServiceGetQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSessionServiceGetQueueResponse.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceGetQueueResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *AgentSessionServiceGetQueueResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AgentSessionServiceGetQueueResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceGetQueueResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceGetQueueResponse) GetData() *AgentSessionServiceGetQueueData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type AgentSessionServiceUpdateQueueRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	AgentId        string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	AgentSessionId string                 `protobuf:"bytes,2,opt,name=agent_session_id,json=agentSessionId,proto3" json:"agent_session_id,omitempty"`
+	Action         string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
+	SubmissionId   string                 `protobuf:"bytes,4,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
+	Revision       int64                  `protobuf:"varint,5,opt,name=revision,proto3" json:"revision,omitempty"`
+	SubmissionIds  []string               `protobuf:"bytes,6,rep,name=submission_ids,json=submissionIds,proto3" json:"submission_ids,omitempty"`
+	ExpectedTurnId string                 `protobuf:"bytes,7,opt,name=expected_turn_id,json=expectedTurnId,proto3" json:"expected_turn_id,omitempty"`
+	Item           string                 `protobuf:"bytes,8,opt,name=item,proto3" json:"item,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) Reset() {
+	*x = AgentSessionServiceUpdateQueueRequest{}
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSessionServiceUpdateQueueRequest) ProtoMessage() {}
+
+func (x *AgentSessionServiceUpdateQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSessionServiceUpdateQueueRequest.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceUpdateQueueRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetAgentSessionId() string {
+	if x != nil {
+		return x.AgentSessionId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetSubmissionId() string {
+	if x != nil {
+		return x.SubmissionId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetSubmissionIds() []string {
+	if x != nil {
+		return x.SubmissionIds
+	}
+	return nil
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetExpectedTurnId() string {
+	if x != nil {
+		return x.ExpectedTurnId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueRequest) GetItem() string {
+	if x != nil {
+		return x.Item
+	}
+	return ""
+}
+
+type AgentSessionServiceUpdateQueueResponse struct {
+	state         protoimpl.MessageState              `protogen:"open.v1"`
+	Code          int32                               `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                              `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                              `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *AgentSessionServiceUpdateQueueData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSessionServiceUpdateQueueResponse) Reset() {
+	*x = AgentSessionServiceUpdateQueueResponse{}
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSessionServiceUpdateQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSessionServiceUpdateQueueResponse) ProtoMessage() {}
+
+func (x *AgentSessionServiceUpdateQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSessionServiceUpdateQueueResponse.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceUpdateQueueResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *AgentSessionServiceUpdateQueueResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AgentSessionServiceUpdateQueueResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *AgentSessionServiceUpdateQueueResponse) GetData() *AgentSessionServiceUpdateQueueData {
+	if x != nil {
+		return x.Data
 	}
 	return nil
 }
@@ -2127,7 +2435,7 @@ type SteerSessionRequest struct {
 
 func (x *SteerSessionRequest) Reset() {
 	*x = SteerSessionRequest{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2139,7 +2447,7 @@ func (x *SteerSessionRequest) String() string {
 func (*SteerSessionRequest) ProtoMessage() {}
 
 func (x *SteerSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2152,7 +2460,7 @@ func (x *SteerSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SteerSessionRequest.ProtoReflect.Descriptor instead.
 func (*SteerSessionRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{33}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SteerSessionRequest) GetAgentId() string {
@@ -2195,7 +2503,7 @@ type SteerSessionResponse struct {
 
 func (x *SteerSessionResponse) Reset() {
 	*x = SteerSessionResponse{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2207,7 +2515,7 @@ func (x *SteerSessionResponse) String() string {
 func (*SteerSessionResponse) ProtoMessage() {}
 
 func (x *SteerSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2220,7 +2528,7 @@ func (x *SteerSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SteerSessionResponse.ProtoReflect.Descriptor instead.
 func (*SteerSessionResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{34}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SteerSessionResponse) GetCode() int32 {
@@ -2260,7 +2568,7 @@ type SteerSessionData struct {
 
 func (x *SteerSessionData) Reset() {
 	*x = SteerSessionData{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2272,7 +2580,7 @@ func (x *SteerSessionData) String() string {
 func (*SteerSessionData) ProtoMessage() {}
 
 func (x *SteerSessionData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2285,7 +2593,7 @@ func (x *SteerSessionData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SteerSessionData.ProtoReflect.Descriptor instead.
 func (*SteerSessionData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{35}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SteerSessionData) GetMessage() *Message {
@@ -2306,7 +2614,7 @@ type InterruptRequest struct {
 
 func (x *InterruptRequest) Reset() {
 	*x = InterruptRequest{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2318,7 +2626,7 @@ func (x *InterruptRequest) String() string {
 func (*InterruptRequest) ProtoMessage() {}
 
 func (x *InterruptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2331,7 +2639,7 @@ func (x *InterruptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InterruptRequest.ProtoReflect.Descriptor instead.
 func (*InterruptRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{36}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *InterruptRequest) GetAgentId() string {
@@ -2367,7 +2675,7 @@ type InterruptResponse struct {
 
 func (x *InterruptResponse) Reset() {
 	*x = InterruptResponse{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2379,7 +2687,7 @@ func (x *InterruptResponse) String() string {
 func (*InterruptResponse) ProtoMessage() {}
 
 func (x *InterruptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2392,7 +2700,7 @@ func (x *InterruptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InterruptResponse.ProtoReflect.Descriptor instead.
 func (*InterruptResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{37}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *InterruptResponse) GetCode() int32 {
@@ -2436,7 +2744,7 @@ type AnswerSessionInteractionRequest struct {
 
 func (x *AnswerSessionInteractionRequest) Reset() {
 	*x = AnswerSessionInteractionRequest{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2448,7 +2756,7 @@ func (x *AnswerSessionInteractionRequest) String() string {
 func (*AnswerSessionInteractionRequest) ProtoMessage() {}
 
 func (x *AnswerSessionInteractionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2461,7 +2769,7 @@ func (x *AnswerSessionInteractionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerSessionInteractionRequest.ProtoReflect.Descriptor instead.
 func (*AnswerSessionInteractionRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{38}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *AnswerSessionInteractionRequest) GetAgentId() string {
@@ -2511,7 +2819,7 @@ type AnswerSessionInteractionResponse struct {
 
 func (x *AnswerSessionInteractionResponse) Reset() {
 	*x = AnswerSessionInteractionResponse{}
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2523,7 +2831,7 @@ func (x *AnswerSessionInteractionResponse) String() string {
 func (*AnswerSessionInteractionResponse) ProtoMessage() {}
 
 func (x *AnswerSessionInteractionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2536,7 +2844,7 @@ func (x *AnswerSessionInteractionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerSessionInteractionResponse.ProtoReflect.Descriptor instead.
 func (*AnswerSessionInteractionResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{39}
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *AnswerSessionInteractionResponse) GetCode() int32 {
@@ -2567,11 +2875,167 @@ func (x *AnswerSessionInteractionResponse) GetData() *emptypb.Empty {
 	return nil
 }
 
+type AgentSessionServiceSubmitData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Submission    *Submission            `protobuf:"bytes,1,opt,name=submission,proto3" json:"submission,omitempty"`
+	Queue         *Queue                 `protobuf:"bytes,2,opt,name=queue,proto3" json:"queue,omitempty"`
+	Turn          *Turn                  `protobuf:"bytes,3,opt,name=turn,proto3" json:"turn,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSessionServiceSubmitData) Reset() {
+	*x = AgentSessionServiceSubmitData{}
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSessionServiceSubmitData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSessionServiceSubmitData) ProtoMessage() {}
+
+func (x *AgentSessionServiceSubmitData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSessionServiceSubmitData.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceSubmitData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *AgentSessionServiceSubmitData) GetSubmission() *Submission {
+	if x != nil {
+		return x.Submission
+	}
+	return nil
+}
+
+func (x *AgentSessionServiceSubmitData) GetQueue() *Queue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *AgentSessionServiceSubmitData) GetTurn() *Turn {
+	if x != nil {
+		return x.Turn
+	}
+	return nil
+}
+
+type AgentSessionServiceGetQueueData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Queue         *Queue                 `protobuf:"bytes,1,opt,name=queue,proto3" json:"queue,omitempty"`
+	Submissions   []*Submission          `protobuf:"bytes,2,rep,name=submissions,proto3" json:"submissions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSessionServiceGetQueueData) Reset() {
+	*x = AgentSessionServiceGetQueueData{}
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSessionServiceGetQueueData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSessionServiceGetQueueData) ProtoMessage() {}
+
+func (x *AgentSessionServiceGetQueueData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSessionServiceGetQueueData.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceGetQueueData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *AgentSessionServiceGetQueueData) GetQueue() *Queue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *AgentSessionServiceGetQueueData) GetSubmissions() []*Submission {
+	if x != nil {
+		return x.Submissions
+	}
+	return nil
+}
+
+type AgentSessionServiceUpdateQueueData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Queue         *Queue                 `protobuf:"bytes,1,opt,name=queue,proto3" json:"queue,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSessionServiceUpdateQueueData) Reset() {
+	*x = AgentSessionServiceUpdateQueueData{}
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSessionServiceUpdateQueueData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSessionServiceUpdateQueueData) ProtoMessage() {}
+
+func (x *AgentSessionServiceUpdateQueueData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_session_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSessionServiceUpdateQueueData.ProtoReflect.Descriptor instead.
+func (*AgentSessionServiceUpdateQueueData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_session_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *AgentSessionServiceUpdateQueueData) GetQueue() *Queue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
 var File_batonai_daemon_v1_agent_session_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_agent_session_proto_rawDesc = "" +
 	"\n" +
-	"%batonai/daemon/v1/agent_session.proto\x12\x11batonai.daemon.v1\x1a*batonai/daemon/v1/agent_conversation.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa3\x04\n" +
+	"%batonai/daemon/v1/agent_session.proto\x12\x11batonai.daemon.v1\x1a*batonai/daemon/v1/agent_conversation.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbb\x04\n" +
 	"\fAgentSession\x12(\n" +
 	"\x10agent_session_id\x18\x01 \x01(\tR\x0eagentSessionId\x12\x19\n" +
 	"\bagent_id\x18\x02 \x01(\tR\aagentId\x12\x14\n" +
@@ -2589,7 +3053,8 @@ const file_batonai_daemon_v1_agent_session_proto_rawDesc = "" +
 	"\bsettings\x18\v \x01(\v2\x1b.batonai.daemon.v1.SettingsR\bsettings\x12$\n" +
 	"\x0eactive_turn_id\x18\f \x01(\tR\factiveTurnId\x12\x19\n" +
 	"\blast_seq\x18\r \x01(\x03R\alastSeq\x121\n" +
-	"\x14pending_interactions\x18\x0e \x01(\x05R\x13pendingInteractions\"t\n" +
+	"\x14pending_interactions\x18\x0e \x01(\x05R\x13pendingInteractions\x12\x16\n" +
+	"\x06source\x18\x0f \x01(\tR\x06source\"t\n" +
 	"\x11AgentSessionInput\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x19\n" +
 	"\bfile_ids\x18\x02 \x03(\tR\afileIds\x120\n" +
@@ -2633,17 +3098,24 @@ const file_batonai_daemon_v1_agent_session_proto_rawDesc = "" +
 	"\x04data\x18\x04 \x01(\v2#.batonai.daemon.v1.ListSessionsDataR\x04data\"j\n" +
 	"\x10ListSessionsData\x12;\n" +
 	"\bsessions\x18\x01 \x03(\v2\x1f.batonai.daemon.v1.AgentSessionR\bsessions\x12\x19\n" +
-	"\blist_seq\x18\x02 \x01(\x03R\alistSeq\"X\n" +
+	"\blist_seq\x18\x02 \x01(\x03R\alistSeq\"w\n" +
 	"\x11GetSessionRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12(\n" +
-	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\"\x8c\x01\n" +
+	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\x12\x1d\n" +
+	"\n" +
+	"turn_limit\x18\x03 \x01(\x05R\tturnLimit\"\x8c\x01\n" +
 	"\x12GetSessionResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x125\n" +
-	"\x04data\x18\x04 \x01(\v2!.batonai.daemon.v1.GetSessionDataR\x04data\"K\n" +
+	"\x04data\x18\x04 \x01(\v2!.batonai.daemon.v1.GetSessionDataR\x04data\"\xba\x02\n" +
 	"\x0eGetSessionData\x129\n" +
-	"\asession\x18\x01 \x01(\v2\x1f.batonai.daemon.v1.AgentSessionR\asession\"\x97\x01\n" +
+	"\asession\x18\x01 \x01(\v2\x1f.batonai.daemon.v1.AgentSessionR\asession\x129\n" +
+	"\x05turns\x18\x02 \x03(\v2#.batonai.daemon.v1.AgentSessionTurnR\x05turns\x12&\n" +
+	"\x0fhas_older_turns\x18\x03 \x01(\bR\rhasOlderTurns\x12\x19\n" +
+	"\blast_seq\x18\x04 \x01(\x03R\alastSeq\x12.\n" +
+	"\x05queue\x18\x05 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\x12?\n" +
+	"\vsubmissions\x18\x06 \x03(\v2\x1d.batonai.daemon.v1.SubmissionR\vsubmissions\"\x97\x01\n" +
 	"\x17ListSessionTurnsRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12(\n" +
 	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\x12!\n" +
@@ -2713,18 +3185,39 @@ const file_batonai_daemon_v1_agent_session_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\x8e\x01\n" +
-	"\vSendRequest\x12\x19\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xa7\x01\n" +
+	" AgentSessionServiceSubmitRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12(\n" +
-	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\x12:\n" +
-	"\x05input\x18\x03 \x01(\v2$.batonai.daemon.v1.AgentSessionInputR\x05input\"\x80\x01\n" +
-	"\fSendResponse\x12\x12\n" +
+	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\x12\x12\n" +
+	"\x04item\x18\x03 \x01(\tR\x04item\x12*\n" +
+	"\x11client_request_id\x18\x04 \x01(\tR\x0fclientRequestId\"\xaa\x01\n" +
+	"!AgentSessionServiceSubmitResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
-	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12/\n" +
-	"\x04data\x18\x04 \x01(\v2\x1b.batonai.daemon.v1.SendDataR\x04data\"7\n" +
-	"\bSendData\x12+\n" +
-	"\x04turn\x18\x01 \x01(\v2\x17.batonai.daemon.v1.TurnR\x04turn\"\xaf\x01\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12D\n" +
+	"\x04data\x18\x04 \x01(\v20.batonai.daemon.v1.AgentSessionServiceSubmitDataR\x04data\"i\n" +
+	"\"AgentSessionServiceGetQueueRequest\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12(\n" +
+	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\"\xae\x01\n" +
+	"#AgentSessionServiceGetQueueResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12F\n" +
+	"\x04data\x18\x04 \x01(\v22.batonai.daemon.v1.AgentSessionServiceGetQueueDataR\x04data\"\xaa\x02\n" +
+	"%AgentSessionServiceUpdateQueueRequest\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12(\n" +
+	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\x12\x16\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\x12#\n" +
+	"\rsubmission_id\x18\x04 \x01(\tR\fsubmissionId\x12\x1a\n" +
+	"\brevision\x18\x05 \x01(\x03R\brevision\x12%\n" +
+	"\x0esubmission_ids\x18\x06 \x03(\tR\rsubmissionIds\x12(\n" +
+	"\x10expected_turn_id\x18\a \x01(\tR\x0eexpectedTurnId\x12\x12\n" +
+	"\x04item\x18\b \x01(\tR\x04item\"\xb4\x01\n" +
+	"&AgentSessionServiceUpdateQueueResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12I\n" +
+	"\x04data\x18\x04 \x01(\v25.batonai.daemon.v1.AgentSessionServiceUpdateQueueDataR\x04data\"\xaf\x01\n" +
 	"\x13SteerSessionRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12(\n" +
 	"\x10agent_session_id\x18\x02 \x01(\tR\x0eagentSessionId\x12\x17\n" +
@@ -2756,8 +3249,18 @@ const file_batonai_daemon_v1_agent_session_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data2\xd4\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xbb\x01\n" +
+	"\x1dAgentSessionServiceSubmitData\x12=\n" +
 	"\n" +
+	"submission\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.SubmissionR\n" +
+	"submission\x12.\n" +
+	"\x05queue\x18\x02 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\x12+\n" +
+	"\x04turn\x18\x03 \x01(\v2\x17.batonai.daemon.v1.TurnR\x04turn\"\x92\x01\n" +
+	"\x1fAgentSessionServiceGetQueueData\x12.\n" +
+	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\x12?\n" +
+	"\vsubmissions\x18\x02 \x03(\v2\x1d.batonai.daemon.v1.SubmissionR\vsubmissions\"T\n" +
+	"\"AgentSessionServiceUpdateQueueData\x12.\n" +
+	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue2\x80\r\n" +
 	"\x13AgentSessionService\x12b\n" +
 	"\rCreateSession\x12'.batonai.daemon.v1.CreateSessionRequest\x1a(.batonai.daemon.v1.CreateSessionResponse\x12_\n" +
 	"\fListSessions\x12&.batonai.daemon.v1.ListSessionsRequest\x1a'.batonai.daemon.v1.ListSessionsResponse\x12Y\n" +
@@ -2768,8 +3271,10 @@ const file_batonai_daemon_v1_agent_session_proto_rawDesc = "" +
 	"\rUpdateSession\x12'.batonai.daemon.v1.UpdateSessionRequest\x1a(.batonai.daemon.v1.UpdateSessionResponse\x12z\n" +
 	"\x15UpdateSessionSettings\x12/.batonai.daemon.v1.UpdateSessionSettingsRequest\x1a0.batonai.daemon.v1.UpdateSessionSettingsResponse\x12t\n" +
 	"\x13SetSessionDirectory\x12-.batonai.daemon.v1.SetSessionDirectoryRequest\x1a..batonai.daemon.v1.SetSessionDirectoryResponse\x12b\n" +
-	"\rDeleteSession\x12'.batonai.daemon.v1.DeleteSessionRequest\x1a(.batonai.daemon.v1.DeleteSessionResponse\x12G\n" +
-	"\x04Send\x12\x1e.batonai.daemon.v1.SendRequest\x1a\x1f.batonai.daemon.v1.SendResponse\x12_\n" +
+	"\rDeleteSession\x12'.batonai.daemon.v1.DeleteSessionRequest\x1a(.batonai.daemon.v1.DeleteSessionResponse\x12s\n" +
+	"\x06Submit\x123.batonai.daemon.v1.AgentSessionServiceSubmitRequest\x1a4.batonai.daemon.v1.AgentSessionServiceSubmitResponse\x12y\n" +
+	"\bGetQueue\x125.batonai.daemon.v1.AgentSessionServiceGetQueueRequest\x1a6.batonai.daemon.v1.AgentSessionServiceGetQueueResponse\x12\x82\x01\n" +
+	"\vUpdateQueue\x128.batonai.daemon.v1.AgentSessionServiceUpdateQueueRequest\x1a9.batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse\x12_\n" +
 	"\fSteerSession\x12&.batonai.daemon.v1.SteerSessionRequest\x1a'.batonai.daemon.v1.SteerSessionResponse\x12V\n" +
 	"\tInterrupt\x12#.batonai.daemon.v1.InterruptRequest\x1a$.batonai.daemon.v1.InterruptResponse\x12\x83\x01\n" +
 	"\x18AnswerSessionInteraction\x122.batonai.daemon.v1.AnswerSessionInteractionRequest\x1a3.batonai.daemon.v1.AnswerSessionInteractionResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
@@ -2786,125 +3291,146 @@ func file_batonai_daemon_v1_agent_session_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_agent_session_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_agent_session_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
+var file_batonai_daemon_v1_agent_session_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_batonai_daemon_v1_agent_session_proto_goTypes = []any{
-	(*AgentSession)(nil),                     // 0: batonai.daemon.v1.AgentSession
-	(*AgentSessionInput)(nil),                // 1: batonai.daemon.v1.AgentSessionInput
-	(*AgentSessionTurn)(nil),                 // 2: batonai.daemon.v1.AgentSessionTurn
-	(*AgentSessionEvent)(nil),                // 3: batonai.daemon.v1.AgentSessionEvent
-	(*CreateSessionRequest)(nil),             // 4: batonai.daemon.v1.CreateSessionRequest
-	(*CreateSessionResponse)(nil),            // 5: batonai.daemon.v1.CreateSessionResponse
-	(*CreateSessionData)(nil),                // 6: batonai.daemon.v1.CreateSessionData
-	(*ListSessionsRequest)(nil),              // 7: batonai.daemon.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),             // 8: batonai.daemon.v1.ListSessionsResponse
-	(*ListSessionsData)(nil),                 // 9: batonai.daemon.v1.ListSessionsData
-	(*GetSessionRequest)(nil),                // 10: batonai.daemon.v1.GetSessionRequest
-	(*GetSessionResponse)(nil),               // 11: batonai.daemon.v1.GetSessionResponse
-	(*GetSessionData)(nil),                   // 12: batonai.daemon.v1.GetSessionData
-	(*ListSessionTurnsRequest)(nil),          // 13: batonai.daemon.v1.ListSessionTurnsRequest
-	(*ListSessionTurnsResponse)(nil),         // 14: batonai.daemon.v1.ListSessionTurnsResponse
-	(*ListSessionTurnsData)(nil),             // 15: batonai.daemon.v1.ListSessionTurnsData
-	(*ListSessionEventsRequest)(nil),         // 16: batonai.daemon.v1.ListSessionEventsRequest
-	(*ListSessionEventsResponse)(nil),        // 17: batonai.daemon.v1.ListSessionEventsResponse
-	(*ListSessionEventsData)(nil),            // 18: batonai.daemon.v1.ListSessionEventsData
-	(*UpdateSessionRequest)(nil),             // 19: batonai.daemon.v1.UpdateSessionRequest
-	(*UpdateSessionResponse)(nil),            // 20: batonai.daemon.v1.UpdateSessionResponse
-	(*UpdateSessionData)(nil),                // 21: batonai.daemon.v1.UpdateSessionData
-	(*UpdateSessionSettingsRequest)(nil),     // 22: batonai.daemon.v1.UpdateSessionSettingsRequest
-	(*UpdateSessionSettingsResponse)(nil),    // 23: batonai.daemon.v1.UpdateSessionSettingsResponse
-	(*UpdateSessionSettingsData)(nil),        // 24: batonai.daemon.v1.UpdateSessionSettingsData
-	(*SetSessionDirectoryRequest)(nil),       // 25: batonai.daemon.v1.SetSessionDirectoryRequest
-	(*SetSessionDirectoryResponse)(nil),      // 26: batonai.daemon.v1.SetSessionDirectoryResponse
-	(*SetSessionDirectoryData)(nil),          // 27: batonai.daemon.v1.SetSessionDirectoryData
-	(*DeleteSessionRequest)(nil),             // 28: batonai.daemon.v1.DeleteSessionRequest
-	(*DeleteSessionResponse)(nil),            // 29: batonai.daemon.v1.DeleteSessionResponse
-	(*SendRequest)(nil),                      // 30: batonai.daemon.v1.SendRequest
-	(*SendResponse)(nil),                     // 31: batonai.daemon.v1.SendResponse
-	(*SendData)(nil),                         // 32: batonai.daemon.v1.SendData
-	(*SteerSessionRequest)(nil),              // 33: batonai.daemon.v1.SteerSessionRequest
-	(*SteerSessionResponse)(nil),             // 34: batonai.daemon.v1.SteerSessionResponse
-	(*SteerSessionData)(nil),                 // 35: batonai.daemon.v1.SteerSessionData
-	(*InterruptRequest)(nil),                 // 36: batonai.daemon.v1.InterruptRequest
-	(*InterruptResponse)(nil),                // 37: batonai.daemon.v1.InterruptResponse
-	(*AnswerSessionInteractionRequest)(nil),  // 38: batonai.daemon.v1.AnswerSessionInteractionRequest
-	(*AnswerSessionInteractionResponse)(nil), // 39: batonai.daemon.v1.AnswerSessionInteractionResponse
-	(*timestamppb.Timestamp)(nil),            // 40: google.protobuf.Timestamp
-	(*Settings)(nil),                         // 41: batonai.daemon.v1.Settings
-	(*PathRef)(nil),                          // 42: batonai.daemon.v1.PathRef
-	(*Turn)(nil),                             // 43: batonai.daemon.v1.Turn
-	(*Message)(nil),                          // 44: batonai.daemon.v1.Message
-	(*Interaction)(nil),                      // 45: batonai.daemon.v1.Interaction
-	(*SettingsPatch)(nil),                    // 46: batonai.daemon.v1.SettingsPatch
-	(*emptypb.Empty)(nil),                    // 47: google.protobuf.Empty
+	(*AgentSession)(nil),                           // 0: batonai.daemon.v1.AgentSession
+	(*AgentSessionInput)(nil),                      // 1: batonai.daemon.v1.AgentSessionInput
+	(*AgentSessionTurn)(nil),                       // 2: batonai.daemon.v1.AgentSessionTurn
+	(*AgentSessionEvent)(nil),                      // 3: batonai.daemon.v1.AgentSessionEvent
+	(*CreateSessionRequest)(nil),                   // 4: batonai.daemon.v1.CreateSessionRequest
+	(*CreateSessionResponse)(nil),                  // 5: batonai.daemon.v1.CreateSessionResponse
+	(*CreateSessionData)(nil),                      // 6: batonai.daemon.v1.CreateSessionData
+	(*ListSessionsRequest)(nil),                    // 7: batonai.daemon.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),                   // 8: batonai.daemon.v1.ListSessionsResponse
+	(*ListSessionsData)(nil),                       // 9: batonai.daemon.v1.ListSessionsData
+	(*GetSessionRequest)(nil),                      // 10: batonai.daemon.v1.GetSessionRequest
+	(*GetSessionResponse)(nil),                     // 11: batonai.daemon.v1.GetSessionResponse
+	(*GetSessionData)(nil),                         // 12: batonai.daemon.v1.GetSessionData
+	(*ListSessionTurnsRequest)(nil),                // 13: batonai.daemon.v1.ListSessionTurnsRequest
+	(*ListSessionTurnsResponse)(nil),               // 14: batonai.daemon.v1.ListSessionTurnsResponse
+	(*ListSessionTurnsData)(nil),                   // 15: batonai.daemon.v1.ListSessionTurnsData
+	(*ListSessionEventsRequest)(nil),               // 16: batonai.daemon.v1.ListSessionEventsRequest
+	(*ListSessionEventsResponse)(nil),              // 17: batonai.daemon.v1.ListSessionEventsResponse
+	(*ListSessionEventsData)(nil),                  // 18: batonai.daemon.v1.ListSessionEventsData
+	(*UpdateSessionRequest)(nil),                   // 19: batonai.daemon.v1.UpdateSessionRequest
+	(*UpdateSessionResponse)(nil),                  // 20: batonai.daemon.v1.UpdateSessionResponse
+	(*UpdateSessionData)(nil),                      // 21: batonai.daemon.v1.UpdateSessionData
+	(*UpdateSessionSettingsRequest)(nil),           // 22: batonai.daemon.v1.UpdateSessionSettingsRequest
+	(*UpdateSessionSettingsResponse)(nil),          // 23: batonai.daemon.v1.UpdateSessionSettingsResponse
+	(*UpdateSessionSettingsData)(nil),              // 24: batonai.daemon.v1.UpdateSessionSettingsData
+	(*SetSessionDirectoryRequest)(nil),             // 25: batonai.daemon.v1.SetSessionDirectoryRequest
+	(*SetSessionDirectoryResponse)(nil),            // 26: batonai.daemon.v1.SetSessionDirectoryResponse
+	(*SetSessionDirectoryData)(nil),                // 27: batonai.daemon.v1.SetSessionDirectoryData
+	(*DeleteSessionRequest)(nil),                   // 28: batonai.daemon.v1.DeleteSessionRequest
+	(*DeleteSessionResponse)(nil),                  // 29: batonai.daemon.v1.DeleteSessionResponse
+	(*AgentSessionServiceSubmitRequest)(nil),       // 30: batonai.daemon.v1.AgentSessionServiceSubmitRequest
+	(*AgentSessionServiceSubmitResponse)(nil),      // 31: batonai.daemon.v1.AgentSessionServiceSubmitResponse
+	(*AgentSessionServiceGetQueueRequest)(nil),     // 32: batonai.daemon.v1.AgentSessionServiceGetQueueRequest
+	(*AgentSessionServiceGetQueueResponse)(nil),    // 33: batonai.daemon.v1.AgentSessionServiceGetQueueResponse
+	(*AgentSessionServiceUpdateQueueRequest)(nil),  // 34: batonai.daemon.v1.AgentSessionServiceUpdateQueueRequest
+	(*AgentSessionServiceUpdateQueueResponse)(nil), // 35: batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse
+	(*SteerSessionRequest)(nil),                    // 36: batonai.daemon.v1.SteerSessionRequest
+	(*SteerSessionResponse)(nil),                   // 37: batonai.daemon.v1.SteerSessionResponse
+	(*SteerSessionData)(nil),                       // 38: batonai.daemon.v1.SteerSessionData
+	(*InterruptRequest)(nil),                       // 39: batonai.daemon.v1.InterruptRequest
+	(*InterruptResponse)(nil),                      // 40: batonai.daemon.v1.InterruptResponse
+	(*AnswerSessionInteractionRequest)(nil),        // 41: batonai.daemon.v1.AnswerSessionInteractionRequest
+	(*AnswerSessionInteractionResponse)(nil),       // 42: batonai.daemon.v1.AnswerSessionInteractionResponse
+	(*AgentSessionServiceSubmitData)(nil),          // 43: batonai.daemon.v1.AgentSessionServiceSubmitData
+	(*AgentSessionServiceGetQueueData)(nil),        // 44: batonai.daemon.v1.AgentSessionServiceGetQueueData
+	(*AgentSessionServiceUpdateQueueData)(nil),     // 45: batonai.daemon.v1.AgentSessionServiceUpdateQueueData
+	(*timestamppb.Timestamp)(nil),                  // 46: google.protobuf.Timestamp
+	(*Settings)(nil),                               // 47: batonai.daemon.v1.Settings
+	(*PathRef)(nil),                                // 48: batonai.daemon.v1.PathRef
+	(*Turn)(nil),                                   // 49: batonai.daemon.v1.Turn
+	(*Message)(nil),                                // 50: batonai.daemon.v1.Message
+	(*Interaction)(nil),                            // 51: batonai.daemon.v1.Interaction
+	(*Queue)(nil),                                  // 52: batonai.daemon.v1.Queue
+	(*Submission)(nil),                             // 53: batonai.daemon.v1.Submission
+	(*SettingsPatch)(nil),                          // 54: batonai.daemon.v1.SettingsPatch
+	(*emptypb.Empty)(nil),                          // 55: google.protobuf.Empty
 }
 var file_batonai_daemon_v1_agent_session_proto_depIdxs = []int32{
-	40, // 0: batonai.daemon.v1.AgentSession.created_at:type_name -> google.protobuf.Timestamp
-	40, // 1: batonai.daemon.v1.AgentSession.updated_at:type_name -> google.protobuf.Timestamp
-	41, // 2: batonai.daemon.v1.AgentSession.settings:type_name -> batonai.daemon.v1.Settings
-	42, // 3: batonai.daemon.v1.AgentSessionInput.paths:type_name -> batonai.daemon.v1.PathRef
-	43, // 4: batonai.daemon.v1.AgentSessionTurn.turn:type_name -> batonai.daemon.v1.Turn
-	44, // 5: batonai.daemon.v1.AgentSessionTurn.messages:type_name -> batonai.daemon.v1.Message
+	46, // 0: batonai.daemon.v1.AgentSession.created_at:type_name -> google.protobuf.Timestamp
+	46, // 1: batonai.daemon.v1.AgentSession.updated_at:type_name -> google.protobuf.Timestamp
+	47, // 2: batonai.daemon.v1.AgentSession.settings:type_name -> batonai.daemon.v1.Settings
+	48, // 3: batonai.daemon.v1.AgentSessionInput.paths:type_name -> batonai.daemon.v1.PathRef
+	49, // 4: batonai.daemon.v1.AgentSessionTurn.turn:type_name -> batonai.daemon.v1.Turn
+	50, // 5: batonai.daemon.v1.AgentSessionTurn.messages:type_name -> batonai.daemon.v1.Message
 	3,  // 6: batonai.daemon.v1.AgentSessionTurn.events:type_name -> batonai.daemon.v1.AgentSessionEvent
-	45, // 7: batonai.daemon.v1.AgentSessionTurn.interactions:type_name -> batonai.daemon.v1.Interaction
-	40, // 8: batonai.daemon.v1.AgentSessionEvent.created_at:type_name -> google.protobuf.Timestamp
-	40, // 9: batonai.daemon.v1.AgentSessionEvent.first_at:type_name -> google.protobuf.Timestamp
+	51, // 7: batonai.daemon.v1.AgentSessionTurn.interactions:type_name -> batonai.daemon.v1.Interaction
+	46, // 8: batonai.daemon.v1.AgentSessionEvent.created_at:type_name -> google.protobuf.Timestamp
+	46, // 9: batonai.daemon.v1.AgentSessionEvent.first_at:type_name -> google.protobuf.Timestamp
 	6,  // 10: batonai.daemon.v1.CreateSessionResponse.data:type_name -> batonai.daemon.v1.CreateSessionData
 	0,  // 11: batonai.daemon.v1.CreateSessionData.session:type_name -> batonai.daemon.v1.AgentSession
 	9,  // 12: batonai.daemon.v1.ListSessionsResponse.data:type_name -> batonai.daemon.v1.ListSessionsData
 	0,  // 13: batonai.daemon.v1.ListSessionsData.sessions:type_name -> batonai.daemon.v1.AgentSession
 	12, // 14: batonai.daemon.v1.GetSessionResponse.data:type_name -> batonai.daemon.v1.GetSessionData
 	0,  // 15: batonai.daemon.v1.GetSessionData.session:type_name -> batonai.daemon.v1.AgentSession
-	15, // 16: batonai.daemon.v1.ListSessionTurnsResponse.data:type_name -> batonai.daemon.v1.ListSessionTurnsData
-	2,  // 17: batonai.daemon.v1.ListSessionTurnsData.turns:type_name -> batonai.daemon.v1.AgentSessionTurn
-	18, // 18: batonai.daemon.v1.ListSessionEventsResponse.data:type_name -> batonai.daemon.v1.ListSessionEventsData
-	3,  // 19: batonai.daemon.v1.ListSessionEventsData.events:type_name -> batonai.daemon.v1.AgentSessionEvent
-	21, // 20: batonai.daemon.v1.UpdateSessionResponse.data:type_name -> batonai.daemon.v1.UpdateSessionData
-	0,  // 21: batonai.daemon.v1.UpdateSessionData.session:type_name -> batonai.daemon.v1.AgentSession
-	46, // 22: batonai.daemon.v1.UpdateSessionSettingsRequest.settings:type_name -> batonai.daemon.v1.SettingsPatch
-	24, // 23: batonai.daemon.v1.UpdateSessionSettingsResponse.data:type_name -> batonai.daemon.v1.UpdateSessionSettingsData
-	0,  // 24: batonai.daemon.v1.UpdateSessionSettingsData.session:type_name -> batonai.daemon.v1.AgentSession
-	27, // 25: batonai.daemon.v1.SetSessionDirectoryResponse.data:type_name -> batonai.daemon.v1.SetSessionDirectoryData
-	0,  // 26: batonai.daemon.v1.SetSessionDirectoryData.session:type_name -> batonai.daemon.v1.AgentSession
-	47, // 27: batonai.daemon.v1.DeleteSessionResponse.data:type_name -> google.protobuf.Empty
-	1,  // 28: batonai.daemon.v1.SendRequest.input:type_name -> batonai.daemon.v1.AgentSessionInput
-	32, // 29: batonai.daemon.v1.SendResponse.data:type_name -> batonai.daemon.v1.SendData
-	43, // 30: batonai.daemon.v1.SendData.turn:type_name -> batonai.daemon.v1.Turn
-	1,  // 31: batonai.daemon.v1.SteerSessionRequest.input:type_name -> batonai.daemon.v1.AgentSessionInput
-	35, // 32: batonai.daemon.v1.SteerSessionResponse.data:type_name -> batonai.daemon.v1.SteerSessionData
-	44, // 33: batonai.daemon.v1.SteerSessionData.message:type_name -> batonai.daemon.v1.Message
-	47, // 34: batonai.daemon.v1.InterruptResponse.data:type_name -> google.protobuf.Empty
-	47, // 35: batonai.daemon.v1.AnswerSessionInteractionResponse.data:type_name -> google.protobuf.Empty
-	4,  // 36: batonai.daemon.v1.AgentSessionService.CreateSession:input_type -> batonai.daemon.v1.CreateSessionRequest
-	7,  // 37: batonai.daemon.v1.AgentSessionService.ListSessions:input_type -> batonai.daemon.v1.ListSessionsRequest
-	10, // 38: batonai.daemon.v1.AgentSessionService.GetSession:input_type -> batonai.daemon.v1.GetSessionRequest
-	13, // 39: batonai.daemon.v1.AgentSessionService.ListSessionTurns:input_type -> batonai.daemon.v1.ListSessionTurnsRequest
-	16, // 40: batonai.daemon.v1.AgentSessionService.ListSessionEvents:input_type -> batonai.daemon.v1.ListSessionEventsRequest
-	19, // 41: batonai.daemon.v1.AgentSessionService.UpdateSession:input_type -> batonai.daemon.v1.UpdateSessionRequest
-	22, // 42: batonai.daemon.v1.AgentSessionService.UpdateSessionSettings:input_type -> batonai.daemon.v1.UpdateSessionSettingsRequest
-	25, // 43: batonai.daemon.v1.AgentSessionService.SetSessionDirectory:input_type -> batonai.daemon.v1.SetSessionDirectoryRequest
-	28, // 44: batonai.daemon.v1.AgentSessionService.DeleteSession:input_type -> batonai.daemon.v1.DeleteSessionRequest
-	30, // 45: batonai.daemon.v1.AgentSessionService.Send:input_type -> batonai.daemon.v1.SendRequest
-	33, // 46: batonai.daemon.v1.AgentSessionService.SteerSession:input_type -> batonai.daemon.v1.SteerSessionRequest
-	36, // 47: batonai.daemon.v1.AgentSessionService.Interrupt:input_type -> batonai.daemon.v1.InterruptRequest
-	38, // 48: batonai.daemon.v1.AgentSessionService.AnswerSessionInteraction:input_type -> batonai.daemon.v1.AnswerSessionInteractionRequest
-	5,  // 49: batonai.daemon.v1.AgentSessionService.CreateSession:output_type -> batonai.daemon.v1.CreateSessionResponse
-	8,  // 50: batonai.daemon.v1.AgentSessionService.ListSessions:output_type -> batonai.daemon.v1.ListSessionsResponse
-	11, // 51: batonai.daemon.v1.AgentSessionService.GetSession:output_type -> batonai.daemon.v1.GetSessionResponse
-	14, // 52: batonai.daemon.v1.AgentSessionService.ListSessionTurns:output_type -> batonai.daemon.v1.ListSessionTurnsResponse
-	17, // 53: batonai.daemon.v1.AgentSessionService.ListSessionEvents:output_type -> batonai.daemon.v1.ListSessionEventsResponse
-	20, // 54: batonai.daemon.v1.AgentSessionService.UpdateSession:output_type -> batonai.daemon.v1.UpdateSessionResponse
-	23, // 55: batonai.daemon.v1.AgentSessionService.UpdateSessionSettings:output_type -> batonai.daemon.v1.UpdateSessionSettingsResponse
-	26, // 56: batonai.daemon.v1.AgentSessionService.SetSessionDirectory:output_type -> batonai.daemon.v1.SetSessionDirectoryResponse
-	29, // 57: batonai.daemon.v1.AgentSessionService.DeleteSession:output_type -> batonai.daemon.v1.DeleteSessionResponse
-	31, // 58: batonai.daemon.v1.AgentSessionService.Send:output_type -> batonai.daemon.v1.SendResponse
-	34, // 59: batonai.daemon.v1.AgentSessionService.SteerSession:output_type -> batonai.daemon.v1.SteerSessionResponse
-	37, // 60: batonai.daemon.v1.AgentSessionService.Interrupt:output_type -> batonai.daemon.v1.InterruptResponse
-	39, // 61: batonai.daemon.v1.AgentSessionService.AnswerSessionInteraction:output_type -> batonai.daemon.v1.AnswerSessionInteractionResponse
-	49, // [49:62] is the sub-list for method output_type
-	36, // [36:49] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	2,  // 16: batonai.daemon.v1.GetSessionData.turns:type_name -> batonai.daemon.v1.AgentSessionTurn
+	52, // 17: batonai.daemon.v1.GetSessionData.queue:type_name -> batonai.daemon.v1.Queue
+	53, // 18: batonai.daemon.v1.GetSessionData.submissions:type_name -> batonai.daemon.v1.Submission
+	15, // 19: batonai.daemon.v1.ListSessionTurnsResponse.data:type_name -> batonai.daemon.v1.ListSessionTurnsData
+	2,  // 20: batonai.daemon.v1.ListSessionTurnsData.turns:type_name -> batonai.daemon.v1.AgentSessionTurn
+	18, // 21: batonai.daemon.v1.ListSessionEventsResponse.data:type_name -> batonai.daemon.v1.ListSessionEventsData
+	3,  // 22: batonai.daemon.v1.ListSessionEventsData.events:type_name -> batonai.daemon.v1.AgentSessionEvent
+	21, // 23: batonai.daemon.v1.UpdateSessionResponse.data:type_name -> batonai.daemon.v1.UpdateSessionData
+	0,  // 24: batonai.daemon.v1.UpdateSessionData.session:type_name -> batonai.daemon.v1.AgentSession
+	54, // 25: batonai.daemon.v1.UpdateSessionSettingsRequest.settings:type_name -> batonai.daemon.v1.SettingsPatch
+	24, // 26: batonai.daemon.v1.UpdateSessionSettingsResponse.data:type_name -> batonai.daemon.v1.UpdateSessionSettingsData
+	0,  // 27: batonai.daemon.v1.UpdateSessionSettingsData.session:type_name -> batonai.daemon.v1.AgentSession
+	27, // 28: batonai.daemon.v1.SetSessionDirectoryResponse.data:type_name -> batonai.daemon.v1.SetSessionDirectoryData
+	0,  // 29: batonai.daemon.v1.SetSessionDirectoryData.session:type_name -> batonai.daemon.v1.AgentSession
+	55, // 30: batonai.daemon.v1.DeleteSessionResponse.data:type_name -> google.protobuf.Empty
+	43, // 31: batonai.daemon.v1.AgentSessionServiceSubmitResponse.data:type_name -> batonai.daemon.v1.AgentSessionServiceSubmitData
+	44, // 32: batonai.daemon.v1.AgentSessionServiceGetQueueResponse.data:type_name -> batonai.daemon.v1.AgentSessionServiceGetQueueData
+	45, // 33: batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse.data:type_name -> batonai.daemon.v1.AgentSessionServiceUpdateQueueData
+	1,  // 34: batonai.daemon.v1.SteerSessionRequest.input:type_name -> batonai.daemon.v1.AgentSessionInput
+	38, // 35: batonai.daemon.v1.SteerSessionResponse.data:type_name -> batonai.daemon.v1.SteerSessionData
+	50, // 36: batonai.daemon.v1.SteerSessionData.message:type_name -> batonai.daemon.v1.Message
+	55, // 37: batonai.daemon.v1.InterruptResponse.data:type_name -> google.protobuf.Empty
+	55, // 38: batonai.daemon.v1.AnswerSessionInteractionResponse.data:type_name -> google.protobuf.Empty
+	53, // 39: batonai.daemon.v1.AgentSessionServiceSubmitData.submission:type_name -> batonai.daemon.v1.Submission
+	52, // 40: batonai.daemon.v1.AgentSessionServiceSubmitData.queue:type_name -> batonai.daemon.v1.Queue
+	49, // 41: batonai.daemon.v1.AgentSessionServiceSubmitData.turn:type_name -> batonai.daemon.v1.Turn
+	52, // 42: batonai.daemon.v1.AgentSessionServiceGetQueueData.queue:type_name -> batonai.daemon.v1.Queue
+	53, // 43: batonai.daemon.v1.AgentSessionServiceGetQueueData.submissions:type_name -> batonai.daemon.v1.Submission
+	52, // 44: batonai.daemon.v1.AgentSessionServiceUpdateQueueData.queue:type_name -> batonai.daemon.v1.Queue
+	4,  // 45: batonai.daemon.v1.AgentSessionService.CreateSession:input_type -> batonai.daemon.v1.CreateSessionRequest
+	7,  // 46: batonai.daemon.v1.AgentSessionService.ListSessions:input_type -> batonai.daemon.v1.ListSessionsRequest
+	10, // 47: batonai.daemon.v1.AgentSessionService.GetSession:input_type -> batonai.daemon.v1.GetSessionRequest
+	13, // 48: batonai.daemon.v1.AgentSessionService.ListSessionTurns:input_type -> batonai.daemon.v1.ListSessionTurnsRequest
+	16, // 49: batonai.daemon.v1.AgentSessionService.ListSessionEvents:input_type -> batonai.daemon.v1.ListSessionEventsRequest
+	19, // 50: batonai.daemon.v1.AgentSessionService.UpdateSession:input_type -> batonai.daemon.v1.UpdateSessionRequest
+	22, // 51: batonai.daemon.v1.AgentSessionService.UpdateSessionSettings:input_type -> batonai.daemon.v1.UpdateSessionSettingsRequest
+	25, // 52: batonai.daemon.v1.AgentSessionService.SetSessionDirectory:input_type -> batonai.daemon.v1.SetSessionDirectoryRequest
+	28, // 53: batonai.daemon.v1.AgentSessionService.DeleteSession:input_type -> batonai.daemon.v1.DeleteSessionRequest
+	30, // 54: batonai.daemon.v1.AgentSessionService.Submit:input_type -> batonai.daemon.v1.AgentSessionServiceSubmitRequest
+	32, // 55: batonai.daemon.v1.AgentSessionService.GetQueue:input_type -> batonai.daemon.v1.AgentSessionServiceGetQueueRequest
+	34, // 56: batonai.daemon.v1.AgentSessionService.UpdateQueue:input_type -> batonai.daemon.v1.AgentSessionServiceUpdateQueueRequest
+	36, // 57: batonai.daemon.v1.AgentSessionService.SteerSession:input_type -> batonai.daemon.v1.SteerSessionRequest
+	39, // 58: batonai.daemon.v1.AgentSessionService.Interrupt:input_type -> batonai.daemon.v1.InterruptRequest
+	41, // 59: batonai.daemon.v1.AgentSessionService.AnswerSessionInteraction:input_type -> batonai.daemon.v1.AnswerSessionInteractionRequest
+	5,  // 60: batonai.daemon.v1.AgentSessionService.CreateSession:output_type -> batonai.daemon.v1.CreateSessionResponse
+	8,  // 61: batonai.daemon.v1.AgentSessionService.ListSessions:output_type -> batonai.daemon.v1.ListSessionsResponse
+	11, // 62: batonai.daemon.v1.AgentSessionService.GetSession:output_type -> batonai.daemon.v1.GetSessionResponse
+	14, // 63: batonai.daemon.v1.AgentSessionService.ListSessionTurns:output_type -> batonai.daemon.v1.ListSessionTurnsResponse
+	17, // 64: batonai.daemon.v1.AgentSessionService.ListSessionEvents:output_type -> batonai.daemon.v1.ListSessionEventsResponse
+	20, // 65: batonai.daemon.v1.AgentSessionService.UpdateSession:output_type -> batonai.daemon.v1.UpdateSessionResponse
+	23, // 66: batonai.daemon.v1.AgentSessionService.UpdateSessionSettings:output_type -> batonai.daemon.v1.UpdateSessionSettingsResponse
+	26, // 67: batonai.daemon.v1.AgentSessionService.SetSessionDirectory:output_type -> batonai.daemon.v1.SetSessionDirectoryResponse
+	29, // 68: batonai.daemon.v1.AgentSessionService.DeleteSession:output_type -> batonai.daemon.v1.DeleteSessionResponse
+	31, // 69: batonai.daemon.v1.AgentSessionService.Submit:output_type -> batonai.daemon.v1.AgentSessionServiceSubmitResponse
+	33, // 70: batonai.daemon.v1.AgentSessionService.GetQueue:output_type -> batonai.daemon.v1.AgentSessionServiceGetQueueResponse
+	35, // 71: batonai.daemon.v1.AgentSessionService.UpdateQueue:output_type -> batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse
+	37, // 72: batonai.daemon.v1.AgentSessionService.SteerSession:output_type -> batonai.daemon.v1.SteerSessionResponse
+	40, // 73: batonai.daemon.v1.AgentSessionService.Interrupt:output_type -> batonai.daemon.v1.InterruptResponse
+	42, // 74: batonai.daemon.v1.AgentSessionService.AnswerSessionInteraction:output_type -> batonai.daemon.v1.AnswerSessionInteractionResponse
+	60, // [60:75] is the sub-list for method output_type
+	45, // [45:60] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_agent_session_proto_init() }
@@ -2920,7 +3446,7 @@ func file_batonai_daemon_v1_agent_session_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_agent_session_proto_rawDesc), len(file_batonai_daemon_v1_agent_session_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   40,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

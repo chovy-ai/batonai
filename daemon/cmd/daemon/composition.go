@@ -21,13 +21,18 @@ import (
 	infraim "github.com/chovy-ai/batonai/daemon/internal/infra/im"
 	platformimimpl "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/worktree"
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
+	agentcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	moddelegation "github.com/chovy-ai/batonai/daemon/internal/modules/delegation"
+	delegationcontract "github.com/chovy-ai/batonai/daemon/internal/modules/delegation/contract"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
 	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
 	modim "github.com/chovy-ai/batonai/daemon/internal/modules/im"
@@ -64,6 +69,7 @@ func provideAgentModule(
 	executable string,
 ) *modagent.Module {
 	return modagent.New(&modagent.Deps{
+		Tools:       agentDelegationTools(),
 		Store:       storage,
 		Clock:       clk,
 		IDs:         ids,
@@ -92,6 +98,7 @@ func provideAgentConversationModule(
 	executable string,
 ) *modagentconv.Module {
 	return modagentconv.New(&modagentconv.Deps{
+		Tools:       conversationDelegationTools(),
 		Store:       storage,
 		Clock:       clk,
 		IDs:         ids,
@@ -184,7 +191,7 @@ func provideIMModule(
 	})
 }
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module, imMod *modim.Module) *server.Routes {
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module, imMod *modim.Module, delegations *moddelegation.Module) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
@@ -193,11 +200,12 @@ func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modpro
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, imMod.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, delegations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
-	toolRoutes := make([]route.Connect, 0, len(agents.ToolRoutes)+len(issues.ToolRoutes)+len(conversations.ToolRoutes))
+	toolRoutes := make([]route.Connect, 0, len(agents.ToolRoutes)+len(issues.ToolRoutes)+len(delegations.ToolRoutes))
 	toolRoutes = append(toolRoutes, agents.ToolRoutes...)
 	toolRoutes = append(toolRoutes, issues.ToolRoutes...)
-	toolRoutes = append(toolRoutes, conversations.ToolRoutes...)
+	toolRoutes = append(toolRoutes, delegations.ToolRoutes...)
 	return &server.Routes{
 		Connect: connectRoutes,
 		Stream:  socket,
@@ -220,6 +228,7 @@ func provideUnits(
 	platformim *platformimimpl.Manager,
 	platformagentmemory *platformagentmemoryimpl.Service,
 	platformcredential *platformcredentialimpl.Service,
+	delegations *moddelegation.Module,
 	// new-module:parameters
 ) []lifecycle.Unit {
 	units := []lifecycle.Unit{
@@ -238,6 +247,7 @@ func provideUnits(
 	}
 	return append(units,
 		lifecycle.Unit{Name: "httpserver", Service: listener},
+		delegations.Unit,
 		issueMod.DispatchUnit,
 		lifecycle.Unit{Name: "infra/im", Service: platformim},
 	)
@@ -246,3 +256,15 @@ func provideUnits(
 func provideClock() clock.Clock { return clock.System{} }
 
 func provideIDs() idgen.Generator { return idgen.UUIDv7{} }
+
+func conversationDelegationTools() convcontract.ToolLaunch {
+	return convcontract.ToolLaunch{Name: delegationcontract.ServerName, Args: []string{"mcp", "delegation"}, Tools: delegationcontract.ToolNames(), TokenPrefix: delegationcontract.TokenPrefix, Instructions: delegationcontract.MainInstructions, Mentions: delegationcontract.MentionsContext}
+}
+
+func agentDelegationTools() agentcontract.ToolLaunch {
+	return agentcontract.ToolLaunch{Name: delegationcontract.ServerName, Args: []string{"mcp", "delegation"}, Tools: delegationcontract.ToolNames(), TokenPrefix: delegationcontract.TokenPrefix, Instructions: delegationcontract.MainInstructions, Mentions: delegationcontract.MentionsContext}
+}
+
+func provideDelegationModule(storage store.Store, clk clock.Clock, runtime agentrun.Service, sessionContext sessioncontext.Service, conversations *modagentconv.Module, agents *modagent.Module, credentials credential.Service, jobs asyncjobqueue.Service, hub stream.Hub, logger *slog.Logger) *moddelegation.Module {
+	return moddelegation.New(&moddelegation.Deps{Store: storage, Clock: clk, Runtime: runtime, Context: sessionContext, Conversations: conversations.Conversations, Queue: conversations.Queue, AgentDefinitions: agents.Definitions, AgentSessions: agents.Sessions, Credentials: credentials, Jobs: jobs, Stream: hub, Logger: logger})
+}

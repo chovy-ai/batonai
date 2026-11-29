@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sync/atomic"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
@@ -67,26 +66,17 @@ type Runtime interface {
 	SubmissionForRequest(context.Context, string, string) (contract.Submission, bool, error)
 	QueueStates(context.Context, []string) (map[string]contract.QueueState, error)
 	Steer(ctx context.Context, sessionID, turnID string, in *RuntimeSteerInput) (contract.Message, error)
-	Interrupt(ctx context.Context, sessionID, turnID string, stopDelegations bool) (conversation.Followup, error)
+	Interrupt(ctx context.Context, sessionID, turnID string) (conversation.Followup, error)
 	Answer(ctx context.Context, sessionID, interactionID string, status contract.InteractionStatus, jsonAnswer string) (RuntimeAnswerResult, error)
 	ListRecoverable(ctx context.Context) ([]conversation.RuntimeSession, error)
 	Recover(ctx context.Context, sessionID string) ([]contract.Event, error)
-	SettleDelegations(ctx context.Context) error
-}
-
-// DelegationWaker bridges delegation completion events and wake prompt enrichment without import cycles.
-type DelegationWaker interface {
-	WakeFromPayload(u *conversation.ChangeUnit, payload json.RawMessage) error
-	WakeContext(ctx context.Context, childConversationID string) (string, error)
 }
 
 // SubmissionQueue manages durable submissions, queue mutations, steering, interrupts, interactions, and event folding.
 type SubmissionQueue struct {
-	conv     *conversation.Manager
-	runtime  Runtime
-	tx       conversation.Tx
-	waker    DelegationWaker
-	starting atomic.Bool
+	conv    *conversation.Manager
+	runtime Runtime
+	tx      conversation.Tx
 }
 
 var (
@@ -98,14 +88,6 @@ var (
 func New(conv *conversation.Manager, runtime Runtime, tx conversation.Tx) *SubmissionQueue {
 	return &SubmissionQueue{conv: conv, runtime: runtime, tx: tx}
 }
-
-// SetDelegationWaker registers the delegation collaborator wired during module assembly.
-func (q *SubmissionQueue) SetDelegationWaker(waker DelegationWaker) {
-	q.waker = waker
-}
-
-// IsStarting reports whether startup recovery is currently in progress.
-func (q *SubmissionQueue) IsStarting() bool { return q.starting.Load() }
 
 // GetQueue reads the current queue and its queued submissions.
 func (q *SubmissionQueue) GetQueue(ctx context.Context, id string) (contract.QueueContent, error) {
@@ -200,6 +182,7 @@ func (q *SubmissionQueue) Steer(ctx context.Context, id, text string) (contract.
 // InterruptTurn holds the waiting queue and records the interrupt in the same transaction.
 func (q *SubmissionQueue) InterruptTurn(ctx context.Context, id, turnID string) error {
 	var deliver conversation.Followup
+	delivered := make(chan error, 1)
 	err := q.conv.Change(ctx, id, func(u *conversation.ChangeUnit) error {
 		states, err := q.runtime.QueueStates(u.Ctx, []string{u.Row.SessionID})
 		if err != nil {
@@ -208,7 +191,7 @@ func (q *SubmissionQueue) InterruptTurn(ctx context.Context, id, turnID string) 
 		if states[u.Row.SessionID].PrioritySubmissionID != "" {
 			return contract.ErrQueueTransition
 		}
-		deliver, err = q.runtime.Interrupt(u.Ctx, u.Row.SessionID, turnID, true) // user stop also stops running delegations (9.3.27)
+		deliver, err = q.runtime.Interrupt(u.Ctx, u.Row.SessionID, turnID)
 		if err != nil {
 			return fmt.Errorf("request session interrupt: %w", err)
 		}
@@ -216,17 +199,27 @@ func (q *SubmissionQueue) InterruptTurn(ctx context.Context, id, turnID string) 
 		if err != nil {
 			return fmt.Errorf("apply conversation queue command: %w", err)
 		}
+		u.Dispatch = func(post context.Context) error {
+			err := deliver(post)
+			delivered <- err
+			return err
+		}
 		return q.ApplyEvents(u, result.Events)
 	})
 	if err != nil {
 		return fmt.Errorf("interrupt conversation turn: %w", err)
 	}
-	return deliver(ctx)
+	select {
+	case err := <-delivered:
+		return err
+	default:
+		return nil
+	}
 }
 
 // AnswerInteraction adds the user's answer to the conversation and delivers it after commit.
 func (q *SubmissionQueue) AnswerInteraction(ctx context.Context, id, interactionID string, status contract.InteractionStatus, jsonAnswer string) error {
-	var followup conversation.Followup
+	delivered := make(chan error, 1)
 	err := q.conv.Change(ctx, id, func(u *conversation.ChangeUnit) error {
 		result, err := q.runtime.Answer(u.Ctx, u.Row.SessionID, interactionID, status, jsonAnswer)
 		if err != nil {
@@ -234,7 +227,13 @@ func (q *SubmissionQueue) AnswerInteraction(ctx context.Context, id, interaction
 		}
 		u.Events = append(u.Events, result.Events...)
 		u.Summary = true
-		followup = result.Followup
+		if result.Followup != nil {
+			u.Dispatch = func(post context.Context) error {
+				err := result.Followup(post)
+				delivered <- err
+				return err
+			}
+		}
 		if len(result.DetachedInteractions) != 0 {
 			return q.continueDetached(u, &result)
 		}
@@ -243,10 +242,14 @@ func (q *SubmissionQueue) AnswerInteraction(ctx context.Context, id, interaction
 	if err != nil {
 		return fmt.Errorf("answer conversation interaction: %w", err)
 	}
-	if followup == nil {
+	// Top-level transactions have delivered before Change returns. Nested callers
+	// defer delivery to their outer commit, where Commit logs any later failure.
+	select {
+	case err := <-delivered:
+		return err
+	default:
 		return nil
 	}
-	return followup(ctx)
 }
 
 // UpdateQueue applies a revision-checked action to the waiting submissions.

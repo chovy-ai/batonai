@@ -21,7 +21,9 @@ import type {
   SessionSlots,
   SessionSnapshot,
 } from '../session-base.interface';
+import type { SessionComposerDraft, SessionComposerOptions } from '../session-composer.interface';
 import { SessionAttachmentManager } from './session-attachment-manager';
+import { SessionComposerManager } from './session-composer-manager';
 import { SessionImageManager } from './session-image-manager';
 import { SessionManager } from './session-manager';
 
@@ -36,6 +38,8 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   private readonly entries = observable.map<string, Entry>({}, { deep: false });
   private readonly slotSets = observable.map<string, SessionSlots>({}, { deep: false });
   private readonly slotHolds = new Map<string, { slots: SessionSlots }[]>();
+  private readonly composerHolds = new Map<string, number>();
+  private readonly composers = new Map<string, SessionComposerManager>();
   private readonly images: SessionImageManager;
   private readonly attachments: SessionAttachmentManager;
   constructor(
@@ -54,6 +58,129 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
         }
       }),
     );
+  }
+  initComposer(key: string, options: SessionComposerOptions): IDisposable {
+    if (!this.composers.has(key)) {
+      const manager = this._register(
+        this.instantiation.createInstance(SessionComposerManager, key, options),
+      );
+      this.composers.set(key, manager);
+      manager.start();
+    }
+    const retained = this.composers.get(key);
+    this.composerHolds.set(key, (this.composerHolds.get(key) ?? 0) + 1);
+    return makeSafeDisposable(() => {
+      if (this.composers.get(key) !== retained) {
+        return;
+      }
+      const count = (this.composerHolds.get(key) ?? 1) - 1;
+      if (count) {
+        this.composerHolds.set(key, count);
+      } else {
+        this.releaseComposer(key);
+      }
+    });
+  }
+  private composerManager(key: string): SessionComposerManager {
+    if (!this.composers.has(key)) {
+      this.initComposer(key, {});
+    }
+    const manager = this.composers.get(key);
+    if (!manager) {
+      throw new Error('Composer is unavailable');
+    }
+    return manager;
+  }
+  composer(key: string) {
+    return this.composerManager(key).model;
+  }
+  setComposerText(key: string, text: string): void {
+    this.composerManager(key).setText(text);
+  }
+  setComposerMentions(key: string, mentions: SubmitItem['mentions']): void {
+    this.composerManager(key).setMentions(mentions);
+  }
+  addComposerFiles(key: string, files: readonly File[]): void {
+    this.composerManager(key).addFiles(files);
+  }
+  removeComposerAttachment(key: string, id: string): void {
+    this.composerManager(key).removeAttachment(id);
+  }
+  foldComposerPaste(key: string, text: string): boolean {
+    return this.composerManager(key).foldPastedText(text);
+  }
+  restoreComposerPaste(key: string, id: string): Promise<boolean> {
+    return this.composerManager(key).restorePastedText(id);
+  }
+  canSendComposer(key: string): boolean {
+    return this.composerManager(key).canSend();
+  }
+  stageComposer(key: string, accept?: (item: SubmitItem) => void) {
+    return this.composerManager(key).stage(accept);
+  }
+  restoreComposer(key: string, item: SubmitItem): void {
+    this.composerManager(key).restore(item);
+  }
+  captureComposer(key: string): SessionComposerDraft {
+    return this.composerManager(key).capture();
+  }
+  applyComposer(key: string, draft: SessionComposerDraft): void {
+    this.composerManager(key).apply(draft);
+  }
+  clearComposer(key: string): void {
+    this.composerManager(key).clear();
+  }
+  moveComposer(from: string, to: string): void {
+    const manager = this.composers.get(from);
+    if (!manager) {
+      return;
+    }
+    manager.move(to);
+    this.releaseComposer(to);
+    this.composerHolds.set(to, this.composerHolds.get(from) ?? 1);
+    this.composerHolds.delete(from);
+    this.composers.delete(from);
+    this.composers.set(to, manager);
+  }
+  releaseComposer(key: string): void {
+    this.composerHolds.delete(key);
+    const manager = this.composers.get(key);
+    this.composers.delete(key);
+    if (manager) {
+      this._store.delete(manager);
+    }
+  }
+  beginComposerQueueEdit(key: string, id: string, revision: number, item: SubmitItem): boolean {
+    return this.composerManager(key).beginQueueEdit(id, revision, item);
+  }
+  prepareComposerQueueEdit(key: string) {
+    return this.composerManager(key).prepareQueueEdit();
+  }
+  finishComposerQueueEdit(key: string, saved: boolean): void {
+    this.composerManager(key).finishQueueEdit(saved);
+  }
+  cancelComposerQueueEdit(key: string): boolean {
+    return this.composerManager(key).cancelQueueEdit();
+  }
+  submitComposer(key: string, intent: 'send' | 'steer' = 'send'): void {
+    const manager = this.composerManager(key);
+    if (manager.model.queueEdit) {
+      void this.saveComposerQueueEdit(key);
+      return;
+    }
+    manager.stage((item) => {
+      if (!this.send(key, item, intent, crypto.randomUUID(), true)) {
+        throw new Error('Message could not be staged');
+      }
+    });
+  }
+  private async saveComposerQueueEdit(key: string): Promise<void> {
+    const edit = this.prepareComposerQueueEdit(key);
+    if (!edit) {
+      return;
+    }
+    const saved = await this.replaceQueued(key, edit.submissionId, edit.item, edit.revision);
+    this.finishComposerQueueEdit(key, saved);
   }
   open<T extends SessionSnapshot>(key: string, options: SessionOpenOptions<T>): IDisposable {
     let entry = this.entries.get(key);
@@ -97,6 +224,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     return this.entries.get(key)?.manager.model;
   }
   destroy(key: string): void {
+    this.releaseComposer(key);
     const entry = this.entries.get(key);
     runInAction(() => {
       this.entries.delete(key);
@@ -205,7 +333,12 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     this.entries.get(key)?.handlers.completionShown?.(position);
   }
   async editQueued(key: string, id: string, revision: number): Promise<boolean> {
-    return this.entries.get(key)?.handlers.editQueued?.(id, revision) ?? false;
+    const handler = this.entries.get(key)?.handlers.editQueued;
+    if (handler) {
+      return handler(id, revision);
+    }
+    const item = this.session(key)?.submissions.get(id)?.item;
+    return item ? this.beginComposerQueueEdit(key, id, revision, item) : false;
   }
   slots(key: string): SessionSlots {
     return this.slotSets.get(key) ?? {};

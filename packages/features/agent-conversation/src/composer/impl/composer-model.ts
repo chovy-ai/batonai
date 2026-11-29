@@ -1,44 +1,46 @@
-import type {
-  ComposerDraft,
-  ConversationReference,
-  PathRef,
-  Settings,
-} from '@batonai/data-service';
+import type { ConversationReference, Settings } from '@batonai/data-service';
+import type { ISessionComposerModel } from '@batonai/session-base';
 import { makeAutoObservable, observable } from 'mobx';
 import type { ConversationError } from '../../agent-conversation/agent-conversation.interface';
-import type { ComposerAttachment, IComposerModel } from '../composer.interface';
-
+import type { IComposerModel } from '../composer.interface';
 export class ComposerModel implements IComposerModel {
-  text = '';
   references: readonly ConversationReference[] = [];
   quote: string | undefined = undefined;
-  attachments = new Map<string, ComposerAttachment>();
-  paths = new Map<string, PathRef>();
   dirty: Partial<Settings> = {};
-  settingsError?: ConversationError;
-  draftError?: ConversationError;
+  settingsError: ConversationError | undefined = undefined;
   savingPermission = false;
-  queueEdit: ComposerDraft['queueEdit'] = undefined;
-  savingQueueEdit = false;
-
+  core!: ISessionComposerModel;
   constructor(public settings: Settings) {
     makeAutoObservable(this, {
-      attachments: observable.shallow,
+      core: false,
       references: observable.ref,
-      paths: observable.shallow,
       settings: observable.ref,
       dirty: observable.ref,
       settingsError: observable.ref,
-      draftError: observable.ref,
-      queueEdit: observable.ref,
     });
   }
-
-  get attachmentList(): readonly ComposerAttachment[] {
-    return [...this.attachments.values()];
+  get text() {
+    return this.core.text;
   }
-
-  get pathEntries(): readonly (readonly [string, PathRef])[] {
-    return [...this.paths];
+  get attachments() {
+    return this.core.attachments;
+  }
+  get paths() {
+    return this.core.paths;
+  }
+  get attachmentList() {
+    return this.core.attachmentList;
+  }
+  get pathEntries() {
+    return this.core.pathEntries;
+  }
+  get draftError() {
+    return this.core.draftError;
+  }
+  get queueEdit() {
+    return this.core.queueEdit;
+  }
+  get savingQueueEdit() {
+    return this.core.savingQueueEdit;
   }
 }

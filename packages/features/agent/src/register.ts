@@ -5,6 +5,12 @@ import { AgentService } from './agent/impl/agent-service';
 import { LoadAgentCatalogJob } from './agent/impl/load-agent-catalog-job';
 
 type RequiredServices =
+  | 'agentSessionDataService'
+  | 'sessionDraftDataService'
+  | 'sessionBaseService'
+  | 'delegationBaseService'
+  | 'daemonStreamService'
+  | 'hostFileService'
   | 'instantiation'
   | 'agentDataService'
   | 'agentDraftDataService'

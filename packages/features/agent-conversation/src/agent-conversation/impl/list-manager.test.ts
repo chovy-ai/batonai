@@ -140,7 +140,7 @@ it('lists neither side nor delegated conversations', async () => {
   const child = {
     ...summary,
     conversationId: 'child',
-    parentConversationId: summary.conversationId,
+    parentSessionId: summary.conversationId,
   };
   const side = {
     ...summary,
@@ -162,7 +162,7 @@ it('lists neither side nor delegated conversations', async () => {
     expect(service.list.referenceConversations.map(({ conversationId }) => conversationId)).toEqual(
       [summary.conversationId],
     );
-    expect(service.list.summaries.get('child')?.parentConversationId).toBe(summary.conversationId);
+    expect(service.list.summaries.get('child')?.parentSessionId).toBe(summary.conversationId);
   } finally {
     harness.dispose();
   }
@@ -170,11 +170,17 @@ it('lists neither side nor delegated conversations', async () => {
 
 it('moves conversations between the sidebar sections as activity and archive state change', async () => {
   const harness = createHarness();
+  harness.delegationSummaries.push({
+    parent: { kind: 'agentconversation', id: 'delegating' },
+    running: 1,
+    waiting: 0,
+  });
+  harness.startDelegation();
   const { data, service } = harness;
   const project = { id: 'repo', path: summary.cwd, title: '', isDefault: true };
   const running = { ...summary, conversationId: 'running', status: 'running' as const };
   const waiting = { ...summary, conversationId: 'waiting', pendingInteractionCount: 1 };
-  const delegating = { ...summary, conversationId: 'delegating', runningDelegations: 1 };
+  const delegating = { ...summary, conversationId: 'delegating' };
   const background = { ...summary, conversationId: 'background', backgroundTasks: 1 };
   const queued = { ...summary, conversationId: 'queued', queueCount: 1 };
   const archived = { ...running, conversationId: 'archived', archived: true };

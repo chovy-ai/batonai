@@ -68,7 +68,12 @@ func (s *AgentSession) recordEvents(
 			if err := json.Unmarshal(event.Payload, &message); err != nil {
 				return fmt.Errorf("decode agent session message: %w", err)
 			}
-			rec.LastMessagePreview = excerpt(message.Text, 160)
+			if message.Kind != "delegation" {
+				rec.LastMessagePreview = excerpt(message.Text, 160)
+				if rec.Title == "" && message.Role == "user" {
+					rec.Title = excerpt(message.Text, 80)
+				}
+			}
 			update = true
 		case contract.EventTurnCompleted, contract.EventInteractionRequested, contract.EventInteractionResolved:
 			update = true
@@ -79,7 +84,7 @@ func (s *AgentSession) recordEvents(
 		sessionID := rec.ID
 		s.tx.AfterCommit(ctx, func(postCtx context.Context) {
 			s.publisher.PublishSessionEvents(postCtx, sessionID, events)
-			s.notifyObservers(postCtx, agentID, sessionID, events)
+			s.notifyObservers(postCtx, agentID, sessionID, rt.ID, events)
 		})
 	}
 	if update {

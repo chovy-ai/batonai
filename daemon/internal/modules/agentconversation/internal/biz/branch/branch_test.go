@@ -91,7 +91,7 @@ func (r *memConvRepo) InsertImportedConversation(context.Context, string, string
 	return nil
 }
 
-func (r *memConvRepo) InsertChildConversation(context.Context, string, string, string, string, string, int64) error {
+func (r *memConvRepo) InsertChildConversation(context.Context, string, string, string, string, int64) error {
 	return nil
 }
 
@@ -115,10 +115,6 @@ func (r *memConvRepo) RecordConversationCreation(_ context.Context, rec conversa
 func (r *memConvRepo) ConversationCreation(_ context.Context, id string) (conversation.CreationReceipt, bool, error) {
 	rec, ok := r.receipts[id]
 	return rec, ok, nil
-}
-
-func (r *memConvRepo) ChildConversations(context.Context, string) ([]conversation.Record, error) {
-	return nil, nil
 }
 
 type memCompactRepo struct{ turns map[string]string }
@@ -282,4 +278,12 @@ func (rt *memRuntime) Submit(context.Context, string, *contract.RuntimeSubmitInp
 
 func (rt *memRuntime) TakeQueued(context.Context, string, string, int64) (contract.TakeResult, error) {
 	return contract.TakeResult{}, nil
+}
+
+func (rt *memRuntime) CreateChild(ctx context.Context, in *conversation.RuntimeCreateInput) (conversation.RuntimeSession, error) {
+	return rt.Create(ctx, in)
+}
+
+func (rt *memRuntime) CancelChild(context.Context, string, string, string) (conversation.Followup, error) {
+	return func(context.Context) error { return nil }, nil
 }

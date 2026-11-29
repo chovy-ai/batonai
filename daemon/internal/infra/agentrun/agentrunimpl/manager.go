@@ -110,7 +110,7 @@ func (m *Manager) Send(ctx context.Context, id string, in *agentrun.Input) error
 		return fmt.Errorf("send to session: %w", err)
 	}
 	defer s.unlock()
-	seq, err := m.beginTurn(s)
+	seq, err := m.beginTurn(s, in.Queued)
 	if err != nil {
 		return fmt.Errorf("send to session: %w", err)
 	}

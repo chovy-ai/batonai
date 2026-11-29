@@ -9,30 +9,29 @@ import (
 )
 
 type Conversation struct {
-	ID                   string
-	SessionID            string
-	Kind                 string
-	Title                string
-	Pinned               int64
-	Archived             int64
-	QueueCount           int64
-	ListSeq              int64
-	LastMessagePreview   string
-	CreatedAt            int64
-	UpdatedAt            int64
-	LastTurnSentAt       sql.NullInt64
-	CompletedTurnID      sql.NullString
-	CompletionSeq        int64
-	ReadCompletionSeq    int64
-	SideSourceID         sql.NullString
-	SideSourceTurnID     sql.NullString
-	SideQuote            sql.NullString
-	SideContext          sql.NullString
-	ForkSourceID         sql.NullString
-	ForkSourceTurnID     sql.NullString
-	ProjectID            sql.NullString
-	TitleState           string
-	ParentConversationID sql.NullString
+	ID                 string
+	SessionID          string
+	Kind               string
+	Title              string
+	Pinned             int64
+	Archived           int64
+	QueueCount         int64
+	ListSeq            int64
+	LastMessagePreview string
+	CreatedAt          int64
+	UpdatedAt          int64
+	LastTurnSentAt     sql.NullInt64
+	CompletedTurnID    sql.NullString
+	CompletionSeq      int64
+	ReadCompletionSeq  int64
+	SideSourceID       sql.NullString
+	SideSourceTurnID   sql.NullString
+	SideQuote          sql.NullString
+	SideContext        sql.NullString
+	ForkSourceID       sql.NullString
+	ForkSourceTurnID   sql.NullString
+	ProjectID          sql.NullString
+	TitleState         string
 }
 
 type ConversationCreationReceipt struct {

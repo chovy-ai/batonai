@@ -134,7 +134,8 @@ func (m *stubMemoryContext) DeleteSnapshot(_ context.Context, _, sessionID strin
 type stubRuntime struct {
 	tx                *stubTx
 	sessions          map[string]session.RuntimeSession
-	lastSend          *session.RuntimeSendInput
+	lastPreparation   session.TurnPreparation
+	prepare           func(context.Context, *session.RuntimeSession, *contract.TurnRequest) (session.TurnPreparation, error)
 	permissionInTx    bool
 	followupRan       int
 	answerDetached    []session.DetachedInteraction
@@ -198,17 +199,56 @@ func (r *stubRuntime) Delete(_ context.Context, id string) (session.Followup, er
 	return func(context.Context) error { r.followupRan++; return nil }, nil
 }
 
-func (r *stubRuntime) Send(_ context.Context, id string, in *session.RuntimeSendInput) (session.RuntimeSendResult, error) {
-	r.lastSend = in
-	s := r.sessions[id]
-	s.ActiveTurnID = "turn-1"
-	s.LastSeq++
-	r.sessions[id] = s
-	return session.RuntimeSendResult{
-		Session:  s,
-		Turn:     contract.Turn{ID: "turn-1", Index: 1},
-		Followup: func(context.Context) error { r.followupRan++; return nil },
-	}, nil
+func (r *stubRuntime) Submit(ctx context.Context, id string, in *contract.RuntimeSubmitInput) (contract.SubmitResult, error) {
+	state := r.sessions[id]
+	submission := contract.Submission{ID: "submission", Item: in.Item, Status: "queued"}
+	if state.ActiveTurnID != "" {
+		return contract.SubmitResult{Submission: submission}, nil
+	}
+	prepared, err := r.prepare(ctx, &state, &contract.TurnRequest{Submission: submission})
+	if err != nil {
+		return contract.SubmitResult{}, err
+	}
+	r.lastPreparation = prepared
+	var input contract.SessionInput
+	if err := json.Unmarshal(in.Item, &input); err != nil {
+		return contract.SubmitResult{}, err
+	}
+	msg, err := json.Marshal(contract.Message{Role: "user", Text: input.Text})
+	if err != nil {
+		return contract.SubmitResult{}, err
+	}
+	state.ActiveTurnID = "turn-1"
+	state.LastSeq++
+	r.sessions[id] = state
+	submission.Status = "sent"
+	return contract.SubmitResult{Submission: submission, Turn: &contract.Turn{ID: "turn-1", Index: 1}, Events: []contract.SessionEvent{{Seq: state.LastSeq, Type: contract.EventMessageCreated, Payload: msg}}, Followup: func(context.Context) error { r.followupRan++; return nil }}, nil
+}
+
+func (r *stubRuntime) GetQueue(context.Context, string) (contract.QueueContent, error) {
+	return contract.QueueContent{}, nil
+}
+
+func (r *stubRuntime) UpdateQueue(context.Context, string, *contract.QueueAction) (contract.QueueResult, error) {
+	return contract.QueueResult{}, nil
+}
+
+func (r *stubRuntime) HoldQueue(context.Context, string) (contract.QueueResult, error) {
+	return contract.QueueResult{}, nil
+}
+
+func (r *stubRuntime) CancelChild(context.Context, string, string, string) (session.Followup, error) {
+	return func(context.Context) error { return nil }, nil
+}
+
+func (r *stubSessionRepo) GetByRuntimeID(_ context.Context, id string) (session.Record, error) {
+	for key := range r.records {
+		rec := r.records[key]
+		if rec.RuntimeSessionID == id {
+			return rec, nil
+		}
+	}
+	return session.Record{}, contract.ErrSessionNotFound
 }
 
 func (r *stubRuntime) Steer(_ context.Context, _, _ string, in *contract.SessionInput) (contract.Message, error) {
@@ -256,7 +296,7 @@ func (p *stubPublisher) PublishSessionDeleted(_ context.Context, _, sessionID st
 	p.deleted = append(p.deleted, sessionID)
 }
 
-func TestAgentSessionDirectoryLockBusyTitleEventsAndRecovery(t *testing.T) {
+func TestAgentSessionDirectoryLockQueueTitleEventsAndRecovery(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 	tx := &stubTx{}
@@ -275,6 +315,7 @@ func TestAgentSessionDirectoryLockBusyTitleEventsAndRecovery(t *testing.T) {
 	pub := &stubPublisher{}
 	clk := clock.NewManual(time.Unix(1760000000, 0).UTC())
 	svc := session.New(repo, agents, stubSkillLoader{}, mem, rt, pub, tx, clk, idgen.UUIDv7{}, slog.New(slog.DiscardHandler))
+	rt.prepare = svc.PrepareTurn
 
 	// Relative cwd is rejected.
 	if _, err := svc.CreateSession(ctx, "a1", "relative/dir"); !errors.Is(err, errs.ErrInvalidArgument) {
@@ -296,25 +337,38 @@ func TestAgentSessionDirectoryLockBusyTitleEventsAndRecovery(t *testing.T) {
 
 	// First send sets title excerpt, runs memory commit + followup after commit.
 	longText := "   Hello   world   " + strings.Repeat("a", 100)
-	if _, err := svc.Send(ctx, key, &contract.SessionInput{Text: longText}); err != nil {
+	raw, err := json.Marshal(contract.SessionInput{Text: longText})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Submit(ctx, key, raw, ""); err != nil {
 		t.Fatalf("Send: %v", err)
 	}
 	got, err := svc.GetSession(ctx, key)
 	if err != nil || len([]rune(got.Title)) != 80 || !strings.HasPrefix(got.Title, "Hello world ") {
 		t.Fatalf("first turn title = %q, %v", got.Title, err)
 	}
-	if mem.committed != 1 || rt.followupRan != 1 || !strings.Contains(rt.lastSend.Launch.Instructions, "Base prompt") {
+	if mem.committed != 1 || rt.followupRan != 1 || !strings.Contains(rt.lastPreparation.Launch.Instructions, "Base prompt") {
 		t.Fatalf("post-commit state committed=%d followup=%d", mem.committed, rt.followupRan)
 	}
 
-	// Concurrent send while active turn is busy is rejected, and directory is locked.
-	if _, err := svc.Send(ctx, key, &contract.SessionInput{Text: "busy"}); !errors.Is(err, contract.ErrSessionBusy) {
-		t.Fatalf("busy send = %v, want %v", err, contract.ErrSessionBusy)
+	// A second message is accepted into the queue without preparing or starting it.
+	if queued, err := svc.Submit(ctx, key, json.RawMessage(`{"text":"busy"}`), ""); err != nil || queued.Submission.Status != "queued" {
+		t.Fatalf("queued submit=%+v, %v", queued, err)
+	}
+	if mem.committed != 1 || rt.followupRan != 1 {
+		t.Fatal("queued submission prepared or started a turn")
 	}
 	if _, err := svc.SetDirectory(ctx, key, "/tmp/other"); !errors.Is(err, contract.ErrDirectoryLocked) {
 		t.Fatalf("locked directory = %v, want %v", err, contract.ErrDirectoryLocked)
 	}
 
+	checkRecoveryAndDeletion(t, svc, key, rt, pub, mem)
+}
+
+func checkRecoveryAndDeletion(t *testing.T, svc *session.AgentSession, key contract.SessionKey, rt *stubRuntime, pub *stubPublisher, mem *stubMemoryContext) {
+	t.Helper()
+	ctx := t.Context()
 	// RecoverAll processes message.created and updates LastMessagePreview + publishes.
 	msgPayload, err := json.Marshal(contract.Message{Text: "Recovered   preview"})
 	if err != nil {
@@ -324,8 +378,8 @@ func TestAgentSessionDirectoryLockBusyTitleEventsAndRecovery(t *testing.T) {
 	if err := svc.RecoverAll(ctx); err != nil {
 		t.Fatalf("RecoverAll: %v", err)
 	}
-	got, err = svc.GetSession(ctx, key)
-	if err != nil || got.LastMessagePreview != "Recovered preview" || pub.events != 1 {
+	got, err := svc.GetSession(ctx, key)
+	if err != nil || got.LastMessagePreview != "Recovered preview" || pub.events != 2 {
 		t.Fatalf("recovered session = %+v, pub.events=%d, %v", got, pub.events, err)
 	}
 
@@ -335,5 +389,29 @@ func TestAgentSessionDirectoryLockBusyTitleEventsAndRecovery(t *testing.T) {
 	}
 	if len(pub.deleted) != 1 || len(mem.deleted) != 1 || rt.followupRan != 2 {
 		t.Fatalf("delete post-commit state deleted=%v mem=%v followup=%d", pub.deleted, mem.deleted, rt.followupRan)
+	}
+}
+
+func TestArchivedAgentAllowsRemovingAssignedQueueOnly(t *testing.T) {
+	t.Parallel()
+	tx := &stubTx{}
+	repo := newStubSessionRepo()
+	repo.records["child"] = session.Record{ID: "child", AgentID: "agent", RuntimeSessionID: "runtime", Source: contract.SourceDelegation}
+	at := time.Date(2026, 11, 29, 0, 0, 0, 0, time.UTC)
+	agents := stubAgentLookup{agents: map[string]contract.Agent{"agent": {ID: "agent", ArchivedAt: &at}}}
+	rt := &stubRuntime{tx: tx, sessions: map[string]session.RuntimeSession{"runtime": {ID: "runtime", OwnerID: "child"}}}
+	svc := session.New(repo, agents, stubSkillLoader{}, &stubMemoryContext{}, rt, &stubPublisher{}, tx, clock.NewManual(at), idgen.UUIDv7{}, slog.New(slog.DiscardHandler))
+	key := contract.SessionKey{AgentID: "agent", SessionID: "child"}
+	if _, err := svc.UpdateQueue(t.Context(), key, &contract.QueueAction{Type: "remove", SubmissionID: "pending"}); err != nil {
+		t.Fatalf("remove queued assignment: %v", err)
+	}
+	if _, err := svc.UpdateQueue(t.Context(), key, &contract.QueueAction{Type: "resume"}); !errors.Is(err, contract.ErrAgentArchived) {
+		t.Fatalf("resume archived agent=%v", err)
+	}
+	rec := repo.records["child"]
+	rec.Source = contract.SourceChat
+	repo.records["child"] = rec
+	if _, err := svc.UpdateQueue(t.Context(), key, &contract.QueueAction{Type: "remove", SubmissionID: "pending"}); !errors.Is(err, contract.ErrAgentArchived) {
+		t.Fatalf("ordinary archived chat remove=%v", err)
 	}
 }

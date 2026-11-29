@@ -4,7 +4,7 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Interaction, Message as Message$1, PathRef, Settings, SettingsPatch, Turn } from "./agent_conversation_pb";
+import type { Interaction, Message as Message$1, PathRef, Queue, Settings, SettingsPatch, Submission, Turn } from "./agent_conversation_pb";
 import { file_batonai_daemon_v1_agent_conversation } from "./agent_conversation_pb";
 import type { Empty, Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_empty, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/daemon/v1/agent_session.proto.
  */
 export const file_batonai_daemon_v1_agent_session: GenFile = /*@__PURE__*/
-  fileDesc("CiViYXRvbmFpL2RhZW1vbi92MS9hZ2VudF9zZXNzaW9uLnByb3RvEhFiYXRvbmFpLmRhZW1vbi52MSKBAwoMQWdlbnRTZXNzaW9uEhgKEGFnZW50X3Nlc3Npb25faWQYASABKAkSEAoIYWdlbnRfaWQYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIYXJjaGl2ZWQYBCABKAgSHAoUbGFzdF9tZXNzYWdlX3ByZXZpZXcYBSABKAkSEAoIbGlzdF9zZXEYBiABKAMSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIcHJvdmlkZXIYCSABKAkSCwoDY3dkGAogASgJEi0KCHNldHRpbmdzGAsgASgLMhsuYmF0b25haS5kYWVtb24udjEuU2V0dGluZ3MSFgoOYWN0aXZlX3R1cm5faWQYDCABKAkSEAoIbGFzdF9zZXEYDSABKAMSHAoUcGVuZGluZ19pbnRlcmFjdGlvbnMYDiABKAUiXgoRQWdlbnRTZXNzaW9uSW5wdXQSDAoEdGV4dBgBIAEoCRIQCghmaWxlX2lkcxgCIAMoCRIpCgVwYXRocxgDIAMoCzIaLmJhdG9uYWkuZGFlbW9uLnYxLlBhdGhSZWYi0wEKEEFnZW50U2Vzc2lvblR1cm4SJQoEdHVybhgBIAEoCzIXLmJhdG9uYWkuZGFlbW9uLnYxLlR1cm4SLAoIbWVzc2FnZXMYAiADKAsyGi5iYXRvbmFpLmRhZW1vbi52MS5NZXNzYWdlEjQKBmV2ZW50cxgDIAMoCzIkLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbkV2ZW50EjQKDGludGVyYWN0aW9ucxgEIAMoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLkludGVyYWN0aW9uIvMBChFBZ2VudFNlc3Npb25FdmVudBILCgNzZXEYASABKAMSDwoHdHVybl9pZBgCIAEoCRIQCgh0dXJuX3NlcRgDIAEoAxIPCgdpdGVtX2lkGAQgASgJEgwKBHR5cGUYBSABKAkSDQoFZmluYWwYBiABKAgSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJZmlyc3Rfc2VxGAggASgDEiwKCGZpcnN0X2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdwYXlsb2FkGAogASgJIjUKFENyZWF0ZVNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEgsKA2N3ZBgCIAEoCSJ4ChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSMgoEZGF0YRgEIAEoCzIkLmJhdG9uYWkuZGFlbW9uLnYxLkNyZWF0ZVNlc3Npb25EYXRhIkUKEUNyZWF0ZVNlc3Npb25EYXRhEjAKB3Nlc3Npb24YASABKAsyHy5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb24iUQoTTGlzdFNlc3Npb25zUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIQCghhcmNoaXZlZBgCIAEoCBIWCg5hZnRlcl9saXN0X3NlcRgDIAEoAyJ2ChRMaXN0U2Vzc2lvbnNSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIxCgRkYXRhGAQgASgLMiMuYmF0b25haS5kYWVtb24udjEuTGlzdFNlc3Npb25zRGF0YSJXChBMaXN0U2Vzc2lvbnNEYXRhEjEKCHNlc3Npb25zGAEgAygLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uEhAKCGxpc3Rfc2VxGAIgASgDIj8KEUdldFNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkicgoSR2V0U2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi8KBGRhdGEYBCABKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5HZXRTZXNzaW9uRGF0YSJCCg5HZXRTZXNzaW9uRGF0YRIwCgdzZXNzaW9uGAEgASgLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uImoKF0xpc3RTZXNzaW9uVHVybnNSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSFAoMYmVmb3JlX2luZGV4GAMgASgDEg0KBWxpbWl0GAQgASgFIn4KGExpc3RTZXNzaW9uVHVybnNSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRI1CgRkYXRhGAQgASgLMicuYmF0b25haS5kYWVtb24udjEuTGlzdFNlc3Npb25UdXJuc0RhdGEiYwoUTGlzdFNlc3Npb25UdXJuc0RhdGESMgoFdHVybnMYASADKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25UdXJuEhcKD2hhc19vbGRlcl90dXJucxgCIAEoCCJoChhMaXN0U2Vzc2lvbkV2ZW50c1JlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIRCglhZnRlcl9zZXEYAyABKAMSDQoFbGltaXQYBCABKAUigAEKGUxpc3RTZXNzaW9uRXZlbnRzUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSNgoEZGF0YRgEIAEoCzIoLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uRXZlbnRzRGF0YSJfChVMaXN0U2Vzc2lvbkV2ZW50c0RhdGESNAoGZXZlbnRzGAEgAygLMiQuYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uRXZlbnQSEAoIbGFzdF9zZXEYAiABKAMihAEKFFVwZGF0ZVNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSEgoFdGl0bGUYAyABKAlIAIgBARIVCghhcmNoaXZlZBgEIAEoCEgBiAEBQggKBl90aXRsZUILCglfYXJjaGl2ZWQieAoVVXBkYXRlU2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uRGF0YSJFChFVcGRhdGVTZXNzaW9uRGF0YRIwCgdzZXNzaW9uGAEgASgLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uIn4KHFVwZGF0ZVNlc3Npb25TZXR0aW5nc1JlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIyCghzZXR0aW5ncxgDIAEoCzIgLmJhdG9uYWkuZGFlbW9uLnYxLlNldHRpbmdzUGF0Y2giiAEKHVVwZGF0ZVNlc3Npb25TZXR0aW5nc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjoKBGRhdGEYBCABKAsyLC5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uU2V0dGluZ3NEYXRhIk0KGVVwZGF0ZVNlc3Npb25TZXR0aW5nc0RhdGESMAoHc2Vzc2lvbhgBIAEoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbiJVChpTZXRTZXNzaW9uRGlyZWN0b3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIYChBhZ2VudF9zZXNzaW9uX2lkGAIgASgJEgsKA2N3ZBgDIAEoCSKEAQobU2V0U2Vzc2lvbkRpcmVjdG9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjgKBGRhdGEYBCABKAsyKi5iYXRvbmFpLmRhZW1vbi52MS5TZXRTZXNzaW9uRGlyZWN0b3J5RGF0YSJLChdTZXRTZXNzaW9uRGlyZWN0b3J5RGF0YRIwCgdzZXNzaW9uGAEgASgLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uIkIKFERlbGV0ZVNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkiagoVRGVsZXRlU2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEiQKBGRhdGEYBCABKAsyFi5nb29nbGUucHJvdG9idWYuRW1wdHkibgoLU2VuZFJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIzCgVpbnB1dBgDIAEoCzIkLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbklucHV0ImYKDFNlbmRSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIpCgRkYXRhGAQgASgLMhsuYmF0b25haS5kYWVtb24udjEuU2VuZERhdGEiMQoIU2VuZERhdGESJQoEdHVybhgBIAEoCzIXLmJhdG9uYWkuZGFlbW9uLnYxLlR1cm4ihwEKE1N0ZWVyU2Vzc2lvblJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIPCgd0dXJuX2lkGAMgASgJEjMKBWlucHV0GAQgASgLMiQuYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uSW5wdXQidgoUU3RlZXJTZXNzaW9uUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSMQoEZGF0YRgEIAEoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLlN0ZWVyU2Vzc2lvbkRhdGEiPwoQU3RlZXJTZXNzaW9uRGF0YRIrCgdtZXNzYWdlGAEgASgLMhouYmF0b25haS5kYWVtb24udjEuTWVzc2FnZSJPChBJbnRlcnJ1cHRSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSDwoHdHVybl9pZBgDIAEoCSJmChFJbnRlcnJ1cHRSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIkCgRkYXRhGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IoUBCh9BbnN3ZXJTZXNzaW9uSW50ZXJhY3Rpb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSFgoOaW50ZXJhY3Rpb25faWQYAyABKAkSDgoGc3RhdHVzGAQgASgJEg4KBmFuc3dlchgFIAEoCSJ1CiBBbnN3ZXJTZXNzaW9uSW50ZXJhY3Rpb25SZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIkCgRkYXRhGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5MtQKChNBZ2VudFNlc3Npb25TZXJ2aWNlEmIKDUNyZWF0ZVNlc3Npb24SJy5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVTZXNzaW9uUmVxdWVzdBooLmJhdG9uYWkuZGFlbW9uLnYxLkNyZWF0ZVNlc3Npb25SZXNwb25zZRJfCgxMaXN0U2Vzc2lvbnMSJi5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U2Vzc2lvbnNSZXF1ZXN0GicuYmF0b25haS5kYWVtb24udjEuTGlzdFNlc3Npb25zUmVzcG9uc2USWQoKR2V0U2Vzc2lvbhIkLmJhdG9uYWkuZGFlbW9uLnYxLkdldFNlc3Npb25SZXF1ZXN0GiUuYmF0b25haS5kYWVtb24udjEuR2V0U2Vzc2lvblJlc3BvbnNlEmsKEExpc3RTZXNzaW9uVHVybnMSKi5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U2Vzc2lvblR1cm5zUmVxdWVzdBorLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uVHVybnNSZXNwb25zZRJuChFMaXN0U2Vzc2lvbkV2ZW50cxIrLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uRXZlbnRzUmVxdWVzdBosLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uRXZlbnRzUmVzcG9uc2USYgoNVXBkYXRlU2Vzc2lvbhInLmJhdG9uYWkuZGFlbW9uLnYxLlVwZGF0ZVNlc3Npb25SZXF1ZXN0GiguYmF0b25haS5kYWVtb24udjEuVXBkYXRlU2Vzc2lvblJlc3BvbnNlEnoKFVVwZGF0ZVNlc3Npb25TZXR0aW5ncxIvLmJhdG9uYWkuZGFlbW9uLnYxLlVwZGF0ZVNlc3Npb25TZXR0aW5nc1JlcXVlc3QaMC5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uU2V0dGluZ3NSZXNwb25zZRJ0ChNTZXRTZXNzaW9uRGlyZWN0b3J5Ei0uYmF0b25haS5kYWVtb24udjEuU2V0U2Vzc2lvbkRpcmVjdG9yeVJlcXVlc3QaLi5iYXRvbmFpLmRhZW1vbi52MS5TZXRTZXNzaW9uRGlyZWN0b3J5UmVzcG9uc2USYgoNRGVsZXRlU2Vzc2lvbhInLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGV0ZVNlc3Npb25SZXF1ZXN0GiguYmF0b25haS5kYWVtb24udjEuRGVsZXRlU2Vzc2lvblJlc3BvbnNlEkcKBFNlbmQSHi5iYXRvbmFpLmRhZW1vbi52MS5TZW5kUmVxdWVzdBofLmJhdG9uYWkuZGFlbW9uLnYxLlNlbmRSZXNwb25zZRJfCgxTdGVlclNlc3Npb24SJi5iYXRvbmFpLmRhZW1vbi52MS5TdGVlclNlc3Npb25SZXF1ZXN0GicuYmF0b25haS5kYWVtb24udjEuU3RlZXJTZXNzaW9uUmVzcG9uc2USVgoJSW50ZXJydXB0EiMuYmF0b25haS5kYWVtb24udjEuSW50ZXJydXB0UmVxdWVzdBokLmJhdG9uYWkuZGFlbW9uLnYxLkludGVycnVwdFJlc3BvbnNlEoMBChhBbnN3ZXJTZXNzaW9uSW50ZXJhY3Rpb24SMi5iYXRvbmFpLmRhZW1vbi52MS5BbnN3ZXJTZXNzaW9uSW50ZXJhY3Rpb25SZXF1ZXN0GjMuYmF0b25haS5kYWVtb24udjEuQW5zd2VyU2Vzc2lvbkludGVyYWN0aW9uUmVzcG9uc2VCQ1pBZ2l0aHViLmNvbS9jaG92eS1haS9iYXRvbmFpL3NoYXJlZC9nZW4vYmF0b25haS9kYWVtb24vdjE7ZGFlbW9udjFiBnByb3RvMw", [file_batonai_daemon_v1_agent_conversation, file_google_protobuf_empty, file_google_protobuf_timestamp]);
+  fileDesc("CiViYXRvbmFpL2RhZW1vbi92MS9hZ2VudF9zZXNzaW9uLnByb3RvEhFiYXRvbmFpLmRhZW1vbi52MSKRAwoMQWdlbnRTZXNzaW9uEhgKEGFnZW50X3Nlc3Npb25faWQYASABKAkSEAoIYWdlbnRfaWQYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIYXJjaGl2ZWQYBCABKAgSHAoUbGFzdF9tZXNzYWdlX3ByZXZpZXcYBSABKAkSEAoIbGlzdF9zZXEYBiABKAMSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIcHJvdmlkZXIYCSABKAkSCwoDY3dkGAogASgJEi0KCHNldHRpbmdzGAsgASgLMhsuYmF0b25haS5kYWVtb24udjEuU2V0dGluZ3MSFgoOYWN0aXZlX3R1cm5faWQYDCABKAkSEAoIbGFzdF9zZXEYDSABKAMSHAoUcGVuZGluZ19pbnRlcmFjdGlvbnMYDiABKAUSDgoGc291cmNlGA8gASgJIl4KEUFnZW50U2Vzc2lvbklucHV0EgwKBHRleHQYASABKAkSEAoIZmlsZV9pZHMYAiADKAkSKQoFcGF0aHMYAyADKAsyGi5iYXRvbmFpLmRhZW1vbi52MS5QYXRoUmVmItMBChBBZ2VudFNlc3Npb25UdXJuEiUKBHR1cm4YASABKAsyFy5iYXRvbmFpLmRhZW1vbi52MS5UdXJuEiwKCG1lc3NhZ2VzGAIgAygLMhouYmF0b25haS5kYWVtb24udjEuTWVzc2FnZRI0CgZldmVudHMYAyADKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25FdmVudBI0CgxpbnRlcmFjdGlvbnMYBCADKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5JbnRlcmFjdGlvbiLzAQoRQWdlbnRTZXNzaW9uRXZlbnQSCwoDc2VxGAEgASgDEg8KB3R1cm5faWQYAiABKAkSEAoIdHVybl9zZXEYAyABKAMSDwoHaXRlbV9pZBgEIAEoCRIMCgR0eXBlGAUgASgJEg0KBWZpbmFsGAYgASgIEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWZpcnN0X3NlcRgIIAEoAxIsCghmaXJzdF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHcGF5bG9hZBgKIAEoCSI1ChRDcmVhdGVTZXNzaW9uUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRILCgNjd2QYAiABKAkieAoVQ3JlYXRlU2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVTZXNzaW9uRGF0YSJFChFDcmVhdGVTZXNzaW9uRGF0YRIwCgdzZXNzaW9uGAEgASgLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uIlEKE0xpc3RTZXNzaW9uc1JlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSEAoIYXJjaGl2ZWQYAiABKAgSFgoOYWZ0ZXJfbGlzdF9zZXEYAyABKAMidgoUTGlzdFNlc3Npb25zUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSMQoEZGF0YRgEIAEoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uc0RhdGEiVwoQTGlzdFNlc3Npb25zRGF0YRIxCghzZXNzaW9ucxgBIAMoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbhIQCghsaXN0X3NlcRgCIAEoAyJTChFHZXRTZXNzaW9uUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIYChBhZ2VudF9zZXNzaW9uX2lkGAIgASgJEhIKCnR1cm5fbGltaXQYAyABKAUicgoSR2V0U2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi8KBGRhdGEYBCABKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5HZXRTZXNzaW9uRGF0YSL+AQoOR2V0U2Vzc2lvbkRhdGESMAoHc2Vzc2lvbhgBIAEoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbhIyCgV0dXJucxgCIAMoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvblR1cm4SFwoPaGFzX29sZGVyX3R1cm5zGAMgASgIEhAKCGxhc3Rfc2VxGAQgASgDEicKBXF1ZXVlGAUgASgLMhguYmF0b25haS5kYWVtb24udjEuUXVldWUSMgoLc3VibWlzc2lvbnMYBiADKAsyHS5iYXRvbmFpLmRhZW1vbi52MS5TdWJtaXNzaW9uImoKF0xpc3RTZXNzaW9uVHVybnNSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSFAoMYmVmb3JlX2luZGV4GAMgASgDEg0KBWxpbWl0GAQgASgFIn4KGExpc3RTZXNzaW9uVHVybnNSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRI1CgRkYXRhGAQgASgLMicuYmF0b25haS5kYWVtb24udjEuTGlzdFNlc3Npb25UdXJuc0RhdGEiYwoUTGlzdFNlc3Npb25UdXJuc0RhdGESMgoFdHVybnMYASADKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25UdXJuEhcKD2hhc19vbGRlcl90dXJucxgCIAEoCCJoChhMaXN0U2Vzc2lvbkV2ZW50c1JlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIRCglhZnRlcl9zZXEYAyABKAMSDQoFbGltaXQYBCABKAUigAEKGUxpc3RTZXNzaW9uRXZlbnRzUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSNgoEZGF0YRgEIAEoCzIoLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uRXZlbnRzRGF0YSJfChVMaXN0U2Vzc2lvbkV2ZW50c0RhdGESNAoGZXZlbnRzGAEgAygLMiQuYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uRXZlbnQSEAoIbGFzdF9zZXEYAiABKAMihAEKFFVwZGF0ZVNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSEgoFdGl0bGUYAyABKAlIAIgBARIVCghhcmNoaXZlZBgEIAEoCEgBiAEBQggKBl90aXRsZUILCglfYXJjaGl2ZWQieAoVVXBkYXRlU2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uRGF0YSJFChFVcGRhdGVTZXNzaW9uRGF0YRIwCgdzZXNzaW9uGAEgASgLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uIn4KHFVwZGF0ZVNlc3Npb25TZXR0aW5nc1JlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIyCghzZXR0aW5ncxgDIAEoCzIgLmJhdG9uYWkuZGFlbW9uLnYxLlNldHRpbmdzUGF0Y2giiAEKHVVwZGF0ZVNlc3Npb25TZXR0aW5nc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjoKBGRhdGEYBCABKAsyLC5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uU2V0dGluZ3NEYXRhIk0KGVVwZGF0ZVNlc3Npb25TZXR0aW5nc0RhdGESMAoHc2Vzc2lvbhgBIAEoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbiJVChpTZXRTZXNzaW9uRGlyZWN0b3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIYChBhZ2VudF9zZXNzaW9uX2lkGAIgASgJEgsKA2N3ZBgDIAEoCSKEAQobU2V0U2Vzc2lvbkRpcmVjdG9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjgKBGRhdGEYBCABKAsyKi5iYXRvbmFpLmRhZW1vbi52MS5TZXRTZXNzaW9uRGlyZWN0b3J5RGF0YSJLChdTZXRTZXNzaW9uRGlyZWN0b3J5RGF0YRIwCgdzZXNzaW9uGAEgASgLMh8uYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uIkIKFERlbGV0ZVNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkiagoVRGVsZXRlU2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEiQKBGRhdGEYBCABKAsyFi5nb29nbGUucHJvdG9idWYuRW1wdHkidwogQWdlbnRTZXNzaW9uU2VydmljZVN1Ym1pdFJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIMCgRpdGVtGAMgASgJEhkKEWNsaWVudF9yZXF1ZXN0X2lkGAQgASgJIpABCiFBZ2VudFNlc3Npb25TZXJ2aWNlU3VibWl0UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSPgoEZGF0YRgEIAEoCzIwLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvblNlcnZpY2VTdWJtaXREYXRhIlAKIkFnZW50U2Vzc2lvblNlcnZpY2VHZXRRdWV1ZVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCSKUAQojQWdlbnRTZXNzaW9uU2VydmljZUdldFF1ZXVlUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSQAoEZGF0YRgEIAEoCzIyLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvblNlcnZpY2VHZXRRdWV1ZURhdGEizAEKJUFnZW50U2Vzc2lvblNlcnZpY2VVcGRhdGVRdWV1ZVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQYWdlbnRfc2Vzc2lvbl9pZBgCIAEoCRIOCgZhY3Rpb24YAyABKAkSFQoNc3VibWlzc2lvbl9pZBgEIAEoCRIQCghyZXZpc2lvbhgFIAEoAxIWCg5zdWJtaXNzaW9uX2lkcxgGIAMoCRIYChBleHBlY3RlZF90dXJuX2lkGAcgASgJEgwKBGl0ZW0YCCABKAkimgEKJkFnZW50U2Vzc2lvblNlcnZpY2VVcGRhdGVRdWV1ZVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEkMKBGRhdGEYBCABKAsyNS5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25TZXJ2aWNlVXBkYXRlUXVldWVEYXRhIocBChNTdGVlclNlc3Npb25SZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEGFnZW50X3Nlc3Npb25faWQYAiABKAkSDwoHdHVybl9pZBgDIAEoCRIzCgVpbnB1dBgEIAEoCzIkLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvbklucHV0InYKFFN0ZWVyU2Vzc2lvblJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjEKBGRhdGEYBCABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5TdGVlclNlc3Npb25EYXRhIj8KEFN0ZWVyU2Vzc2lvbkRhdGESKwoHbWVzc2FnZRgBIAEoCzIaLmJhdG9uYWkuZGFlbW9uLnYxLk1lc3NhZ2UiTwoQSW50ZXJydXB0UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIYChBhZ2VudF9zZXNzaW9uX2lkGAIgASgJEg8KB3R1cm5faWQYAyABKAkiZgoRSW50ZXJydXB0UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSJAoEZGF0YRgEIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSKFAQofQW5zd2VyU2Vzc2lvbkludGVyYWN0aW9uUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIYChBhZ2VudF9zZXNzaW9uX2lkGAIgASgJEhYKDmludGVyYWN0aW9uX2lkGAMgASgJEg4KBnN0YXR1cxgEIAEoCRIOCgZhbnN3ZXIYBSABKAkidQogQW5zd2VyU2Vzc2lvbkludGVyYWN0aW9uUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSJAoEZGF0YRgEIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSKiAQodQWdlbnRTZXNzaW9uU2VydmljZVN1Ym1pdERhdGESMQoKc3VibWlzc2lvbhgBIAEoCzIdLmJhdG9uYWkuZGFlbW9uLnYxLlN1Ym1pc3Npb24SJwoFcXVldWUYAiABKAsyGC5iYXRvbmFpLmRhZW1vbi52MS5RdWV1ZRIlCgR0dXJuGAMgASgLMhcuYmF0b25haS5kYWVtb24udjEuVHVybiJ+Ch9BZ2VudFNlc3Npb25TZXJ2aWNlR2V0UXVldWVEYXRhEicKBXF1ZXVlGAEgASgLMhguYmF0b25haS5kYWVtb24udjEuUXVldWUSMgoLc3VibWlzc2lvbnMYAiADKAsyHS5iYXRvbmFpLmRhZW1vbi52MS5TdWJtaXNzaW9uIk0KIkFnZW50U2Vzc2lvblNlcnZpY2VVcGRhdGVRdWV1ZURhdGESJwoFcXVldWUYASABKAsyGC5iYXRvbmFpLmRhZW1vbi52MS5RdWV1ZTKADQoTQWdlbnRTZXNzaW9uU2VydmljZRJiCg1DcmVhdGVTZXNzaW9uEicuYmF0b25haS5kYWVtb24udjEuQ3JlYXRlU2Vzc2lvblJlcXVlc3QaKC5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVTZXNzaW9uUmVzcG9uc2USXwoMTGlzdFNlc3Npb25zEiYuYmF0b25haS5kYWVtb24udjEuTGlzdFNlc3Npb25zUmVxdWVzdBonLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RTZXNzaW9uc1Jlc3BvbnNlElkKCkdldFNlc3Npb24SJC5iYXRvbmFpLmRhZW1vbi52MS5HZXRTZXNzaW9uUmVxdWVzdBolLmJhdG9uYWkuZGFlbW9uLnYxLkdldFNlc3Npb25SZXNwb25zZRJrChBMaXN0U2Vzc2lvblR1cm5zEiouYmF0b25haS5kYWVtb24udjEuTGlzdFNlc3Npb25UdXJuc1JlcXVlc3QaKy5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U2Vzc2lvblR1cm5zUmVzcG9uc2USbgoRTGlzdFNlc3Npb25FdmVudHMSKy5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U2Vzc2lvbkV2ZW50c1JlcXVlc3QaLC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0U2Vzc2lvbkV2ZW50c1Jlc3BvbnNlEmIKDVVwZGF0ZVNlc3Npb24SJy5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uUmVxdWVzdBooLmJhdG9uYWkuZGFlbW9uLnYxLlVwZGF0ZVNlc3Npb25SZXNwb25zZRJ6ChVVcGRhdGVTZXNzaW9uU2V0dGluZ3MSLy5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVTZXNzaW9uU2V0dGluZ3NSZXF1ZXN0GjAuYmF0b25haS5kYWVtb24udjEuVXBkYXRlU2Vzc2lvblNldHRpbmdzUmVzcG9uc2USdAoTU2V0U2Vzc2lvbkRpcmVjdG9yeRItLmJhdG9uYWkuZGFlbW9uLnYxLlNldFNlc3Npb25EaXJlY3RvcnlSZXF1ZXN0Gi4uYmF0b25haS5kYWVtb24udjEuU2V0U2Vzc2lvbkRpcmVjdG9yeVJlc3BvbnNlEmIKDURlbGV0ZVNlc3Npb24SJy5iYXRvbmFpLmRhZW1vbi52MS5EZWxldGVTZXNzaW9uUmVxdWVzdBooLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGV0ZVNlc3Npb25SZXNwb25zZRJzCgZTdWJtaXQSMy5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25TZXJ2aWNlU3VibWl0UmVxdWVzdBo0LmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvblNlcnZpY2VTdWJtaXRSZXNwb25zZRJ5CghHZXRRdWV1ZRI1LmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2Vzc2lvblNlcnZpY2VHZXRRdWV1ZVJlcXVlc3QaNi5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25TZXJ2aWNlR2V0UXVldWVSZXNwb25zZRKCAQoLVXBkYXRlUXVldWUSOC5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudFNlc3Npb25TZXJ2aWNlVXBkYXRlUXVldWVSZXF1ZXN0GjkuYmF0b25haS5kYWVtb24udjEuQWdlbnRTZXNzaW9uU2VydmljZVVwZGF0ZVF1ZXVlUmVzcG9uc2USXwoMU3RlZXJTZXNzaW9uEiYuYmF0b25haS5kYWVtb24udjEuU3RlZXJTZXNzaW9uUmVxdWVzdBonLmJhdG9uYWkuZGFlbW9uLnYxLlN0ZWVyU2Vzc2lvblJlc3BvbnNlElYKCUludGVycnVwdBIjLmJhdG9uYWkuZGFlbW9uLnYxLkludGVycnVwdFJlcXVlc3QaJC5iYXRvbmFpLmRhZW1vbi52MS5JbnRlcnJ1cHRSZXNwb25zZRKDAQoYQW5zd2VyU2Vzc2lvbkludGVyYWN0aW9uEjIuYmF0b25haS5kYWVtb24udjEuQW5zd2VyU2Vzc2lvbkludGVyYWN0aW9uUmVxdWVzdBozLmJhdG9uYWkuZGFlbW9uLnYxLkFuc3dlclNlc3Npb25JbnRlcmFjdGlvblJlc3BvbnNlQkNaQWdpdGh1Yi5jb20vY2hvdnktYWkvYmF0b25haS9zaGFyZWQvZ2VuL2JhdG9uYWkvZGFlbW9uL3YxO2RhZW1vbnYxYgZwcm90bzM", [file_batonai_daemon_v1_agent_conversation, file_google_protobuf_empty, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message batonai.daemon.v1.AgentSession
@@ -89,6 +89,11 @@ export type AgentSession = Message<"batonai.daemon.v1.AgentSession"> & {
    * @generated from field: int32 pending_interactions = 14;
    */
   pendingInteractions: number;
+
+  /**
+   * @generated from field: string source = 15;
+   */
+  source: string;
 };
 
 /**
@@ -384,6 +389,11 @@ export type GetSessionRequest = Message<"batonai.daemon.v1.GetSessionRequest"> &
    * @generated from field: string agent_session_id = 2;
    */
   agentSessionId: string;
+
+  /**
+   * @generated from field: int32 turn_limit = 3;
+   */
+  turnLimit: number;
 };
 
 /**
@@ -433,6 +443,31 @@ export type GetSessionData = Message<"batonai.daemon.v1.GetSessionData"> & {
    * @generated from field: batonai.daemon.v1.AgentSession session = 1;
    */
   session?: AgentSession | undefined;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.AgentSessionTurn turns = 2;
+   */
+  turns: AgentSessionTurn[];
+
+  /**
+   * @generated from field: bool has_older_turns = 3;
+   */
+  hasOlderTurns: boolean;
+
+  /**
+   * @generated from field: int64 last_seq = 4;
+   */
+  lastSeq: bigint;
+
+  /**
+   * @generated from field: batonai.daemon.v1.Queue queue = 5;
+   */
+  queue?: Queue | undefined;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.Submission submissions = 6;
+   */
+  submissions: Submission[];
 };
 
 /**
@@ -902,9 +937,9 @@ export const DeleteSessionResponseSchema: GenMessage<DeleteSessionResponse> = /*
   messageDesc(file_batonai_daemon_v1_agent_session, 29);
 
 /**
- * @generated from message batonai.daemon.v1.SendRequest
+ * @generated from message batonai.daemon.v1.AgentSessionServiceSubmitRequest
  */
-export type SendRequest = Message<"batonai.daemon.v1.SendRequest"> & {
+export type AgentSessionServiceSubmitRequest = Message<"batonai.daemon.v1.AgentSessionServiceSubmitRequest"> & {
   /**
    * @generated from field: string agent_id = 1;
    */
@@ -916,22 +951,27 @@ export type SendRequest = Message<"batonai.daemon.v1.SendRequest"> & {
   agentSessionId: string;
 
   /**
-   * @generated from field: batonai.daemon.v1.AgentSessionInput input = 3;
+   * @generated from field: string item = 3;
    */
-  input?: AgentSessionInput | undefined;
+  item: string;
+
+  /**
+   * @generated from field: string client_request_id = 4;
+   */
+  clientRequestId: string;
 };
 
 /**
- * Describes the message batonai.daemon.v1.SendRequest.
- * Use `create(SendRequestSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.AgentSessionServiceSubmitRequest.
+ * Use `create(AgentSessionServiceSubmitRequestSchema)` to create a new message.
  */
-export const SendRequestSchema: GenMessage<SendRequest> = /*@__PURE__*/
+export const AgentSessionServiceSubmitRequestSchema: GenMessage<AgentSessionServiceSubmitRequest> = /*@__PURE__*/
   messageDesc(file_batonai_daemon_v1_agent_session, 30);
 
 /**
- * @generated from message batonai.daemon.v1.SendResponse
+ * @generated from message batonai.daemon.v1.AgentSessionServiceSubmitResponse
  */
-export type SendResponse = Message<"batonai.daemon.v1.SendResponse"> & {
+export type AgentSessionServiceSubmitResponse = Message<"batonai.daemon.v1.AgentSessionServiceSubmitResponse"> & {
   /**
    * @generated from field: int32 code = 1;
    */
@@ -948,34 +988,155 @@ export type SendResponse = Message<"batonai.daemon.v1.SendResponse"> & {
   traceId: string;
 
   /**
-   * @generated from field: batonai.daemon.v1.SendData data = 4;
+   * @generated from field: batonai.daemon.v1.AgentSessionServiceSubmitData data = 4;
    */
-  data?: SendData | undefined;
+  data?: AgentSessionServiceSubmitData | undefined;
 };
 
 /**
- * Describes the message batonai.daemon.v1.SendResponse.
- * Use `create(SendResponseSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.AgentSessionServiceSubmitResponse.
+ * Use `create(AgentSessionServiceSubmitResponseSchema)` to create a new message.
  */
-export const SendResponseSchema: GenMessage<SendResponse> = /*@__PURE__*/
+export const AgentSessionServiceSubmitResponseSchema: GenMessage<AgentSessionServiceSubmitResponse> = /*@__PURE__*/
   messageDesc(file_batonai_daemon_v1_agent_session, 31);
 
 /**
- * @generated from message batonai.daemon.v1.SendData
+ * @generated from message batonai.daemon.v1.AgentSessionServiceGetQueueRequest
  */
-export type SendData = Message<"batonai.daemon.v1.SendData"> & {
+export type AgentSessionServiceGetQueueRequest = Message<"batonai.daemon.v1.AgentSessionServiceGetQueueRequest"> & {
   /**
-   * @generated from field: batonai.daemon.v1.Turn turn = 1;
+   * @generated from field: string agent_id = 1;
    */
-  turn?: Turn | undefined;
+  agentId: string;
+
+  /**
+   * @generated from field: string agent_session_id = 2;
+   */
+  agentSessionId: string;
 };
 
 /**
- * Describes the message batonai.daemon.v1.SendData.
- * Use `create(SendDataSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.AgentSessionServiceGetQueueRequest.
+ * Use `create(AgentSessionServiceGetQueueRequestSchema)` to create a new message.
  */
-export const SendDataSchema: GenMessage<SendData> = /*@__PURE__*/
+export const AgentSessionServiceGetQueueRequestSchema: GenMessage<AgentSessionServiceGetQueueRequest> = /*@__PURE__*/
   messageDesc(file_batonai_daemon_v1_agent_session, 32);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSessionServiceGetQueueResponse
+ */
+export type AgentSessionServiceGetQueueResponse = Message<"batonai.daemon.v1.AgentSessionServiceGetQueueResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.AgentSessionServiceGetQueueData data = 4;
+   */
+  data?: AgentSessionServiceGetQueueData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSessionServiceGetQueueResponse.
+ * Use `create(AgentSessionServiceGetQueueResponseSchema)` to create a new message.
+ */
+export const AgentSessionServiceGetQueueResponseSchema: GenMessage<AgentSessionServiceGetQueueResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_session, 33);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSessionServiceUpdateQueueRequest
+ */
+export type AgentSessionServiceUpdateQueueRequest = Message<"batonai.daemon.v1.AgentSessionServiceUpdateQueueRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * @generated from field: string agent_session_id = 2;
+   */
+  agentSessionId: string;
+
+  /**
+   * @generated from field: string action = 3;
+   */
+  action: string;
+
+  /**
+   * @generated from field: string submission_id = 4;
+   */
+  submissionId: string;
+
+  /**
+   * @generated from field: int64 revision = 5;
+   */
+  revision: bigint;
+
+  /**
+   * @generated from field: repeated string submission_ids = 6;
+   */
+  submissionIds: string[];
+
+  /**
+   * @generated from field: string expected_turn_id = 7;
+   */
+  expectedTurnId: string;
+
+  /**
+   * @generated from field: string item = 8;
+   */
+  item: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSessionServiceUpdateQueueRequest.
+ * Use `create(AgentSessionServiceUpdateQueueRequestSchema)` to create a new message.
+ */
+export const AgentSessionServiceUpdateQueueRequestSchema: GenMessage<AgentSessionServiceUpdateQueueRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_session, 34);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse
+ */
+export type AgentSessionServiceUpdateQueueResponse = Message<"batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.AgentSessionServiceUpdateQueueData data = 4;
+   */
+  data?: AgentSessionServiceUpdateQueueData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSessionServiceUpdateQueueResponse.
+ * Use `create(AgentSessionServiceUpdateQueueResponseSchema)` to create a new message.
+ */
+export const AgentSessionServiceUpdateQueueResponseSchema: GenMessage<AgentSessionServiceUpdateQueueResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_session, 35);
 
 /**
  * @generated from message batonai.daemon.v1.SteerSessionRequest
@@ -1007,7 +1168,7 @@ export type SteerSessionRequest = Message<"batonai.daemon.v1.SteerSessionRequest
  * Use `create(SteerSessionRequestSchema)` to create a new message.
  */
 export const SteerSessionRequestSchema: GenMessage<SteerSessionRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 33);
+  messageDesc(file_batonai_daemon_v1_agent_session, 36);
 
 /**
  * @generated from message batonai.daemon.v1.SteerSessionResponse
@@ -1039,7 +1200,7 @@ export type SteerSessionResponse = Message<"batonai.daemon.v1.SteerSessionRespon
  * Use `create(SteerSessionResponseSchema)` to create a new message.
  */
 export const SteerSessionResponseSchema: GenMessage<SteerSessionResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 34);
+  messageDesc(file_batonai_daemon_v1_agent_session, 37);
 
 /**
  * @generated from message batonai.daemon.v1.SteerSessionData
@@ -1056,7 +1217,7 @@ export type SteerSessionData = Message<"batonai.daemon.v1.SteerSessionData"> & {
  * Use `create(SteerSessionDataSchema)` to create a new message.
  */
 export const SteerSessionDataSchema: GenMessage<SteerSessionData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 35);
+  messageDesc(file_batonai_daemon_v1_agent_session, 38);
 
 /**
  * @generated from message batonai.daemon.v1.InterruptRequest
@@ -1083,7 +1244,7 @@ export type InterruptRequest = Message<"batonai.daemon.v1.InterruptRequest"> & {
  * Use `create(InterruptRequestSchema)` to create a new message.
  */
 export const InterruptRequestSchema: GenMessage<InterruptRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 36);
+  messageDesc(file_batonai_daemon_v1_agent_session, 39);
 
 /**
  * @generated from message batonai.daemon.v1.InterruptResponse
@@ -1115,7 +1276,7 @@ export type InterruptResponse = Message<"batonai.daemon.v1.InterruptResponse"> &
  * Use `create(InterruptResponseSchema)` to create a new message.
  */
 export const InterruptResponseSchema: GenMessage<InterruptResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 37);
+  messageDesc(file_batonai_daemon_v1_agent_session, 40);
 
 /**
  * @generated from message batonai.daemon.v1.AnswerSessionInteractionRequest
@@ -1152,7 +1313,7 @@ export type AnswerSessionInteractionRequest = Message<"batonai.daemon.v1.AnswerS
  * Use `create(AnswerSessionInteractionRequestSchema)` to create a new message.
  */
 export const AnswerSessionInteractionRequestSchema: GenMessage<AnswerSessionInteractionRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 38);
+  messageDesc(file_batonai_daemon_v1_agent_session, 41);
 
 /**
  * @generated from message batonai.daemon.v1.AnswerSessionInteractionResponse
@@ -1184,7 +1345,73 @@ export type AnswerSessionInteractionResponse = Message<"batonai.daemon.v1.Answer
  * Use `create(AnswerSessionInteractionResponseSchema)` to create a new message.
  */
 export const AnswerSessionInteractionResponseSchema: GenMessage<AnswerSessionInteractionResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_session, 39);
+  messageDesc(file_batonai_daemon_v1_agent_session, 42);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSessionServiceSubmitData
+ */
+export type AgentSessionServiceSubmitData = Message<"batonai.daemon.v1.AgentSessionServiceSubmitData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Submission submission = 1;
+   */
+  submission?: Submission | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.Queue queue = 2;
+   */
+  queue?: Queue | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.Turn turn = 3;
+   */
+  turn?: Turn | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSessionServiceSubmitData.
+ * Use `create(AgentSessionServiceSubmitDataSchema)` to create a new message.
+ */
+export const AgentSessionServiceSubmitDataSchema: GenMessage<AgentSessionServiceSubmitData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_session, 43);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSessionServiceGetQueueData
+ */
+export type AgentSessionServiceGetQueueData = Message<"batonai.daemon.v1.AgentSessionServiceGetQueueData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Queue queue = 1;
+   */
+  queue?: Queue | undefined;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.Submission submissions = 2;
+   */
+  submissions: Submission[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSessionServiceGetQueueData.
+ * Use `create(AgentSessionServiceGetQueueDataSchema)` to create a new message.
+ */
+export const AgentSessionServiceGetQueueDataSchema: GenMessage<AgentSessionServiceGetQueueData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_session, 44);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSessionServiceUpdateQueueData
+ */
+export type AgentSessionServiceUpdateQueueData = Message<"batonai.daemon.v1.AgentSessionServiceUpdateQueueData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Queue queue = 1;
+   */
+  queue?: Queue | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSessionServiceUpdateQueueData.
+ * Use `create(AgentSessionServiceUpdateQueueDataSchema)` to create a new message.
+ */
+export const AgentSessionServiceUpdateQueueDataSchema: GenMessage<AgentSessionServiceUpdateQueueData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_session, 45);
 
 /**
  * @generated from service batonai.daemon.v1.AgentSessionService
@@ -1263,12 +1490,28 @@ export const AgentSessionService: GenService<{
     output: typeof DeleteSessionResponseSchema;
   },
   /**
-   * @generated from rpc batonai.daemon.v1.AgentSessionService.Send
+   * @generated from rpc batonai.daemon.v1.AgentSessionService.Submit
    */
-  send: {
+  submit: {
     methodKind: "unary";
-    input: typeof SendRequestSchema;
-    output: typeof SendResponseSchema;
+    input: typeof AgentSessionServiceSubmitRequestSchema;
+    output: typeof AgentSessionServiceSubmitResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentSessionService.GetQueue
+   */
+  getQueue: {
+    methodKind: "unary";
+    input: typeof AgentSessionServiceGetQueueRequestSchema;
+    output: typeof AgentSessionServiceGetQueueResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentSessionService.UpdateQueue
+   */
+  updateQueue: {
+    methodKind: "unary";
+    input: typeof AgentSessionServiceUpdateQueueRequestSchema;
+    output: typeof AgentSessionServiceUpdateQueueResponseSchema;
   },
   /**
    * @generated from rpc batonai.daemon.v1.AgentSessionService.SteerSession

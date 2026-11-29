@@ -40,6 +40,7 @@ type AgentSession struct {
 	CreatedAt          int64
 	ListSeq            int64
 	UpdatedAt          int64
+	Source             string
 }
 
 type AgentSkill struct {
