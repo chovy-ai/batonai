@@ -58,6 +58,11 @@ export class SessionModel implements ISessionModel {
     });
   }
 
+  get latestTurn() {
+    const id = this.turnIds.at(-1);
+    return id ? this.turns.get(id) : undefined;
+  }
+
   get pendingApprovalIds(): string[] {
     return [...this.interactions.values()]
       .filter(

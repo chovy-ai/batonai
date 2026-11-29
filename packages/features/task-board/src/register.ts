@@ -5,6 +5,7 @@ import { TaskBoardService } from './task-board/impl/task-board-service';
 import { ITaskBoardService } from './task-board/task-board.interface';
 
 type RequiredServices =
+  | 'sessionBaseService'
   | 'instantiation'
   | 'taskBoardDataService'
   | 'taskBoardPresentationDataService'

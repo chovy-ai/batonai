@@ -46,7 +46,7 @@ import type {
   IMessageModel,
   ITurnModel,
   TurnRow,
-} from '@batonai/feature-agent-conversation';
+} from '@batonai/session-base';
 
 export type {
   Agent,

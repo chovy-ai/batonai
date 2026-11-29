@@ -117,6 +117,10 @@ export class SessionCommandManager extends Disposable {
     if (!this.data.sending) {
       return false;
     }
+    this.restorePending();
+    if (!this.restored) {
+      return false;
+    }
     try {
       const entries = this.saved.filter((entry) => entry.requestId !== requestId);
       this.save([...entries, { requestId, item: content, submitOnly }], consumeEditor);

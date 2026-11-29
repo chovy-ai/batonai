@@ -393,12 +393,12 @@ importers:
       '@batonai/data-service':
         specifier: workspace:*
         version: link:../../data-service
-      '@batonai/feature-agent-conversation':
-        specifier: workspace:*
-        version: link:../agent-conversation
       '@batonai/infra':
         specifier: workspace:*
         version: link:../../infra
+      '@batonai/session-base':
+        specifier: workspace:*
+        version: link:../../session-base
       '@batonai/ui':
         specifier: workspace:*
         version: link:../../ui

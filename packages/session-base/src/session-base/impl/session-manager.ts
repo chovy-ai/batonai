@@ -268,7 +268,7 @@ export class SessionManager extends Disposable {
     } finally {
       if (this.isCurrent(signal)) {
         this.reading = false;
-        if (this.refreshPending && this.model.sync.status !== 'error') {
+        if (this.refreshPending && (this.refreshSnapshot || this.model.sync.status !== 'error')) {
           const snapshot = this.refreshSnapshot;
           this.refreshPending = false;
           this.refreshSnapshot = false;

@@ -15,7 +15,7 @@
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
     "@batonai/data-service": "workspace:*",
-    "@batonai/feature-agent-conversation": "workspace:*",
+    "@batonai/session-base": "workspace:*",
     "@batonai/infra": "workspace:*",
     "@batonai/ui": "workspace:*",
     "mobx": "6.16.1",

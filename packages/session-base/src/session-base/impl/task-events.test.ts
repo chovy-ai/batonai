@@ -8,8 +8,15 @@ import type {
 } from '@batonai/data-service';
 import { runInAction } from 'mobx';
 import { describe, expect, it } from 'vitest';
-import { applyTaskEvent, applyTaskTurnContent } from './apply-task-event';
-import { IssueTaskRunModel } from './issue-task-run-model';
+import { applyEvent, applyTurnContent as applyTaskTurnContent } from './apply-event';
+import { SessionModel } from './session-model';
+
+function applyTaskEvent(model: SessionModel, event: ConversationEvent) {
+  if (event.seq > model.seq) {
+    applyEvent(model, event);
+    model.seq = event.seq;
+  }
+}
 
 const NOW = '2026-11-26T10:00:00Z';
 
@@ -76,7 +83,7 @@ function makeInteraction(overrides: Partial<Interaction> = {}): Interaction {
 
 describe('applyTaskEvent & applyTaskTurnContent', () => {
   it('reduces turn, user message, item deltas, and completion in seq order', () => {
-    const model = new IssueTaskRunModel('task-1');
+    const model = new SessionModel();
 
     const events: ConversationEvent[] = [
       {
@@ -136,7 +143,7 @@ describe('applyTaskEvent & applyTaskTurnContent', () => {
   });
 
   it('tracks question interactions as timeline entries and clears pending state when resolved', () => {
-    const model = new IssueTaskRunModel('task-1');
+    const model = new SessionModel();
 
     runInAction(() => {
       applyTaskEvent(model, {
@@ -168,7 +175,7 @@ describe('applyTaskEvent & applyTaskTurnContent', () => {
   });
 
   it('orders turns by turn.index when older TurnContent pages are applied later', () => {
-    const model = new IssueTaskRunModel('task-1');
+    const model = new SessionModel();
 
     expect(model.latestTurn).toBeUndefined();
     const turn2: TurnContent = {

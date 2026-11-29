@@ -151,3 +151,31 @@ it('retains slot registrations for other mounted views and clears them on destro
   expect(service.slots('a')).not.toBe(slots);
   container.dispose();
 });
+
+it('does not overwrite an outbox that could not be read', async () => {
+  const { container, service } = harness();
+  const data = source();
+  const writeOutbox = vi.fn();
+  const submit = vi.fn();
+  service.open('unread', {
+    source: {
+      ...data,
+      sending: {
+        submit,
+        writeOutbox,
+        readOutbox: () => {
+          throw new Error('storage unavailable');
+        },
+      },
+    },
+  });
+  await service.ready('unread');
+  expect(
+    service.send('unread', { text: 'preserve input', files: [], paths: [] }, 'send', 'new', true),
+  ).toBe(false);
+  expect(writeOutbox).not.toHaveBeenCalled();
+  expect(submit).not.toHaveBeenCalled();
+  expect(service.session('unread')?.pending.size).toBe(0);
+  expect(service.session('unread')?.commandError?.message).toContain('storage unavailable');
+  container.dispose();
+});

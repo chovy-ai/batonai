@@ -233,17 +233,17 @@ export type ConversationEvent = {
 export interface TurnContent {
   turn: Turn;
   messages: Message[];
-  events: ConversationEvent[];
+  events: readonly ConversationEvent[];
   interactions: Interaction[];
 }
 
 export interface TurnPage {
-  turns: TurnContent[];
+  turns: readonly TurnContent[];
   hasOlderTurns: boolean;
 }
 
 export interface EventPage {
-  events: ConversationEvent[];
+  events: readonly ConversationEvent[];
   lastSeq: number;
 }
 
