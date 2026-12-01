@@ -12,20 +12,14 @@
   --danger-surface: #fff1f0;
   --ring: rgb(13 13 13 / 10%);
   --ring-strong: rgb(13 13 13 / 16%);
-  --font: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font:
+    "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --shadow-card:
-    inset 0 0 0 0.4px rgb(13 13 13 / 8%),
-    0 0 0 0.4px rgb(13 13 13 / 8%),
+    inset 0 0 0 0.4px rgb(13 13 13 / 8%), 0 0 0 0.4px rgb(13 13 13 / 8%),
     0 16px 40px rgb(13 13 13 / 6%);
-  --shadow-control:
-    inset 0 0 0 0.4px var(--ring),
-    0 0 0 0.4px var(--ring);
-  --shadow-control-focus:
-    inset 0 0 0 0.5px var(--accent),
-    0 0 0 0.5px var(--accent);
-  --shadow-danger:
-    inset 0 0 0 0.5px var(--danger),
-    0 0 0 0.5px var(--danger);
+  --shadow-control: inset 0 0 0 0.4px var(--ring), 0 0 0 0.4px var(--ring);
+  --shadow-control-focus: inset 0 0 0 0.5px var(--accent), 0 0 0 0.5px var(--accent);
+  --shadow-danger: inset 0 0 0 0.5px var(--danger), 0 0 0 0.5px var(--danger);
 }
 
 * {
