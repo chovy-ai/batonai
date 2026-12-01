@@ -1,11 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useConversationListNavigation, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Banner,
   Button,
   ConversationSidebarHeader,
-  EmptyState,
-  Skeleton,
+  ConversationSidebarSearch,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
@@ -19,12 +18,13 @@ import {
   type ConversationSortMode,
   collectSectionEntries,
 } from './conversation-list-entries';
-import { ConversationListRow } from './conversation-list-row';
+import { ConversationListResults } from './conversation-list-results';
 import { ConversationListToolbarActions } from './conversation-list-toolbar';
 
 interface ConversationListProps {
-  readonly tabScope: object;
   readonly selectedId?: string;
+  readonly draftKey?: string;
+  readonly onResumeDraft: () => void;
   readonly projectFilter?: string;
   readonly onOpen: (id: string) => void;
   readonly onOpenInTab?: (id: string) => void;
@@ -33,6 +33,8 @@ interface ConversationListProps {
 
 export const ConversationList = observer(function ConversationList({
   selectedId,
+  draftKey,
+  onResumeDraft,
   projectFilter,
   onOpen,
   onOpenInTab,
@@ -42,7 +44,11 @@ export const ConversationList = observer(function ConversationList({
   const service = useService(IAgentConversationService);
   const [sortMode, setSortMode] = useState<ConversationSortMode>('updated');
   const [filterMode, setFilterMode] = useState<ConversationFilterMode>('all');
-  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('none');
+  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('status');
+  const [query, setQuery] = useState('');
+  const [searchExpansion, setSearchExpansion] = useState<{ working?: boolean; archived?: boolean }>(
+    {},
+  );
   const [importOpen, setImportOpen] = useState(false);
 
   const openImport = usePersistCallback(() => {
@@ -51,7 +57,16 @@ export const ConversationList = observer(function ConversationList({
   });
   const addProject = usePersistCallback(() => void service.chooseProjectFolder());
   const retry = usePersistCallback(() => service.retryList());
-  const clearFilters = usePersistCallback(() => setFilterMode('all'));
+  const changeQuery = usePersistCallback((value: string) => {
+    setQuery(value);
+    setSearchExpansion({});
+  });
+  const clearFilters = usePersistCallback(() => {
+    changeQuery('');
+    setFilterMode('all');
+  });
+  const handleKeyDown = useConversationListNavigation(changeQuery);
+  const searching = query.trim().length > 0;
 
   const { ids, summaries, status, error, hiddenProjects, projects, sections, sectionExpansion } =
     service.list;
@@ -62,37 +77,49 @@ export const ConversationList = observer(function ConversationList({
   const newConversation = usePersistCallback(() => onNewConversation(activeProject?.path));
   const restore = usePersistCallback((id: string) => service.setProjectHidden(id, false));
 
-  const { completedItems, workingItems, archivedItems } = useMemo(
+  const { completedItems, pinnedItems, workingItems, archivedItems } = useMemo(
     () =>
       collectSectionEntries(sections, summaries, {
         projectFilter,
         sortMode,
         filterMode,
         groupMode,
+        query,
         unassignedProjectTitle: t('unassignedProject'),
       }),
-    [filterMode, groupMode, projectFilter, sections, sortMode, summaries, t],
+    [filterMode, groupMode, projectFilter, query, sections, sortMode, summaries, t],
   );
 
-  const workingOpen = sectionExpansion.working ?? true;
-  const setWorkingOpen = usePersistCallback((open: boolean) =>
-    service.setSectionExpanded('working', open),
-  );
-  const archivedOpen = sectionExpansion.archived === true;
-  const setArchivedOpen = usePersistCallback((open: boolean) =>
-    service.setSectionExpanded('archived', open),
-  );
+  const workingOpen = searching
+    ? searchExpansion.working !== false
+    : (sectionExpansion.working ?? true);
+  const archivedOpen = searching
+    ? searchExpansion.archived !== false
+    : sectionExpansion.archived === true;
+  const setExpanded = usePersistCallback((kind: 'working' | 'archived', open: boolean) => {
+    if (searching) {
+      setSearchExpansion((current) => ({ ...current, [kind]: open }));
+    } else {
+      service.setSectionExpanded(kind, open);
+    }
+  });
+  const setWorkingOpen = usePersistCallback((open: boolean) => setExpanded('working', open));
+  const setArchivedOpen = usePersistCallback((open: boolean) => setExpanded('archived', open));
   const showLoading = status === 'loading' && ids.length === 0;
-  const hasAny = completedItems.length + workingItems.length + archivedItems.length > 0;
+  const draft = !searching && draftKey ? service.draftPreview(draftKey) : undefined;
+  const hasAny =
+    draft !== undefined ||
+    completedItems.length + pinnedItems.length + workingItems.length + archivedItems.length > 0;
+  const filtered = searching || filterMode !== 'all';
 
   return (
     <aside
       aria-label={t('conversationListRegion')}
+      onKeyDown={handleKeyDown}
       className="flex size-full min-h-0 min-w-0 flex-col bg-background"
     >
       <ConversationSidebarHeader
         title={t('conversationsTitle')}
-        onNewConversation={newConversation}
         actions={
           <ConversationListToolbarActions
             sortMode={sortMode}
@@ -107,6 +134,11 @@ export const ConversationList = observer(function ConversationList({
             onRestoreProject={restore}
           />
         }
+      />
+      <ConversationSidebarSearch
+        value={query}
+        onValueChange={changeQuery}
+        onCreate={newConversation}
       />
       <ConversationImportDialog
         open={importOpen}
@@ -126,48 +158,20 @@ export const ConversationList = observer(function ConversationList({
         />
       )}
       <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto">
-        <div className="px-2 pb-1.5">
-          {showLoading && (
-            <div role="status" aria-label={t('loadingConversations')} className="grid gap-2 p-2">
-              <Skeleton shape="row" />
-              <Skeleton shape="row" />
-              <Skeleton shape="row" />
-            </div>
-          )}
-          {!showLoading && completedItems.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              {completedItems.map((item) => (
-                <ConversationListRow
-                  key={item.id}
-                  conversationId={item.id}
-                  projectTitle={item.projectTitle}
-                  projectPath={item.projectPath}
-                  projectIconDataUrl={item.projectIconDataUrl}
-                  isDefaultProject={item.isDefaultProject}
-                  selected={item.id === selectedId}
-                  onOpen={onOpen}
-                  onOpenInTab={onOpenInTab}
-                />
-              ))}
-            </div>
-          )}
-          {!showLoading && status === 'ready' && !hasAny && (
-            <EmptyState
-              title={filterMode !== 'all' ? t('noMatchingConversations') : t('noConversationsYet')}
-              action={
-                filterMode !== 'all' ? (
-                  <Button size="sm" variant="outline" onClick={clearFilters}>
-                    {t('clearFilters')}
-                  </Button>
-                ) : (
-                  <Button size="sm" onClick={newConversation}>
-                    {t('newConversation')}
-                  </Button>
-                )
-              }
-            />
-          )}
-        </div>
+        <ConversationListResults
+          showLoading={showLoading}
+          draft={draft}
+          empty={status === 'ready' && !hasAny}
+          filtered={filtered}
+          pinnedItems={pinnedItems}
+          completedItems={completedItems}
+          selectedId={selectedId}
+          onOpen={onOpen}
+          onOpenInTab={onOpenInTab}
+          onResumeDraft={onResumeDraft}
+          clearFilters={clearFilters}
+          onNewConversation={newConversation}
+        />
         {!showLoading && workingItems.length > 0 && (
           <ConversationListBuckets
             kind="working"

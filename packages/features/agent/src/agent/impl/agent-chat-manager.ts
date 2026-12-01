@@ -13,7 +13,7 @@ import {
 import { IDelegationBaseService } from '@batonai/delegation-base';
 import { IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { ISessionBaseService } from '@batonai/session-base';
-import { runInAction } from 'mobx';
+import { observable, runInAction } from 'mobx';
 import { AgentChatListModel, AgentNewChatModel } from './agent-chat-model';
 import { agentSessionSource } from './agent-session-source';
 
@@ -31,6 +31,7 @@ export class AgentChatManager extends Disposable {
   ] as const;
   private readonly lists = new Map<string, AgentChatListModel>();
   private readonly drafts = new Map<string, AgentNewChatModel>();
+  private readonly composerHolds = observable.map<string, number>();
   private readonly holds = new Map<string, number>();
   private readonly versions = new Map<string, number>();
   private readonly controller = new AbortController();
@@ -190,19 +191,46 @@ export class AgentChatManager extends Disposable {
     holds.add(this.openList(agentId));
     const key = `agent-session:${id}`;
     holds.add(this.sessions.open(key, { source: agentSessionSource(agentId, id, this.data) }));
-    holds.add(
-      this.sessions.initComposer(key, {
-        store: this.storage,
-      }),
-    );
+    holds.add(this.openComposer(key));
     return holds;
   }
   openNew(agentId: string): IDisposable {
-    const key = `agent-chat-new:${agentId}`;
     this.draft(agentId);
-    return this.sessions.initComposer(key, {
-      store: this.storage,
+    return this.openComposer(`agent-chat-new:${agentId}`);
+  }
+  private openComposer(key: string): IDisposable {
+    const hold = this.sessions.initComposer(key, { store: this.storage });
+    runInAction(() => this.composerHolds.set(key, (this.composerHolds.get(key) ?? 0) + 1));
+    return makeSafeDisposable(() => {
+      runInAction(() => {
+        const count = this.composerHolds.get(key) ?? 1;
+        if (count === 1) {
+          this.composerHolds.delete(key);
+        } else {
+          this.composerHolds.set(key, count - 1);
+        }
+      });
+      hold.dispose();
     });
+  }
+  draftPreview(agentId: string, sessionId?: string): string | undefined {
+    const key = sessionId ? `agent-session:${sessionId}` : `agent-chat-new:${agentId}`;
+    const composer = this.composerHolds.has(key) ? this.sessions.composer(key) : undefined;
+    if (composer && !composer.queueEdit) {
+      return (
+        composer.text.trim() || (composer.attachments.size || composer.paths.size ? '' : undefined)
+      );
+    }
+    try {
+      const saved = this.storage.read(key);
+      const draft = saved?.queueEdit?.original ?? saved;
+      return (
+        draft?.text.trim() || (draft && (draft.files.length || draft.paths.length) ? '' : undefined)
+      );
+    } catch (cause) {
+      globalThis.reportError(new Error('Unable to read agent chat draft preview', { cause }));
+      return undefined;
+    }
   }
   async chooseDirectory(agentId: string): Promise<void> {
     const model = this.draft(agentId);

@@ -120,6 +120,9 @@ export class AgentService extends Disposable implements IAgentService {
   newChat(id: string) {
     return this.chatManager.draft(id);
   }
+  chatDraftPreview(agentId: string, sessionId?: string): string | undefined {
+    return this.chatManager.draftPreview(agentId, sessionId);
+  }
   openChats(id: string) {
     return this.chatManager.openList(id);
   }

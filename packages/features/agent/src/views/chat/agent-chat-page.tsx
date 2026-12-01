@@ -29,6 +29,13 @@ export const AgentChatPage = observer(function AgentChatPage({
   const [listFor, setListFor] = useState<string>();
   const [listOpen, setListOpen] = useState(true);
   const [createdId, setCreatedId] = useState<string>();
+  const resumeDraft = usePersistCallback(() => {
+    if (sessionId) {
+      newChat();
+    } else {
+      setListFor(undefined);
+    }
+  });
   const showList = usePersistCallback(() => setListFor(scope));
   const toggleList = usePersistCallback(() => setListOpen((open) => !open));
   const newChat = usePersistCallback(() => {
@@ -61,6 +68,7 @@ export const AgentChatPage = observer(function AgentChatPage({
           onBack={onBack}
           onNew={newChat}
           onOpen={open}
+          onResumeDraft={resumeDraft}
         />
       }
       detail={

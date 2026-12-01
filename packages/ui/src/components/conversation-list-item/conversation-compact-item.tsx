@@ -116,6 +116,7 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
       ) : (
         <button
           type="button"
+          data-slot="conversation-list-open"
           aria-current={selected ? 'page' : undefined}
           onClick={handleClick}
           onMouseDown={handleMouseDown}

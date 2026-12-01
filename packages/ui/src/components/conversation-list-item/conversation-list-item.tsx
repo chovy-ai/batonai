@@ -28,6 +28,7 @@ export const ConversationListItem = memo(function ConversationListItem(
     >
       <button
         type="button"
+        data-slot="conversation-list-open"
         aria-current={selected ? 'page' : undefined}
         onClick={onSelect}
         className={cn(

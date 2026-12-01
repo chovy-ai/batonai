@@ -1,35 +1,43 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { DelegationMark } from '@batonai/delegation-base/views';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
   Button,
+  ContextMenu,
   ConversationListItem,
+  compactWorkdir,
   Dialog,
   DropdownMenu,
   Input,
   type MenuEntry,
+  Spinner,
 } from '@batonai/ui/components';
 import { Ellipsis } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 export const AgentChatRow = observer(function AgentChatRow({
   agentId,
   sessionId,
   selected,
   onOpen,
+  sidebar = false,
 }: {
   readonly agentId: string;
   readonly sessionId: string;
   readonly selected?: boolean;
+  readonly sidebar?: boolean;
   readonly onOpen?: (id: string) => void;
 }) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService),
     row = service.chats(agentId).sessions.get(sessionId);
   const [renaming, setRenaming] = useState(false),
     [title, setTitle] = useState(''),
-    [deleting, setDeleting] = useState(false);
+    [deleting, setDeleting] = useState(false),
+    [menuOpen, setMenuOpen] = useState(false);
   const open = usePersistCallback(() => onOpen?.(sessionId));
   const rename = usePersistCallback(() => {
     setTitle(row?.title ?? '');
@@ -50,50 +58,82 @@ export const AgentChatRow = observer(function AgentChatRow({
   });
   const items = useMemo<readonly MenuEntry[]>(
     () => [
-      { id: 'rename', label: '重命名', onSelect: rename },
-      { id: 'archive', label: row?.archived ? '取消归档' : '归档', onSelect: archive },
-      { id: 'delete', label: '删除', variant: 'destructive', onSelect: askDelete },
+      { id: 'rename', label: t('chatRename'), onSelect: rename },
+      { id: 'archive', label: row?.archived ? t('chatRestore') : t('archive'), onSelect: archive },
+      { id: 'delete', label: t('delete'), variant: 'destructive', onSelect: askDelete },
     ],
-    [row?.archived],
+    [row?.archived, t],
   );
   if (!row) {
     return null;
   }
+  const agent = service.agent(agentId);
+  const displayTitle = row.title || t('chatNew');
+  const draft = sidebar && !row.archived ? service.chatDraftPreview(agentId, sessionId) : undefined;
+  const mark = <DelegationMark kind="agent" id={sessionId} />;
+  const status =
+    row.pendingInteractions > 0 ? (
+      <span className="text-warning-foreground">{t('chatPending')}</span>
+    ) : row.activeTurnId ? (
+      <span className="inline-flex items-center gap-1 text-accent">
+        <Spinner size="sm" />
+        {t('chatWorking')}
+      </span>
+    ) : undefined;
   return (
     <>
-      <ConversationListItem
-        title={row.title || '新对话'}
-        selected={selected}
-        onSelect={open}
-        trailing={<DelegationMark kind="agent" id={sessionId} />}
-        actionsVisible
-        actions={
-          <DropdownMenu
-            trigger={
-              <Button size="icon-xs" variant="ghost" aria-label="对话操作">
-                <Ellipsis aria-hidden="true" />
-              </Button>
+      <ContextMenu items={items}>
+        <div className="min-w-0">
+          <ConversationListItem
+            title={displayTitle}
+            selected={selected}
+            onSelect={open}
+            projectName={sidebar ? agent?.name || t('agent') : undefined}
+            summary={
+              sidebar ? draft || row.lastMessagePreview || compactWorkdir(row.cwd) : undefined
             }
-            items={items}
+            draft={draft !== undefined}
+            statusBadge={sidebar ? status : undefined}
+            trailing={sidebar ? undefined : mark}
+            provider={sidebar ? mark : undefined}
+            muted={sidebar && row.archived}
+            actionsVisible={menuOpen || !sidebar}
+            actions={
+              <DropdownMenu
+                align="end"
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
+                trigger={
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t('chatActions', { title: displayTitle })}
+                  >
+                    <Ellipsis aria-hidden="true" />
+                  </Button>
+                }
+                items={items}
+              />
+            }
           />
-        }
-      />
+        </div>
+      </ContextMenu>
       <Dialog
-        title="重命名对话"
+        title={t('chatRenameTitle')}
         open={renaming}
         onOpenChange={setRenaming}
         footer={
           <Button size="sm" onClick={save} disabled={!title.trim()}>
-            保存
+            {t('save')}
           </Button>
         }
       >
-        <Input aria-label="对话标题" value={title} onChange={titleChange} />
+        <Input aria-label={t('chatTitleLabel')} value={title} onChange={titleChange} />
       </Dialog>
       <AlertDialog
-        title="删除对话"
-        description="对话及其子任务将一并删除。"
-        confirmLabel="删除"
+        title={t('chatDeleteTitle')}
+        description={t('chatDeleteConfirm')}
+        confirmLabel={t('delete')}
         open={deleting}
         onOpenChange={setDeleting}
         onConfirm={remove}

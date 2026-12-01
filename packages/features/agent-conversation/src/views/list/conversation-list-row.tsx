@@ -53,6 +53,7 @@ export const ConversationListRow = observer(function ConversationListRow({
   const row = service.list.summaries.get(conversationId);
   const title = conversationTitle(row?.title);
   const archived = row?.archived === true;
+  const draft = archived ? undefined : service.draftPreview(conversationId);
   const pinned = row?.pinned === true;
   const background =
     (row?.backgroundTasks ?? 0) + (service.delegationSummary(conversationId)?.running ?? 0);
@@ -61,7 +62,6 @@ export const ConversationListRow = observer(function ConversationListRow({
   const [remove, setRemove] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-
   const open = usePersistCallback(() => onOpen(conversationId));
   const openInTab = usePersistCallback(() => onOpenInTab?.(conversationId));
   const startRename = usePersistCallback(() => setRenaming(true));
@@ -128,9 +128,7 @@ export const ConversationListRow = observer(function ConversationListRow({
   const hasPending =
     row.pendingInteractionCount + (service.delegationSummary(conversationId)?.waiting ?? 0) > 0;
   const isRunning = row.status === 'running' || background > 0;
-  const displayProject = projectTitle?.trim() || t('unassignedProject');
   const monogram = isDefaultProject ? '' : projectMonogram(projectTitle);
-  const relativeTime = formatCompactRelativeTime(row.updatedAt || row.createdAt);
   const statusBadge = renderRowStatusBadge({
     isRunning,
     hasPending,
@@ -154,12 +152,14 @@ export const ConversationListRow = observer(function ConversationListRow({
               iconDataUrl: projectIconDataUrl,
               colorKey: projectPath || row.cwd || projectTitle,
             })}
-            projectName={displayProject}
-            timestamp={relativeTime}
+            projectName={projectTitle?.trim() || t('unassignedProject')}
+            timestamp={formatCompactRelativeTime(row.updatedAt || row.createdAt)}
             statusBadge={statusBadge}
             pinned={pinned}
-            unread={false}
-            meta={compactWorkdir(row.cwd) || row.lastMessagePreview || undefined}
+            unread={unread && !archived}
+            draft={draft !== undefined}
+            summary={draft || row.lastMessagePreview || undefined}
+            meta={compactWorkdir(row.cwd) || undefined}
             provider={renderProviderMark(row.provider, isRunning, hasPending)}
             selected={selected}
             muted={muted}

@@ -92,13 +92,13 @@ export class AgentConversationService extends Disposable implements IAgentConver
     private readonly webPreview: IHostWebPreviewService,
     private readonly sessions: ISessionBaseService,
     private readonly delegations: IDelegationBaseService,
-    drafts: IConversationDraftDataService,
+    private readonly draftData: IConversationDraftDataService,
     sessionDrafts: ISessionDraftDataService,
   ) {
     super();
     this._register(
       delegations.registerOwner('agentconversation', {
-        source: (owner) => conversationSessionSource(owner.id, data, drafts),
+        source: (owner) => conversationSessionSource(owner.id, data, draftData),
         drafts: sessionDrafts,
       }),
     );
@@ -607,6 +607,40 @@ export class AgentConversationService extends Disposable implements IAgentConver
 
   draft(key: string): INewConversationModel | undefined {
     return this.drafts.get(key);
+  }
+
+  draftPreview(id: string): string | undefined {
+    const composer =
+      this.drafts.get(id) || this.retention.get(id) ? this.input.composer(id) : undefined;
+    if (composer && !composer.queueEdit) {
+      const text = composer.text.trim();
+      return (
+        text ||
+        (composer.quote ||
+        composer.attachments.size ||
+        composer.paths.size ||
+        composer.references.length
+          ? ''
+          : undefined)
+      );
+    }
+    try {
+      const editor = this.draftData.read(id).editor;
+      const draft = editor?.queueEdit?.original ?? editor;
+      const text = draft?.text.trim();
+      return (
+        text ||
+        (draft &&
+        (draft.quote || draft.files.length || draft.paths.length || draft.references?.length)
+          ? ''
+          : undefined)
+      );
+    } catch (error) {
+      globalThis.reportError(
+        new Error('Unable to read conversation draft preview', { cause: error }),
+      );
+      return undefined;
+    }
   }
 
   discardDraft(key: string): void {

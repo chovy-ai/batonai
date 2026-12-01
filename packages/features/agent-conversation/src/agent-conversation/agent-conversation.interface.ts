@@ -238,6 +238,8 @@ export interface IAgentConversationService extends BrandedService {
   setProjectHidden(id: string, hidden: boolean): boolean;
   setProjectPinned(id: string, pinned: boolean): boolean;
   draft(key: string): INewConversationModel | undefined;
+  /** Returns preview text or an empty string for a draft with attachments or references only. */
+  draftPreview(idOrKey: string): string | undefined;
   discardDraft(key: string): void;
   selectDraftProvider(key: string, provider: Provider): boolean;
   selectModel(idOrKey: string, provider: Provider, model: string, reasoningEffort: string): void;

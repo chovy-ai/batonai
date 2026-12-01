@@ -72,6 +72,7 @@ export const ConversationPage = observer(function ConversationPage({
     }
   });
   const start = usePersistCallback(() => onNewConversation());
+  const resumeDraft = usePersistCallback(() => setShowLandingList(false));
   const detail = conversationId ? (
     <ConversationDetail
       key={conversationId}
@@ -97,8 +98,9 @@ export const ConversationPage = observer(function ConversationPage({
         onListWidthChange={resize}
         list={
           <ConversationList
-            tabScope={tabScope}
             selectedId={conversationId}
+            draftKey={draftKey}
+            onResumeDraft={resumeDraft}
             projectFilter={projectFilter}
             onOpen={onOpenConversation}
             onOpenInTab={onOpenConversationInTab}

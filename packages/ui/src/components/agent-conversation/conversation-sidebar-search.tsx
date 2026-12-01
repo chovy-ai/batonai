@@ -2,8 +2,9 @@ import { type ChangeEvent, memo, type ReactNode, type RefObject, useRef } from '
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Search, X } from '../../icons';
+import { Search, SquarePen, X } from '../../icons';
 import { Button } from '../button/button';
+import { Tooltip } from '../tooltip/tooltip';
 
 export interface ConversationSidebarSearchProps {
   readonly value: string;
@@ -12,6 +13,8 @@ export interface ConversationSidebarSearchProps {
   readonly ariaLabel?: string;
   readonly inputRef?: RefObject<HTMLInputElement | null>;
   readonly actions?: ReactNode;
+  readonly onCreate?: () => void;
+  readonly createDisabled?: boolean;
 }
 
 /**
@@ -25,6 +28,8 @@ export const ConversationSidebarSearch = memo(function ConversationSidebarSearch
   ariaLabel,
   inputRef: externalRef,
   actions,
+  onCreate,
+  createDisabled,
 }: ConversationSidebarSearchProps) {
   const t = useTranslator(uiMessages);
   const resolvedPlaceholder = placeholder ?? t('conversationSearchPlaceholder');
@@ -63,7 +68,24 @@ export const ConversationSidebarSearch = memo(function ConversationSidebarSearch
           </Button>
         )}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
+      {(actions || onCreate) && (
+        <div className="flex shrink-0 items-center gap-0.5">
+          {actions}
+          {onCreate && (
+            <Tooltip content={t('conversationSidebarNewAction')}>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={t('conversationSidebarNewAction')}
+                onClick={onCreate}
+                disabled={createDisabled}
+              >
+                <SquarePen aria-hidden="true" />
+              </Button>
+            </Tooltip>
+          )}
+        </div>
+      )}
     </div>
   );
 });

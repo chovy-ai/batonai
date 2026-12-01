@@ -23,6 +23,7 @@ export interface FlatSessionEntry {
 
 export interface PartitionedSessionEntries {
   readonly completedItems: readonly FlatSessionEntry[];
+  readonly pinnedItems: readonly FlatSessionEntry[];
   readonly workingItems: readonly FlatSessionEntry[];
   readonly archivedItems: readonly FlatSessionEntry[];
 }
@@ -58,6 +59,7 @@ function matchesFilter(
 
 function addGroupEntries(
   target: Map<string, FlatSessionEntry>,
+  pinned: Map<string, FlatSessionEntry> | undefined,
   params: {
     readonly ids: readonly string[];
     readonly summaries: IConversationListModel['summaries'];
@@ -66,6 +68,7 @@ function addGroupEntries(
     readonly projectIconDataUrl?: string;
     readonly isDefaultProject: boolean;
     readonly filterMode: ConversationFilterMode;
+    readonly search: string;
   },
 ): void {
   for (const id of params.ids) {
@@ -76,10 +79,20 @@ function addGroupEntries(
     if (!summary || !matchesFilter(summary, params.filterMode)) {
       continue;
     }
+    const title = conversationTitle(summary.title);
+    if (
+      params.search &&
+      ![title, summary.lastMessagePreview, summary.cwd, params.projectTitle].some((text) =>
+        text.toLocaleLowerCase().includes(params.search),
+      )
+    ) {
+      continue;
+    }
     const createdAt = Date.parse(summary.createdAt) || 0;
-    target.set(id, {
+    const bucket = summary.pinned && pinned ? pinned : target;
+    bucket.set(id, {
       id,
-      title: conversationTitle(summary.title),
+      title,
       projectTitle: params.projectTitle,
       projectPath: params.projectPath,
       projectIconDataUrl: params.projectIconDataUrl,
@@ -99,6 +112,7 @@ export function collectSectionEntries(
     readonly sortMode: ConversationSortMode;
     readonly filterMode: ConversationFilterMode;
     readonly groupMode: ConversationGroupMode;
+    readonly query?: string;
     readonly unassignedProjectTitle?: string;
   },
 ): PartitionedSessionEntries {
@@ -107,6 +121,8 @@ export function collectSectionEntries(
     working: new Map<string, FlatSessionEntry>(),
     archived: new Map<string, FlatSessionEntry>(),
   };
+  const pinned = new Map<string, FlatSessionEntry>();
+  const search = options.query?.trim().toLocaleLowerCase() ?? '';
 
   for (const section of sections) {
     const targetKind =
@@ -121,21 +137,27 @@ export function collectSectionEntries(
       const projectTitle = group.project.isDefault
         ? fallbackTitle
         : group.project.title || fallbackTitle;
-      addGroupEntries(target, {
-        ids: group.conversationIds,
-        summaries,
-        projectTitle,
-        projectPath: group.project.path,
-        projectIconDataUrl: group.project.iconDataUrl,
-        isDefaultProject: group.project.isDefault,
-        filterMode: options.filterMode,
-      });
+      addGroupEntries(
+        target,
+        options.groupMode === 'status' && section.kind !== 'archived' ? pinned : undefined,
+        {
+          ids: group.conversationIds,
+          summaries,
+          projectTitle,
+          projectPath: group.project.path,
+          projectIconDataUrl: group.project.iconDataUrl,
+          isDefaultProject: group.project.isDefault,
+          filterMode: options.filterMode,
+          search,
+        },
+      );
     }
   }
 
   const comparator = compareEntries(options.sortMode);
   return {
     completedItems: [...buckets.completed.values()].sort(comparator),
+    pinnedItems: [...pinned.values()].sort(comparator),
     workingItems: [...buckets.working.values()].sort(comparator),
     archivedItems: [...buckets.archived.values()].sort(comparator),
   };

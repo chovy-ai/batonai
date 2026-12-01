@@ -2,7 +2,7 @@ import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Pin } from '../../icons';
+import { Pencil, Pin } from '../../icons';
 import { cn } from '../../lib/cn';
 import type { ConversationListItemProps } from './conversation-list-item-types';
 import { InlineTitleEditor } from './inline-title-editor';
@@ -46,6 +46,8 @@ export const ConversationCardItem = memo(function ConversationCardItem({
   statusBadge,
   pinned = false,
   unread = false,
+  draft = false,
+  summary,
   meta,
   provider,
   actions,
@@ -91,6 +93,13 @@ export const ConversationCardItem = memo(function ConversationCardItem({
     <>
       <span className="flex h-5 min-w-0 items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5">
+          {draft && (
+            <Pencil
+              className="size-3.5 shrink-0 text-warning-foreground"
+              role="img"
+              aria-label={t('conversationDraft')}
+            />
+          )}
           {projectBadge && <span className="flex shrink-0 items-center">{projectBadge}</span>}
           {projectName && (
             <span className="relative -top-[0.5px] truncate text-caption text-muted-foreground">
@@ -121,10 +130,10 @@ export const ConversationCardItem = memo(function ConversationCardItem({
           </span>
         )}
       </span>
-      {(meta || provider) && (
+      {(summary || meta || provider) && (
         <span className="flex h-4.5 min-w-0 items-center justify-between gap-2">
-          <span className="flex min-w-0 flex-1 items-center gap-1.5 relative -top-[0.5px] truncate font-mono text-caption text-muted-foreground">
-            {meta}
+          <span className="min-w-0 flex-1 truncate text-caption text-muted-foreground">
+            {summary || meta}
           </span>
           {provider && (
             <span className="relative -top-0.5 flex shrink-0 items-center gap-1.5 opacity-80 motion-safe:transition-opacity group-hover/card:opacity-100 group-data-selected/card:opacity-100">
@@ -140,10 +149,12 @@ export const ConversationCardItem = memo(function ConversationCardItem({
     <div
       data-slot="conversation-list-item"
       data-selected={selected || undefined}
+      data-draft={draft || undefined}
       data-actions-visible={actionsVisible || undefined}
       className={cn(
         'baton-conversation-chrome group/card relative min-w-0 rounded-lg motion-safe:transition-colors hover:bg-secondary data-selected:bg-selection data-selected:hover:bg-selection-hover',
         muted && 'opacity-75 hover:opacity-100 data-selected:opacity-100',
+        draft && 'bg-warning-surface/35',
       )}
     >
       {renaming ? (
@@ -153,6 +164,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
       ) : (
         <button
           type="button"
+          data-slot="conversation-list-open"
           aria-current={selected ? 'page' : undefined}
           onClick={handleClick}
           onMouseDown={handleMouseDown}

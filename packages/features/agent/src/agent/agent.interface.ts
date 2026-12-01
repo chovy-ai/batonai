@@ -221,6 +221,7 @@ export interface IAgentNewChatModel {
 export interface IAgentService extends BrandedService {
   chats(agentId: string): IAgentChatListModel;
   newChat(agentId: string): IAgentNewChatModel;
+  chatDraftPreview(agentId: string, sessionId?: string): string | undefined;
   openChats(agentId: string): IDisposable;
   openChat(agentId: string, sessionId: string): IDisposable;
   openNewChat(agentId: string): IDisposable;
