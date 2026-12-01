@@ -6,9 +6,10 @@ import {
   ConversationTurnNavigator,
   ConversationViewport,
   type ConversationViewportHandle,
+  type ConversationViewportPosition,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { type RefObject, type UIEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useLayoutEffect, useMemo, useRef } from 'react';
 import { ISessionBaseService, type SessionSlots } from '../../session-base/session-base.interface';
 import { conversationDetailState } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
@@ -66,25 +67,15 @@ export const ConversationTranscript = observer(function ConversationTranscript({
   const view = conversationDetailState(tabScope, sessionKey);
   const viewport = useRef<ConversationViewportHandle>(null);
   const history = useConversationHistory(sessionKey, tabScope, viewport);
-  const initialScroll = useRef(view.scrollTop);
-  const saveScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
-    const element = event.currentTarget;
-    view.scrollTop =
-      element.scrollHeight - element.clientHeight - element.scrollTop <= 24
-        ? undefined
-        : element.scrollTop;
+  const savePosition = usePersistCallback((position: ConversationViewportPosition | undefined) => {
+    view.position = position;
   });
-  const [loadingOlder, setLoadingOlder] = useState(false);
-  const loadOlder = usePersistCallback(async () => {
-    setLoadingOlder(true);
-    try {
-      await service.loadOlder(sessionKey);
-    } finally {
-      setLoadingOlder(false);
-    }
+  const loadOlder = usePersistCallback(() => {
+    viewport.current?.preservePosition(true);
+    void service.loadOlder(sessionKey);
   });
   const renderTurn = useMemo(
-    () => (turnId: string, preservePosition: (detachFromEnd: boolean) => void) =>
+    () => (turnId: string, preservePosition: ConversationViewportHandle['preservePosition']) =>
       turnId === queueRow ? (
         <ConversationQueue
           sessionKey={sessionKey}
@@ -99,11 +90,20 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           readOnly={readOnly}
           turnId={turnId}
           preservePosition={preservePosition}
+          workDisclosures={view.workDisclosures}
           onOpenConversation={onOpenConversation}
           onOpenDelegation={onOpenDelegation}
         />
       ),
-    [sessionKey, onOpenConversation, onOpenDelegation, queueEditorRef, onTransferQueued, readOnly],
+    [
+      sessionKey,
+      onOpenConversation,
+      onOpenDelegation,
+      queueEditorRef,
+      onTransferQueued,
+      readOnly,
+      view,
+    ],
   );
   const range = history.range;
   const { turnIds, showingHistory, hasPending, hasQueue } = conversationTranscriptWindow(
@@ -128,7 +128,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
   if (!conversation) {
     return null;
   }
-  const error = history.error ?? conversation.olderError?.message;
+  const error = history.error ?? (showingHistory ? undefined : conversation.olderError?.message);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -144,7 +144,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
         <ConversationHistoryToolbar
           showOrigin={showOrigin}
           sessionKey={sessionKey}
-          loading={loadingOlder || history.loading}
+          loading={conversation.loadingOlder || history.loading}
           range={range}
           error={error}
           onOpenConversation={onOpenConversation}
@@ -163,14 +163,16 @@ export const ConversationTranscript = observer(function ConversationTranscript({
       </div>
       <div className="min-h-0 flex-1">
         <ConversationViewport
+          key={sessionKey}
           ref={viewport}
           label={t('conversationMessagesRegion')}
           itemIds={rows}
           bottomItemId={hasQueue ? queueRow : undefined}
           virtualized={rows.length > 40}
           renderItem={renderTurn}
-          initialScrollTop={initialScroll.current}
-          onScroll={saveScroll}
+          initialPosition={view.position}
+          onPositionChange={savePosition}
+          onJumpToLatest={showingHistory && range?.hasLater ? history.latest : undefined}
           renderNavigation={items.length > 1 ? navigation : undefined}
           empty={
             conversation.sync.status !== 'error' && (

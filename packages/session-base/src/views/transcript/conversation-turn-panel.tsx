@@ -2,6 +2,7 @@ import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   ConversationTurnBlock,
+  type ConversationViewportHandle,
   ConversationWorkDisclosure,
   ConversationWorkToggle,
 } from '@batonai/ui/components';
@@ -22,7 +23,8 @@ interface ConversationTurnPanelProps {
   readonly readOnly?: boolean;
   readonly sessionKey: string;
   readonly turnId: string;
-  readonly preservePosition: (detachFromEnd: boolean) => void;
+  readonly preservePosition: ConversationViewportHandle['preservePosition'];
+  readonly workDisclosures: Map<string, boolean>;
   readonly onOpenConversation?: (id: string) => void;
   readonly onOpenDelegation?: (taskId: string) => void;
 }
@@ -74,6 +76,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   readOnly,
   turnId,
   preservePosition,
+  workDisclosures,
   onOpenConversation,
   onOpenDelegation,
 }: ConversationTurnPanelProps) {
@@ -82,9 +85,10 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   const conversation = service.session(sessionKey);
   const turn = conversation?.turns.get(turnId);
   const { turnActions: TurnActions, turnEnd: TurnEnd } = service.slots(sessionKey);
-  const [expanded, setExpanded] = useState<boolean>();
-  const changeExpanded = usePersistCallback((next: boolean) => {
-    preservePosition(!next);
+  const [expanded, setExpanded] = useState(() => workDisclosures.get(turnId));
+  const changeExpanded = usePersistCallback((next: boolean, trigger: HTMLButtonElement) => {
+    preservePosition(true, trigger);
+    workDisclosures.set(turnId, next);
     setExpanded(next);
   });
   const retryTurn = usePersistCallback(() => {

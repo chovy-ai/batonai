@@ -8,6 +8,7 @@ interface ScrollAreaProps {
   behavior?: 'scroll' | 'auto' | 'always';
   viewportRef?: Ref<HTMLDivElement>;
   onScroll?: ComponentProps<'div'>['onScroll'];
+  onWheel?: ComponentProps<'div'>['onWheel'];
 }
 
 const scrollbar = 'flex touch-none select-none';
@@ -21,6 +22,7 @@ export const ScrollArea = memo(function ScrollArea({
   behavior = 'scroll',
   viewportRef,
   onScroll,
+  onWheel,
 }: ScrollAreaProps) {
   return (
     <Primitive.Root
@@ -31,6 +33,7 @@ export const ScrollArea = memo(function ScrollArea({
       <Primitive.Viewport
         ref={viewportRef}
         onScroll={onScroll}
+        onWheel={onWheel}
         role="region"
         aria-label={label}
         tabIndex={0}

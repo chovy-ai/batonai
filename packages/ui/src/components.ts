@@ -215,6 +215,7 @@ export {
 export {
   ConversationViewport,
   type ConversationViewportHandle,
+  type ConversationViewportPosition,
   type ConversationViewportProps,
 } from './components/conversation-transcript/conversation-viewport';
 export { ConversationWorkDisclosure } from './components/conversation-transcript/conversation-work-disclosure';

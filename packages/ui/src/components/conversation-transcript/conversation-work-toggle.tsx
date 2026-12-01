@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { type MouseEvent, memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { ChevronRight } from '../../icons';
 import { Button } from '../button/button';
@@ -13,7 +13,7 @@ export interface ConversationWorkToggleProps {
   timestamp?: string;
   /** Optional leading icon for the collapsed summary row. */
   icon?: ReactNode;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (open: boolean, trigger: HTMLButtonElement) => void;
 }
 
 export const ConversationWorkToggle = memo(function ConversationWorkToggle({
@@ -23,7 +23,9 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
   summary,
   onOpenChange,
 }: ConversationWorkToggleProps) {
-  const toggle = usePersistCallback(() => onOpenChange(!open));
+  const toggle = usePersistCallback((event: MouseEvent<HTMLButtonElement>) =>
+    onOpenChange(!open, event.currentTarget),
+  );
   return (
     <div
       data-slot="conversation-work-toggle"

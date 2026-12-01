@@ -42,6 +42,9 @@ export function useConversationHistory(
   const read = usePersistCallback(
     async (query: TurnNavigationQuery, focus?: { turnId: string; focus: boolean }) => {
       const sequence = ++intent.current;
+      if (!focus) {
+        viewport.current?.preservePosition(true);
+      }
       setLoading(true);
       setError(undefined);
       const result = await service.readTurnNavigation(sessionKey, {
@@ -67,7 +70,6 @@ export function useConversationHistory(
       }
       nextScroll.current = focus;
       view.history = next;
-      view.scrollTop = undefined;
       setRange(next);
     },
   );
@@ -88,7 +90,7 @@ export function useConversationHistory(
     ++intent.current;
     nextScroll.current = 'end';
     view.history = undefined;
-    view.scrollTop = undefined;
+    view.position = undefined;
     setError(undefined);
     setLoading(false);
     setRange(undefined);
