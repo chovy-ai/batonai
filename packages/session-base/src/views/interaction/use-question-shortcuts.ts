@@ -1,64 +1,54 @@
 import { usePersistCallback } from '@batonai/ui';
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect } from 'react';
+import type { KeyboardEvent } from 'react';
 
-function isTypingTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-  );
-}
-
-export function useQuestionShortcuts(
-  enabled: boolean,
-  disabled: boolean,
-  labels: readonly string[],
-  select: (value: string) => void,
-  confirm?: () => void,
-) {
-  const handle = usePersistCallback((event: KeyboardEvent) => {
+export function useQuestionShortcuts({
+  blocked,
+  options,
+  onSelect,
+  onConfirm,
+  ready,
+}: {
+  readonly blocked: boolean;
+  readonly options?: readonly { label: string }[];
+  readonly onSelect: (value: string) => void;
+  readonly onConfirm: () => void;
+  readonly ready: boolean;
+}) {
+  return usePersistCallback((event: KeyboardEvent<HTMLElement>) => {
+    const { key, target } = event;
     if (
-      !enabled ||
-      disabled ||
+      blocked ||
       event.defaultPrevented ||
-      event.isComposing ||
-      event.keyCode === 229 ||
+      event.nativeEvent.isComposing ||
+      event.nativeEvent.keyCode === 229 ||
+      event.repeat ||
       event.metaKey ||
       event.ctrlKey ||
       event.altKey ||
-      isTypingTarget(event.target)
+      event.shiftKey ||
+      !(target instanceof HTMLElement)
     ) {
       return;
     }
-    if (event.key === 'Enter' && confirm) {
+
+    if (key === 'Enter' && !target.closest('[data-slot=conversation-question-actions]')) {
       event.preventDefault();
-      confirm();
+      if (ready) {
+        onConfirm();
+      }
       return;
     }
-    const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : 0;
-    const label = digit > 0 ? labels[digit - 1] : undefined;
-    if (label) {
-      event.preventDefault();
-      select(label);
-    }
-  });
-  useEffect(() => {
-    if (!enabled) {
-      return;
-    }
-    window.addEventListener('keydown', handle);
-    return () => window.removeEventListener('keydown', handle);
-  }, [enabled]);
-  return usePersistCallback((event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (
-      !disabled &&
-      confirm &&
-      event.key === 'Enter' &&
-      !event.nativeEvent.isComposing &&
-      event.nativeEvent.keyCode !== 229
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target.isContentEditable
     ) {
+      return;
+    }
+    const option = /^[1-9]$/.test(key) ? options?.[Number(key) - 1] : undefined;
+    if (option) {
       event.preventDefault();
-      event.stopPropagation();
-      confirm();
+      onSelect(option.label);
     }
   });
 }

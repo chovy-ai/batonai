@@ -120,14 +120,42 @@ export const turnSchema = z
     completedAt: value.completed_at,
   }));
 
-export const approvalSchema = z.object({
-  tool: string,
-  command: string,
-  cwd: string,
-  paths: z.array(string),
-  reason: string,
-  input: z.unknown(),
+const codexApprovalInput = z.object({
+  threadId: z.string(),
+  turnId: z.string(),
+  itemId: z.string(),
+  availableDecisions: z.array(z.unknown()).nullish(),
 });
+
+export const approvalSchema = z
+  .object({
+    tool: string,
+    command: string,
+    cwd: string,
+    paths: z.array(string),
+    reason: string,
+    input: z.unknown(),
+  })
+  .transform((approval) => {
+    if (approval.tool !== 'command' && approval.tool !== 'file_change') {
+      return approval;
+    }
+    const input = codexApprovalInput.safeParse(approval.input);
+    if (!input.success) {
+      return approval;
+    }
+    const available = input.data.availableDecisions;
+    const decisions = (
+      [
+        ['accept', 'once'],
+        ['acceptForSession', 'session'],
+        ['decline', 'declined'],
+      ] as const
+    )
+      .filter(([decision]) => !available || available.includes(decision))
+      .map(([, scope]) => scope);
+    return { ...approval, decisions };
+  });
 
 export const questionSchema = z.object({
   questions: z.array(

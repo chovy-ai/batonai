@@ -288,9 +288,14 @@ export class SessionCommandManager extends Disposable {
     }
   }
 
-  async answer(interactionId: string, answer: Answer): Promise<void> {
+  async answer(interactionId: string, answer: Answer): Promise<'closed' | undefined> {
     const interaction = this.model.interactions.get(interactionId);
-    if (!interaction || interaction.answering || interaction.interaction.status !== 'pending') {
+    if (
+      !interaction?.canRespond ||
+      this.model.answering ||
+      this.model.sending ||
+      this.model.sync.status !== 'live'
+    ) {
       return;
     }
     runInAction(() => {
@@ -300,11 +305,26 @@ export class SessionCommandManager extends Disposable {
     try {
       await this.data.answerInteraction(interactionId, answer);
     } catch (error) {
-      runInAction(() => {
+      return runInAction(() => {
+        if (!interaction.canRespond) {
+          return;
+        }
+        const failure = this.data.describeError(error);
         interaction.answering = false;
-        interaction.error = this.data.describeError(error);
+        interaction.error = failure;
+        const closed =
+          failure.code === StatusCode.interactionNotPending ||
+          failure.code === StatusCode.agentSessionInteractionNotPending ||
+          failure.code === StatusCode.issueInteractionNotPending;
+        if (closed) {
+          interaction.closed = true;
+          interaction.questionDraft.clear();
+          interaction.questionIndex = 0;
+        }
+        return closed ? 'closed' : undefined;
       });
     }
+    return undefined;
   }
 
   async updateQueue(action: QueueAction, revision?: number): Promise<boolean> {

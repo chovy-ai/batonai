@@ -181,14 +181,16 @@ function writeInteraction(
       interaction.detached || !existing.interaction.detached
         ? interaction
         : { ...interaction, detached: true };
-    if (interaction.status !== 'pending') {
+    if (interaction.status !== 'pending' || interaction.detached) {
       existing.answering = false;
       existing.error = undefined;
+      existing.questionIndex = 0;
+      existing.questionDraft.clear();
     }
   }
   if (
     turn &&
-    ((interaction.kind === 'question' && seq !== undefined) || interaction.detached) &&
+    (seq !== undefined || replace) &&
     !turn.entries.some(
       (entry) => entry.type === 'interaction' && entry.id === interaction.interactionId,
     )

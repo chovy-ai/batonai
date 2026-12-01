@@ -19,6 +19,7 @@ import { observable, runInAction } from 'mobx';
 import { sameSubmitItem } from '../../common/same-submit-item';
 import type {
   ISessionBaseService,
+  QuestionDraft,
   SessionError,
   SessionHandlers,
   SessionOpenOptions,
@@ -151,12 +152,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   }
   getComposerPromptHistory(key: string): readonly string[] | undefined {
     const session = this.session(key);
-    if (
-      !session ||
-      [...session.interactions.values()].some(
-        ({ interaction }) => interaction.kind === 'question' && interaction.status === 'pending',
-      )
-    ) {
+    if (!session || session.activeQuestionId) {
       return undefined;
     }
     return session.orderedTurnIds.toReversed().flatMap((turnId) => {
@@ -196,12 +192,12 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       Boolean(session?.stoppingTurnId && session.stoppingTurnId === turnId) ||
       Boolean(session?.queue.prioritySubmissionId);
     const live = session?.sync.status === 'live';
-    const question =
-      session &&
-      [...session.interactions.values()].some(
-        ({ interaction }) => interaction.kind === 'question' && interaction.status === 'pending',
-      );
-    const ready = !sending && !question && (!session || live) && manager.canSend();
+    const ready =
+      !sending &&
+      !session?.activeQuestionId &&
+      !session?.answering &&
+      (!session || live) &&
+      manager.canSend();
     const queue = Boolean(live && session.capabilities.queue);
     const queueEditIssue = this.composerQueueEditIssue(key);
     const queueWritable = queue && !session?.queueUpdating && !session?.queue.prioritySubmissionId;
@@ -320,6 +316,8 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     if (
       !manager ||
       session?.sync.status !== 'live' ||
+      session.activeQuestionId ||
+      session.answering ||
       session.queueUpdating ||
       session.queue.prioritySubmissionId ||
       this.composerQueueEditIssue(key)
@@ -418,8 +416,13 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     requestId = crypto.randomUUID(),
     consumeEditor = false,
   ): boolean {
-    const commands = this.entries.get(key)?.manager.commands;
-    if (!commands?.stage(item, intent === 'send', requestId, consumeEditor)) {
+    const manager = this.entries.get(key)?.manager;
+    if (
+      !manager ||
+      manager.model.activeQuestionId ||
+      manager.model.answering ||
+      !manager.commands.stage(item, intent === 'send', requestId, consumeEditor)
+    ) {
       return false;
     }
     void this.command(key, (entry) =>
@@ -437,7 +440,50 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     void this.entries.get(key)?.manager.commands.interrupt(turnId);
   }
   answer(key: string, id: string, answer: Answer): void {
-    void this.entries.get(key)?.manager.commands.answer(id, answer);
+    if (this.composers.get(key)?.model.savingQueueEdit) {
+      return;
+    }
+    void this.command(key, async ({ manager }) => {
+      if ((await manager.commands.answer(id, answer)) === 'closed') {
+        manager.refresh(true);
+      }
+    });
+  }
+  selectQuestion(key: string, id: string): void {
+    const model = this.entries.get(key)?.manager.model;
+    if (model?.pendingQuestionIds.includes(id)) {
+      runInAction(() => {
+        model.selectedQuestionId = id;
+      });
+    }
+  }
+  setQuestionIndex(key: string, id: string, index: number): void {
+    const entry = this.entries.get(key)?.manager.model.interactions.get(id);
+    const request = entry?.interaction.request;
+    if (
+      entry?.canRespond &&
+      !entry.answering &&
+      request &&
+      'questions' in request &&
+      request.questions[index]
+    ) {
+      runInAction(() => {
+        entry.questionIndex = index;
+      });
+    }
+  }
+  setQuestionDraft(key: string, id: string, questionId: string, draft: QuestionDraft): void {
+    const entry = this.entries.get(key)?.manager.model.interactions.get(id);
+    const request = entry?.interaction.request;
+    if (
+      entry?.canRespond &&
+      !entry.answering &&
+      request &&
+      'questions' in request &&
+      request.questions.some((question) => question.id === questionId && !question.secret)
+    ) {
+      runInAction(() => entry.questionDraft.set(questionId, draft));
+    }
   }
   updateQueue(key: string, action: QueueAction, revision?: number): Promise<boolean> {
     return (

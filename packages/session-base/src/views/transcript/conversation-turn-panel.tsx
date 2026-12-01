@@ -152,6 +152,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
         const rowNode = (
           <ConversationTurnRow
             sessionKey={sessionKey}
+            readOnly={readOnly}
             row={row}
             finalItemId={finalItemId}
             turnId={turnId}

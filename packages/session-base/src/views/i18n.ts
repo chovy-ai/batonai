@@ -62,6 +62,15 @@ export const conversationMessages = defineMessages('session', {
     customAnswerAria: '{label}，自定义回答',
     customAnswerPlaceholder: '或输入补充说明…',
     questionsRegion: '智能体需要你补充信息',
+    openQuestion: '前往回答',
+    questionPosition: '第 {current} 题，共 {total} 题',
+    selectQuestionRequest: '问题请求 {number}',
+    interactionUnavailable: '请求已关闭',
+    interactionReconnecting: '正在同步请求状态…',
+    interactionReadOnly: '只读',
+    interactionExpired: '请求已撤回或过期',
+    detachedQuestion: '离线提问 · 重启后保留供追溯',
+    approvalUnavailable: '当前审批选项不可用',
 
     // List & archive & import
     statusRunning: '进行中',
@@ -204,6 +213,15 @@ export const conversationMessages = defineMessages('session', {
     customAnswerAria: '{label}, custom answer',
     customAnswerPlaceholder: 'Or type additional notes…',
     questionsRegion: 'Agent needs additional input',
+    openQuestion: 'Go to questions',
+    questionPosition: 'Question {current} of {total}',
+    selectQuestionRequest: 'Question request {number}',
+    interactionUnavailable: 'Request closed',
+    interactionReconnecting: 'Syncing request status…',
+    interactionReadOnly: 'Read only',
+    interactionExpired: 'Request withdrawn or expired',
+    detachedQuestion: 'Detached question · Preserved inline after daemon restart',
+    approvalUnavailable: 'The available decisions cannot be submitted here',
 
     // List & archive & import
     statusRunning: 'Running',

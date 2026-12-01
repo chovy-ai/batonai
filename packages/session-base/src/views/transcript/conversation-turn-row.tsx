@@ -15,6 +15,7 @@ import { ConversationUserMessage } from './conversation-user-message';
 
 interface ConversationTurnRowProps extends WorkEntryDisclosureProps {
   readonly sessionKey: string;
+  readonly readOnly?: boolean;
   readonly row: TurnRow;
   readonly finalItemId?: string;
   readonly turnId: string;
@@ -25,6 +26,7 @@ interface ConversationTurnRowProps extends WorkEntryDisclosureProps {
 
 export const ConversationTurnRow = observer(function ConversationTurnRow({
   sessionKey,
+  readOnly,
   row,
   finalItemId,
   turnId,
@@ -64,7 +66,14 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
     );
   }
   if (row.type === 'interaction') {
-    return <ConversationInteraction sessionKey={sessionKey} interactionId={row.id} />;
+    return (
+      <ConversationInteraction
+        sessionKey={sessionKey}
+        interactionId={row.id}
+        readOnly={readOnly}
+        inline
+      />
+    );
   }
   if (row.type === 'compaction') {
     return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;

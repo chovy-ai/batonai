@@ -9,18 +9,8 @@ import { observer } from 'mobx-react-lite';
 import { useMemo, useRef } from 'react';
 import { ISessionBaseService } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
-import { SessionPendingApprovals } from '../interaction/session-pending-approvals';
+import { SessionPendingInteractions } from '../interaction/session-pending-interactions';
 import { useSessionComposerActions } from './use-session-composer-actions';
-
-function queueEditFeedback(
-  issue: 'gone' | 'changed' | undefined,
-  t: typeof conversationMessages.t,
-) {
-  if (issue === 'gone') {
-    return t('queueEditGone');
-  }
-  return issue === 'changed' ? t('queueEditChanged') : undefined;
-}
 
 export const SessionComposer = observer(function SessionComposer({
   sessionKey,
@@ -44,6 +34,18 @@ export const SessionComposer = observer(function SessionComposer({
   const { turnId, queueEditIssue } = availability;
   const turn = turnId ? session?.turns.get(turnId) : undefined;
   const focusEditor = usePersistCallback(() => editorRef.current?.focus({ preventScroll: true }));
+  const restoreQuestionFocus = usePersistCallback(() => {
+    const editor = editorRef.current?.element;
+    requestAnimationFrame(() => {
+      if (
+        editor?.isConnected &&
+        editorRef.current?.element === editor &&
+        document.activeElement === document.body
+      ) {
+        focusEditor();
+      }
+    });
+  });
   const change = usePersistCallback((text: string) => service.setComposerText(sessionKey, text));
   const getPromptHistory = usePersistCallback(() => service.getComposerPromptHistory(sessionKey));
   const removeQuote = usePersistCallback(() => {
@@ -141,7 +143,8 @@ export const SessionComposer = observer(function SessionComposer({
   );
   const Controls = service.slots(sessionKey).composerControls,
     Tray = service.slots(sessionKey).composerTray;
-  const editFeedback = queueEditFeedback(queueEditIssue, t);
+  const editFeedback =
+    queueEditIssue && t(queueEditIssue === 'gone' ? 'queueEditGone' : 'queueEditChanged');
   const error =
     model.draftError?.message ??
     model.attachmentList.find((a) => a.error)?.error?.message ??
@@ -150,7 +153,11 @@ export const SessionComposer = observer(function SessionComposer({
     session?.commandError?.message;
   return (
     <div className="grid min-w-0 gap-2">
-      <SessionPendingApprovals sessionKey={sessionKey} readOnly={readOnly} />
+      <SessionPendingInteractions
+        sessionKey={sessionKey}
+        readOnly={readOnly}
+        onDismissFocus={restoreQuestionFocus}
+      />
       <ConversationComposer
         key={sessionKey}
         label={t('composeMessageLabel')}

@@ -84,6 +84,9 @@ export interface ISessionModel {
   readonly sending: boolean;
   readonly queueUpdating: boolean;
   readonly pendingApprovalIds: readonly string[];
+  readonly pendingQuestionIds: readonly string[];
+  readonly activeQuestionId?: string;
+  readonly answering: boolean;
   readonly commandError?: SessionError;
   readonly olderError?: SessionError;
 }
@@ -129,7 +132,15 @@ export interface IMessageModel {
 export interface IInteractionModel {
   readonly interaction: Interaction;
   readonly answering: boolean;
+  readonly closed: boolean;
   readonly error?: SessionError;
+  readonly questionIndex: number;
+  readonly questionDraft: ReadonlyMap<string, QuestionDraft>;
+}
+
+export interface QuestionDraft {
+  readonly selected: readonly string[];
+  readonly custom: string;
 }
 
 export interface IPendingMessageModel {
@@ -328,6 +339,9 @@ export interface ISessionBaseService extends BrandedService {
   resend(key: string, target: { pendingKey: string } | { turnId: string }): void;
   interrupt(key: string, turnId?: string): void;
   answer(key: string, id: string, answer: Answer): void;
+  selectQuestion(key: string, id: string): void;
+  setQuestionIndex(key: string, id: string, index: number): void;
+  setQuestionDraft(key: string, id: string, questionId: string, draft: QuestionDraft): void;
   updateQueue(key: string, action: QueueAction, revision?: number): Promise<boolean>;
   resumeQueue(key: string): void;
   pauseQueue(key: string): void;

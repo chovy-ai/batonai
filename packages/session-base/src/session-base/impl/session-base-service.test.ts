@@ -1,7 +1,11 @@
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { EmptyDispose } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
-import { IFileDataService, type SessionComposerDraft } from '@batonai/data-service';
+import {
+  IFileDataService,
+  type Interaction,
+  type SessionComposerDraft,
+} from '@batonai/data-service';
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { expect, it, vi } from 'vitest';
 import { envelope, turn } from '../../test-support/session-fixture.test';
@@ -394,6 +398,103 @@ it.each(['agent-session:chat', 'delegation:task'])(
       });
       expect(model?.pendingApprovalIds).toEqual([]);
       expect(model?.interactions.get('standalone')?.answering).toBe(false);
+    } finally {
+      container.dispose();
+    }
+  },
+);
+
+it.each(['conversation:chat', 'agent-session:chat'])(
+  'keeps ordinary question progress across route holds and clears it at resolution in %s',
+  async (key) => {
+    const { container, service } = harness();
+    const data = source();
+    const question: Interaction = {
+      interactionId: 'question',
+      turnId: turn.turnId,
+      kind: 'question',
+      status: 'pending',
+      detached: false,
+      createdAt: turn.startedAt,
+      request: {
+        questions: [
+          {
+            id: 'note',
+            header: '',
+            text: 'Note?',
+            options: [],
+            allowOther: true,
+            secret: false,
+            multiSelect: false,
+          },
+          {
+            id: 'secret',
+            header: '',
+            text: 'Secret?',
+            options: [],
+            allowOther: true,
+            secret: true,
+            multiSelect: false,
+          },
+        ],
+      },
+    };
+    data.load.mockResolvedValue({
+      turns: [{ turn, messages: [], events: [], interactions: [question] }],
+      hasOlderTurns: false,
+      lastSeq: 0,
+    });
+    let receive: ((push: SessionPush) => void) | undefined;
+    data.subscribe.mockImplementation((listener) => {
+      receive = listener;
+      return { ready: Promise.resolve(true), dispose() {} };
+    });
+    try {
+      const first = service.open(key, { source: data });
+      await service.ready(key);
+      const session = service.session(key);
+      const entry = session?.interactions.get('question');
+      expect(session?.turns.get(turn.turnId)?.rows).toContainEqual({
+        type: 'interaction',
+        id: 'question',
+      });
+      const draft = { selected: [], custom: 'a note with a trailing space ' };
+      service.setQuestionDraft(key, 'question', 'note', draft);
+      service.setQuestionDraft(key, 'question', 'secret', { selected: [], custom: 'ephemeral' });
+      service.setQuestionIndex(key, 'question', 1);
+      expect(service.send(key, { text: 'normal draft', files: [], paths: [] })).toBe(false);
+      first.dispose();
+      service.open(key, { source: data });
+      await service.ready(key);
+      expect(entry?.questionIndex).toBe(1);
+      expect(entry?.questionDraft.get('note')).toEqual(draft);
+      expect(entry?.questionDraft.has('secret')).toBe(false);
+      let reject!: (cause: Error) => void;
+      data.answerInteraction.mockImplementationOnce(
+        () =>
+          new Promise((_, rejectResponse) => {
+            reject = rejectResponse;
+          }),
+      );
+      service.answer(key, 'question', { status: 'cancelled' });
+      service.answer(key, 'question', { status: 'cancelled' });
+      expect(data.answerInteraction).toHaveBeenCalledTimes(1);
+      receive?.({
+        fromSeq: 1,
+        toSeq: 1,
+        events: [
+          {
+            ...envelope(1),
+            type: 'interaction.resolved',
+            payload: { ...question, status: 'answered' },
+          },
+        ],
+      });
+      reject(new Error('RPC reply arrived after the resolution push'));
+      await Promise.resolve();
+      expect(entry?.error).toBeUndefined();
+      expect(entry?.questionDraft.size).toBe(0);
+      expect(session?.activeQuestionId).toBeUndefined();
     } finally {
       container.dispose();
     }
