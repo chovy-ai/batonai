@@ -15,9 +15,15 @@ export function useComposerSubmission(
 ) {
   const multiline = props.value.includes('\n');
   const shortcut = props.sendShortcut ?? 'modifier_enter';
-  const action = getComposerShortcutAction(props.submitAction, props.secondaryAction);
+  const action = getComposerShortcutAction(
+    props.submitAction,
+    props.secondaryAction,
+    props.shortcutAction,
+  );
   const alternate =
-    props.sendShortcut && props.submitAction.intent !== 'stop' ? props.secondaryAction : undefined;
+    props.sendShortcut && props.submitAction.intent !== 'stop' && props.secondaryAction !== action
+      ? props.secondaryAction
+      : undefined;
   const onKeyDown = usePersistCallback((event: KeyboardEvent) => {
     if (readOnly) {
       return;

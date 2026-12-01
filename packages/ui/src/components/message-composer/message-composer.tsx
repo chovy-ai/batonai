@@ -36,6 +36,7 @@ export const MessageComposer = memo(function MessageComposer({
   shortcutKeys,
   alternateKeys,
   editorHandlesShortcuts,
+  shortcutAction: shortcutOverride,
 }: MessageComposerProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
@@ -53,7 +54,7 @@ export const MessageComposer = memo(function MessageComposer({
   const comment = appearance === 'comment';
   const dock = appearance !== 'default';
   const insetEditor = appearance === 'dock';
-  const shortcutAction = getComposerShortcutAction(submitAction, secondaryAction);
+  const shortcutAction = getComposerShortcutAction(submitAction, secondaryAction, shortcutOverride);
 
   const handleEditorScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
     const target = event.target;

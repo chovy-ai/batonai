@@ -193,6 +193,7 @@ export const ConversationComposer = memo(function ConversationComposer(
       shortcutKeys={submission.shortcutKeys}
       alternateKeys={submission.alternateKeys}
       editorHandlesShortcuts={Boolean(submission.onKeyDown)}
+      shortcutAction={props.shortcutAction}
       feedback={props.feedback}
     />
   );

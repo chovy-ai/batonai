@@ -95,7 +95,11 @@ export function getDisabledReason(action?: ComposerAction): string | false | und
 export function getComposerShortcutAction(
   action: ComposerAction,
   secondary?: ComposerAction,
+  override?: ComposerAction,
 ): ComposerAction | undefined {
+  if (override) {
+    return override;
+  }
   return action.intent === 'stop'
     ? secondary?.intent === 'send' || secondary?.intent === 'save'
       ? secondary

@@ -137,6 +137,8 @@ export interface ConversationComposerProps {
   stopAction?: ComposerAction;
   sendShortcut?: ComposerSendShortcut;
   onEditLatestQueued?: () => void;
+  /** Replaces the Mod+Enter target; see MessageComposer. */
+  shortcutAction?: ComposerAction;
   attachments?: readonly ComposerAttachment[];
   quote?: string;
   quoteSource?: string;
