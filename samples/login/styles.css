@@ -1,0 +1,259 @@
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --canvas: #f6f6f6;
+  --text: #0d0d0d;
+  --text-secondary: #414141;
+  --text-muted: #5d5d5d;
+  --accent: #0169cc;
+  --accent-text: #ffffff;
+  --accent-surface: #e5f3ff;
+  --danger: #e02e2a;
+  --danger-surface: #fff1f0;
+  --ring: rgb(13 13 13 / 10%);
+  --ring-strong: rgb(13 13 13 / 16%);
+  --font: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --shadow-card:
+    inset 0 0 0 0.4px rgb(13 13 13 / 8%),
+    0 0 0 0.4px rgb(13 13 13 / 8%),
+    0 16px 40px rgb(13 13 13 / 6%);
+  --shadow-control:
+    inset 0 0 0 0.4px var(--ring),
+    0 0 0 0.4px var(--ring);
+  --shadow-control-focus:
+    inset 0 0 0 0.5px var(--accent),
+    0 0 0 0.5px var(--accent);
+  --shadow-danger:
+    inset 0 0 0 0.5px var(--danger),
+    0 0 0 0.5px var(--danger);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--canvas);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.card {
+  width: min(100%, 420px);
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 32px 28px 28px;
+}
+
+.card-header {
+  margin-bottom: 24px;
+}
+
+.mark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 4px 16px no-repeat,
+    linear-gradient(135deg, #e5f3ff, #f4f4f4);
+  box-shadow:
+    inset 0 0 0 0.45px rgb(1 105 204 / 22%),
+    0 0 0 0.45px rgb(1 105 204 / 22%);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+
+.lede,
+.signed-in p,
+.form-status {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 18px;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  color: var(--text);
+  background: #fff;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--shadow-control);
+}
+
+input::placeholder {
+  color: #8a8a8a;
+}
+
+input:focus {
+  outline: none;
+  box-shadow: var(--shadow-control-focus);
+}
+
+input[aria-invalid="true"] {
+  box-shadow: var(--shadow-danger);
+  background: var(--danger-surface);
+}
+
+.password-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.ghost-button,
+.text-button,
+.submit {
+  border: 0;
+  background: transparent;
+}
+
+.ghost-button {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text);
+  background: #f3f3f3;
+  box-shadow: var(--shadow-control);
+}
+
+.ghost-button:focus-visible,
+.text-button:focus-visible,
+.submit:focus-visible,
+.remember input:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-control-focus);
+}
+
+.text-button {
+  padding: 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-weight: 450;
+}
+
+.remember input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.submit {
+  height: 40px;
+  border-radius: 10px;
+  color: var(--accent-text);
+  background: var(--accent);
+  font-weight: 560;
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.form-status.is-error {
+  color: var(--danger);
+}
+
+.form-status.is-info {
+  color: var(--text-secondary);
+}
+
+.signed-in {
+  display: grid;
+  gap: 12px;
+}
+
+.signed-in[hidden],
+.form[hidden],
+.field-error[hidden] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 28px 20px 22px;
+  }
+}
