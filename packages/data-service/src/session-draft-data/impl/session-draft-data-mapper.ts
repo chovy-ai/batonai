@@ -35,6 +35,7 @@ const draft: z.ZodType<SessionComposerDraft> = z.lazy(() =>
   z.object({
     ...content,
     mentions,
+    quote: z.string().optional(),
     pastedFileIds: z.array(z.string()).optional(),
     extra: z.unknown().optional(),
     queueEdit: z

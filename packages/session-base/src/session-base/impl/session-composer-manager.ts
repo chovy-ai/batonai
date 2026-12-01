@@ -15,6 +15,7 @@ export class SessionComposerManager extends Disposable {
   static readonly deps = [IFileDataService, IHostFileService] as const;
   readonly model = new SessionComposerModel();
   readonly uploads = new Map<string, AbortController>();
+  private readonly previews = new Map<string, AbortController>();
   disposed = false;
   constructor(
     public key: string,
@@ -50,6 +51,9 @@ export class SessionComposerManager extends Disposable {
     runInAction(() => {
       this.options.textChanged?.(this.model.text, text);
       this.model.text = text;
+      if (!text) {
+        this.model.mentions = undefined;
+      }
     });
   }
   setMentions(mentions: SubmitItem['mentions']): void {
@@ -57,9 +61,17 @@ export class SessionComposerManager extends Disposable {
       this.model.mentions = mentions;
     });
   }
+  setQuote(quote?: string): void {
+    if (!editorLocked(this.model) && !this.model.queueEdit) {
+      runInAction(() => {
+        this.model.quote = quote?.trim() || undefined;
+      });
+    }
+  }
   capture(): SessionComposerDraft {
     return {
       text: this.model.text,
+      quote: this.model.quote,
       mentions: this.model.mentions,
       files: this.model.attachmentList.flatMap((a) => (a.file ? [a.file] : [])),
       paths: [...this.model.paths.values()],
@@ -92,7 +104,7 @@ export class SessionComposerManager extends Disposable {
     return (
       !editorLocked(m) &&
       (this.options.canSend?.() ?? true) &&
-      Boolean(m.text.trim() || m.attachments.size || m.paths.size) &&
+      Boolean(m.text.trim() || m.quote || m.attachments.size || m.paths.size) &&
       m.attachments.size <= 20 &&
       m.attachmentList.every((a) => a.status === 'ready')
     );
@@ -100,7 +112,12 @@ export class SessionComposerManager extends Disposable {
   item(): SubmitItem {
     const d = this.capture();
     const item = {
-      text: d.text,
+      text: d.quote
+        ? `${d.quote
+            .split(/\r?\n/)
+            .map((line) => `> ${line}`)
+            .join('\n')}\n\n${d.text}`
+        : d.text,
       files: [...d.files],
       paths: [...d.paths],
       mentions: d.mentions?.filter((mention) => d.text.includes(`@${mention.name}`)),
@@ -142,11 +159,13 @@ export class SessionComposerManager extends Disposable {
     });
   }
   clear(): void {
+    this.cancelPreviews();
     for (const attachment of this.model.attachments.values()) {
       revokePreviewUrl(attachment.previewUrl);
     }
     runInAction(() => {
       this.model.text = '';
+      this.model.quote = undefined;
       this.model.mentions = undefined;
       this.model.attachments.clear();
       this.model.paths.clear();
@@ -161,6 +180,7 @@ export class SessionComposerManager extends Disposable {
     runInAction(() => {
       this.clear();
       this.model.text = draft.text;
+      this.model.quote = draft.quote;
       this.model.mentions = draft.mentions;
       this.options.restoreExtra?.(draft.extra);
       this.model.queueEdit = draft.queueEdit;
@@ -185,6 +205,40 @@ export class SessionComposerManager extends Disposable {
       status: 'ready',
       progress: 1,
     });
+    if (foldedPaste || isMedia(file.mimeType)) {
+      void this.loadPreview(key, file, foldedPaste);
+    }
+  }
+  private async loadPreview(key: string, file: FileRef, foldedPaste: boolean): Promise<void> {
+    const controller = new AbortController();
+    this.previews.set(key, controller);
+    try {
+      const blob = await this.files.readFile(file.fileId, controller.signal);
+      if (foldedPaste) {
+        const text = await blob.text();
+        if (!controller.signal.aborted) {
+          this.updateAttachment(this, key, {
+            previewText: text.slice(0, 240),
+            charCount: text.length,
+          });
+        }
+      } else if (!controller.signal.aborted) {
+        const previewUrl = createMediaPreviewUrl(blob, file.mimeType);
+        this.updateAttachment(this, key, { previewUrl });
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        this.updateAttachment(this, key, { error: describeError(error) });
+      }
+    } finally {
+      this.previews.delete(key);
+    }
+  }
+  private cancelPreviews(): void {
+    for (const controller of this.previews.values()) {
+      controller.abort();
+    }
+    this.previews.clear();
   }
   beginQueueEdit(submissionId: string, revision: number, item: SubmitItem): boolean {
     if (
@@ -251,6 +305,7 @@ export class SessionComposerManager extends Disposable {
   }
   override dispose(): void {
     this.disposed = true;
+    this.cancelPreviews();
     for (const c of this.uploads.values()) {
       c.abort();
     }
@@ -290,7 +345,7 @@ export class SessionComposerManager extends Disposable {
       const text =
         attachment.pastedText ??
         (attachment.file ? await this.readPastedText(this, key, attachment.file.fileId) : '');
-      if (!text || this.disposed || this.model.attachments.get(key) !== attachment) {
+      if (!text || this.disposed || editorLocked(this.model) || !this.model.attachments.has(key)) {
         return false;
       }
       runInAction(() => {
@@ -452,6 +507,7 @@ export class SessionComposerManager extends Disposable {
       return;
     }
     this.uploads.get(key)?.abort();
+    this.previews.get(key)?.abort();
     revokePreviewUrl(this.model.attachments.get(key)?.previewUrl);
     runInAction(() => {
       this.model.attachments.delete(key);
@@ -463,8 +519,12 @@ function pathKind(file: File): 'directory' | 'file' {
   return file.type === 'application/x-directory' ? 'directory' : 'file';
 }
 
-function createMediaPreviewUrl(file: File): string | undefined {
-  if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+function isMedia(mimeType: string): boolean {
+  return mimeType.startsWith('image/') || mimeType.startsWith('video/');
+}
+
+function createMediaPreviewUrl(file: Blob, mimeType = file.type): string | undefined {
+  if (!isMedia(mimeType)) {
     return undefined;
   }
   if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {

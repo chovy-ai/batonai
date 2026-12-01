@@ -2,13 +2,13 @@ import type { KeyboardEvent } from 'react';
 import { cn } from '../../lib/cn';
 import type { ComposerAction } from './composer-action-button';
 
-export function isEditableField(element: Element): boolean {
+function isEditableField(element: Element): boolean {
   return element instanceof HTMLTextAreaElement
     ? !element.disabled && !element.readOnly
     : element instanceof HTMLElement && element.isContentEditable;
 }
 
-export function isComposerSubmitEvent(event: KeyboardEvent<HTMLFieldSetElement>): boolean {
+function isComposerSubmitEvent(event: KeyboardEvent<HTMLFieldSetElement>): boolean {
   return (
     !event.defaultPrevented &&
     event.key === 'Enter' &&
@@ -18,6 +18,26 @@ export function isComposerSubmitEvent(event: KeyboardEvent<HTMLFieldSetElement>)
     !event.nativeEvent.isComposing &&
     event.nativeEvent.keyCode !== 229
   );
+}
+
+export function submitFromEditor(
+  event: KeyboardEvent<HTMLFieldSetElement>,
+  action: ComposerAction | undefined,
+  editor: HTMLElement | null,
+): void {
+  if (!action || !isComposerSubmitEvent(event)) {
+    return;
+  }
+  const field =
+    event.target instanceof Element && event.target.closest('textarea, [contenteditable]');
+  if (!field || !editor?.contains(field) || !isEditableField(field)) {
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat && action.status === 'ready') {
+    action.onActivate();
+  }
 }
 
 export function composerSurfaceClassName(dock: boolean, active: boolean): string {

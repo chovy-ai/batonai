@@ -8,7 +8,9 @@ import { SessionTranscript } from '@batonai/session-base/views';
 import { usePersistCallback } from '@batonai/ui';
 import {
   Button,
+  type ComposerEditorHandle,
   ConversationLayout,
+  ConversationSelection,
   DetailLayout,
   PageHeader,
   PropertyList,
@@ -18,9 +20,10 @@ import {
 } from '@batonai/ui/components';
 import { ArrowLeft, PanelLeft, PanelRight } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
 import { AgentNewChatPage } from './agent-new-chat-page';
+import { useAgentChatComposerContext } from './use-agent-chat-composer-context';
 
 const slots = { delegation: DelegationEntry };
 
@@ -50,6 +53,14 @@ export const AgentChatDetail = observer(function AgentChatDetail({
   const sessionKey = sessionId ? `agent-session:${sessionId}` : `agent-chat-new:${agentId}`;
   const singlePane = useConversationSplitContext()?.isSinglePane;
   const readOnly = Boolean(agent?.archivedAt || chat?.archived);
+  const editorRef = useRef<ComposerEditorHandle>(null);
+  const settings = useAgentChatComposerContext(agentId, sessionId);
+  const quote = usePersistCallback((text: string) => {
+    if (sessionId && !readOnly) {
+      service.setChatQuote(sessionId, text);
+      editorRef.current?.focus({ preventScroll: true });
+    }
+  });
   const [resourcesFor, setResourcesFor] = useState<string>();
   const resourcesOpen = resourcesFor === sessionKey;
   const changeResources = usePersistCallback((open: boolean) =>
@@ -121,17 +132,24 @@ export const AgentChatDetail = observer(function AgentChatDetail({
         <ConversationLayout
           key={sessionKey}
           transcript={
-            <SessionTranscript
-              sessionKey={sessionKey}
-              tabScope={tabScope}
-              slots={slots}
-              readOnly={readOnly}
-            />
+            <ConversationSelection onQuote={readOnly ? undefined : quote}>
+              <SessionTranscript
+                sessionKey={sessionKey}
+                tabScope={tabScope}
+                slots={slots}
+                readOnly={readOnly}
+              />
+            </ConversationSelection>
           }
           composer={
             <>
               <DelegationRunningBar kind="agent" id={sessionId} />
-              <DelegationComposer sessionKey={sessionKey} readOnly={readOnly} />
+              <DelegationComposer
+                sessionKey={sessionKey}
+                readOnly={readOnly}
+                context={settings}
+                editorRef={editorRef}
+              />
             </>
           }
         />

@@ -6,6 +6,7 @@ export interface SessionComposerDraft {
   readonly files: readonly FileRef[];
   readonly paths: readonly PathRef[];
   readonly mentions?: SubmitItem['mentions'];
+  readonly quote?: string;
   readonly pastedFileIds?: readonly string[];
   /** Opaque caller-owned state; the common composer only retains and restores it. */
   readonly extra?: unknown;

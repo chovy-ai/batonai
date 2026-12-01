@@ -184,7 +184,7 @@ export function useComposerReferences({
     const { draft, start, end } = activeQuery;
     const after = draft.slice(end);
     const inserted = `${draft.slice(0, start)}@${option.label}`;
-    const separator = /^\s/.test(after) ? '' : ' ';
+    const separator = /^[ \t]/.test(after) ? '' : ' ';
     close();
     focusEditor();
     const text = inserted + separator + after;
@@ -192,6 +192,8 @@ export function useComposerReferences({
     if (onReferenceSelect) {
       if (text !== value) {
         nextCaret.current = { value: text, offset };
+      } else {
+        editorRef.current?.setSelectionRange(offset, offset);
       }
       onReferenceSelect({ id, label: option.label, offset: start, text });
     } else {
@@ -220,11 +222,10 @@ export function useComposerReferences({
         event.preventDefault();
         close();
         break;
-      case 'Tab':
       case 'ArrowLeft':
       case 'ArrowRight':
         event.preventDefault();
-        moveCategory(key === 'ArrowLeft' || event.shiftKey ? -1 : 1);
+        moveCategory(key === 'ArrowLeft' ? -1 : 1);
         break;
       case 'ArrowUp':
       case 'ArrowDown':
@@ -235,17 +236,19 @@ export function useComposerReferences({
   }
 
   const onKeyDown = usePersistCallback((event: KeyboardEvent) => {
-    if (!activeQuery || composing.current || event.isComposing || event.altKey) {
+    if (!activeQuery || composing.current || event.altKey) {
       return;
     }
     const { key } = event;
     const command = event.metaKey || event.ctrlKey;
-    if (key === 'Enter' && !event.shiftKey) {
+    if (key === 'Tab' && !command && (event.shiftKey || !selected)) {
+      close();
+    } else if ((key === 'Enter' || (key === 'Tab' && !command)) && !event.shiftKey) {
       event.preventDefault();
-      if (selected && !command) {
+      if (selected && !command && !event.repeat) {
         selectOption(selected.item.value);
       }
-    } else if (!command && (!event.shiftKey || key === 'Tab')) {
+    } else if (!command && !event.shiftKey) {
       handleNavigation(event);
     }
   });

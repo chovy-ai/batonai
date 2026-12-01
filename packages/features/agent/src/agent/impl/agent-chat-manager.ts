@@ -218,19 +218,24 @@ export class AgentChatManager extends Disposable {
     const composer = this.composerHolds.has(key) ? this.sessions.composer(key) : undefined;
     if (composer && !composer.queueEdit) {
       return (
-        composer.text.trim() || (composer.attachments.size || composer.paths.size ? '' : undefined)
+        composer.text.trim() ||
+        (composer.quote || composer.attachments.size || composer.paths.size ? '' : undefined)
       );
     }
     try {
       const saved = this.storage.read(key);
       const draft = saved?.queueEdit?.original ?? saved;
       return (
-        draft?.text.trim() || (draft && (draft.files.length || draft.paths.length) ? '' : undefined)
+        draft?.text.trim() ||
+        (draft && (draft.quote || draft.files.length || draft.paths.length) ? '' : undefined)
       );
     } catch (cause) {
       globalThis.reportError(new Error('Unable to read agent chat draft preview', { cause }));
       return undefined;
     }
+  }
+  setQuote(sessionId: string, text: string): void {
+    this.sessions.setComposerQuote(`agent-session:${sessionId}`, text);
   }
   async chooseDirectory(agentId: string): Promise<void> {
     const model = this.draft(agentId);

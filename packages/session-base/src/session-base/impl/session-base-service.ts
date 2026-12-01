@@ -97,6 +97,29 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   setComposerText(key: string, text: string): void {
     this.composerManager(key).setText(text);
   }
+  setComposerQuote(key: string, quote?: string): void {
+    this.composerManager(key).setQuote(quote);
+  }
+  getComposerPromptHistory(key: string): readonly string[] | undefined {
+    const session = this.session(key);
+    if (
+      !session ||
+      [...session.interactions.values()].some(
+        ({ interaction }) => interaction.kind === 'question' && interaction.status === 'pending',
+      )
+    ) {
+      return undefined;
+    }
+    return session.orderedTurnIds.toReversed().flatMap((turnId) => {
+      const ids = session.turns.get(turnId)?.messageIds ?? [];
+      return ids.toReversed().flatMap((id) => {
+        const message = session.messages.get(id)?.message;
+        return message?.role === 'user' && !message.kind && message.text.trim()
+          ? [message.text]
+          : [];
+      });
+    });
+  }
   setComposerMentions(key: string, mentions: SubmitItem['mentions']): void {
     this.composerManager(key).setMentions(mentions);
   }

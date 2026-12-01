@@ -38,6 +38,7 @@ export interface SessionComposerOptions {
 }
 export interface ISessionComposerModel {
   readonly text: string;
+  readonly quote?: string;
   readonly mentions?: SubmitItem['mentions'];
   readonly attachments: ReadonlyMap<string, SessionComposerAttachment>;
   readonly paths: ReadonlyMap<string, PathRef>;

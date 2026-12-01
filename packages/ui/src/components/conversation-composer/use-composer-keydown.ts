@@ -10,24 +10,26 @@ export function useComposerKeydown(
   commands: PickerKeys,
   references: PickerKeys,
   cancel?: () => void,
+  history?: (event: KeyboardEvent) => void,
 ) {
   return usePersistCallback((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (commands.open) {
       commands.onKeyDown(event);
-    }
-    if (!event.defaultPrevented) {
+    } else if (references.open) {
       references.onKeyDown(event);
     }
-    if (
-      !event.defaultPrevented &&
-      event.key === 'Escape' &&
-      !event.isComposing &&
-      event.keyCode !== 229 &&
-      cancel
-    ) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    if (event.key === 'Escape' && cancel) {
       event.preventDefault();
       event.stopPropagation();
       cancel();
+    } else if (!commands.open && !references.open) {
+      history?.(event);
     }
   });
 }

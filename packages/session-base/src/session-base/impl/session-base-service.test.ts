@@ -244,6 +244,24 @@ it('preserves mention identity through queue editing and restoring the original 
     container.dispose();
   }
 });
+it('keeps a quoted selection in its draft and submits it as a Markdown quote', () => {
+  const { container, service } = harness();
+  try {
+    service.initComposer('chat', {});
+    service.setComposerText('chat', 'My reply');
+    service.setComposerQuote('chat', '  Selected line\nNext line  ');
+    const draft = service.captureComposer('chat');
+    service.initComposer('other', {});
+    expect(service.composer('other').quote).toBeUndefined();
+    service.releaseComposer('chat');
+    service.initComposer('chat', { store: { read: () => draft, save() {}, remove() {} } });
+    expect(service.composer('chat').text).toBe('My reply');
+    expect(service.stageComposer('chat')?.text).toBe('> Selected line\n> Next line\n\nMy reply');
+    expect(service.composer('chat').quote).toBeUndefined();
+  } finally {
+    container.dispose();
+  }
+});
 it('keeps the original composer when moving its persisted draft fails', () => {
   const { container, service } = harness();
   try {

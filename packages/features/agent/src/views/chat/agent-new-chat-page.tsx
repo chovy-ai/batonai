@@ -5,6 +5,7 @@ import { Button, ConversationWelcome, TruncatedText } from '@batonai/ui/componen
 import { FolderOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
+import { useAgentChatComposerContext } from './use-agent-chat-composer-context';
 export const AgentNewChatPage = observer(function AgentNewChatPage({
   agentId,
   onOpen,
@@ -15,6 +16,7 @@ export const AgentNewChatPage = observer(function AgentNewChatPage({
   const service = useService(IAgentService),
     model = service.newChat(agentId),
     agent = service.agent(agentId);
+  const settings = useAgentChatComposerContext(agentId);
   const choose = usePersistCallback(() => {
     void service.chooseChatDirectory(agentId);
   });
@@ -38,6 +40,7 @@ export const AgentNewChatPage = observer(function AgentNewChatPage({
               sessionKey={`agent-chat-new:${agentId}`}
               readOnly={model.creating || !model.cwd || Boolean(agent?.archivedAt)}
               onSubmit={send}
+              context={settings}
             />
           </div>
           {model.error && (

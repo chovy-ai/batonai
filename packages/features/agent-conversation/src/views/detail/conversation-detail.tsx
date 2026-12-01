@@ -58,10 +58,7 @@ export const ConversationDetail = observer(function ConversationDetail({
   const editorRef = useRef<ComposerEditorHandle>(null);
   const quote = usePersistCallback((text: string) => {
     service.setQuote(conversationId, text);
-    const editor = editorRef.current;
-    const end = editor?.value.length ?? 0;
-    editor?.focus();
-    editor?.setSelectionRange(end, end);
+    editorRef.current?.focus({ preventScroll: true });
   });
   const missing = service.isMissing(conversationId);
   const canShowComposer =

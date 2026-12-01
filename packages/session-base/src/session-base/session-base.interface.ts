@@ -263,6 +263,9 @@ export interface ISessionBaseService extends BrandedService {
   initComposer(key: string, options: SessionComposerOptions): IDisposable;
   composer(key: string): ISessionComposerModel;
   setComposerText(key: string, text: string): void;
+  setComposerQuote(key: string, quote?: string): void;
+  /** Loaded user prompts, newest first. Returns undefined while a question is pending. */
+  getComposerPromptHistory(key: string): readonly string[] | undefined;
   setComposerMentions(key: string, mentions: SubmitItem['mentions']): void;
   addComposerFiles(key: string, files: readonly File[]): void;
   removeComposerAttachment(key: string, attachmentKey: string): void;

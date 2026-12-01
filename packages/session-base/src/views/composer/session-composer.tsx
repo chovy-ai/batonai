@@ -26,6 +26,11 @@ export const SessionComposer = observer(function SessionComposer({
   const running = turn?.turn.status === 'running';
   const ready = !readOnly && service.canSendComposer(sessionKey);
   const change = usePersistCallback((text: string) => service.setComposerText(sessionKey, text));
+  const getPromptHistory = usePersistCallback(() => service.getComposerPromptHistory(sessionKey));
+  const removeQuote = usePersistCallback(() => {
+    service.setComposerQuote(sessionKey);
+    presentation?.editorRef?.current?.focus({ preventScroll: true });
+  });
   const files = usePersistCallback((files: readonly File[]) =>
     service.addComposerFiles(sessionKey, files),
   );
@@ -112,15 +117,19 @@ export const SessionComposer = observer(function SessionComposer({
     <div className="grid min-w-0 gap-2">
       <SessionPendingApprovals sessionKey={sessionKey} readOnly={readOnly} />
       <ConversationComposer
+        key={sessionKey}
         label={t('composeMessageLabel')}
         placeholder={t('composerPlaceholder')}
         {...presentation}
         value={model.text}
         onValueChange={change}
+        getPromptHistory={getPromptHistory}
         readOnly={readOnly || model.savingQueueEdit || model.queueEdit?.saved}
         submitAction={submitAction}
         secondaryAction={secondaryAction}
         attachments={attachments}
+        quote={presentation?.quote ?? model.quote}
+        onRemoveQuote={presentation?.onRemoveQuote ?? (model.quote ? removeQuote : undefined)}
         onFilesAdded={files}
         onRemoveAttachment={remove}
         onFoldPaste={fold}

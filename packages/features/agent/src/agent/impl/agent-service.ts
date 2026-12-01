@@ -138,6 +138,9 @@ export class AgentService extends Disposable implements IAgentService {
   startChat(id: string, cwd: string, item?: SubmitItem) {
     return this.chatManager.startChat(id, cwd, item);
   }
+  setChatQuote(sessionId: string, text: string): void {
+    this.chatManager.setQuote(sessionId, text);
+  }
   renameChat(agentId: string, id: string, title: string): void {
     void this.chatManager.change(agentId, id, { title });
   }

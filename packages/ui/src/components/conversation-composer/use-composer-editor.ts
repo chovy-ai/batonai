@@ -1,5 +1,9 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { $getSelection, SKIP_DOM_SELECTION_TAG, SKIP_SCROLL_INTO_VIEW_TAG } from 'lexical';
+import {
+  $createRangeSelectionFromDom,
+  SKIP_DOM_SELECTION_TAG,
+  SKIP_SCROLL_INTO_VIEW_TAG,
+} from 'lexical';
 import { useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { $composerSelection, $setComposerSelection } from './composer-editor-selection';
@@ -31,15 +35,23 @@ export function useComposerEditor(props: ComposerEditorProps) {
         return snapshot.current.end;
       },
       focus(options) {
-        editor.getRootElement()?.focus(options);
-        editor.update(
-          () => {
-            if (!$getSelection()) {
-              $setComposerSelection(snapshot.current.end, snapshot.current.end);
-            }
-          },
-          { tag: SKIP_SCROLL_INTO_VIEW_TAG },
-        );
+        const root = editor.getRootElement();
+        if (!root) {
+          return;
+        }
+        const document = root.ownerDocument;
+        if (
+          document.activeElement === root &&
+          root.contains(document.getSelection()?.anchorNode ?? null)
+        ) {
+          return;
+        }
+        const { start, end } = snapshot.current;
+        root.focus(options);
+        editor.update(() => $setComposerSelection(start, end), {
+          discrete: true,
+          tag: SKIP_SCROLL_INTO_VIEW_TAG,
+        });
       },
       setSelectionRange(start, end) {
         snapshot.current.start = start;
@@ -51,6 +63,37 @@ export function useComposerEditor(props: ComposerEditorProps) {
         });
       },
     }),
+    [editor],
+  );
+  useLayoutEffect(
+    () =>
+      editor.registerRootListener((root) => {
+        if (!root) {
+          return;
+        }
+        // A pointer can leave before Lexical receives the browser's last selectionchange.
+        const rememberCaret = () => {
+          const selection = root.ownerDocument.getSelection();
+          if (
+            !root.contains(selection?.anchorNode ?? null) ||
+            !root.contains(selection?.focusNode ?? null)
+          ) {
+            return;
+          }
+          editor.getEditorState().read(
+            () => {
+              const range = $createRangeSelectionFromDom(selection, editor);
+              const offsets = $composerSelection($composerTextMap(), range);
+              if (offsets) {
+                Object.assign(snapshot.current, offsets);
+              }
+            },
+            { editor },
+          );
+        };
+        root.addEventListener('blur', rememberCaret, true);
+        return () => root.removeEventListener('blur', rememberCaret, true);
+      }),
     [editor],
   );
   useImperativeHandle(props.ref, () => handle, [handle]);

@@ -128,6 +128,8 @@ export interface ConversationComposerProps {
   onValueChange: (value: string) => void;
   placeholder?: string;
   readOnly?: boolean;
+  /** Newest first, from the current conversation. Unavailable while answering a question. */
+  getPromptHistory?: () => readonly string[] | undefined;
   editing?: { label: string; cancelLabel: string; onCancel: () => void; disabled?: boolean };
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;

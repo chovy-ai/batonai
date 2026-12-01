@@ -227,6 +227,7 @@ export interface IAgentService extends BrandedService {
   openNewChat(agentId: string): IDisposable;
   chooseChatDirectory(agentId: string): Promise<void>;
   startChat(agentId: string, cwd: string, item?: SubmitItem): Promise<string | undefined>;
+  setChatQuote(sessionId: string, text: string): void;
   renameChat(agentId: string, sessionId: string, title: string): void;
   archiveChat(agentId: string, sessionId: string, archived: boolean): void;
   deleteChat(agentId: string, sessionId: string): void;
