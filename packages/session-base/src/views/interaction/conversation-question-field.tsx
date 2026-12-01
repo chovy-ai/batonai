@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { ConversationQuestionChoices, Input } from '@batonai/ui/components';
-import { ListChecks, Lock, Question } from '@batonai/ui/icons';
+import { Collapsible, ConversationQuestionChoices, Input } from '@batonai/ui/components';
+import { ChevronDown, ChevronRight, Lock, Question } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useMemo } from 'react';
 import { ISessionBaseService, type QuestionDraft } from '../../session-base/session-base.interface';
@@ -12,6 +12,8 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
   interactionId,
   questionId,
   index,
+  expanded,
+  onExpandedChange,
   draft,
   disabled,
   onSelect,
@@ -21,6 +23,8 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
   readonly interactionId: string;
   readonly questionId: string;
   readonly index: number;
+  readonly expanded: boolean;
+  readonly onExpandedChange: (open: boolean) => void;
   readonly draft: QuestionDraft;
   readonly disabled: boolean;
   readonly onSelect: (value: string) => void;
@@ -46,7 +50,67 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
     return null;
   }
   const label = question.text || question.header || t('answerFallback');
-  const PromptIcon = question.secret ? Lock : question.multiSelect ? ListChecks : Question;
+  const PromptIcon = question.secret ? Lock : Question;
+  const optionsAndInput = (
+    <>
+      <ConversationQuestionChoices
+        label={label}
+        options={choices}
+        selected={draft.selected}
+        multiSelect={question.multiSelect}
+        showShortcuts={question.multiSelect}
+        disabled={disabled}
+        onToggle={onSelect}
+      />
+      {(question.allowOther || choices.length === 0) && (
+        <Input
+          appearance={choices.length ? 'inline' : 'default'}
+          size="sm"
+          aria-label={t('customAnswerAria', { label })}
+          type={question.secret ? 'password' : 'text'}
+          autoComplete={question.secret ? 'off' : undefined}
+          placeholder={t('customAnswerPlaceholder')}
+          value={draft.custom}
+          onChange={textChange}
+          disabled={disabled}
+        />
+      )}
+    </>
+  );
+  const count = t('questionPosition', { current: index + 1, total: questions.length });
+  if (question.multiSelect) {
+    const heading = question.header?.trim();
+    const title = heading && heading !== label ? heading : t('multipleChoice');
+    const Chevron = expanded ? ChevronDown : ChevronRight;
+    return (
+      <Collapsible
+        appearance="plain"
+        open={expanded}
+        onOpenChange={onExpandedChange}
+        showIndicator={false}
+        title={title}
+        subtitle={expanded ? undefined : label}
+        summary={
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 text-caption text-muted-foreground">
+            {questions.length > 1 && (
+              <span aria-hidden="true">
+                {index + 1}/{questions.length}
+              </span>
+            )}
+            <span className="sr-only">{count}</span>
+            <Chevron size={14} aria-hidden="true" />
+          </span>
+        }
+      >
+        <div className="grid min-w-0 gap-1">
+          <p className="px-2 text-label text-foreground" dir="auto">
+            {label}
+          </p>
+          {optionsAndInput}
+        </div>
+      </Collapsible>
+    );
+  }
   return (
     <div className="@container grid min-w-0 gap-2">
       <div className="flex min-h-5.5 min-w-0 items-start justify-between gap-2 px-0.5">
@@ -67,32 +131,8 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
           {index + 1}/{questions.length}
         </span>
       </div>
-      <span className="sr-only">
-        {t('questionPosition', { current: index + 1, total: questions.length })}
-      </span>
-      {choices.length > 0 && (
-        <ConversationQuestionChoices
-          label={label}
-          options={choices}
-          selected={draft.selected}
-          multiSelect={question.multiSelect}
-          disabled={disabled}
-          onToggle={onSelect}
-        />
-      )}
-      {(question.allowOther || choices.length === 0) && (
-        <Input
-          appearance={choices.length ? 'inline' : 'default'}
-          size="sm"
-          aria-label={t('customAnswerAria', { label })}
-          type={question.secret ? 'password' : 'text'}
-          autoComplete={question.secret ? 'off' : undefined}
-          placeholder={t('customAnswerPlaceholder')}
-          value={draft.custom}
-          onChange={textChange}
-          disabled={disabled}
-        />
-      )}
+      <span className="sr-only">{count}</span>
+      {optionsAndInput}
     </div>
   );
 });

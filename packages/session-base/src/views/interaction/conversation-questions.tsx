@@ -53,6 +53,11 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   const current = questions?.[page];
   const draftFor = (question: { id: string; secret: boolean }) =>
     (question.secret ? secretDrafts : entry?.questionDraft)?.get(question.id) ?? emptyDraft;
+  const [collapsedId, setCollapsedId] = useState<string>();
+  const expanded = !current || collapsedId !== current.id;
+  const changeExpanded = usePersistCallback((open: boolean) =>
+    setCollapsedId(open ? undefined : current?.id),
+  );
   const draft = current ? draftFor(current) : emptyDraft;
   const blocked =
     session?.sync.status !== 'live' ||
@@ -79,6 +84,7 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   const navigate = (index: number) => {
     panel.current?.focus({ preventScroll: true });
     setStartPage(undefined);
+    setCollapsedId(undefined);
     service.setQuestionIndex(sessionKey, interactionId, index);
   };
   const previous = usePersistCallback(() => {
@@ -124,7 +130,9 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   );
   const shortcuts = useQuestionShortcuts({
     blocked,
-    options: current?.options,
+    panel,
+    multiSelect: current?.multiSelect === true,
+    options: expanded ? current?.options : undefined,
     onSelect: select,
     onConfirm: confirm,
     ready,
@@ -143,7 +151,8 @@ export const ConversationQuestions = observer(function ConversationQuestions({
       aria-label={t('questionsRegion')}
       aria-busy={entry.answering || undefined}
       onKeyDown={shortcuts}
-      className="baton-conversation baton-scrollbar grid max-h-72 min-w-0 gap-2 overflow-auto rounded-(--baton-radius-sheet) bg-sidebar p-3 ring-shadow-control focus-visible:outline-2 focus-visible:outline-ring"
+      data-multiple={current.multiSelect || undefined}
+      className="baton-conversation baton-scrollbar grid max-h-72 min-w-0 gap-2 overflow-auto rounded-(--baton-radius-sheet) bg-sidebar p-3 ring-shadow-control focus-visible:outline-2 focus-visible:outline-ring data-multiple:mx-2 data-multiple:-mb-2 data-multiple:rounded-b-none data-multiple:bg-background data-multiple:px-2 data-multiple:pt-0 data-multiple:pb-2 @xl:data-multiple:mx-4"
     >
       <ConversationQuestionField
         key={current.id}
@@ -151,6 +160,8 @@ export const ConversationQuestions = observer(function ConversationQuestions({
         interactionId={interactionId}
         questionId={current.id}
         index={page}
+        expanded={expanded}
+        onExpandedChange={changeExpanded}
         draft={draft}
         disabled={blocked}
         onSelect={select}
