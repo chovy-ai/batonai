@@ -44,6 +44,7 @@ export const SessionComposer = observer(function SessionComposer({
     }
   });
   const stop = usePersistCallback(() => service.interrupt(sessionKey));
+  const steer = usePersistCallback(() => service.submitComposer(sessionKey, 'steer'));
   const cancel = usePersistCallback(() => service.cancelComposerQueueEdit(sessionKey));
   const attachments = useMemo(
     () => [
@@ -95,6 +96,15 @@ export const SessionComposer = observer(function SessionComposer({
         : undefined,
     [running, ready, t],
   );
+  // While a turn runs, Mod+Enter steers it; queueing stays on the button.
+  const canSteer = running && ready && !model.queueEdit && Boolean(session?.capabilities.steer);
+  const shortcutAction = useMemo<ConversationComposerProps['shortcutAction']>(
+    () =>
+      canSteer
+        ? { label: t('composerSteer'), status: 'ready', intent: 'send', onActivate: steer }
+        : undefined,
+    [canSteer, t],
+  );
   const editing = useMemo<ConversationComposerProps['editing']>(
     () =>
       model.queueEdit
@@ -120,6 +130,7 @@ export const SessionComposer = observer(function SessionComposer({
         readOnly={readOnly || model.savingQueueEdit || model.queueEdit?.saved}
         submitAction={submitAction}
         secondaryAction={secondaryAction}
+        shortcutAction={shortcutAction}
         attachments={attachments}
         onFilesAdded={files}
         onRemoveAttachment={remove}

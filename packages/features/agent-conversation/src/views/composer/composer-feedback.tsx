@@ -1,6 +1,8 @@
 import { useTranslator } from '@batonai/ui';
-import { Button } from '@batonai/ui/components';
+import { Button, Kbd } from '@batonai/ui/components';
 import { conversationMessages } from '../i18n';
+
+const steerKeys = ['Mod', 'Enter'] as const;
 
 interface ComposerFeedbackProps {
   readonly error?: { readonly message: string };
@@ -36,8 +38,14 @@ export function ComposerFeedback({
         </Button>
       )}
       {showSteer && (
-        <Button size="xs" variant="ghost" onClick={onSteer}>
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-keyshortcuts="Meta+Enter Control+Enter"
+          onClick={onSteer}
+        >
           {t('steerCurrentTurn')}
+          <Kbd keys={steerKeys} size="hint" />
         </Button>
       )}
     </div>

@@ -174,6 +174,34 @@ describe('MessageComposer', () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
+  it('routes the editing shortcut to an override and leaves the queue button click-only', () => {
+    const queue = vi.fn();
+    const steer = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          editor={<Textarea aria-label="消息" />}
+          submitAction={{ label: '停止', onActivate: vi.fn(), status: 'ready', intent: 'stop' }}
+          secondaryAction={{
+            label: '排队发送',
+            onActivate: queue,
+            status: 'ready',
+            intent: 'send',
+          }}
+          shortcutAction={{ label: '引导', onActivate: steer, status: 'ready', intent: 'send' }}
+        />,
+      ),
+    );
+
+    expect(getButton('排队发送').hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(pressEnter(getEditor(), { ctrlKey: true }).defaultPrevented).toBe(true);
+    expect(steer).toHaveBeenCalledOnce();
+    expect(queue).not.toHaveBeenCalled();
+    act(() => getButton('排队发送').click());
+    expect(queue).toHaveBeenCalledOnce();
+  });
+
   it('saves the queue edit with Mod+Enter while retaining a separate stop action', () => {
     const save = vi.fn();
     const stop = vi.fn();
