@@ -131,6 +131,8 @@ export interface ConversationComposerProps {
   editing?: { label: string; cancelLabel: string; onCancel: () => void; disabled?: boolean };
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;
+  /** Replaces the Mod+Enter target; see MessageComposer. */
+  shortcutAction?: ComposerAction;
   attachments?: readonly ComposerAttachment[];
   quote?: string;
   quoteSource?: string;

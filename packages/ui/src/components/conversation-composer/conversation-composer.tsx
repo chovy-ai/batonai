@@ -180,6 +180,7 @@ export const ConversationComposer = memo(function ConversationComposer(
       }
       submitAction={props.submitAction}
       secondaryAction={props.secondaryAction}
+      shortcutAction={props.shortcutAction}
       feedback={props.feedback}
     />
   );
