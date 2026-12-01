@@ -5,6 +5,7 @@ import { ConversationPage } from '@batonai/feature-agent-conversation/views';
 import { usePersistCallback } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from 'react';
+import { useNavigationType } from 'react-router';
 import { IUiConfigurationService, type PageSlotProps } from '../../ui-configuration.interface';
 import { useConversationChrome } from './conversation-chrome-context';
 import { conversationRoutes } from './conversation-routes';
@@ -19,6 +20,7 @@ export const ConversationRoute = observer(function ConversationRoute({
   const service = useService(IAgentConversationService);
   const agentService = useService(IAgentService);
   const chrome = useConversationChrome();
+  const navigationType = useNavigationType();
   const landing = pageId === conversationRoutes.list;
 
   useEffect(() => {
@@ -57,6 +59,7 @@ export const ConversationRoute = observer(function ConversationRoute({
       conversationId={params.conversationId}
       draftKey={landing ? service.landingDraftKey(tabScope) : params.draftKey}
       landing={landing}
+      promoteDraft={navigationType === 'REPLACE'}
       listOpen={chrome?.sidebarOpen ?? true}
       defaultListWidth={chrome?.sidebarWidth}
       onListWidthChange={chrome?.setSidebarWidth}

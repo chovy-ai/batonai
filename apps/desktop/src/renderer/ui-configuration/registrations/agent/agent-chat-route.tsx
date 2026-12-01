@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { AgentChatPage, AgentNewChatPage } from '@batonai/feature-agent/views';
+import { AgentChatPage } from '@batonai/feature-agent/views';
 import { usePersistCallback } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
 import { IUiConfigurationService, type PageSlotProps } from '../../ui-configuration.interface';
@@ -20,12 +20,37 @@ export const AgentChatRoute = observer(function AgentChatRoute({
       ui.navigatePage(agentRoutes.chat, { agentId, sessionId: id });
     }
   });
+  const start = usePersistCallback(() => {
+    if (agentId) {
+      ui.navigatePage(agentRoutes.newChat, { agentId });
+    }
+  });
+  const openCreated = usePersistCallback((id: string) => {
+    const { tabs, activeTabId } = ui.model;
+    const active = tabs.find((tab) => tab.id === activeTabId);
+    if (
+      active?.pageId !== agentRoutes.newChat ||
+      active.params.agentId !== agentId ||
+      ui.getTabScope(active.id) !== tabScope
+    ) {
+      return false;
+    }
+    open(id);
+    return true;
+  });
   if (!agentId) {
     return null;
   }
-  return sessionId ? (
-    <AgentChatPage agentId={agentId} sessionId={sessionId} tabScope={tabScope} onBack={back} />
-  ) : (
-    <AgentNewChatPage agentId={agentId} onBack={back} onOpen={open} />
+  return (
+    <AgentChatPage
+      key={agentId}
+      agentId={agentId}
+      sessionId={sessionId}
+      tabScope={tabScope}
+      onBack={back}
+      onNew={start}
+      onOpen={open}
+      onCreated={openCreated}
+    />
   );
 });

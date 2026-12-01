@@ -22,6 +22,7 @@ interface ConversationPageProps {
   readonly conversationId?: string;
   readonly draftKey?: string;
   readonly landing?: boolean;
+  readonly promoteDraft?: boolean;
   readonly listOpen?: boolean;
   readonly defaultListWidth?: number;
   readonly onListWidthChange?: (width: number) => void;
@@ -40,6 +41,7 @@ export const ConversationPage = observer(function ConversationPage({
   conversationId,
   draftKey,
   landing,
+  promoteDraft,
   listOpen = true,
   defaultListWidth,
   onListWidthChange,
@@ -106,6 +108,7 @@ export const ConversationPage = observer(function ConversationPage({
         detail={
           <ConversationSceneTransition
             scene={conversationId ? 'active' : draftKey ? 'draft' : 'empty'}
+            promoteDraft={promoteDraft}
           >
             {detail}
           </ConversationSceneTransition>

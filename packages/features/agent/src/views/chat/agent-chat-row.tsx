@@ -4,6 +4,7 @@ import { usePersistCallback } from '@batonai/ui';
 import {
   AlertDialog,
   Button,
+  ConversationListItem,
   Dialog,
   DropdownMenu,
   Input,
@@ -16,10 +17,12 @@ import { IAgentService } from '../../agent/agent.interface';
 export const AgentChatRow = observer(function AgentChatRow({
   agentId,
   sessionId,
+  selected,
   onOpen,
 }: {
   readonly agentId: string;
   readonly sessionId: string;
+  readonly selected?: boolean;
   readonly onOpen?: (id: string) => void;
 }) {
   const service = useService(IAgentService),
@@ -57,18 +60,23 @@ export const AgentChatRow = observer(function AgentChatRow({
     return null;
   }
   return (
-    <div className="flex min-h-9 min-w-0 items-center gap-2 rounded-md px-2 hover:bg-hover">
-      <Button size="sm" variant="ghost" onClick={open}>
-        {row.title || '新对话'}
-      </Button>
-      <DelegationMark kind="agent" id={sessionId} />
-      <DropdownMenu
-        trigger={
-          <Button size="icon-xs" variant="ghost" aria-label="对话操作">
-            <Ellipsis />
-          </Button>
+    <>
+      <ConversationListItem
+        title={row.title || '新对话'}
+        selected={selected}
+        onSelect={open}
+        trailing={<DelegationMark kind="agent" id={sessionId} />}
+        actionsVisible
+        actions={
+          <DropdownMenu
+            trigger={
+              <Button size="icon-xs" variant="ghost" aria-label="对话操作">
+                <Ellipsis aria-hidden="true" />
+              </Button>
+            }
+            items={items}
+          />
         }
-        items={items}
       />
       <Dialog
         title="重命名对话"
@@ -90,6 +98,6 @@ export const AgentChatRow = observer(function AgentChatRow({
         onOpenChange={setDeleting}
         onConfirm={remove}
       />
-    </div>
+    </>
   );
 });

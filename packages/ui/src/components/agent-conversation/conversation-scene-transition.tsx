@@ -9,9 +9,12 @@ const composerSelector =
 /** Connects the draft and dock surfaces without delaying navigation or retaining interactive copies. */
 export const ConversationSceneTransition = memo(function ConversationSceneTransition({
   scene,
+  promoteDraft = false,
   children,
 }: {
   readonly scene: Scene;
+  /** Marks navigation to the conversation created by the previous draft. */
+  readonly promoteDraft?: boolean;
   readonly children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -42,6 +45,9 @@ export const ConversationSceneTransition = memo(function ConversationSceneTransi
     previous.current = { scene, rect };
     if (!from || scene !== 'active') {
       return;
+    }
+    if (document.activeElement === document.body) {
+      target.querySelector<HTMLElement>('[contenteditable="true"]')?.focus({ preventScroll: true });
     }
     const timing = panelMotion(target);
     animation.current?.cancel();
@@ -94,9 +100,10 @@ export const ConversationSceneTransition = memo(function ConversationSceneTransi
 
   useLayoutEffect(() => {
     const last = previous.current;
-    pending.current = scene === 'active' && last?.scene === 'draft' ? last.rect : undefined;
+    pending.current =
+      promoteDraft && scene === 'active' && last?.scene === 'draft' ? last.rect : undefined;
     refresh();
-  }, [scene]);
+  }, [promoteDraft, scene]);
 
   return (
     <div

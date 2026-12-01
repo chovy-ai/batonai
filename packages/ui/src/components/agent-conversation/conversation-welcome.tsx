@@ -2,7 +2,9 @@ import { memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { BatonMark } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Select, type SelectOption } from '../select/select';
+import { conversationColumnInset } from '../shared/conversation-column';
 
 export interface ConversationWelcomeProps {
   readonly title?: string;
@@ -31,7 +33,7 @@ export const ConversationWelcome = memo(function ConversationWelcome({
   return (
     <div
       data-slot="conversation-welcome"
-      className="@container baton-scrollbar relative flex min-h-0 min-w-0 flex-1 flex-col overflow-auto"
+      className="baton-conversation-workspace @container baton-scrollbar relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"
     >
       {headerAction && (
         <div className="absolute top-0 right-0 flex h-(--baton-page-header-height) items-center justify-end px-3">
@@ -40,7 +42,10 @@ export const ConversationWelcome = memo(function ConversationWelcome({
       )}
       <div
         data-slot="conversation-welcome-content"
-        className="my-auto flex w-full shrink-0 flex-col items-center gap-5 px-3 pt-4 pb-10 @xl:px-5"
+        className={cn(
+          'my-auto flex shrink-0 flex-col items-center gap-5 pt-4 pb-10 @xl:pb-16 [@media(min-height:42rem)]:@xl:pb-36',
+          conversationColumnInset,
+        )}
       >
         <div className="flex shrink-0 flex-col items-center justify-center gap-2 px-1 @lg:px-3">
           <BatonMark size={40} className="text-foreground opacity-88" aria-hidden="true" />
@@ -67,7 +72,7 @@ export const ConversationWelcome = memo(function ConversationWelcome({
             </div>
           )}
         </div>
-        <div className="w-full min-w-0 max-w-[760px] shrink-0">{composer}</div>
+        <div className="w-full min-w-0 shrink-0">{composer}</div>
       </div>
     </div>
   );

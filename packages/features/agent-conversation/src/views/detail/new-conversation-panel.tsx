@@ -7,6 +7,7 @@ import {
   ConversationWelcome,
   DetailLayout,
   EmptyState,
+  PageHeader,
   Tooltip,
   useConversationSplitContext,
 } from '@batonai/ui/components';
@@ -68,9 +69,10 @@ export const NewConversationPanel = observer(function NewConversationPanel({
       }
       header={
         (showBack || draft) && (
-          <div className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 px-3">
-            <div className="flex items-center gap-1">
-              {showBack && (
+          <PageHeader
+            title={t('newConversation')}
+            leading={
+              showBack && (
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -79,13 +81,13 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                 >
                   <ArrowLeft aria-hidden="true" />
                 </Button>
-              )}
-            </div>
-            {draft && (
-              <div className="flex items-center gap-1">
+              )
+            }
+            actions={
+              draft && (
                 <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
                   <Button
-                    variant="subtle"
+                    variant="ghost"
                     size="icon-sm"
                     aria-label={sideOpen ? t('closeSidePanel') : t('openSidePanel')}
                     aria-expanded={sideOpen}
@@ -94,9 +96,9 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                     <PanelRight size={16} aria-hidden="true" />
                   </Button>
                 </Tooltip>
-              </div>
-            )}
-          </div>
+              )
+            }
+          />
         )
       }
     >

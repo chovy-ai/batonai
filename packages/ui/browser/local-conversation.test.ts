@@ -84,7 +84,7 @@ test('attaches the workspace tray and renders the clean welcome composer', async
 test('switches conversations and keeps the composer and resource panel usable at narrow widths', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1000, height: 760 });
+  await page.setViewportSize({ width: 1120, height: 760 });
   await page.goto('/iframe.html?id=components-local-conversation--conversation&viewMode=story');
   const working = page.getByRole('button', { name: /^进行中\s+1$/ });
   const choose = page.getByRole('button', { name: /检查共享组件/ });
@@ -108,6 +108,14 @@ test('switches conversations and keeps the composer and resource panel usable at
       return Math.abs(pane.getBoundingClientRect().bottom - dock.getBoundingClientRect().bottom);
     });
   await expect.poll(distanceFromBottom).toBeLessThan(24);
+  const editor = await composer.elementHandle();
+  await composer.fill('保留窄屏草稿');
+  await page.setViewportSize({ width: 760, height: 800 });
+  await expect(composer).toBeVisible();
+  await expect(composer).toHaveText('保留窄屏草稿');
+  expect(await composer.evaluate((node, initial) => node === initial, editor)).toBe(true);
+  await page.setViewportSize({ width: 1120, height: 760 });
+  await expect(choose).toBeVisible();
   await composer.fill('复查列表和详情');
   await page.getByRole('button', { name: '发送消息' }).click();
   await expect(page.getByText('复查列表和详情', { exact: true })).toBeVisible();
