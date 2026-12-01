@@ -140,6 +140,7 @@ export const AgentChatDetail = observer(function AgentChatDetail({
               <SessionTranscript
                 sessionKey={sessionKey}
                 tabScope={tabScope}
+                editorRef={editorRef}
                 slots={slots}
                 readOnly={readOnly}
               />

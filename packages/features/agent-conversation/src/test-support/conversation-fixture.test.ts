@@ -267,6 +267,10 @@ export function createHarness(
   };
   const presentationData = {
     _serviceBrand: undefined,
+    readComposerPreferences:
+      vi.fn<IConversationPresentationDataService['readComposerPreferences']>(),
+    saveComposerPreferences:
+      vi.fn<IConversationPresentationDataService['saveComposerPreferences']>(),
     readHiddenProjects: vi
       .fn<IConversationPresentationDataService['readHiddenProjects']>()
       .mockReturnValue([]),

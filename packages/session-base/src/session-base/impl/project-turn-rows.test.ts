@@ -5,7 +5,7 @@ const delegationToolServer = 'batonai_delegation';
 import { expect, it } from 'vitest';
 import { type ProjectedItem, projectTurnRows, type TurnEntry } from './project-turn-rows';
 
-it('groups adjacent tools, attaches reasoning to an answer and keeps questions in timeline order', () => {
+it('groups adjacent tools and keeps thoughts, commentary and questions in timeline order', () => {
   const ids = ['m1', 'r1', 'a1', 'c1', 'r2', 'f1', 'c2', 'a2', 'q1', 'child', 'r3'];
   const entries = ids.map(
     (id, seq): TurnEntry => ({
@@ -27,8 +27,11 @@ it('groups adjacent tools, attaches reasoning to an answer and keeps questions i
   ]);
   expect(projectTurnRows(entries, items)).toEqual([
     { type: 'user_message', id: 'm1' },
-    { type: 'assistant_text', id: 'a1', reasoningIds: ['r1'] },
-    { type: 'tool_group', ids: ['c1', 'r2', 'f1', 'c2'] },
+    { type: 'assistant_text', id: 'r1', reasoningIds: [] },
+    { type: 'assistant_text', id: 'a1', reasoningIds: [] },
+    { type: 'tool_group', ids: ['c1'] },
+    { type: 'assistant_text', id: 'r2', reasoningIds: [] },
+    { type: 'tool_group', ids: ['f1', 'c2'] },
     { type: 'assistant_text', id: 'a2', reasoningIds: [] },
     { type: 'interaction', id: 'q1' },
     { type: 'assistant_text', id: 'r3', reasoningIds: [] },

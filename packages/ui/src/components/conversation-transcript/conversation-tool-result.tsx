@@ -64,7 +64,10 @@ export const ConversationToolResult = memo(function ConversationToolResult({
         <p className="mb-[2.5px] font-mono text-stream-chip/4 font-normal uppercase text-faint-foreground">
           {t('conversationToolResult')}
         </p>
-        <pre className="baton-scrollbar max-h-64 -translate-y-[1.2px] overflow-auto whitespace-pre font-mono text-stream-action leading-5.25 text-muted-foreground">
+        <pre
+          data-conversation-anchor=""
+          className="baton-scrollbar max-h-64 -translate-y-[1.2px] overflow-auto whitespace-pre font-mono text-stream-action leading-5.25 text-muted-foreground"
+        >
           {output ? renderResult(compactToolResult(output)) : t('conversationToolNoOutput')}
         </pre>
       </div>

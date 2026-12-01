@@ -32,6 +32,8 @@ export function conversationSessionSource(
       const value = describeError(error);
       return value.code === StatusCode.conversationNotFound ? { ...value, gone: true } : value;
     },
+    supportsSteer: ({ conversation }) =>
+      conversation.provider === 'codex' || conversation.provider === 'claude',
     sending: {
       isDefinitiveRejection,
       submit: (item, key) => data.submit(id, item, key),

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, MessageComposer, Textarea } from '../src/components';
+import { Button, ConversationComposer, MessageComposer, Textarea } from '../src/components';
 import { Paperclip } from '../src/icons';
 import { ComposerQueueEditExample } from './composer-queue-edit-example';
 import { longConversationHistory } from './conversation-preview-turns';
@@ -55,4 +55,30 @@ export const TaskComment: StoryObj = {
 
 export const QueueEdit: StoryObj = {
   render: () => <ComposerQueueEditExample />,
+};
+
+export const RunningFollowUp: StoryObj = {
+  render: () => (
+    <div className="mx-auto w-full max-w-185 p-4">
+      <ConversationComposer
+        label="Compose a follow-up"
+        value="Check the test results."
+        onValueChange={() => undefined}
+        sendShortcut="modifier_enter"
+        submitAction={{
+          label: 'Steer current turn',
+          status: 'ready',
+          intent: 'send',
+          onActivate: () => undefined,
+        }}
+        secondaryAction={{
+          label: 'Queue for next turn',
+          status: 'ready',
+          intent: 'send',
+          onActivate: () => undefined,
+        }}
+        stopAction={{ label: 'Stop', status: 'ready', intent: 'stop', onActivate: () => undefined }}
+      />
+    </div>
+  ),
 };

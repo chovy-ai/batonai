@@ -53,6 +53,9 @@ export class SessionManager extends Disposable {
       },
       data.feedback,
     );
+    runInAction(() => {
+      this.model.steerSupported = this.model.capabilities.steer && !data.supportsSteer;
+    });
     this.commands = this._register(
       instantiation.createInstance(SessionCommandManager, this.model, data),
     );
@@ -336,6 +339,8 @@ export class SessionManager extends Disposable {
         this.model.hasOlderTurns = snapshot.hasOlderTurns;
         this.model.recentTurnStart = snapshot.turns[0]?.turn.index ?? 0;
       }
+      this.model.steerSupported =
+        this.model.capabilities.steer && (this.data.supportsSteer?.(snapshot) ?? true);
       this.model.seq = snapshot.lastSeq;
       this.commands.updateInterruptState();
       reconcilePending(this.model);

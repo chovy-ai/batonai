@@ -2,6 +2,7 @@ import { Disposable } from '@batonai/bedrock/dispose';
 import { IAppStorageService } from '@batonai/infra';
 import { z } from 'zod';
 import type {
+  ComposerPreferences,
   IConversationPresentationDataService,
   ModelPreferences,
   SidebarSectionExpansion,
@@ -17,6 +18,11 @@ const modelPreference = z.object({
 const preferences = z.object({
   lastProvider: provider.optional(),
   byProvider: z.partialRecord(provider, modelPreference),
+});
+const composerPreferencesKey = 'conversation-composer-preferences:v1';
+const composerPreferences = z.object({
+  sendShortcut: z.enum(['modifier_enter', 'enter', 'single_line_enter']),
+  runningAction: z.enum(['steer', 'queue']),
 });
 const sidebarSections = z.partialRecord(z.enum(['completed', 'working', 'archived']), z.boolean());
 const key = z.string();
@@ -52,6 +58,17 @@ export class ConversationPresentationDataService
 
   constructor(private readonly storage: IAppStorageService) {
     super();
+  }
+
+  readComposerPreferences(): ComposerPreferences {
+    const value = this.storage.read(composerPreferencesKey);
+    return value === null
+      ? { sendShortcut: 'modifier_enter', runningAction: 'steer' }
+      : composerPreferences.parse(JSON.parse(value));
+  }
+
+  saveComposerPreferences(value: ComposerPreferences): void {
+    this.storage.write(composerPreferencesKey, JSON.stringify(value));
   }
 
   readHiddenProjects(): readonly string[] {

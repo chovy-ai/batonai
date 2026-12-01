@@ -11,7 +11,7 @@ import {
 } from '@batonai/ui/icons';
 import type { IItemModel } from '../../session-base/session-base.interface';
 import type { conversationMessages } from '../i18n';
-import { reasoningPreview, toolInputText, toolTarget } from './tool-presentation';
+import { isFailedActivity, reasoningPreview, toolInputText, toolTarget } from './tool-presentation';
 
 const toolLabelKeys = new Map<
   IItemModel['kind'],
@@ -63,13 +63,13 @@ export function resolveToolIcon(kind: IItemModel['kind'], tool?: string, server?
 }
 
 export function statusLabel(item: IItemModel, t: typeof conversationMessages.t) {
-  if (item.status === 'in_progress') {
-    return item.kind === 'reasoning' ? undefined : t('statusRunning');
-  }
-  if (item.status === 'failed') {
-    return item.data.exitCode === undefined
+  if (isFailedActivity(item)) {
+    return item.data.exitCode === undefined || item.data.exitCode === 0
       ? t('statusFailed')
       : t('toolExit', { code: item.data.exitCode });
+  }
+  if (item.status === 'in_progress') {
+    return item.kind === 'reasoning' ? undefined : t('statusRunning');
   }
   if (item.status === 'declined') {
     return t('toolDeclined');

@@ -16,6 +16,7 @@ import { useComposerKeydown } from './use-composer-keydown';
 import { useComposerPromptHistory } from './use-composer-prompt-history';
 import { useComposerQuotes } from './use-composer-quotes';
 import { useComposerReferences } from './use-composer-references';
+import { useComposerSubmission } from './use-composer-submission';
 
 /** Composes a controlled draft with file, reference, slash command, conversation settings and submit controls. */
 export const ConversationComposer = memo(function ConversationComposer(
@@ -88,11 +89,13 @@ export const ConversationComposer = memo(function ConversationComposer(
     referencePicker.onSelect(event);
     commandPicker.onSelect(event);
   });
+  const submission = useComposerSubmission(props, editorRef, readOnly);
   const handleKeyDown = useComposerKeydown(
     commandPicker,
     referencePicker,
-    props.editing?.onCancel,
+    props.editing?.disabled ? undefined : props.editing?.onCancel,
     history.onKeyDown,
+    submission.onKeyDown,
   );
   const handleCompositionStart = usePersistCallback(() => {
     referencePicker.onCompositionStart();
@@ -186,6 +189,10 @@ export const ConversationComposer = memo(function ConversationComposer(
       }
       submitAction={props.submitAction}
       secondaryAction={props.secondaryAction}
+      stopAction={props.stopAction}
+      shortcutKeys={submission.shortcutKeys}
+      alternateKeys={submission.alternateKeys}
+      editorHandlesShortcuts={Boolean(submission.onKeyDown)}
       feedback={props.feedback}
     />
   );

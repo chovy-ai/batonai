@@ -46,10 +46,7 @@ export class TurnModel implements ITurnModel {
     const first = visible[0];
     return (
       !first ||
-      (visible.length === 1 &&
-        first.type === 'assistant_text' &&
-        !this.items.get(first.id)?.text &&
-        first.reasoningIds.every((id) => !this.items.get(id)?.text))
+      (visible.length === 1 && first.type === 'assistant_text' && !this.items.get(first.id)?.text)
     );
   }
 
@@ -64,6 +61,6 @@ export class TurnModel implements ITurnModel {
   }
 
   get workCollapsed(): boolean {
-    return this.finalItemId !== undefined;
+    return this.turn.status === 'completed' && this.finalItemId !== undefined;
   }
 }

@@ -39,7 +39,9 @@ export const ConversationCommandOutput = memo(function ConversationCommandOutput
               : 'bg-code-header [&>span:nth-child(2)]:translate-y-[0.6px]',
           )}
         >
-          <span className="min-w-0 flex-1 truncate">$ {command}</span>
+          <span className="min-w-0 max-h-28 flex-1 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
+            $ {command}
+          </span>
           {exitCode !== undefined && (
             <span
               className={
@@ -58,10 +60,14 @@ export const ConversationCommandOutput = memo(function ConversationCommandOutput
                 : t('conversationCommandExit', { code: exitCode })}
             </span>
           )}
-          <CopyButton value={output ?? command} label={t('copyCode')} size="icon-xs" />
+          <CopyButton value={command} label={t('conversationCopyCommand')} size="icon-xs" />
+          {output && (
+            <CopyButton value={output} label={t('conversationCopyOutput')} size="icon-xs" />
+          )}
         </header>
       )}
       <pre
+        data-conversation-anchor={preview ? undefined : ''}
         className={cn(
           'baton-scrollbar max-h-56 overflow-auto overscroll-contain px-3 font-mono text-label whitespace-pre',
           preview ? 'py-1 leading-4.75' : failed ? 'pt-2 pb-2.25 leading-5.25' : 'py-1.5 leading-5',

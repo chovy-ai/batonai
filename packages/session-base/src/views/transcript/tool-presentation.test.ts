@@ -7,6 +7,7 @@ import {
   toolDuration,
   toolInputText,
   toolMetric,
+  toolPlanSteps,
   toolTarget,
 } from './tool-presentation';
 
@@ -66,5 +67,19 @@ describe('provider tool presentation', () => {
     expect(reasoningBody('Ordinary first line\nSecond line')).toBe(
       'Ordinary first line\nSecond line',
     );
+  });
+  it('reads supported local plan snapshots and keeps other tool inputs on the generic path', () => {
+    const todos = [
+      { content: 'Inspect', status: 'completed' },
+      { content: 'Run checks', status: 'in_progress' },
+    ];
+    expect(toolPlanSteps(item({ tool: 'TodoWrite', input: { todos } }))).toBe(todos);
+    expect(toolPlanSteps(item({ tool: 'TodoWrite', input: { todos: [] } }))).toEqual([]);
+    expect(
+      toolPlanSteps(item({ tool: 'TodoWrite', server: 'other', input: { todos } })),
+    ).toBeUndefined();
+    expect(
+      toolPlanSteps(item({ tool: 'TodoWrite', input: { todos: [{ content: 'Invalid' }] } })),
+    ).toBeUndefined();
   });
 });

@@ -79,6 +79,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
       turnId === queueRow ? (
         <ConversationQueue
           sessionKey={sessionKey}
+          readOnly={readOnly}
           editorRef={queueEditorRef}
           onTransfer={onTransferQueued}
         />

@@ -53,7 +53,8 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   await tool.press('Enter');
   const output = log.getByRole('figure', { name: '输出' });
   await expect(output.locator('header')).toContainText(text ?? '');
-  await expect(output.getByRole('button', { name: '复制代码' })).toBeVisible();
+  await expect(output.getByRole('button', { name: '复制命令' })).toBeVisible();
+  await expect(output.getByRole('button', { name: '复制输出' })).toBeVisible();
   await expect(output.locator('pre')).toContainText('4 tests passed');
   await expect(output.locator('pre')).toHaveCSS('font-size', '13px');
 

@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import type { DateInput } from '../../format';
 import type { CommandOption } from '../command/command';
+import type { ComposerSendShortcut } from '../message-composer/composer-surface-utils';
 import type { ComposerAction } from '../message-composer/message-composer';
 import type { SelectOption } from '../select/select';
 import type { ComposerEditorHandle } from './composer-editor-types';
@@ -133,6 +134,9 @@ export interface ConversationComposerProps {
   editing?: { label: string; cancelLabel: string; onCancel: () => void; disabled?: boolean };
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;
+  stopAction?: ComposerAction;
+  sendShortcut?: ComposerSendShortcut;
+  onEditLatestQueued?: () => void;
   attachments?: readonly ComposerAttachment[];
   quote?: string;
   quoteSource?: string;

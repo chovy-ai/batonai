@@ -1,17 +1,6 @@
-import {
-  type KeyboardEvent,
-  memo,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-  type UIEvent,
-  useId,
-  useRef,
-  useState,
-} from 'react';
+import { type KeyboardEvent, memo, type UIEvent, useId, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
-import type { ComposerAction } from './composer-action-button';
 import {
   composerCardClassName,
   composerTrayClassName,
@@ -20,31 +9,10 @@ import {
   submitFromEditor,
 } from './composer-surface-utils';
 import { MessageComposerToolbar } from './message-composer-toolbar';
+import type { MessageComposerProps } from './message-composer-types';
 
 export type { ComposerAction } from './composer-action-button';
-
-export interface MessageComposerProps {
-  label: string;
-  /** A controlled multiline editor with its own accessible name. */
-  editor: ReactElement;
-  /** Optional context strip rendered inside the outer tray above the inner editor card in dock mode. */
-  header?: ReactNode;
-  editorHeader?: ReactNode;
-  attachments?: ReactNode;
-  tools?: ReactNode;
-  endTools?: ReactNode;
-  appearance?: 'default' | 'dock' | 'comment';
-  compact?: boolean;
-  commentSize?: 'sm' | 'md';
-  /** Emphasizes the dock inner hairline ring when the draft has content. */
-  active?: boolean;
-  surfaceRef?: Ref<HTMLDivElement>;
-  /** Auxiliary controls directly beneath the bordered editor surface. */
-  accessory?: ReactNode;
-  feedback?: ReactNode;
-  submitAction: ComposerAction;
-  secondaryAction?: ComposerAction;
-}
+export type { MessageComposerProps } from './message-composer-types';
 
 /** Presents a controlled editor and emits submit intent from the button or editor shortcut. */
 export const MessageComposer = memo(function MessageComposer({
@@ -64,6 +32,10 @@ export const MessageComposer = memo(function MessageComposer({
   feedback,
   submitAction,
   secondaryAction,
+  stopAction,
+  shortcutKeys,
+  alternateKeys,
+  editorHandlesShortcuts,
 }: MessageComposerProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
@@ -94,7 +66,7 @@ export const MessageComposer = memo(function MessageComposer({
   });
 
   const handleEditorKeyDown = usePersistCallback((event: KeyboardEvent<HTMLFieldSetElement>) => {
-    if (!composing.current) {
+    if (!composing.current && !editorHandlesShortcuts) {
       submitFromEditor(event, shortcutAction, editorRef.current);
     }
   });
@@ -113,6 +85,9 @@ export const MessageComposer = memo(function MessageComposer({
       submitAction={submitAction}
       secondaryAction={secondaryAction}
       shortcutAction={shortcutAction}
+      stopAction={stopAction}
+      shortcutKeys={shortcutKeys}
+      alternateKeys={alternateKeys}
       submitDescriptionId={submitDescriptionId}
       secondaryDescriptionId={secondaryDescriptionId}
     />

@@ -28,6 +28,10 @@ export class SessionModel implements ISessionModel {
   sync: SyncState = { status: 'loading' };
   pending = new Map<string, PendingMessageModel>();
   commandError?: SessionError;
+  submittedTurnId?: string;
+  stoppingTurnId?: string;
+  queueUpdating = false;
+  steerSupported = false;
   olderError?: SessionError;
 
   constructor(
@@ -56,6 +60,22 @@ export class SessionModel implements ISessionModel {
       commandError: observable.ref,
       olderError: observable.ref,
     });
+  }
+
+  get activeTurnId(): string | undefined {
+    const running = this.turnIds.findLast((id) => this.turns.get(id)?.turn.status === 'running');
+    return (
+      running ??
+      (this.submittedTurnId && !this.turns.has(this.submittedTurnId)
+        ? this.submittedTurnId
+        : undefined)
+    );
+  }
+
+  get sending(): boolean {
+    return [...this.pending.values()].some(
+      (entry) => entry.status === 'sending' && !entry.messageId,
+    );
   }
 
   get latestTurn() {

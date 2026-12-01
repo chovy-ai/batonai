@@ -8,6 +8,7 @@ import type {
 import { DaemonRequestError, StatusCode } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { conversationCoreMessages } from '../../common/i18n';
+import { sameSubmitItem } from '../../common/same-submit-item';
 import type { ISessionSource, SessionError } from '../session-base.interface';
 import { reconcilePending, writeQueue, writeSubmission } from './apply-event';
 import { PendingMessageModel } from './pending-message-model';
@@ -15,8 +16,6 @@ import type { SessionModel } from './session-model';
 
 export class SessionCommandManager extends Disposable {
   static readonly deps = [] as const;
-  private submittedTurnId?: string;
-  private stoppingTurnId?: string;
   private earlyStopError?: { id: string; error: SessionError };
   private restored = false;
   private saved: readonly PendingSubmissionDraft[] = [];
@@ -70,7 +69,7 @@ export class SessionCommandManager extends Disposable {
       if (!staged) {
         this.persist(pending);
       }
-      if (!submitOnly && this.runningTurnId) {
+      if (!submitOnly && this.model.activeTurnId) {
         const steered = await this.steer(pending);
         if (steered) {
           return;
@@ -178,10 +177,10 @@ export class SessionCommandManager extends Disposable {
       pending.key,
     );
     this.acknowledge(pending);
-    if (turn) {
-      this.submittedTurnId = turn.turnId;
-    }
     runInAction(() => {
+      if (turn) {
+        this.model.submittedTurnId = turn.turnId;
+      }
       if (queue.revision >= this.model.queue.revision) {
         writeSubmission(this.model, submission);
         writeQueue(this.model, queue);
@@ -223,21 +222,21 @@ export class SessionCommandManager extends Disposable {
     }
   }
 
-  async interrupt(): Promise<void> {
+  async interrupt(expectedTurnId = this.model.activeTurnId): Promise<void> {
     if (!this.data.interrupting) {
       return;
     }
-    const turnId = this.runningTurnId;
-    if (!turnId) {
+    const turnId = this.model.activeTurnId;
+    if (!turnId || turnId !== expectedTurnId) {
       return;
     }
     const turn = this.model.turns.get(turnId);
-    if (this.stoppingTurnId === turnId) {
+    if (this.model.stoppingTurnId === turnId) {
       return;
     }
-    this.stoppingTurnId = turnId;
     this.earlyStopError = undefined;
     runInAction(() => {
+      this.model.stoppingTurnId = turnId;
       if (turn) {
         turn.stopping = true;
         turn.stopError = undefined;
@@ -246,9 +245,12 @@ export class SessionCommandManager extends Disposable {
     try {
       await this.data.interrupting.interruptTurn(turnId);
     } catch (error) {
-      this.stoppingTurnId = undefined;
+      if (this.model.stoppingTurnId !== turnId) {
+        return;
+      }
       const reason = this.data.describeError(error);
       runInAction(() => {
+        this.model.stoppingTurnId = undefined;
         const current = this.model.turns.get(turnId);
         if (current?.turn.status === 'running') {
           current.stopping = false;
@@ -262,16 +264,18 @@ export class SessionCommandManager extends Disposable {
   }
 
   submittedTurn(turnId: string): void {
-    this.submittedTurnId = turnId;
+    runInAction(() => {
+      this.model.submittedTurnId = turnId;
+    });
   }
 
   updateInterruptState(): void {
-    if (this.stoppingTurnId) {
-      const turn = this.model.turns.get(this.stoppingTurnId);
+    if (this.model.stoppingTurnId) {
+      const turn = this.model.turns.get(this.model.stoppingTurnId);
       if (turn?.turn.status === 'running') {
         turn.stopping = true;
       } else if (turn) {
-        this.stoppingTurnId = undefined;
+        this.model.stoppingTurnId = undefined;
       }
     }
     const failure = this.earlyStopError;
@@ -305,9 +309,12 @@ export class SessionCommandManager extends Disposable {
 
   async updateQueue(action: QueueAction, revision?: number): Promise<boolean> {
     const queueSource = this.data.queue;
-    if (!queueSource) {
+    if (!queueSource || this.model.queueUpdating) {
       return false;
     }
+    runInAction(() => {
+      this.model.queueUpdating = true;
+    });
     let applied = false;
     await this.run(async () => {
       try {
@@ -327,37 +334,72 @@ export class SessionCommandManager extends Disposable {
           writeQueue(this.model, queue);
         });
       } catch (error) {
-        if (
-          !(error instanceof DaemonRequestError) ||
-          error.code !== StatusCode.agentQueueRevisionMismatch
-        ) {
-          throw error;
-        }
-        const latest = await queueSource.getQueue();
-        runInAction(() => {
-          if (latest.queue.revision >= this.model.queue.revision) {
-            for (const submission of latest.submissions) {
-              writeSubmission(this.model, submission);
-            }
-            writeQueue(this.model, latest.queue);
-            reconcilePending(this.model);
-          }
-        });
-        if (revision !== undefined) {
-          throw error;
-        }
-        if (
-          action.type === 'remove' &&
-          !this.model.queue.submissionIds.includes(action.submissionId)
-        ) {
-          return;
-        }
-        const queue = await queueSource.updateQueue(action, this.model.queue.revision);
-        runInAction(() => writeQueue(this.model, queue));
+        applied = await this.reconcileQueueFailure(queueSource, error, action, revision);
+        return;
       }
       applied = true;
+    }).finally(() => {
+      runInAction(() => {
+        this.model.queueUpdating = false;
+      });
     });
     return applied;
+  }
+
+  private async reconcileQueueFailure(
+    queueSource: NonNullable<ISessionSource['queue']>,
+    error: unknown,
+    action: QueueAction,
+    revision?: number,
+  ): Promise<boolean> {
+    const conflict =
+      error instanceof DaemonRequestError && error.code === StatusCode.agentQueueRevisionMismatch;
+    if (!conflict && action.type !== 'replace') {
+      throw error;
+    }
+    try {
+      this.applyQueueSnapshot(await queueSource.getQueue());
+    } catch (cause) {
+      throw new AggregateError([error, cause], this.data.describeError(error).message);
+    }
+    if (action.type === 'replace' && this.queueEditWasApplied(action, revision)) {
+      return true;
+    }
+    if (!conflict || revision !== undefined) {
+      throw error;
+    }
+    if (action.type === 'remove' && !this.model.queue.submissionIds.includes(action.submissionId)) {
+      return false;
+    }
+    const queue = await queueSource.updateQueue(action, this.model.queue.revision);
+    runInAction(() => writeQueue(this.model, queue));
+    return true;
+  }
+
+  private queueEditWasApplied(
+    action: Extract<QueueAction, { type: 'replace' }>,
+    revision?: number,
+  ): boolean {
+    const current = this.model.submissions.get(action.submissionId);
+    return (
+      revision !== undefined &&
+      this.model.queue.revision > revision &&
+      Boolean(current && current.status !== 'removed' && sameSubmitItem(current.item, action.item))
+    );
+  }
+
+  private applyQueueSnapshot(
+    latest: Awaited<ReturnType<NonNullable<ISessionSource['queue']>['getQueue']>>,
+  ): void {
+    runInAction(() => {
+      if (latest.queue.revision >= this.model.queue.revision) {
+        for (const submission of latest.submissions) {
+          writeSubmission(this.model, submission);
+        }
+        writeQueue(this.model, latest.queue);
+        reconcilePending(this.model);
+      }
+    });
   }
 
   moveQueued(submissionId: string, targetId: string, revision: number): void {
@@ -389,13 +431,6 @@ export class SessionCommandManager extends Disposable {
     }
   }
 
-  sendQueuedNow(submissionId: string, revision: number): void {
-    void this.updateQueue(
-      { type: 'send_now', submissionId, expectedTurnId: this.runningTurnId },
-      revision,
-    );
-  }
-
   async run(command: () => Promise<void>): Promise<void> {
     runInAction(() => {
       this.model.commandError = undefined;
@@ -407,16 +442,5 @@ export class SessionCommandManager extends Disposable {
         this.model.commandError = this.data.describeError(error);
       });
     }
-  }
-
-  private get runningTurnId(): string | undefined {
-    const running = this.model.turnIds.findLast(
-      (id) => this.model.turns.get(id)?.turn.status === 'running',
-    );
-    if (running) {
-      return running;
-    }
-    const submitted = this.submittedTurnId;
-    return submitted && !this.model.turns.has(submitted) ? submitted : undefined;
   }
 }

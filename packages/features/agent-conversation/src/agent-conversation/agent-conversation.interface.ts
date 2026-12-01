@@ -18,6 +18,7 @@ import type { IDisposable } from '@batonai/bedrock/dispose';
 import type { Event } from '@batonai/bedrock/event';
 import type {
   CompletionPosition,
+  ComposerPreferences,
   ConversationReference,
   ConversationResource,
   ConversationSummary,
@@ -54,6 +55,7 @@ export { sentAttachmentKind } from '../common/pasted-attachment';
 export type { IComposerModel } from '../composer/composer.interface';
 export type {
   CompletionPosition,
+  ComposerPreferences,
   ConversationReference,
   CreateSideConversationInput,
   PreviewArea,
@@ -255,6 +257,7 @@ export interface IAgentConversationService extends BrandedService {
   addFiles(idOrKey: string, files: readonly File[]): void;
   removeAttachment(idOrKey: string, key: string): void;
   setSettings(idOrKey: string, patch: Partial<Settings>): void;
+  readonly composerSendShortcut: ComposerPreferences['sendShortcut'];
   send(idOrKey: string, intent?: 'send' | 'steer'): void;
   interrupt(id: string): void;
   stopBackgroundTasks(id: string): Promise<ConversationError | undefined>;

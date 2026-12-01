@@ -70,7 +70,7 @@ export const ConversationViewport = memo(function ConversationViewport({
       event.target instanceof Element ? event.target.closest('button[aria-expanded]') : null;
     if (
       trigger?.closest(
-        '[data-slot="conversation-tool-details"],[data-slot="conversation-tool-group"]',
+        '[data-slot="conversation-tool-details"],[data-slot="conversation-tool-group"],[data-slot="conversation-file-change-entry"]',
       )
     ) {
       preservePosition(true, trigger);

@@ -57,9 +57,11 @@ export class SessionComposerManager extends Disposable {
     });
   }
   setMentions(mentions: SubmitItem['mentions']): void {
-    runInAction(() => {
-      this.model.mentions = mentions;
-    });
+    if (!editorLocked(this.model)) {
+      runInAction(() => {
+        this.model.mentions = mentions;
+      });
+    }
   }
   setQuote(quote?: string): void {
     if (!editorLocked(this.model) && !this.model.queueEdit) {
@@ -107,6 +109,27 @@ export class SessionComposerManager extends Disposable {
       Boolean(m.text.trim() || m.quote || m.attachments.size || m.paths.size) &&
       m.attachments.size <= 20 &&
       m.attachmentList.every((a) => a.status === 'ready')
+    );
+  }
+  canSteer(): boolean {
+    if (
+      !this.canSend() ||
+      this.model.queueEdit ||
+      this.model.quote ||
+      this.options.canSteer?.() === false
+    ) {
+      return false;
+    }
+    const { references, mentions, model, reasoningEffort, serviceTier, permissionMode, kind } =
+      this.item();
+    return !(
+      references?.length ||
+      mentions?.length ||
+      model != null ||
+      reasoningEffort != null ||
+      serviceTier != null ||
+      permissionMode != null ||
+      kind
     );
   }
   item(): SubmitItem {
@@ -258,20 +281,31 @@ export class SessionComposerManager extends Disposable {
     if (!this.save(draft)) {
       return false;
     }
-    this.apply(draft);
-    runInAction(() => this.options.restore?.(item));
+    runInAction(() => {
+      this.apply(draft);
+      this.options.restore?.(item);
+    });
     return true;
   }
-  prepareQueueEdit(): { submissionId: string; revision: number; item: SubmitItem } | undefined {
+  prepareQueueEdit(
+    revision?: number,
+  ): { submissionId: string; revision: number; item: SubmitItem } | undefined {
     const edit = this.model.queueEdit;
     if (!edit || !this.canSend()) {
       return undefined;
     }
-    const item = { ...this.item(), permissionMode: edit.item.permissionMode };
+    const item = {
+      ...this.item(),
+      permissionMode: edit.item.permissionMode,
+      model: edit.item.model,
+      reasoningEffort: edit.item.reasoningEffort,
+      serviceTier: edit.item.serviceTier,
+      ...this.options.queueEditSettings?.(),
+    };
     runInAction(() => {
       this.model.savingQueueEdit = true;
     });
-    return { submissionId: edit.submissionId, revision: edit.revision, item };
+    return { submissionId: edit.submissionId, revision: revision ?? edit.revision, item };
   }
   finishQueueEdit(saved: boolean): void {
     runInAction(() => {

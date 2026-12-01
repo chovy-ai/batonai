@@ -158,6 +158,7 @@ export {
   type ConversationNoticeProps,
 } from './components/conversation-transcript/conversation-notice';
 export { ConversationOrigin } from './components/conversation-transcript/conversation-origin';
+export { ConversationPlanSteps } from './components/conversation-transcript/conversation-plan-steps';
 export { ConversationQueueList } from './components/conversation-transcript/conversation-queue-list';
 export {
   ConversationQueueStatus,

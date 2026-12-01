@@ -25,6 +25,7 @@ export interface ComposerDraft {
     readonly originalSettings: Settings;
     readonly saved?: boolean;
     readonly permissionMode?: SubmitItem['permissionMode'];
+    readonly item?: SubmitItem;
   };
 }
 

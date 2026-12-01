@@ -15,6 +15,7 @@ interface CollapsibleProps
   subtitle?: ReactNode;
   monospaceTitle?: boolean;
   triggerDescription?: string;
+  anchorId?: string;
   showIndicator?: boolean;
   icon?: ReactNode;
   summary?: ReactNode;
@@ -79,6 +80,7 @@ export const Collapsible = memo(function Collapsible({
   subtitle,
   monospaceTitle = false,
   triggerDescription,
+  anchorId,
   showIndicator = true,
   icon,
   summary,
@@ -99,6 +101,7 @@ export const Collapsible = memo(function Collapsible({
   const trigger = (
     <Primitive.Trigger
       data-appearance={appearance}
+      data-conversation-anchor={anchorId}
       aria-description={triggerDescription}
       className={cn(
         'group relative flex min-w-0 items-center gap-1.75 text-start outline-none focus-visible:ring-shadow-task-selection disabled:opacity-50',

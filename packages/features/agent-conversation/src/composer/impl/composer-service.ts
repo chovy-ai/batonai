@@ -81,6 +81,8 @@ export class ComposerService extends Disposable implements IComposerService {
       },
       canSend: () =>
         !model?.savingPermission && new Set(model?.references.map((r) => r.id)).size <= 5,
+      canSteer: () => !model.quote && model.text.trim() !== '/compact',
+      queueEditSettings: () => model.dirty,
       extend: (item) =>
         composeSubmission({
           content: {
@@ -372,7 +374,7 @@ function decodeDraft(draft: ComposerDraft, settings: Settings): SessionComposerD
           submissionId: draft.queueEdit.submissionId,
           revision: draft.queueEdit.revision,
           saved: draft.queueEdit.saved,
-          item: {
+          item: draft.queueEdit.item ?? {
             text: draft.text,
             files: [...draft.files],
             paths: [...draft.paths],
@@ -400,6 +402,7 @@ function encodeDraft(draft: SessionComposerDraft, settings: Settings): ComposerD
           revision: draft.queueEdit.revision,
           saved: draft.queueEdit.saved,
           permissionMode: draft.queueEdit.item.permissionMode,
+          item: draft.queueEdit.item,
           original: encodeDraft(draft.queueEdit.original, settings),
           originalSettings:
             (draft.queueEdit.original.extra as Extra | undefined)?.settings ?? settings,

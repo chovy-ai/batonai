@@ -116,7 +116,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
           },
           openAttachment: (fileId, name) => this.openAttachment(id, fileId, name),
           completionShown: (position) => this.markCompletionRead(id, position),
-          editQueued: (submissionId, revision) => this.editQueued(id, submissionId, revision),
         }),
       ),
     );
@@ -776,6 +775,10 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
   }
 
+  get composerSendShortcut() {
+    return this.sessions.composerPreferences.sendShortcut;
+  }
+
   send(id: string, intent: 'send' | 'steer' = 'send'): void {
     if (this.drafts.get(id)) {
       void this.drafts.send(id);
@@ -787,18 +790,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
     const composer = this.input.composer(id);
     if (composer.queueEdit) {
-      const edit = this.input.prepareQueueEdit(id);
-      if (edit) {
-        const hold = this.retention.open(id);
-        void this.sessions
-          .updateQueue(
-            manager.key,
-            { type: 'replace', submissionId: edit.submissionId, item: edit.item },
-            edit.revision,
-          )
-          .then((saved) => this.input.finishQueueEdit(id, saved))
-          .finally(() => hold.dispose());
-      }
+      void this.sessions.submitComposer(manager.key);
       return;
     }
     const command = composer.text;
@@ -856,17 +848,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   async editQueued(id: string, submissionId: string, revision: number): Promise<boolean> {
-    const manager = this.retention.get(id);
-    const submission = this.session(id)?.submissions.get(submissionId);
-    if (
-      !manager ||
-      !submission ||
-      submission.status !== 'queued' ||
-      this.session(id)?.queue.revision !== revision
-    ) {
-      return false;
-    }
-    return this.input.beginQueueEdit(id, submissionId, revision, submission.item);
+    return this.sessions.editQueued(`conversation:${id}`, submissionId, revision);
   }
 
   cancelQueuedEdit(id: string): void {

@@ -28,7 +28,7 @@ function getEditor() {
 
 function getButton(label: string) {
   const button = [...container.querySelectorAll('button')].find(
-    (candidate) => candidate.textContent === label,
+    (candidate) => (candidate.getAttribute('aria-label') ?? candidate.textContent) === label,
   );
   assert(button, `Expected a button with label ${label}`);
   return button;
@@ -188,7 +188,7 @@ describe('MessageComposer', () => {
         />,
       ),
     );
-    const saveButton = getButton('Save↵');
+    const saveButton = getButton('Save');
     expect(saveButton.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter');
     expect(saveButton.querySelector('[data-icon="arrow-up"]')).toBeNull();
     pressEnter(getEditor(), { metaKey: true, isComposing: true });

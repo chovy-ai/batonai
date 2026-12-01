@@ -11,6 +11,7 @@ export function useComposerKeydown(
   references: PickerKeys,
   cancel?: () => void,
   history?: (event: KeyboardEvent) => void,
+  shortcut?: (event: KeyboardEvent) => void,
 ) {
   return usePersistCallback((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || event.keyCode === 229) {
@@ -29,7 +30,10 @@ export function useComposerKeydown(
       event.stopPropagation();
       cancel();
     } else if (!commands.open && !references.open) {
-      history?.(event);
+      shortcut?.(event);
+      if (!event.defaultPrevented) {
+        history?.(event);
+      }
     }
   });
 }

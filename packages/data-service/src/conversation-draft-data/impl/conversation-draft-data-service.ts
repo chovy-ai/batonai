@@ -58,6 +58,13 @@ const editor = z.object({
   dirty: z.object(settings),
   pastedFileIds: z.array(z.string()).optional(),
 });
+const item = z.object({
+  ...content,
+  model: nullable,
+  reasoningEffort: nullable,
+  serviceTier: nullable,
+  permissionMode: permission.nullish(),
+});
 const recordSchema = z.object({
   sideActivation: creation.optional(),
   editor: editor
@@ -70,6 +77,7 @@ const recordSchema = z.object({
           originalSettings: creation.shape.settings,
           saved: z.boolean().optional(),
           permissionMode: permission.nullish(),
+          item: item.optional(),
         })
         .optional(),
     })
@@ -78,13 +86,7 @@ const recordSchema = z.object({
     z.object({
       requestId: z.string(),
       submitOnly: z.boolean(),
-      item: z.object({
-        ...content,
-        model: nullable,
-        reasoningEffort: nullable,
-        serviceTier: nullable,
-        permissionMode: permission.nullish(),
-      }),
+      item,
     }),
   ),
   newConversation: z

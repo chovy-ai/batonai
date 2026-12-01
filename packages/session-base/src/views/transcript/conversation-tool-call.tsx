@@ -1,42 +1,72 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useTranslator } from '@batonai/ui';
-import { ConversationToolDetails, ConversationToolProvider, Spinner } from '@batonai/ui/components';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import {
+  ConversationPlanSteps,
+  ConversationToolDetails,
+  ConversationToolProvider,
+  Spinner,
+} from '@batonai/ui/components';
+import { ListTodo } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { ISessionBaseService } from '../../session-base/session-base.interface';
+import { type IItemModel, ISessionBaseService } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
 import { resolveToolIcon, statusLabel, toolDetail, toolTitle } from './tool-call-presentation';
-import { reasoningBody, structuredToolText, toolDuration, toolMetric } from './tool-presentation';
+import {
+  isFailedActivity,
+  reasoningBody,
+  structuredToolText,
+  toolDuration,
+  toolMetric,
+  toolPlanSteps,
+} from './tool-presentation';
+
+function activityIcon(item: IItemModel) {
+  if (item.kind === 'background_task' && item.status === 'in_progress') {
+    return <Spinner size="sm" />;
+  }
+  return resolveToolIcon(item.kind, item.data.tool, item.data.server);
+}
+
+function activityProvider(item: IItemModel, failed: boolean) {
+  if (item.kind === 'background_task') {
+    return <ConversationToolProvider name="BG TASK" kind="background" />;
+  }
+  const { server } = item.data;
+  return server && <ConversationToolProvider name={server} failed={failed} />;
+}
 
 export const ConversationToolCall = observer(function ConversationToolCall({
   sessionKey,
   itemId,
+  open,
+  onDisclosureChange,
 }: {
   readonly sessionKey: string;
   readonly itemId: string;
+  readonly open?: boolean;
+  readonly onDisclosureChange?: (id: string, open: boolean) => void;
 }) {
   const t = useTranslator(conversationMessages);
   const item = useService(ISessionBaseService).session(sessionKey)?.items.get(itemId);
+  const onOpen = usePersistCallback((next: boolean) => onDisclosureChange?.(itemId, next));
   if (!item) {
     return null;
   }
   const { data, errorMessage, kind, output, text } = item;
-  const result = output || structuredToolText(data.result) || text || errorMessage;
+  const result = output || structuredToolText(data.result) || text;
   const reasoning = kind === 'reasoning';
+  const failed = isFailedActivity(item);
+  const plan = toolPlanSteps(item);
   const duration = kind === 'tool_call' ? toolMetric(item) : toolDuration(item);
-  const statusText = statusLabel(item, t);
-  const title = toolTitle(item, t);
+  const statusText = statusLabel(item, t) ?? (!reasoning && !duration && t('activityCompleted'));
+  const title = plan ? t('planUpdated') : toolTitle(item, t);
   return (
     <ConversationToolDetails
+      anchorId={itemId}
+      open={open}
+      onOpenChange={onOpen}
       title={title}
-      titlePrefix={
-        kind === 'background_task' ? (
-          <ConversationToolProvider name="BG TASK" kind="background" />
-        ) : (
-          data.server && (
-            <ConversationToolProvider name={data.server} failed={item.status === 'failed'} />
-          )
-        )
-      }
+      titlePrefix={activityProvider(item, failed)}
       resultFooter={
         data.server && item.status === 'completed'
           ? t('mcpResultFooter', { server: data.server, duration: duration ?? '' })
@@ -45,32 +75,17 @@ export const ConversationToolCall = observer(function ConversationToolCall({
       detail={kind === 'command' ? undefined : toolDetail(item)}
       cwd={kind === 'command' ? data.cwd : undefined}
       appearance={reasoning ? 'reasoning' : 'tool'}
-      status={item.status}
+      status={failed ? 'failed' : item.status}
       exitCode={data.exitCode}
-      input={structuredToolText(data.input)}
-      monospaceTitle={kind === 'command' || kind === 'background_task' || Boolean(data.server)}
-      icon={
-        kind === 'background_task' ? (
-          <Spinner size="sm" />
-        ) : (
-          resolveToolIcon(kind, data.tool, data.server)
-        )
-      }
+      input={plan ? undefined : structuredToolText(data.input)}
+      monospaceTitle={kind === 'background_task' || Boolean(data.server)}
+      icon={plan ? <ListTodo /> : activityIcon(item)}
       command={data.command}
       output={reasoning ? reasoningBody(text) : result}
-      summary={
-        <span
-          className={
-            item.status === 'failed'
-              ? 'text-destructive'
-              : item.status === 'in_progress'
-                ? 'text-info-foreground text-interaction'
-                : 'text-inherit'
-          }
-        >
-          {[statusText, duration].filter(Boolean).join(' · ')}
-        </span>
-      }
-    />
+      error={errorMessage && errorMessage !== result ? errorMessage : undefined}
+      summary={[statusText, duration].filter(Boolean).join(' · ')}
+    >
+      {plan && <ConversationPlanSteps steps={plan} />}
+    </ConversationToolDetails>
   );
 });

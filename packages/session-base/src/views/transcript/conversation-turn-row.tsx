@@ -4,6 +4,7 @@ import { ConversationMessage } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { ISessionBaseService, type TurnRow } from '../../session-base/session-base.interface';
+import type { WorkEntryDisclosureProps } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationMessageMarkdown } from './conversation-message-markdown';
@@ -12,12 +13,11 @@ import { ConversationToolEntry } from './conversation-tool-entry';
 import { ConversationToolRows } from './conversation-tool-rows';
 import { ConversationUserMessage } from './conversation-user-message';
 
-interface ConversationTurnRowProps {
+interface ConversationTurnRowProps extends WorkEntryDisclosureProps {
   readonly sessionKey: string;
   readonly row: TurnRow;
   readonly finalItemId?: string;
   readonly turnId: string;
-  readonly workOpen: boolean;
   readonly forkAction: ReactNode;
   readonly onOpenConversation?: (id: string) => void;
   readonly onOpenDelegation?: (taskId: string) => void;
@@ -28,7 +28,8 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   row,
   finalItemId,
   turnId,
-  workOpen,
+  entryDisclosures,
+  onEntryDisclosureChange,
   forkAction,
   onOpenConversation,
   onOpenDelegation,
@@ -52,12 +53,14 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       return null;
     }
     return (
-      <ConversationDelegationEntry
-        sessionKey={sessionKey}
-        itemId={row.id}
-        onOpenDelegation={onOpenDelegation}
-        onOpenConversation={onOpenConversation}
-      />
+      <div data-conversation-anchor={row.id}>
+        <ConversationDelegationEntry
+          sessionKey={sessionKey}
+          itemId={row.id}
+          onOpenDelegation={onOpenDelegation}
+          onOpenConversation={onOpenConversation}
+        />
+      </div>
     );
   }
   if (row.type === 'interaction') {
@@ -67,11 +70,25 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
     return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;
   }
   if (row.type === 'tool_group') {
-    return <ConversationToolRows sessionKey={sessionKey} ids={row.ids} />;
+    return (
+      <ConversationToolRows
+        sessionKey={sessionKey}
+        ids={row.ids}
+        entryDisclosures={entryDisclosures}
+        onEntryDisclosureChange={onEntryDisclosureChange}
+      />
+    );
   }
   const item = conversation?.items.get(row.id);
   if (item?.kind === 'reasoning') {
-    return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;
+    return (
+      <ConversationToolEntry
+        sessionKey={sessionKey}
+        itemId={row.id}
+        open={entryDisclosures?.get(row.id)}
+        onDisclosureChange={onEntryDisclosureChange}
+      />
+    );
   }
   return (
     <ConversationMessage
@@ -84,10 +101,6 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
         )
       }
     >
-      {(workOpen || row.id !== finalItemId) &&
-        row.reasoningIds.map((id) => (
-          <ConversationToolEntry key={id} sessionKey={sessionKey} itemId={id} />
-        ))}
       {item?.text && (
         <div
           data-conversation-quote-source={row.id}

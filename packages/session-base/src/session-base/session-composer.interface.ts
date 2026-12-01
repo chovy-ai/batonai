@@ -30,6 +30,8 @@ export interface SessionComposerOptions {
   readonly store?: SessionComposerStore;
   extend?(item: SubmitItem): SubmitItem;
   canSend?(): boolean;
+  canSteer?(): boolean;
+  queueEditSettings?(): Pick<SubmitItem, 'model' | 'reasoningEffort' | 'serviceTier'>;
   restore?(item: SubmitItem): void;
   textChanged?(previous: string, next: string): void;
   captureExtra?(): unknown;
@@ -47,4 +49,16 @@ export interface ISessionComposerModel {
   readonly draftError?: SessionError;
   readonly queueEdit?: SessionComposerDraft['queueEdit'];
   readonly savingQueueEdit: boolean;
+}
+
+export interface SessionComposerAvailability {
+  readonly turnId?: string;
+  readonly stopping: boolean;
+  readonly sending: boolean;
+  readonly canSend: boolean;
+  readonly canSteer: boolean;
+  readonly canStop: boolean;
+  readonly canSave: boolean;
+  readonly canEditLatest: boolean;
+  readonly queueEditIssue?: 'gone' | 'changed';
 }

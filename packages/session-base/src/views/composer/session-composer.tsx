@@ -1,18 +1,34 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { ConversationComposer, type ConversationComposerProps } from '@batonai/ui/components';
+import {
+  type ComposerEditorHandle,
+  ConversationComposer,
+  type ConversationComposerProps,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { ISessionBaseService } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
 import { SessionPendingApprovals } from '../interaction/session-pending-approvals';
+import { useSessionComposerActions } from './use-session-composer-actions';
+
+function queueEditFeedback(
+  issue: 'gone' | 'changed' | undefined,
+  t: typeof conversationMessages.t,
+) {
+  if (issue === 'gone') {
+    return t('queueEditGone');
+  }
+  return issue === 'changed' ? t('queueEditChanged') : undefined;
+}
+
 export const SessionComposer = observer(function SessionComposer({
   sessionKey,
   readOnly = false,
   presentation,
   onSubmit,
 }: {
-  readonly onSubmit?: () => void;
+  readonly onSubmit?: (intent: 'send' | 'steer') => void;
   readonly sessionKey: string;
   readonly readOnly?: boolean;
   readonly presentation?: Partial<ConversationComposerProps>;
@@ -21,15 +37,18 @@ export const SessionComposer = observer(function SessionComposer({
   const service = useService(ISessionBaseService),
     model = service.composer(sessionKey),
     session = service.session(sessionKey);
-  const turnId = session?.turnIds.at(-1),
-    turn = turnId ? session?.turns.get(turnId) : undefined;
-  const running = turn?.turn.status === 'running';
-  const ready = !readOnly && service.canSendComposer(sessionKey);
+  const fallbackEditorRef = useRef<ComposerEditorHandle>(null);
+  const editorRef = presentation?.editorRef ?? fallbackEditorRef;
+  const preferences = service.composerPreferences;
+  const availability = service.composerAvailability(sessionKey);
+  const { turnId, queueEditIssue } = availability;
+  const turn = turnId ? session?.turns.get(turnId) : undefined;
+  const focusEditor = usePersistCallback(() => editorRef.current?.focus({ preventScroll: true }));
   const change = usePersistCallback((text: string) => service.setComposerText(sessionKey, text));
   const getPromptHistory = usePersistCallback(() => service.getComposerPromptHistory(sessionKey));
   const removeQuote = usePersistCallback(() => {
     service.setComposerQuote(sessionKey);
-    presentation?.editorRef?.current?.focus({ preventScroll: true });
+    focusEditor();
   });
   const files = usePersistCallback((files: readonly File[]) =>
     service.addComposerFiles(sessionKey, files),
@@ -41,15 +60,44 @@ export const SessionComposer = observer(function SessionComposer({
   const restore = usePersistCallback((id: string) => {
     void service.restoreComposerPaste(sessionKey, id);
   });
-  const send = usePersistCallback(() => {
-    if (onSubmit) {
-      onSubmit();
+  const submit = usePersistCallback(async (intent: 'send' | 'steer') => {
+    if (readOnly) {
+      return;
+    }
+    const editor = editorRef.current?.element;
+    if (model.queueEdit) {
+      await service.submitComposer(sessionKey);
+    } else if (onSubmit) {
+      onSubmit(intent);
     } else {
-      service.submitComposer(sessionKey);
+      service.submitComposer(sessionKey, intent);
+    }
+    if (
+      editor &&
+      editorRef.current?.element === editor &&
+      (document.activeElement === document.body ||
+        editor.closest('fieldset')?.contains(document.activeElement))
+    ) {
+      focusEditor();
     }
   });
-  const stop = usePersistCallback(() => service.interrupt(sessionKey));
-  const cancel = usePersistCallback(() => service.cancelComposerQueueEdit(sessionKey));
+  const send = usePersistCallback(() => void submit('send'));
+  const steer = usePersistCallback(() => void submit('steer'));
+  const stop = usePersistCallback(() => {
+    if (turnId) {
+      service.interrupt(sessionKey, turnId);
+    }
+  });
+  const cancel = usePersistCallback(() => {
+    if (service.cancelComposerQueueEdit(sessionKey)) {
+      focusEditor();
+    }
+  });
+  const editLatest = usePersistCallback(async () => {
+    if (await service.editLatestQueued(sessionKey)) {
+      focusEditor();
+    }
+  });
   const attachments = useMemo(
     () => [
       ...model.attachmentList.map((a) => ({
@@ -67,51 +115,38 @@ export const SessionComposer = observer(function SessionComposer({
     ],
     [model.attachmentList, model.pathEntries, t],
   );
-  const actionLabel = running
-    ? t('composerStop')
-    : model.queueEdit
-      ? t('composerSave')
-      : t('composerSend');
-  const actionIntent = running ? 'stop' : model.queueEdit ? 'save' : 'send';
-  const submitAction = useMemo<ConversationComposerProps['submitAction']>(
-    () => ({
-      label: actionLabel,
-      intent: actionIntent,
-      status: readOnly
-        ? 'disabled'
-        : (running ? turn?.stopping : model.savingQueueEdit)
-          ? 'pending'
-          : running || ready
-            ? 'ready'
-            : 'disabled',
-      onActivate: running ? stop : send,
-    }),
-    [readOnly, running, ready, actionLabel, actionIntent, model.savingQueueEdit, turn?.stopping],
-  );
-  const secondaryAction = useMemo<ConversationComposerProps['secondaryAction']>(
-    () =>
-      running
-        ? {
-            label: t('composerQueue'),
-            status: ready ? 'ready' : 'disabled',
-            intent: 'send',
-            onActivate: send,
-          }
-        : undefined,
-    [running, ready, t],
-  );
+  const actions = useSessionComposerActions({
+    availability,
+    readOnly,
+    creating: presentation?.submitAction?.status === 'pending',
+    editing: Boolean(model.queueEdit),
+    saving: model.savingQueueEdit,
+    preferQueue: preferences.runningAction === 'queue',
+    disabledReason: presentation?.submitAction?.disabledReason,
+    send,
+    steer,
+    stop,
+  });
   const editing = useMemo<ConversationComposerProps['editing']>(
     () =>
       model.queueEdit
-        ? { label: t('composerEditing'), cancelLabel: t('composerCancel'), onCancel: cancel }
+        ? {
+            label: t('composerEditing'),
+            cancelLabel: t('composerCancel'),
+            onCancel: cancel,
+            disabled: readOnly || model.savingQueueEdit,
+          }
         : undefined,
-    [model.queueEdit, t],
+    [model.queueEdit, model.savingQueueEdit, readOnly, t],
   );
   const Controls = service.slots(sessionKey).composerControls,
     Tray = service.slots(sessionKey).composerTray;
+  const editFeedback = queueEditFeedback(queueEditIssue, t);
   const error =
     model.draftError?.message ??
     model.attachmentList.find((a) => a.error)?.error?.message ??
+    editFeedback ??
+    turn?.stopError?.message ??
     session?.commandError?.message;
   return (
     <div className="grid min-w-0 gap-2">
@@ -121,12 +156,14 @@ export const SessionComposer = observer(function SessionComposer({
         label={t('composeMessageLabel')}
         placeholder={t('composerPlaceholder')}
         {...presentation}
+        editorRef={editorRef}
         value={model.text}
         onValueChange={change}
         getPromptHistory={getPromptHistory}
         readOnly={readOnly || model.savingQueueEdit || model.queueEdit?.saved}
-        submitAction={submitAction}
-        secondaryAction={secondaryAction}
+        {...actions}
+        onEditLatestQueued={availability.canEditLatest ? editLatest : undefined}
+        sendShortcut={preferences.sendShortcut}
         attachments={attachments}
         quote={presentation?.quote ?? model.quote}
         onRemoveQuote={presentation?.onRemoveQuote ?? (model.quote ? removeQuote : undefined)}
@@ -135,6 +172,7 @@ export const SessionComposer = observer(function SessionComposer({
         onFoldPaste={fold}
         onRestorePaste={restore}
         editing={editing}
+        commands={model.queueEdit ? undefined : presentation?.commands}
         header={Tray ? <Tray sessionKey={sessionKey} /> : presentation?.header}
         accessory={Controls ? <Controls sessionKey={sessionKey} /> : presentation?.accessory}
         feedback={
