@@ -7,10 +7,12 @@ export const ConversationSentVideo = memo(function ConversationSentVideo({
   previewUrl,
   posterUrl,
   duration,
+  onError,
 }: {
   readonly previewUrl?: string;
   readonly posterUrl?: string;
   readonly duration?: string;
+  readonly onError: () => void;
 }) {
   const [videoLength, setVideoLength] = useState<{ url: string; value: string }>();
   const loaded = usePersistCallback((event: SyntheticEvent<HTMLVideoElement>) => {
@@ -33,10 +35,11 @@ export const ConversationSentVideo = memo(function ConversationSentVideo({
           muted
           playsInline
           onLoadedMetadata={loaded}
+          onError={onError}
           className="size-full object-cover"
         />
       ) : posterUrl ? (
-        <Image src={posterUrl} alt="" className="size-full object-cover" />
+        <Image src={posterUrl} alt="" onError={onError} className="size-full object-cover" />
       ) : null}
       <span
         aria-hidden="true"

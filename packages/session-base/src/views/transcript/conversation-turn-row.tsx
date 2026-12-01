@@ -89,11 +89,17 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
           <ConversationToolEntry key={id} sessionKey={sessionKey} itemId={id} />
         ))}
       {item?.text && (
-        <ConversationMessageMarkdown
-          text={item.text}
-          sessionKey={sessionKey}
-          streaming={item.status === 'in_progress'}
-        />
+        <div
+          data-conversation-quote-source={row.id}
+          tabIndex={-1}
+          className="min-w-0 rounded-md focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+        >
+          <ConversationMessageMarkdown
+            text={item.text}
+            sessionKey={sessionKey}
+            streaming={item.status === 'in_progress'}
+          />
+        </div>
       )}
     </ConversationMessage>
   );

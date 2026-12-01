@@ -1,4 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useConversationQuoteSource } from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import type { ComposerEditorHandle } from '@batonai/ui/components';
 import {
@@ -60,6 +61,12 @@ export const ConversationDetail = observer(function ConversationDetail({
     service.setQuote(conversationId, text);
     editorRef.current?.focus({ preventScroll: true });
   });
+  const getQuoteDraft = usePersistCallback(() => service.composer(conversationId));
+  const quoteSource = useConversationQuoteSource(
+    `conversation:${conversationId}`,
+    quote,
+    getQuoteDraft,
+  );
   const missing = service.isMissing(conversationId);
   const canShowComposer =
     conversation &&
@@ -70,9 +77,9 @@ export const ConversationDetail = observer(function ConversationDetail({
   const selection = useMemo(
     () =>
       canUseSelection
-        ? { onQuote: quote, onSide: showSideEntries ? side.quote : undefined }
+        ? { onQuote: quoteSource.capture, onSide: showSideEntries ? side.quote : undefined }
         : undefined,
-    [canUseSelection, showSideEntries, side.quote],
+    [canUseSelection, quoteSource.capture, showSideEntries, side.quote],
   );
   const blockedReason = sync?.status === 'error' ? t('blockedSyncToSend') : undefined;
   return (
@@ -130,7 +137,11 @@ export const ConversationDetail = observer(function ConversationDetail({
                     />
                   }
                   transcript={
-                    <ConversationSelection {...selection}>
+                    <ConversationSelection
+                      key={conversationId}
+                      transcriptRef={quoteSource.transcriptRef}
+                      {...selection}
+                    >
                       <ConversationTranscript
                         conversationId={conversationId}
                         tabScope={tabScope}
@@ -149,6 +160,7 @@ export const ConversationDetail = observer(function ConversationDetail({
                         editorRef={editorRef}
                         readOnly={summary?.archived}
                         blockedReason={blockedReason}
+                        onJumpToQuote={quoteSource.jump}
                       />
                     )
                   }

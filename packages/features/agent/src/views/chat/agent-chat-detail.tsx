@@ -4,7 +4,7 @@ import {
   DelegationEntry,
   DelegationRunningBar,
 } from '@batonai/delegation-base/views';
-import { SessionTranscript } from '@batonai/session-base/views';
+import { SessionTranscript, useConversationQuoteSource } from '@batonai/session-base/views';
 import { usePersistCallback } from '@batonai/ui';
 import {
   Button,
@@ -61,6 +61,7 @@ export const AgentChatDetail = observer(function AgentChatDetail({
       editorRef.current?.focus({ preventScroll: true });
     }
   });
+  const quoteSource = useConversationQuoteSource(sessionKey, quote);
   const [resourcesFor, setResourcesFor] = useState<string>();
   const resourcesOpen = resourcesFor === sessionKey;
   const changeResources = usePersistCallback((open: boolean) =>
@@ -132,7 +133,10 @@ export const AgentChatDetail = observer(function AgentChatDetail({
         <ConversationLayout
           key={sessionKey}
           transcript={
-            <ConversationSelection onQuote={readOnly ? undefined : quote}>
+            <ConversationSelection
+              transcriptRef={quoteSource.transcriptRef}
+              onQuote={readOnly ? undefined : quoteSource.capture}
+            >
               <SessionTranscript
                 sessionKey={sessionKey}
                 tabScope={tabScope}
@@ -149,6 +153,7 @@ export const AgentChatDetail = observer(function AgentChatDetail({
                 readOnly={readOnly}
                 context={settings}
                 editorRef={editorRef}
+                onJumpToQuote={quoteSource.jump}
               />
             </>
           }

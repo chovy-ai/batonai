@@ -10,6 +10,7 @@ interface ConversationDockProps {
   readonly editorRef: RefObject<ComposerEditorHandle | null>;
   readonly readOnly?: boolean;
   readonly blockedReason?: string;
+  readonly onJumpToQuote?: (id: string) => void;
 }
 
 export const ConversationDock = observer(function ConversationDock({
@@ -17,6 +18,7 @@ export const ConversationDock = observer(function ConversationDock({
   editorRef,
   readOnly,
   blockedReason,
+  onJumpToQuote,
 }: ConversationDockProps) {
   return (
     <div className="grid min-w-0 gap-2">
@@ -29,6 +31,7 @@ export const ConversationDock = observer(function ConversationDock({
         readOnly={readOnly}
         blockedReason={blockedReason}
         editorRef={editorRef}
+        onJumpToQuote={onJumpToQuote}
       />
     </div>
   );

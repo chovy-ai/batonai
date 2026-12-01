@@ -51,6 +51,7 @@ export const uiMessages = defineMessages('ui', {
     copyDiff: '复制差异',
     copyImage: '复制图片',
     zoomImage: '放大图片 {name}',
+    attachmentPreviewUnavailable: '无法预览附件',
     videoPlaybackFailed: '无法播放此视频，可下载后在本地打开。',
 
     // Navigation, shell, overlays & feedback
@@ -419,6 +420,7 @@ export const uiMessages = defineMessages('ui', {
     copyDiff: 'Copy diff',
     copyImage: 'Copy image',
     zoomImage: 'Zoom image {name}',
+    attachmentPreviewUnavailable: 'Attachment preview unavailable',
     videoPlaybackFailed: 'Unable to play this video. Download it to open locally.',
 
     // Navigation, shell, overlays & feedback

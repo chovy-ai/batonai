@@ -2,9 +2,10 @@ import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationSentAttachment } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ISessionBaseService, sentAttachmentKind } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
+import { ConversationAttachmentDialog } from './conversation-attachment-dialog';
 
 /** Sent media owns a preview hold for exactly the lifetime of its visible node. */
 export const ConversationSentMedia = observer(function ConversationSentMedia({
@@ -18,6 +19,12 @@ export const ConversationSentMedia = observer(function ConversationSentMedia({
 }) {
   const t = useTranslator(conversationMessages);
   const service = useService(ISessionBaseService);
+  const [trigger, setTrigger] = useState<HTMLElement>();
+  const changePreview = usePersistCallback((open: boolean) => {
+    if (!open) {
+      setTrigger(undefined);
+    }
+  });
   const file = service
     .session(sessionKey)
     ?.messages.get(messageId)
@@ -37,15 +44,18 @@ export const ConversationSentMedia = observer(function ConversationSentMedia({
     },
     [service, fileId, kind],
   );
-  const open = usePersistCallback(() => {
+  const retry = usePersistCallback(() => {
+    if (kind === 'image') {
+      service.retryImage(fileId);
+    } else {
+      service.loadAttachment(fileId, true);
+    }
+  });
+  const open = usePersistCallback((element: HTMLButtonElement) => {
     if (state?.status === 'error') {
-      if (kind === 'image') {
-        service.retryImage(fileId);
-      } else {
-        service.loadAttachment(fileId, true);
-      }
-    } else if (file) {
-      service.openAttachment(sessionKey, fileId, file.name);
+      retry();
+    } else if (file && !service.openAttachment(sessionKey, fileId, file.name)) {
+      setTrigger(element);
     }
   });
   if (!file) {
@@ -73,7 +83,17 @@ export const ConversationSentMedia = observer(function ConversationSentMedia({
         }
         error={state?.status === 'error' ? state.error.message : undefined}
         onOpen={open}
+        onRetryPreview={retry}
       />
+      {trigger && (
+        <ConversationAttachmentDialog
+          fileId={fileId}
+          name={file.name}
+          mediaType={file.mimeType}
+          trigger={trigger}
+          onOpenChange={changePreview}
+        />
+      )}
     </span>
   );
 });

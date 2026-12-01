@@ -59,7 +59,9 @@ export const PreviewPart = memo(function PreviewPart({
             )
           }
         >
-          <ConversationMarkdown text={part.markdown} />
+          <div data-conversation-quote-source={part.id}>
+            <ConversationMarkdown text={part.markdown} />
+          </div>
         </ConversationMessage>
       ) : null;
     case 'thinking':

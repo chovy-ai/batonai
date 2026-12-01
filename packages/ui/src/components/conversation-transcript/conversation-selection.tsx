@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
+import { memo, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
@@ -7,35 +7,26 @@ import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
 import { Popover } from '../popover/popover';
 
-function selectedMessage(root: HTMLElement, selection: Selection | null) {
-  if (!selection || selection.isCollapsed || !selection.rangeCount) {
-    return undefined;
-  }
-  const range = selection.getRangeAt(0);
-  const element = (node: Node) => (node instanceof Element ? node : node.parentElement);
-  const selector = '[data-slot="conversation-message"]';
-  const start = element(range.startContainer)?.closest(selector);
-  const end = element(range.endContainer)?.closest(selector);
-  return start && start === end && root.contains(start)
-    ? { range, contextElement: start }
-    : undefined;
-}
+import { readConversationSelection } from './read-conversation-selection';
 
 export const ConversationSelection = memo(function ConversationSelection({
   children,
   onQuote,
   onSide,
+  transcriptRef,
 }: {
   children: ReactNode;
-  onQuote?: (text: string) => void;
+  onQuote?: (text: string, source: HTMLElement) => void;
   onSide?: (text: string, contextElement: Element) => void;
+  transcriptRef?: RefObject<HTMLDivElement | null>;
 }) {
   const t = useTranslator(uiMessages);
-  const transcript = useRef<HTMLDivElement>(null);
+  const localTranscript = useRef<HTMLDivElement>(null);
+  const transcript = transcriptRef ?? localTranscript;
   const toolbar = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ getBoundingClientRect(): DOMRect; contextElement: Element }>(null);
-  const [text, setText] = useState('');
-  const close = usePersistCallback(() => setText(''));
+  const [selected, setSelected] = useState<{ text: string; source?: HTMLElement }>();
+  const close = usePersistCallback(() => setSelected(undefined));
   const read = usePersistCallback((event: Event) => {
     if (event.target instanceof Node && toolbar.current?.contains(event.target)) {
       return;
@@ -51,8 +42,9 @@ export const ConversationSelection = memo(function ConversationSelection({
       return;
     }
     const selection = root.ownerDocument.getSelection();
-    const match = root && selectedMessage(root, selection);
-    if (!match) {
+    const match = readConversationSelection(root, selection);
+    const text = selection?.toString().trim();
+    if (!match || !text) {
       close();
       return;
     }
@@ -60,7 +52,7 @@ export const ConversationSelection = memo(function ConversationSelection({
       contextElement: match.contextElement,
       getBoundingClientRect: () => match.range.getBoundingClientRect(),
     };
-    setText(selection?.toString().trim() ?? '');
+    setSelected({ text, source: match.source });
   });
   const watchKeyboard = usePersistCallback((event: KeyboardEvent) => {
     if (event.key === 'Escape') {
@@ -70,14 +62,22 @@ export const ConversationSelection = memo(function ConversationSelection({
     }
   });
   const confirm = usePersistCallback(() => {
+    if (
+      !selected?.source ||
+      !transcript.current?.contains(selected.source) ||
+      !selected.source.getClientRects().length
+    ) {
+      close();
+      return;
+    }
     transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
     close();
-    onQuote?.(text);
+    onQuote?.(selected.text, selected.source);
   });
   const discuss = usePersistCallback(() => {
     const context = anchor.current?.contextElement;
-    if (context) {
-      onSide?.(text, context);
+    if (selected && context && transcript.current?.contains(context)) {
+      onSide?.(selected.text, context);
     }
     transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
     close();
@@ -86,27 +86,58 @@ export const ConversationSelection = memo(function ConversationSelection({
   const preserveSelection = usePersistCallback((event: { preventDefault(): void }) => {
     event.preventDefault();
   });
+  const focusToolbar = usePersistCallback((event: KeyboardEvent) => {
+    const actions = toolbar.current;
+    if (
+      actions &&
+      event.key === 'Tab' &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.isComposing &&
+      !event.defaultPrevented &&
+      event.target instanceof Node &&
+      !actions.contains(event.target)
+    ) {
+      event.preventDefault();
+      actions.querySelector('button')?.focus({ preventScroll: true });
+    }
+  });
+  const collapse = usePersistCallback(() => {
+    if (transcript.current?.ownerDocument.getSelection()?.isCollapsed) {
+      close();
+    }
+  });
   useEffect(() => {
     const doc = transcript.current?.ownerDocument;
     if (!doc) {
       return;
     }
     doc.addEventListener('pointerup', read);
+    doc.addEventListener('keydown', focusToolbar);
     doc.addEventListener('keyup', watchKeyboard);
+    doc.addEventListener('selectionchange', collapse);
     doc.addEventListener('scroll', close, true);
     return () => {
       doc.removeEventListener('pointerup', read);
+      doc.removeEventListener('keydown', focusToolbar);
       doc.removeEventListener('keyup', watchKeyboard);
+      doc.removeEventListener('selectionchange', collapse);
       doc.removeEventListener('scroll', close, true);
     };
-  }, []);
+  }, [transcript]);
 
   return (
-    <div ref={transcript} className="flex size-full min-h-0 min-w-0 flex-col">
+    <div
+      ref={transcript}
+      data-slot="conversation-selection"
+      className="flex size-full min-h-0 min-w-0 flex-col"
+    >
       {children}
       <Popover
         label={t('conversationSelectionActions')}
-        open={Boolean(text)}
+        open={Boolean(selected)}
         onOpenChange={close}
         anchorRef={anchor}
         trigger={<span hidden />}
@@ -122,16 +153,16 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label={t('conversationSelectionActions')}
-          className="baton-conversation flex h-8 w-max min-w-71.5 items-center gap-1 px-1.25 [&_[data-slot=button]]:h-6.5 [&_[data-slot=button]]:w-[calc-size(max-content,round(nearest,size,1px))] [&_[data-slot=button]]:justify-start [&_[data-slot=button]]:gap-1.5 [&_[data-slot=button]]:px-2.25 [&_[data-slot=button]_svg:not([class*=size-])]:size-3.5 [&_[data-slot=button]]:text-stream-action [&_[data-slot=copy-button]_button]:font-medium [&_[data-slot=copy-button]_svg]:text-muted-foreground [&_[data-slot=copy-button]_button>span]:-translate-y-[1.2px]"
+          className="baton-conversation flex w-max max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1 px-1.25 py-0.5"
           onPointerDown={preserveSelection}
         >
           <CopyButton
-            value={text}
+            value={selected?.text ?? ''}
             label={t('conversationCopySelectedText')}
             text={t('copy')}
             onCopied={close}
           />
-          {onQuote && (
+          {onQuote && selected?.source && (
             <Button size="xs" variant="selected" onClick={confirm}>
               <Quote size={14} aria-hidden="true" className="size-3.5" />
               <span className="-translate-y-[1.2px]">{t('conversationQuoteSelection')}</span>

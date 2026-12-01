@@ -96,7 +96,7 @@ const documentComponents: Components = {
 
 export interface ConversationMarkdownProps {
   text: string;
-  appearance?: 'message' | 'document' | 'compact';
+  appearance?: 'message' | 'document' | 'compact' | 'prompt';
   className?: string;
   onOpenResource?: (path: string) => void;
   /** Only newly appended rendered text fades in; existing text and code stay stable. */
@@ -151,7 +151,9 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
           ? "baton-markdown-document space-y-1.75 text-label leading-5.25 [&_[data-slot=conversation-list]]:ps-2 [&>ul]:list-inside [&>ul]:space-y-0.75 [&>ul>li::marker]:content-['•_'] [&>ul>li:has(code)]:mb-1.25 [&_code]:px-1.5 [&_code]:mx-[2.375px] text-inherit"
           : appearance === 'document'
             ? 'baton-markdown-document space-y-2 text-body text-foreground'
-            : "baton-markdown-message text-conversation text-foreground [&>ul[data-slot=conversation-list]]:list-inside [&>ul>li::marker]:content-['•_'] [&>ul_code]:mx-0.5 [&>ul[data-slot=conversation-list]]:ps-0 [&>[data-slot=conversation-list]]:text-conversation [&>[data-slot=conversation-list]]:leading-6 [&>[data-slot=conversation-list]]:text-subtle-foreground",
+            : appearance === 'prompt'
+              ? 'baton-markdown-document space-y-2 text-body [&_p]:whitespace-pre-wrap'
+              : "baton-markdown-message text-conversation text-foreground [&>ul[data-slot=conversation-list]]:list-inside [&>ul>li::marker]:content-['•_'] [&>ul_code]:mx-0.5 [&>ul[data-slot=conversation-list]]:ps-0 [&>[data-slot=conversation-list]]:text-conversation [&>[data-slot=conversation-list]]:leading-6 [&>[data-slot=conversation-list]]:text-subtle-foreground",
         className,
       )}
     >

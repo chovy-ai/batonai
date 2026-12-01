@@ -1,4 +1,7 @@
-import { memo } from 'react';
+import { type MouseEvent, memo, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { ConversationSentAttachmentContent } from './conversation-sent-attachment-content';
 
@@ -13,22 +16,38 @@ export interface ConversationSentAttachmentProps {
   readonly duration?: string;
   readonly pendingLabel?: string;
   readonly error?: string;
-  readonly onOpen: () => void;
+  readonly onOpen: (trigger: HTMLButtonElement) => void;
+  readonly onRetryPreview?: () => void;
 }
 
 /** Sent attachments retain their own preview above the bubble; ordinary files remain inline. */
 export const ConversationSentAttachment = memo(function ConversationSentAttachment(
   props: ConversationSentAttachmentProps,
 ) {
-  const { name, kind, error, pendingLabel, onOpen } = props;
-  const stateLabel = error ?? pendingLabel;
+  const { name, kind, previewUrl, posterUrl, error, pendingLabel, onOpen, onRetryPreview } = props;
+  const t = useTranslator(uiMessages);
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const url = previewUrl ?? posterUrl;
+  const decodeFailed = Boolean(url && failedUrl === url);
+  const failure = error ?? (decodeFailed ? t('attachmentPreviewUnavailable') : undefined);
+  const stateLabel = failure ? t('attachmentPreviewUnavailable') : pendingLabel;
+  const fail = usePersistCallback(() => setFailedUrl(url));
+  const open = usePersistCallback(({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
+    if (decodeFailed && onRetryPreview) {
+      setFailedUrl(undefined);
+      onRetryPreview();
+    } else {
+      onOpen(currentTarget);
+    }
+  });
   return (
     <button
       type="button"
       data-slot="conversation-sent-attachment"
       data-kind={kind}
       aria-label={stateLabel ? [name, stateLabel].join(': ') : undefined}
-      onClick={onOpen}
+      aria-description={error}
+      onClick={open}
       className={cn(
         'baton-conversation relative shrink-0 overflow-hidden text-start font-normal ring-shadow-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         kind === 'file'
@@ -41,7 +60,7 @@ export const ConversationSentAttachment = memo(function ConversationSentAttachme
       )}
     >
       {kind !== 'file' && <span className="sr-only">{name}</span>}
-      <ConversationSentAttachmentContent {...props} />
+      <ConversationSentAttachmentContent {...props} error={failure} onPreviewError={fail} />
     </button>
   );
 });

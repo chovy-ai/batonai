@@ -55,3 +55,41 @@ test('restores the latest native caret when quoting before selectionchange fires
   await page.keyboard.insertText('quoted ');
   await expect(editor).toHaveText('Before quoted after');
 });
+
+test('offers a quote only for assistant prose and supports keyboard entry to its toolbar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/iframe.html?id=components-conversation-message-body--messages&viewMode=story');
+  const message = page.getByRole('article', { name: '用户消息' });
+  const expand = message.locator('[data-slot=clamped-content] button[aria-controls]');
+  await expect(expand).toHaveAttribute('aria-expanded', 'false');
+  await expand.press('Enter');
+  await expect(expand).toHaveAttribute('aria-expanded', 'true');
+  const select = async (text: string) => {
+    await page.getByText(text, { exact: true }).evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const selection = document.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    });
+  };
+  const toolbar = page.getByRole('toolbar', { name: '选中文字操作' });
+  const quote = toolbar.getByRole('button', { name: '引用', exact: true });
+  await select('复查更新并阅读附件。');
+  await expect(toolbar).toBeVisible();
+  await expect(quote).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await expand.press('Enter');
+  await select('已经更新会话正文。可以选中这一段文字。');
+  await expect(quote).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(toolbar.getByRole('button').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(quote).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(toolbar).toBeHidden();
+});

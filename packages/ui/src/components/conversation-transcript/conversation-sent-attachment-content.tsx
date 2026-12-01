@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CircleAlert, FileText, ImagePlus, LoaderCircle } from '../../icons';
 import { formatCharCount } from '../conversation-composer/composer-attachment-utils';
 import { Image } from '../image/image';
@@ -6,9 +8,10 @@ import type { ConversationSentAttachmentProps } from './conversation-sent-attach
 import { ConversationSentVideo } from './conversation-sent-video';
 
 export const ConversationSentAttachmentContent = memo(function ConversationSentAttachmentContent(
-  props: ConversationSentAttachmentProps,
+  props: ConversationSentAttachmentProps & { readonly onPreviewError: () => void },
 ) {
-  const { name, kind, previewText, previewUrl, meta, error, pendingLabel } = props;
+  const { name, kind, previewText, previewUrl, meta, error, pendingLabel, onPreviewError } = props;
+  const t = useTranslator(uiMessages);
   if (kind === 'file') {
     return (
       <>
@@ -20,13 +23,13 @@ export const ConversationSentAttachmentContent = memo(function ConversationSentA
   const stateLabel = error ?? pendingLabel;
   if (stateLabel) {
     return (
-      <span className="flex size-full items-center justify-center gap-1.5 px-2 text-caption text-muted-foreground">
+      <span className="flex size-full flex-col items-center justify-center gap-1 px-2 text-center text-caption text-muted-foreground">
         {error ? (
           <CircleAlert size={14} aria-hidden="true" />
         ) : (
           <LoaderCircle size={14} aria-hidden="true" />
         )}
-        <span className="sr-only">{stateLabel}</span>
+        {error && <span>{t('attachmentPreviewUnavailable')}</span>}
       </span>
     );
   }
@@ -52,7 +55,13 @@ export const ConversationSentAttachmentContent = memo(function ConversationSentA
   }
   if (kind === 'image') {
     return previewUrl ? (
-      <Image src={previewUrl} alt="" draggable={false} className="size-full object-cover" />
+      <Image
+        src={previewUrl}
+        alt=""
+        draggable={false}
+        onError={onPreviewError}
+        className="size-full object-cover"
+      />
     ) : (
       <span className="flex size-full items-center justify-center text-muted-foreground">
         <ImagePlus size={18} aria-hidden="true" />
@@ -64,6 +73,7 @@ export const ConversationSentAttachmentContent = memo(function ConversationSentA
       previewUrl={previewUrl}
       posterUrl={props.posterUrl}
       duration={props.duration}
+      onError={onPreviewError}
     />
   );
 });

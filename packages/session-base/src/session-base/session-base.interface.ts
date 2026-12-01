@@ -324,7 +324,9 @@ export interface ISessionBaseService extends BrandedService {
     fileId: string,
   ): WorkspaceResource<{ readonly url: string; readonly text?: string }> | undefined;
   loadAttachment(fileId: string, reload?: boolean): void;
-  openAttachment(key: string, fileId: string, name: string): void;
+  /** Returns whether the session owner handled the preview. */
+  openAttachment(key: string, fileId: string, name: string): boolean;
+  canOpenResource(key: string): boolean;
   openResource(key: string, href: string, kind?: 'path'): Promise<SessionError | undefined>;
   completionShown(key: string, position: CompletionPosition): void;
   editQueued(key: string, id: string, revision: number): Promise<boolean>;

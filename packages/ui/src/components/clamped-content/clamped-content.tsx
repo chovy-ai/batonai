@@ -8,9 +8,16 @@ import { Button } from '../button/button';
 
 export interface ClampedContentProps {
   children: ReactNode;
-  height?: 'compact' | 'document' | 'instructions';
+  height?: 'compact' | 'document' | 'instructions' | 'message';
   expandLabel?: string;
 }
+
+const collapsedHeight = {
+  compact: 'max-h-24',
+  document: 'max-h-80',
+  instructions: 'max-h-25',
+  message: 'max-h-44',
+};
 
 export const ClampedContent = memo(function ClampedContent({
   children,
@@ -46,8 +53,10 @@ export const ClampedContent = memo(function ClampedContent({
     <div
       data-slot="clamped-content"
       className={cn(
-        'relative rounded-xl ring-shadow',
-        height === 'instructions' ? 'bg-group px-5 py-2.25' : 'bg-card px-4 py-3',
+        'relative min-w-0',
+        height !== 'message' && 'rounded-xl ring-shadow',
+        height === 'instructions' && 'bg-group px-5 py-2.25',
+        (height === 'compact' || height === 'document') && 'bg-card px-4 py-3',
       )}
     >
       {height === 'instructions' && (
@@ -60,12 +69,8 @@ export const ClampedContent = memo(function ClampedContent({
         id={id}
         ref={viewport}
         className={cn(
-          !expanded &&
-            (height === 'document'
-              ? 'max-h-80 overflow-clip'
-              : height === 'instructions'
-                ? 'max-h-25 overflow-clip'
-                : 'max-h-24 overflow-clip'),
+          !expanded && 'overflow-clip',
+          !expanded && collapsedHeight[height],
           overflow &&
             !expanded &&
             (height === 'instructions' ? 'mask-instructions' : 'mask-b-from-65%'),

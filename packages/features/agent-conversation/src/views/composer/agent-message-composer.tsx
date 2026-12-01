@@ -28,6 +28,7 @@ interface AgentMessageComposerProps {
   readonly blockedReason?: string;
   readonly editorRef?: ConversationComposerProps['editorRef'];
   readonly accessory?: ConversationComposerProps['accessory'];
+  readonly onJumpToQuote?: ConversationComposerProps['onJumpToQuote'];
 }
 export const AgentMessageComposer = observer(function AgentMessageComposer({
   id,
@@ -35,6 +36,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   blockedReason,
   editorRef: externalEditorRef,
   accessory,
+  onJumpToQuote,
 }: AgentMessageComposerProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
@@ -152,6 +154,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       quote={quote}
       quoteSource={providerName}
       onRemoveQuote={removeQuote}
+      onJumpToQuote={onJumpToQuote}
       onFilesAdded={addFiles}
       onRemoveAttachment={removeAttachment}
       onFoldPaste={foldPaste}

@@ -17,3 +17,4 @@ export {
   ConversationTranscript as SessionTranscript,
   type SessionTranscriptProps,
 } from './transcript/conversation-transcript';
+export { useConversationQuoteSource } from './transcript/use-conversation-quote-source';

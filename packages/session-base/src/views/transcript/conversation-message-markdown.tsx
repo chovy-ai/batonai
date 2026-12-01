@@ -27,5 +27,11 @@ export const ConversationMessageMarkdown = observer(function ConversationMessage
       });
     }
   });
-  return <ConversationMarkdown text={text} streaming={streaming} onOpenResource={openPath} />;
+  return (
+    <ConversationMarkdown
+      text={text}
+      streaming={streaming}
+      onOpenResource={service.canOpenResource(sessionKey) ? openPath : undefined}
+    />
+  );
 });

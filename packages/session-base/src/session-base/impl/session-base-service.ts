@@ -346,8 +346,13 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   loadAttachment(id: string, reload = false): void {
     void this.attachments.load(id, reload);
   }
-  openAttachment(key: string, id: string, name: string): void {
-    this.entries.get(key)?.handlers.openAttachment?.(id, name);
+  openAttachment(key: string, id: string, name: string): boolean {
+    const open = this.entries.get(key)?.handlers.openAttachment;
+    open?.(id, name);
+    return Boolean(open);
+  }
+  canOpenResource(key: string): boolean {
+    return Boolean(this.entries.get(key)?.handlers.openResource);
   }
   async openResource(key: string, href: string, kind?: 'path') {
     return this.entries.get(key)?.handlers.openResource?.(href, kind);
