@@ -141,7 +141,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           onLocate={history.locate}
         />
       )}
-      <div className="baton-conversation-column w-full max-w-(--baton-conversation-width) px-5 empty:hidden has-[>[data-slot]]:pt-2.5">
+      <div className="baton-conversation-column w-full max-w-(--baton-conversation-width) px-3 @xl:px-5 empty:hidden has-[>[data-slot]]:pt-2.5">
         <ConversationHistoryToolbar
           showOrigin={showOrigin}
           sessionKey={sessionKey}

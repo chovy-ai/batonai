@@ -22,36 +22,45 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
       if (!content || !header || !composerSurface) {
         throw new Error('Welcome content is missing');
       }
-      const contentBounds = content.getBoundingClientRect();
+      const first = content.firstElementChild;
+      const last = content.lastElementChild;
+      if (!first || !last) {
+        throw new Error('Welcome header or composer is missing');
+      }
+      const groupTop = first.getBoundingClientRect().top;
+      const groupBottom = last.getBoundingClientRect().bottom;
       const titleBounds = header.getBoundingClientRect();
       const composerBounds = composerSurface.getBoundingClientRect();
       const paneBounds = pane.getBoundingClientRect();
       return {
-        topSpace: contentBounds.top - paneBounds.top,
-        bottomSpace: paneBounds.bottom - contentBounds.bottom,
+        topSpace: groupTop - paneBounds.top,
+        bottomSpace: paneBounds.bottom - groupBottom,
         gapBetweenTitleAndComposer: composerBounds.top - titleBounds.bottom,
-        top: contentBounds.top - paneBounds.top,
-        bottom: paneBounds.bottom - contentBounds.bottom,
+        horizontalOffset:
+          (composerBounds.left + composerBounds.right - paneBounds.left - paneBounds.right) / 2,
         overflow: pane.scrollHeight - pane.clientHeight,
       };
     });
 
-  await expect
-    .poll(async () => {
-      const { topSpace, bottomSpace } = await measure();
-      return Math.abs(topSpace - bottomSpace);
-    })
-    .toBeLessThan(2);
   const centered = await measure();
   expect(centered.gapBetweenTitleAndComposer).toBeGreaterThanOrEqual(20);
   expect(centered.gapBetweenTitleAndComposer).toBeLessThanOrEqual(40);
+  for (const width of [1200, 760, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(async () => {
+        const { topSpace, bottomSpace, horizontalOffset } = await measure();
+        return Math.max(Math.abs(topSpace - bottomSpace), Math.abs(horizontalOffset));
+      })
+      .toBeLessThan(2);
+  }
   await page.setViewportSize({ width: 390, height: 220 });
   await expect.poll(async () => (await measure()).overflow).toBeGreaterThan(0);
-  expect((await measure()).top).toBeGreaterThanOrEqual(0);
+  expect((await measure()).topSpace).toBeGreaterThanOrEqual(0);
   await welcome.evaluate((pane) => {
     pane.scrollTop = pane.scrollHeight;
   });
-  await expect.poll(async () => (await measure()).bottom).toBeGreaterThanOrEqual(0);
+  await expect.poll(async () => (await measure()).bottomSpace).toBeGreaterThanOrEqual(0);
 });
 
 test('attaches the workspace tray and renders the clean welcome composer', async ({ page }) => {

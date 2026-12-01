@@ -16,7 +16,7 @@ export interface ConversationWelcomeProps {
   readonly composer: ReactNode;
 }
 
-/** Optically centered empty-conversation hero grouped cleanly with the composer. */
+/** Centers the welcome and composer together inside the available chat pane. */
 export const ConversationWelcome = memo(function ConversationWelcome({
   title,
   headerAction,
@@ -43,7 +43,7 @@ export const ConversationWelcome = memo(function ConversationWelcome({
       <div
         data-slot="conversation-welcome-content"
         className={cn(
-          'my-auto flex shrink-0 flex-col items-center gap-5 pt-4 pb-10 @xl:pb-16 [@media(min-height:42rem)]:@xl:pb-36',
+          'my-auto flex shrink-0 flex-col items-center gap-5 py-4',
           conversationColumnInset,
         )}
       >
