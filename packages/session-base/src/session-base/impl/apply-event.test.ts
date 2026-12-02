@@ -173,3 +173,36 @@ it('does not recompute rows or finalItemId for a streaming text delta', () => {
     stop();
   }
 });
+
+it.each([
+  ['completed', false, 'i1'],
+  ['completed', true, undefined],
+  ['failed', false, undefined],
+] as const)(
+  'selects an explicit empty reply for a %s turn with image output %s',
+  (status, image, finalItemId) => {
+    const model = new SessionModel();
+    const empty = { ...baseItem, text: ' \n ' };
+    write(
+      model,
+      { ...envelope(1), type: 'turn.started', payload: turn },
+      { ...envelope(2, 'i1'), type: 'item.started', payload: baseItem },
+    );
+    const state = model.turns.get('t1');
+    expect(state?.showProcessing).toBe(true);
+    expect(state?.finalItemId).toBeUndefined();
+    if (image) {
+      write(model, {
+        ...envelope(3, 'image'),
+        type: 'item.completed',
+        payload: { itemId: 'image', kind: 'image', status: 'completed', fileId: 'file' },
+      });
+    }
+    write(
+      model,
+      { ...envelope(4, 'i1'), type: 'item.completed', payload: { ...empty, status: 'completed' } },
+      { ...envelope(5), type: 'turn.completed', payload: { ...turn, status } },
+    );
+    expect(state?.finalItemId).toBe(finalItemId);
+  },
+);

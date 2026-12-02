@@ -76,6 +76,30 @@ describe('mounted attachment previews', () => {
     hold.dispose();
   });
 
+  it('previews structured text by content type and leaves binary data downloadable', async () => {
+    readFile
+      .mockResolvedValueOnce(new Blob(['{"a":1}'], { type: 'application/json; charset=utf-8' }))
+      .mockResolvedValueOnce(
+        new Blob([new Uint8Array([0, 255])], {
+          type: 'application/octet-stream',
+        }),
+      );
+    const json = manager.hold('json');
+    const binary = manager.hold('binary');
+    await vi.waitFor(() => {
+      expect(manager.preview('json')).toMatchObject({
+        status: 'ready',
+        value: { text: '{"a":1}' },
+      });
+      expect(manager.preview('binary')).toMatchObject({
+        status: 'ready',
+        value: { text: undefined },
+      });
+    });
+    json.dispose();
+    binary.dispose();
+  });
+
   it('ignores stale text decoding after a newer reload and releases URLs on dispose', async () => {
     let finishText: (text: string) => void = () => undefined;
     const slow = new Blob(['old'], { type: 'text/plain' });

@@ -83,7 +83,7 @@ export const ConversationSentMedia = observer(function ConversationSentMedia({
         }
         error={state?.status === 'error' ? state.error.message : undefined}
         onOpen={open}
-        onRetryPreview={retry}
+        onRetryPreview={kind === 'image' ? retry : undefined}
       />
       {trigger && (
         <ConversationAttachmentDialog

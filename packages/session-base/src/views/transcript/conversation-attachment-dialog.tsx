@@ -1,6 +1,15 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Alert, Button, Dialog, Image, Link, Spinner, VideoPreview } from '@batonai/ui/components';
+import {
+  Alert,
+  Button,
+  Dialog,
+  Empty,
+  Image,
+  Link,
+  Spinner,
+  VideoPreview,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { ISessionBaseService } from '../../session-base/session-base.interface';
@@ -24,6 +33,8 @@ export const ConversationAttachmentDialog = observer(function ConversationAttach
   const preview = service.attachmentPreview(fileId);
   const [failedUrl, setFailedUrl] = useState<string>();
   const value = preview?.status === 'ready' ? preview.value : undefined;
+  const image = mediaType.startsWith('image/');
+  const video = mediaType.startsWith('video/');
   const fail = usePersistCallback(() => setFailedUrl(value?.url));
   const retry = usePersistCallback(() => service.loadAttachment(fileId, true));
   const restoreFocus = usePersistCallback((event: Event) => {
@@ -76,7 +87,7 @@ export const ConversationAttachmentDialog = observer(function ConversationAttach
             {preview?.status === 'error' ? preview.error.message : undefined}
           </Alert>
         )}
-        {value && value.url !== failedUrl && mediaType.startsWith('image/') && (
+        {value && value.url !== failedUrl && image && (
           <Image
             src={value.url}
             alt={name}
@@ -84,11 +95,14 @@ export const ConversationAttachmentDialog = observer(function ConversationAttach
             className="mx-auto max-h-144 max-w-full object-contain"
           />
         )}
-        {value && mediaType.startsWith('video/') && <VideoPreview src={value.url} name={name} />}
+        {value && video && <VideoPreview src={value.url} name={name} />}
         {value?.text !== undefined && (
           <pre className="baton-scrollbar max-h-96 overflow-auto whitespace-pre-wrap wrap-anywhere font-mono text-caption">
             {value.text}
           </pre>
+        )}
+        {value && !image && !video && value.text === undefined && (
+          <Empty title={t('attachmentDownloadable')} density="compact" />
         )}
       </div>
     </Dialog>

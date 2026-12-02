@@ -102,18 +102,24 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       />
     );
   }
+  const text = item?.text;
+  const hasText = Boolean(text?.trim());
+  const isFinalReply = row.id === finalItemId;
+  if (!hasText && !isFinalReply) {
+    return null;
+  }
   return (
     <ConversationMessage
       label={t('agentReply')}
       footer={
-        row.id === finalItemId && (
+        isFinalReply && (
           <ConversationReplyFooter sessionKey={sessionKey} turnId={turnId} itemId={row.id}>
             {forkAction}
           </ConversationReplyFooter>
         )
       }
     >
-      {item?.text && (
+      {hasText && text ? (
         <div
           data-conversation-quote-source={row.id}
           data-conversation-find-body={row.id}
@@ -121,11 +127,13 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
           className="min-w-0 rounded-md focus:outline-2 focus:outline-offset-2 focus:outline-ring"
         >
           <ConversationMessageMarkdown
-            text={item.text}
+            text={text}
             sessionKey={sessionKey}
-            streaming={item.status === 'in_progress'}
+            streaming={item?.status === 'in_progress'}
           />
         </div>
+      ) : (
+        <p className="text-label text-muted-foreground">{t('emptyReply')}</p>
       )}
     </ConversationMessage>
   );

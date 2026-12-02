@@ -31,7 +31,18 @@ export class TurnModel implements ITurnModel {
   }
 
   get rows() {
-    return projectTurnRows(this.entries, this.items);
+    const rows = projectTurnRows(this.entries, this.items);
+    if (this.turn.status === 'running') {
+      return rows;
+    }
+    const finalItemId = this.finalItemId;
+    return rows.filter((row) => {
+      if (row.type !== 'assistant_text' || row.id === finalItemId) {
+        return true;
+      }
+      const item = this.items.get(row.id);
+      return item?.kind !== 'assistant_text' || item.text.trim().length > 0;
+    });
   }
 
   get errorMessage(): string | undefined {
@@ -54,9 +65,29 @@ export class TurnModel implements ITurnModel {
     if (this.turn.status === 'running') {
       return undefined;
     }
-    return this.itemIds.findLast((id) => {
+    const finalReply = this.itemIds.findLast((id) => {
       const item = this.items.get(id);
       return item?.kind === 'assistant_text' && !item.parentItemId && item.text.trim().length > 0;
+    });
+    if (finalReply || this.turn.status !== 'completed') {
+      return finalReply;
+    }
+    if (
+      this.itemIds.some((id) => {
+        const item = this.items.get(id);
+        return (
+          item?.kind === 'image' &&
+          !item.parentItemId &&
+          item.status === 'completed' &&
+          Boolean(item.data.fileId)
+        );
+      })
+    ) {
+      return undefined;
+    }
+    return this.itemIds.findLast((id) => {
+      const item = this.items.get(id);
+      return item?.kind === 'assistant_text' && !item.parentItemId && item.status === 'completed';
     });
   }
 
