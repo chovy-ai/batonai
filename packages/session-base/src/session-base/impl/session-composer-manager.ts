@@ -2,8 +2,10 @@ import { Disposable } from '@batonai/bedrock/dispose';
 import { type FileRef, IFileDataService, type SubmitItem } from '@batonai/data-service';
 import { IHostFileService } from '@batonai/infra';
 import { comparer, reaction, runInAction } from 'mobx';
+import { sameSubmitItem } from '../../common/same-submit-item';
 import { sessionComposerMessages } from '../../common/session-composer-messages';
 import { describeError } from '../../common/session-error';
+import type { ISessionModel } from '../session-base.interface';
 import type {
   SessionComposerAttachment,
   SessionComposerDraft,
@@ -31,7 +33,7 @@ export class SessionComposerManager extends Disposable {
   ) {
     super();
   }
-  start(onAttachmentStorageChanged: () => void): void {
+  start(getSession: () => ISessionModel | undefined, onAttachmentStorageChanged: () => void): void {
     try {
       const draft = this.options.store?.read(this.key);
       if (draft) {
@@ -51,6 +53,17 @@ export class SessionComposerManager extends Disposable {
     });
     this._register({
       dispose: reaction(() => this.hasUnstoredAttachments, onAttachmentStorageChanged),
+    });
+    this._register({
+      dispose: reaction(
+        () => this.confirmedQueueSaveRevision(getSession()),
+        (revision) => {
+          if (revision !== undefined) {
+            this.reconcileQueueSave(revision);
+          }
+        },
+        { fireImmediately: true },
+      ),
     });
   }
   setText(text: string): void {
@@ -308,18 +321,68 @@ export class SessionComposerManager extends Disposable {
     if (!edit || !this.canSend()) {
       return undefined;
     }
-    const item = {
-      ...this.item(),
-      permissionMode: edit.item.permissionMode,
-      model: edit.item.model,
-      reasoningEffort: edit.item.reasoningEffort,
-      serviceTier: edit.item.serviceTier,
-      ...this.options.queueEditSettings?.(),
+    const pendingSave = {
+      revision: revision ?? edit.revision,
+      item: this.queueEditItem(edit.item),
     };
+    const queueEdit = { ...edit, pendingSave };
+    if (!this.save({ ...this.capture(), queueEdit })) {
+      return undefined;
+    }
     runInAction(() => {
+      this.model.queueEdit = queueEdit;
       this.model.savingQueueEdit = true;
     });
-    return { submissionId: edit.submissionId, revision: revision ?? edit.revision, item };
+    return { submissionId: edit.submissionId, ...pendingSave };
+  }
+  private queueEditItem(original: SubmitItem): SubmitItem {
+    return {
+      ...this.item(),
+      permissionMode: original.permissionMode,
+      model: original.model,
+      reasoningEffort: original.reasoningEffort,
+      serviceTier: original.serviceTier,
+      ...this.options.queueEditSettings?.(),
+    };
+  }
+  private confirmedQueueSaveRevision(session: ISessionModel | undefined): number | undefined {
+    const edit = this.model.queueEdit;
+    const pending = edit?.pendingSave;
+    if (
+      !pending ||
+      edit.saved ||
+      this.model.savingQueueEdit ||
+      session?.sync.status !== 'live' ||
+      session.queue.revision <= pending.revision
+    ) {
+      return undefined;
+    }
+    const current = session.submissions.get(edit.submissionId);
+    if (
+      current &&
+      current.status === 'queued' &&
+      session.queue.submissionIds.includes(edit.submissionId) &&
+      sameSubmitItem(current.item, pending.item)
+    ) {
+      return session.queue.revision;
+    }
+  }
+  private reconcileQueueSave(revision: number): void {
+    const edit = this.model.queueEdit;
+    if (!edit?.pendingSave) {
+      return;
+    }
+    const { item } = edit.pendingSave;
+    if (this.canSend() && sameSubmitItem(this.queueEditItem(edit.item), item)) {
+      this.finishQueueEdit(true);
+      return;
+    }
+    const queueEdit = { ...edit, item, revision, pendingSave: undefined };
+    if (this.save({ ...this.capture(), queueEdit })) {
+      runInAction(() => {
+        this.model.queueEdit = queueEdit;
+      });
+    }
   }
   finishQueueEdit(saved: boolean): void {
     runInAction(() => {

@@ -29,7 +29,7 @@ export class SessionModel implements ISessionModel {
   pending = new Map<string, PendingMessageModel>();
   commandError?: SessionError;
   submittedTurnId?: string;
-  stoppingTurnId?: string;
+  stoppingTurnId: string | undefined = undefined;
   queueUpdating = false;
   steerSupported = false;
   olderError?: SessionError;

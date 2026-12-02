@@ -501,6 +501,8 @@ export async function prepareAgentConfigFixture(
     read: ISessionDraftDataService['read'] = () => undefined;
     save: ISessionDraftDataService['save'] = () => {};
     remove: ISessionDraftDataService['remove'] = () => {};
+    readOutbox: ISessionDraftDataService['readOutbox'] = () => [];
+    writeOutbox: ISessionDraftDataService['writeOutbox'] = () => {};
   }
 
   class ConfigDelegationDataService extends Disposable implements IDelegationDataService {

@@ -326,6 +326,8 @@ export function createHarness(
       read: () => undefined,
       save: () => {},
       remove: () => {},
+      readOutbox: () => [],
+      writeOutbox: () => {},
     });
   const container = new InstantiationService(
     configureAgentConversationFeature(

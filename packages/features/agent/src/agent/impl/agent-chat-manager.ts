@@ -213,7 +213,7 @@ export class AgentChatManager extends Disposable {
     const key = `agent-session:${id}`;
     holds.add(
       this.sessions.open(key, {
-        source: agentSessionSource(agentId, id, this.data),
+        source: agentSessionSource(agentId, id, this.data, this.storage),
         handlers: { snapshotApplied: ({ session }) => this.receive(session) },
       }),
     );

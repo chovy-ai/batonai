@@ -115,7 +115,10 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
         this.instantiation.createInstance(SessionComposerManager, key, options),
       );
       this.composers.set(key, manager);
-      manager.start(() => this.releaseIdleComposer(manager));
+      manager.start(
+        () => this.session(manager.key),
+        () => this.releaseIdleComposer(manager),
+      );
     }
     const retained = this.composers.get(key);
     this.composerHolds.set(key, (this.composerHolds.get(key) ?? 0) + 1);
@@ -212,7 +215,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       manager.canSend();
     const queue = Boolean(live && session.capabilities.queue);
     const queueEditIssue = this.composerQueueEditIssue(key);
-    const queueWritable = queue && !session?.queueUpdating && !session?.queue.prioritySubmissionId;
+    const queueWritable = queue && !session?.queueUpdating && !stopping;
     return {
       turnId,
       stopping,
@@ -331,6 +334,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       session.activeQuestionId ||
       session.answering ||
       session.queueUpdating ||
+      session.stoppingTurnId ||
       session.queue.prioritySubmissionId ||
       this.composerQueueEditIssue(key)
     ) {
@@ -571,6 +575,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       session?.sync.status !== 'live' ||
       !session.capabilities.queue ||
       session.queueUpdating ||
+      session.stoppingTurnId ||
       session.queue.prioritySubmissionId ||
       session.queue.revision !== revision ||
       !session.queue.submissionIds.includes(id) ||

@@ -329,7 +329,7 @@ export class SessionCommandManager extends Disposable {
 
   async updateQueue(action: QueueAction, revision?: number): Promise<boolean> {
     const queueSource = this.data.queue;
-    if (!queueSource || this.model.queueUpdating) {
+    if (!queueSource || this.model.queueUpdating || this.model.stoppingTurnId) {
       return false;
     }
     runInAction(() => {

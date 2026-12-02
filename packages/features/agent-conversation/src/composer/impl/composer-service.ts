@@ -371,6 +371,7 @@ function decodeDraft(draft: ComposerDraft, settings: Settings): SessionComposerD
           submissionId: draft.queueEdit.submissionId,
           revision: draft.queueEdit.revision,
           saved: draft.queueEdit.saved,
+          pendingSave: draft.queueEdit.pendingSave,
           item: draft.queueEdit.item ?? {
             text: draft.text,
             files: [...draft.files],
@@ -398,6 +399,7 @@ function encodeDraft(draft: SessionComposerDraft, settings: Settings): ComposerD
           submissionId: draft.queueEdit.submissionId,
           revision: draft.queueEdit.revision,
           saved: draft.queueEdit.saved,
+          pendingSave: draft.queueEdit.pendingSave,
           permissionMode: draft.queueEdit.item.permissionMode,
           item: draft.queueEdit.item,
           original: encodeDraft(draft.queueEdit.original, settings),

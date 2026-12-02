@@ -78,6 +78,7 @@ const recordSchema = z.object({
           saved: z.boolean().optional(),
           permissionMode: permission.nullish(),
           item: item.optional(),
+          pendingSave: z.object({ revision: z.number().int().nonnegative(), item }).optional(),
         })
         .optional(),
     })

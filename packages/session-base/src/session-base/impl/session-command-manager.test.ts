@@ -1,5 +1,6 @@
 import type { Message, Submission } from '@batonai/data-service';
 import { DaemonRequestError, StatusCode } from '@batonai/infra';
+import { reaction } from 'mobx';
 import { expect, it, vi } from 'vitest';
 import {
   createHarness,
@@ -199,13 +200,82 @@ it('confirms an unacknowledged replacement from its queue projection without res
   }
 });
 
+it.each(['updated', 'newer unsaved text'])(
+  'reopens a replacement after restart with %s',
+  async (text) => {
+    const harness = createHarness();
+    const { data, service, topics } = harness;
+    const updated = { ...item, text: 'updated' };
+    const original = { ...item, text: 'ordinary draft', quote: 'prior quote' };
+    const queue = { revision: 4, paused: true, submissionIds: [submission.submissionId] };
+    data.getConversation.mockResolvedValue({
+      ...snapshot,
+      queue,
+      submissions: [{ ...submission, status: 'queued', item: updated }],
+    });
+    const save = vi.fn();
+    const input = service.initComposer('c1', {
+      store: {
+        read: () => ({
+          ...item,
+          text,
+          queueEdit: {
+            submissionId: submission.submissionId,
+            revision: 3,
+            item,
+            original,
+            pendingSave: { revision: 3, item: updated },
+          },
+        }),
+        save,
+        remove: vi.fn(),
+      },
+    });
+    const hold = service.open('c1', {
+      source: {
+        ...harness.source('c1'),
+        queue: {
+          getQueue: async () => ({ queue, submissions: [] }),
+          updateQueue: vi.fn(),
+        },
+      },
+    });
+    try {
+      topics.get('c1')?.ready.resolve(true);
+      expect(await service.ready('c1')).toBe(true);
+      if (text === 'updated') {
+        expect(service.composer('c1')).toMatchObject({
+          text: original.text,
+          quote: original.quote,
+        });
+        expect(service.composer('c1').queueEdit).toBeUndefined();
+        expect(save).toHaveBeenLastCalledWith('c1', expect.objectContaining(original));
+      } else {
+        expect(service.composer('c1').text).toBe(text);
+        expect(service.composer('c1').queueEdit).toMatchObject({
+          original,
+          item: updated,
+          revision: 4,
+        });
+        expect(service.composerAvailability('c1').canSave).toBe(true);
+      }
+    } finally {
+      hold.dispose();
+      input.dispose();
+      harness.dispose();
+    }
+  },
+);
+
 it('keeps the queue paused until the observed stop completes', async () => {
   const harness = createHarness();
   const { data, service, topics } = harness;
-  const queue = { revision: 1, paused: true, submissionIds: [] };
+  const queued = { ...submission, status: 'queued' as const };
+  const queue = { revision: 1, paused: true, submissionIds: [queued.submissionId] };
   data.getConversation.mockResolvedValue({
     ...snapshot,
     queue,
+    submissions: [queued],
     turns: [{ turn, events: [], messages: [], interactions: [] }],
   });
   const interruptTurn = vi.fn().mockResolvedValue(undefined);
@@ -220,6 +290,12 @@ it('keeps the queue paused until the observed stop completes', async () => {
       },
     },
   });
+  const observed: boolean[] = [];
+  const dispose = reaction(
+    () => service.composerAvailability('c1').stopping,
+    (stopping) => observed.push(stopping),
+    { fireImmediately: true },
+  );
   try {
     topics.get('c1')?.ready.resolve(true);
     expect(await service.ready('c1')).toBe(true);
@@ -227,6 +303,9 @@ it('keeps the queue paused until the observed stop completes', async () => {
     service.interrupt('c1', turn.turnId);
     await settle();
     service.resumeQueue('c1');
+    expect(observed).toEqual([false, true]);
+    expect(service.composerAvailability('c1').canEditLatest).toBe(false);
+    expect(await service.editLatestQueued('c1')).toBe(false);
     expect(interruptTurn).toHaveBeenCalledExactlyOnceWith(turn.turnId);
     expect(updateQueue).not.toHaveBeenCalled();
     topics.get('c1')?.receive(
@@ -237,10 +316,12 @@ it('keeps the queue paused until the observed stop completes', async () => {
       }),
     );
     await settle();
+    expect(observed).toEqual([false, true, false]);
     expect(service.session('c1')?.stoppingTurnId).toBeUndefined();
     service.resumeQueue('c1');
     expect(updateQueue).toHaveBeenCalledExactlyOnceWith({ type: 'resume' }, queue.revision);
   } finally {
+    dispose();
     hold.dispose();
     harness.dispose();
   }
