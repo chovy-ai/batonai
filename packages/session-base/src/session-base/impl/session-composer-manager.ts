@@ -11,10 +11,16 @@ import type {
 } from '../session-composer.interface';
 import { SessionComposerModel } from './session-composer-model';
 
+interface AttachmentSource {
+  readonly file: File;
+  readonly path?: string;
+}
+
 export class SessionComposerManager extends Disposable {
   static readonly deps = [IFileDataService, IHostFileService] as const;
   readonly model = new SessionComposerModel();
   readonly uploads = new Map<string, AbortController>();
+  private readonly attachmentSources = new Map<string, AttachmentSource>();
   private readonly previews = new Map<string, AbortController>();
   disposed = false;
   constructor(
@@ -25,7 +31,7 @@ export class SessionComposerManager extends Disposable {
   ) {
     super();
   }
-  start(): void {
+  start(onAttachmentStorageChanged: () => void): void {
     try {
       const draft = this.options.store?.read(this.key);
       if (draft) {
@@ -42,6 +48,9 @@ export class SessionComposerManager extends Disposable {
         },
         { equals: comparer.structural },
       ),
+    });
+    this._register({
+      dispose: reaction(() => this.hasUnstoredAttachments, onAttachmentStorageChanged),
     });
   }
   setText(text: string): void {
@@ -101,6 +110,12 @@ export class SessionComposerManager extends Disposable {
       this.model.draftError = describeError(error);
     });
   }
+  get hasUnstoredAttachments(): boolean {
+    return Boolean(
+      this.options.store &&
+        this.model.attachmentList.some((a) => a.status !== 'ready' || this.model.draftError),
+    );
+  }
   canSend(): boolean {
     const m = this.model;
     return (
@@ -135,17 +150,19 @@ export class SessionComposerManager extends Disposable {
   item(): SubmitItem {
     const d = this.capture();
     const item = {
-      text: d.quote
-        ? `${d.quote
-            .split(/\r?\n/)
-            .map((line) => `> ${line}`)
-            .join('\n')}\n\n${d.text}`
-        : d.text,
+      text: d.text,
       files: [...d.files],
       paths: [...d.paths],
       mentions: d.mentions?.filter((mention) => d.text.includes(`@${mention.name}`)),
     };
-    return this.options.extend?.(item) ?? item;
+    if (this.options.extend) {
+      return this.options.extend(item, d.quote);
+    }
+    const quote = d.quote
+      ?.split(/\r?\n/)
+      .map((line) => `> ${line}`)
+      .join('\n');
+    return quote ? { ...item, text: `${quote}\n\n${item.text}` } : item;
   }
   stage(accept?: (item: SubmitItem) => void): SubmitItem | undefined {
     if (!this.canSend()) {
@@ -182,6 +199,7 @@ export class SessionComposerManager extends Disposable {
     });
   }
   clear(): void {
+    this.cancelUploads();
     this.cancelPreviews();
     for (const attachment of this.model.attachments.values()) {
       revokePreviewUrl(attachment.previewUrl);
@@ -196,10 +214,6 @@ export class SessionComposerManager extends Disposable {
     });
   }
   apply(draft: SessionComposerDraft): void {
-    for (const controller of this.uploads.values()) {
-      controller.abort();
-    }
-    this.uploads.clear();
     runInAction(() => {
       this.clear();
       this.model.text = draft.text;
@@ -340,13 +354,18 @@ export class SessionComposerManager extends Disposable {
   override dispose(): void {
     this.disposed = true;
     this.cancelPreviews();
-    for (const c of this.uploads.values()) {
-      c.abort();
-    }
+    this.cancelUploads();
     for (const a of this.model.attachments.values()) {
       revokePreviewUrl(a.previewUrl);
     }
     super.dispose();
+  }
+  private cancelUploads(): void {
+    for (const controller of this.uploads.values()) {
+      controller.abort();
+    }
+    this.uploads.clear();
+    this.attachmentSources.clear();
   }
   foldPastedText(clipboard: string): boolean {
     const trimmed = clipboard.trim();
@@ -495,21 +514,47 @@ export class SessionComposerManager extends Disposable {
     path?: string,
     pastedText?: string,
   ): Promise<void> {
+    const source = { file, path };
+    this.attachmentSources.set(key, source);
     const controller = this.beginAttachment(entry, key, file, pastedText);
+    await this.uploadAttachment(key, source, controller);
+  }
+
+  retryAttachment(key: string): void {
+    const source = this.attachmentSources.get(key);
+    if (
+      editorLocked(this.model) ||
+      this.model.attachments.get(key)?.status !== 'error' ||
+      !source
+    ) {
+      return;
+    }
+    const controller = new AbortController();
+    this.uploads.set(key, controller);
+    this.updateAttachment(this, key, { status: 'uploading', progress: 0, error: undefined });
+    void this.uploadAttachment(key, source, controller);
+  }
+
+  private async uploadAttachment(
+    key: string,
+    { file, path }: AttachmentSource,
+    controller: AbortController,
+  ): Promise<void> {
     const update = (patch: Partial<SessionComposerAttachment>) => {
       if (!controller.signal.aborted) {
-        this.updateAttachment(entry, key, patch);
+        this.updateAttachment(this, key, patch);
       }
     };
     try {
       const stored = path
-        ? await this.files.importFile(path)
+        ? await this.files.importFile(path, controller.signal)
         : await this.files.upload(file, {
             name: file.name,
             mimeType: file.type,
             signal: controller.signal,
             onProgress: (progress) => update({ progress }),
           });
+      this.attachmentSources.delete(key);
       update({
         status: 'ready',
         progress: 1,
@@ -519,7 +564,9 @@ export class SessionComposerManager extends Disposable {
     } catch (error) {
       update({ status: 'error', error: describeError(error) });
     } finally {
-      entry.uploads.delete(key);
+      if (this.uploads.get(key) === controller) {
+        this.uploads.delete(key);
+      }
     }
   }
 
@@ -541,6 +588,7 @@ export class SessionComposerManager extends Disposable {
       return;
     }
     this.uploads.get(key)?.abort();
+    this.attachmentSources.delete(key);
     this.previews.get(key)?.abort();
     revokePreviewUrl(this.model.attachments.get(key)?.previewUrl);
     runInAction(() => {

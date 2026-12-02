@@ -297,6 +297,57 @@ it('keeps a quoted selection in its draft and submits it as a Markdown quote', (
     container.dispose();
   }
 });
+
+it('retains unfinished uploads across composer holds and retries the same file', async () => {
+  const { container, service } = harness();
+  const files = getService(container, IFileDataService);
+  const file = new File(['image'], 'review.png', { type: 'image/png' });
+  const stored = { fileId: 'file-1', name: file.name, mimeType: file.type, size: file.size };
+  const failure = deferred<typeof stored>();
+  const upload = vi.mocked(files.upload);
+  upload.mockReturnValueOnce(failure.promise).mockResolvedValueOnce(stored);
+  let saved: SessionComposerDraft | undefined;
+  const options = {
+    store: {
+      read: () => saved,
+      save: (_key: string, draft: SessionComposerDraft) => {
+        saved = draft;
+      },
+      remove() {},
+    },
+  };
+  try {
+    const first = service.initComposer('chat', options);
+    service.addComposerFiles('chat', [file]);
+    const [attachment] = service.composer('chat').attachmentList;
+    if (!attachment) {
+      throw new Error('Expected an uploading attachment');
+    }
+    first.dispose();
+    expect(upload.mock.calls[0]?.[1].signal?.aborted).toBe(false);
+    failure.reject(new Error('Connection lost'));
+    await Promise.resolve();
+    const second = service.initComposer('chat', options);
+    expect(service.composer('chat').attachmentList).toMatchObject([
+      { key: attachment.key, status: 'error', error: { message: 'Connection lost' } },
+    ]);
+    expect(service.canSendComposer('chat')).toBe(false);
+    service.retryComposerAttachment('chat', attachment.key);
+    service.retryComposerAttachment('chat', attachment.key);
+    second.dispose();
+    await Promise.resolve();
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(upload.mock.calls[1]?.[0]).toBe(file);
+    expect(saved?.files).toEqual([stored]);
+    service.initComposer('chat', options);
+    expect(service.canSendComposer('chat')).toBe(true);
+    expect(service.composer('chat').attachmentList).toMatchObject([
+      { status: 'ready', file: stored },
+    ]);
+  } finally {
+    container.dispose();
+  }
+});
 it('keeps the original composer when moving its persisted draft fails', () => {
   const { container, service } = harness();
   try {

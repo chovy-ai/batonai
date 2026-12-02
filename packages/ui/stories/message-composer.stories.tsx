@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { Button, ConversationComposer, MessageComposer, Textarea } from '../src/components';
 import { Paperclip } from '../src/icons';
 import { ComposerQueueEditExample } from './composer-queue-edit-example';
@@ -55,6 +56,39 @@ export const TaskComment: StoryObj = {
 
 export const QueueEdit: StoryObj = {
   render: () => <ComposerQueueEditExample />,
+};
+
+export const AttachmentRetry: StoryObj = {
+  render: function AttachmentRetryExample() {
+    const [failed, setFailed] = useState(true);
+    return (
+      <div className="mx-auto w-full max-w-185 p-4">
+        <ConversationComposer
+          label="Compose a message"
+          value=""
+          onValueChange={() => undefined}
+          attachments={[
+            {
+              id: 'review-file',
+              name: 'review.md',
+              sizeBytes: 1024,
+              uploadFailed: failed,
+            },
+          ]}
+          onRetryAttachment={(id) => {
+            if (id === 'review-file') {
+              setFailed(false);
+            }
+          }}
+          submitAction={{
+            label: 'Send message',
+            status: failed ? 'disabled' : 'ready',
+            onActivate: () => undefined,
+          }}
+        />
+      </div>
+    );
+  },
 };
 
 export const RunningFollowUp: StoryObj = {

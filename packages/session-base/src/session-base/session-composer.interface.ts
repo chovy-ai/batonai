@@ -28,7 +28,7 @@ export interface SessionComposerStore {
 }
 export interface SessionComposerOptions {
   readonly store?: SessionComposerStore;
-  extend?(item: SubmitItem): SubmitItem;
+  extend?(item: SubmitItem, quote?: string): SubmitItem;
   canSend?(): boolean;
   canSteer?(): boolean;
   queueEditSettings?(): Pick<SubmitItem, 'model' | 'reasoningEffort' | 'serviceTier'>;

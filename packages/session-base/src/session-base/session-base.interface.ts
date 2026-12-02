@@ -298,6 +298,7 @@ export interface ISessionBaseService extends BrandedService {
   getComposerPromptHistory(key: string): readonly string[] | undefined;
   setComposerMentions(key: string, mentions: SubmitItem['mentions']): void;
   addComposerFiles(key: string, files: readonly File[]): void;
+  retryComposerAttachment(key: string, attachmentKey: string): void;
   removeComposerAttachment(key: string, attachmentKey: string): void;
   foldComposerPaste(key: string, text: string): boolean;
   restoreComposerPaste(key: string, attachmentKey: string): Promise<boolean>;

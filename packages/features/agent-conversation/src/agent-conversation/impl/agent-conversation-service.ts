@@ -728,6 +728,10 @@ export class AgentConversationService extends Disposable implements IAgentConver
   addFiles(id: string, files: readonly File[]): void {
     this.input.addFiles(id, files);
   }
+  retryAttachment(id: string, key: string): void {
+    this.input.retryAttachment(id, key);
+  }
+
   removeAttachment(id: string, key: string): void {
     this.input.removeAttachment(id, key);
   }

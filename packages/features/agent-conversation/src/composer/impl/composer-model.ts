@@ -5,7 +5,6 @@ import type { ConversationError } from '../../agent-conversation/agent-conversat
 import type { IComposerModel } from '../composer.interface';
 export class ComposerModel implements IComposerModel {
   references: readonly ConversationReference[] = [];
-  quote: string | undefined = undefined;
   dirty: Partial<Settings> = {};
   settingsError: ConversationError | undefined = undefined;
   savingPermission = false;
@@ -21,6 +20,9 @@ export class ComposerModel implements IComposerModel {
   }
   get text() {
     return this.core.text;
+  }
+  get quote() {
+    return this.core.quote;
   }
   get attachments() {
     return this.core.attachments;

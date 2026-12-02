@@ -55,6 +55,10 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       editorRef.current?.focus();
     }
   });
+  const retryAttachment = usePersistCallback((key: string) => {
+    service.retryAttachment(id, key);
+    editorRef.current?.focus({ preventScroll: true });
+  });
   const removeAttachment = usePersistCallback((key: string) => service.removeAttachment(id, key));
   const removeQuote = usePersistCallback(() => {
     service.setQuote(id);
@@ -110,6 +114,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       onRemoveQuote={removeQuote}
       onJumpToQuote={onJumpToQuote}
       onFilesAdded={addFiles}
+      onRetryAttachment={retryAttachment}
       onRemoveAttachment={removeAttachment}
       onFoldPaste={foldPaste}
       onRestorePaste={restorePaste}

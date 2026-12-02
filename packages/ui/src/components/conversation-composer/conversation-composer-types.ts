@@ -17,6 +17,7 @@ export interface ComposerAttachment {
   duration?: string;
   mimeType?: string;
   sizeBytes?: number;
+  uploadFailed?: boolean;
 }
 
 export interface ComposerQuote {
@@ -149,6 +150,7 @@ export interface ConversationComposerProps {
   onClearQuotes?: () => void;
   onJumpToQuote?: (id: string) => void;
   onFilesAdded?: (files: readonly File[]) => void;
+  onRetryAttachment?: (id: string) => void;
   onRemoveAttachment?: (id: string) => void;
   onFoldPaste?: (text: string) => boolean;
   onRestorePaste?: (id: string) => void;

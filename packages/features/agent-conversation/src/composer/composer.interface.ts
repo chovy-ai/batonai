@@ -31,6 +31,7 @@ export interface IComposerService extends BrandedService {
   insertReference(idOrKey: string, text: string, reference: ConversationReference): void;
   setQuote(idOrKey: string, quote?: string): void;
   addFiles(idOrKey: string, files: readonly File[]): void;
+  retryAttachment(idOrKey: string, key: string): void;
   removeAttachment(idOrKey: string, key: string): void;
   setSettings(idOrKey: string, patch: Partial<Settings>): void;
   reportSettingsError(idOrKey: string, error: unknown): void;

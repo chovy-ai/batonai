@@ -115,7 +115,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
         this.instantiation.createInstance(SessionComposerManager, key, options),
       );
       this.composers.set(key, manager);
-      manager.start();
+      manager.start(() => this.releaseIdleComposer(manager));
     }
     const retained = this.composers.get(key);
     this.composerHolds.set(key, (this.composerHolds.get(key) ?? 0) + 1);
@@ -124,12 +124,21 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
         return;
       }
       const count = (this.composerHolds.get(key) ?? 1) - 1;
-      if (count) {
-        this.composerHolds.set(key, count);
-      } else {
-        this.releaseComposer(key);
+      this.composerHolds.set(key, count);
+      if (retained) {
+        this.releaseIdleComposer(retained);
       }
     });
+  }
+  private releaseIdleComposer(manager: SessionComposerManager): void {
+    const { key } = manager;
+    if (
+      !this.composerHolds.get(key) &&
+      !manager.hasUnstoredAttachments &&
+      this.composers.get(key) === manager
+    ) {
+      this.releaseComposer(key);
+    }
   }
   private composerManager(key: string): SessionComposerManager {
     if (!this.composers.has(key)) {
@@ -170,6 +179,9 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   }
   addComposerFiles(key: string, files: readonly File[]): void {
     this.composerManager(key).addFiles(files);
+  }
+  retryComposerAttachment(key: string, id: string): void {
+    this.composerManager(key).retryAttachment(id);
   }
   removeComposerAttachment(key: string, id: string): void {
     this.composerManager(key).removeAttachment(id);

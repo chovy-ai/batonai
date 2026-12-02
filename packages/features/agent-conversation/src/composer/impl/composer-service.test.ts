@@ -37,7 +37,7 @@ it('uploads files and large text, imports local images and stores local paths', 
     expect(upload?.signal?.aborted).toBe(true);
     uploaded.resolve(file);
     await settle();
-    expect(files.importFile).toHaveBeenCalledWith('/home/local.png');
+    expect(files.importFile).toHaveBeenCalledWith('/home/local.png', expect.any(AbortSignal));
     expect([...state.paths.values()]).toEqual([
       { path: '/home/local.txt', kind: 'file' },
       { path: '/home/repo', kind: 'directory' },

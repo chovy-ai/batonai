@@ -32,7 +32,6 @@ export const SessionComposer = observer(function SessionComposer({
   const preferences = service.composerPreferences;
   const availability = service.composerAvailability(sessionKey);
   const { turnId, queueEditIssue } = availability;
-  const turn = turnId ? session?.turns.get(turnId) : undefined;
   const focusEditor = usePersistCallback(() => editorRef.current?.focus({ preventScroll: true }));
   const restoreQuestionFocus = usePersistCallback(() => {
     const editor = editorRef.current?.element;
@@ -58,6 +57,10 @@ export const SessionComposer = observer(function SessionComposer({
   const remove = usePersistCallback((id: string) =>
     service.removeComposerAttachment(sessionKey, id),
   );
+  const retry = usePersistCallback((id: string) => {
+    service.retryComposerAttachment(sessionKey, id);
+    focusEditor();
+  });
   const fold = usePersistCallback((text: string) => service.foldComposerPaste(sessionKey, text));
   const restore = usePersistCallback((id: string) => {
     void service.restoreComposerPaste(sessionKey, id);
@@ -112,6 +115,7 @@ export const SessionComposer = observer(function SessionComposer({
         charCount: a.charCount,
         previewUrl: a.previewUrl,
         duration: a.duration,
+        uploadFailed: a.status === 'error',
       })),
       ...model.pathEntries.map(([id, path]) => ({ id, name: path.path })),
     ],
@@ -141,15 +145,12 @@ export const SessionComposer = observer(function SessionComposer({
         : undefined,
     [model.queueEdit, model.savingQueueEdit, readOnly, t],
   );
-  const Controls = service.slots(sessionKey).composerControls,
-    Tray = service.slots(sessionKey).composerTray;
-  const editFeedback =
-    queueEditIssue && t(queueEditIssue === 'gone' ? 'queueEditGone' : 'queueEditChanged');
+  const { composerControls: Controls, composerTray: Tray } = service.slots(sessionKey);
   const error =
     model.draftError?.message ??
     model.attachmentList.find((a) => a.error)?.error?.message ??
-    editFeedback ??
-    turn?.stopError?.message ??
+    (queueEditIssue && t(queueEditIssue === 'gone' ? 'queueEditGone' : 'queueEditChanged')) ??
+    (turnId ? session?.turns.get(turnId)?.stopError?.message : undefined) ??
     session?.commandError?.message;
   return (
     <div className="grid min-w-0 gap-2">
@@ -175,6 +176,7 @@ export const SessionComposer = observer(function SessionComposer({
         quote={presentation?.quote ?? model.quote}
         onRemoveQuote={presentation?.onRemoveQuote ?? (model.quote ? removeQuote : undefined)}
         onFilesAdded={files}
+        onRetryAttachment={retry}
         onRemoveAttachment={remove}
         onFoldPaste={fold}
         onRestorePaste={restore}
