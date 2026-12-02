@@ -33,7 +33,7 @@ export class SessionModel implements ISessionModel {
   queueUpdating = false;
   steerSupported = false;
   olderError?: SessionError;
-  selectedQuestionId?: string;
+  selectedQuestionId: string | undefined = undefined;
 
   constructor(
     readonly capabilities: import('../session-base.interface').SessionCapabilities = {
@@ -93,6 +93,12 @@ export class SessionModel implements ISessionModel {
       .map(({ interaction }) => interaction.interactionId);
   }
 
+  get hasPendingInteractions(): boolean {
+    return [...this.interactions.values()].some(
+      ({ interaction }) => interaction.status === 'pending',
+    );
+  }
+
   get pendingQuestionIds(): string[] {
     return [...this.interactions.values()]
       .filter(({ interaction, canRespond }) => {
@@ -108,7 +114,10 @@ export class SessionModel implements ISessionModel {
 
   get activeQuestionId(): string | undefined {
     const ids = this.pendingQuestionIds;
-    return ids.find((id) => id === this.selectedQuestionId) ?? ids[0];
+    return (
+      ids.find((id) => id === this.selectedQuestionId) ??
+      ids.find((id) => !this.interactions.get(id)?.interaction.detached)
+    );
   }
 
   get queueErrorMessage(): string | undefined {

@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Banner, Button } from '@batonai/ui/components';
-import { Question, ShieldWarning } from '@batonai/ui/icons';
+import { Button } from '@batonai/ui/components';
+import { Question } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { ISessionBaseService } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
@@ -34,7 +34,7 @@ export const ConversationInteraction = observer(function ConversationInteraction
   if (!entry) {
     return null;
   }
-  const { kind, request, status, detached } = entry.interaction;
+  const { request, status, detached } = entry.interaction;
   if (status !== 'pending') {
     const Note = service.slots(sessionKey).interactionNote;
     return (
@@ -47,25 +47,12 @@ export const ConversationInteraction = observer(function ConversationInteraction
 
   const unavailable = entry.closed
     ? t('interactionUnavailable')
-    : detached
-      ? t('detached')
-      : readOnly
-        ? t('interactionReadOnly')
+    : readOnly
+      ? t('interactionReadOnly')
+      : !entry.canRespond
+        ? t('detachedSecretQuestion')
         : undefined;
-  if (detached) {
-    return (
-      <div data-interaction-id={interactionId}>
-        <Banner
-          appearance="conversation"
-          variant="neutral"
-          icon={kind === 'approval' ? <ShieldWarning size={16} /> : <Question size={16} />}
-          title={t(kind === 'approval' ? 'detachedApproval' : 'detachedQuestion')}
-          description={t('detachedApprovalDescription')}
-          meta={unavailable}
-        />
-      </div>
-    );
-  }
+  const continuation = detached && !unavailable ? t('detachedContinuation') : undefined;
   if ('questions' in request) {
     return (
       <div
@@ -86,6 +73,9 @@ export const ConversationInteraction = observer(function ConversationInteraction
             </Button>
           )
         )}
+        {continuation && (
+          <p className="w-full text-caption text-muted-foreground">{continuation}</p>
+        )}
       </div>
     );
   }
@@ -95,6 +85,7 @@ export const ConversationInteraction = observer(function ConversationInteraction
       interactionId={interactionId}
       inline={inline}
       unavailable={unavailable}
+      continuation={continuation}
     />
   );
 });

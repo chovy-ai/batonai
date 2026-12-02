@@ -116,47 +116,52 @@ func (tx *change) saveInteraction(row *db.Interaction) error {
 	return nil
 }
 
-func validateResponse(row *db.Interaction, response agentrun.Response) error {
+func responseForHistory(row *db.Interaction, response agentrun.Response) (agentrun.Response, error) {
 	kind := agentrun.InteractionKind(row.Kind)
 	if !kind.Accepts(response.Status) {
-		return agentrun.ErrInvalidResponse
+		return response, agentrun.ErrInvalidResponse
 	}
 	if kind == agentrun.InteractionApproval {
 		if response.Scope != "" && response.Scope != agentrun.ScopeOnce && response.Scope != agentrun.ScopeSession {
-			return agentrun.ErrInvalidResponse
+			return response, agentrun.ErrInvalidResponse
 		}
-		return nil
+		return response, nil
 	}
 	var request struct {
 		Questions []agentrun.Question `json:"questions"`
 	}
 	if err := json.Unmarshal([]byte(row.Payload), &request); err != nil {
-		return fmt.Errorf("decode stored questions: %w", err)
+		return response, fmt.Errorf("decode stored questions: %w", err)
 	}
 	questions := make(map[string]agentrun.Question, len(request.Questions))
 	for _, q := range request.Questions {
 		questions[q.ID] = q
 	}
+	answers := make(map[string][]string, len(response.Answers))
 	for id, values := range response.Answers {
 		q, ok := questions[id]
 		if !ok || (!q.MultiSelect && len(values) > 1) {
-			return agentrun.ErrInvalidResponse
+			return response, agentrun.ErrInvalidResponse
+		}
+		// Detached answers resume as persisted conversation text without a live provider call.
+		if q.Secret && row.Detached != 0 && len(values) > 0 {
+			return response, agentrun.ErrInvalidResponse
+		}
+		if !q.Secret {
+			answers[id] = values
 		}
 	}
-	return nil
+	response.Answers = answers
+	return response, nil
 }
 
-// Answer resolves the pending interaction and returns its delivery action when attached.
+// Answer resolves the pending interaction. Secret values are only used by the attached delivery action.
 func (s *Sessions) Answer(ctx context.Context, id, interactionID string, response agentrun.Response) (agentrun.AnswerResult, error) {
 	if response.Answers == nil {
 		response.Answers = map[string][]string{}
 	}
-	answer, err := encode(response)
-	if err != nil {
-		return agentrun.AnswerResult{}, err
-	}
 	var out agentrun.AnswerResult
-	err = s.change(ctx, id, false, func(tx *change) error {
+	err := s.change(ctx, id, false, func(tx *change) error {
 		row, err := tx.q.GetInteraction(tx.ctx, db.GetInteractionParams{ID: interactionID, SessionID: id})
 		if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != string(agentrun.InteractionPending)) {
 			return agentrun.ErrInteractionClosed
@@ -164,7 +169,12 @@ func (s *Sessions) Answer(ctx context.Context, id, interactionID string, respons
 		if err != nil {
 			return fmt.Errorf("read interaction to answer: %w", err)
 		}
-		if err := validateResponse(&row, response); err != nil {
+		history, err := responseForHistory(&row, response)
+		if err != nil {
+			return err
+		}
+		answer, err := encode(history)
+		if err != nil {
 			return err
 		}
 		if err := tx.resolveInteraction(&row, response.Status, answer); err != nil {

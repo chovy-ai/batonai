@@ -31,8 +31,10 @@ export const SessionPendingInteractions = observer(function SessionPendingIntera
   const approvals = session.pendingApprovalIds.filter(
     (id) => !session.interactions.get(id)?.interaction.detached,
   );
-  const questions = session.pendingQuestionIds;
   const active = session.activeQuestionId;
+  const questions = session.pendingQuestionIds.filter(
+    (id) => id === active || !session.interactions.get(id)?.interaction.detached,
+  );
   return (
     <>
       {approvals.length > 0 && (

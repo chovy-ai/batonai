@@ -132,6 +132,7 @@ export interface IMessageModel {
 
 export interface IInteractionModel {
   readonly interaction: Interaction;
+  readonly canRespond: boolean;
   readonly answering: boolean;
   readonly closed: boolean;
   readonly error?: SessionError;

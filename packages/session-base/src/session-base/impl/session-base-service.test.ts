@@ -2,6 +2,7 @@ import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedr
 import { EmptyDispose } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import {
+  type Answer,
   IFileDataService,
   type Interaction,
   type SessionComposerDraft,
@@ -582,3 +583,54 @@ it.each(['conversation:chat', 'agent-session:chat'])(
     }
   },
 );
+
+it('only opens a detached question on explicit selection and never asks again for its secret', async () => {
+  const { container, service } = harness();
+  const data = source();
+  const requestedQuestion = {
+    id: 'note',
+    header: '',
+    text: 'Note?',
+    options: [],
+    allowOther: true,
+    secret: false,
+    multiSelect: false,
+  };
+  const question: Interaction = {
+    interactionId: 'note',
+    turnId: turn.turnId,
+    kind: 'question',
+    status: 'pending',
+    detached: true,
+    createdAt: turn.startedAt,
+    request: { questions: [requestedQuestion] },
+  };
+  const secret: Interaction = {
+    ...question,
+    interactionId: 'secret',
+    request: { questions: [{ ...requestedQuestion, id: 'secret', secret: true }] },
+  };
+  data.load.mockResolvedValue({
+    lastSeq: 0,
+    hasOlderTurns: false,
+    turns: [{ turn, messages: [], events: [], interactions: [secret, question] }],
+  });
+  try {
+    service.open('chat', { source: data });
+    await service.ready('chat');
+    const session = service.session('chat');
+    expect(session?.activeQuestionId).toBeUndefined();
+    expect(session?.pendingQuestionIds).toEqual(['note']);
+    service.selectQuestion('chat', 'secret');
+    service.answer('chat', 'secret', { status: 'answered', answers: { secret: ['fixture'] } });
+    expect(session?.activeQuestionId).toBeUndefined();
+    expect(data.answerInteraction).not.toHaveBeenCalled();
+    service.selectQuestion('chat', 'note');
+    expect(session?.activeQuestionId).toBe('note');
+    const answer: Answer = { status: 'answered', answers: { note: ['ordinary note'] } };
+    service.answer('chat', 'note', answer);
+    expect(data.answerInteraction).toHaveBeenCalledWith('note', answer);
+  } finally {
+    container.dispose();
+  }
+});

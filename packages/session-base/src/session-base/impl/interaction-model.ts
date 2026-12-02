@@ -18,6 +18,11 @@ export class InteractionModel implements IInteractionModel {
   }
 
   get canRespond(): boolean {
-    return this.interaction.status === 'pending' && !this.interaction.detached && !this.closed;
+    const { status, detached, request } = this.interaction;
+    return (
+      status === 'pending' &&
+      !this.closed &&
+      !(detached && 'questions' in request && request.questions.some((question) => question.secret))
+    );
   }
 }

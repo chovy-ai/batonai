@@ -36,6 +36,12 @@ type queueRuntime struct {
 	Runtime
 	interruptErr error
 	interrupted  int
+	responses    []agentrun.Response
+}
+
+func (r *queueRuntime) Respond(_ context.Context, _, _ string, response agentrun.Response) error {
+	r.responses = append(r.responses, response)
+	return nil
 }
 
 func (r *queueRuntime) Interrupt(context.Context, string) error {

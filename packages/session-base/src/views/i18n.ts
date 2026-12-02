@@ -70,7 +70,7 @@ export const conversationMessages = defineMessages('session', {
     interactionReconnecting: '正在同步请求状态…',
     interactionReadOnly: '只读',
     interactionExpired: '请求已撤回或过期',
-    detachedQuestion: '离线提问 · 重启后保留供追溯',
+    detachedSecretQuestion: '原回合已结束。发送新消息，让智能体重新请求秘密输入。',
     approvalUnavailable: '当前审批选项不可用',
 
     // List & archive & import
@@ -114,9 +114,7 @@ export const conversationMessages = defineMessages('session', {
     workRunningItems: '{count} 项进行中',
     historyWindow: '正在查看历史回合',
     historyRange: '正在查看第 {start}–{end} 回合',
-    detachedApproval: '离线审批 · 重启后保留供追溯',
-    detachedApprovalDescription: '原回合已结束；此记录保留在对话流中。',
-    detached: '已脱离',
+    detachedContinuation: '原回合已结束。处理剩余请求后，智能体将在新回合继续。',
     approvalApproved: '已允许一次',
     approvalSession: '已允许 · 此会话',
     interactionAnswered: '已回答',
@@ -229,7 +227,8 @@ export const conversationMessages = defineMessages('session', {
     interactionReconnecting: 'Syncing request status…',
     interactionReadOnly: 'Read only',
     interactionExpired: 'Request withdrawn or expired',
-    detachedQuestion: 'Detached question · Preserved inline after daemon restart',
+    detachedSecretQuestion:
+      'The original turn ended. Send a new message to request secret input again.',
     approvalUnavailable: 'The available decisions cannot be submitted here',
 
     // List & archive & import
@@ -274,10 +273,8 @@ export const conversationMessages = defineMessages('session', {
     workRunningItems: '{count} in progress',
     historyWindow: 'Viewing earlier turns',
     historyRange: 'Viewing turns {start}–{end}',
-    detachedApproval: 'Detached approval · Preserved inline after daemon restart',
-    detachedApprovalDescription:
-      'Original turn ended before reply; kept in stream for audit context.',
-    detached: 'Detached',
+    detachedContinuation:
+      'The agent will continue in a new turn after the remaining requests are handled.',
     approvalApproved: 'Approved once',
     approvalSession: 'Allowed · Session',
     interactionAnswered: 'Answered',

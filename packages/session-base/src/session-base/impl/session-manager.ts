@@ -78,7 +78,7 @@ export class SessionManager extends Disposable {
         if (this.model.sync.status === 'error') {
           this.retry();
         } else if (this.loaded && this.confirmed) {
-          this.refresh();
+          this.refresh(this.model.hasPendingInteractions);
         }
       }),
     );
@@ -107,7 +107,8 @@ export class SessionManager extends Disposable {
       }
       this.confirmed = true;
       if (this.canApply(controller.signal)) {
-        return this.beginSync(controller.signal, !this.loaded);
+        // A restart can detach pending requests without advancing their event sequence.
+        return this.beginSync(controller.signal, !this.loaded || this.model.hasPendingInteractions);
       }
     });
   }

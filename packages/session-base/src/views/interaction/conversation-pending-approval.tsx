@@ -10,11 +10,13 @@ export const ConversationPendingApproval = observer(function ConversationPending
   interactionId,
   inline,
   unavailable,
+  continuation,
 }: {
   readonly sessionKey: string;
   readonly interactionId: string;
   readonly inline?: boolean;
   readonly unavailable?: string;
+  readonly continuation?: string;
 }) {
   const t = useTranslator(conversationMessages);
   const service = useService(ISessionBaseService);
@@ -55,9 +57,12 @@ export const ConversationPendingApproval = observer(function ConversationPending
           !unavailable && decisions.includes('session') ? approveSession : undefined
         }
       />
-      {(unavailable || syncing || decisions.length === 0) && (
+      {(unavailable || syncing || decisions.length === 0 || continuation) && (
         <p className="px-1 text-caption text-muted-foreground">
-          {unavailable || t(syncing ? 'interactionReconnecting' : 'approvalUnavailable')}
+          {unavailable ||
+            (syncing && t('interactionReconnecting')) ||
+            (decisions.length === 0 && t('approvalUnavailable')) ||
+            continuation}
         </p>
       )}
     </div>
