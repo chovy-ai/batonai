@@ -46,6 +46,14 @@ func (c *codexConn) onDelta(params json.RawMessage, field agentrun.DeltaField) {
 	if id == "" {
 		return
 	}
+	if result := c.commandResults[id]; field == agentrun.DeltaOutput && result != nil {
+		// Settled turns are read from final snapshots. Keep late output in that snapshot.
+		updated := *result
+		updated.Output += n.Delta
+		c.commandResults[id] = &updated
+		c.emit(&agentrun.Event{Type: agentrun.EventItemCompleted, Item: &updated})
+		return
+	}
 	if c.itemText == nil {
 		c.itemText = make(map[string]*strings.Builder)
 	}
@@ -94,6 +102,7 @@ func (c *codexConn) onItem(params json.RawMessage, typ agentrun.EventType) {
 	if completed {
 		delete(c.itemStarts, native.ID)
 		c.finishItem(item, &native, n.Item)
+		c.rememberCommandResult(item)
 		if started != nil && item.Kind == agentrun.ItemFileChange && native.Changes == nil {
 			item.Changes = started.Changes
 		}
@@ -107,6 +116,16 @@ func (c *codexConn) onItem(params json.RawMessage, typ agentrun.EventType) {
 	if completed {
 		adapter.EmitImages(c.emit, c.adapter.ids, c.logger, c.toolImages(&native))
 	}
+}
+
+func (c *codexConn) rememberCommandResult(item *agentrun.Item) {
+	if item.Kind != agentrun.ItemCommand {
+		return
+	}
+	if c.commandResults == nil {
+		c.commandResults = make(map[string]*agentrun.Item)
+	}
+	c.commandResults[item.ID] = item
 }
 
 func (c *codexConn) linkTerminal(item *codexItem) bool {

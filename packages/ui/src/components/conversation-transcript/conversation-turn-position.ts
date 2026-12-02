@@ -73,6 +73,22 @@ export function readingAnchorTop(anchor: ReadingAnchor): number {
   return anchor.element.getBoundingClientRect().top;
 }
 
+export function resolveReadingAnchor(
+  list: HTMLOListElement | null,
+  anchor: ReadingAnchor | undefined,
+): ReadingAnchor | undefined {
+  if (!anchor || !list?.contains(anchor.row)) {
+    return undefined;
+  }
+  if (anchor.row.contains(anchor.element)) {
+    return anchor;
+  }
+  // A streamed status change can move an activity into a group and remount its trigger.
+  const id = anchor.element.getAttribute('data-conversation-anchor');
+  const element = id && anchor.row.querySelector(`[data-conversation-anchor="${CSS.escape(id)}"]`);
+  return element && !element.closest('[inert]') ? { ...anchor, element } : undefined;
+}
+
 function findReadingBlock(row: HTMLElement, top: number): Element {
   const blocks = row.querySelectorAll(
     '[data-conversation-anchor], [data-slot="conversation-markdown"] :is(p,h1,h2,h3,h4,h5,h6,pre,table), button[aria-expanded]',

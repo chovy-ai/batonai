@@ -18,6 +18,7 @@ import {
   type GetConversationLocation,
   readingAnchorTop,
   readingPosition,
+  resolveReadingAnchor,
 } from './conversation-turn-position';
 
 const endThreshold = 24;
@@ -131,8 +132,8 @@ export function useConversationViewport(
   );
 
   const maintainReadingAnchor = usePersistCallback((viewport: HTMLDivElement) => {
-    const anchor = reading.current;
-    if (!anchor || !listRef.current?.contains(anchor.element)) {
+    const anchor = resolveReadingAnchor(listRef.current, reading.current);
+    if (!anchor) {
       if (!savedPosition.current) {
         recordPosition(viewport);
       }
@@ -147,9 +148,10 @@ export function useConversationViewport(
     if (Math.abs(delta) > 0.5) {
       writeTop(viewport, viewport.scrollTop + delta);
     }
-    if (anchor.screenTop !== undefined && desiredTop !== anchor.screenTop) {
-      reading.current = { ...anchor, screenTop: desiredTop };
-    }
+    reading.current =
+      anchor.screenTop !== undefined && desiredTop !== anchor.screenTop
+        ? { ...anchor, screenTop: desiredTop }
+        : anchor;
     viewportTop.current = top;
     position.current = readingPosition(viewport, anchor.row);
     onPositionChange?.(position.current);

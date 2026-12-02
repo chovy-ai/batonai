@@ -76,6 +76,7 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 	clear(c.itemIDs)
 	clear(c.itemText)
 	clear(c.itemStarts)
+	clear(c.commandResults)
 	clear(c.terminalItems)
 	ev := &agentrun.Event{Type: agentrun.EventTurnCompleted, TurnRef: n.Turn.ID, Usage: usage}
 	switch n.Turn.Status {

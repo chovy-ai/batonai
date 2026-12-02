@@ -3,6 +3,7 @@ package codex
 import (
 	"encoding/json"
 	"log/slog"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -154,6 +155,34 @@ func TestCommandDeltaAndFinalOutput(t *testing.T) {
 	}
 	assertItemKeys(t, events[0].Item, "item_id kind status command cwd")
 	assertItemKeys(t, events[2].Item, "item_id kind status command cwd output exit_code duration_ms")
+}
+
+func TestLateCommandOutputRefreshesFinalSnapshot(t *testing.T) {
+	t.Parallel()
+	var events []*agentrun.Event
+	conn := &codexConn{
+		adapter: &Adapter{ids: idgen.UUIDv7{}}, logger: slog.New(slog.DiscardHandler),
+		emit: func(ev *agentrun.Event) { events = append(events, ev) }, itemIDs: make(map[string]string),
+	}
+	conn.notify("item/completed", json.RawMessage(`{"item":{"type":"commandExecution","id":"native","command":"check","cwd":"/tmp","aggregatedOutput":"first\n","exitCode":1,"durationMs":25,"status":"failed"}}`))
+	conn.notify("item/commandExecution/outputDelta", json.RawMessage(`{"itemId":"native","delta":"second\n"}`))
+	conn.notify("item/commandExecution/outputDelta", json.RawMessage(`{"itemId":"native","delta":"third\n"}`))
+	if len(events) != 3 {
+		t.Fatalf("got %d events, want three snapshots", len(events))
+	}
+	first := events[0].Item
+	if first.Output != "first\n" || events[1].Item == nil || events[1].Item.Output != "first\nsecond\n" {
+		t.Fatal("late output changed an earlier snapshot or was not appended")
+	}
+	want := *first
+	want.Output = "first\nsecond\nthird\n"
+	if last := events[2]; last.Type != agentrun.EventItemCompleted || !reflect.DeepEqual(last.Item, &want) {
+		t.Fatalf("late output event = %+v, want final snapshot %+v", last, want)
+	}
+	conn.notify("turn/completed", json.RawMessage(`{"turn":{"id":"turn","status":"completed"}}`))
+	if len(conn.commandResults) != 0 {
+		t.Fatal("completion must release the previous turn's command snapshots")
+	}
 }
 
 func TestTerminalContinuationKeepsTheOriginalCommand(t *testing.T) {

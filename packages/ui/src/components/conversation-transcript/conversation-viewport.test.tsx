@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ConversationLayout } from '../agent-conversation/conversation-layout';
 import { ConversationMessage } from './conversation-message';
+import { findReadingAnchor, resolveReadingAnchor } from './conversation-turn-position';
 import { ConversationViewport } from './conversation-viewport';
 
 const renderNote = (id: string) => <ConversationMessage label="注释">{id}</ConversationMessage>;
@@ -14,6 +15,38 @@ function render(node: React.ReactNode) {
 }
 
 describe('ConversationViewport', () => {
+  it('recovers a remounted activity anchor within the same turn', () => {
+    const container = render(
+      <ol>
+        <li data-item-id="turn">
+          <button type="button" data-conversation-anchor="read:2">
+            Read
+          </button>
+        </li>
+        <li data-item-id="other-turn">
+          <button type="button" data-conversation-anchor="read:2">
+            Other read
+          </button>
+        </li>
+      </ol>,
+    );
+    const list = container.querySelector('ol');
+    const trigger = list?.querySelector('button');
+    expect.assert(list && trigger);
+    const anchor = findReadingAnchor(list, 0, trigger, true);
+    expect.assert(anchor);
+    trigger.remove();
+    expect(resolveReadingAnchor(list, anchor)).toBeUndefined();
+
+    const group = document.createElement('div');
+    const replacement = trigger.cloneNode(true);
+    group.append(replacement);
+    anchor.row.append(group);
+    expect(resolveReadingAnchor(list, anchor)).toEqual({ ...anchor, element: replacement });
+    group.inert = true;
+    expect(resolveReadingAnchor(list, anchor)).toBeUndefined();
+  });
+
   it('composes caller-owned rows and a caller-owned composer by slot', () => {
     const container = render(
       <ConversationLayout
