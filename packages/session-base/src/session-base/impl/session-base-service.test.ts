@@ -9,6 +9,7 @@ import {
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { expect, it, vi } from 'vitest';
 import { envelope, turn } from '../../test-support/session-fixture.test';
+import { createHarness, deferred } from '../../test-support/session-runtime.test';
 import {
   ISessionBaseService,
   type ISessionSource,
@@ -82,6 +83,36 @@ it('shares holds, suspends without losing the model and catches up when reopened
   expect(service.session('a')).toBeUndefined();
   third.dispose();
   container.dispose();
+});
+it('holds live state until the connection and the missed event read recover', async () => {
+  const { service, source, topics, status, data, dispose } = createHarness();
+  try {
+    const hold = service.open('chat', { source: source('chat') });
+    topics.get('chat')?.ready.resolve(true);
+    expect(await service.ready('chat')).toBe(true);
+    status.fire('disconnected');
+    expect(service.session('chat')?.sync.status).toBe('catching_up');
+    expect(await service.ready('chat')).toBe(false);
+    const replay = deferred<Awaited<ReturnType<ISessionSource['listEvents']>>>();
+    data.listEvents.mockReturnValueOnce(replay.promise);
+    status.fire('connected');
+    expect(service.session('chat')?.sync.status).toBe('catching_up');
+    status.fire('disconnected');
+    replay.resolve({ events: [], lastSeq: 0 });
+    expect(await service.ready('chat')).toBe(false);
+    data.listEvents.mockResolvedValueOnce({
+      events: [{ ...envelope(1), type: 'turn.started', payload: turn }],
+      lastSeq: 1,
+    });
+    status.fire('connected');
+    expect(await service.ready('chat')).toBe(true);
+    expect(service.session('chat')?.seq).toBe(1);
+    expect(data.getConversation).toHaveBeenCalledOnce();
+    expect(data.listEvents).toHaveBeenCalledTimes(2);
+    hold.dispose();
+  } finally {
+    dispose();
+  }
 });
 it('ignores commands for absent capabilities and missing instances', async () => {
   const { container, service } = harness();

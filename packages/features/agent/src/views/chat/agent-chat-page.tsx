@@ -11,7 +11,13 @@ export const AgentChatPage = observer(function AgentChatPage({
   agentId,
   sessionId,
   tabScope,
+  promoteDraft,
+  listOpen: controlledListOpen,
+  defaultListWidth,
+  onListWidthChange,
+  onShowSidebar,
   onBack,
+  onOpenAgents,
   onNew,
   onOpen,
   onCreated,
@@ -19,16 +25,22 @@ export const AgentChatPage = observer(function AgentChatPage({
   readonly agentId: string;
   readonly sessionId?: string;
   readonly tabScope: object;
+  readonly promoteDraft?: boolean;
+  readonly listOpen?: boolean;
+  readonly defaultListWidth?: number;
+  readonly onListWidthChange?: (width: number) => void;
+  readonly onShowSidebar?: () => void;
   readonly onBack: () => void;
+  readonly onOpenAgents: () => void;
   readonly onNew: () => void;
   readonly onOpen: (id: string) => void;
-  readonly onCreated: (id: string) => boolean;
+  readonly onCreated: (id: string) => void;
 }) {
   const service = useService(IAgentService);
   const scope = sessionId ?? 'draft';
   const [listFor, setListFor] = useState<string>();
-  const [listOpen, setListOpen] = useState(true);
-  const [createdId, setCreatedId] = useState<string>();
+  const [localListOpen, setLocalListOpen] = useState(true);
+  const listOpen = controlledListOpen ?? localListOpen;
   const resumeDraft = usePersistCallback(() => {
     if (sessionId) {
       newChat();
@@ -37,29 +49,33 @@ export const AgentChatPage = observer(function AgentChatPage({
     }
   });
   const showList = usePersistCallback(() => setListFor(scope));
-  const toggleList = usePersistCallback(() => setListOpen((open) => !open));
+  const toggleList = usePersistCallback(() => setLocalListOpen((open) => !open));
   const newChat = usePersistCallback(() => {
     service.showArchivedChats(agentId, false);
     setListFor(undefined);
-    setCreatedId(undefined);
     onNew();
   });
   const open = usePersistCallback((id: string) => {
     setListFor(undefined);
-    setCreatedId(undefined);
     onOpen(id);
   });
   const created = usePersistCallback((id: string) => {
-    if (onCreated(id)) {
-      service.showArchivedChats(agentId, false);
-      setListFor(undefined);
-      setCreatedId(id);
-    }
+    service.showArchivedChats(agentId, false);
+    setListFor(undefined);
+    onCreated(id);
+  });
+  const leaveMissing = usePersistCallback(() => {
+    setLocalListOpen(true);
+    onShowSidebar?.();
+    newChat();
+    setListFor('draft');
   });
 
   return (
     <ConversationSplitLayout
       listOpen={listOpen}
+      defaultListWidth={defaultListWidth}
+      onListWidthChange={onListWidthChange}
       showDetail={listFor !== scope}
       list={
         <AgentChatList
@@ -74,7 +90,7 @@ export const AgentChatPage = observer(function AgentChatPage({
       detail={
         <ConversationSceneTransition
           scene={sessionId ? 'active' : 'draft'}
-          promoteDraft={Boolean(sessionId && sessionId === createdId)}
+          promoteDraft={promoteDraft}
         >
           <AgentChatDetail
             agentId={agentId}
@@ -82,8 +98,10 @@ export const AgentChatPage = observer(function AgentChatPage({
             tabScope={tabScope}
             listOpen={listOpen}
             onBack={onBack}
+            onOpenAgents={onOpenAgents}
+            onLeaveMissing={leaveMissing}
             onShowList={showList}
-            onToggleList={toggleList}
+            onToggleList={controlledListOpen === undefined ? toggleList : undefined}
             onCreated={created}
           />
         </ConversationSceneTransition>

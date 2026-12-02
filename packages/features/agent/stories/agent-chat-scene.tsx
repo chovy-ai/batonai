@@ -4,7 +4,6 @@ import { AgentChatPage } from '../src/views/chat/agent-chat-page';
 import type { AgentConfigFixture } from './agent-config-fixture';
 
 const noop = () => {};
-const skipNavigation = () => false;
 export const AgentChatScene = memo(function AgentChatScene({
   fixture,
   newChat = false,
@@ -22,9 +21,10 @@ export const AgentChatScene = memo(function AgentChatScene({
           sessionId={newChat ? undefined : 'chat-fixture'}
           tabScope={tabScope}
           onBack={noop}
+          onOpenAgents={noop}
           onNew={noop}
           onOpen={noop}
-          onCreated={skipNavigation}
+          onCreated={noop}
         />
       </div>
     </InstantiationContext>

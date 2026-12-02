@@ -1,16 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
-import {
-  DelegationComposer,
-  DelegationEntry,
-  DelegationRunningBar,
-} from '@batonai/delegation-base/views';
-import { SessionTranscript, useConversationQuoteSource } from '@batonai/session-base/views';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
-  type ComposerEditorHandle,
-  ConversationLayout,
-  ConversationSelection,
   DetailLayout,
   PageHeader,
   PropertyList,
@@ -20,12 +11,12 @@ import {
 } from '@batonai/ui/components';
 import { ArrowLeft, PanelLeft, PanelRight } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
-import { AgentNewChatPage } from './agent-new-chat-page';
-import { useAgentChatComposerContext } from './use-agent-chat-composer-context';
+import { agentMessages } from '../i18n';
+import { AgentChatContent } from './agent-chat-content';
 
-const slots = { delegation: DelegationEntry };
+const resourcesByTab = new WeakMap<object, ReadonlySet<string>>();
 
 export const AgentChatDetail = observer(function AgentChatDetail({
   agentId,
@@ -33,6 +24,8 @@ export const AgentChatDetail = observer(function AgentChatDetail({
   tabScope,
   listOpen,
   onBack,
+  onOpenAgents,
+  onLeaveMissing,
   onShowList,
   onToggleList,
   onCreated,
@@ -42,31 +35,33 @@ export const AgentChatDetail = observer(function AgentChatDetail({
   readonly tabScope: object;
   readonly listOpen: boolean;
   readonly onBack: () => void;
+  readonly onOpenAgents: () => void;
+  readonly onLeaveMissing: () => void;
   readonly onShowList: () => void;
-  readonly onToggleList: () => void;
+  readonly onToggleList?: () => void;
   readonly onCreated: (id: string) => void;
 }) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const chat = sessionId ? service.chats(agentId).sessions.get(sessionId) : undefined;
+  const missing = Boolean(sessionId && service.isChatMissing(sessionId));
   const cwd = sessionId ? chat?.cwd : service.newChat(agentId).cwd;
   const sessionKey = sessionId ? `agent-session:${sessionId}` : `agent-chat-new:${agentId}`;
   const singlePane = useConversationSplitContext()?.isSinglePane;
-  const readOnly = Boolean(agent?.archivedAt || chat?.archived);
-  const editorRef = useRef<ComposerEditorHandle>(null);
-  const settings = useAgentChatComposerContext(agentId, sessionId);
-  const quote = usePersistCallback((text: string) => {
-    if (sessionId && !readOnly) {
-      service.setChatQuote(sessionId, text);
-      editorRef.current?.focus({ preventScroll: true });
+  const [resources, setResources] = useState(() => resourcesByTab.get(tabScope));
+  const resourcesAvailable = Boolean(agent) && !missing;
+  const resourcesOpen = resourcesAvailable && Boolean(resources?.has(sessionKey));
+  const changeResources = usePersistCallback((open: boolean) => {
+    const next = new Set(resources);
+    if (open) {
+      next.add(sessionKey);
+    } else {
+      next.delete(sessionKey);
     }
+    resourcesByTab.set(tabScope, next);
+    setResources(next);
   });
-  const quoteSource = useConversationQuoteSource(sessionKey, quote);
-  const [resourcesFor, setResourcesFor] = useState<string>();
-  const resourcesOpen = resourcesFor === sessionKey;
-  const changeResources = usePersistCallback((open: boolean) =>
-    setResourcesFor(open ? sessionKey : undefined),
-  );
   const toggleResources = usePersistCallback(() => changeResources(!resourcesOpen));
 
   return (
@@ -86,7 +81,7 @@ export const AgentChatDetail = observer(function AgentChatDetail({
       }
       header={
         <PageHeader
-          title={chat?.title || '新对话'}
+          title={chat?.title || t(sessionId ? 'chatTitle' : 'chatNew')}
           leading={
             <>
               <Button
@@ -97,7 +92,7 @@ export const AgentChatDetail = observer(function AgentChatDetail({
               >
                 <ArrowLeft aria-hidden="true" />
               </Button>
-              {!singlePane && (
+              {!singlePane && onToggleList && (
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -116,52 +111,29 @@ export const AgentChatDetail = observer(function AgentChatDetail({
             </>
           }
           actions={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={resourcesOpen ? '收起对话资源' : '展开对话资源'}
-              aria-expanded={resourcesOpen}
-              onClick={toggleResources}
-            >
-              <PanelRight aria-hidden="true" />
-            </Button>
+            resourcesAvailable && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={resourcesOpen ? '收起对话资源' : '展开对话资源'}
+                aria-expanded={resourcesOpen}
+                onClick={toggleResources}
+              >
+                <PanelRight aria-hidden="true" />
+              </Button>
+            )
           }
         />
       }
     >
-      {sessionId ? (
-        <ConversationLayout
-          key={sessionKey}
-          transcript={
-            <ConversationSelection
-              transcriptRef={quoteSource.transcriptRef}
-              onQuote={readOnly ? undefined : quoteSource.capture}
-            >
-              <SessionTranscript
-                sessionKey={sessionKey}
-                tabScope={tabScope}
-                editorRef={editorRef}
-                slots={slots}
-                readOnly={readOnly}
-              />
-            </ConversationSelection>
-          }
-          composer={
-            <>
-              <DelegationRunningBar kind="agent" id={sessionId} />
-              <DelegationComposer
-                sessionKey={sessionKey}
-                readOnly={readOnly}
-                context={settings}
-                editorRef={editorRef}
-                onJumpToQuote={quoteSource.jump}
-              />
-            </>
-          }
-        />
-      ) : (
-        <AgentNewChatPage agentId={agentId} onOpen={onCreated} />
-      )}
+      <AgentChatContent
+        agentId={agentId}
+        sessionId={sessionId}
+        tabScope={tabScope}
+        onOpenAgents={onOpenAgents}
+        onLeaveMissing={onLeaveMissing}
+        onCreated={onCreated}
+      />
     </DetailLayout>
   );
 });

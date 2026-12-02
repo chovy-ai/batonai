@@ -82,7 +82,12 @@ export const ConversationPage = observer(function ConversationPage({
       onOpenConversation={onOpenConversation}
     />
   ) : draftKey ? (
-    <NewConversationPanel key={draftKey} draftKey={draftKey} onOpenList={showList} />
+    <NewConversationPanel
+      key={draftKey}
+      draftKey={draftKey}
+      tabScope={tabScope}
+      onOpenList={showList}
+    />
   ) : (
     <EmptyState
       title={t('selectConversation')}

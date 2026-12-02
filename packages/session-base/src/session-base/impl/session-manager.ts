@@ -6,7 +6,7 @@ import {
   makeSafeDisposable,
 } from '@batonai/bedrock/dispose';
 import type { ConversationEvent, TurnNavigationQuery } from '@batonai/data-service';
-import { IDaemonStreamService } from '@batonai/infra';
+import { type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { conversationCoreMessages } from '../../common/i18n';
 import type {
@@ -34,6 +34,7 @@ export class SessionManager extends Disposable {
   private loaded = false;
   private older?: Promise<void>;
   private initialRead?: Promise<void>;
+  private streamStatus: DaemonStreamStatus;
 
   constructor(
     readonly id: string,
@@ -43,6 +44,7 @@ export class SessionManager extends Disposable {
     instantiation: IInstantiationService,
   ) {
     super();
+    this.streamStatus = stream.status;
     this.model = new SessionModel(
       {
         send: !!data.sending,
@@ -61,13 +63,22 @@ export class SessionManager extends Disposable {
     );
     this._register(
       stream.onDidChangeStatus((status) => {
-        if (status !== 'connected') {
+        this.streamStatus = status;
+        if (!this.signal) {
           return;
         }
-        if (this.loaded && this.confirmed) {
-          this.refresh(true);
-        } else {
+        if (status !== 'connected') {
+          if (this.model.sync.status === 'live') {
+            runInAction(() => {
+              this.model.sync = { status: 'catching_up' };
+            });
+          }
+          return;
+        }
+        if (this.model.sync.status === 'error') {
           this.retry();
+        } else if (this.loaded && this.confirmed) {
+          this.refresh();
         }
       }),
     );
@@ -259,7 +270,7 @@ export class SessionManager extends Disposable {
         await this.snapshot(signal);
       }
       await this.drain(signal);
-      if (this.isCurrent(signal) && this.model.sync.status !== 'error') {
+      if (this.canApply(signal) && this.streamStatus === 'connected') {
         runInAction(() => {
           this.model.sync = { status: 'live' };
         });

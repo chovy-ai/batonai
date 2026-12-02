@@ -7,12 +7,17 @@ const definitiveRejections = new Set<number>([
   StatusCode.invalidArgument,
   StatusCode.unauthenticated,
   StatusCode.forbidden,
+  StatusCode.methodNotFound,
   StatusCode.agentNotFound,
   StatusCode.agentArchived,
   StatusCode.agentSessionNotFound,
   StatusCode.agentQueueFull,
   StatusCode.invalidSubmitItem,
 ]);
+
+export function isDefinitiveSessionRejection(error: unknown): boolean {
+  return error instanceof DaemonRequestError && definitiveRejections.has(error.code);
+}
 
 export function agentSessionSource(
   agentId: string,
@@ -32,8 +37,7 @@ export function agentSessionSource(
       session.provider === 'claude' ||
       session.provider === 'scripted',
     sending: {
-      isDefinitiveRejection: (error) =>
-        error instanceof DaemonRequestError && definitiveRejections.has(error.code),
+      isDefinitiveRejection: isDefinitiveSessionRejection,
       submit: (item, requestId) => data.submit(agentId, id, item, requestId),
       steer: (item) => data.steerCurrent(agentId, id, item),
     },

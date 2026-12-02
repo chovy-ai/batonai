@@ -52,7 +52,12 @@ export const ConversationRoute = observer(function ConversationRoute({
     }
     openConversationDraft(ui, service, directory, 'navigate');
   });
-  const openList = usePersistCallback(() => ui.navigatePage(conversationRoutes.list));
+  const openList = usePersistCallback(() => {
+    if (chrome && !chrome.sidebarOpen) {
+      chrome.toggleSidebar();
+    }
+    ui.navigatePage(conversationRoutes.list);
+  });
   return (
     <ConversationPage
       tabScope={tabScope}

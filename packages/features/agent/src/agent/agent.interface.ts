@@ -24,6 +24,7 @@ import type {
   Skill,
   SubmitItem,
 } from '@batonai/data-service';
+import type { ISessionModel } from '@batonai/session-base';
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 export interface AgentError {
@@ -215,18 +216,28 @@ export interface IAgentChatListModel {
 export interface IAgentNewChatModel {
   readonly cwd: string;
   readonly creating: boolean;
+  readonly creationUncertain: boolean;
+  readonly sessionId?: string;
   readonly error?: string;
 }
 /** Owns agent definitions, editors and user chats. Commands retain failures in models; open methods return lifetime holds. */
 export interface IAgentService extends BrandedService {
   chats(agentId: string): IAgentChatListModel;
+  chatSession(sessionId: string): ISessionModel | undefined;
+  isChatMissing(sessionId: string): boolean;
+  retryChat(sessionId: string): void;
   newChat(agentId: string): IAgentNewChatModel;
   chatDraftPreview(agentId: string, sessionId?: string): string | undefined;
   openChats(agentId: string): IDisposable;
   openChat(agentId: string, sessionId: string): IDisposable;
   openNewChat(agentId: string): IDisposable;
   chooseChatDirectory(agentId: string): Promise<void>;
-  startChat(agentId: string, cwd: string, item?: SubmitItem): Promise<string | undefined>;
+  startChat(
+    agentId: string,
+    cwd: string,
+    item?: SubmitItem,
+    createAgain?: boolean,
+  ): Promise<string | undefined>;
   setChatQuote(sessionId: string, text: string): void;
   renameChat(agentId: string, sessionId: string, title: string): void;
   archiveChat(agentId: string, sessionId: string, archived: boolean): void;
