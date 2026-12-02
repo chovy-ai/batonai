@@ -7,6 +7,12 @@ import type {
   Settings,
   SubmitItem,
 } from '../agent-conversation-data/agent-conversation-data.interface';
+import type {
+  PendingQueueReplacement,
+  PendingSubmissionDraft,
+} from '../session-draft-data/session-draft-data.interface';
+
+export type { PendingSubmissionDraft } from '../session-draft-data/session-draft-data.interface';
 
 export interface ComposerDraft {
   readonly text: string;
@@ -25,13 +31,9 @@ export interface ComposerDraft {
     readonly originalSettings: Settings;
     readonly saved?: boolean;
     readonly permissionMode?: SubmitItem['permissionMode'];
+    readonly item?: SubmitItem;
+    readonly pendingSave?: PendingQueueReplacement;
   };
-}
-
-export interface PendingSubmissionDraft {
-  readonly requestId: string;
-  readonly item: SubmitItem;
-  readonly submitOnly: boolean;
 }
 
 export interface NewConversationDraft {

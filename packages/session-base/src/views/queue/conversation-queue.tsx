@@ -10,12 +10,14 @@ import { ConversationQueueItem } from './conversation-queue-item';
 
 interface ConversationQueueProps {
   readonly sessionKey: string;
+  readonly readOnly?: boolean;
   readonly editorRef: RefObject<ComposerEditorHandle | null>;
   readonly onTransfer?: (submissionId: string, revision: number) => void;
 }
 
 export const ConversationQueue = observer(function ConversationQueue({
   sessionKey,
+  readOnly,
   editorRef,
   onTransfer,
 }: ConversationQueueProps) {
@@ -23,6 +25,12 @@ export const ConversationQueue = observer(function ConversationQueue({
   const service = useService(ISessionBaseService);
   const conversation = service.session(sessionKey);
   const QueueItem = service.slots(sessionKey).queueItem ?? ConversationQueueItem;
+  const composer = service.composer(sessionKey);
+  const cancel = usePersistCallback(() => {
+    if (service.cancelComposerQueueEdit(sessionKey)) {
+      editorRef.current?.focus({ preventScroll: true });
+    }
+  });
   const resume = usePersistCallback(() => service.resumeQueue(sessionKey));
   const drag = useRef<{ id: string; revision: number } | undefined>(undefined);
   const [dropTarget, setDropTarget] = useState<string>();
@@ -55,7 +63,7 @@ export const ConversationQueue = observer(function ConversationQueue({
     }
     clearDrag();
   });
-  const focusEditor = usePersistCallback(() => editorRef.current?.focus());
+  const focusEditor = usePersistCallback(() => editorRef.current?.focus({ preventScroll: true }));
   const visibleIds =
     conversation?.queue.submissionIds.filter(
       (id) => conversation.submissions.get(id)?.item.kind !== 'delegation',
@@ -90,7 +98,12 @@ export const ConversationQueue = observer(function ConversationQueue({
           title={t('queuePaused')}
           description={conversation.queue.reason?.msg}
           actionLabel={t('queueResume')}
-          disabled={Boolean(prioritySubmissionId)}
+          disabled={
+            readOnly ||
+            conversation.queueUpdating ||
+            Boolean(prioritySubmissionId) ||
+            Boolean(conversation.stoppingTurnId)
+          }
           onAction={resume}
         />
       )}
@@ -101,6 +114,16 @@ export const ConversationQueue = observer(function ConversationQueue({
               key={id}
               id={id}
               sessionKey={sessionKey}
+              readOnly={readOnly}
+              editing={composer.queueEdit?.submissionId === id}
+              locked={
+                Boolean(composer.queueEdit) ||
+                conversation.queueUpdating ||
+                Boolean(conversation.stoppingTurnId) ||
+                conversation.sync.status !== 'live'
+              }
+              saving={composer.savingQueueEdit}
+              onCancel={cancel}
               dropTarget={dropTarget === id}
               onDragStart={startDrag}
               onDragEnd={clearDrag}

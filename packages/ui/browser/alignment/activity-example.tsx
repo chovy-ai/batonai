@@ -85,7 +85,9 @@ export function AlignmentActivity() {
         <div className="h-48">
           <ConversationSelection onQuote={noop} onSide={noop}>
             <ConversationMessage label="Agent reply">
-              <ConversationMarkdown text="The toolbar now follows the selected text without shifting the conversation." />
+              <div data-conversation-quote-source="toolbar-example">
+                <ConversationMarkdown text="The toolbar now follows the selected text without shifting the conversation." />
+              </div>
             </ConversationMessage>
           </ConversationSelection>
         </div>

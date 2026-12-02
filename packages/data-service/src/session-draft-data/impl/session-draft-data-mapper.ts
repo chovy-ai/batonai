@@ -35,6 +35,7 @@ const draft: z.ZodType<SessionComposerDraft> = z.lazy(() =>
   z.object({
     ...content,
     mentions,
+    quote: z.string().optional(),
     pastedFileIds: z.array(z.string()).optional(),
     extra: z.unknown().optional(),
     queueEdit: z
@@ -43,6 +44,7 @@ const draft: z.ZodType<SessionComposerDraft> = z.lazy(() =>
         revision: z.int().nonnegative(),
         original: draft,
         item,
+        pendingSave: z.object({ revision: z.int().nonnegative(), item }).optional(),
         saved: z.boolean().optional(),
       })
       .optional(),
@@ -50,4 +52,15 @@ const draft: z.ZodType<SessionComposerDraft> = z.lazy(() =>
 );
 export function mapSessionDraftData(value: unknown): SessionComposerDraft {
   return draft.parse(value);
+}
+
+const record = z.object({
+  editor: draft.optional(),
+  pending: z.array(z.object({ requestId: z.string(), submitOnly: z.boolean(), item })),
+});
+
+export function mapSessionDraftRecord(value: unknown): z.output<typeof record> {
+  return value && typeof value === 'object' && 'pending' in value
+    ? record.parse(value)
+    : { editor: mapSessionDraftData(value), pending: [] };
 }

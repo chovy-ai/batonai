@@ -21,7 +21,6 @@ import { moveReferences } from './conversation-reference-edits';
 const editableSettings = ['model', 'reasoningEffort', 'serviceTier'] as const;
 interface Extra {
   references: readonly ConversationReference[];
-  quote?: string;
   dirty: Partial<Settings>;
   settings: Settings;
 }
@@ -69,7 +68,6 @@ export class ComposerService extends Disposable implements IComposerService {
         const value = extra as Extra | undefined;
         if (model && value) {
           model.references = value.references;
-          model.quote = value.quote;
           model.dirty = value.dirty;
           model.settings = value.settings;
         }
@@ -81,14 +79,16 @@ export class ComposerService extends Disposable implements IComposerService {
       },
       canSend: () =>
         !model?.savingPermission && new Set(model?.references.map((r) => r.id)).size <= 5,
-      extend: (item) =>
+      canSteer: () => model.text.trim() !== '/compact',
+      queueEditSettings: () => model.dirty,
+      extend: (item, quote) =>
         composeSubmission({
           content: {
             ...item,
             ...(model.references.length ? { references: model.references } : {}),
           },
           sentSettings: model.dirty,
-          quote: model.quote,
+          quote,
         }),
       restore: (item) => {
         if (!model) {
@@ -111,7 +111,6 @@ export class ComposerService extends Disposable implements IComposerService {
       cleared: () => {
         if (model) {
           model.references = [];
-          model.quote = undefined;
         }
       },
     });
@@ -129,7 +128,6 @@ export class ComposerService extends Disposable implements IComposerService {
   private extra(model: ComposerModel): Extra {
     return {
       references: model.references,
-      quote: model.quote,
       dirty: model.dirty,
       settings: model.settings,
     };
@@ -150,6 +148,9 @@ export class ComposerService extends Disposable implements IComposerService {
     this.entry(id);
     this.sessions.addComposerFiles(this.key(id), files);
   }
+  retryAttachment(id: string, key: string): void {
+    this.sessions.retryComposerAttachment(this.key(id), key);
+  }
   removeAttachment(id: string, key: string): void {
     this.entry(id);
     this.sessions.removeComposerAttachment(this.key(id), key);
@@ -168,12 +169,8 @@ export class ComposerService extends Disposable implements IComposerService {
     });
   }
   setQuote(id: string, quote?: string): void {
-    const { model } = this.entry(id);
-    if (!editorLocked(model)) {
-      runInAction(() => {
-        model.quote = quote?.trim() || undefined;
-      });
-    }
+    this.entry(id);
+    this.sessions.setComposerQuote(this.key(id), quote);
   }
   setSettings(id: string, patch: Partial<Settings>): void {
     const entry = this.entry(id);
@@ -311,7 +308,9 @@ export class ComposerService extends Disposable implements IComposerService {
     const { model } = this.entry(id);
     runInAction(() => {
       this.sessions.restoreComposer(this.key(id), content);
-      model.quote ??= quote;
+      if (!model.quote && quote) {
+        this.sessions.setComposerQuote(this.key(id), quote);
+      }
     });
   }
   receiveSettings(id: string, settings: Settings): void {
@@ -361,9 +360,9 @@ function decodeDraft(draft: ComposerDraft, settings: Settings): SessionComposerD
     paths: draft.paths,
     pastedFileIds: draft.pastedFileIds,
     mentions: draft.mentions,
+    quote: draft.quote,
     extra: {
       references: draft.references ?? [],
-      quote: draft.quote,
       dirty: draft.dirty,
       settings: { ...settings, ...draft.dirty },
     },
@@ -372,7 +371,8 @@ function decodeDraft(draft: ComposerDraft, settings: Settings): SessionComposerD
           submissionId: draft.queueEdit.submissionId,
           revision: draft.queueEdit.revision,
           saved: draft.queueEdit.saved,
-          item: {
+          pendingSave: draft.queueEdit.pendingSave,
+          item: draft.queueEdit.item ?? {
             text: draft.text,
             files: [...draft.files],
             paths: [...draft.paths],
@@ -392,14 +392,16 @@ function encodeDraft(draft: SessionComposerDraft, settings: Settings): ComposerD
     pastedFileIds: draft.pastedFileIds,
     mentions: draft.mentions,
     references: extra?.references,
-    quote: extra?.quote,
+    quote: draft.quote,
     dirty: extra?.dirty ?? {},
     queueEdit: draft.queueEdit
       ? {
           submissionId: draft.queueEdit.submissionId,
           revision: draft.queueEdit.revision,
           saved: draft.queueEdit.saved,
+          pendingSave: draft.queueEdit.pendingSave,
           permissionMode: draft.queueEdit.item.permissionMode,
+          item: draft.queueEdit.item,
           original: encodeDraft(draft.queueEdit.original, settings),
           originalSettings:
             (draft.queueEdit.original.extra as Extra | undefined)?.settings ?? settings,

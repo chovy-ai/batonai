@@ -12,6 +12,7 @@ export {
   ConversationLayout,
   type ConversationLayoutProps,
 } from './components/agent-conversation/conversation-layout';
+export { ConversationListSelection } from './components/agent-conversation/conversation-list-selection';
 export { ConversationQuestionActions } from './components/agent-conversation/conversation-question-actions';
 export {
   type ConversationQuestionChoice,
@@ -29,6 +30,10 @@ export {
   ConversationSideStream,
   type ConversationSideStreamProps,
 } from './components/agent-conversation/conversation-side-stream';
+export {
+  formatConversationDraftPreview,
+  setListArchiveWithFeedback,
+} from './components/agent-conversation/conversation-sidebar-feedback';
 export {
   ConversationSidebarHeader,
   type ConversationSidebarHeaderProps,
@@ -158,6 +163,7 @@ export {
   type ConversationNoticeProps,
 } from './components/conversation-transcript/conversation-notice';
 export { ConversationOrigin } from './components/conversation-transcript/conversation-origin';
+export { ConversationPlanSteps } from './components/conversation-transcript/conversation-plan-steps';
 export { ConversationQueueList } from './components/conversation-transcript/conversation-queue-list';
 export {
   ConversationQueueStatus,
@@ -215,6 +221,7 @@ export {
 export {
   ConversationViewport,
   type ConversationViewportHandle,
+  type ConversationViewportPosition,
   type ConversationViewportProps,
 } from './components/conversation-transcript/conversation-viewport';
 export { ConversationWorkDisclosure } from './components/conversation-transcript/conversation-work-disclosure';

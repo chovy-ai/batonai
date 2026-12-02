@@ -1,3 +1,5 @@
+import type { ConversationViewportPosition } from '@batonai/ui/components';
+
 const scopes = new WeakMap<object, Map<string, DetailState>>();
 export interface HistoryRange {
   readonly start: number;
@@ -5,9 +7,20 @@ export interface HistoryRange {
   readonly hasEarlier: boolean;
   readonly hasLater: boolean;
 }
+export interface TurnWorkDisclosure {
+  readonly open?: boolean;
+  readonly entries?: ReadonlyMap<string, boolean>;
+}
+
+export interface WorkEntryDisclosureProps {
+  readonly entryDisclosures?: ReadonlyMap<string, boolean>;
+  readonly onEntryDisclosureChange?: (id: string, open: boolean) => void;
+}
+
 interface DetailState {
-  scrollTop?: number;
+  position?: ConversationViewportPosition;
   history?: HistoryRange;
+  readonly workDisclosures: Map<string, TurnWorkDisclosure>;
 }
 export function conversationDetailState(scope: object, id: string): DetailState {
   let details = scopes.get(scope);
@@ -17,7 +30,7 @@ export function conversationDetailState(scope: object, id: string): DetailState 
   }
   let state = details.get(id);
   if (!state) {
-    state = {};
+    state = { workDisclosures: new Map() };
     details.set(id, state);
   }
   return state;

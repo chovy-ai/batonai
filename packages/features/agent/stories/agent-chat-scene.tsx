@@ -1,7 +1,6 @@
 import { InstantiationContext } from '@batonai/bedrock/di/react';
 import { memo, useEffect, useMemo } from 'react';
 import { AgentChatPage } from '../src/views/chat/agent-chat-page';
-import { AgentNewChatPage } from '../src/views/chat/agent-new-chat-page';
 import type { AgentConfigFixture } from './agent-config-fixture';
 
 const noop = () => {};
@@ -16,17 +15,17 @@ export const AgentChatScene = memo(function AgentChatScene({
   useEffect(() => () => fixture.dispose(), [fixture]);
   return (
     <InstantiationContext instantiationService={fixture.container}>
-      <div className="h-dvh bg-background text-foreground">
-        {newChat ? (
-          <AgentNewChatPage agentId={fixture.agentId} onBack={noop} onOpen={noop} />
-        ) : (
-          <AgentChatPage
-            agentId={fixture.agentId}
-            sessionId="chat-fixture"
-            tabScope={tabScope}
-            onBack={noop}
-          />
-        )}
+      <div className="flex h-dvh bg-background text-foreground">
+        <AgentChatPage
+          agentId={fixture.agentId}
+          sessionId={newChat ? undefined : 'chat-fixture'}
+          tabScope={tabScope}
+          onBack={noop}
+          onOpenAgents={noop}
+          onNew={noop}
+          onOpen={noop}
+          onCreated={noop}
+        />
       </div>
     </InstantiationContext>
   );

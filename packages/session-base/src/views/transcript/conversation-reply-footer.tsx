@@ -22,9 +22,12 @@ export const ConversationReplyFooter = observer(function ConversationReplyFooter
   const conversation = useService(ISessionBaseService).session(sessionKey);
   const turn = conversation?.turns.get(turnId)?.turn;
   const item = conversation?.items.get(itemId);
+  if (!item || item.status === 'in_progress') {
+    return null;
+  }
   return (
     <ConversationMessageActions
-      copyText={item?.text}
+      copyText={item.text.trim() ? item.text : undefined}
       copyLabel={t('copyReply')}
       timestamp={turn?.completedAt}
       timestampLabel={formatMessageTimestamp(turn?.completedAt)}

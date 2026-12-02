@@ -8,14 +8,19 @@ import {
 import type {
   Answer,
   CompletionPosition,
+  ComposerPreferences,
+  IConversationPresentationDataService,
   QueueAction,
   SubmitItem,
   TurnNavigationQuery,
 } from '@batonai/data-service';
 import { IDaemonStreamService } from '@batonai/infra';
 import { observable, runInAction } from 'mobx';
+import { sameSubmitItem } from '../../common/same-submit-item';
 import type {
   ISessionBaseService,
+  QuestionDraft,
+  SessionError,
   SessionHandlers,
   SessionOpenOptions,
   SessionSlots,
@@ -40,6 +45,20 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   private readonly slotHolds = new Map<string, { slots: SessionSlots }[]>();
   private readonly composerHolds = new Map<string, number>();
   private readonly composers = new Map<string, SessionComposerManager>();
+  private readonly preferences = observable.box<ComposerPreferences>(
+    {
+      sendShortcut: 'modifier_enter',
+      runningAction: 'steer',
+    },
+    { deep: false },
+  );
+  private readonly preferencesError = observable.box<SessionError | undefined>(undefined, {
+    deep: false,
+  });
+  private preferencesData?: Pick<
+    IConversationPresentationDataService,
+    'readComposerPreferences' | 'saveComposerPreferences'
+  >;
   private readonly images: SessionImageManager;
   private readonly attachments: SessionAttachmentManager;
   constructor(
@@ -59,13 +78,47 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       }),
     );
   }
+  get composerPreferences(): ComposerPreferences {
+    return this.preferences.get();
+  }
+  get composerPreferencesError(): SessionError | undefined {
+    return this.preferencesError.get();
+  }
+  initComposerPreferences(data: NonNullable<SessionBaseService['preferencesData']>): void {
+    this.preferencesData = data;
+    this.updatePreferences(() => data.readComposerPreferences());
+  }
+  setComposerPreferences(preferences: ComposerPreferences): void {
+    this.updatePreferences(() => {
+      this.preferencesData?.saveComposerPreferences(preferences);
+      return preferences;
+    });
+  }
+  private updatePreferences(read: () => ComposerPreferences): void {
+    try {
+      const preferences = read();
+      runInAction(() => {
+        this.preferences.set(preferences);
+        this.preferencesError.set(undefined);
+      });
+    } catch (error) {
+      runInAction(() =>
+        this.preferencesError.set({
+          message: error instanceof Error ? error.message : String(error),
+        }),
+      );
+    }
+  }
   initComposer(key: string, options: SessionComposerOptions): IDisposable {
     if (!this.composers.has(key)) {
       const manager = this._register(
         this.instantiation.createInstance(SessionComposerManager, key, options),
       );
       this.composers.set(key, manager);
-      manager.start();
+      manager.start(
+        () => this.session(manager.key),
+        () => this.releaseIdleComposer(manager),
+      );
     }
     const retained = this.composers.get(key);
     this.composerHolds.set(key, (this.composerHolds.get(key) ?? 0) + 1);
@@ -74,12 +127,21 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
         return;
       }
       const count = (this.composerHolds.get(key) ?? 1) - 1;
-      if (count) {
-        this.composerHolds.set(key, count);
-      } else {
-        this.releaseComposer(key);
+      this.composerHolds.set(key, count);
+      if (retained) {
+        this.releaseIdleComposer(retained);
       }
     });
+  }
+  private releaseIdleComposer(manager: SessionComposerManager): void {
+    const { key } = manager;
+    if (
+      !this.composerHolds.get(key) &&
+      !manager.hasUnstoredAttachments &&
+      this.composers.get(key) === manager
+    ) {
+      this.releaseComposer(key);
+    }
   }
   private composerManager(key: string): SessionComposerManager {
     if (!this.composers.has(key)) {
@@ -97,11 +159,32 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   setComposerText(key: string, text: string): void {
     this.composerManager(key).setText(text);
   }
+  setComposerQuote(key: string, quote?: string): void {
+    this.composerManager(key).setQuote(quote);
+  }
+  getComposerPromptHistory(key: string): readonly string[] | undefined {
+    const session = this.session(key);
+    if (!session || session.activeQuestionId) {
+      return undefined;
+    }
+    return session.orderedTurnIds.toReversed().flatMap((turnId) => {
+      const ids = session.turns.get(turnId)?.messageIds ?? [];
+      return ids.toReversed().flatMap((id) => {
+        const message = session.messages.get(id)?.message;
+        return message?.role === 'user' && !message.kind && message.text.trim()
+          ? [message.text]
+          : [];
+      });
+    });
+  }
   setComposerMentions(key: string, mentions: SubmitItem['mentions']): void {
     this.composerManager(key).setMentions(mentions);
   }
   addComposerFiles(key: string, files: readonly File[]): void {
     this.composerManager(key).addFiles(files);
+  }
+  retryComposerAttachment(key: string, id: string): void {
+    this.composerManager(key).retryAttachment(id);
   }
   removeComposerAttachment(key: string, id: string): void {
     this.composerManager(key).removeAttachment(id);
@@ -114,6 +197,71 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   }
   canSendComposer(key: string): boolean {
     return this.composerManager(key).canSend();
+  }
+  composerAvailability(key: string) {
+    const manager = this.composerManager(key);
+    const session = this.session(key);
+    const turnId = session?.activeTurnId;
+    const sending = Boolean(session?.sending);
+    const stopping =
+      Boolean(session?.stoppingTurnId && session.stoppingTurnId === turnId) ||
+      Boolean(session?.queue.prioritySubmissionId);
+    const live = session?.sync.status === 'live';
+    const ready =
+      !sending &&
+      !session?.activeQuestionId &&
+      !session?.answering &&
+      (!session || live) &&
+      manager.canSend();
+    const queue = Boolean(live && session.capabilities.queue);
+    const queueEditIssue = this.composerQueueEditIssue(key);
+    const queueWritable = queue && !session?.queueUpdating && !stopping;
+    return {
+      turnId,
+      stopping,
+      sending,
+      canSend: ready && (!turnId || queue),
+      canSteer: Boolean(
+        ready && turnId && !stopping && session?.steerSupported && manager.canSteer(),
+      ),
+      canStop: Boolean(turnId && session?.capabilities.interrupt),
+      canSave: ready && queueWritable && !queueEditIssue,
+      canEditLatest: Boolean(
+        queueWritable &&
+          !manager.model.queueEdit &&
+          session?.queue.submissionIds.some(
+            (id) => session.submissions.get(id)?.item.kind !== 'delegation',
+          ),
+      ),
+      queueEditIssue,
+    };
+  }
+  private composerQueueEditIssue(key: string): 'gone' | 'changed' | undefined {
+    const edit = this.composers.get(key)?.model.queueEdit;
+    const session = this.session(key);
+    if (!edit || !session || session.sync.status !== 'live' || edit.saved) {
+      return undefined;
+    }
+    const submission = session.submissions.get(edit.submissionId);
+    if (
+      !session.queue.submissionIds.includes(edit.submissionId) ||
+      submission?.status !== 'queued'
+    ) {
+      return 'gone';
+    }
+    if (edit.revision !== session.queue.revision && !sameSubmitItem(edit.item, submission.item)) {
+      return 'changed';
+    }
+    return undefined;
+  }
+  editLatestQueued(key: string): Promise<boolean> {
+    const session = this.session(key);
+    const id = session?.queue.submissionIds.findLast(
+      (id) => session.submissions.get(id)?.item.kind !== 'delegation',
+    );
+    return id && session
+      ? this.editQueued(key, id, session.queue.revision)
+      : Promise.resolve(false);
   }
   stageComposer(key: string, accept?: (item: SubmitItem) => void) {
     return this.composerManager(key).stage(accept);
@@ -160,13 +308,16 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     this.composerManager(key).finishQueueEdit(saved);
   }
   cancelComposerQueueEdit(key: string): boolean {
-    return this.composerManager(key).cancelQueueEdit();
+    const cancelled = this.composerManager(key).cancelQueueEdit();
+    if (cancelled) {
+      this.clearError(key);
+    }
+    return cancelled;
   }
-  submitComposer(key: string, intent: 'send' | 'steer' = 'send'): void {
+  submitComposer(key: string, intent: 'send' | 'steer' = 'send'): void | Promise<void> {
     const manager = this.composerManager(key);
     if (manager.model.queueEdit) {
-      void this.saveComposerQueueEdit(key);
-      return;
+      return this.saveComposerQueueEdit(key);
     }
     manager.stage((item) => {
       if (!this.send(key, item, intent, crypto.randomUUID(), true)) {
@@ -175,12 +326,36 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     });
   }
   private async saveComposerQueueEdit(key: string): Promise<void> {
-    const edit = this.prepareComposerQueueEdit(key);
+    const session = this.session(key);
+    const manager = this.composers.get(key);
+    if (
+      !manager ||
+      session?.sync.status !== 'live' ||
+      session.activeQuestionId ||
+      session.answering ||
+      session.queueUpdating ||
+      session.stoppingTurnId ||
+      session.queue.prioritySubmissionId ||
+      this.composerQueueEditIssue(key)
+    ) {
+      return;
+    }
+    const edit = manager.prepareQueueEdit(session.queue.revision);
     if (!edit) {
       return;
     }
-    const saved = await this.replaceQueued(key, edit.submissionId, edit.item, edit.revision);
-    this.finishComposerQueueEdit(key, saved);
+    const composerHold = this.initComposer(key, {});
+    try {
+      await this.command(key, async ({ manager: session }) => {
+        const saved = await session.commands.updateQueue(
+          { type: 'replace', submissionId: edit.submissionId, item: edit.item },
+          edit.revision,
+        );
+        manager.finishQueueEdit(saved);
+      });
+    } finally {
+      composerHold.dispose();
+    }
   }
   open<T extends SessionSnapshot>(key: string, options: SessionOpenOptions<T>): IDisposable {
     let entry = this.entries.get(key);
@@ -257,8 +432,13 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     requestId = crypto.randomUUID(),
     consumeEditor = false,
   ): boolean {
-    const commands = this.entries.get(key)?.manager.commands;
-    if (!commands?.stage(item, intent === 'send', requestId, consumeEditor)) {
+    const manager = this.entries.get(key)?.manager;
+    if (
+      !manager ||
+      manager.model.activeQuestionId ||
+      manager.model.answering ||
+      !manager.commands.stage(item, intent === 'send', requestId, consumeEditor)
+    ) {
       return false;
     }
     void this.command(key, (entry) =>
@@ -272,11 +452,54 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     }
     void this.command(key, (entry) => entry.manager.commands.resend(target));
   }
-  interrupt(key: string): void {
-    void this.entries.get(key)?.manager.commands.interrupt();
+  interrupt(key: string, turnId?: string): void {
+    void this.entries.get(key)?.manager.commands.interrupt(turnId);
   }
   answer(key: string, id: string, answer: Answer): void {
-    void this.entries.get(key)?.manager.commands.answer(id, answer);
+    if (this.composers.get(key)?.model.savingQueueEdit) {
+      return;
+    }
+    void this.command(key, async ({ manager }) => {
+      if ((await manager.commands.answer(id, answer)) === 'closed') {
+        manager.refresh(true);
+      }
+    });
+  }
+  selectQuestion(key: string, id: string): void {
+    const model = this.entries.get(key)?.manager.model;
+    if (model?.pendingQuestionIds.includes(id)) {
+      runInAction(() => {
+        model.selectedQuestionId = id;
+      });
+    }
+  }
+  setQuestionIndex(key: string, id: string, index: number): void {
+    const entry = this.entries.get(key)?.manager.model.interactions.get(id);
+    const request = entry?.interaction.request;
+    if (
+      entry?.canRespond &&
+      !entry.answering &&
+      request &&
+      'questions' in request &&
+      request.questions[index]
+    ) {
+      runInAction(() => {
+        entry.questionIndex = index;
+      });
+    }
+  }
+  setQuestionDraft(key: string, id: string, questionId: string, draft: QuestionDraft): void {
+    const entry = this.entries.get(key)?.manager.model.interactions.get(id);
+    const request = entry?.interaction.request;
+    if (
+      entry?.canRespond &&
+      !entry.answering &&
+      request &&
+      'questions' in request &&
+      request.questions.some((question) => question.id === questionId && !question.secret)
+    ) {
+      runInAction(() => entry.questionDraft.set(questionId, draft));
+    }
   }
   updateQueue(key: string, action: QueueAction, revision?: number): Promise<boolean> {
     return (
@@ -285,13 +508,21 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     );
   }
   resumeQueue(key: string): void {
-    void this.updateQueue(key, { type: 'resume' });
+    const session = this.session(key);
+    if (session && !session.stoppingTurnId && !session.queue.prioritySubmissionId) {
+      void this.updateQueue(key, { type: 'resume' });
+    }
   }
   pauseQueue(key: string): void {
     void this.updateQueue(key, { type: 'pause' }, this.session(key)?.queue.revision);
   }
-  sendQueuedNow(key: string, id: string, revision: number): void {
-    this.entries.get(key)?.manager.commands.sendQueuedNow(id, revision);
+  sendQueuedNow(
+    key: string,
+    id: string,
+    revision: number,
+    expectedTurnId: string | undefined,
+  ): void {
+    void this.updateQueue(key, { type: 'send_now', submissionId: id, expectedTurnId }, revision);
   }
   removeQueued(key: string, id: string): void {
     void this.updateQueue(key, { type: 'remove', submissionId: id });
@@ -323,8 +554,13 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   loadAttachment(id: string, reload = false): void {
     void this.attachments.load(id, reload);
   }
-  openAttachment(key: string, id: string, name: string): void {
-    this.entries.get(key)?.handlers.openAttachment?.(id, name);
+  openAttachment(key: string, id: string, name: string): boolean {
+    const open = this.entries.get(key)?.handlers.openAttachment;
+    open?.(id, name);
+    return Boolean(open);
+  }
+  canOpenResource(key: string): boolean {
+    return Boolean(this.entries.get(key)?.handlers.openResource);
   }
   async openResource(key: string, href: string, kind?: 'path') {
     return this.entries.get(key)?.handlers.openResource?.(href, kind);
@@ -333,12 +569,21 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     this.entries.get(key)?.handlers.completionShown?.(position);
   }
   async editQueued(key: string, id: string, revision: number): Promise<boolean> {
-    const handler = this.entries.get(key)?.handlers.editQueued;
-    if (handler) {
-      return handler(id, revision);
+    const session = this.session(key);
+    const submission = session?.submissions.get(id);
+    if (
+      session?.sync.status !== 'live' ||
+      !session.capabilities.queue ||
+      session.queueUpdating ||
+      session.stoppingTurnId ||
+      session.queue.prioritySubmissionId ||
+      session.queue.revision !== revision ||
+      !session.queue.submissionIds.includes(id) ||
+      submission?.status !== 'queued'
+    ) {
+      return false;
     }
-    const item = this.session(key)?.submissions.get(id)?.item;
-    return item ? this.beginComposerQueueEdit(key, id, revision, item) : false;
+    return this.beginComposerQueueEdit(key, id, revision, submission.item);
   }
   slots(key: string): SessionSlots {
     return this.slotSets.get(key) ?? {};

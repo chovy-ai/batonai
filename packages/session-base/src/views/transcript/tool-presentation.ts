@@ -47,7 +47,41 @@ export function reasoningPreview(text: string): string {
 }
 
 export function reasoningBody(text: string): string {
-  return text.replace(/^\s*(?:\*\*[^\n]+\*\*|#+\s+[^\n]+)\s*\n+/, '');
+  return text.replace(/^\s*(?:\*\*[^\n]+\*\*|#+\s+[^\n]+)\s*\n+/, '') || text;
+}
+
+export function isFailedActivity(item: IItemModel): boolean {
+  return (
+    item.kind === 'error' ||
+    item.status === 'failed' ||
+    (item.data.exitCode !== undefined && item.data.exitCode !== 0)
+  );
+}
+
+interface PlanStep {
+  readonly content: string;
+  readonly status: 'pending' | 'in_progress' | 'completed';
+}
+
+function isPlanStep(value: unknown): value is PlanStep {
+  if (!value || typeof value !== 'object' || !('content' in value) || !('status' in value)) {
+    return false;
+  }
+  return (
+    typeof value.content === 'string' &&
+    value.content.trim().length > 0 &&
+    (value.status === 'pending' || value.status === 'in_progress' || value.status === 'completed')
+  );
+}
+
+/** The local Claude tool already sends complete snapshots, including an empty list when cleared. */
+export function toolPlanSteps(item: IItemModel): readonly PlanStep[] | undefined {
+  const { tool, server, input } = item.data;
+  if (item.kind !== 'tool_call' || tool !== 'TodoWrite' || server) {
+    return undefined;
+  }
+  const todos = input && typeof input === 'object' && 'todos' in input ? input.todos : undefined;
+  return Array.isArray(todos) && todos.every(isPlanStep) ? todos : undefined;
 }
 
 export function structuredToolText(value: unknown): string | undefined {

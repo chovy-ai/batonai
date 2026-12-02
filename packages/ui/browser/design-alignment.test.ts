@@ -93,7 +93,19 @@ test('loads and filters additional slash commands without losing keyboard select
   await editor.fill('/help');
   await expect(panel.getByRole('option')).toHaveCount(1);
   await editor.press('Enter');
-  await expect(editor).toHaveText('/help ');
+  await expect(editor).toHaveText('');
+  await editor.fill('Before  after');
+  await editor.press('ControlOrMeta+A');
+  await editor.press('ArrowLeft');
+  for (let step = 0; step < 7; step++) {
+    await editor.press('ArrowRight');
+  }
+  await page.keyboard.insertText('/verify');
+  await expect(panel.getByRole('option', { name: /verify-ui/ })).toBeVisible();
+  await editor.press('Tab');
+  await expect(editor).toHaveText('Before /verify-ui after');
+  await page.keyboard.insertText('again ');
+  await expect(editor).toHaveText('Before /verify-ui again after');
   await editor.fill('/');
   await expect(panel.getByRole('option')).toHaveCount(5);
 });

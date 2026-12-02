@@ -8,6 +8,7 @@ import type {
 } from '../session-composer.interface';
 export class SessionComposerModel implements ISessionComposerModel {
   text = '';
+  quote: string | undefined = undefined;
   mentions: SubmitItem['mentions'] = undefined;
   attachments = new Map<string, SessionComposerAttachment>();
   paths = new Map<string, PathRef>();

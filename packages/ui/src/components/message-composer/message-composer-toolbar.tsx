@@ -18,6 +18,9 @@ export interface MessageComposerToolbarProps {
   readonly submitAction: ComposerAction;
   readonly secondaryAction?: ComposerAction;
   readonly shortcutAction?: ComposerAction;
+  readonly stopAction?: ComposerAction;
+  readonly shortcutKeys?: readonly string[];
+  readonly alternateKeys?: readonly string[];
   readonly submitDescriptionId: string;
   readonly secondaryDescriptionId: string;
 }
@@ -33,6 +36,9 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
   submitAction,
   secondaryAction,
   shortcutAction,
+  stopAction,
+  shortcutKeys = composerSubmitKeys,
+  alternateKeys,
   submitDescriptionId,
   secondaryDescriptionId,
 }: MessageComposerToolbarProps) {
@@ -67,7 +73,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
       >
         {!dock && shortcutAction && (
           <span aria-hidden="true">
-            <Kbd keys={composerSubmitKeys} />
+            <Kbd keys={shortcutKeys} />
           </span>
         )}
         {endTools}
@@ -76,7 +82,14 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
             action={secondaryAction}
             descriptionId={secondaryDescriptionId}
             pill={dock}
-            shortcut={secondaryAction === shortcutAction}
+            shortcut={secondaryAction === shortcutAction ? shortcutKeys : alternateKeys}
+          />
+        )}
+        {stopAction && (
+          <ComposerActionButton
+            action={stopAction}
+            descriptionId={submitDescriptionId}
+            iconOnly={dock}
           />
         )}
         <ComposerActionButton
@@ -85,7 +98,9 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
           primary
           comment={comment || inTray}
           iconOnly={dock}
-          shortcut={submitAction === shortcutAction}
+          shortcut={submitAction === shortcutAction ? shortcutKeys : undefined}
+          alternate={alternateKeys ? secondaryAction : undefined}
+          alternateShortcut={alternateKeys}
         />
       </div>
     </div>

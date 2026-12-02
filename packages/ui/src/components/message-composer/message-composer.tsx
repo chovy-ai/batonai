@@ -6,8 +6,7 @@ import {
   composerTrayClassName,
   getComposerShortcutAction,
   getDisabledReason,
-  isComposerSubmitEvent,
-  isEditableField,
+  submitFromEditor,
 } from './composer-surface-utils';
 import { MessageComposerToolbar } from './message-composer-toolbar';
 import type { MessageComposerProps } from './message-composer-types';
@@ -33,9 +32,20 @@ export const MessageComposer = memo(function MessageComposer({
   feedback,
   submitAction,
   secondaryAction,
+  stopAction,
+  shortcutKeys,
+  alternateKeys,
+  editorHandlesShortcuts,
   shortcutAction: shortcutOverride,
 }: MessageComposerProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const composing = useRef(false);
+  const startComposition = usePersistCallback(() => {
+    composing.current = true;
+  });
+  const endComposition = usePersistCallback(() => {
+    composing.current = false;
+  });
   const [editorScrolled, setEditorScrolled] = useState(false);
   const submitDescriptionId = useId();
   const secondaryDescriptionId = useId();
@@ -56,21 +66,11 @@ export const MessageComposer = memo(function MessageComposer({
     }
   });
 
-  function handleEditorKeyDown(event: KeyboardEvent<HTMLFieldSetElement>) {
-    if (!shortcutAction || !isComposerSubmitEvent(event)) {
-      return;
+  const handleEditorKeyDown = usePersistCallback((event: KeyboardEvent<HTMLFieldSetElement>) => {
+    if (!composing.current && !editorHandlesShortcuts) {
+      submitFromEditor(event, shortcutAction, editorRef.current);
     }
-    const field =
-      event.target instanceof Element && event.target.closest('textarea, [contenteditable]');
-    if (!field || !editorRef.current?.contains(field) || !isEditableField(field)) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat && shortcutAction.status === 'ready') {
-      shortcutAction.onActivate();
-    }
-  }
+  });
 
   const hasHeader = dock && !compact && Boolean(header);
   const hasTray = insetEditor && hasHeader;
@@ -86,6 +86,9 @@ export const MessageComposer = memo(function MessageComposer({
       submitAction={submitAction}
       secondaryAction={secondaryAction}
       shortcutAction={shortcutAction}
+      stopAction={stopAction}
+      shortcutKeys={shortcutKeys}
+      alternateKeys={alternateKeys}
       submitDescriptionId={submitDescriptionId}
       secondaryDescriptionId={secondaryDescriptionId}
     />
@@ -138,6 +141,9 @@ export const MessageComposer = memo(function MessageComposer({
               data-slot="message-composer-editor"
               className={cn('relative min-w-0', insetEditor && 'px-2')}
               onScrollCapture={dock ? handleEditorScroll : undefined}
+              onCompositionStartCapture={startComposition}
+              onCompositionEndCapture={endComposition}
+              onBlurCapture={endComposition}
             >
               {dock && editorScrolled && (
                 <div

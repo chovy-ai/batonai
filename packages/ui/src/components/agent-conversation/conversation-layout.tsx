@@ -26,12 +26,12 @@ export const ConversationLayout = memo(function ConversationLayout({
       >
         {transcript}
         {composer != null && (
-          <div className="relative min-w-0 bg-background">
+          <div data-slot="conversation-composer-dock" className="relative min-w-0 bg-background">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-linear-to-t from-background via-background/75 to-transparent"
             />
-            <div className={cn('min-w-0 pt-1 pb-2 sm:pb-4.5', conversationColumnInset)}>
+            <div className={cn('min-w-0 pt-1 pb-3 @xl:pb-5', conversationColumnInset)}>
               {composer}
             </div>
           </div>

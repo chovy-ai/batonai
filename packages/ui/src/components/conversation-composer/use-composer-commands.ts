@@ -170,17 +170,17 @@ export function useComposerCommands({
     }
     const { draft, start, end } = activeQuery;
     const before = draft.slice(0, start);
-    const after = draft.slice(end).replace(/^\s+/, '');
-    const stripped = before && after ? `${before}${after}` : `${before.trimEnd()}${after}`;
+    const after = draft.slice(end);
     close();
     focusEditor();
-    if (onCommandSelect) {
-      applyEdit(stripped, Math.min(start, stripped.length));
-      onCommandSelect(command);
+    if (onCommandSelect && command.category === 'builtin') {
+      applyEdit(before + after, start);
     } else {
-      const inserted = `${before}/${command.name} ${after}`;
-      applyEdit(inserted, before.length + command.name.length + 2);
+      const inserted = `${before}/${command.name}`;
+      const separator = /^[ \t]/.test(after) ? '' : ' ';
+      applyEdit(inserted + separator + after, inserted.length + 1);
     }
+    onCommandSelect?.(command);
   });
 
   const moveCategory = (direction: number) => {
@@ -201,15 +201,14 @@ export function useComposerCommands({
     }
   };
 
-  const handleNavKey = (key: string, shiftKey: boolean): boolean => {
+  const handleNavKey = (key: string): boolean => {
     switch (key) {
       case 'Escape':
         close();
         return true;
-      case 'Tab':
       case 'ArrowLeft':
       case 'ArrowRight':
-        moveCategory(key === 'ArrowLeft' || shiftKey ? -1 : 1);
+        moveCategory(key === 'ArrowLeft' ? -1 : 1);
         return true;
       case 'ArrowUp':
       case 'ArrowDown':
@@ -220,27 +219,26 @@ export function useComposerCommands({
     }
   };
 
-  const onKeyDown = usePersistCallback((event: KeyboardEvent): boolean => {
-    if (!activeQuery || composing.current || event.isComposing || event.altKey) {
-      return false;
+  const onKeyDown = usePersistCallback((event: KeyboardEvent) => {
+    if (!activeQuery || composing.current || event.altKey) {
+      return;
     }
     const { key, shiftKey } = event;
     const command = event.metaKey || event.ctrlKey;
-    if (key === 'Enter' && !shiftKey) {
+    if (key === 'Tab' && !command && (shiftKey || !selected)) {
+      close();
+      return;
+    }
+    if ((key === 'Enter' || (key === 'Tab' && !command)) && !shiftKey) {
       event.preventDefault();
-      if (selected && !command) {
+      if (selected && !command && !event.repeat) {
         selectCommand(selected.id);
       }
-      return true;
+      return;
     }
-    if (command || (shiftKey && key !== 'Tab')) {
-      return false;
-    }
-    if (handleNavKey(key, shiftKey)) {
+    if (!command && !shiftKey && handleNavKey(key)) {
       event.preventDefault();
-      return true;
     }
-    return false;
   });
 
   return {

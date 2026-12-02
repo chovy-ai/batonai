@@ -203,7 +203,7 @@ it.each(['queued', 'attached'] as const)(
   },
 );
 
-it('submits the selected quote with the message while keeping quote-only drafts unsendable', async () => {
+it('sends a quote-only draft as a Markdown block', async () => {
   const harness = createHarness();
   const { service, data, topics } = harness;
   const hold = service.open('c1');
@@ -216,16 +216,15 @@ it('submits the selected quote with the message while keeping quote-only drafts 
     await settle();
     data.submit.mockResolvedValueOnce(attached);
     service.setQuote('c1', 'first line\nsecond line');
-    expect(service.canSend('c1')).toBe(false);
-    service.setText('c1', 'explain');
-    expect(service.composer('c1').text).toBe('explain');
+    expect(service.canSend('c1')).toBe(true);
+    expect(service.composer('c1').text).toBe('');
     service.send('c1');
     await settle();
     expect(data.submit).toHaveBeenCalledExactlyOnceWith(
       'c1',
       {
         ...item,
-        text: '> first line\n> second line\n\nexplain',
+        text: '> first line\n> second line\n\n',
       },
       expect.any(String),
     );

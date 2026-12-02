@@ -13,6 +13,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       node.getAnimations().map((a) => a.effect?.getTiming().duration),
     );
     expect(durations).toEqual(reducedMotion === 'reduce' ? [] : [220]);
+    await expect(page.getByRole('textbox')).toBeFocused();
     await expect.poll(() => group.evaluate((node) => node.getAnimations().length)).toBe(0);
     await expect(group).toHaveCSS('transform', 'none');
     await expect(page.getByRole('textbox')).toHaveCSS('outline-style', 'none');

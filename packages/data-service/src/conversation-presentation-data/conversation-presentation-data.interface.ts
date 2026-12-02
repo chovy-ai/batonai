@@ -37,12 +37,19 @@ export interface SideLayout {
   readonly tabs: readonly SideTab[];
 }
 
+export interface ComposerPreferences {
+  readonly sendShortcut: 'modifier_enter' | 'enter' | 'single_line_enter';
+  readonly runningAction: 'steer' | 'queue';
+}
+
 export type SidebarSectionExpansion = Readonly<
   Partial<Record<'completed' | 'working' | 'archived', boolean>>
 >;
 
 /** Saves presentation preferences in the current desktop profile. Reads and writes are synchronous. */
 export interface IConversationPresentationDataService extends BrandedService {
+  readComposerPreferences(): ComposerPreferences;
+  saveComposerPreferences(preferences: ComposerPreferences): void;
   readHiddenProjects(): readonly string[];
   saveHiddenProjects(ids: readonly string[]): void;
   readPinnedProjects(): readonly string[];

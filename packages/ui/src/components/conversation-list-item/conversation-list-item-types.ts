@@ -7,8 +7,9 @@ export interface ConversationListItemProps {
   readonly renameDisabled?: boolean;
   readonly onCommitRename?: (nextTitle: string) => void;
   readonly onCancelRename?: () => void;
-  /** Optional legacy summary line when project/meta 3-line layout is not used. */
+  /** Latest available message or draft preview. */
   readonly summary?: string;
+  readonly draft?: boolean;
   /** Project monogram or dashed placeholder rendered at top-left (Line 1). */
   readonly projectBadge?: ReactNode;
   /** Project or repository name rendered at top-left (Line 1). */
@@ -33,6 +34,9 @@ export interface ConversationListItemProps {
   readonly actions?: ReactNode;
   readonly actionsVisible?: boolean;
   readonly selected?: boolean;
+  /** Stable identity within this sidebar, including when the row moves between sections. */
+  readonly conversationKey?: string;
+  readonly multiSelected?: boolean;
   readonly muted?: boolean;
   readonly onSelect: () => void;
   /** Invoked on Cmd/Ctrl+Click or middle-click to open the session in a new top tab. */

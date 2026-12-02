@@ -7,6 +7,7 @@ import {
   ConversationWelcome,
   DetailLayout,
   EmptyState,
+  PageHeader,
   Tooltip,
   useConversationSplitContext,
 } from '@batonai/ui/components';
@@ -15,16 +16,19 @@ import { observer } from 'mobx-react-lite';
 import { useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { AgentMessageComposer } from '../composer/agent-message-composer';
+import { conversationDetailState } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { NewConversationSidePanel } from '../side/new-conversation-side-panel';
 
 interface NewConversationPanelProps {
   readonly draftKey: string;
+  readonly tabScope: object;
   readonly onOpenList: () => void;
 }
 
 export const NewConversationPanel = observer(function NewConversationPanel({
   draftKey,
+  tabScope,
   onOpenList,
 }: NewConversationPanelProps) {
   const t = useTranslator(conversationMessages);
@@ -32,8 +36,13 @@ export const NewConversationPanel = observer(function NewConversationPanel({
   const split = useConversationSplitContext();
   const draft = service.draft(draftKey);
   const editorRef = useRef<ComposerEditorHandle>(null);
-  const [sideOpen, setSideOpen] = useState(Boolean(draft?.sidePending));
-  const toggleSide = usePersistCallback(() => setSideOpen(!sideOpen));
+  const view = conversationDetailState(tabScope, draftKey);
+  const [sideOpen, setSideOpen] = useState(() => view.draftSideOpen ?? Boolean(draft?.sidePending));
+  const changeSide = usePersistCallback((open: boolean) => {
+    view.draftSideOpen = open;
+    setSideOpen(open);
+  });
+  const toggleSide = usePersistCallback(() => changeSide(!sideOpen));
   const retryProviders = usePersistCallback(() => service.loadProviders());
   const { providers, providersStatus, providersError } = service.providers;
   const available = providers.some(
@@ -45,10 +54,11 @@ export const NewConversationPanel = observer(function NewConversationPanel({
     error: t('retryLoadAgentsToSend'),
     ready: available ? undefined : t('selectAvailableAgent'),
   }[providersStatus];
-  const blockedReason = !draft?.cwd
-    ? t('selectWorkdirFirst')
-    : draft.conversationId
-      ? undefined
+  const continuingFirstSend = draft?.conversationId || (draft?.uncertain && !draft.sidePending);
+  const blockedReason = continuingFirstSend
+    ? undefined
+    : !draft?.cwd
+      ? t('selectWorkdirFirst')
       : providerUnavailable;
   const showBack = Boolean(split?.isSinglePane);
 
@@ -60,7 +70,7 @@ export const NewConversationPanel = observer(function NewConversationPanel({
       inspectorSurface="canvas"
       inspectorTitle={t('sidePanelTitle')}
       inspectorOpen={sideOpen}
-      onInspectorOpenChange={setSideOpen}
+      onInspectorOpenChange={changeSide}
       inspector={
         sideOpen && (
           <NewConversationSidePanel draftKey={draftKey} blocked={Boolean(blockedReason)} />
@@ -68,9 +78,10 @@ export const NewConversationPanel = observer(function NewConversationPanel({
       }
       header={
         (showBack || draft) && (
-          <div className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 px-3">
-            <div className="flex items-center gap-1">
-              {showBack && (
+          <PageHeader
+            title={t('newConversation')}
+            leading={
+              showBack && (
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -79,13 +90,13 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                 >
                   <ArrowLeft aria-hidden="true" />
                 </Button>
-              )}
-            </div>
-            {draft && (
-              <div className="flex items-center gap-1">
+              )
+            }
+            actions={
+              draft && (
                 <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
                   <Button
-                    variant="subtle"
+                    variant="ghost"
                     size="icon-sm"
                     aria-label={sideOpen ? t('closeSidePanel') : t('openSidePanel')}
                     aria-expanded={sideOpen}
@@ -94,9 +105,9 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                     <PanelRight size={16} aria-hidden="true" />
                   </Button>
                 </Tooltip>
-              </div>
-            )}
-          </div>
+              )
+            }
+          />
         )
       }
     >

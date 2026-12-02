@@ -1,4 +1,5 @@
 import { DaemonStatusPanel } from '@batonai/feature-daemon-status/views';
+import { SessionComposerSettings } from '@batonai/session-base/views';
 import {
   type Locale,
   type ThemeAccent,
@@ -151,6 +152,7 @@ export const SettingsPage = observer(function SettingsPage({ title, icon: Icon }
             </SettingsRow>
           </SettingsSection>
 
+          <SessionComposerSettings />
           <DaemonStatusPanel />
         </div>
       </div>

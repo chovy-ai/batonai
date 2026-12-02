@@ -6,7 +6,7 @@ import {
   makeSafeDisposable,
 } from '@batonai/bedrock/dispose';
 import type { ConversationEvent, TurnNavigationQuery } from '@batonai/data-service';
-import { IDaemonStreamService } from '@batonai/infra';
+import { type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { conversationCoreMessages } from '../../common/i18n';
 import type {
@@ -34,6 +34,7 @@ export class SessionManager extends Disposable {
   private loaded = false;
   private older?: Promise<void>;
   private initialRead?: Promise<void>;
+  private streamStatus: DaemonStreamStatus;
 
   constructor(
     readonly id: string,
@@ -43,6 +44,7 @@ export class SessionManager extends Disposable {
     instantiation: IInstantiationService,
   ) {
     super();
+    this.streamStatus = stream.status;
     this.model = new SessionModel(
       {
         send: !!data.sending,
@@ -53,18 +55,30 @@ export class SessionManager extends Disposable {
       },
       data.feedback,
     );
+    runInAction(() => {
+      this.model.steerSupported = this.model.capabilities.steer && !data.supportsSteer;
+    });
     this.commands = this._register(
       instantiation.createInstance(SessionCommandManager, this.model, data),
     );
     this._register(
       stream.onDidChangeStatus((status) => {
-        if (status !== 'connected') {
+        this.streamStatus = status;
+        if (!this.signal) {
           return;
         }
-        if (this.loaded && this.confirmed) {
-          this.refresh(true);
-        } else {
+        if (status !== 'connected') {
+          if (this.model.sync.status === 'live') {
+            runInAction(() => {
+              this.model.sync = { status: 'catching_up' };
+            });
+          }
+          return;
+        }
+        if (this.model.sync.status === 'error') {
           this.retry();
+        } else if (this.loaded && this.confirmed) {
+          this.refresh(this.model.hasPendingInteractions);
         }
       }),
     );
@@ -93,7 +107,8 @@ export class SessionManager extends Disposable {
       }
       this.confirmed = true;
       if (this.canApply(controller.signal)) {
-        return this.beginSync(controller.signal, !this.loaded);
+        // A restart can detach pending requests without advancing their event sequence.
+        return this.beginSync(controller.signal, !this.loaded || this.model.hasPendingInteractions);
       }
     });
   }
@@ -256,7 +271,7 @@ export class SessionManager extends Disposable {
         await this.snapshot(signal);
       }
       await this.drain(signal);
-      if (this.isCurrent(signal) && this.model.sync.status !== 'error') {
+      if (this.canApply(signal) && this.streamStatus === 'connected') {
         runInAction(() => {
           this.model.sync = { status: 'live' };
         });
@@ -336,6 +351,8 @@ export class SessionManager extends Disposable {
         this.model.hasOlderTurns = snapshot.hasOlderTurns;
         this.model.recentTurnStart = snapshot.turns[0]?.turn.index ?? 0;
       }
+      this.model.steerSupported =
+        this.model.capabilities.steer && (this.data.supportsSteer?.(snapshot) ?? true);
       this.model.seq = snapshot.lastSeq;
       this.commands.updateInterruptState();
       reconcilePending(this.model);

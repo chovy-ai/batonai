@@ -1,22 +1,24 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { DelegationComposer } from '@batonai/delegation-base/views';
-import { usePersistCallback } from '@batonai/ui';
-import { Button } from '@batonai/ui/components';
-import { ArrowLeft, FolderOpen } from '@batonai/ui/icons';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { Banner, Button, ConversationWelcome, TruncatedText } from '@batonai/ui/components';
+import { FolderOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
+import { useAgentChatComposerContext } from './use-agent-chat-composer-context';
 export const AgentNewChatPage = observer(function AgentNewChatPage({
   agentId,
-  onBack,
   onOpen,
 }: {
   readonly agentId: string;
-  readonly onBack: () => void;
   readonly onOpen: (id: string) => void;
 }) {
   const service = useService(IAgentService),
     model = service.newChat(agentId),
     agent = service.agent(agentId);
+  const t = useTranslator(agentMessages);
+  const settings = useAgentChatComposerContext(agentId);
   const choose = usePersistCallback(() => {
     void service.chooseChatDirectory(agentId);
   });
@@ -26,30 +28,68 @@ export const AgentNewChatPage = observer(function AgentNewChatPage({
       onOpen(id);
     }
   });
+  const createAgain = usePersistCallback(async () => {
+    const id = await service.startChat(agentId, model.cwd, undefined, true);
+    if (id) {
+      onOpen(id);
+    }
+  });
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex h-11 items-center gap-2 px-3 ring-shadow-divider">
-        <Button size="icon-xs" variant="ghost" aria-label="返回智能体" onClick={onBack}>
-          <ArrowLeft />
-        </Button>
-        <h1 className="text-label">与 {agent?.name ?? '智能体'} 对话</h1>
-      </header>
-      <div className="mx-auto flex w-full max-w-(--baton-conversation-width) flex-1 flex-col justify-center gap-4 px-5 pb-4">
-        <Button variant="outline" onClick={choose} disabled={model.creating}>
-          <FolderOpen />
-          {model.cwd || '选择工作目录'}
-        </Button>
-        <DelegationComposer
-          sessionKey={`agent-chat-new:${agentId}`}
-          readOnly={model.creating || !model.cwd || Boolean(agent?.archivedAt)}
-          onSubmit={send}
-        />
-        {model.error && (
-          <p role="alert" className="text-caption text-destructive">
-            {model.error}
-          </p>
-        )}
-      </div>
-    </div>
+    <ConversationWelcome
+      title={`与 ${agent?.name ?? '智能体'} 对话`}
+      composer={
+        <div className="grid min-w-0 justify-items-start gap-2 [&>*]:min-w-0 [&>*]:max-w-full">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={choose}
+            disabled={
+              model.creating ||
+              model.creationUncertain ||
+              Boolean(model.sessionId || agent?.archivedAt)
+            }
+          >
+            <FolderOpen />
+            <TruncatedText text={model.cwd || '选择工作目录'} focusable={false} />
+          </Button>
+          <div className="w-full">
+            <DelegationComposer
+              sessionKey={`agent-chat-new:${agentId}`}
+              readOnly={
+                model.creating ||
+                model.creationUncertain ||
+                !model.cwd ||
+                Boolean(agent?.archivedAt)
+              }
+              onSubmit={send}
+              context={settings}
+            />
+          </div>
+          {model.creationUncertain ? (
+            <Banner
+              variant="warning"
+              title={t('chatCreationUncertain')}
+              description={t('chatCheckBeforeCreating')}
+              action={
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={createAgain}
+                  disabled={Boolean(agent?.archivedAt)}
+                >
+                  {t('chatCreateAgain')}
+                </Button>
+              }
+            />
+          ) : (
+            model.error && (
+              <p role="alert" className="text-caption text-destructive">
+                {model.error}
+              </p>
+            )
+          )}
+        </div>
+      }
+    />
   );
 });

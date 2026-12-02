@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { type MouseEvent, memo } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
@@ -28,6 +29,13 @@ function actionButtonAppearance(
   return { size, variant, shape } as const;
 }
 
+function ariaShortcut(shortcut: readonly string[] | undefined): string | undefined {
+  const chord = shortcut?.join('+');
+  return chord?.includes('Mod')
+    ? `${chord.replace('Mod', 'Meta')} ${chord.replace('Mod', 'Control')}`
+    : chord;
+}
+
 export const ComposerActionButton = memo(function ComposerActionButton({
   action,
   descriptionId,
@@ -35,7 +43,9 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   comment = false,
   iconOnly: requestedIconOnly = false,
   pill = false,
-  shortcut = false,
+  shortcut,
+  alternate,
+  alternateShortcut,
 }: {
   action: ComposerAction;
   descriptionId: string;
@@ -43,7 +53,9 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   comment?: boolean;
   iconOnly?: boolean;
   pill?: boolean;
-  shortcut?: boolean;
+  shortcut?: readonly string[];
+  alternate?: ComposerAction;
+  alternateShortcut?: readonly string[];
 }) {
   const saving = action.intent === 'save';
   const iconOnly = requestedIconOnly && !saving;
@@ -51,6 +63,17 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   const pending = action.status === 'pending';
   const appearance = actionButtonAppearance(primary, pill, iconOnly, saving);
 
+  const activate = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    // A second click can arrive after the previous action's button has changed intent.
+    if (event.detail > 1) {
+      return;
+    }
+    if (alternate?.status === 'ready' && (event.metaKey || event.ctrlKey)) {
+      alternate.onActivate();
+      return;
+    }
+    action.onActivate();
+  });
   const button = (
     <Button
       {...appearance}
@@ -58,49 +81,50 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       aria-label={iconOnly ? action.label : undefined}
       aria-busy={pending || undefined}
       aria-describedby={!ready && action.disabledReason ? descriptionId : undefined}
-      aria-keyshortcuts={shortcut && ready ? 'Meta+Enter Control+Enter' : undefined}
-      onClick={action.onActivate}
+      aria-keyshortcuts={ready ? ariaShortcut(shortcut) : undefined}
+      onClick={activate}
     >
       <ComposerActionIcon
         pending={pending}
         stopping={action.intent === 'stop'}
-        primary={primary && !saving}
+        primary={(primary || action.intent === 'stop') && !saving}
         comment={comment}
       />
       {!iconOnly && action.label}
-      {saving && <span aria-hidden="true">↵</span>}
     </Button>
   );
-  if (saving) {
-    return (
-      <span className="inline-flex [&>button]:h-7 [&>button]:min-w-16.5 [&>button]:gap-1 [&>button]:px-2.5 [&>button]:text-caption [&>button]:font-semibold">
-        {button}
-      </span>
-    );
-  }
-  if (!iconOnly) {
-    if (!primary && pill) {
-      return (
-        <span className="inline-flex [&>button]:h-6.5 [&>button]:bg-selection [&>button]:px-3.5 [&>button]:ring-shadow forced-colors:[&>button]:border forced-colors:[&>button]:border-border">
-          {button}
-        </span>
-      );
-    }
+  if (!iconOnly && !shortcut && !pill) {
     return button;
   }
   return (
     <TooltipProvider>
       <Tooltip
         content={
-          <span className="inline-flex items-center gap-2">
-            {action.label}
-            {shortcut && <Kbd keys={composerSubmitKeys} />}
+          <span className="grid gap-1">
+            <span className="inline-flex items-center gap-2">
+              {action.label}
+              {shortcut && <Kbd keys={shortcut} />}
+            </span>
+            {alternate && (
+              <span className="inline-flex items-center gap-2">
+                {alternate.label}
+                {alternateShortcut && <Kbd keys={alternateShortcut} />}
+              </span>
+            )}
           </span>
         }
       >
         <span
           className={cn(
-            'inline-flex [&>button]:size-7.5 [&>button:disabled]:bg-primary [&>button:disabled]:text-primary-foreground [&>button:disabled]:opacity-40',
+            'inline-flex',
+            saving &&
+              '[&>button]:h-7 [&>button]:min-w-16.5 [&>button]:gap-1 [&>button]:px-2.5 [&>button]:text-caption [&>button]:font-semibold',
+            !saving &&
+              !iconOnly &&
+              pill &&
+              '[&>button]:h-6.5 [&>button]:bg-selection [&>button]:px-3.5 [&>button]:ring-shadow forced-colors:[&>button]:border forced-colors:[&>button]:border-border',
+            iconOnly &&
+              '[&>button]:size-7.5 [&>button:disabled]:bg-primary [&>button:disabled]:text-primary-foreground [&>button:disabled]:opacity-40',
             comment &&
               'inline-flex [&>button]:size-7.5 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button:disabled]:opacity-40 [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-4',
           )}

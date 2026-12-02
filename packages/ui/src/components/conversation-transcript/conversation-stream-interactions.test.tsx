@@ -7,6 +7,7 @@ import { TooltipProvider } from '../tooltip/tooltip-provider';
 import { ConversationApproval } from './conversation-approval';
 import { ConversationFileChangeEntry } from './conversation-file-change-entry';
 import { ConversationOrigin } from './conversation-origin';
+import { ConversationPlanSteps } from './conversation-plan-steps';
 import { ConversationToolDetails } from './conversation-tool-details';
 
 let root: Root;
@@ -107,6 +108,63 @@ describe('Conversation stream interactions', () => {
     expect(container.querySelector('button[aria-expanded]')?.getAttribute('aria-expanded')).toBe(
       'false',
     );
+  });
+  it('keeps a manually expanded thought readable during streaming and after completion', () => {
+    const thought = (status: 'in_progress' | 'completed', output: string) => (
+      <ConversationToolDetails
+        title="Thought"
+        appearance="reasoning"
+        status={status}
+        output={output}
+      />
+    );
+    render(thought('in_progress', 'First line'));
+    click('button[aria-expanded]');
+    click('button[aria-expanded]');
+    render(thought('in_progress', 'First line\n\nMore detail'));
+    expect(container.querySelector('.line-clamp-2')).toBeNull();
+    render(thought('completed', 'First line\n\nMore detail'));
+    expect(container.querySelector('button[aria-expanded]')?.getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    expect(container.textContent).toContain('More detail');
+  });
+  it('keeps a command manually closed when it fails and exposes full details on demand', () => {
+    const command = (status: 'in_progress' | 'failed') => (
+      <ConversationToolDetails
+        title="Run command"
+        anchorId="command-1"
+        command={'first line\nsecond line'}
+        output="partial output"
+        error={status === 'failed' ? 'Check failed' : undefined}
+        status={status}
+      />
+    );
+    render(command('in_progress'));
+    click('button[aria-expanded]');
+    click('button[aria-expanded]');
+    render(command('failed'));
+    expect(
+      container
+        .querySelector('[data-conversation-anchor="command-1"]')
+        ?.getAttribute('aria-expanded'),
+    ).toBe('false');
+    click('button[aria-expanded]');
+    expect(container.textContent).toContain('Check failed');
+    expect(container.textContent).toContain('second line');
+    expect(container.querySelector('button[aria-label="Copy command"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Copy output"]')).not.toBeNull();
+  });
+  it('shows plan step states and handles a later empty snapshot', () => {
+    render(<ConversationPlanSteps steps={[{ content: 'Check output', status: 'in_progress' }]} />);
+    expect(container.querySelector('ul[aria-label="Plan steps"]')?.textContent).toContain(
+      'Check output',
+    );
+    expect(
+      container.querySelector('[data-slot="run-status"][data-status="running"]'),
+    ).not.toBeNull();
+    render(<ConversationPlanSteps steps={[]} />);
+    expect(container.textContent).toBe('Plan cleared');
   });
   it('routes three approval choices independently and disables them while answering', () => {
     const once = vi.fn(),

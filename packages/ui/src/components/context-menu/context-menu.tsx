@@ -1,5 +1,6 @@
 import { ContextMenu as Primitive } from 'radix-ui';
-import { type ComponentProps, type KeyboardEvent, memo, type ReactElement } from 'react';
+import { type ComponentProps, type KeyboardEvent, memo, type ReactElement, useRef } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { type MenuEntry, MenuItems } from '../menu-items/menu-items';
 import { floatingMenuStyle } from '../shared/overlay-styles';
@@ -9,6 +10,7 @@ interface ContextMenuProps extends Omit<ComponentProps<typeof Primitive.Root>, '
   items: readonly MenuEntry[];
   width?: 'default' | 'wide';
   disabled?: boolean;
+  restoreFocusSelector?: string;
 }
 
 function openFromKeyboard(event: KeyboardEvent<HTMLElement>) {
@@ -39,20 +41,37 @@ export const ContextMenu = memo(function ContextMenu({
   items,
   width = 'default',
   disabled,
+  restoreFocusSelector,
   ...props
 }: ContextMenuProps) {
+  const trigger = useRef<HTMLSpanElement>(null);
+  const restoreFocus = usePersistCallback((event: Event) => {
+    const target = restoreFocusSelector
+      ? trigger.current?.querySelector<HTMLElement>(restoreFocusSelector)
+      : undefined;
+    if (
+      target &&
+      (document.activeElement === document.body ||
+        trigger.current?.contains(document.activeElement))
+    ) {
+      target.focus({ preventScroll: true });
+      event.preventDefault();
+    }
+  });
   return (
     <Primitive.Root {...props}>
       <Primitive.Trigger
         asChild
         disabled={disabled}
         onKeyDown={disabled ? undefined : openFromKeyboard}
+        ref={trigger}
       >
         {children}
       </Primitive.Trigger>
       <Primitive.Portal>
         <Primitive.Content
           collisionPadding={8}
+          onCloseAutoFocus={restoreFocusSelector ? restoreFocus : undefined}
           data-slot="context-menu"
           className={cn(
             floatingMenuStyle,

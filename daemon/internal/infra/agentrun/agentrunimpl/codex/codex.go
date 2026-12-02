@@ -366,15 +366,16 @@ type codexConn struct {
 	onExit  func(adapter.Conn)
 	logger  *slog.Logger
 
-	mu            sync.Mutex
-	requests      map[string]*codexRequest    // keyed by the BatonAI interaction ID
-	itemText      map[string]*strings.Builder // reader-owned partial item text
-	itemStarts    map[string]*agentrun.Item   // reader-owned snapshots of started items
-	terminalItems map[string]string
-	itemIDs       map[string]string // reader-owned native item references to BatonAI IDs
-	turn          codexTurn
-	closing       bool
-	exited        bool
+	mu             sync.Mutex
+	requests       map[string]*codexRequest    // keyed by the BatonAI interaction ID
+	itemText       map[string]*strings.Builder // reader-owned partial item text
+	itemStarts     map[string]*agentrun.Item   // reader-owned snapshots of started items
+	commandResults map[string]*agentrun.Item   // reader-owned completed commands that may still receive output
+	terminalItems  map[string]string
+	itemIDs        map[string]string // reader-owned native item references to BatonAI IDs
+	turn           codexTurn
+	closing        bool
+	exited         bool
 	// persisted is false for a thread/start thread until its first turn: Codex has no rollout to
 	// reload such a thread from, so closing it must keep it loaded.
 	persisted bool

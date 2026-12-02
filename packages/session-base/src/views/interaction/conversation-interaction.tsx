@@ -1,89 +1,91 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Banner, ConversationApproval } from '@batonai/ui/components';
-import { ShieldWarning } from '@batonai/ui/icons';
+import { Button } from '@batonai/ui/components';
+import { Question } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { ISessionBaseService } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
 import { ConversationInteractionResult } from './conversation-interaction-result';
-import { ConversationQuestions } from './conversation-questions';
+import { ConversationPendingApproval } from './conversation-pending-approval';
+import { focusInteraction } from './interaction-target';
 
 interface ConversationInteractionProps {
   readonly sessionKey: string;
   readonly interactionId: string;
-  readonly compact?: boolean;
+  readonly inline?: boolean;
+  readonly readOnly?: boolean;
 }
 
 export const ConversationInteraction = observer(function ConversationInteraction({
   sessionKey,
   interactionId,
-  compact,
+  inline,
+  readOnly,
 }: ConversationInteractionProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(ISessionBaseService);
-  const conversation = service.session(sessionKey);
-  const entry = conversation?.interactions.get(interactionId);
-  const pending =
-    conversation?.pendingApprovalIds.filter(
-      (id) => !conversation.interactions.get(id)?.interaction.detached,
-    ) ?? [];
-  const position = pending.indexOf(interactionId);
-  const approve = usePersistCallback(() =>
-    service.answer(sessionKey, interactionId, { status: 'approved', scope: 'once' }),
-  );
-  const approveSession = usePersistCallback(() =>
-    service.answer(sessionKey, interactionId, { status: 'approved', scope: 'session' }),
-  );
-  const decline = usePersistCallback(() =>
-    service.answer(sessionKey, interactionId, { status: 'declined' }),
-  );
+  const session = service.session(sessionKey);
+  const entry = session?.interactions.get(interactionId);
+  const openQuestion = usePersistCallback(() => {
+    service.selectQuestion(sessionKey, interactionId);
+    focusInteraction(sessionKey, interactionId);
+  });
+
   if (!entry) {
     return null;
   }
   const { request, status, detached } = entry.interaction;
-  if (detached) {
-    return (
-      <div>
-        <Banner
-          appearance="conversation"
-          variant="neutral"
-          icon={<ShieldWarning size={16} />}
-          title={t('detachedApproval')}
-          description={t('detachedApprovalDescription')}
-          meta={
-            <span className="flex h-5.5 items-center rounded-(--baton-radius-thumbnail) bg-muted px-2 text-stream-timestamp font-semibold">
-              {t('detached')}
-            </span>
-          }
-        />
-      </div>
-    );
-  }
   if (status !== 'pending') {
     const Note = service.slots(sessionKey).interactionNote;
     return (
-      <div>
+      <div data-interaction-id={interactionId}>
         <ConversationInteractionResult sessionKey={sessionKey} interactionId={interactionId} />
         {Note && <Note sessionKey={sessionKey} itemId={interactionId} />}
       </div>
     );
   }
+
+  const unavailable = entry.closed
+    ? t('interactionUnavailable')
+    : readOnly
+      ? t('interactionReadOnly')
+      : !entry.canRespond
+        ? t('detachedSecretQuestion')
+        : undefined;
+  const continuation = detached && !unavailable ? t('detachedContinuation') : undefined;
   if ('questions' in request) {
-    return <ConversationQuestions sessionKey={sessionKey} interactionId={interactionId} />;
+    return (
+      <div
+        data-slot="conversation-question-request"
+        data-interaction-id={interactionId}
+        className="baton-conversation flex min-w-0 flex-wrap items-center gap-2 px-1 text-stream-label"
+      >
+        <Question size={16} aria-hidden="true" className="shrink-0 text-subtle-foreground" />
+        <span className="min-w-0 flex-1 wrap-anywhere">
+          {request.questions[0]?.text || request.questions[0]?.header || t('questionsRegion')}
+        </span>
+        {unavailable ? (
+          <span className="text-caption text-muted-foreground">{unavailable}</span>
+        ) : (
+          request.questions.length > 0 && (
+            <Button size="xs" variant="outline" onClick={openQuestion}>
+              {t('openQuestion')}
+            </Button>
+          )
+        )}
+        {continuation && (
+          <p className="w-full text-caption text-muted-foreground">{continuation}</p>
+        )}
+      </div>
+    );
   }
   return (
-    <ConversationApproval
-      title={request.reason || request.tool || t('agentRequestsApproval')}
-      command={request.command}
-      cwd={request.cwd}
-      paths={request.paths}
-      error={entry.error?.message}
-      answering={entry.answering}
-      compact={compact}
-      position={compact && position >= 0 ? `${position + 1}/${pending.length}` : undefined}
-      onApprove={approve}
-      onDecline={decline}
-      onApproveSession={approveSession}
+    <ConversationPendingApproval
+      sessionKey={sessionKey}
+      interactionId={interactionId}
+      inline={inline}
+      unavailable={unavailable}
+      continuation={continuation}
     />
   );
 });

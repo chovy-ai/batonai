@@ -6,7 +6,7 @@ import {
   type MenuEntry,
   Tooltip,
 } from '@batonai/ui/components';
-import { Check, Pin, RotateCcw } from '@batonai/ui/icons';
+import { Archive, Pin, RotateCcw } from '@batonai/ui/icons';
 import { memo } from 'react';
 import { conversationMessages } from '../i18n';
 
@@ -45,7 +45,7 @@ export const ConversationRowActions = memo(function ConversationRowActions({
       </Tooltip>
       <Tooltip side="top" content={archiveLabel}>
         <Button variant="ghost" size="icon-xs" aria-label={archiveLabel} onClick={onArchive}>
-          {archived ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
+          {archived ? <RotateCcw aria-hidden="true" /> : <Archive aria-hidden="true" />}
         </Button>
       </Tooltip>
       <DropdownMenu

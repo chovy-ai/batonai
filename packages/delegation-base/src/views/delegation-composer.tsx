@@ -9,10 +9,16 @@ export const DelegationComposer = observer(function DelegationComposer({
   sessionKey,
   readOnly,
   onSubmit,
+  context,
+  editorRef,
+  onJumpToQuote,
 }: {
   readonly sessionKey: string;
   readonly readOnly?: boolean;
   readonly onSubmit?: () => void;
+  readonly context?: Pick<ConversationComposerProps, 'model' | 'permission'>;
+  readonly editorRef?: ConversationComposerProps['editorRef'];
+  readonly onJumpToQuote?: ConversationComposerProps['onJumpToQuote'];
 }) {
   const service = useService(IDelegationBaseService),
     targets = service.targets;
@@ -22,6 +28,9 @@ export const DelegationComposer = observer(function DelegationComposer({
   );
   const presentation = useMemo<Partial<ConversationComposerProps>>(
     () => ({
+      ...context,
+      editorRef,
+      onJumpToQuote,
       references: {
         categories: [
           {
@@ -37,7 +46,7 @@ export const DelegationComposer = observer(function DelegationComposer({
       },
       onReferenceSelect: select,
     }),
-    [targets],
+    [targets, context, editorRef, onJumpToQuote],
   );
   return (
     <SessionComposer

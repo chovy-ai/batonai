@@ -149,7 +149,14 @@ export function registerComposerCommands(
     editor.registerCommand(
       KEY_DOWN_COMMAND,
       (event) => {
-        onKeyDown(event);
+        if (
+          !event.defaultPrevented &&
+          !editor.isComposing() &&
+          !event.isComposing &&
+          event.keyCode !== 229
+        ) {
+          onKeyDown(event);
+        }
         return event.defaultPrevented;
       },
       COMMAND_PRIORITY_CRITICAL,

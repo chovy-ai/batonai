@@ -10,6 +10,7 @@ import { useId, useMemo, useState } from 'react';
 import { AppCommandPalette } from './app-command-palette';
 import { AppTopBar } from './app-top-bar';
 import { desktopMessages } from './desktop-i18n';
+import { agentRoutes } from './ui-configuration/registrations/agent/agent-routes';
 import {
   ConversationChromeContext,
   type ConversationChromeValue,
@@ -58,6 +59,8 @@ export const App = observer(function App() {
   const { navigation, tabs, activeTabId, leaveConfirmation } = configuration.model;
   const active = tabs.find(({ id }) => id === activeTabId);
   const isConversationRoute = active?.ownerPageId === conversationRoutes.list;
+  const isAgentChatRoute =
+    active?.pageId === agentRoutes.chat || active?.pageId === agentRoutes.newChat;
   const isTaskBoardRoute = active?.ownerPageId === taskBoardRoutes.board;
   const panelId = useId();
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
@@ -87,10 +90,9 @@ export const App = observer(function App() {
   });
 
   const toggleWorkPanel = usePersistCallback(() => taskBoard.toggleWorkPanel());
-  const showSidebarToggle = isConversationRoute || isTaskBoardRoute;
+  const showSidebarToggle = isConversationRoute || isAgentChatRoute || isTaskBoardRoute;
   const activeSidebarOpen = isTaskBoardRoute ? taskBoard.board.workPanelOpen : sidebarOpen;
   const activeToggleSidebar = isTaskBoardRoute ? toggleWorkPanel : toggleSidebar;
-
   const dialogs = useAppDialogs({
     configuration,
     conversations,

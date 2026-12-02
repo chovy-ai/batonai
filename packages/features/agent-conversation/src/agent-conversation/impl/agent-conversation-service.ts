@@ -25,7 +25,11 @@ import {
   type WebPreviewCommand,
   webPreviewAddress,
 } from '@batonai/infra/host-web-preview';
-import { ISessionBaseService } from '@batonai/session-base';
+import {
+  ISessionBaseService,
+  type SessionDraftPreview,
+  sessionDraftPreview,
+} from '@batonai/session-base';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
 import { conversationCoreMessages } from '../../common/i18n';
@@ -92,13 +96,13 @@ export class AgentConversationService extends Disposable implements IAgentConver
     private readonly webPreview: IHostWebPreviewService,
     private readonly sessions: ISessionBaseService,
     private readonly delegations: IDelegationBaseService,
-    drafts: IConversationDraftDataService,
+    private readonly draftData: IConversationDraftDataService,
     sessionDrafts: ISessionDraftDataService,
   ) {
     super();
     this._register(
       delegations.registerOwner('agentconversation', {
-        source: (owner) => conversationSessionSource(owner.id, data, drafts),
+        source: (owner) => conversationSessionSource(owner.id, data, draftData),
         drafts: sessionDrafts,
       }),
     );
@@ -116,7 +120,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
           },
           openAttachment: (fileId, name) => this.openAttachment(id, fileId, name),
           completionShown: (position) => this.markCompletionRead(id, position),
-          editQueued: (submissionId, revision) => this.editQueued(id, submissionId, revision),
         }),
       ),
     );
@@ -609,6 +612,37 @@ export class AgentConversationService extends Disposable implements IAgentConver
     return this.drafts.get(key);
   }
 
+  draftPreview(id: string): SessionDraftPreview | undefined {
+    const composer =
+      this.drafts.get(id) || this.retention.get(id) ? this.input.composer(id) : undefined;
+    if (composer && !composer.queueEdit) {
+      return sessionDraftPreview(
+        composer.text,
+        composer.quote,
+        composer.attachments.size + composer.paths.size,
+        composer.references.length,
+      );
+    }
+    try {
+      const editor = this.draftData.read(id).editor;
+      const draft = editor?.queueEdit?.original ?? editor;
+      return (
+        draft &&
+        sessionDraftPreview(
+          draft.text,
+          draft.quote,
+          draft.files.length + draft.paths.length,
+          draft.references?.length,
+        )
+      );
+    } catch (error) {
+      globalThis.reportError(
+        new Error('Unable to read conversation draft preview', { cause: error }),
+      );
+      return undefined;
+    }
+  }
+
   discardDraft(key: string): void {
     this.drafts.discard(key);
   }
@@ -694,6 +728,10 @@ export class AgentConversationService extends Disposable implements IAgentConver
   addFiles(id: string, files: readonly File[]): void {
     this.input.addFiles(id, files);
   }
+  retryAttachment(id: string, key: string): void {
+    this.input.retryAttachment(id, key);
+  }
+
   removeAttachment(id: string, key: string): void {
     this.input.removeAttachment(id, key);
   }
@@ -742,6 +780,10 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
   }
 
+  get composerSendShortcut() {
+    return this.sessions.composerPreferences.sendShortcut;
+  }
+
   send(id: string, intent: 'send' | 'steer' = 'send'): void {
     if (this.drafts.get(id)) {
       void this.drafts.send(id);
@@ -753,18 +795,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
     const composer = this.input.composer(id);
     if (composer.queueEdit) {
-      const edit = this.input.prepareQueueEdit(id);
-      if (edit) {
-        const hold = this.retention.open(id);
-        void this.sessions
-          .updateQueue(
-            manager.key,
-            { type: 'replace', submissionId: edit.submissionId, item: edit.item },
-            edit.revision,
-          )
-          .then((saved) => this.input.finishQueueEdit(id, saved))
-          .finally(() => hold.dispose());
-      }
+      void this.sessions.submitComposer(manager.key);
       return;
     }
     const command = composer.text;
@@ -822,17 +853,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   async editQueued(id: string, submissionId: string, revision: number): Promise<boolean> {
-    const manager = this.retention.get(id);
-    const submission = this.session(id)?.submissions.get(submissionId);
-    if (
-      !manager ||
-      !submission ||
-      submission.status !== 'queued' ||
-      this.session(id)?.queue.revision !== revision
-    ) {
-      return false;
-    }
-    return this.input.beginQueueEdit(id, submissionId, revision, submission.item);
+    return this.sessions.editQueued(`conversation:${id}`, submissionId, revision);
   }
 
   cancelQueuedEdit(id: string): void {

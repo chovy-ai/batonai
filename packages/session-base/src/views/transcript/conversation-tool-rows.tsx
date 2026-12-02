@@ -1,33 +1,61 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useTranslator } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationToolGroup, ConversationWorkTimeline } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { ISessionBaseService } from '../../session-base/session-base.interface';
+import type { WorkEntryDisclosureProps } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { ConversationToolEntry } from './conversation-tool-entry';
 import { explorationGroups } from './exploration-groups';
 import { formatToolDuration } from './tool-presentation';
 
+interface ConversationToolRowsProps extends WorkEntryDisclosureProps {
+  readonly sessionKey: string;
+  readonly ids: readonly string[];
+}
+
 export const ConversationToolRows = observer(function ConversationToolRows({
   sessionKey,
   ids,
-}: {
-  readonly sessionKey: string;
-  readonly ids: readonly string[];
-}) {
+  entryDisclosures,
+  onEntryDisclosureChange,
+}: ConversationToolRowsProps) {
   const t = useTranslator(conversationMessages);
   const items = useService(ISessionBaseService).session(sessionKey)?.items;
+  const changeGroup = usePersistCallback((open: boolean, id?: string) => {
+    if (id) {
+      onEntryDisclosureChange?.(`exploration:${id}`, open);
+    }
+  });
   if (!items) {
     return null;
   }
+  const entry = (id: string) => (
+    <ConversationToolEntry
+      key={id}
+      sessionKey={sessionKey}
+      itemId={id}
+      open={entryDisclosures?.get(id)}
+      onDisclosureChange={onEntryDisclosureChange}
+    />
+  );
   return (
-    <ConversationWorkTimeline density="compact">
+    <ConversationWorkTimeline
+      density="compact"
+      className={ids.length > 1 ? 'ps-2.5 ring-shadow-divider-start' : undefined}
+    >
       {explorationGroups(ids, items).map((group) =>
         group.ids.length < 2 ? (
-          <ConversationToolEntry key={group.ids[0]} sessionKey={sessionKey} itemId={group.ids[0]} />
+          entry(group.ids[0])
         ) : (
           <ConversationToolGroup
             key={group.ids[0]}
+            anchorId={group.ids[0]}
+            open={
+              entryDisclosures?.get(`exploration:${group.ids[0]}`) ??
+              group.ids.some((id) => entryDisclosures?.get(id) === true)
+            }
+            onOpenChange={changeGroup}
             label={`${t('toolExplored')} ${[
               group.files > 0 &&
                 t(group.files === 1 ? 'toolExploreFile' : 'toolExploreFiles', {
@@ -43,9 +71,7 @@ export const ConversationToolRows = observer(function ConversationToolRows({
             detail={t('toolAutoGroupedReads')}
             summary={formatToolDuration(group.durationMs)}
           >
-            {group.ids.map((id) => (
-              <ConversationToolEntry key={id} sessionKey={sessionKey} itemId={id} />
-            ))}
+            {group.ids.map(entry)}
           </ConversationToolGroup>
         ),
       )}

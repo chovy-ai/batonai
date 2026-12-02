@@ -8,6 +8,7 @@ export interface HistoryRange {
 }
 
 interface DetailState {
+  draftSideOpen?: boolean;
   scrollTop?: number;
   history?: HistoryRange;
 }

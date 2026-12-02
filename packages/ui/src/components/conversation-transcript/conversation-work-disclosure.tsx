@@ -4,15 +4,18 @@ import { cn } from '../../lib/cn';
 
 /** Retains revealed work while folding; hidden controls cannot receive focus. */
 export const ConversationWorkDisclosure = memo(function ConversationWorkDisclosure({
+  id,
   open,
   children,
 }: {
+  readonly id?: string;
   readonly open: boolean;
   readonly children: ReactNode;
 }) {
   const present = useDisclosurePresence(open);
   return (
     <div
+      id={id}
       data-slot="conversation-work-disclosure"
       inert={!open}
       aria-hidden={!open}

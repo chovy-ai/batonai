@@ -1,5 +1,5 @@
 import type { DelegationSummary, DelegationTarget } from '@batonai/data-service';
-import type { ISessionModel } from '@batonai/session-base';
+import type { ISessionModel, SessionDraftPreview } from '@batonai/session-base';
 
 export type {
   IInteractionModel,
@@ -18,6 +18,7 @@ import type { IDisposable } from '@batonai/bedrock/dispose';
 import type { Event } from '@batonai/bedrock/event';
 import type {
   CompletionPosition,
+  ComposerPreferences,
   ConversationReference,
   ConversationResource,
   ConversationSummary,
@@ -54,6 +55,7 @@ export { sentAttachmentKind } from '../common/pasted-attachment';
 export type { IComposerModel } from '../composer/composer.interface';
 export type {
   CompletionPosition,
+  ComposerPreferences,
   ConversationReference,
   CreateSideConversationInput,
   PreviewArea,
@@ -238,6 +240,8 @@ export interface IAgentConversationService extends BrandedService {
   setProjectHidden(id: string, hidden: boolean): boolean;
   setProjectPinned(id: string, pinned: boolean): boolean;
   draft(key: string): INewConversationModel | undefined;
+  /** Returns preview text or an empty string for a draft with attachments or references only. */
+  draftPreview(idOrKey: string): SessionDraftPreview | undefined;
   discardDraft(key: string): void;
   selectDraftProvider(key: string, provider: Provider): boolean;
   selectModel(idOrKey: string, provider: Provider, model: string, reasoningEffort: string): void;
@@ -251,8 +255,10 @@ export interface IAgentConversationService extends BrandedService {
   insertReference(id: string, text: string, reference: ConversationReference): void;
   setQuote(idOrKey: string, quote?: string): void;
   addFiles(idOrKey: string, files: readonly File[]): void;
+  retryAttachment(idOrKey: string, key: string): void;
   removeAttachment(idOrKey: string, key: string): void;
   setSettings(idOrKey: string, patch: Partial<Settings>): void;
+  readonly composerSendShortcut: ComposerPreferences['sendShortcut'];
   send(idOrKey: string, intent?: 'send' | 'steer'): void;
   interrupt(id: string): void;
   stopBackgroundTasks(id: string): Promise<ConversationError | undefined>;

@@ -2,8 +2,10 @@ import { Disposable } from '@batonai/bedrock/dispose';
 import { type FileRef, IFileDataService, type SubmitItem } from '@batonai/data-service';
 import { IHostFileService } from '@batonai/infra';
 import { comparer, reaction, runInAction } from 'mobx';
+import { sameSubmitItem } from '../../common/same-submit-item';
 import { sessionComposerMessages } from '../../common/session-composer-messages';
 import { describeError } from '../../common/session-error';
+import type { ISessionModel } from '../session-base.interface';
 import type {
   SessionComposerAttachment,
   SessionComposerDraft,
@@ -11,10 +13,17 @@ import type {
 } from '../session-composer.interface';
 import { SessionComposerModel } from './session-composer-model';
 
+interface AttachmentSource {
+  readonly file: File;
+  readonly path?: string;
+}
+
 export class SessionComposerManager extends Disposable {
   static readonly deps = [IFileDataService, IHostFileService] as const;
   readonly model = new SessionComposerModel();
   readonly uploads = new Map<string, AbortController>();
+  private readonly attachmentSources = new Map<string, AttachmentSource>();
+  private readonly previews = new Map<string, AbortController>();
   disposed = false;
   constructor(
     public key: string,
@@ -24,7 +33,7 @@ export class SessionComposerManager extends Disposable {
   ) {
     super();
   }
-  start(): void {
+  start(getSession: () => ISessionModel | undefined, onAttachmentStorageChanged: () => void): void {
     try {
       const draft = this.options.store?.read(this.key);
       if (draft) {
@@ -42,6 +51,20 @@ export class SessionComposerManager extends Disposable {
         { equals: comparer.structural },
       ),
     });
+    this._register({
+      dispose: reaction(() => this.hasUnstoredAttachments, onAttachmentStorageChanged),
+    });
+    this._register({
+      dispose: reaction(
+        () => this.confirmedQueueSaveRevision(getSession()),
+        (revision) => {
+          if (revision !== undefined) {
+            this.reconcileQueueSave(revision);
+          }
+        },
+        { fireImmediately: true },
+      ),
+    });
   }
   setText(text: string): void {
     if (editorLocked(this.model)) {
@@ -50,16 +73,29 @@ export class SessionComposerManager extends Disposable {
     runInAction(() => {
       this.options.textChanged?.(this.model.text, text);
       this.model.text = text;
+      if (!text) {
+        this.model.mentions = undefined;
+      }
     });
   }
   setMentions(mentions: SubmitItem['mentions']): void {
-    runInAction(() => {
-      this.model.mentions = mentions;
-    });
+    if (!editorLocked(this.model)) {
+      runInAction(() => {
+        this.model.mentions = mentions;
+      });
+    }
+  }
+  setQuote(quote?: string): void {
+    if (!editorLocked(this.model) && !this.model.queueEdit) {
+      runInAction(() => {
+        this.model.quote = quote?.trim() || undefined;
+      });
+    }
   }
   capture(): SessionComposerDraft {
     return {
       text: this.model.text,
+      quote: this.model.quote,
       mentions: this.model.mentions,
       files: this.model.attachmentList.flatMap((a) => (a.file ? [a.file] : [])),
       paths: [...this.model.paths.values()],
@@ -87,14 +123,41 @@ export class SessionComposerManager extends Disposable {
       this.model.draftError = describeError(error);
     });
   }
+  get hasUnstoredAttachments(): boolean {
+    return Boolean(
+      this.options.store &&
+        this.model.attachmentList.some((a) => a.status !== 'ready' || this.model.draftError),
+    );
+  }
   canSend(): boolean {
     const m = this.model;
     return (
       !editorLocked(m) &&
       (this.options.canSend?.() ?? true) &&
-      Boolean(m.text.trim() || m.attachments.size || m.paths.size) &&
+      Boolean(m.text.trim() || m.quote || m.attachments.size || m.paths.size) &&
       m.attachments.size <= 20 &&
       m.attachmentList.every((a) => a.status === 'ready')
+    );
+  }
+  canSteer(): boolean {
+    if (
+      !this.canSend() ||
+      this.model.queueEdit ||
+      this.model.quote ||
+      this.options.canSteer?.() === false
+    ) {
+      return false;
+    }
+    const { references, mentions, model, reasoningEffort, serviceTier, permissionMode, kind } =
+      this.item();
+    return !(
+      references?.length ||
+      mentions?.length ||
+      model != null ||
+      reasoningEffort != null ||
+      serviceTier != null ||
+      permissionMode != null ||
+      kind
     );
   }
   item(): SubmitItem {
@@ -105,7 +168,14 @@ export class SessionComposerManager extends Disposable {
       paths: [...d.paths],
       mentions: d.mentions?.filter((mention) => d.text.includes(`@${mention.name}`)),
     };
-    return this.options.extend?.(item) ?? item;
+    if (this.options.extend) {
+      return this.options.extend(item, d.quote);
+    }
+    const quote = d.quote
+      ?.split(/\r?\n/)
+      .map((line) => `> ${line}`)
+      .join('\n');
+    return quote ? { ...item, text: `${quote}\n\n${item.text}` } : item;
   }
   stage(accept?: (item: SubmitItem) => void): SubmitItem | undefined {
     if (!this.canSend()) {
@@ -142,11 +212,14 @@ export class SessionComposerManager extends Disposable {
     });
   }
   clear(): void {
+    this.cancelUploads();
+    this.cancelPreviews();
     for (const attachment of this.model.attachments.values()) {
       revokePreviewUrl(attachment.previewUrl);
     }
     runInAction(() => {
       this.model.text = '';
+      this.model.quote = undefined;
       this.model.mentions = undefined;
       this.model.attachments.clear();
       this.model.paths.clear();
@@ -154,13 +227,10 @@ export class SessionComposerManager extends Disposable {
     });
   }
   apply(draft: SessionComposerDraft): void {
-    for (const controller of this.uploads.values()) {
-      controller.abort();
-    }
-    this.uploads.clear();
     runInAction(() => {
       this.clear();
       this.model.text = draft.text;
+      this.model.quote = draft.quote;
       this.model.mentions = draft.mentions;
       this.options.restoreExtra?.(draft.extra);
       this.model.queueEdit = draft.queueEdit;
@@ -185,6 +255,40 @@ export class SessionComposerManager extends Disposable {
       status: 'ready',
       progress: 1,
     });
+    if (foldedPaste || isMedia(file.mimeType)) {
+      void this.loadPreview(key, file, foldedPaste);
+    }
+  }
+  private async loadPreview(key: string, file: FileRef, foldedPaste: boolean): Promise<void> {
+    const controller = new AbortController();
+    this.previews.set(key, controller);
+    try {
+      const blob = await this.files.readFile(file.fileId, controller.signal);
+      if (foldedPaste) {
+        const text = await blob.text();
+        if (!controller.signal.aborted) {
+          this.updateAttachment(this, key, {
+            previewText: text.slice(0, 240),
+            charCount: text.length,
+          });
+        }
+      } else if (!controller.signal.aborted) {
+        const previewUrl = createMediaPreviewUrl(blob, file.mimeType);
+        this.updateAttachment(this, key, { previewUrl });
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        this.updateAttachment(this, key, { error: describeError(error) });
+      }
+    } finally {
+      this.previews.delete(key);
+    }
+  }
+  private cancelPreviews(): void {
+    for (const controller of this.previews.values()) {
+      controller.abort();
+    }
+    this.previews.clear();
   }
   beginQueueEdit(submissionId: string, revision: number, item: SubmitItem): boolean {
     if (
@@ -204,20 +308,81 @@ export class SessionComposerManager extends Disposable {
     if (!this.save(draft)) {
       return false;
     }
-    this.apply(draft);
-    runInAction(() => this.options.restore?.(item));
+    runInAction(() => {
+      this.apply(draft);
+      this.options.restore?.(item);
+    });
     return true;
   }
-  prepareQueueEdit(): { submissionId: string; revision: number; item: SubmitItem } | undefined {
+  prepareQueueEdit(
+    revision?: number,
+  ): { submissionId: string; revision: number; item: SubmitItem } | undefined {
     const edit = this.model.queueEdit;
     if (!edit || !this.canSend()) {
       return undefined;
     }
-    const item = { ...this.item(), permissionMode: edit.item.permissionMode };
+    const pendingSave = {
+      revision: revision ?? edit.revision,
+      item: this.queueEditItem(edit.item),
+    };
+    const queueEdit = { ...edit, pendingSave };
+    if (!this.save({ ...this.capture(), queueEdit })) {
+      return undefined;
+    }
     runInAction(() => {
+      this.model.queueEdit = queueEdit;
       this.model.savingQueueEdit = true;
     });
-    return { submissionId: edit.submissionId, revision: edit.revision, item };
+    return { submissionId: edit.submissionId, ...pendingSave };
+  }
+  private queueEditItem(original: SubmitItem): SubmitItem {
+    return {
+      ...this.item(),
+      permissionMode: original.permissionMode,
+      model: original.model,
+      reasoningEffort: original.reasoningEffort,
+      serviceTier: original.serviceTier,
+      ...this.options.queueEditSettings?.(),
+    };
+  }
+  private confirmedQueueSaveRevision(session: ISessionModel | undefined): number | undefined {
+    const edit = this.model.queueEdit;
+    const pending = edit?.pendingSave;
+    if (
+      !pending ||
+      edit.saved ||
+      this.model.savingQueueEdit ||
+      session?.sync.status !== 'live' ||
+      session.queue.revision <= pending.revision
+    ) {
+      return undefined;
+    }
+    const current = session.submissions.get(edit.submissionId);
+    if (
+      current &&
+      current.status === 'queued' &&
+      session.queue.submissionIds.includes(edit.submissionId) &&
+      sameSubmitItem(current.item, pending.item)
+    ) {
+      return session.queue.revision;
+    }
+  }
+  private reconcileQueueSave(revision: number): void {
+    const edit = this.model.queueEdit;
+    if (!edit?.pendingSave) {
+      return;
+    }
+    const { item } = edit.pendingSave;
+    if (this.canSend() && sameSubmitItem(this.queueEditItem(edit.item), item)) {
+      this.finishQueueEdit(true);
+      return;
+    }
+    const queueEdit = { ...edit, item, revision, pendingSave: undefined };
+    if (this.save({ ...this.capture(), queueEdit })) {
+      runInAction(() => {
+        this.model.queueEdit = queueEdit;
+      });
+    }
   }
   finishQueueEdit(saved: boolean): void {
     runInAction(() => {
@@ -251,13 +416,19 @@ export class SessionComposerManager extends Disposable {
   }
   override dispose(): void {
     this.disposed = true;
-    for (const c of this.uploads.values()) {
-      c.abort();
-    }
+    this.cancelPreviews();
+    this.cancelUploads();
     for (const a of this.model.attachments.values()) {
       revokePreviewUrl(a.previewUrl);
     }
     super.dispose();
+  }
+  private cancelUploads(): void {
+    for (const controller of this.uploads.values()) {
+      controller.abort();
+    }
+    this.uploads.clear();
+    this.attachmentSources.clear();
   }
   foldPastedText(clipboard: string): boolean {
     const trimmed = clipboard.trim();
@@ -290,7 +461,7 @@ export class SessionComposerManager extends Disposable {
       const text =
         attachment.pastedText ??
         (attachment.file ? await this.readPastedText(this, key, attachment.file.fileId) : '');
-      if (!text || this.disposed || this.model.attachments.get(key) !== attachment) {
+      if (!text || this.disposed || editorLocked(this.model) || !this.model.attachments.has(key)) {
         return false;
       }
       runInAction(() => {
@@ -406,21 +577,47 @@ export class SessionComposerManager extends Disposable {
     path?: string,
     pastedText?: string,
   ): Promise<void> {
+    const source = { file, path };
+    this.attachmentSources.set(key, source);
     const controller = this.beginAttachment(entry, key, file, pastedText);
+    await this.uploadAttachment(key, source, controller);
+  }
+
+  retryAttachment(key: string): void {
+    const source = this.attachmentSources.get(key);
+    if (
+      editorLocked(this.model) ||
+      this.model.attachments.get(key)?.status !== 'error' ||
+      !source
+    ) {
+      return;
+    }
+    const controller = new AbortController();
+    this.uploads.set(key, controller);
+    this.updateAttachment(this, key, { status: 'uploading', progress: 0, error: undefined });
+    void this.uploadAttachment(key, source, controller);
+  }
+
+  private async uploadAttachment(
+    key: string,
+    { file, path }: AttachmentSource,
+    controller: AbortController,
+  ): Promise<void> {
     const update = (patch: Partial<SessionComposerAttachment>) => {
       if (!controller.signal.aborted) {
-        this.updateAttachment(entry, key, patch);
+        this.updateAttachment(this, key, patch);
       }
     };
     try {
       const stored = path
-        ? await this.files.importFile(path)
+        ? await this.files.importFile(path, controller.signal)
         : await this.files.upload(file, {
             name: file.name,
             mimeType: file.type,
             signal: controller.signal,
             onProgress: (progress) => update({ progress }),
           });
+      this.attachmentSources.delete(key);
       update({
         status: 'ready',
         progress: 1,
@@ -430,7 +627,9 @@ export class SessionComposerManager extends Disposable {
     } catch (error) {
       update({ status: 'error', error: describeError(error) });
     } finally {
-      entry.uploads.delete(key);
+      if (this.uploads.get(key) === controller) {
+        this.uploads.delete(key);
+      }
     }
   }
 
@@ -452,6 +651,8 @@ export class SessionComposerManager extends Disposable {
       return;
     }
     this.uploads.get(key)?.abort();
+    this.attachmentSources.delete(key);
+    this.previews.get(key)?.abort();
     revokePreviewUrl(this.model.attachments.get(key)?.previewUrl);
     runInAction(() => {
       this.model.attachments.delete(key);
@@ -463,8 +664,12 @@ function pathKind(file: File): 'directory' | 'file' {
   return file.type === 'application/x-directory' ? 'directory' : 'file';
 }
 
-function createMediaPreviewUrl(file: File): string | undefined {
-  if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+function isMedia(mimeType: string): boolean {
+  return mimeType.startsWith('image/') || mimeType.startsWith('video/');
+}
+
+function createMediaPreviewUrl(file: Blob, mimeType = file.type): string | undefined {
+  if (!isMedia(mimeType)) {
     return undefined;
   }
   if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {

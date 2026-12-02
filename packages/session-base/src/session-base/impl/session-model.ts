@@ -28,7 +28,12 @@ export class SessionModel implements ISessionModel {
   sync: SyncState = { status: 'loading' };
   pending = new Map<string, PendingMessageModel>();
   commandError?: SessionError;
+  submittedTurnId?: string;
+  stoppingTurnId: string | undefined = undefined;
+  queueUpdating = false;
+  steerSupported = false;
   olderError?: SessionError;
+  selectedQuestionId: string | undefined = undefined;
 
   constructor(
     readonly capabilities: import('../session-base.interface').SessionCapabilities = {
@@ -58,6 +63,22 @@ export class SessionModel implements ISessionModel {
     });
   }
 
+  get activeTurnId(): string | undefined {
+    const running = this.turnIds.findLast((id) => this.turns.get(id)?.turn.status === 'running');
+    return (
+      running ??
+      (this.submittedTurnId && !this.turns.has(this.submittedTurnId)
+        ? this.submittedTurnId
+        : undefined)
+    );
+  }
+
+  get sending(): boolean {
+    return [...this.pending.values()].some(
+      (entry) => entry.status === 'sending' && !entry.messageId,
+    );
+  }
+
   get latestTurn() {
     const id = this.turnIds.at(-1);
     return id ? this.turns.get(id) : undefined;
@@ -66,9 +87,37 @@ export class SessionModel implements ISessionModel {
   get pendingApprovalIds(): string[] {
     return [...this.interactions.values()]
       .filter(
-        ({ interaction }) => interaction.kind === 'approval' && interaction.status === 'pending',
+        ({ interaction, closed }) =>
+          interaction.kind === 'approval' && interaction.status === 'pending' && !closed,
       )
       .map(({ interaction }) => interaction.interactionId);
+  }
+
+  get hasPendingInteractions(): boolean {
+    return [...this.interactions.values()].some(
+      ({ interaction }) => interaction.status === 'pending',
+    );
+  }
+
+  get pendingQuestionIds(): string[] {
+    return [...this.interactions.values()]
+      .filter(({ interaction, canRespond }) => {
+        const { request } = interaction;
+        return canRespond && 'questions' in request && request.questions.length > 0;
+      })
+      .map(({ interaction }) => interaction.interactionId);
+  }
+
+  get answering(): boolean {
+    return [...this.interactions.values()].some(({ answering }) => answering);
+  }
+
+  get activeQuestionId(): string | undefined {
+    const ids = this.pendingQuestionIds;
+    return (
+      ids.find((id) => id === this.selectedQuestionId) ??
+      ids.find((id) => !this.interactions.get(id)?.interaction.detached)
+    );
   }
 
   get queueErrorMessage(): string | undefined {

@@ -26,8 +26,7 @@ function pointOffset(point: PointType, map: ComposerTextMap): number {
   return position.start;
 }
 
-export function $composerSelection(map: ComposerTextMap) {
-  const selection = $getSelection();
+export function $composerSelection(map: ComposerTextMap, selection = $getSelection()) {
   if (!$isRangeSelection(selection)) {
     return undefined;
   }

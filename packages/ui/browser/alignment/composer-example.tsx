@@ -126,6 +126,7 @@ export function AlignmentComposer({ variant = 'short' }: { variant?: string }) {
         onRemoveAttachment={noop}
         onRestorePaste={noop}
         commands={variant === 'slash' ? commands : undefined}
+        onCommandSelect={variant === 'slash' ? noop : undefined}
         references={variant === 'mentions' ? references : undefined}
         quotes={variant === 'quotes' ? quotes : undefined}
         onRemoveQuoteItem={noop}

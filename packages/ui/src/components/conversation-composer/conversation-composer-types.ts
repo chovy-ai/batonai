@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import type { DateInput } from '../../format';
 import type { CommandOption } from '../command/command';
+import type { ComposerSendShortcut } from '../message-composer/composer-surface-utils';
 import type { ComposerAction } from '../message-composer/message-composer';
 import type { SelectOption } from '../select/select';
 import type { ComposerEditorHandle } from './composer-editor-types';
@@ -16,6 +17,7 @@ export interface ComposerAttachment {
   duration?: string;
   mimeType?: string;
   sizeBytes?: number;
+  uploadFailed?: boolean;
 }
 
 export interface ComposerQuote {
@@ -128,9 +130,14 @@ export interface ConversationComposerProps {
   onValueChange: (value: string) => void;
   placeholder?: string;
   readOnly?: boolean;
+  /** Newest first, from the current conversation. Unavailable while answering a question. */
+  getPromptHistory?: () => readonly string[] | undefined;
   editing?: { label: string; cancelLabel: string; onCancel: () => void; disabled?: boolean };
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;
+  stopAction?: ComposerAction;
+  sendShortcut?: ComposerSendShortcut;
+  onEditLatestQueued?: () => void;
   /** Replaces the Mod+Enter target; see MessageComposer. */
   shortcutAction?: ComposerAction;
   attachments?: readonly ComposerAttachment[];
@@ -143,6 +150,7 @@ export interface ConversationComposerProps {
   onClearQuotes?: () => void;
   onJumpToQuote?: (id: string) => void;
   onFilesAdded?: (files: readonly File[]) => void;
+  onRetryAttachment?: (id: string) => void;
   onRemoveAttachment?: (id: string) => void;
   onFoldPaste?: (text: string) => boolean;
   onRestorePaste?: (id: string) => void;

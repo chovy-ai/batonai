@@ -10,6 +10,7 @@ const newConversationShortcut: readonly ShortcutKey[] = ['Mod', 'N'];
 export interface ConversationSidebarHeaderProps {
   /** Heading title for the conversation sidebar. Default '对话'. */
   readonly title?: string;
+  readonly leading?: ReactNode;
   /** Compact trailing icon actions (e.g. overflow menu, filter/search). */
   readonly actions?: ReactNode;
   /** Label for the full-width primary creation button. Default '新对话'. */
@@ -17,7 +18,7 @@ export interface ConversationSidebarHeaderProps {
   /** Optional keyboard shortcut hint displayed inside the primary button. */
   readonly actionShortcut?: readonly ShortcutKey[] | false;
   /** Handler for creating a new conversation draft. */
-  readonly onNewConversation: () => void;
+  readonly onNewConversation?: () => void;
 }
 
 /**
@@ -26,6 +27,7 @@ export interface ConversationSidebarHeaderProps {
  */
 export const ConversationSidebarHeader = memo(function ConversationSidebarHeader({
   title,
+  leading,
   actions,
   actionLabel,
   actionShortcut = newConversationShortcut,
@@ -44,27 +46,32 @@ export const ConversationSidebarHeader = memo(function ConversationSidebarHeader
   return (
     <div data-slot="conversation-sidebar-header" className="baton-conversation-chrome shrink-0">
       <header className="flex h-(--baton-page-header-height) items-center justify-between gap-2 pr-1.5 pl-3.5">
-        <h1 className="relative -top-px truncate text-[15px] font-semibold text-foreground">
-          {resolvedTitle}
-        </h1>
+        <div className="flex min-w-0 items-center gap-1.5">
+          {leading}
+          <h1 className="relative -top-px truncate text-section font-semibold text-foreground">
+            {resolvedTitle}
+          </h1>
+        </div>
         {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
       </header>
-      <div className="px-2.5 pt-1.5 pb-2">
-        <Button variant="conversation-new" size="conversation-new" onClick={onNewConversation}>
-          <span className="flex items-center gap-1.5">
-            <Plus className="size-4 text-muted-foreground" aria-hidden="true" />
-            <span>{resolvedActionLabel}</span>
-          </span>
-          {shortcutText && (
-            <span
-              aria-hidden="true"
-              className="relative top-px font-mono text-caption font-normal text-muted-foreground opacity-80"
-            >
-              {shortcutText}
+      {onNewConversation && (
+        <div className="px-2.5 pt-1.5 pb-2">
+          <Button variant="conversation-new" size="conversation-new" onClick={onNewConversation}>
+            <span className="flex items-center gap-1.5">
+              <Plus className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span>{resolvedActionLabel}</span>
             </span>
-          )}
-        </Button>
-      </div>
+            {shortcutText && (
+              <span
+                aria-hidden="true"
+                className="relative top-px font-mono text-caption font-normal text-muted-foreground opacity-80"
+              >
+                {shortcutText}
+              </span>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 });

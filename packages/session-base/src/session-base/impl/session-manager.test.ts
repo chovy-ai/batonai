@@ -56,41 +56,56 @@ it('merges a located historical window while keeping the recent transcript conti
   }
 });
 
-it('calibrates a detached interaction from older history when the durable sequence is unchanged', async () => {
-  const harness = createHarness();
-  const { service, data, topics } = harness;
-  const interaction: Interaction = {
-    interactionId: 'approval',
-    turnId: 't1',
-    kind: 'approval',
-    status: 'pending',
-    detached: false,
-    request: { tool: 'command', command: '', cwd: '', paths: [], reason: '', input: null },
-    createdAt: instant,
-  };
-  const content = { turn, interactions: [interaction], messages: [], events: [] };
-  data.getConversation.mockResolvedValueOnce({ ...snapshot, lastSeq: 12, turns: [content] });
-  const hold = service.open('c1', { source: harness.source('c1') });
-  try {
-    topics.get('c1')?.ready.resolve(true);
-    await settle();
-    const current = service.session('c1');
-    expect(current?.interactions.get('approval')?.interaction.detached).toBe(false);
-    expect(current?.pendingApprovalIds).toEqual(['approval']);
-    data.getConversation.mockResolvedValueOnce({ ...snapshot, lastSeq: 12, hasOlderTurns: true });
-    data.listTurns.mockResolvedValueOnce({
-      hasOlderTurns: false,
-      turns: [{ ...content, interactions: [{ ...interaction, detached: true }] }],
-    });
-    await harness.resync();
-    await settle();
-    expect(data.listTurns).toHaveBeenCalledWith('c1', 2, 1, expect.any(AbortSignal));
-    expect(current?.seq).toBe(12);
-    expect(current?.interactions.get('approval')?.interaction.detached).toBe(true);
-    expect(current?.pendingApprovalIds).toEqual(['approval']);
-    expect(current?.turns.get('t1')?.rows).toContainEqual({ type: 'interaction', id: 'approval' });
-  } finally {
-    hold.dispose();
-    harness.dispose();
-  }
-});
+it.each(['resync', 'reconnect', 'reopen'])(
+  'calibrates a detached interaction from older history during %s with an unchanged sequence',
+  async (recovery) => {
+    const harness = createHarness();
+    const { service, data, topics, status } = harness;
+    const interaction: Interaction = {
+      interactionId: 'approval',
+      turnId: 't1',
+      kind: 'approval',
+      status: 'pending',
+      detached: false,
+      request: { tool: 'command', command: '', cwd: '', paths: [], reason: '', input: null },
+      createdAt: instant,
+    };
+    const content = { turn, interactions: [interaction], messages: [], events: [] };
+    data.getConversation.mockResolvedValueOnce({ ...snapshot, lastSeq: 12, turns: [content] });
+    let hold = service.open('c1', { source: harness.source('c1') });
+    try {
+      topics.get('c1')?.ready.resolve(true);
+      await settle();
+      const current = service.session('c1');
+      expect(current?.interactions.get('approval')?.interaction.detached).toBe(false);
+      expect(current?.pendingApprovalIds).toEqual(['approval']);
+      data.getConversation.mockResolvedValueOnce({ ...snapshot, lastSeq: 12, hasOlderTurns: true });
+      data.listTurns.mockResolvedValueOnce({
+        hasOlderTurns: false,
+        turns: [{ ...content, interactions: [{ ...interaction, detached: true }] }],
+      });
+      if (recovery === 'reconnect') {
+        status.fire('disconnected');
+        status.fire('connected');
+      } else if (recovery === 'reopen') {
+        hold.dispose();
+        hold = service.open('c1', { source: harness.source('c1') });
+        topics.get('c1')?.ready.resolve(true);
+      } else {
+        await harness.resync();
+      }
+      await service.ready('c1');
+      expect(data.listTurns).toHaveBeenCalledWith('c1', 2, 1, expect.any(AbortSignal));
+      expect(current?.seq).toBe(12);
+      expect(current?.interactions.get('approval')?.interaction.detached).toBe(true);
+      expect(current?.pendingApprovalIds).toEqual(['approval']);
+      expect(current?.turns.get('t1')?.rows).toContainEqual({
+        type: 'interaction',
+        id: 'approval',
+      });
+    } finally {
+      hold.dispose();
+      harness.dispose();
+    }
+  },
+);

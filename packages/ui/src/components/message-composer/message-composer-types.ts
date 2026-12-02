@@ -22,6 +22,10 @@ export interface MessageComposerProps {
   feedback?: ReactNode;
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;
+  stopAction?: ComposerAction;
+  shortcutKeys?: readonly string[];
+  alternateKeys?: readonly string[];
+  editorHandlesShortcuts?: boolean;
   /** Replaces the Mod+Enter target, e.g. steering a running turn whose control lives outside the toolbar. */
   shortcutAction?: ComposerAction;
 }

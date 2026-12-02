@@ -70,6 +70,7 @@ export interface ApprovalRequest {
   paths: string[];
   reason: string;
   input: unknown;
+  decisions?: readonly ('once' | 'session' | 'declined')[];
 }
 
 export interface QuestionRequest {

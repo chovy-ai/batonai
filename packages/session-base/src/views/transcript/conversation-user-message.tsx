@@ -1,18 +1,22 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
+  ClampedContent,
+  ConversationMarkdown,
   ConversationMessage,
   ConversationMessageActions,
   ConversationMessageText,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { ISessionBaseService, sentAttachmentKind } from '../../session-base/session-base.interface';
+import { formatMessageTimestamp } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
 import { ConversationSentMedia } from './conversation-sent-media';
 
 interface ConversationUserMessageProps {
   readonly sessionKey: string;
   readonly messageId: string;
+  readonly revealBody?: boolean;
   readonly onOpenConversation?: (id: string) => void;
 }
 
@@ -44,6 +48,7 @@ function splitLeadingQuote(text: string): { readonly quote?: string; readonly bo
 export const ConversationUserMessage = observer(function ConversationUserMessage({
   sessionKey,
   messageId,
+  revealBody,
   onOpenConversation,
 }: ConversationUserMessageProps) {
   const t = useTranslator(conversationMessages);
@@ -109,27 +114,32 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
           copyText={message.text}
           copyLabel={t('copyMessage')}
           timestamp={message.createdAt}
+          timestampLabel={formatMessageTimestamp(message.createdAt)}
           align="end"
         />
       }
     >
-      {quote && (
-        <blockquote className="shadow-quote ps-2.5 text-stream-detail leading-4.5 text-muted-foreground whitespace-pre-wrap wrap-anywhere">
-          {quote}
-        </blockquote>
+      {(quote || body || message.paths.length > 0 || message.steered) && (
+        <ClampedContent height="message" expandLabel={t('expandMessage')} reveal={revealBody}>
+          <div data-conversation-find-body={messageId}>
+            {quote && (
+              <blockquote className="mb-1.5 shadow-quote ps-2.5 text-stream-detail leading-4.5 text-muted-foreground whitespace-pre-wrap wrap-anywhere">
+                {quote}
+              </blockquote>
+            )}
+            {message.steered && (
+              <span className="inline-flex h-5.25 shrink-0 items-center rounded-(--baton-radius-thumbnail) bg-accent-surface px-1.75 font-mono text-stream-timestamp font-semibold text-accent-subtle stream-steered-label">
+                {t('steered')}
+              </span>
+            )}
+            {message.paths.length > 0 ? (
+              <ConversationMessageText text={body} paths={message.paths} onOpenPath={openPath} />
+            ) : (
+              body && <ConversationMarkdown text={body} appearance="prompt" />
+            )}
+          </div>
+        </ClampedContent>
       )}
-      <ConversationMessageText
-        text={body}
-        paths={message.paths}
-        onOpenPath={openPath}
-        prefix={
-          message.steered && (
-            <span className="inline-flex h-5.25 shrink-0 items-center rounded-(--baton-radius-thumbnail) bg-accent-surface px-1.75 font-mono text-stream-timestamp font-semibold text-accent-subtle stream-steered-label">
-              {t('steered')}
-            </span>
-          )
-        }
-      />
     </ConversationMessage>
   );
 });

@@ -2,6 +2,7 @@ import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { Button } from '../button/button';
 import { ComposerAttachmentCard } from './composer-attachment-card';
 import { ComposerAttachmentMediaCard } from './composer-attachment-media-card';
 import { resolveAttachmentKind } from './composer-attachment-utils';
@@ -9,16 +10,21 @@ import type { ComposerAttachment } from './conversation-composer-types';
 
 export const ComposerAttachments = memo(function ComposerAttachments({
   items,
+  onRetry,
   onRemove,
   onRestorePaste,
   readOnly,
 }: {
   items: readonly ComposerAttachment[];
+  onRetry?: (id: string) => void;
   onRemove?: (id: string) => void;
   onRestorePaste?: (id: string) => void;
   readOnly: boolean;
 }) {
   const t = useTranslator(uiMessages);
+  const retry = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    onRetry?.(event.currentTarget.value);
+  });
   const remove = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     onRemove?.(event.currentTarget.value);
   });
@@ -49,6 +55,18 @@ export const ComposerAttachments = memo(function ComposerAttachments({
                 onRemove={removeHandler}
                 onRestore={restoreHandler}
               />
+            )}
+            {item.uploadFailed && onRetry && !readOnly && (
+              <Button
+                type="button"
+                size="compact"
+                variant="ghost"
+                value={item.id}
+                aria-label={t('composerRetryUploadNamed', { name: item.name })}
+                onClick={retry}
+              >
+                {t('composerRetryUpload')}
+              </Button>
             )}
           </li>
         );

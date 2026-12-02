@@ -270,6 +270,8 @@ export function createHarness(
       read: () => undefined,
       save: () => {},
       remove: () => {},
+      readOutbox: () => [],
+      writeOutbox: () => {},
     })
     .registerInstance(IDaemonStreamService, {
       _serviceBrand: undefined,

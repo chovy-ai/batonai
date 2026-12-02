@@ -1,16 +1,18 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useConversationListSelection, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Banner,
   Button,
+  ConversationListSelection,
   ConversationSidebarHeader,
-  EmptyState,
-  Skeleton,
+  ConversationSidebarSearch,
+  formatConversationDraftPreview,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
+import { useConversationArchiveSelection } from './conversation-archive-feedback';
 import { ConversationImportDialog } from './conversation-import-dialog';
 import { ConversationListBuckets } from './conversation-list-buckets';
 import {
@@ -18,21 +20,25 @@ import {
   type ConversationGroupMode,
   type ConversationSortMode,
   collectSectionEntries,
+  type FlatSessionEntry,
 } from './conversation-list-entries';
-import { ConversationListRow } from './conversation-list-row';
+import { ConversationListResults } from './conversation-list-results';
 import { ConversationListToolbarActions } from './conversation-list-toolbar';
+import { useConversationListExpansion } from './use-conversation-list-expansion';
 
 interface ConversationListProps {
-  readonly tabScope: object;
   readonly selectedId?: string;
+  readonly draftKey?: string;
+  readonly onResumeDraft: () => void;
   readonly projectFilter?: string;
   readonly onOpen: (id: string) => void;
   readonly onOpenInTab?: (id: string) => void;
   readonly onNewConversation: (directory?: string) => void;
 }
-
 export const ConversationList = observer(function ConversationList({
   selectedId,
+  draftKey,
+  onResumeDraft,
   projectFilter,
   onOpen,
   onOpenInTab,
@@ -42,57 +48,89 @@ export const ConversationList = observer(function ConversationList({
   const service = useService(IAgentConversationService);
   const [sortMode, setSortMode] = useState<ConversationSortMode>('updated');
   const [filterMode, setFilterMode] = useState<ConversationFilterMode>('all');
-  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('none');
+  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('status');
   const [importOpen, setImportOpen] = useState(false);
-
+  const {
+    query,
+    changeQuery,
+    searching,
+    workingOpen,
+    archivedOpen,
+    setWorkingOpen,
+    setArchivedOpen,
+  } = useConversationListExpansion(service);
+  const selection = useConversationListSelection(changeQuery);
   const openImport = usePersistCallback(() => {
     setImportOpen(true);
     service.loadNativeHistory();
   });
   const addProject = usePersistCallback(() => void service.chooseProjectFolder());
   const retry = usePersistCallback(() => service.retryList());
-  const clearFilters = usePersistCallback(() => setFilterMode('all'));
-
-  const { ids, summaries, status, error, hiddenProjects, projects, sections, sectionExpansion } =
-    service.list;
-  const activeProject = useMemo(
-    () => (projectFilter ? projects.find(({ id }) => id === projectFilter) : undefined),
-    [projectFilter, projects],
-  );
+  const clearFilters = usePersistCallback(() => {
+    changeQuery('');
+    setFilterMode('all');
+  });
+  const { ids, summaries, status, error, hiddenProjects, projects, sections } = service.list;
+  const activeProject = projects.find(({ id }) => id === projectFilter);
   const newConversation = usePersistCallback(() => onNewConversation(activeProject?.path));
   const restore = usePersistCallback((id: string) => service.setProjectHidden(id, false));
-
-  const { completedItems, workingItems, archivedItems } = useMemo(
-    () =>
-      collectSectionEntries(sections, summaries, {
-        projectFilter,
-        sortMode,
-        filterMode,
-        groupMode,
-        unassignedProjectTitle: t('unassignedProject'),
-      }),
-    [filterMode, groupMode, projectFilter, sections, sortMode, summaries, t],
+  const { completedItems, pinnedItems, workingItems, archivedItems } = collectSectionEntries(
+    sections,
+    summaries,
+    {
+      projectFilter,
+      sortMode,
+      filterMode,
+      groupMode,
+      query,
+      unassignedProjectTitle: t('unassignedProject'),
+    },
   );
-
-  const workingOpen = sectionExpansion.working ?? true;
-  const setWorkingOpen = usePersistCallback((open: boolean) =>
-    service.setSectionExpanded('working', open),
-  );
-  const archivedOpen = sectionExpansion.archived === true;
-  const setArchivedOpen = usePersistCallback((open: boolean) =>
-    service.setSectionExpanded('archived', open),
+  const { changeArchive, canArchive, canRestore } = useConversationArchiveSelection(
+    service,
+    selection.selected,
+    selection.clear,
   );
   const showLoading = status === 'loading' && ids.length === 0;
-  const hasAny = completedItems.length + workingItems.length + archivedItems.length > 0;
-
+  const draftMatches =
+    draftKey && (filterMode === 'all' || service.draft(draftKey)?.provider === filterMode);
+  const draft =
+    !searching && draftMatches
+      ? formatConversationDraftPreview(service.draftPreview(draftKey))
+      : undefined;
+  const hasAny =
+    draft !== undefined ||
+    completedItems.length + pinnedItems.length + workingItems.length + archivedItems.length > 0;
+  const renderBucket = (
+    kind: 'working' | 'archived',
+    items: readonly FlatSessionEntry[],
+    open: boolean,
+    onOpenChange: (open: boolean) => void,
+  ) =>
+    !showLoading &&
+    items.length > 0 && (
+      <ConversationListBuckets
+        kind={kind}
+        items={items}
+        open={open}
+        selectedId={selectedId}
+        onOpenChange={onOpenChange}
+        onOpen={onOpen}
+        onOpenInTab={onOpenInTab}
+        selection={selection.selected}
+        onChangeSelectedArchive={changeArchive}
+      />
+    );
   return (
     <aside
       aria-label={t('conversationListRegion')}
+      ref={selection.ref}
+      onClickCapture={selection.onClickCapture}
+      onKeyDown={selection.onKeyDown}
       className="flex size-full min-h-0 min-w-0 flex-col bg-background"
     >
       <ConversationSidebarHeader
         title={t('conversationsTitle')}
-        onNewConversation={newConversation}
         actions={
           <ConversationListToolbarActions
             sortMode={sortMode}
@@ -107,6 +145,11 @@ export const ConversationList = observer(function ConversationList({
             onRestoreProject={restore}
           />
         }
+      />
+      <ConversationSidebarSearch
+        value={query}
+        onValueChange={changeQuery}
+        onCreate={newConversation}
       />
       <ConversationImportDialog
         open={importOpen}
@@ -126,71 +169,32 @@ export const ConversationList = observer(function ConversationList({
         />
       )}
       <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto">
-        <div className="px-2 pb-1.5">
-          {showLoading && (
-            <div role="status" aria-label={t('loadingConversations')} className="grid gap-2 p-2">
-              <Skeleton shape="row" />
-              <Skeleton shape="row" />
-              <Skeleton shape="row" />
-            </div>
-          )}
-          {!showLoading && completedItems.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              {completedItems.map((item) => (
-                <ConversationListRow
-                  key={item.id}
-                  conversationId={item.id}
-                  projectTitle={item.projectTitle}
-                  projectPath={item.projectPath}
-                  projectIconDataUrl={item.projectIconDataUrl}
-                  isDefaultProject={item.isDefaultProject}
-                  selected={item.id === selectedId}
-                  onOpen={onOpen}
-                  onOpenInTab={onOpenInTab}
-                />
-              ))}
-            </div>
-          )}
-          {!showLoading && status === 'ready' && !hasAny && (
-            <EmptyState
-              title={filterMode !== 'all' ? t('noMatchingConversations') : t('noConversationsYet')}
-              action={
-                filterMode !== 'all' ? (
-                  <Button size="sm" variant="outline" onClick={clearFilters}>
-                    {t('clearFilters')}
-                  </Button>
-                ) : (
-                  <Button size="sm" onClick={newConversation}>
-                    {t('newConversation')}
-                  </Button>
-                )
-              }
-            />
-          )}
-        </div>
-        {!showLoading && workingItems.length > 0 && (
-          <ConversationListBuckets
-            kind="working"
-            items={workingItems}
-            open={workingOpen}
-            selectedId={selectedId}
-            onOpenChange={setWorkingOpen}
-            onOpen={onOpen}
-            onOpenInTab={onOpenInTab}
-          />
-        )}
-      </div>
-      {!showLoading && archivedItems.length > 0 && (
-        <ConversationListBuckets
-          kind="archived"
-          items={archivedItems}
-          open={archivedOpen}
+        <ConversationListResults
+          showLoading={showLoading}
+          draft={draft}
+          empty={status === 'ready' && !hasAny}
+          filtered={searching || filterMode !== 'all'}
+          pinnedItems={pinnedItems}
+          completedItems={completedItems}
           selectedId={selectedId}
-          onOpenChange={setArchivedOpen}
           onOpen={onOpen}
           onOpenInTab={onOpenInTab}
+          onResumeDraft={onResumeDraft}
+          clearFilters={clearFilters}
+          onNewConversation={newConversation}
+          selection={selection.selected}
+          onChangeSelectedArchive={changeArchive}
         />
-      )}
+        {renderBucket('working', workingItems, workingOpen, setWorkingOpen)}
+      </div>
+      {renderBucket('archived', archivedItems, archivedOpen, setArchivedOpen)}
+      <ConversationListSelection
+        count={selection.selected.size}
+        active={canArchive}
+        archived={canRestore}
+        onClear={selection.clear}
+        onChangeArchive={changeArchive}
+      />
     </aside>
   );
 });

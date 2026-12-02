@@ -37,9 +37,9 @@ export class FileDataService extends Disposable implements IFileDataService {
     return parse(fileRefSchema, result);
   }
 
-  async importFile(path: string) {
+  async importFile(path: string, signal?: AbortSignal) {
     const client = await this.transport.createClient(FileService);
-    return mapFile(required(await client.importFile({ path })).file);
+    return mapFile(required(await client.importFile({ path }, { signal })).file);
   }
 
   async readFile(fileId: string, signal: AbortSignal): Promise<Blob> {

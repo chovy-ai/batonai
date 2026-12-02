@@ -177,18 +177,24 @@ function writeInteraction(
     replace &&
     (existing.interaction.status === 'pending' || interaction.status !== 'pending')
   ) {
+    const newlyDetached = interaction.detached && !existing.interaction.detached;
     existing.interaction =
       interaction.detached || !existing.interaction.detached
         ? interaction
         : { ...interaction, detached: true };
-    if (interaction.status !== 'pending') {
+    if (interaction.status !== 'pending' || newlyDetached) {
       existing.answering = false;
       existing.error = undefined;
+      existing.questionIndex = 0;
+      existing.questionDraft.clear();
+      if (model.selectedQuestionId === interaction.interactionId) {
+        model.selectedQuestionId = undefined;
+      }
     }
   }
   if (
     turn &&
-    ((interaction.kind === 'question' && seq !== undefined) || interaction.detached) &&
+    (seq !== undefined || replace) &&
     !turn.entries.some(
       (entry) => entry.type === 'interaction' && entry.id === interaction.interactionId,
     )

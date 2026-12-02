@@ -1,4 +1,4 @@
-import { Checkbox as CheckboxPrimitive, RadioGroup as Primitive } from 'radix-ui';
+import { RadioGroup as Primitive } from 'radix-ui';
 import { type KeyboardEvent, type MouseEvent, memo, type ReactNode } from 'react';
 import { formatQuestionChoice } from '../../format';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
@@ -6,6 +6,7 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Check } from '../../icons';
 import { cn } from '../../lib/cn';
+import { ConversationQuestionCheck } from './conversation-question-check';
 
 export interface ConversationQuestionChoice {
   readonly value: string;
@@ -20,6 +21,7 @@ export interface ConversationQuestionChoicesProps {
   readonly selected: readonly string[];
   readonly multiSelect?: boolean;
   readonly disabled?: boolean;
+  readonly showShortcuts?: boolean;
   readonly actions?: ReactNode;
   readonly onToggle: (value: string) => void;
   readonly onConfirm?: () => void;
@@ -33,7 +35,6 @@ function renderChoiceContent(
   index: number,
   active: boolean,
   recommendedLabel: string,
-  multiSelect = false,
 ) {
   const { label, recommended: marked } = formatQuestionChoice(option.label);
   const recommended = option.recommended || marked;
@@ -48,23 +49,13 @@ function renderChoiceContent(
             : 'bg-background text-muted-foreground ring-shadow-control forced-colors:border forced-colors:border-control',
         )}
       >
-        <span className="translate-y-[0.1px]">
-          {multiSelect ? active && <Check size={12} /> : index + 1}
-        </span>
+        <span className="translate-y-[0.1px]">{index + 1}</span>
       </span>
       <span className="grid min-w-0 flex-1 gap-0.5">
         <span
           className={cn(
-            'min-w-31.5 wrap-anywhere',
-            !multiSelect && '-translate-y-[1.1px]',
-            multiSelect && (active ? 'question-heading-baseline' : 'translate-y-[0.4px]'),
-            active
-              ? multiSelect
-                ? 'font-medium'
-                : 'font-semibold'
-              : multiSelect
-                ? 'font-normal text-muted-foreground'
-                : 'font-medium',
+            'min-w-31.5 -translate-y-[1.1px] wrap-anywhere',
+            active ? 'font-semibold' : 'font-medium',
           )}
         >
           {label}
@@ -75,16 +66,14 @@ function renderChoiceContent(
           </span>
         )}
       </span>
-      {(recommended || (active && !multiSelect)) && (
+      {(recommended || active) && (
         <span className="ms-auto flex shrink-0 items-center gap-2">
           {recommended && (
             <span className="flex h-5.5 items-center rounded-(--baton-radius-thumbnail) bg-accent-surface px-2 text-stream-timestamp font-medium text-accent-subtle">
               <span className="-translate-y-[0.1px]">{recommendedLabel}</span>
             </span>
           )}
-          {active && !multiSelect && (
-            <Check size={14} aria-hidden="true" className="shrink-0 text-foreground" />
-          )}
+          {active && <Check size={14} aria-hidden="true" className="shrink-0 text-foreground" />}
         </span>
       )}
     </>
@@ -97,6 +86,7 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
   selected,
   multiSelect = false,
   disabled = false,
+  showShortcuts = false,
   onToggle,
   onConfirm,
   actions,
@@ -112,7 +102,7 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
   const confirm = usePersistCallback((event: KeyboardEvent<HTMLElement>) => {
     if (
       disabled ||
-      !onConfirm ||
+      event.repeat ||
       event.key !== 'Enter' ||
       event.defaultPrevented ||
       event.nativeEvent.isComposing ||
@@ -125,9 +115,14 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
     ) {
       return;
     }
-    // Radio/checkbox primitives reserve Enter; confirm before their default key handler.
-    event.preventDefault();
-    onConfirm();
+    // The checkbox primitive reserves Enter. Handle it before the native key handler.
+    if (onConfirm) {
+      event.preventDefault();
+      onConfirm();
+    } else if (multiSelect && event.target.dataset.option) {
+      event.preventDefault();
+      onToggle(event.target.dataset.option);
+    }
   });
 
   if (options.length === 0) {
@@ -140,28 +135,19 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
         data-slot="conversation-question-choices"
         aria-label={label}
         onKeyDownCapture={confirm}
-        className="@container m-0 grid min-w-0 grid-cols-1 @sm:grid-cols-2 gap-x-2.5 gap-y-2 border-0 p-0"
+        className="m-0 grid min-w-0 grid-cols-1 border-0 p-0"
       >
-        {options.map((option, index) => {
-          const active = selected.includes(option.value);
-          return (
-            <CheckboxPrimitive.Root
-              key={option.value}
-              type="button"
-              checked={active}
-              data-option={option.value}
-              data-active={active || undefined}
-              disabled={disabled}
-              onClick={handleMultiClick}
-              className={cn(
-                choiceRowClass,
-                'min-h-7.5 gap-2 rounded-(--baton-radius-question-action) bg-background px-2.5 py-0 text-stream-label ring-shadow-divider [&>span:first-child]:size-4 [&>span:first-child]:rounded-sm [&:nth-last-of-type(1):nth-of-type(odd)]:col-span-full',
-              )}
-            >
-              {renderChoiceContent(option, index, active, recommendedLabel, true)}
-            </CheckboxPrimitive.Root>
-          );
-        })}
+        {options.map((option, index) => (
+          <ConversationQuestionCheck
+            key={option.value}
+            option={option}
+            checked={selected.includes(option.value)}
+            disabled={disabled}
+            shortcut={showShortcuts && index < 9 ? index + 1 : undefined}
+            recommendedLabel={recommendedLabel}
+            onClick={handleMultiClick}
+          />
+        ))}
         {actions && (
           <div className="col-span-full mt-0.25 flex h-10 items-center justify-end px-0.5 ring-shadow-divider-top">
             {actions}

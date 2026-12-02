@@ -1,10 +1,16 @@
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { EmptyDispose } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
-import { IFileDataService, type SessionComposerDraft } from '@batonai/data-service';
+import {
+  type Answer,
+  IFileDataService,
+  type Interaction,
+  type SessionComposerDraft,
+} from '@batonai/data-service';
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { expect, it, vi } from 'vitest';
 import { envelope, turn } from '../../test-support/session-fixture.test';
+import { createHarness, deferred } from '../../test-support/session-runtime.test';
 import {
   ISessionBaseService,
   type ISessionSource,
@@ -78,6 +84,36 @@ it('shares holds, suspends without losing the model and catches up when reopened
   expect(service.session('a')).toBeUndefined();
   third.dispose();
   container.dispose();
+});
+it('holds live state until the connection and the missed event read recover', async () => {
+  const { service, source, topics, status, data, dispose } = createHarness();
+  try {
+    const hold = service.open('chat', { source: source('chat') });
+    topics.get('chat')?.ready.resolve(true);
+    expect(await service.ready('chat')).toBe(true);
+    status.fire('disconnected');
+    expect(service.session('chat')?.sync.status).toBe('catching_up');
+    expect(await service.ready('chat')).toBe(false);
+    const replay = deferred<Awaited<ReturnType<ISessionSource['listEvents']>>>();
+    data.listEvents.mockReturnValueOnce(replay.promise);
+    status.fire('connected');
+    expect(service.session('chat')?.sync.status).toBe('catching_up');
+    status.fire('disconnected');
+    replay.resolve({ events: [], lastSeq: 0 });
+    expect(await service.ready('chat')).toBe(false);
+    data.listEvents.mockResolvedValueOnce({
+      events: [{ ...envelope(1), type: 'turn.started', payload: turn }],
+      lastSeq: 1,
+    });
+    status.fire('connected');
+    expect(await service.ready('chat')).toBe(true);
+    expect(service.session('chat')?.seq).toBe(1);
+    expect(data.getConversation).toHaveBeenCalledOnce();
+    expect(data.listEvents).toHaveBeenCalledTimes(2);
+    hold.dispose();
+  } finally {
+    dispose();
+  }
 });
 it('ignores commands for absent capabilities and missing instances', async () => {
   const { container, service } = harness();
@@ -244,6 +280,75 @@ it('preserves mention identity through queue editing and restoring the original 
     container.dispose();
   }
 });
+it('keeps a quoted selection in its draft and submits it as a Markdown quote', () => {
+  const { container, service } = harness();
+  try {
+    service.initComposer('chat', {});
+    service.setComposerText('chat', 'My reply');
+    service.setComposerQuote('chat', '  Selected line\nNext line  ');
+    const draft = service.captureComposer('chat');
+    service.initComposer('other', {});
+    expect(service.composer('other').quote).toBeUndefined();
+    service.releaseComposer('chat');
+    service.initComposer('chat', { store: { read: () => draft, save() {}, remove() {} } });
+    expect(service.composer('chat').text).toBe('My reply');
+    expect(service.stageComposer('chat')?.text).toBe('> Selected line\n> Next line\n\nMy reply');
+    expect(service.composer('chat').quote).toBeUndefined();
+  } finally {
+    container.dispose();
+  }
+});
+
+it('retains unfinished uploads across composer holds and retries the same file', async () => {
+  const { container, service } = harness();
+  const files = getService(container, IFileDataService);
+  const file = new File(['image'], 'review.png', { type: 'image/png' });
+  const stored = { fileId: 'file-1', name: file.name, mimeType: file.type, size: file.size };
+  const failure = deferred<typeof stored>();
+  const upload = vi.mocked(files.upload);
+  upload.mockReturnValueOnce(failure.promise).mockResolvedValueOnce(stored);
+  let saved: SessionComposerDraft | undefined;
+  const options = {
+    store: {
+      read: () => saved,
+      save: (_key: string, draft: SessionComposerDraft) => {
+        saved = draft;
+      },
+      remove() {},
+    },
+  };
+  try {
+    const first = service.initComposer('chat', options);
+    service.addComposerFiles('chat', [file]);
+    const [attachment] = service.composer('chat').attachmentList;
+    if (!attachment) {
+      throw new Error('Expected an uploading attachment');
+    }
+    first.dispose();
+    expect(upload.mock.calls[0]?.[1].signal?.aborted).toBe(false);
+    failure.reject(new Error('Connection lost'));
+    await Promise.resolve();
+    const second = service.initComposer('chat', options);
+    expect(service.composer('chat').attachmentList).toMatchObject([
+      { key: attachment.key, status: 'error', error: { message: 'Connection lost' } },
+    ]);
+    expect(service.canSendComposer('chat')).toBe(false);
+    service.retryComposerAttachment('chat', attachment.key);
+    service.retryComposerAttachment('chat', attachment.key);
+    second.dispose();
+    await Promise.resolve();
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(upload.mock.calls[1]?.[0]).toBe(file);
+    expect(saved?.files).toEqual([stored]);
+    service.initComposer('chat', options);
+    expect(service.canSendComposer('chat')).toBe(true);
+    expect(service.composer('chat').attachmentList).toMatchObject([
+      { status: 'ready', file: stored },
+    ]);
+  } finally {
+    container.dispose();
+  }
+});
 it('keeps the original composer when moving its persisted draft fails', () => {
   const { container, service } = harness();
   try {
@@ -381,3 +486,151 @@ it.each(['agent-session:chat', 'delegation:task'])(
     }
   },
 );
+
+it.each(['conversation:chat', 'agent-session:chat'])(
+  'keeps ordinary question progress across route holds and clears it at resolution in %s',
+  async (key) => {
+    const { container, service } = harness();
+    const data = source();
+    const question: Interaction = {
+      interactionId: 'question',
+      turnId: turn.turnId,
+      kind: 'question',
+      status: 'pending',
+      detached: false,
+      createdAt: turn.startedAt,
+      request: {
+        questions: [
+          {
+            id: 'note',
+            header: '',
+            text: 'Note?',
+            options: [],
+            allowOther: true,
+            secret: false,
+            multiSelect: false,
+          },
+          {
+            id: 'secret',
+            header: '',
+            text: 'Secret?',
+            options: [],
+            allowOther: true,
+            secret: true,
+            multiSelect: false,
+          },
+        ],
+      },
+    };
+    data.load.mockResolvedValue({
+      turns: [{ turn, messages: [], events: [], interactions: [question] }],
+      hasOlderTurns: false,
+      lastSeq: 0,
+    });
+    let receive: ((push: SessionPush) => void) | undefined;
+    data.subscribe.mockImplementation((listener) => {
+      receive = listener;
+      return { ready: Promise.resolve(true), dispose() {} };
+    });
+    try {
+      const first = service.open(key, { source: data });
+      await service.ready(key);
+      const session = service.session(key);
+      const entry = session?.interactions.get('question');
+      expect(session?.turns.get(turn.turnId)?.rows).toContainEqual({
+        type: 'interaction',
+        id: 'question',
+      });
+      const draft = { selected: [], custom: 'a note with a trailing space ' };
+      service.setQuestionDraft(key, 'question', 'note', draft);
+      service.setQuestionDraft(key, 'question', 'secret', { selected: [], custom: 'ephemeral' });
+      service.setQuestionIndex(key, 'question', 1);
+      expect(service.send(key, { text: 'normal draft', files: [], paths: [] })).toBe(false);
+      first.dispose();
+      service.open(key, { source: data });
+      await service.ready(key);
+      expect(entry?.questionIndex).toBe(1);
+      expect(entry?.questionDraft.get('note')).toEqual(draft);
+      expect(entry?.questionDraft.has('secret')).toBe(false);
+      let reject!: (cause: Error) => void;
+      data.answerInteraction.mockImplementationOnce(
+        () =>
+          new Promise((_, rejectResponse) => {
+            reject = rejectResponse;
+          }),
+      );
+      service.answer(key, 'question', { status: 'cancelled' });
+      service.answer(key, 'question', { status: 'cancelled' });
+      expect(data.answerInteraction).toHaveBeenCalledTimes(1);
+      receive?.({
+        fromSeq: 1,
+        toSeq: 1,
+        events: [
+          {
+            ...envelope(1),
+            type: 'interaction.resolved',
+            payload: { ...question, status: 'answered' },
+          },
+        ],
+      });
+      reject(new Error('RPC reply arrived after the resolution push'));
+      await Promise.resolve();
+      expect(entry?.error).toBeUndefined();
+      expect(entry?.questionDraft.size).toBe(0);
+      expect(session?.activeQuestionId).toBeUndefined();
+    } finally {
+      container.dispose();
+    }
+  },
+);
+
+it('only opens a detached question on explicit selection and never asks again for its secret', async () => {
+  const { container, service } = harness();
+  const data = source();
+  const requestedQuestion = {
+    id: 'note',
+    header: '',
+    text: 'Note?',
+    options: [],
+    allowOther: true,
+    secret: false,
+    multiSelect: false,
+  };
+  const question: Interaction = {
+    interactionId: 'note',
+    turnId: turn.turnId,
+    kind: 'question',
+    status: 'pending',
+    detached: true,
+    createdAt: turn.startedAt,
+    request: { questions: [requestedQuestion] },
+  };
+  const secret: Interaction = {
+    ...question,
+    interactionId: 'secret',
+    request: { questions: [{ ...requestedQuestion, id: 'secret', secret: true }] },
+  };
+  data.load.mockResolvedValue({
+    lastSeq: 0,
+    hasOlderTurns: false,
+    turns: [{ turn, messages: [], events: [], interactions: [secret, question] }],
+  });
+  try {
+    service.open('chat', { source: data });
+    await service.ready('chat');
+    const session = service.session('chat');
+    expect(session?.activeQuestionId).toBeUndefined();
+    expect(session?.pendingQuestionIds).toEqual(['note']);
+    service.selectQuestion('chat', 'secret');
+    service.answer('chat', 'secret', { status: 'answered', answers: { secret: ['fixture'] } });
+    expect(session?.activeQuestionId).toBeUndefined();
+    expect(data.answerInteraction).not.toHaveBeenCalled();
+    service.selectQuestion('chat', 'note');
+    expect(session?.activeQuestionId).toBe('note');
+    const answer: Answer = { status: 'answered', answers: { note: ['ordinary note'] } };
+    service.answer('chat', 'note', answer);
+    expect(data.answerInteraction).toHaveBeenCalledWith('note', answer);
+  } finally {
+    container.dispose();
+  }
+});

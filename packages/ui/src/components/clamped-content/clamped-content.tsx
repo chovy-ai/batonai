@@ -8,22 +8,33 @@ import { Button } from '../button/button';
 
 export interface ClampedContentProps {
   children: ReactNode;
-  height?: 'compact' | 'document' | 'instructions';
+  height?: 'compact' | 'document' | 'instructions' | 'message';
   expandLabel?: string;
+  /** Temporarily exposes all content, independently of the reader's disclosure choice. */
+  reveal?: boolean;
 }
+
+const collapsedHeight = {
+  compact: 'max-h-24',
+  document: 'max-h-80',
+  instructions: 'max-h-25',
+  message: 'max-h-44',
+};
 
 export const ClampedContent = memo(function ClampedContent({
   children,
   height = 'compact',
   expandLabel,
+  reveal = false,
 }: ClampedContentProps) {
   const t = useTranslator(uiMessages);
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [disclosed, setDisclosed] = useState(false);
+  const expanded = reveal || disclosed;
   const [overflow, setOverflow] = useState(false);
-  const toggle = usePersistCallback(() => setExpanded((value) => !value));
+  const toggle = usePersistCallback(() => setDisclosed((value) => !value));
 
   useLayoutEffect(() => {
     const outer = viewport.current;
@@ -46,8 +57,10 @@ export const ClampedContent = memo(function ClampedContent({
     <div
       data-slot="clamped-content"
       className={cn(
-        'relative rounded-xl ring-shadow',
-        height === 'instructions' ? 'bg-group px-5 py-2.25' : 'bg-card px-4 py-3',
+        'relative min-w-0',
+        height !== 'message' && 'rounded-xl ring-shadow',
+        height === 'instructions' && 'bg-group px-5 py-2.25',
+        (height === 'compact' || height === 'document') && 'bg-card px-4 py-3',
       )}
     >
       {height === 'instructions' && (
@@ -60,12 +73,8 @@ export const ClampedContent = memo(function ClampedContent({
         id={id}
         ref={viewport}
         className={cn(
-          !expanded &&
-            (height === 'document'
-              ? 'max-h-80 overflow-clip'
-              : height === 'instructions'
-                ? 'max-h-25 overflow-clip'
-                : 'max-h-24 overflow-clip'),
+          !expanded && 'overflow-clip',
+          !expanded && collapsedHeight[height],
           overflow &&
             !expanded &&
             (height === 'instructions' ? 'mask-instructions' : 'mask-b-from-65%'),
@@ -75,7 +84,7 @@ export const ClampedContent = memo(function ClampedContent({
           {children}
         </div>
       </div>
-      {overflow && (
+      {overflow && !reveal && (
         <div
           className={
             height === 'instructions' ? 'relative top-px mt-4.5 flex h-5 items-start' : 'mt-1'

@@ -18,6 +18,7 @@ import { conversationMessages } from '../i18n';
 export const ConversationQueueItem = observer(function ConversationQueueItem({
   id,
   sessionKey,
+  readOnly,
   editing = false,
   locked: inputLocked = false,
   saving = false,
@@ -48,23 +49,30 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
   const switching = queue?.prioritySubmissionId === id;
   const submission = service.session(sessionKey)?.submissions.get(id);
   const item = submission?.item;
-  const locked = blocked || inputLocked;
+  const locked = readOnly || blocked || inputLocked;
+  const running = Boolean(session?.activeTurnId);
   const labels = useMemo(
     () => ({
-      send: switching ? t('queueSwitching') : t('queueSendNow'),
+      send: switching
+        ? t('queueSwitching')
+        : running
+          ? t('queueInterruptAndSend')
+          : t('queueSendNow'),
       edit: t('edit'),
       remove: t('queueCancel'),
       more: t('queueMoreActions'),
       editing: t('queueEditing'),
       cancel: t('queueEditCancel'),
     }),
-    [switching, t],
+    [switching, running, t],
   );
   const editable = Boolean(item);
   const paused = service.session(sessionKey)?.queue.paused;
   const pause = usePersistCallback(() => service.pauseQueue(sessionKey));
   const resume = usePersistCallback(() => service.resumeQueue(sessionKey));
-  const sendNow = usePersistCallback(() => service.sendQueuedNow(sessionKey, id, revision));
+  const sendNow = usePersistCallback(() =>
+    service.sendQueuedNow(sessionKey, id, revision, session?.activeTurnId),
+  );
   const edit = usePersistCallback(async () => {
     if (await service.editQueued(sessionKey, id, revision)) {
       onEdit();
@@ -119,23 +127,26 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
         text={item?.text || item?.files[0]?.name || item?.paths[0]?.path || t('queueItemFallback')}
         editing={editing}
         dragHandle={
-          <span className="flex shrink-0 opacity-45 motion-safe:transition-opacity group-hover:opacity-90 group-focus-within:opacity-90">
-            <Button
-              size="icon-xs"
-              variant="subtle"
-              draggable={!locked && Boolean(previousId || nextId)}
-              disabled={locked || (!previousId && !nextId)}
-              aria-label={t('queueDragReorder')}
-              data-submission-id={id}
-              onDragStart={onDragStart}
-              onDragEnd={onDragEnd}
-              tabIndex={-1}
-            >
-              <GripVertical size={13} />
-            </Button>
-          </span>
+          !readOnly && (
+            <span className="flex shrink-0 opacity-45 motion-safe:transition-opacity group-hover:opacity-90 group-focus-within:opacity-90">
+              <Button
+                size="icon-xs"
+                variant="subtle"
+                draggable={!locked && Boolean(previousId || nextId)}
+                disabled={locked || (!previousId && !nextId)}
+                aria-label={t('queueDragReorder')}
+                data-submission-id={id}
+                onDragStart={onDragStart}
+                onDragEnd={onDragEnd}
+                tabIndex={-1}
+              >
+                <GripVertical size={13} />
+              </Button>
+            </span>
+          )
         }
         footer={
+          !readOnly &&
           editable && (
             <ConversationQueuedMessageActions
               blocked={editing ? saving : locked}

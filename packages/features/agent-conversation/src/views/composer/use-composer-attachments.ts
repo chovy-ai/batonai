@@ -22,6 +22,7 @@ export function useComposerAttachments(
         charCount: item.charCount,
         previewUrl: item.previewUrl,
         duration: item.duration,
+        uploadFailed: item.status === 'error',
       })),
       ...pathEntries.map(([key, path]) => ({ id: key, name: path.path })),
     ],

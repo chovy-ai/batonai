@@ -120,6 +120,9 @@ export class AgentService extends Disposable implements IAgentService {
   newChat(id: string) {
     return this.chatManager.draft(id);
   }
+  chatDraftPreview(agentId: string, sessionId?: string) {
+    return this.chatManager.draftPreview(agentId, sessionId);
+  }
   openChats(id: string) {
     return this.chatManager.openList(id);
   }
@@ -129,17 +132,29 @@ export class AgentService extends Disposable implements IAgentService {
   openNewChat(id: string) {
     return this.chatManager.openNew(id);
   }
+  chatSession(id: string) {
+    return this.chatManager.session(id);
+  }
+  isChatMissing(id: string): boolean {
+    return this.chatManager.isMissing(id);
+  }
+  retryChat(id: string): void {
+    this.chatManager.retry(id);
+  }
   chooseChatDirectory(id: string) {
     return this.chatManager.chooseDirectory(id);
   }
-  startChat(id: string, cwd: string, item?: SubmitItem) {
-    return this.chatManager.startChat(id, cwd, item);
+  startChat(id: string, cwd: string, item?: SubmitItem, createAgain?: boolean) {
+    return this.chatManager.startChat(id, cwd, item, createAgain);
+  }
+  setChatQuote(sessionId: string, text: string): void {
+    this.chatManager.setQuote(sessionId, text);
   }
   renameChat(agentId: string, id: string, title: string): void {
     void this.chatManager.change(agentId, id, { title });
   }
-  archiveChat(agentId: string, id: string, archived: boolean): void {
-    void this.chatManager.change(agentId, id, { archived });
+  archiveChat(agentId: string, id: string, archived: boolean): Promise<string | undefined> {
+    return this.chatManager.change(agentId, id, { archived });
   }
   deleteChat(agentId: string, id: string): void {
     void this.chatManager.remove(agentId, id);

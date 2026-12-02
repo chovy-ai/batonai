@@ -104,6 +104,29 @@ function StreamPanels() {
 }
 export const Panels: StoryObj = { render: () => <StreamPanels /> };
 
+export const ApprovalLocations: StoryObj = {
+  render: () => (
+    <div className="baton-conversation mx-auto grid w-full max-w-3xl gap-4 p-4">
+      <ConversationApproval
+        inline
+        title="Run validation"
+        command="pnpm test"
+        answering
+        onApprove={() => {}}
+        onDecline={() => {}}
+      />
+      <ConversationApproval
+        title="Run validation"
+        command="pnpm test"
+        error="Could not send the decision. Try again."
+        onApprove={() => {}}
+        onDecline={() => {}}
+      />
+      <ConversationApproval inline title="Read-only request" command="pnpm test" />
+    </div>
+  ),
+};
+
 export const AttachedPaths: StoryObj = {
   render: () => (
     <div className="baton-conversation p-4">

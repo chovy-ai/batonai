@@ -1,171 +1,138 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  type ConversationQuestionChoice,
-  ConversationQuestionChoices,
-  Input,
-} from '@batonai/ui/components';
-import { ListChecks, Lock, Question } from '@batonai/ui/icons';
+import { Collapsible, ConversationQuestionChoices, Input } from '@batonai/ui/components';
+import { ChevronDown, ChevronRight, Lock, Question } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type ChangeEvent, type ReactNode, useMemo } from 'react';
-import { ISessionBaseService } from '../../session-base/session-base.interface';
+import { type ChangeEvent, useMemo } from 'react';
+import { ISessionBaseService, type QuestionDraft } from '../../session-base/session-base.interface';
 import { conversationMessages } from '../i18n';
-import { useQuestionShortcuts } from './use-question-shortcuts';
-
-interface ConversationQuestionFieldProps {
-  readonly sessionKey: string;
-  readonly interactionId: string;
-  readonly questionId: string;
-  readonly answer?: readonly string[];
-  readonly enableDigitShortcuts?: boolean;
-  readonly inlineActions?: ReactNode;
-  readonly onChange: (questionId: string, value: readonly string[]) => void;
-  readonly onConfirm?: () => void;
-}
-
-function questionIcon(secret: boolean, multiSelect: boolean) {
-  return secret ? Lock : multiSelect ? ListChecks : Question;
-}
 
 export const ConversationQuestionField = observer(function ConversationQuestionField({
   sessionKey,
   interactionId,
   questionId,
-  answer,
-  enableDigitShortcuts = false,
-  inlineActions,
-  onChange,
-  onConfirm,
-}: ConversationQuestionFieldProps) {
+  index,
+  expanded,
+  onExpandedChange,
+  draft,
+  disabled,
+  onSelect,
+  onTextChange,
+}: {
+  readonly sessionKey: string;
+  readonly interactionId: string;
+  readonly questionId: string;
+  readonly index: number;
+  readonly expanded: boolean;
+  readonly onExpandedChange: (open: boolean) => void;
+  readonly draft: QuestionDraft;
+  readonly disabled: boolean;
+  readonly onSelect: (value: string) => void;
+  readonly onTextChange: (value: string) => void;
+}) {
   const t = useTranslator(conversationMessages);
-  const entry = useService(ISessionBaseService)
+  const request = useService(ISessionBaseService)
     .session(sessionKey)
-    ?.interactions.get(interactionId);
-  const request = entry?.interaction.request;
-  const question =
-    request && 'questions' in request
-      ? request.questions.find(({ id }) => id === questionId)
-      : undefined;
-  const labels = question?.options.map((option) => option.label) ?? [];
-  const selected = answer?.filter((value) => labels.includes(value)) ?? [];
-  const custom = answer?.filter((value) => !labels.includes(value)).join('\n') ?? '';
-
-  const applySelection = usePersistCallback((values: readonly string[]) => {
-    onChange(
-      questionId,
-      question?.multiSelect && custom.trim() ? [...values, custom.trim()] : values,
-    );
-  });
-
-  const toggleOption = usePersistCallback((optionLabel: string) => {
-    if (!question || entry?.answering) {
-      return;
-    }
-    if (question.multiSelect) {
-      const exists = selected.includes(optionLabel);
-      applySelection(
-        exists ? selected.filter((item) => item !== optionLabel) : [...selected, optionLabel],
-      );
-      return;
-    }
-    onChange(questionId, [optionLabel]);
-  });
-
-  const changeCustom = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const text = event.currentTarget.value;
-    const base = question?.multiSelect ? selected : [];
-    onChange(questionId, text.trim() ? [...base, text.trim()] : base);
-  });
-
-  const confirmInput = useQuestionShortcuts(
-    enableDigitShortcuts,
-    Boolean(entry?.answering),
-    labels,
-    toggleOption,
-    onConfirm,
+    ?.interactions.get(interactionId)?.interaction.request;
+  const questions = request && 'questions' in request ? request.questions : undefined;
+  const question = questions?.[index];
+  const textChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) =>
+    onTextChange(event.currentTarget.value),
   );
-
-  const choiceOptions = useMemo<readonly ConversationQuestionChoice[]>(
+  const choices = useMemo(
     () =>
-      question?.options.map(({ label, description }) => ({
-        value: label,
-        label,
-        description,
-      })) ?? [],
+      question?.options.map(({ label, description }) => ({ value: label, label, description })) ??
+      [],
     [question],
   );
 
-  if (!question) {
+  if (!question || !questions || question.id !== questionId) {
     return null;
   }
-
-  const questions = request && 'questions' in request ? request.questions : [];
-  const position = `${questions.findIndex((item) => item.id === questionId) + 1} / ${questions.length}`;
   const label = question.text || question.header || t('answerFallback');
-  const showCustomInput = question.allowOther || choiceOptions.length === 0;
-  const PromptIcon = questionIcon(question.secret, question.multiSelect);
-  return (
-    <div
-      data-multi={question.multiSelect}
-      data-secret={question.secret}
-      className="@container grid min-w-0 gap-1.75 data-[multi=true]:gap-1.5 data-[secret=true]:gap-2.75"
-    >
-      <div
-        data-secret={question.secret}
-        className="flex min-h-5.5 min-w-0 items-center justify-between gap-2 px-0.5 data-[secret=true]:px-0"
+  const PromptIcon = question.secret ? Lock : Question;
+  const optionsAndInput = (
+    <>
+      <ConversationQuestionChoices
+        label={label}
+        options={choices}
+        selected={draft.selected}
+        multiSelect={question.multiSelect}
+        showShortcuts={question.multiSelect}
+        disabled={disabled}
+        onToggle={onSelect}
+      />
+      {(question.allowOther || choices.length === 0) && (
+        <Input
+          appearance={choices.length ? 'inline' : 'default'}
+          size="sm"
+          aria-label={t('customAnswerAria', { label })}
+          type={question.secret ? 'password' : 'text'}
+          autoComplete={question.secret ? 'off' : undefined}
+          placeholder={t('customAnswerPlaceholder')}
+          value={draft.custom}
+          onChange={textChange}
+          disabled={disabled}
+        />
+      )}
+    </>
+  );
+  const count = t('questionPosition', { current: index + 1, total: questions.length });
+  if (question.multiSelect) {
+    const heading = question.header?.trim();
+    const title = heading && heading !== label ? heading : t('multipleChoice');
+    const Chevron = expanded ? ChevronDown : ChevronRight;
+    return (
+      <Collapsible
+        appearance="plain"
+        open={expanded}
+        onOpenChange={onExpandedChange}
+        showIndicator={false}
+        title={title}
+        subtitle={expanded ? undefined : label}
+        summary={
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 text-caption text-muted-foreground">
+            {questions.length > 1 && (
+              <span aria-hidden="true">
+                {index + 1}/{questions.length}
+              </span>
+            )}
+            <span className="sr-only">{count}</span>
+            <Chevron size={14} aria-hidden="true" />
+          </span>
+        }
       >
-        <p className="flex min-w-0 items-center gap-2 text-stream-label font-semibold text-foreground">
+        <div className="grid min-w-0 gap-1">
+          <p className="px-2 text-label text-foreground" dir="auto">
+            {label}
+          </p>
+          {optionsAndInput}
+        </div>
+      </Collapsible>
+    );
+  }
+  return (
+    <div className="@container grid min-w-0 gap-2">
+      <div className="flex min-h-5.5 min-w-0 items-start justify-between gap-2 px-0.5">
+        <p className="flex min-w-0 items-start gap-2 text-stream-label font-semibold text-foreground">
           <PromptIcon
             size={16}
             aria-hidden="true"
             className="size-4 shrink-0 text-subtle-foreground"
           />
-          <span className="min-w-0 question-heading-baseline wrap-anywhere">{label}</span>
-        </p>
-        {enableDigitShortcuts && choiceOptions.length > 0 && (
-          <span
-            data-multi={question.multiSelect}
-            className="flex h-5.25 w-11 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-stream-chip text-muted-foreground data-[multi=false]:font-semibold data-[multi=true]:rounded-(--baton-radius-thumbnail) data-[multi=true]:w-auto data-[multi=true]:px-2"
-          >
-            <span className="question-key-baseline">
-              {question.multiSelect ? t('multiSelect') : position}
-            </span>
+          <span className="min-w-0 wrap-anywhere" dir="auto">
+            {label}
           </span>
-        )}
-      </div>
-      {choiceOptions.length > 0 && (
-        <ConversationQuestionChoices
-          label={label}
-          options={choiceOptions}
-          selected={selected}
-          multiSelect={question.multiSelect}
-          disabled={entry?.answering}
-          onToggle={toggleOption}
-          onConfirm={onConfirm}
-          actions={question.multiSelect && !showCustomInput ? inlineActions : undefined}
-        />
-      )}
-      {showCustomInput && (
-        <div
-          data-secret={question.secret}
-          className="flex min-w-0 items-center gap-4 data-[secret=true]:gap-(--baton-question-secret-gap)"
+        </p>
+        <span
+          aria-hidden="true"
+          className="flex h-5.25 shrink-0 items-center rounded-full bg-muted px-2 font-mono text-stream-chip text-muted-foreground"
         >
-          <div className="min-w-0 flex-1 [&_input[type=password]]:h-8 [&_input[type=password]]:px-2.5 [&_input[type=password]]:rounded-(--baton-radius-question-action) [&_input[type=password]]:pb-0.5 [&_input[type=password]]:font-mono [&_input[type=password]]:text-stream-label [&_input[type=password]:focus]:ring-shadow-input-neutral">
-            <Input
-              appearance={choiceOptions.length > 0 ? 'inline' : 'default'}
-              size="sm"
-              aria-label={t('customAnswerAria', { label })}
-              type={question.secret ? 'password' : 'text'}
-              placeholder={t('customAnswerPlaceholder')}
-              value={custom}
-              onChange={changeCustom}
-              onKeyDown={confirmInput}
-              disabled={entry?.answering}
-            />
-          </div>
-          {inlineActions}
-        </div>
-      )}
+          {index + 1}/{questions.length}
+        </span>
+      </div>
+      <span className="sr-only">{count}</span>
+      {optionsAndInput}
     </div>
   );
 });

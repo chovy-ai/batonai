@@ -20,25 +20,17 @@ export function projectTurnRows(
 ): TurnRow[] {
   const visible = visibleEntries(entries, items);
   const rows: TurnRow[] = [];
-  let reasoning: string[] = [];
   for (const { type, id } of visible) {
-    if (type === 'reasoning') {
-      reasoning.push(id);
-      continue;
-    }
-    if (type === 'assistant_text') {
-      rows.push({ type, id, reasoningIds: reasoning });
-      reasoning = [];
+    if (type === 'assistant_text' || type === 'reasoning') {
+      // Keep a live thought in the same row when the next message or tool arrives.
+      rows.push({ type: 'assistant_text', id, reasoningIds: [] });
       continue;
     }
     const last = rows.at(-1);
     if (isTool(type) && last?.type === 'tool_group') {
-      last.ids.push(...reasoning, id);
-      reasoning = [];
+      last.ids.push(id);
       continue;
     }
-    appendReasoning(rows, reasoning);
-    reasoning = [];
     if (
       type === 'user_message' ||
       type === 'interaction' ||
@@ -50,7 +42,6 @@ export function projectTurnRows(
       rows.push({ type: 'tool_group', ids: [id] });
     }
   }
-  appendReasoning(rows, reasoning);
   return rows;
 }
 
@@ -88,12 +79,6 @@ function isHiddenDelegationCall(item: ProjectedItem): boolean {
     item.data?.server === 'batonai_delegation' &&
     item.status !== 'failed'
   );
-}
-
-function appendReasoning(rows: TurnRow[], ids: readonly string[]): void {
-  for (const id of ids) {
-    rows.push({ type: 'assistant_text', id, reasoningIds: [] });
-  }
 }
 
 function isTool(kind: VisibleEntry['type']): boolean {

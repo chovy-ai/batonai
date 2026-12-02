@@ -43,7 +43,7 @@ export function ConversationMotionFlowFixture() {
     <div className="w-200 bg-background text-foreground">
       <Button onClick={append}>Append streamed text</Button>
       <div className="h-150">
-        <ConversationSceneTransition scene={active ? 'active' : 'draft'}>
+        <ConversationSceneTransition scene={active ? 'active' : 'draft'} promoteDraft={active}>
           {active ? (
             <ConversationLayout
               composer={composer}

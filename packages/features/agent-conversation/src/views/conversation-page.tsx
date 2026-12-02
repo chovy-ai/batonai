@@ -22,6 +22,7 @@ interface ConversationPageProps {
   readonly conversationId?: string;
   readonly draftKey?: string;
   readonly landing?: boolean;
+  readonly promoteDraft?: boolean;
   readonly listOpen?: boolean;
   readonly defaultListWidth?: number;
   readonly onListWidthChange?: (width: number) => void;
@@ -40,6 +41,7 @@ export const ConversationPage = observer(function ConversationPage({
   conversationId,
   draftKey,
   landing,
+  promoteDraft,
   listOpen = true,
   defaultListWidth,
   onListWidthChange,
@@ -70,6 +72,7 @@ export const ConversationPage = observer(function ConversationPage({
     }
   });
   const start = usePersistCallback(() => onNewConversation());
+  const resumeDraft = usePersistCallback(() => setShowLandingList(false));
   const detail = conversationId ? (
     <ConversationDetail
       key={conversationId}
@@ -79,7 +82,12 @@ export const ConversationPage = observer(function ConversationPage({
       onOpenConversation={onOpenConversation}
     />
   ) : draftKey ? (
-    <NewConversationPanel key={draftKey} draftKey={draftKey} onOpenList={showList} />
+    <NewConversationPanel
+      key={draftKey}
+      draftKey={draftKey}
+      tabScope={tabScope}
+      onOpenList={showList}
+    />
   ) : (
     <EmptyState
       title={t('selectConversation')}
@@ -95,8 +103,9 @@ export const ConversationPage = observer(function ConversationPage({
         onListWidthChange={resize}
         list={
           <ConversationList
-            tabScope={tabScope}
             selectedId={conversationId}
+            draftKey={draftKey}
+            onResumeDraft={resumeDraft}
             projectFilter={projectFilter}
             onOpen={onOpenConversation}
             onOpenInTab={onOpenConversationInTab}
@@ -106,6 +115,7 @@ export const ConversationPage = observer(function ConversationPage({
         detail={
           <ConversationSceneTransition
             scene={conversationId ? 'active' : draftKey ? 'draft' : 'empty'}
+            promoteDraft={promoteDraft}
           >
             {detail}
           </ConversationSceneTransition>

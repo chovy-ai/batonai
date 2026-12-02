@@ -36,10 +36,10 @@ export const ConversationMessage = memo(function ConversationMessage({
       )}
     >
       {attachments}
-      {bubble ? (
+      {bubble && (children || references) ? (
         <div
           className={cn(
-            'grid w-[calc-size(max-content,round(nearest,size,1px))] max-w-[85%] min-w-0 gap-1.5 rounded-(--baton-radius-conversation) bg-message px-3.5 text-body text-foreground',
+            'grid w-[calc-size(max-content,round(nearest,size,1px))] max-w-[85%] min-w-0 gap-1.5 rounded-(--baton-radius-conversation) bg-message px-3.5 text-body text-foreground sm:max-w-[80%]',
             compact ? 'rounded-(--baton-radius-sent-message) py-[9.5px]' : 'py-2',
             (compact || sending) && 'w-[calc-size(max-content,round(up,size,1px))]',
             sending && 'bg-message/72 [&>p]:opacity-75',

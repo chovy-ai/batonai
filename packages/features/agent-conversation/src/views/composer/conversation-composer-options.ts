@@ -234,16 +234,3 @@ export function resolveComposerPlaceholder(
   }
   return hasDraft ? t('composerDraftPlaceholder') : t('composerContinuePlaceholder');
 }
-
-export function resolveComposerSecondaryAction(
-  running: boolean,
-  editing: boolean,
-  showSteer: boolean,
-  sendingAction: ConversationComposerProps['submitAction'],
-  queueAction: ConversationComposerProps['secondaryAction'],
-): ConversationComposerProps['secondaryAction'] {
-  if (running && editing) {
-    return sendingAction;
-  }
-  return showSteer ? queueAction : undefined;
-}

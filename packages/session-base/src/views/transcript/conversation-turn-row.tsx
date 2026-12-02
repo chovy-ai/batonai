@@ -4,6 +4,7 @@ import { ConversationMessage } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { ISessionBaseService, type TurnRow } from '../../session-base/session-base.interface';
+import type { WorkEntryDisclosureProps } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationMessageMarkdown } from './conversation-message-markdown';
@@ -12,12 +13,13 @@ import { ConversationToolEntry } from './conversation-tool-entry';
 import { ConversationToolRows } from './conversation-tool-rows';
 import { ConversationUserMessage } from './conversation-user-message';
 
-interface ConversationTurnRowProps {
+interface ConversationTurnRowProps extends WorkEntryDisclosureProps {
   readonly sessionKey: string;
+  readonly readOnly?: boolean;
   readonly row: TurnRow;
+  readonly revealBody?: boolean;
   readonly finalItemId?: string;
   readonly turnId: string;
-  readonly workOpen: boolean;
   readonly forkAction: ReactNode;
   readonly onOpenConversation?: (id: string) => void;
   readonly onOpenDelegation?: (taskId: string) => void;
@@ -25,10 +27,13 @@ interface ConversationTurnRowProps {
 
 export const ConversationTurnRow = observer(function ConversationTurnRow({
   sessionKey,
+  readOnly,
   row,
+  revealBody,
   finalItemId,
   turnId,
-  workOpen,
+  entryDisclosures,
+  onEntryDisclosureChange,
   forkAction,
   onOpenConversation,
   onOpenDelegation,
@@ -42,6 +47,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       <ConversationUserMessage
         sessionKey={sessionKey}
         messageId={row.id}
+        revealBody={revealBody}
         onOpenConversation={onOpenConversation}
       />
     );
@@ -52,48 +58,82 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       return null;
     }
     return (
-      <ConversationDelegationEntry
-        sessionKey={sessionKey}
-        itemId={row.id}
-        onOpenDelegation={onOpenDelegation}
-        onOpenConversation={onOpenConversation}
-      />
+      <div data-conversation-anchor={row.id}>
+        <ConversationDelegationEntry
+          sessionKey={sessionKey}
+          itemId={row.id}
+          onOpenDelegation={onOpenDelegation}
+          onOpenConversation={onOpenConversation}
+        />
+      </div>
     );
   }
   if (row.type === 'interaction') {
-    return <ConversationInteraction sessionKey={sessionKey} interactionId={row.id} />;
+    return (
+      <ConversationInteraction
+        sessionKey={sessionKey}
+        interactionId={row.id}
+        readOnly={readOnly}
+        inline
+      />
+    );
   }
   if (row.type === 'compaction') {
     return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;
   }
   if (row.type === 'tool_group') {
-    return <ConversationToolRows sessionKey={sessionKey} ids={row.ids} />;
+    return (
+      <ConversationToolRows
+        sessionKey={sessionKey}
+        ids={row.ids}
+        entryDisclosures={entryDisclosures}
+        onEntryDisclosureChange={onEntryDisclosureChange}
+      />
+    );
   }
   const item = conversation?.items.get(row.id);
   if (item?.kind === 'reasoning') {
-    return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;
+    return (
+      <ConversationToolEntry
+        sessionKey={sessionKey}
+        itemId={row.id}
+        open={entryDisclosures?.get(row.id)}
+        onDisclosureChange={onEntryDisclosureChange}
+      />
+    );
+  }
+  const text = item?.text;
+  const hasText = Boolean(text?.trim());
+  const isFinalReply = row.id === finalItemId;
+  if (!hasText && !isFinalReply) {
+    return null;
   }
   return (
     <ConversationMessage
       label={t('agentReply')}
       footer={
-        row.id === finalItemId && (
+        isFinalReply && (
           <ConversationReplyFooter sessionKey={sessionKey} turnId={turnId} itemId={row.id}>
             {forkAction}
           </ConversationReplyFooter>
         )
       }
     >
-      {(workOpen || row.id !== finalItemId) &&
-        row.reasoningIds.map((id) => (
-          <ConversationToolEntry key={id} sessionKey={sessionKey} itemId={id} />
-        ))}
-      {item?.text && (
-        <ConversationMessageMarkdown
-          text={item.text}
-          sessionKey={sessionKey}
-          streaming={item.status === 'in_progress'}
-        />
+      {hasText && text ? (
+        <div
+          data-conversation-quote-source={row.id}
+          data-conversation-find-body={row.id}
+          tabIndex={-1}
+          className="min-w-0 rounded-md focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+        >
+          <ConversationMessageMarkdown
+            text={text}
+            sessionKey={sessionKey}
+            streaming={item?.status === 'in_progress'}
+          />
+        </div>
+      ) : (
+        <p className="text-label text-muted-foreground">{t('emptyReply')}</p>
       )}
     </ConversationMessage>
   );

@@ -102,7 +102,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
   return (
     <header
       data-slot="conversation-detail-header"
-      className={`${density === 'panel' ? 'baton-conversation' : ''} @container flex shrink-0 items-center gap-2 bg-background ring-shadow-divider ${density === 'page' ? 'h-11 px-4' : 'h-11 px-2.5'}`}
+      className={`${density === 'panel' ? 'baton-conversation' : ''} @container flex h-(--baton-page-header-height) shrink-0 items-center gap-2 bg-background ring-shadow-divider ${density === 'page' ? 'px-(--baton-page-padding-x)' : 'px-2.5'}`}
     >
       {split?.isSinglePane && (
         <Button

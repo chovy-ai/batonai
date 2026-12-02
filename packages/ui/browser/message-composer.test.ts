@@ -162,7 +162,11 @@ test('submits by click or shortcut and keeps native editing behavior', async ({ 
   await editor.fill('第一行');
   await editor.press('Enter');
   await expect(editor).toHaveText('第一行\n');
+  await editor.dispatchEvent('compositionstart', { data: '' });
+  await editor.dispatchEvent('keydown', { key: 'Enter', metaKey: true });
+  await editor.dispatchEvent('compositionend', { data: '' });
   await editor.dispatchEvent('keydown', { key: 'Enter', metaKey: true, isComposing: true });
+  await editor.dispatchEvent('keydown', { key: 'Enter', metaKey: true, keyCode: 229 });
   await editor.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, repeat: true });
   await expect(editor).toHaveText('第一行\n');
   await expect(receipt).toBeEmpty();
@@ -387,11 +391,11 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   await expect(lastConversation).toBeInViewport();
   expect(await panel.getByRole('listbox').evaluate((list) => list.scrollTop)).toBeGreaterThan(0);
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
   await expect(panel.getByRole('option', { name: '修复启动提示', selected: true })).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(panel.getByRole('option', { name: '代码审查', selected: true })).toBeVisible();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('ArrowLeft');
   await expect(panel.getByRole('tab', { name: '任务', selected: true })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(panel.getByRole('tab', { name: '对话', selected: true })).toBeVisible();
@@ -401,7 +405,7 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   await expect(editor).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(panel.getByRole('option', { name: '周宇', selected: true })).toBeVisible();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
   await expect(editor).toHaveText('@周宇 ');
   await expect(editor).toBeFocused();
   await expect(panel).toBeHidden();

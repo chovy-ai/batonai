@@ -12,11 +12,68 @@ export interface ConversationApprovalProps {
   paths?: readonly string[];
   error?: string;
   answering?: boolean;
+  disabled?: boolean;
+  inline?: boolean;
   compact?: boolean;
   position?: string;
-  onApprove: () => void;
-  onDecline: () => void;
+  onApprove?: () => void;
+  onDecline?: () => void;
   onApproveSession?: () => void;
+}
+
+function renderActions(
+  {
+    onApprove,
+    onDecline,
+    onApproveSession,
+    answering,
+    disabled,
+  }: Pick<
+    ConversationApprovalProps,
+    'onApprove' | 'onDecline' | 'onApproveSession' | 'answering' | 'disabled'
+  >,
+  t: typeof uiMessages.t,
+) {
+  return (
+    <div className="ms-auto flex shrink-0 items-center gap-2 [&>button]:h-6.5 [&>button]:w-[calc-size(max-content,round(nearest,size,1px))] [&>button]:justify-start [&>button]:px-2.75 [&>button]:text-caption [&>button:last-child]:px-3 [&>button>span]:-translate-y-[0.4px] [&>button:not(:last-child)>span]:-translate-y-[1.4px] [&>button[data-approval-action=session]]:mr-0.5 [&>button[data-approval-action=session]]:px-0">
+      {onApproveSession && (
+        <Button
+          data-approval-action="session"
+          size="xs"
+          variant="ghost"
+          onClick={onApproveSession}
+          disabled={answering || disabled}
+        >
+          <span className="-translate-y-px text-muted-foreground">
+            {t('conversationAllowSession')}
+          </span>
+        </Button>
+      )}
+      {onDecline && (
+        <Button
+          data-approval-action="deny"
+          size="xs"
+          variant="outline"
+          onClick={onDecline}
+          disabled={answering || disabled}
+        >
+          <span className="-translate-y-px text-subtle-foreground">{t('conversationDeny')}</span>
+        </Button>
+      )}
+      {onApprove && (
+        <Button
+          data-approval-action="allow"
+          size="xs"
+          variant="default"
+          onClick={onApprove}
+          disabled={answering || disabled}
+          aria-busy={answering || undefined}
+        >
+          <span className="font-semibold">{t('conversationAllowOnce')}</span>
+        </Button>
+      )}
+    </div>
+  );
 }
 
 export const ConversationApproval = memo(function ConversationApproval({
@@ -26,6 +83,8 @@ export const ConversationApproval = memo(function ConversationApproval({
   paths,
   error,
   answering,
+  disabled,
+  inline,
   compact,
   position,
   onApprove,
@@ -40,7 +99,7 @@ export const ConversationApproval = memo(function ConversationApproval({
   } as CSSProperties;
   if (compact) {
     return (
-      <section
+      <fieldset
         data-slot="conversation-approval-bar"
         aria-label={title}
         style={actionWidths}
@@ -73,16 +132,18 @@ export const ConversationApproval = memo(function ConversationApproval({
             <span className="-translate-y-[1.4px] font-semibold">{t('conversationAllowOnce')}</span>
           </Button>
         </div>
-      </section>
+      </fieldset>
     );
   }
   return (
-    <section
+    <fieldset
       data-slot="conversation-approval-bar"
       aria-label={title}
+      aria-busy={answering || undefined}
+      data-inline={inline || undefined}
       data-multiline={multiline || undefined}
       style={actionWidths}
-      className="baton-conversation grid min-w-0 gap-2.25 rounded-(--baton-radius-sheet) bg-sidebar px-3.5 pt-2.25 pb-2.5 ring-shadow-warning [&_button[data-approval-action=deny]]:w-(--approval-deny-width) [&_button[data-approval-action=allow]]:w-(--approval-allow-width)"
+      className="baton-conversation grid min-w-0 gap-2.25 rounded-(--baton-radius-sheet) bg-sidebar px-3.5 pt-2.25 pb-2.5 ring-shadow-warning data-[inline=true]:bg-transparent data-[inline=true]:px-1 data-[inline=true]:py-1 data-[inline=true]:shadow-none [&_button[data-approval-action=deny]]:w-(--approval-deny-width) [&_button[data-approval-action=allow]]:w-(--approval-allow-width)"
     >
       <div className="flex min-h-6.5 min-w-0 flex-wrap items-center gap-2">
         <ShieldWarning size={16} aria-hidden="true" className="shrink-0 text-warning-foreground" />
@@ -96,40 +157,7 @@ export const ConversationApproval = memo(function ConversationApproval({
             {cwd.split('/').filter(Boolean).at(-1)}
           </code>
         )}
-        <div className="ms-auto flex shrink-0 items-center gap-2 [&>button]:h-6.5 [&>button]:w-[calc-size(max-content,round(nearest,size,1px))] [&>button]:justify-start [&>button]:px-2.75 [&>button]:text-caption [&>button:last-child]:px-3 [&>button>span]:-translate-y-[0.4px] [&>button:not(:last-child)>span]:-translate-y-[1.4px] [&>button[data-approval-action=session]]:mr-0.5 [&>button[data-approval-action=session]]:px-0">
-          {onApproveSession && !compact && !multiline && (
-            <Button
-              data-approval-action="session"
-              size="xs"
-              variant="ghost"
-              onClick={onApproveSession}
-              disabled={answering}
-            >
-              <span className="-translate-y-px text-muted-foreground">
-                {t('conversationAllowSession')}
-              </span>
-            </Button>
-          )}
-          <Button
-            data-approval-action="deny"
-            size="xs"
-            variant="outline"
-            onClick={onDecline}
-            disabled={answering}
-          >
-            <span className="-translate-y-px text-subtle-foreground">{t('conversationDeny')}</span>
-          </Button>
-          <Button
-            data-approval-action="allow"
-            size="xs"
-            variant="default"
-            onClick={onApprove}
-            disabled={answering}
-            aria-busy={answering || undefined}
-          >
-            <span className="font-semibold">{t('conversationAllowOnce')}</span>
-          </Button>
-        </div>
+        {renderActions({ onApprove, onDecline, onApproveSession, answering, disabled }, t)}
       </div>
       {!compact && command && (
         <div className="relative min-w-0">
@@ -167,6 +195,6 @@ export const ConversationApproval = memo(function ConversationApproval({
           {error}
         </p>
       )}
-    </section>
+    </fieldset>
   );
 });

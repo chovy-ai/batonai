@@ -83,3 +83,40 @@ it.each([false, true])(
     }
   },
 );
+
+it('shows the nine available number shortcuts and keeps checkbox activation on the current question', () => {
+  const node = document.createElement('div');
+  const root = createRoot(node);
+  const toggle = vi.fn();
+  const options = Array.from({ length: 10 }, (_, i) => ({
+    label: String(i + 1),
+    value: String(i + 1),
+  }));
+  try {
+    act(() =>
+      root.render(
+        <ConversationQuestionChoices
+          label="Checks"
+          options={options}
+          selected={['2']}
+          multiSelect
+          showShortcuts
+          onToggle={toggle}
+        />,
+      ),
+    );
+    expect(Array.from(node.querySelectorAll('kbd'), (key) => key.textContent)).toEqual(
+      options.slice(0, 9).map((item) => item.label),
+    );
+    const check = node.querySelector('[data-option="2"]') as HTMLButtonElement;
+    expect(check.getAttribute('aria-checked')).toBe('true');
+    act(() =>
+      check.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      ),
+    );
+    expect(toggle).toHaveBeenCalledExactlyOnceWith('2');
+  } finally {
+    act(() => root.unmount());
+  }
+});

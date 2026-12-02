@@ -11,6 +11,7 @@ interface ConversationHistoryToolbarProps {
   readonly showOrigin?: boolean;
   readonly range?: { readonly start: number; readonly end: number };
   readonly error?: string;
+  readonly onRetry?: () => void;
   readonly onEarlier?: () => void;
   readonly onLater?: () => void;
   readonly onLatest?: () => void;
@@ -23,6 +24,7 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
   showOrigin = true,
   range,
   error,
+  onRetry,
   onEarlier,
   onLater,
   onLatest,
@@ -51,7 +53,21 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
               {error}
             </span>
           )}
-          {onEarlier && (
+          {onRetry && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={onRetry}
+              disabled={loading}
+              aria-busy={loading || undefined}
+            >
+              {loading && <Spinner size="sm" />}
+              <span className="stream-control-baseline text-subtle-foreground">
+                {t('retryLoad')}
+              </span>
+            </Button>
+          )}
+          {onEarlier && onEarlier !== onRetry && (
             <Button
               variant="outline"
               size="xs"
@@ -59,9 +75,9 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
               disabled={loading}
               aria-busy={loading || undefined}
             >
-              {loading && <Spinner size="sm" />}
+              {loading && !onRetry && <Spinner size="sm" />}
               <span className="stream-control-baseline text-subtle-foreground">
-                {error ? t('retryLoad') : t('loadEarlierMessages')}
+                {t('loadEarlierMessages')}
               </span>
             </Button>
           )}

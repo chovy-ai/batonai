@@ -21,7 +21,8 @@ it('keeps media previews actionable and preserves the file name on loading failu
   );
   const button = node.querySelector('button');
   assert(button);
-  expect(button.getAttribute('aria-label')).toBe('Capture.png: Preview unavailable');
+  expect(button.getAttribute('aria-label')).toContain('Capture.png:');
+  expect(button.getAttribute('aria-description')).toBe('Preview unavailable');
   act(() => button.click());
   expect(open).toHaveBeenCalledOnce();
   act(() => root.unmount());
@@ -56,5 +57,40 @@ it('renders pasted text as text and routes references independently', () => {
   expect(openFile).not.toHaveBeenCalled();
   act(() => file.click());
   expect(openFile).toHaveBeenCalledOnce();
+  act(() => root.unmount());
+});
+
+it('shows retry when a resolved thumbnail fails to decode and renders a replacement URL', () => {
+  const node = document.createElement('div');
+  const root = createRoot(node);
+  const open = vi.fn();
+  const retry = vi.fn();
+  const render = (previewUrl: string) =>
+    act(() =>
+      root.render(
+        <ConversationSentAttachment
+          kind="image"
+          name="Capture.png"
+          previewUrl={previewUrl}
+          onOpen={open}
+          onRetryPreview={retry}
+        />,
+      ),
+    );
+  render('blob:broken');
+  const image = node.querySelector('img');
+  assert(image);
+  act(() => image.dispatchEvent(new Event('error')));
+  expect(node.querySelector('img')).toBeNull();
+  const button = node.querySelector('button');
+  assert(button);
+  expect(button.getAttribute('aria-label')).toContain('Capture.png:');
+  act(() => button.click());
+  expect(retry).toHaveBeenCalledOnce();
+  expect(open).not.toHaveBeenCalled();
+  render('blob:replacement');
+  expect(node.querySelector('img')?.getAttribute('src')).toBe('blob:replacement');
+  act(() => button.click());
+  expect(open).toHaveBeenCalledOnce();
   act(() => root.unmount());
 });

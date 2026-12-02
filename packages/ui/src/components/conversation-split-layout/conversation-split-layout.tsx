@@ -21,6 +21,8 @@ export function useConversationSplitContext(): ConversationSplitContextValue | n
 interface ConversationSplitPanelsProps {
   readonly listPane: ReactNode;
   readonly detailPane: ReactNode;
+  readonly showList: boolean;
+  readonly showDetail: boolean;
   readonly defaultListWidth: number;
   readonly onResize: (size: { inPixels: number }) => void;
 }
@@ -28,6 +30,8 @@ interface ConversationSplitPanelsProps {
 const ConversationSplitPanels = memo(function ConversationSplitPanels({
   listPane,
   detailPane,
+  showList,
+  showDetail,
   defaultListWidth,
   onResize,
 }: ConversationSplitPanelsProps) {
@@ -35,10 +39,12 @@ const ConversationSplitPanels = memo(function ConversationSplitPanels({
   // Capture the width on mount so onResize updating the parent's controlled state
   // does not change Panel's defaultSize and unregister/re-register the panel mid-drag.
   const [initialListWidth] = useState(defaultListWidth);
+  const split = showList && showDetail;
   return (
-    <Resizable orientation="horizontal">
+    <Resizable orientation="horizontal" disabled={!split}>
       <ResizablePanel
         id="conversation-list"
+        hidden={!showList}
         defaultSize={initialListWidth}
         minSize="240px"
         maxSize="420px"
@@ -47,8 +53,8 @@ const ConversationSplitPanels = memo(function ConversationSplitPanels({
       >
         {listPane}
       </ResizablePanel>
-      <ResizableHandle label={t('conversationResizeList')} />
-      <ResizablePanel id="conversation-detail" minSize="320px">
+      <ResizableHandle label={t('conversationResizeList')} hidden={!split} />
+      <ResizablePanel id="conversation-detail" minSize="320px" hidden={!showDetail}>
         {detailPane}
       </ResizablePanel>
     </Resizable>
@@ -75,9 +81,11 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
 }: ConversationSplitLayoutProps) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useContainerWidth(ref, 1024);
-  const isSinglePane = width < 660;
+  const isSinglePane = width < 768;
+  const listVisible = isSinglePane ? !showDetail : listOpen;
+  const detailVisible = !isSinglePane || showDetail;
   const resize = usePersistCallback(({ inPixels }: { inPixels: number }) => {
-    if (inPixels > 0) {
+    if (listVisible && detailVisible && inPixels > 0) {
       onListWidthChange?.(Math.round(inPixels));
     }
   });
@@ -107,24 +115,16 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
         ref={ref}
         data-slot="conversation-split-layout"
         data-split={isSinglePane ? 'single' : listOpen ? 'open' : 'collapsed'}
-        className="flex min-h-0 min-w-0 flex-1 flex-col"
+        className="flex min-h-0 min-w-0 flex-1 flex-col [&>[data-slot=resizable]>[hidden]]:hidden!"
       >
-        {isSinglePane ? (
-          showDetail ? (
-            detailPane
-          ) : (
-            listPane
-          )
-        ) : listOpen ? (
-          <ConversationSplitPanels
-            listPane={listPane}
-            detailPane={detailPane}
-            defaultListWidth={defaultListWidth}
-            onResize={resize}
-          />
-        ) : (
-          detailPane
-        )}
+        <ConversationSplitPanels
+          listPane={listPane}
+          detailPane={detailPane}
+          showList={listVisible}
+          showDetail={detailVisible}
+          defaultListWidth={defaultListWidth}
+          onResize={resize}
+        />
       </div>
     </ConversationSplitContext.Provider>
   );

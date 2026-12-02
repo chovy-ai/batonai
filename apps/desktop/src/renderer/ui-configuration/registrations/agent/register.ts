@@ -165,6 +165,7 @@ export const agentModule = {
         const service = getService(services, IAgentService),
           holds = new DisposableStore();
         holds.add(service.openAgent(agentId));
+        holds.add(service.openChats(agentId));
         holds.add(service.openNewChat(agentId));
         return holds;
       },

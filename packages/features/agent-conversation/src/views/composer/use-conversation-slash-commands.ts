@@ -65,11 +65,7 @@ export function useConversationSlashCommands(
     }
     if (command.id === 'builtin:clear') {
       service.setText(id, '');
-      return;
     }
-    const current = (service.draft(id)?.firstText ?? service.composer(id).text).trimEnd();
-    const next = current ? `${current} /${command.name} ` : `/${command.name} `;
-    service.setText(id, next);
   });
 
   return { commands, onCommandSelect };

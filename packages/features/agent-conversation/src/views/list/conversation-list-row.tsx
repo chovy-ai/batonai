@@ -4,11 +4,11 @@ import {
   AlertDialog,
   ContextMenu,
   ConversationListItem,
-  type MenuEntry,
+  formatConversationDraftPreview,
   toast,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import {
   compactWorkdir,
@@ -17,13 +17,13 @@ import {
   projectMonogram,
 } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
-import { archiveWithFeedback } from './conversation-archive-feedback';
 import {
   renderProjectBadge,
   renderProviderMark,
   renderRowStatusBadge,
 } from './conversation-list-row-marks';
 import { ConversationRowActions } from './conversation-row-actions';
+import { useConversationListRowMenu } from './use-conversation-list-row-menu';
 
 interface ConversationListRowProps {
   readonly conversationId: string;
@@ -32,6 +32,8 @@ interface ConversationListRowProps {
   readonly projectIconDataUrl?: string;
   readonly isDefaultProject?: boolean;
   readonly selected: boolean;
+  readonly multiSelected: boolean;
+  readonly onChangeSelectedArchive: (archived: boolean) => void;
   readonly muted?: boolean;
   readonly onOpen: (id: string) => void;
   readonly onOpenInTab?: (id: string) => void;
@@ -44,6 +46,8 @@ export const ConversationListRow = observer(function ConversationListRow({
   projectIconDataUrl,
   isDefaultProject = false,
   selected,
+  multiSelected,
+  onChangeSelectedArchive,
   muted = false,
   onOpen,
   onOpenInTab,
@@ -53,6 +57,9 @@ export const ConversationListRow = observer(function ConversationListRow({
   const row = service.list.summaries.get(conversationId);
   const title = conversationTitle(row?.title);
   const archived = row?.archived === true;
+  const draft = archived
+    ? undefined
+    : formatConversationDraftPreview(service.draftPreview(conversationId));
   const pinned = row?.pinned === true;
   const background =
     (row?.backgroundTasks ?? 0) + (service.delegationSummary(conversationId)?.running ?? 0);
@@ -61,7 +68,6 @@ export const ConversationListRow = observer(function ConversationListRow({
   const [remove, setRemove] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-
   const open = usePersistCallback(() => onOpen(conversationId));
   const openInTab = usePersistCallback(() => onOpenInTab?.(conversationId));
   const startRename = usePersistCallback(() => setRenaming(true));
@@ -84,42 +90,24 @@ export const ConversationListRow = observer(function ConversationListRow({
     copiedLabel: t('copiedConversationId'),
     errorLabel: t('copyConversationIdFailed'),
   });
-  const togglePin = usePersistCallback(() => service.pin(conversationId, !pinned));
-  const archive = usePersistCallback(() => archiveWithFeedback(service, conversationId, !archived));
+  const askRemove = usePersistCallback(() => setRemove(true));
   const removeConversation = usePersistCallback(() => {
     service.remove(conversationId);
     setRemove(false);
   });
-  const stopBackground = usePersistCallback(async () => {
-    const error = await service.stopBackgroundTasks(conversationId);
-    if (error) {
-      toast.error(t('stopBackgroundFailed'), { description: error.message });
-    }
+  const { items, selectionItems, archive, togglePin } = useConversationListRowMenu({
+    conversationId,
+    pinned,
+    archived,
+    background,
+    copy: feedback.copy,
+    startRename,
+    askRemove,
+    openInTab: onOpenInTab ? openInTab : undefined,
+    onChangeSelectedArchive,
   });
 
-  const items = useMemo<readonly MenuEntry[]>(
-    () => [
-      ...(onOpenInTab ? [{ id: 'open-tab', label: t('openInNewTab'), onSelect: openInTab }] : []),
-      { id: 'pin', label: pinned ? t('unpin') : t('pinConversation'), onSelect: togglePin },
-      { id: 'rename', label: t('rename'), onSelect: startRename },
-      { id: 'copy', label: t('copyConversationId'), onSelect: feedback.copy },
-      {
-        id: 'archive',
-        label: archived ? t('restoreToActiveList') : t('archive'),
-        onSelect: archive,
-      },
-      ...(background > 0
-        ? [{ id: 'stop-background', label: t('stopBackgroundTask'), onSelect: stopBackground }]
-        : []),
-      {
-        id: 'remove',
-        label: t('deleteConversation'),
-        variant: 'destructive',
-        onSelect: () => setRemove(true),
-      },
-    ],
-    [archived, background, onOpenInTab, pinned, feedback.copy, t],
-  );
+  const menuItems = multiSelected ? selectionItems : items;
 
   if (!row) {
     return null;
@@ -128,9 +116,7 @@ export const ConversationListRow = observer(function ConversationListRow({
   const hasPending =
     row.pendingInteractionCount + (service.delegationSummary(conversationId)?.waiting ?? 0) > 0;
   const isRunning = row.status === 'running' || background > 0;
-  const displayProject = projectTitle?.trim() || t('unassignedProject');
   const monogram = isDefaultProject ? '' : projectMonogram(projectTitle);
-  const relativeTime = formatCompactRelativeTime(row.updatedAt || row.createdAt);
   const statusBadge = renderRowStatusBadge({
     isRunning,
     hasPending,
@@ -140,7 +126,7 @@ export const ConversationListRow = observer(function ConversationListRow({
 
   return (
     <>
-      <ContextMenu items={items}>
+      <ContextMenu items={menuItems} restoreFocusSelector='[data-slot="conversation-list-open"]'>
         <div className="min-w-0">
           <ConversationListItem
             title={title}
@@ -154,14 +140,18 @@ export const ConversationListRow = observer(function ConversationListRow({
               iconDataUrl: projectIconDataUrl,
               colorKey: projectPath || row.cwd || projectTitle,
             })}
-            projectName={displayProject}
-            timestamp={relativeTime}
+            projectName={projectTitle?.trim() || t('unassignedProject')}
+            timestamp={formatCompactRelativeTime(row.updatedAt || row.createdAt)}
             statusBadge={statusBadge}
             pinned={pinned}
-            unread={false}
-            meta={compactWorkdir(row.cwd) || row.lastMessagePreview || undefined}
+            unread={unread && !archived}
+            draft={draft !== undefined}
+            summary={draft || row.lastMessagePreview || undefined}
+            meta={compactWorkdir(row.cwd) || undefined}
             provider={renderProviderMark(row.provider, isRunning, hasPending)}
             selected={selected}
+            conversationKey={conversationId}
+            multiSelected={multiSelected}
             muted={muted}
             onSelect={open}
             onOpenInNewTab={onOpenInTab ? openInTab : undefined}
@@ -174,7 +164,7 @@ export const ConversationListRow = observer(function ConversationListRow({
                 archived={archived}
                 menuOpen={menuOpen}
                 copyStatus={feedback.status}
-                items={items}
+                items={menuItems}
                 onMenuOpenChange={setMenuOpen}
                 onTogglePin={togglePin}
                 onArchive={archive}

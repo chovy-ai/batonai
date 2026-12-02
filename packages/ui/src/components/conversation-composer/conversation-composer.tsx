@@ -13,8 +13,10 @@ import type { ConversationComposerProps } from './conversation-composer-types';
 import { useComposerCommands } from './use-composer-commands';
 import { useComposerFileInput } from './use-composer-file-input';
 import { useComposerKeydown } from './use-composer-keydown';
+import { useComposerPromptHistory } from './use-composer-prompt-history';
 import { useComposerQuotes } from './use-composer-quotes';
 import { useComposerReferences } from './use-composer-references';
+import { useComposerSubmission } from './use-composer-submission';
 
 /** Composes a controlled draft with file, reference, slash command, conversation settings and submit controls. */
 export const ConversationComposer = memo(function ConversationComposer(
@@ -58,9 +60,8 @@ export const ConversationComposer = memo(function ConversationComposer(
   const { resolvedQuotes, canModifyQuotes, handleRemoveQuoteItem, handleClearQuotes } =
     useComposerQuotes({ ...props, readOnly });
   const hasReferences = referencePicker.categories.length > 0;
-  const hasCommands = Boolean(commands?.length);
-  const hasDraft =
-    value.trim().length > 0 || resolvedQuotes.length > 0 || Boolean(attachments?.length);
+  const hasContext = Boolean(resolvedQuotes.length || attachments?.length);
+  const hasDraft = value.trim().length > 0 || hasContext;
   const compact = Boolean(props.compact && !expanded && !hasDraft);
   const {
     pickerRef,
@@ -71,7 +72,15 @@ export const ConversationComposer = memo(function ConversationComposer(
     allowFileDrop,
     handlePaste,
   } = useComposerFileInput({ readOnly, onFilesAdded, onFoldPaste });
+  const history = useComposerPromptHistory(
+    editorRef,
+    value,
+    onValueChange,
+    readOnly || hasContext || Boolean(props.editing),
+    props.getPromptHistory,
+  );
   const handleChange = usePersistCallback((event: ComposerEditorHandle) => {
+    history.reset();
     referencePicker.onChange(event);
     commandPicker.onChange(event);
   });
@@ -79,7 +88,14 @@ export const ConversationComposer = memo(function ConversationComposer(
     referencePicker.onSelect(event);
     commandPicker.onSelect(event);
   });
-  const handleKeyDown = useComposerKeydown(commandPicker, referencePicker, props.editing?.onCancel);
+  const submission = useComposerSubmission(props, editorRef, readOnly);
+  const handleKeyDown = useComposerKeydown(
+    commandPicker,
+    referencePicker,
+    props.editing?.disabled ? undefined : props.editing?.onCancel,
+    history.onKeyDown,
+    submission.onKeyDown,
+  );
   const handleCompositionStart = usePersistCallback(() => {
     referencePicker.onCompositionStart();
     commandPicker.onCompositionStart();
@@ -88,16 +104,8 @@ export const ConversationComposer = memo(function ConversationComposer(
     referencePicker.onCompositionEnd(event);
     commandPicker.onCompositionEnd(event);
   });
-  const activeControls = commandPicker.open
-    ? commandPicker.listId
-    : referencePicker.open && referencePicker.groups.length > 0
-      ? referencePicker.listId
-      : undefined;
-  const activeDescendant = commandPicker.open
-    ? commandPicker.activeOptionId
-    : referencePicker.open
-      ? referencePicker.activeOptionId
-      : undefined;
+  const activePicker = commandPicker.open ? commandPicker : referencePicker;
+  const activeDescendant = activePicker.open ? activePicker.activeOptionId : undefined;
   return (
     <MessageComposer
       label={props.label}
@@ -118,8 +126,8 @@ export const ConversationComposer = memo(function ConversationComposer(
           placeholder={props.placeholder}
           value={value}
           readOnly={readOnly}
-          aria-autocomplete={hasReferences || hasCommands ? 'list' : undefined}
-          aria-controls={activeControls}
+          aria-autocomplete={hasReferences || commandPicker.hasCommands ? 'list' : undefined}
+          aria-controls={activeDescendant && activePicker.listId}
           aria-activedescendant={activeDescendant}
           onChange={handleChange}
           onSelect={handleSelect}
@@ -132,7 +140,7 @@ export const ConversationComposer = memo(function ConversationComposer(
         />
       }
       attachments={
-        (resolvedQuotes.length > 0 || Boolean(attachments?.length)) && (
+        hasContext && (
           <div className="grid min-w-0">
             {resolvedQuotes.length > 0 && (
               <div className="mb-2.5 min-w-0">
@@ -148,6 +156,7 @@ export const ConversationComposer = memo(function ConversationComposer(
               <div className="mb-2.5 min-w-0">
                 <ComposerAttachments
                   items={attachments}
+                  onRetry={props.onRetryAttachment}
                   onRemove={props.onRemoveAttachment}
                   onRestorePaste={props.onRestorePaste}
                   readOnly={readOnly}
@@ -167,7 +176,7 @@ export const ConversationComposer = memo(function ConversationComposer(
           hasFilesAction={Boolean(onFilesAdded)}
           openPicker={openPicker}
           handleFileSelection={handleFileSelection}
-          hasCommands={hasCommands}
+          hasCommands={commandPicker.hasCommands}
           commandPicker={commandPicker}
           hasReferences={hasReferences}
           referencePicker={referencePicker}
@@ -180,6 +189,10 @@ export const ConversationComposer = memo(function ConversationComposer(
       }
       submitAction={props.submitAction}
       secondaryAction={props.secondaryAction}
+      stopAction={props.stopAction}
+      shortcutKeys={submission.shortcutKeys}
+      alternateKeys={submission.alternateKeys}
+      editorHandlesShortcuts={Boolean(submission.onKeyDown)}
       shortcutAction={props.shortcutAction}
       feedback={props.feedback}
     />

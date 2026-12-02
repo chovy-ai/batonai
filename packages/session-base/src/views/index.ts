@@ -7,6 +7,7 @@ export type {
   SessionTurnSlotProps,
 } from '../session-base/session-base.interface';
 export { SessionComposer } from './composer/session-composer';
+export { SessionComposerSettings } from './composer/session-composer-settings';
 export { ConversationInteraction as SessionInteraction } from './interaction/conversation-interaction';
 export { ConversationQueue as SessionQueue } from './queue/conversation-queue';
 export { ConversationQueueItem as SessionQueueItem } from './queue/conversation-queue-item';
@@ -17,3 +18,4 @@ export {
   ConversationTranscript as SessionTranscript,
   type SessionTranscriptProps,
 } from './transcript/conversation-transcript';
+export { useConversationQuoteSource } from './transcript/use-conversation-quote-source';

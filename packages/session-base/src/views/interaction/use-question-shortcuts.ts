@@ -1,64 +1,93 @@
 import { usePersistCallback } from '@batonai/ui';
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect } from 'react';
+import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useEffect } from 'react';
 
-function isTypingTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+function acceptsShortcut(event: KeyboardEvent): boolean {
+  return !(
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    event.repeat ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey
   );
 }
 
-export function useQuestionShortcuts(
-  enabled: boolean,
-  disabled: boolean,
-  labels: readonly string[],
-  select: (value: string) => void,
-  confirm?: () => void,
-) {
-  const handle = usePersistCallback((event: KeyboardEvent) => {
+const editable =
+  'input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=combobox]';
+const overlay = '[role=dialog], [aria-modal=true], [role=menu], [role=listbox]';
+
+export function useQuestionShortcuts({
+  panel,
+  multiSelect,
+  blocked,
+  options,
+  onSelect,
+  onConfirm,
+  ready,
+}: {
+  readonly panel: RefObject<HTMLElement | null>;
+  readonly multiSelect: boolean;
+  readonly blocked: boolean;
+  readonly options?: readonly { label: string }[];
+  readonly onSelect: (value: string) => void;
+  readonly onConfirm: () => void;
+  readonly ready: boolean;
+}) {
+  const selectDigit = usePersistCallback((event: KeyboardEvent) => {
     if (
-      !enabled ||
-      disabled ||
-      event.defaultPrevented ||
-      event.isComposing ||
-      event.keyCode === 229 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      isTypingTarget(event.target)
+      blocked ||
+      !acceptsShortcut(event) ||
+      !(event.target instanceof HTMLElement) ||
+      event.target.closest(editable) ||
+      event.target.closest(overlay) ||
+      !/^[1-9]$/.test(event.key)
     ) {
       return;
     }
-    if (event.key === 'Enter' && confirm) {
+    const option = options?.[Number(event.key) - 1];
+    if (option) {
       event.preventDefault();
-      confirm();
-      return;
-    }
-    const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : 0;
-    const label = digit > 0 ? labels[digit - 1] : undefined;
-    if (label) {
-      event.preventDefault();
-      select(label);
+      onSelect(option.label);
     }
   });
   useEffect(() => {
-    if (!enabled) {
+    const element = panel.current;
+    if (!element || !multiSelect || blocked || !options?.length) {
       return;
     }
-    window.addEventListener('keydown', handle);
-    return () => window.removeEventListener('keydown', handle);
-  }, [enabled]);
-  return usePersistCallback((event: ReactKeyboardEvent<HTMLInputElement>) => {
+    const doc = element.ownerDocument;
+    const onKey = (event: KeyboardEvent) => {
+      if (!element.getClientRects().length || element.closest('[inert]')) {
+        return;
+      }
+      const detail = element.closest('[data-slot=conversation-split-detail]');
+      if (
+        event.target === doc.body ||
+        (event.target instanceof Node && detail?.contains(event.target))
+      ) {
+        selectDigit(event);
+      }
+    };
+    doc.addEventListener('keydown', onKey);
+    return () => doc.removeEventListener('keydown', onKey);
+  }, [panel, multiSelect, options, blocked]);
+
+  return usePersistCallback((event: ReactKeyboardEvent<HTMLElement>) => {
+    if (blocked || !acceptsShortcut(event.nativeEvent) || !(event.target instanceof HTMLElement)) {
+      return;
+    }
     if (
-      !disabled &&
-      confirm &&
       event.key === 'Enter' &&
-      !event.nativeEvent.isComposing &&
-      event.nativeEvent.keyCode !== 229
+      !event.target.closest('[data-slot=conversation-question-actions], button[aria-expanded]')
     ) {
       event.preventDefault();
-      event.stopPropagation();
-      confirm();
+      if (ready) {
+        onConfirm();
+      }
+    } else {
+      selectDigit(event.nativeEvent);
     }
   });
 }

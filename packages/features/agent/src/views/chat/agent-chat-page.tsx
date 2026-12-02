@@ -1,46 +1,111 @@
 import { useService } from '@batonai/bedrock/di/react';
-import {
-  DelegationComposer,
-  DelegationEntry,
-  DelegationRunningBar,
-} from '@batonai/delegation-base/views';
-import { SessionTranscript } from '@batonai/session-base/views';
-import { Button } from '@batonai/ui/components';
-import { ArrowLeft } from '@batonai/ui/icons';
+import { usePersistCallback } from '@batonai/ui';
+import { ConversationSceneTransition, ConversationSplitLayout } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
+import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { AgentChatDetail } from './agent-chat-detail';
+import { AgentChatList } from './agent-chat-list';
 
-const slots = { delegation: DelegationEntry };
 export const AgentChatPage = observer(function AgentChatPage({
   agentId,
   sessionId,
   tabScope,
+  promoteDraft,
+  listOpen: controlledListOpen,
+  defaultListWidth,
+  onListWidthChange,
+  onShowSidebar,
   onBack,
+  onOpenAgents,
+  onNew,
+  onOpen,
+  onCreated,
 }: {
   readonly agentId: string;
-  readonly sessionId: string;
+  readonly sessionId?: string;
   readonly tabScope: object;
+  readonly promoteDraft?: boolean;
+  readonly listOpen?: boolean;
+  readonly defaultListWidth?: number;
+  readonly onListWidthChange?: (width: number) => void;
+  readonly onShowSidebar?: () => void;
   readonly onBack: () => void;
+  readonly onOpenAgents: () => void;
+  readonly onNew: () => void;
+  readonly onOpen: (id: string) => void;
+  readonly onCreated: (id: string) => void;
 }) {
-  const service = useService(IAgentService),
-    agent = service.agent(agentId),
-    chat = service.chats(agentId).sessions.get(sessionId),
-    key = `agent-session:${sessionId}`;
-  const readOnly = Boolean(agent?.archivedAt || chat?.archived);
+  const service = useService(IAgentService);
+  const scope = sessionId ?? 'draft';
+  const [listFor, setListFor] = useState<string>();
+  const [localListOpen, setLocalListOpen] = useState(true);
+  const listOpen = controlledListOpen ?? localListOpen;
+  const resumeDraft = usePersistCallback(() => {
+    if (sessionId) {
+      newChat();
+    } else {
+      setListFor(undefined);
+    }
+  });
+  const showList = usePersistCallback(() => setListFor(scope));
+  const toggleList = usePersistCallback(() => setLocalListOpen((open) => !open));
+  const newChat = usePersistCallback(() => {
+    service.showArchivedChats(agentId, false);
+    setListFor(undefined);
+    onNew();
+  });
+  const open = usePersistCallback((id: string) => {
+    setListFor(undefined);
+    onOpen(id);
+  });
+  const created = usePersistCallback((id: string) => {
+    service.showArchivedChats(agentId, false);
+    setListFor(undefined);
+    onCreated(id);
+  });
+  const leaveMissing = usePersistCallback(() => {
+    setLocalListOpen(true);
+    onShowSidebar?.();
+    newChat();
+    setListFor('draft');
+  });
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-11 shrink-0 items-center gap-2 px-3 ring-shadow-divider">
-        <Button variant="ghost" size="icon-xs" aria-label="返回智能体" onClick={onBack}>
-          <ArrowLeft />
-        </Button>
-        <span className="text-label text-muted-foreground">{agent?.name}</span>
-        <span className="truncate text-label font-medium">{chat?.title || '新对话'}</span>
-      </header>
-      <SessionTranscript sessionKey={key} tabScope={tabScope} slots={slots} readOnly={readOnly} />
-      <div className="mx-auto w-full max-w-(--baton-conversation-width) px-5 pb-4">
-        <DelegationRunningBar kind="agent" id={sessionId} />
-        <DelegationComposer sessionKey={key} readOnly={readOnly} />
-      </div>
-    </div>
+    <ConversationSplitLayout
+      listOpen={listOpen}
+      defaultListWidth={defaultListWidth}
+      onListWidthChange={onListWidthChange}
+      showDetail={listFor !== scope}
+      list={
+        <AgentChatList
+          agentId={agentId}
+          selectedId={sessionId}
+          onBack={onBack}
+          onNew={newChat}
+          onOpen={open}
+          onResumeDraft={resumeDraft}
+        />
+      }
+      detail={
+        <ConversationSceneTransition
+          scene={sessionId ? 'active' : 'draft'}
+          promoteDraft={promoteDraft}
+        >
+          <AgentChatDetail
+            agentId={agentId}
+            sessionId={sessionId}
+            tabScope={tabScope}
+            listOpen={listOpen}
+            onBack={onBack}
+            onOpenAgents={onOpenAgents}
+            onLeaveMissing={leaveMissing}
+            onShowList={showList}
+            onToggleList={controlledListOpen === undefined ? toggleList : undefined}
+            onCreated={created}
+          />
+        </ConversationSceneTransition>
+      }
+    />
   );
 });

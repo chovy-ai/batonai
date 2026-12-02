@@ -112,9 +112,7 @@ export class SessionAttachmentManager extends Disposable {
 
   private async preparePreview(id: string, blob: Blob, hold: Hold, generation: number) {
     try {
-      const text = blob.type.startsWith('text/')
-        ? await blob.slice(0, 1024 * 1024).text()
-        : undefined;
+      const text = isTextMediaType(blob.type) ? await blob.slice(0, 1024 * 1024).text() : undefined;
       if (this.holds.get(id) !== hold || hold.generation !== generation) {
         return;
       }
@@ -138,4 +136,14 @@ export class SessionAttachmentManager extends Disposable {
     }
     super.dispose();
   }
+}
+
+function isTextMediaType(type: string): boolean {
+  const mimeType = type.split(';', 1)[0] ?? '';
+  return (
+    mimeType.startsWith('text/') ||
+    /^application\/(?:[\w.+-]+\+)?(?:json|xml)$/.test(mimeType) ||
+    mimeType === 'application/yaml' ||
+    mimeType === 'application/x-yaml'
+  );
 }
