@@ -2,10 +2,15 @@ import type { ReactNode, Ref, UIEventHandler } from 'react';
 import type {
   ConversationViewportPosition,
   GetConversationItemAnchor,
+  GetConversationLocation,
 } from './conversation-turn-position';
 
 export interface ConversationViewportHandle {
-  scrollToItem: (id: string, focusItem?: boolean) => void;
+  scrollToItem: (
+    id: string,
+    focusItem?: boolean,
+    getLocation?: GetConversationLocation,
+  ) => (() => void) | undefined;
   scrollToLatest: () => void;
   preservePosition: (detachFromEnd: boolean, target?: Element) => void;
 }

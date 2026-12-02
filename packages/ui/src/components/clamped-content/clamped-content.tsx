@@ -10,6 +10,8 @@ export interface ClampedContentProps {
   children: ReactNode;
   height?: 'compact' | 'document' | 'instructions' | 'message';
   expandLabel?: string;
+  /** Temporarily exposes all content, independently of the reader's disclosure choice. */
+  reveal?: boolean;
 }
 
 const collapsedHeight = {
@@ -23,14 +25,16 @@ export const ClampedContent = memo(function ClampedContent({
   children,
   height = 'compact',
   expandLabel,
+  reveal = false,
 }: ClampedContentProps) {
   const t = useTranslator(uiMessages);
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [disclosed, setDisclosed] = useState(false);
+  const expanded = reveal || disclosed;
   const [overflow, setOverflow] = useState(false);
-  const toggle = usePersistCallback(() => setExpanded((value) => !value));
+  const toggle = usePersistCallback(() => setDisclosed((value) => !value));
 
   useLayoutEffect(() => {
     const outer = viewport.current;
@@ -80,7 +84,7 @@ export const ClampedContent = memo(function ClampedContent({
           {children}
         </div>
       </div>
-      {overflow && (
+      {overflow && !reveal && (
         <div
           className={
             height === 'instructions' ? 'relative top-px mt-4.5 flex h-5 items-start' : 'mt-1'

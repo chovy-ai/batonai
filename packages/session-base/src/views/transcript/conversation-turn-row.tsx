@@ -17,6 +17,7 @@ interface ConversationTurnRowProps extends WorkEntryDisclosureProps {
   readonly sessionKey: string;
   readonly readOnly?: boolean;
   readonly row: TurnRow;
+  readonly revealBody?: boolean;
   readonly finalItemId?: string;
   readonly turnId: string;
   readonly forkAction: ReactNode;
@@ -28,6 +29,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   sessionKey,
   readOnly,
   row,
+  revealBody,
   finalItemId,
   turnId,
   entryDisclosures,
@@ -45,6 +47,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       <ConversationUserMessage
         sessionKey={sessionKey}
         messageId={row.id}
+        revealBody={revealBody}
         onOpenConversation={onOpenConversation}
       />
     );
@@ -113,6 +116,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       {item?.text && (
         <div
           data-conversation-quote-source={row.id}
+          data-conversation-find-body={row.id}
           tabIndex={-1}
           className="min-w-0 rounded-md focus:outline-2 focus:outline-offset-2 focus:outline-ring"
         >

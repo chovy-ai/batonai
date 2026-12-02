@@ -71,3 +71,56 @@ test('stabilizes delayed media and the tool trigger without moving input focus',
     )
     .toBeLessThanOrEqual(1);
 });
+
+test('preserves the line being read when a long paragraph wraps to a narrower viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.goto(story);
+  const viewport = page.getByRole('region', { name: 'Conversation timeline' });
+  await page.getByRole('button', { name: 'Show long prompt' }).click();
+  const locateText = (place: boolean) =>
+    viewport.evaluate((element, shouldPlace) => {
+      const paragraph = element.querySelector('[data-item-id="turn-24"] p:nth-of-type(1)');
+      const longPrompt = paragraph?.parentElement?.nextElementSibling?.querySelector('p');
+      const text = longPrompt?.firstChild;
+      if (!text?.textContent) {
+        throw new Error('Missing long prompt');
+      }
+      const range = document.createRange();
+      range.setStart(text, text.textContent.indexOf('Sentence 22'));
+      range.collapse(true);
+      const top = () => range.getBoundingClientRect().top - element.getBoundingClientRect().top;
+      if (shouldPlace) {
+        element.scrollTop += top() - 9;
+      }
+      return top();
+    }, place);
+  await locateText(true);
+  await expect.poll(() => locateText(false)).toBeCloseTo(9, 0);
+  await page.getByRole('button', { name: 'Toggle resources' }).click();
+  await expect.poll(async () => Math.abs((await locateText(false)) - 9)).toBeLessThan(24);
+});
+
+test('can keep navigating after the remembered row is removed during a different visit', async ({
+  page,
+}) => {
+  await page.goto(story);
+  const viewport = page.getByRole('region', { name: 'Conversation timeline' });
+  await readFromMarker(viewport);
+  const switchConversation = page.getByRole('button', { name: 'Switch conversation' });
+  await switchConversation.click();
+  await page.getByRole('button', { name: 'Load earlier turns' }).click();
+  await page.getByRole('button', { name: 'Remove reading turn' }).click();
+  await switchConversation.click();
+  await expect(viewport.locator('[data-virtualized]')).toHaveAttribute('data-virtualized', 'true');
+  await expect(viewport.locator('[data-item-id="turn-24"]')).toHaveCount(0);
+  await page.getByRole('button', { name: '回到最新' }).click();
+  await expect
+    .poll(() =>
+      viewport.evaluate(
+        (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+});

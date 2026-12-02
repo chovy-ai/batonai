@@ -14,13 +14,15 @@ import { ISessionBaseService, type SessionSlots } from '../../session-base/sessi
 import { conversationDetailState } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { ConversationQueue } from '../queue/conversation-queue';
+import { ConversationFind } from './conversation-find';
 import { ConversationHistoryToolbar } from './conversation-history-toolbar';
 import { ConversationPendingMessages } from './conversation-pending-messages';
 import { conversationTranscriptWindow } from './conversation-transcript-window';
 import { ConversationTurnDirectory } from './conversation-turn-directory';
 import { conversationTurnNavigation } from './conversation-turn-navigation';
 import { ConversationTurnPanel } from './conversation-turn-panel';
-import { useConversationHistory } from './use-conversation-history';
+import { useConversationFindLocation } from './use-conversation-find-location';
+import { conversationHistoryActions, useConversationHistory } from './use-conversation-history';
 
 export interface SessionTranscriptProps {
   readonly readOnly?: boolean;
@@ -66,6 +68,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
   }, [service, sessionKey, slots]);
   const view = conversationDetailState(tabScope, sessionKey);
   const viewport = useRef<ConversationViewportHandle>(null);
+  const { match, detach, locate } = useConversationFindLocation(viewport);
   const history = useConversationHistory(sessionKey, tabScope, viewport);
   const savePosition = usePersistCallback((position: ConversationViewportPosition | undefined) => {
     view.position = position;
@@ -92,6 +95,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           turnId={turnId}
           preservePosition={preservePosition}
           workDisclosures={view.workDisclosures}
+          revealedBodyId={match?.turnId === turnId ? match.bodyId : undefined}
           onOpenConversation={onOpenConversation}
           onOpenDelegation={onOpenDelegation}
         />
@@ -104,6 +108,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
       onTransferQueued,
       readOnly,
       view,
+      match,
     ],
   );
   const range = history.range;
@@ -126,14 +131,16 @@ export const ConversationTranscript = observer(function ConversationTranscript({
     ),
     [items],
   );
-  if (!conversation) {
-    return null;
-  }
-  const error = history.error ?? (showingHistory ? undefined : conversation.olderError?.message);
+  const historyActions = conversationHistoryActions(
+    conversation,
+    history,
+    showingHistory,
+    loadOlder,
+  );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {conversation.capabilities.navigation && onTurnDirectoryOpenChange && (
+    <div className="flex h-full min-h-0 flex-col [&_*::highlight(baton-conversation-find)]:bg-warning [&_*::highlight(baton-conversation-find)]:text-warning-foreground">
+      {conversation?.capabilities.navigation && onTurnDirectoryOpenChange && (
         <ConversationTurnDirectory
           sessionKey={sessionKey}
           open={turnDirectoryOpen}
@@ -145,24 +152,20 @@ export const ConversationTranscript = observer(function ConversationTranscript({
         <ConversationHistoryToolbar
           showOrigin={showOrigin}
           sessionKey={sessionKey}
-          loading={conversation.loadingOlder || history.loading}
-          range={range}
-          error={error}
           onOpenConversation={onOpenConversation}
-          onEarlier={
-            showingHistory
-              ? range?.hasEarlier
-                ? history.earlier
-                : undefined
-              : conversation.hasOlderTurns
-                ? loadOlder
-                : undefined
-          }
-          onLater={showingHistory && range?.hasLater ? history.later : undefined}
-          onLatest={showingHistory ? history.latest : undefined}
+          {...historyActions}
         />
       </div>
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
+        {turnIds && turnIds.length > 0 && (
+          <ConversationFind
+            key={sessionKey}
+            sessionKey={sessionKey}
+            turnIds={turnIds}
+            onOpen={detach}
+            onLocate={locate}
+          />
+        )}
         <ConversationViewport
           key={sessionKey}
           ref={viewport}
@@ -176,11 +179,11 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           onJumpToLatest={showingHistory && range?.hasLater ? history.latest : undefined}
           renderNavigation={items.length > 1 ? navigation : undefined}
           empty={
-            conversation.sync.status !== 'error' && (
+            conversation?.sync.status === 'live' && (
               <ConversationStreamState
                 state="empty"
                 title={t('noMessagesYet')}
-                description={t('sendPromptToStart')}
+                description={readOnly ? undefined : t('sendPromptToStart')}
               />
             )
           }

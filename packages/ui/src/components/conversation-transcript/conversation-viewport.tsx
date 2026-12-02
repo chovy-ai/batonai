@@ -45,6 +45,7 @@ export const ConversationViewport = memo(function ConversationViewport({
     scrollToItem,
     handleScroll,
     handleWheel,
+    handleKeyDown,
     preservePosition,
     scrollToLatest,
   } = useConversationViewport(
@@ -92,7 +93,13 @@ export const ConversationViewport = memo(function ConversationViewport({
         )}
         data-slot="conversation-viewport"
       >
-        <ScrollArea label={label} viewportRef={viewportRef} onScroll={scroll} onWheel={handleWheel}>
+        <ScrollArea
+          label={label}
+          viewportRef={viewportRef}
+          onScroll={scroll}
+          onWheel={handleWheel}
+          onKeyDown={handleKeyDown}
+        >
           <div
             ref={contentRef}
             className={cn(

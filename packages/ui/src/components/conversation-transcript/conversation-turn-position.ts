@@ -1,4 +1,5 @@
 export type GetConversationItemAnchor = (row: HTMLElement) => Element | null;
+export type GetConversationLocation = (row: HTMLElement) => Element | Range | null;
 
 export interface ConversationViewportPosition {
   readonly rowId?: string;
@@ -10,6 +11,7 @@ export interface ConversationViewportPosition {
 interface ReadingAnchor {
   readonly row: HTMLElement;
   readonly element: Element;
+  readonly text?: Range;
   readonly offset: number;
   readonly screenTop?: number;
 }
@@ -31,13 +33,44 @@ export function findReadingAnchor(
     return undefined;
   }
   const element = target ?? findReadingBlock(row, readingLine);
-  const screenTop = element.getBoundingClientRect().top;
+  const rect = element.getBoundingClientRect();
+  const point =
+    !target && rect.top < readingLine && rect.bottom > readingLine
+      ? textAtReadingLine(element, rect, readingLine)
+      : undefined;
+  const screenTop = point?.getBoundingClientRect().top ?? rect.top;
   return {
     row,
     element,
+    text: point,
     offset: screenTop - top,
     screenTop: keepScreenPosition ? screenTop : undefined,
   };
+}
+
+function textAtReadingLine(element: Element, bounds: DOMRect, y: number): Range | undefined {
+  const range = element.ownerDocument.caretRangeFromPoint?.(
+    bounds.left + Math.min(16, bounds.width / 2),
+    y,
+  );
+  if (
+    range &&
+    range.startContainer.nodeType === Node.TEXT_NODE &&
+    element.contains(range.startContainer) &&
+    range.getBoundingClientRect().height > 0
+  ) {
+    return range;
+  }
+}
+
+export function readingAnchorTop(anchor: ReadingAnchor): number {
+  if (anchor.text && anchor.element.contains(anchor.text.startContainer)) {
+    const box = anchor.text.getBoundingClientRect();
+    if (box.height > 0) {
+      return box.top;
+    }
+  }
+  return anchor.element.getBoundingClientRect().top;
 }
 
 function findReadingBlock(row: HTMLElement, top: number): Element {

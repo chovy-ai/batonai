@@ -1,5 +1,13 @@
 import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
-import { type UIEvent, useLayoutEffect, useMemo, useRef, useState, type WheelEvent } from 'react';
+import {
+  type KeyboardEvent,
+  type UIEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type WheelEvent,
+} from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { measureRowHeight } from '../virtual-list/virtual-list-helpers';
 import {
@@ -7,6 +15,8 @@ import {
   findCenteredItem,
   findReadingAnchor,
   type GetConversationItemAnchor,
+  type GetConversationLocation,
+  readingAnchorTop,
   readingPosition,
 } from './conversation-turn-position';
 
@@ -17,7 +27,10 @@ const keepDisclosurePosition = () => false;
 interface PendingLocation {
   id: string;
   focusItem: boolean;
+  getLocation?: GetConversationLocation;
 }
+
+const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
 function isAtEnd(viewport: HTMLElement) {
   return viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= endThreshold;
@@ -117,41 +130,54 @@ export function useConversationViewport(
     },
   );
 
+  const maintainReadingAnchor = usePersistCallback((viewport: HTMLDivElement) => {
+    const anchor = reading.current;
+    if (!anchor || !listRef.current?.contains(anchor.element)) {
+      if (!savedPosition.current) {
+        recordPosition(viewport);
+      }
+      return;
+    }
+    const top = viewport.getBoundingClientRect().top;
+    const desiredTop =
+      anchor.screenTop === undefined
+        ? top + anchor.offset
+        : Math.max(anchor.screenTop, top + Math.min(0, anchor.offset));
+    const delta = readingAnchorTop(anchor) - desiredTop;
+    if (Math.abs(delta) > 0.5) {
+      writeTop(viewport, viewport.scrollTop + delta);
+    }
+    if (anchor.screenTop !== undefined && desiredTop !== anchor.screenTop) {
+      reading.current = { ...anchor, screenTop: desiredTop };
+    }
+    viewportTop.current = top;
+    position.current = readingPosition(viewport, anchor.row);
+    onPositionChange?.(position.current);
+  });
+
   const updateViewport = usePersistCallback(() => {
     const viewport = viewportRef.current;
     if (!viewport || restoring.current || pending.current) {
       return;
     }
-    const anchor = reading.current;
-    if (follow.current && disclosureFrame.current === undefined) {
+    if (!follow.current) {
+      maintainReadingAnchor(viewport);
+    } else if (disclosureFrame.current === undefined) {
       writeTop(viewport, viewport.scrollHeight);
-    } else if (anchor && listRef.current?.contains(anchor.element)) {
-      const top = viewport.getBoundingClientRect().top;
-      const desiredTop =
-        anchor.screenTop === undefined
-          ? top + anchor.offset
-          : Math.max(anchor.screenTop, top + Math.min(0, anchor.offset));
-      const delta = anchor.element.getBoundingClientRect().top - desiredTop;
-      if (Math.abs(delta) > 0.5) {
-        writeTop(viewport, viewport.scrollTop + delta);
-      }
-      if (anchor.screenTop !== undefined && desiredTop !== anchor.screenTop) {
-        reading.current = { ...anchor, screenTop: desiredTop };
-      }
-      viewportTop.current = top;
-      position.current = readingPosition(viewport, anchor.row);
-      onPositionChange?.(position.current);
     }
     setCanJump(!follow.current && canReachLatest(viewport));
     setScrolled(viewport.scrollTop > 2);
   });
 
-  const scrollToLatest = usePersistCallback(() => {
-    follow.current = true;
+  const cancelLocation = usePersistCallback(() => {
     savedPosition.current = undefined;
     restoring.current = false;
     virtualizer.cancelScroll();
     pending.current = undefined;
+  });
+  const scrollToLatest = usePersistCallback(() => {
+    follow.current = true;
+    cancelLocation();
     setLocatedId(undefined);
     setCanJump(false);
     const viewport = viewportRef.current;
@@ -161,13 +187,13 @@ export function useConversationViewport(
       recordPosition(viewport);
     }
   });
-  const centerItem = usePersistCallback(({ id, focusItem }: PendingLocation) => {
+  const centerItem = usePersistCallback(({ id, focusItem, getLocation }: PendingLocation) => {
     const viewport = viewportRef.current;
     const row = listRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`);
     if (!viewport || !row) {
       return false;
     }
-    const anchorRect = (getItemAnchor?.(row) ?? row).getBoundingClientRect();
+    const anchorRect = (getLocation?.(row) ?? getItemAnchor?.(row) ?? row).getBoundingClientRect();
     const viewportRect = viewport.getBoundingClientRect();
     writeTop(
       viewport,
@@ -184,20 +210,27 @@ export function useConversationViewport(
     }
     return true;
   });
-  const scrollToItem = usePersistCallback((id: string, focusItem: boolean = false) => {
-    const index = itemIds.indexOf(id);
-    if (index < 0) {
-      return;
-    }
-    follow.current = false;
-    setLocatedId(id);
-    pending.current = undefined;
-    const target = { id, focusItem };
-    if (!centerItem(target) && virtualized) {
-      pending.current = target;
-      virtualizer.scrollToIndex(index, { align: 'center' });
-    }
-  });
+  const scrollToItem = usePersistCallback(
+    (id: string, focusItem: boolean = false, getLocation?: GetConversationLocation) => {
+      const index = itemIds.indexOf(id);
+      if (index < 0) {
+        return;
+      }
+      cancelLocation();
+      follow.current = false;
+      setLocatedId(id);
+      const target = { id, focusItem, getLocation };
+      if (!centerItem(target) && virtualized) {
+        pending.current = target;
+        virtualizer.scrollToIndex(index, { align: 'center' });
+        return () => {
+          if (pending.current === target) {
+            cancelLocation();
+          }
+        };
+      }
+    },
+  );
   const handleScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
     const viewport = event.currentTarget;
     const atEnd = isAtEnd(viewport);
@@ -221,12 +254,46 @@ export function useConversationViewport(
     );
     recordPosition(viewport);
   });
-  const handleWheel = usePersistCallback((event: WheelEvent<HTMLDivElement>) => {
-    const viewport = event.currentTarget;
-    if (event.deltaY < 0 && !event.ctrlKey && viewport.scrollTop > 0 && follow.current) {
+  const startNavigation = usePersistCallback((viewport: HTMLDivElement, upwards: boolean) => {
+    if (pending.current || restoring.current || savedPosition.current) {
+      cancelLocation();
+    }
+    if (upwards && viewport.scrollTop > 0 && follow.current) {
       follow.current = false;
       recordPosition(viewport);
     }
+  });
+  const handleWheel = usePersistCallback((event: WheelEvent<HTMLDivElement>) => {
+    const viewport = event.currentTarget;
+    const { deltaX, deltaY } = event;
+    if (!deltaY || event.ctrlKey || event.shiftKey || Math.abs(deltaX) > Math.abs(deltaY)) {
+      return;
+    }
+    if (
+      event.target instanceof Element &&
+      nestedScrollerHandlesWheel(event.target, viewport, deltaY)
+    ) {
+      return;
+    }
+    startNavigation(viewport, deltaY < 0);
+  });
+  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    const viewport = viewportRef.current;
+    if (
+      !viewport ||
+      event.target !== viewport ||
+      !scrollKeys.has(event.key) ||
+      event.defaultPrevented
+    ) {
+      return;
+    }
+    startNavigation(
+      viewport,
+      event.key === 'ArrowUp' ||
+        event.key === 'PageUp' ||
+        event.key === 'Home' ||
+        (event.key === ' ' && event.shiftKey),
+    );
   });
   const preservePosition = usePersistCallback((detachFromEnd: boolean, target?: Element) => {
     if (detachFromEnd) {
@@ -351,7 +418,31 @@ export function useConversationViewport(
     scrollToItem,
     handleScroll,
     handleWheel,
+    handleKeyDown,
     scrollToLatest,
     preservePosition,
   };
+}
+
+function nestedScrollerHandlesWheel(
+  target: Element,
+  viewport: HTMLElement,
+  delta: number,
+): boolean {
+  for (let node: Element | null = target; node && node !== viewport; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.overflowY !== 'auto' && style.overflowY !== 'scroll') {
+      continue;
+    }
+    const room =
+      delta < 0 ? node.scrollTop : node.scrollHeight - node.clientHeight - node.scrollTop;
+    if (
+      room > 0 ||
+      style.overscrollBehaviorY === 'contain' ||
+      style.overscrollBehaviorY === 'none'
+    ) {
+      return true;
+    }
+  }
+  return false;
 }

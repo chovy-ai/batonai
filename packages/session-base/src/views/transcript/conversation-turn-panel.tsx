@@ -22,6 +22,7 @@ interface ConversationTurnPanelProps {
   readonly turnId: string;
   readonly preservePosition: ConversationViewportHandle['preservePosition'];
   readonly workDisclosures: Map<string, TurnWorkDisclosure>;
+  readonly revealedBodyId?: string;
   readonly onOpenConversation?: (id: string) => void;
   readonly onOpenDelegation?: (taskId: string) => void;
 }
@@ -34,15 +35,6 @@ function turnRowKey(row: TurnRow) {
   return row.type === 'tool_group' ? row.ids[0] : row.id;
 }
 
-function visibleTurnRows(
-  rows: readonly TurnRow[],
-  messages: ReadonlyMap<string, { readonly message: { readonly kind?: string } }>,
-): readonly TurnRow[] {
-  return rows.filter(
-    (row) => row.type !== 'user_message' || messages.get(row.id)?.message.kind !== 'delegation',
-  );
-}
-
 function showTurnFallbackFork(rows: readonly TurnRow[], finalItemId: string | undefined): boolean {
   return !finalItemId && (!rows.length || rows.some((row) => row.type !== 'compaction'));
 }
@@ -53,6 +45,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   turnId,
   preservePosition,
   workDisclosures,
+  revealedBodyId,
   onOpenConversation,
   onOpenDelegation,
 }: ConversationTurnPanelProps) {
@@ -91,7 +84,11 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
       onOpenDelegation={onOpenDelegation}
     />
   ) : null;
-  const visibleRows = visibleTurnRows(turn.rows, conversation.messages);
+  const visibleRows = turn.rows.filter(
+    (row) =>
+      row.type !== 'user_message' ||
+      conversation.messages.get(row.id)?.message.kind !== 'delegation',
+  );
   const lastRow = visibleRows.at(-1);
   const liveReplyId =
     turn.turn.status === 'running' &&
@@ -104,7 +101,9 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   const open =
     disclosure?.open ??
     (!turn.workCollapsed || Array.from(disclosure?.entries?.values() ?? []).includes(true));
-  const lastVisibleRow = visibleRows.findLast((row) => open || !isWork(row, visibleReplyId));
+  const lastVisibleRow = visibleRows.findLast(
+    (row) => open || !isWork(row, visibleReplyId) || turnRowKey(row) === revealedBodyId,
+  );
   const duration = formatTurnDuration(turn.turn.startedAt, turn.turn.completedAt);
   const workLabel = duration ? t('workedFor', { duration }) : t('workProcess');
   const failureStatus =
@@ -154,6 +153,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
             sessionKey={sessionKey}
             readOnly={readOnly}
             row={row}
+            revealBody={key === revealedBodyId}
             finalItemId={finalItemId}
             turnId={turnId}
             entryDisclosures={disclosure?.entries}
@@ -170,7 +170,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
             {row.type === 'assistant_text' || row.type === 'tool_group' ? (
               <ConversationWorkDisclosure
                 id={`${workId}-${key}`}
-                open={open || !isWork(row, visibleReplyId)}
+                open={open || !isWork(row, visibleReplyId) || key === revealedBodyId}
               >
                 <div className="relative">
                   {rowNode}
