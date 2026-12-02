@@ -1,11 +1,14 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useConversationListNavigation, usePersistCallback, useTranslator } from '@batonai/ui';
+import { useConversationListSelection, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   ConversationArchivedSection,
   ConversationListItem,
+  ConversationListSelection,
   EmptyState,
+  formatConversationDraftPreview,
   Skeleton,
+  setListArchiveWithFeedback,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
@@ -40,6 +43,10 @@ function collectAgentChats(
   return { active, working };
 }
 
+function emptyMessageKey(search: string, archived: boolean) {
+  return search ? 'chatNoMatches' : archived ? 'chatArchivedEmpty' : 'chatEmpty';
+}
+
 export const AgentChatList = observer(function AgentChatList({
   agentId,
   selectedId,
@@ -60,15 +67,34 @@ export const AgentChatList = observer(function AgentChatList({
   const model = service.chats(agentId);
   const [query, setQuery] = useState('');
   const [workingOpen, setWorkingOpen] = useState(true);
-  const clearSearch = usePersistCallback(() => setQuery(''));
+  const [workingSearchOpen, setWorkingSearchOpen] = useState(true);
+  const changeQuery = usePersistCallback((value: string) => {
+    setQuery(value);
+    setWorkingSearchOpen(true);
+  });
+  const clearSearch = usePersistCallback(() => changeQuery(''));
   const toggleArchive = usePersistCallback(() =>
     service.showArchivedChats(agentId, !model.archived),
   );
-  const handleKeyDown = useConversationListNavigation(setQuery);
+  const selection = useConversationListSelection(changeQuery);
   const search = query.trim().toLocaleLowerCase();
-  const cannotCreate = Boolean(service.agent(agentId)?.archivedAt);
+  const changeWorkingOpen = usePersistCallback((open: boolean) =>
+    search ? setWorkingSearchOpen(open) : setWorkingOpen(open),
+  );
+  const readOnly = Boolean(service.agent(agentId)?.archivedAt);
   const draft =
-    onResumeDraft && !search && !model.archived ? service.chatDraftPreview(agentId) : undefined;
+    onResumeDraft && !readOnly && !search && !model.archived
+      ? formatConversationDraftPreview(service.chatDraftPreview(agentId))
+      : undefined;
+  const changeSelectedArchive = usePersistCallback((archived: boolean) => {
+    const keys = [...selection.selected].filter(
+      (id) => !readOnly && model.sessions.get(id)?.archived === !archived,
+    );
+    selection.clear();
+    void setListArchiveWithFeedback(`agent-chat-archive:${agentId}`, keys, archived, (id, next) =>
+      service.archiveChat(agentId, id, next),
+    );
+  });
   const { active, working } = collectAgentChats(model, search, Boolean(onBack), t('chatNew'));
   const renderRow = (id: string) => (
     <AgentChatRow
@@ -77,6 +103,9 @@ export const AgentChatList = observer(function AgentChatList({
       sessionId={id}
       onOpen={onOpen}
       selected={id === selectedId}
+      readOnly={readOnly}
+      multiSelected={selection.selected.has(id)}
+      onChangeSelectedArchive={changeSelectedArchive}
       sidebar={Boolean(onBack)}
     />
   );
@@ -88,20 +117,32 @@ export const AgentChatList = observer(function AgentChatList({
   const loading = model.status === 'loading' && !model.ids.length;
   const empty =
     model.status === 'ready' && !active.length && !working.length && draft === undefined;
+  const emptyTitle = t(emptyMessageKey(search, model.archived));
+  const emptyAction = search ? (
+    <Button size="sm" variant="outline" onClick={clearSearch}>
+      {t('chatClearSearch')}
+    </Button>
+  ) : onBack && onNew && !readOnly && !model.archived ? (
+    <Button size="sm" onClick={onNew}>
+      {t('chatNew')}
+    </Button>
+  ) : undefined;
 
   return (
     <section
       aria-label={t('chatList')}
       className={onBack ? 'flex size-full min-h-0 min-w-0 flex-col bg-background' : 'grid gap-2'}
-      onKeyDown={handleKeyDown}
+      ref={selection.ref}
+      onClickCapture={selection.onClickCapture}
+      onKeyDown={selection.onKeyDown}
     >
       <AgentChatListHeader
         query={query}
-        onQueryChange={setQuery}
+        onQueryChange={changeQuery}
         onBack={onBack}
         onNew={onNew}
         archiveButton={archiveButton}
-        cannotCreate={cannotCreate}
+        cannotCreate={readOnly}
       />
       <div
         className={
@@ -122,24 +163,7 @@ export const AgentChatList = observer(function AgentChatList({
             <Skeleton shape="row" />
           </div>
         )}
-        {empty && (
-          <EmptyState
-            title={
-              search ? t('chatNoMatches') : model.archived ? t('chatArchivedEmpty') : t('chatEmpty')
-            }
-            action={
-              search ? (
-                <Button size="sm" variant="outline" onClick={clearSearch}>
-                  {t('chatClearSearch')}
-                </Button>
-              ) : onBack && onNew && !cannotCreate && !model.archived ? (
-                <Button size="sm" onClick={onNew}>
-                  {t('chatNew')}
-                </Button>
-              ) : undefined
-            }
-          />
-        )}
+        {empty && <EmptyState title={emptyTitle} action={emptyAction} />}
         <div className="grid gap-0.5">
           {draft !== undefined && onResumeDraft && (
             <ConversationListItem
@@ -156,14 +180,21 @@ export const AgentChatList = observer(function AgentChatList({
           <ConversationArchivedSection
             label={t('chatWorking')}
             count={working.length}
-            open={workingOpen}
-            onOpenChange={setWorkingOpen}
+            open={search ? workingSearchOpen : workingOpen}
+            onOpenChange={changeWorkingOpen}
             emphasized
           >
             {working.map(renderRow)}
           </ConversationArchivedSection>
         )}
       </div>
+      <ConversationListSelection
+        count={readOnly ? 0 : selection.selected.size}
+        active={!model.archived}
+        archived={model.archived}
+        onClear={selection.clear}
+        onChangeArchive={changeSelectedArchive}
+      />
     </section>
   );
 });

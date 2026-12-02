@@ -6,8 +6,14 @@ export function isEditableElement(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-export function isInteractiveVisible(element: HTMLElement): boolean {
-  if (!element.isConnected || element.closest('[hidden], [inert], [aria-hidden="true"]') !== null) {
+export function isInteractiveVisible(
+  element: HTMLElement,
+  options?: { readonly ignoreModalBackground?: boolean },
+): boolean {
+  const hidden = options?.ignoreModalBackground
+    ? '[hidden], [inert], [aria-hidden="true"]:not([data-aria-hidden])'
+    : '[hidden], [inert], [aria-hidden="true"]';
+  if (!element.isConnected || element.closest(hidden)) {
     return false;
   }
   let current: HTMLElement | null = element;

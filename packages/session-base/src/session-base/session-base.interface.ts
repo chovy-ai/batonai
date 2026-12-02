@@ -5,6 +5,7 @@ import type {
   SessionComposerOptions,
 } from './session-composer.interface';
 
+export { type SessionDraftPreview, sessionDraftPreview } from '../common/session-draft-preview';
 export type {
   ISessionComposerModel,
   SessionComposerAttachment,

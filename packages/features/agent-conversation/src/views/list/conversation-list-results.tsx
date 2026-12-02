@@ -18,6 +18,8 @@ interface ConversationListResultsProps {
   readonly onResumeDraft: () => void;
   readonly clearFilters: () => void;
   readonly onNewConversation: () => void;
+  readonly selection: ReadonlySet<string>;
+  readonly onChangeSelectedArchive: (archived: boolean) => void;
 }
 
 export const ConversationListResults = memo(function ConversationListResults({
@@ -33,6 +35,8 @@ export const ConversationListResults = memo(function ConversationListResults({
   onResumeDraft,
   clearFilters,
   onNewConversation,
+  selection,
+  onChangeSelectedArchive,
 }: ConversationListResultsProps) {
   const t = useTranslator(conversationMessages);
   return (
@@ -76,6 +80,8 @@ export const ConversationListResults = memo(function ConversationListResults({
                 selected={item.id === selectedId}
                 onOpen={onOpen}
                 onOpenInTab={onOpenInTab}
+                multiSelected={selection.has(item.id)}
+                onChangeSelectedArchive={onChangeSelectedArchive}
               />
             </div>
           ))}

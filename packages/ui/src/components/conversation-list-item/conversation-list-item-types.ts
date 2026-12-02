@@ -34,6 +34,9 @@ export interface ConversationListItemProps {
   readonly actions?: ReactNode;
   readonly actionsVisible?: boolean;
   readonly selected?: boolean;
+  /** Stable identity within this sidebar, including when the row moves between sections. */
+  readonly conversationKey?: string;
+  readonly multiSelected?: boolean;
   readonly muted?: boolean;
   readonly onSelect: () => void;
   /** Invoked on Cmd/Ctrl+Click or middle-click to open the session in a new top tab. */

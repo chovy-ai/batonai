@@ -13,7 +13,11 @@ import {
 } from '@batonai/data-service';
 import { IDelegationBaseService } from '@batonai/delegation-base';
 import { IDaemonStreamService, IHostFileService, StatusCode } from '@batonai/infra';
-import { ISessionBaseService } from '@batonai/session-base';
+import {
+  ISessionBaseService,
+  type SessionDraftPreview,
+  sessionDraftPreview,
+} from '@batonai/session-base';
 import { observable, runInAction } from 'mobx';
 import { type AgentChatCreation, AgentChatListModel, AgentNewChatModel } from './agent-chat-model';
 import { agentSessionSource, isDefinitiveSessionRejection } from './agent-session-source';
@@ -260,21 +264,22 @@ export class AgentChatManager extends Disposable {
       hold.dispose();
     });
   }
-  draftPreview(agentId: string, sessionId?: string): string | undefined {
+  draftPreview(agentId: string, sessionId?: string): SessionDraftPreview | undefined {
     const key = sessionId ? `agent-session:${sessionId}` : `agent-chat-new:${agentId}`;
     const composer = this.composerHolds.has(key) ? this.sessions.composer(key) : undefined;
     if (composer && !composer.queueEdit) {
-      return (
-        composer.text.trim() ||
-        (composer.quote || composer.attachments.size || composer.paths.size ? '' : undefined)
+      return sessionDraftPreview(
+        composer.text,
+        composer.quote,
+        composer.attachments.size + composer.paths.size,
       );
     }
     try {
       const saved = this.storage.read(key);
       const draft = saved?.queueEdit?.original ?? saved;
       return (
-        draft?.text.trim() ||
-        (draft && (draft.quote || draft.files.length || draft.paths.length) ? '' : undefined)
+        draft &&
+        sessionDraftPreview(draft.text, draft.quote, draft.files.length + draft.paths.length)
       );
     } catch (cause) {
       globalThis.reportError(new Error('Unable to read agent chat draft preview', { cause }));
@@ -406,13 +411,16 @@ export class AgentChatManager extends Disposable {
     agentId: string,
     id: string,
     patch: { title?: string; archived?: boolean },
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     try {
       this.receive(await this.data.updateSession(agentId, id, patch));
+      return undefined;
     } catch (error) {
+      const reason = message(error);
       runInAction(() => {
-        this.list(agentId).error = message(error);
+        this.list(agentId).error = reason;
       });
+      return reason;
     }
   }
   async remove(agentId: string, id: string): Promise<void> {

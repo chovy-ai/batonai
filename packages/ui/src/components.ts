@@ -12,6 +12,7 @@ export {
   ConversationLayout,
   type ConversationLayoutProps,
 } from './components/agent-conversation/conversation-layout';
+export { ConversationListSelection } from './components/agent-conversation/conversation-list-selection';
 export { ConversationQuestionActions } from './components/agent-conversation/conversation-question-actions';
 export {
   type ConversationQuestionChoice,
@@ -29,6 +30,10 @@ export {
   ConversationSideStream,
   type ConversationSideStreamProps,
 } from './components/agent-conversation/conversation-side-stream';
+export {
+  formatConversationDraftPreview,
+  setListArchiveWithFeedback,
+} from './components/agent-conversation/conversation-sidebar-feedback';
 export {
   ConversationSidebarHeader,
   type ConversationSidebarHeaderProps,

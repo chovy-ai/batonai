@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useConversationListNavigation } from '../../hooks/use-conversation-list-navigation';
+import { useConversationListSelection } from '../../hooks/use-conversation-list-selection';
 import { ConversationSidebarSearch } from '../agent-conversation/conversation-sidebar-search';
 import { ConversationListItem } from './conversation-list-item';
 
@@ -20,6 +21,56 @@ afterEach(() => {
 });
 
 describe('ConversationListItem', () => {
+  it('keeps the route open while selecting a range and restores focus when a row changes sections', async () => {
+    const open = vi.fn();
+    function Fixture({ moved }: { moved: boolean }) {
+      const selection = useConversationListSelection(vi.fn());
+      const row = (key: string) => (
+        <ConversationListItem
+          title={key}
+          conversationKey={key}
+          selected={key === 'First'}
+          multiSelected={selection.selected.has(key)}
+          onSelect={open}
+        />
+      );
+      return (
+        <aside
+          ref={selection.ref}
+          onKeyDown={selection.onKeyDown}
+          onClickCapture={selection.onClickCapture}
+        >
+          <div>{row('First')}</div>
+          <div>{!moved && row('Second')}</div>
+          <div>{moved && row('Second')}</div>
+        </aside>
+      );
+    }
+    act(() => root.render(<Fixture moved={false} />));
+    const [first, second] =
+      container.querySelectorAll<HTMLButtonElement>('[data-conversation-key]');
+    first?.focus();
+    act(() => {
+      first?.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          shiftKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    expect(first?.getAttribute('aria-current')).toBe('page');
+    expect(first?.getAttribute('aria-pressed')).toBe('true');
+    expect(second?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(second);
+    expect(open).not.toHaveBeenCalled();
+    await act(async () => root.render(<Fixture moved />));
+    const remounted = container.querySelector('[data-conversation-key="Second"]');
+    expect(remounted).not.toBe(second);
+    expect(document.activeElement).toBe(remounted);
+  });
+
   it('keeps the current page and separate actions accessible while showing draft and message metadata', () => {
     const select = vi.fn();
     const action = vi.fn();

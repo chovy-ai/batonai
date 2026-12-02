@@ -15,6 +15,8 @@ interface ConversationListBucketsProps {
   readonly onOpenChange: (open: boolean) => void;
   readonly onOpen: (id: string) => void;
   readonly onOpenInTab?: (id: string) => void;
+  readonly selection: ReadonlySet<string>;
+  readonly onChangeSelectedArchive: (archived: boolean) => void;
 }
 
 export const ConversationListBuckets = memo(function ConversationListBuckets({
@@ -25,6 +27,8 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
   onOpenChange,
   onOpen,
   onOpenInTab,
+  selection,
+  onChangeSelectedArchive,
 }: ConversationListBucketsProps) {
   const t = useTranslator(conversationMessages);
   const [archivedLimit, setArchivedLimit] = useState(ARCHIVED_PAGE_SIZE);
@@ -66,6 +70,8 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
           muted={isArchived}
           onOpen={onOpen}
           onOpenInTab={onOpenInTab}
+          multiSelected={selection.has(item.id)}
+          onChangeSelectedArchive={onChangeSelectedArchive}
         />
       ))}
     </ConversationArchivedSection>

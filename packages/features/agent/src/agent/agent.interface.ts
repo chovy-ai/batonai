@@ -24,7 +24,7 @@ import type {
   Skill,
   SubmitItem,
 } from '@batonai/data-service';
-import type { ISessionModel } from '@batonai/session-base';
+import type { ISessionModel, SessionDraftPreview } from '@batonai/session-base';
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 export interface AgentError {
@@ -227,7 +227,7 @@ export interface IAgentService extends BrandedService {
   isChatMissing(sessionId: string): boolean;
   retryChat(sessionId: string): void;
   newChat(agentId: string): IAgentNewChatModel;
-  chatDraftPreview(agentId: string, sessionId?: string): string | undefined;
+  chatDraftPreview(agentId: string, sessionId?: string): SessionDraftPreview | undefined;
   openChats(agentId: string): IDisposable;
   openChat(agentId: string, sessionId: string): IDisposable;
   openNewChat(agentId: string): IDisposable;
@@ -240,7 +240,7 @@ export interface IAgentService extends BrandedService {
   ): Promise<string | undefined>;
   setChatQuote(sessionId: string, text: string): void;
   renameChat(agentId: string, sessionId: string, title: string): void;
-  archiveChat(agentId: string, sessionId: string, archived: boolean): void;
+  archiveChat(agentId: string, sessionId: string, archived: boolean): Promise<string | undefined>;
   deleteChat(agentId: string, sessionId: string): void;
   showArchivedChats(agentId: string, archived: boolean): void;
 

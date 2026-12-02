@@ -11,6 +11,7 @@ export {
 } from '@batonai/bedrock/i18n';
 export { formatQuestionChoice } from './format';
 export { useConversationListNavigation } from './hooks/use-conversation-list-navigation';
+export { useConversationListSelection } from './hooks/use-conversation-list-selection';
 export { useCopyFeedback } from './hooks/use-copy-feedback';
 /** Stable callback for props passed to memo and observer children. */
 export { usePersistCallback } from './hooks/use-persist-callback';

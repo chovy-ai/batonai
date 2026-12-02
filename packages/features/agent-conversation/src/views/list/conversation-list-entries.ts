@@ -123,8 +123,11 @@ export function collectSectionEntries(
   };
   const pinned = new Map<string, FlatSessionEntry>();
   const search = options.query?.trim().toLocaleLowerCase() ?? '';
+  const visibleSections = sections.filter(({ kind }) => kind !== 'archived' || !search);
+  const fallbackTitle =
+    options.unassignedProjectTitle ?? conversationMessages.t('unassignedProject');
 
-  for (const section of sections) {
+  for (const section of visibleSections) {
     const targetKind =
       options.groupMode === 'none' && section.kind === 'working' ? 'completed' : section.kind;
     const target = buckets[targetKind];
@@ -132,8 +135,6 @@ export function collectSectionEntries(
       if (options.projectFilter && group.project.id !== options.projectFilter) {
         continue;
       }
-      const fallbackTitle =
-        options.unassignedProjectTitle ?? conversationMessages.t('unassignedProject');
       const projectTitle = group.project.isDefault
         ? fallbackTitle
         : group.project.title || fallbackTitle;

@@ -25,7 +25,11 @@ import {
   type WebPreviewCommand,
   webPreviewAddress,
 } from '@batonai/infra/host-web-preview';
-import { ISessionBaseService } from '@batonai/session-base';
+import {
+  ISessionBaseService,
+  type SessionDraftPreview,
+  sessionDraftPreview,
+} from '@batonai/session-base';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
 import { conversationCoreMessages } from '../../common/i18n';
@@ -608,31 +612,28 @@ export class AgentConversationService extends Disposable implements IAgentConver
     return this.drafts.get(key);
   }
 
-  draftPreview(id: string): string | undefined {
+  draftPreview(id: string): SessionDraftPreview | undefined {
     const composer =
       this.drafts.get(id) || this.retention.get(id) ? this.input.composer(id) : undefined;
     if (composer && !composer.queueEdit) {
-      const text = composer.text.trim();
-      return (
-        text ||
-        (composer.quote ||
-        composer.attachments.size ||
-        composer.paths.size ||
-        composer.references.length
-          ? ''
-          : undefined)
+      return sessionDraftPreview(
+        composer.text,
+        composer.quote,
+        composer.attachments.size + composer.paths.size,
+        composer.references.length,
       );
     }
     try {
       const editor = this.draftData.read(id).editor;
       const draft = editor?.queueEdit?.original ?? editor;
-      const text = draft?.text.trim();
       return (
-        text ||
-        (draft &&
-        (draft.quote || draft.files.length || draft.paths.length || draft.references?.length)
-          ? ''
-          : undefined)
+        draft &&
+        sessionDraftPreview(
+          draft.text,
+          draft.quote,
+          draft.files.length + draft.paths.length,
+          draft.references?.length,
+        )
       );
     } catch (error) {
       globalThis.reportError(

@@ -1,8 +1,9 @@
-import { type MouseEvent, memo } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { memo } from 'react';
+import { Check } from '../../icons';
 import { cn } from '../../lib/cn';
 import type { ConversationListItemProps } from './conversation-list-item-types';
 import { InlineTitleEditor } from './inline-title-editor';
+import { useConversationRowActions } from './use-conversation-row-actions';
 
 /**
  * Compact 32px single-line conversation row used for archived conversations:
@@ -20,42 +21,17 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
   actions,
   actionsVisible,
   selected,
+  multiSelected,
+  conversationKey,
   onSelect,
   onOpenInNewTab,
   onDoubleClickTitle,
 }: ConversationListItemProps) {
-  const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if ((event.metaKey || event.ctrlKey) && onOpenInNewTab) {
-      event.preventDefault();
-      onOpenInNewTab();
-      return;
-    }
-    onSelect();
-  });
-
-  const handleMouseDown = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (event.button === 1 && onOpenInNewTab) {
-      event.preventDefault();
-    }
-  });
-
-  const handleAuxClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (event.button === 1 && onOpenInNewTab) {
-      event.preventDefault();
-      onOpenInNewTab();
-    }
-  });
-
-  const handleDoubleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (!onDoubleClickTitle) {
-      return;
-    }
-    event.preventDefault();
-    onDoubleClickTitle();
-  });
+  const rowActions = useConversationRowActions({ onSelect, onOpenInNewTab, onDoubleClickTitle });
 
   const rowContent = (
     <>
+      {multiSelected && <Check className="size-3.5 shrink-0 text-link" aria-hidden="true" />}
       {projectBadge && (
         <span
           className={cn(
@@ -105,7 +81,7 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
     <div
       data-slot="conversation-list-item"
       data-density="compact"
-      data-selected={selected || undefined}
+      data-selected={selected || multiSelected || undefined}
       data-actions-visible={actionsVisible || undefined}
       className="baton-conversation-chrome group/archived relative min-w-0 rounded-(--baton-radius-stream-control) motion-safe:transition-colors hover:bg-(--baton-archived-hover) data-selected:bg-(--baton-archived-hover)"
     >
@@ -117,11 +93,10 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
         <button
           type="button"
           data-slot="conversation-list-open"
+          data-conversation-key={conversationKey}
           aria-current={selected ? 'page' : undefined}
-          onClick={handleClick}
-          onMouseDown={handleMouseDown}
-          onAuxClick={handleAuxClick}
-          onDoubleClick={handleDoubleClick}
+          aria-pressed={multiSelected || undefined}
+          {...rowActions}
           className="flex h-8 w-full min-w-0 items-center gap-2 rounded-(--baton-radius-stream-control) px-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           {rowContent}

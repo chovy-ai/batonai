@@ -1,11 +1,11 @@
-import { type MouseEvent, memo } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { memo } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Pencil, Pin } from '../../icons';
+import { Check, Pencil, Pin } from '../../icons';
 import { cn } from '../../lib/cn';
 import type { ConversationListItemProps } from './conversation-list-item-types';
 import { InlineTitleEditor } from './inline-title-editor';
+import { useConversationRowActions } from './use-conversation-row-actions';
 
 function renderTrailingMeta(
   statusBadge: ConversationListItemProps['statusBadge'],
@@ -34,6 +34,27 @@ function renderTrailingMeta(
   );
 }
 
+function renderDescription(
+  summary: ConversationListItemProps['summary'],
+  meta: ConversationListItemProps['meta'],
+  provider: ConversationListItemProps['provider'],
+) {
+  return (
+    (summary || meta || provider) && (
+      <span className="flex h-4.5 min-w-0 items-center justify-between gap-2">
+        <span className="min-w-0 flex-1 truncate text-caption text-muted-foreground">
+          {summary || meta}
+        </span>
+        {provider && (
+          <span className="relative -top-0.5 flex shrink-0 items-center gap-1.5 opacity-80 motion-safe:transition-opacity group-hover/card:opacity-100 group-data-selected/card:opacity-100">
+            {provider}
+          </span>
+        )}
+      </span>
+    )
+  );
+}
+
 export const ConversationCardItem = memo(function ConversationCardItem({
   title,
   renaming = false,
@@ -53,46 +74,22 @@ export const ConversationCardItem = memo(function ConversationCardItem({
   actions,
   actionsVisible,
   selected,
+  multiSelected,
+  conversationKey,
   muted = false,
   onSelect,
   onOpenInNewTab,
   onDoubleClickTitle,
 }: ConversationListItemProps) {
   const t = useTranslator(uiMessages);
-  const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if ((event.metaKey || event.ctrlKey) && onOpenInNewTab) {
-      event.preventDefault();
-      onOpenInNewTab();
-      return;
-    }
-    onSelect();
-  });
-
-  const handleMouseDown = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (event.button === 1 && onOpenInNewTab) {
-      event.preventDefault();
-    }
-  });
-
-  const handleAuxClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (event.button === 1 && onOpenInNewTab) {
-      event.preventDefault();
-      onOpenInNewTab();
-    }
-  });
-
-  const handleDoubleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (!onDoubleClickTitle) {
-      return;
-    }
-    event.preventDefault();
-    onDoubleClickTitle();
-  });
+  const highlighted = selected || multiSelected;
+  const rowActions = useConversationRowActions({ onSelect, onOpenInNewTab, onDoubleClickTitle });
 
   const body = (
     <>
       <span className="flex h-5 min-w-0 items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5">
+          {multiSelected && <Check className="size-3.5 shrink-0 text-link" aria-hidden="true" />}
           {draft && (
             <Pencil
               className="size-3.5 shrink-0 text-warning-foreground"
@@ -130,25 +127,14 @@ export const ConversationCardItem = memo(function ConversationCardItem({
           </span>
         )}
       </span>
-      {(summary || meta || provider) && (
-        <span className="flex h-4.5 min-w-0 items-center justify-between gap-2">
-          <span className="min-w-0 flex-1 truncate text-caption text-muted-foreground">
-            {summary || meta}
-          </span>
-          {provider && (
-            <span className="relative -top-0.5 flex shrink-0 items-center gap-1.5 opacity-80 motion-safe:transition-opacity group-hover/card:opacity-100 group-data-selected/card:opacity-100">
-              {provider}
-            </span>
-          )}
-        </span>
-      )}
+      {renderDescription(summary, meta, provider)}
     </>
   );
 
   return (
     <div
       data-slot="conversation-list-item"
-      data-selected={selected || undefined}
+      data-selected={highlighted || undefined}
       data-draft={draft || undefined}
       data-actions-visible={actionsVisible || undefined}
       className={cn(
@@ -165,11 +151,10 @@ export const ConversationCardItem = memo(function ConversationCardItem({
         <button
           type="button"
           data-slot="conversation-list-open"
+          data-conversation-key={conversationKey}
           aria-current={selected ? 'page' : undefined}
-          onClick={handleClick}
-          onMouseDown={handleMouseDown}
-          onAuxClick={handleAuxClick}
-          onDoubleClick={handleDoubleClick}
+          aria-pressed={multiSelected || undefined}
+          {...rowActions}
           className="flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-3 pt-2.25 pb-1.75 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           {body}

@@ -120,7 +120,7 @@ export class AgentService extends Disposable implements IAgentService {
   newChat(id: string) {
     return this.chatManager.draft(id);
   }
-  chatDraftPreview(agentId: string, sessionId?: string): string | undefined {
+  chatDraftPreview(agentId: string, sessionId?: string) {
     return this.chatManager.draftPreview(agentId, sessionId);
   }
   openChats(id: string) {
@@ -153,8 +153,8 @@ export class AgentService extends Disposable implements IAgentService {
   renameChat(agentId: string, id: string, title: string): void {
     void this.chatManager.change(agentId, id, { title });
   }
-  archiveChat(agentId: string, id: string, archived: boolean): void {
-    void this.chatManager.change(agentId, id, { archived });
+  archiveChat(agentId: string, id: string, archived: boolean): Promise<string | undefined> {
+    return this.chatManager.change(agentId, id, { archived });
   }
   deleteChat(agentId: string, id: string): void {
     void this.chatManager.remove(agentId, id);

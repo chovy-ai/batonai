@@ -1,4 +1,5 @@
-import { toast } from '@batonai/ui/components';
+import { usePersistCallback } from '@batonai/ui';
+import { setListArchiveWithFeedback, toast } from '@batonai/ui/components';
 import type { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
 
@@ -26,4 +27,30 @@ export async function archiveWithFeedback(
       },
     },
   });
+}
+
+export function useConversationArchiveSelection(
+  service: IAgentConversationService,
+  selected: ReadonlySet<string>,
+  clear: () => void,
+) {
+  const { summaries } = service.list;
+  const active: string[] = [];
+  const archived: string[] = [];
+  for (const id of selected) {
+    const row = summaries.get(id);
+    if (row) {
+      (row.archived ? archived : active).push(id);
+    }
+  }
+  const changeArchive = usePersistCallback((archive: boolean) => {
+    clear();
+    void setListArchiveWithFeedback(
+      'conversation-list-archive',
+      archive ? active : archived,
+      archive,
+      async (id, next) => (await service.archive(id, next))?.message,
+    );
+  });
+  return { changeArchive, canArchive: active.length > 0, canRestore: archived.length > 0 };
 }

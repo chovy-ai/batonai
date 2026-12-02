@@ -25,7 +25,11 @@ export const AgentChatStatus = observer(function AgentChatStatus({
   return (
     <>
       {(agent?.archivedAt || chat?.archived) && (
-        <Banner appearance="conversation" variant="neutral" title={t('chatReadOnly')} />
+        <Banner
+          appearance="conversation"
+          variant="neutral"
+          title={t(agent?.archivedAt ? 'chatReadOnly' : 'chatArchivedReadOnly')}
+        />
       )}
       {sync?.status === 'error' && (
         <Banner

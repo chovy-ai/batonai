@@ -7,7 +7,7 @@ const searchSelector = '[data-slot="conversation-sidebar-search"] input';
 
 function moveFocus(event: KeyboardEvent<HTMLElement>, target: Element, direction: number) {
   const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(rowSelector)].filter(
-    isInteractiveVisible,
+    (row) => isInteractiveVisible(row),
   );
   const index =
     target instanceof HTMLInputElement
@@ -20,6 +20,25 @@ function moveFocus(event: KeyboardEvent<HTMLElement>, target: Element, direction
     event.preventDefault();
     destination.focus();
   }
+}
+
+function handleRowKey(event: KeyboardEvent<HTMLElement>) {
+  if (event.key === '/') {
+    const search = event.currentTarget.querySelector<HTMLInputElement>(searchSelector);
+    search?.focus();
+    search?.select();
+    event.preventDefault();
+    return true;
+  }
+  if (event.key === 'Home' || event.key === 'End') {
+    const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(rowSelector)].filter(
+      (row) => isInteractiveVisible(row),
+    );
+    event.preventDefault();
+    rows.at(event.key === 'Home' ? 0 : -1)?.focus();
+    return true;
+  }
+  return false;
 }
 
 export function useConversationListNavigation(onSearchChange: (query: string) => void) {
@@ -51,16 +70,7 @@ export function useConversationListNavigation(onSearchChange: (query: string) =>
       return;
     }
     const fromRow = target.matches(rowSelector);
-    if (fromRow && event.key === '/') {
-      const search = event.currentTarget.querySelector<HTMLInputElement>(searchSelector);
-      if (search) {
-        search.focus();
-        search.select();
-        event.preventDefault();
-      }
-      return;
-    }
-    if (!fromSearch && !fromRow) {
+    if ((!fromSearch && !fromRow) || (fromRow && handleRowKey(event))) {
       return;
     }
     const direction = { ArrowDown: 1, ArrowUp: -1, ...(fromRow && { j: 1, k: -1 }) }[
