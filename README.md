@@ -67,6 +67,7 @@ pnpm dev:attach
 
 ## 代码入口
 
+- [产品形态说明](docs/product-shape.md)：单入口助理、worker 层级、独立验收与会话管理的产品约束。
 - [架构方案](docs/architecture.md)：能力边界、协议、模块与依赖注入约定。
 - [搭建计划](docs/build-plan.md)：各阶段的任务、验收和完成记录。
 - [实施与验收记录](docs/bootstrap-validation.md)：实际工具验证、迁移映射、测试结果与限制。
