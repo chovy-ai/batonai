@@ -56,6 +56,7 @@
   --color-update: var(--baton-update);
   --color-success-foreground: var(--baton-success-foreground);
   --color-success: var(--baton-success);
+  --color-success-surface: var(--baton-success-surface);
   --color-diff-addition: var(--baton-diff-addition);
   --color-diff-deletion: var(--baton-diff-deletion);
   --color-diff-addition-foreground: var(--baton-diff-addition-foreground);
@@ -63,6 +64,7 @@
   --color-pr-merged: var(--baton-pr-merged);
   --color-info-foreground: var(--baton-info-foreground);
   --color-info: var(--baton-info);
+  --color-info-surface: var(--baton-info-surface);
   --color-destructive-foreground: var(--baton-destructive-foreground);
   --color-ring: var(--baton-ring);
   --color-input: var(--baton-input);
@@ -223,12 +225,12 @@
 
 @utility dropdown-glass {
   background: var(--baton-dropdown-glass-bg);
-  -webkit-backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
-  backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
+  -webkit-backdrop-filter: blur(var(--baton-glass-blur));
+  backdrop-filter: blur(var(--baton-glass-blur));
   border: 1px solid var(--baton-dropdown-glass-border);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    background: var(--baton-popover);
+    background: var(--baton-dropdown-glass-surface);
   }
 }
 
@@ -239,18 +241,22 @@
 
   &[data-variant="error"] {
     --baton-alert-glass-tint: var(--baton-destructive);
+    background: var(--baton-alert-glass-bg-error);
   }
 
   &[data-variant="info"] {
     --baton-alert-glass-tint: var(--baton-info);
+    background: var(--baton-alert-glass-bg-info);
   }
 
   &[data-variant="success"] {
     --baton-alert-glass-tint: var(--baton-success);
+    background: var(--baton-alert-glass-bg-success);
   }
 
   &[data-variant="warning"] {
     --baton-alert-glass-tint: var(--baton-warning);
+    background: var(--baton-alert-glass-bg-warning);
   }
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -325,6 +331,11 @@
   animation: var(--animate-spin);
   animation-play-state: var(--visible-animation-state, paused);
   will-change: var(--visible-animation-will-change, auto);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    will-change: auto;
+  }
 }
 
 @keyframes live-activity-focus {
@@ -389,6 +400,22 @@
   background-size: var(--baton-surface-grain-size);
 }
 
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+@utility pl-safe {
+  padding-left: max(env(safe-area-inset-left), 0px);
+}
+
+@utility pr-safe {
+  padding-right: max(env(safe-area-inset-right), 0px);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -413,9 +440,6 @@
   body {
     background-color: var(--baton-app-chrome-background);
   }
-  :root {
-    --live-activity-focus-width: 4.5rem;
-  }
   body {
     @apply text-foreground relative;
     font-family: var(--font-sans);
@@ -424,6 +448,10 @@
     background-image: var(--baton-surface-grain);
     background-repeat: repeat;
     background-size: var(--baton-surface-grain-size);
+  }
+  pre,
+  code {
+    font-family: var(--font-mono);
   }
   :where(svg.lucide[stroke-width="2"]) {
     stroke-width: 1.75;
@@ -441,6 +469,12 @@
   .baton-drag-region a {
     -webkit-app-region: no-drag;
   }
+  .baton-drag-region [data-drag-region-clipped-no-drag] {
+    -webkit-app-region: no-drag;
+  }
+  .baton-drag-region [data-drag-region-clipped-no-drag] * {
+    -webkit-app-region: initial;
+  }
 }
 
 @layer components {
@@ -448,6 +482,24 @@
     height: auto;
     transition: none;
   }
+  [data-slot="animated-height"] [data-slot="collapsible-panel"][data-closed] {
+    display: none;
+  }
+  .chat-content-lane {
+    margin-inline: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: var(--baton-chat-content-max-width);
+  }
+}
+
+/* Suppress all transitions during theme changes (unlayered to outrank utility transitions). */
+.no-transitions,
+.no-transitions *,
+.no-transitions *::before,
+.no-transitions *::after {
+  transition-duration: 0s;
+  animation-duration: 0s;
 }
 
 :where(:not(iframe))::-webkit-scrollbar {
@@ -468,29 +520,22 @@
   background: var(--baton-app-scrollbar-thumb-hover);
 }
 
-/* Thread find highlights painted via CSS Custom Highlight API without altering DOM.
-   Scoped under [data-thread-find-highlights] so elements only compute highlight styles while searching. */
+/* Thread & file find highlights painted via CSS Custom Highlight API without altering DOM.
+   Scoped under highlight markers so elements only compute highlight styles while searching. */
 [data-thread-find-highlights]::highlight(baton-thread-find),
-[data-thread-find-highlights] ::highlight(baton-thread-find) {
-  /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element requires direct oklch fallback */
-  color: oklch(0.216164 0.028283 77.423);
-  /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element requires direct oklch fallback */
-  background-color: oklch(0.915 0.11 85);
-
-  @variant dark {
-    /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element dark foreground */
-    color: oklch(0.970151 0 0);
-    /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element dark amber background */
-    background-color: oklch(0.55 0.1 85);
-  }
+[data-thread-find-highlights] ::highlight(baton-thread-find),
+[data-file-find-highlights]::highlight(baton-file-find),
+[data-file-find-highlights] ::highlight(baton-file-find) {
+  color: var(--baton-search-match-foreground);
+  background-color: var(--baton-search-match-background);
 }
 
 [data-thread-find-highlights]::highlight(baton-thread-find-active),
-[data-thread-find-highlights] ::highlight(baton-thread-find-active) {
-  /* ui-ignore UI-COLOR-01: CSS active find highlight foreground */
-  color: oklch(0.216164 0.028283 77.423);
-  /* ui-ignore UI-COLOR-01: CSS active find highlight bright amber background */
-  background-color: oklch(0.774202 0.151946 74.331);
+[data-thread-find-highlights] ::highlight(baton-thread-find-active),
+[data-file-find-highlights]::highlight(baton-file-find-active),
+[data-file-find-highlights] ::highlight(baton-file-find-active) {
+  color: var(--baton-search-match-active-foreground);
+  background-color: var(--baton-search-match-active-background);
 }
 
 @property --assistant-citation-highlight-opacity {
@@ -511,8 +556,7 @@
   }
   [data-citation-highlighted]::highlight(baton-assistant-citation-comment),
   [data-citation-highlighted] ::highlight(baton-assistant-citation-comment) {
-    /* ui-ignore UI-COLOR-01: 45% primary tint while editing a citation comment */
-    background-color: color-mix(in oklab, var(--baton-primary) 45%, transparent);
+    background-color: var(--baton-citation-highlight-comment);
   }
 }
 

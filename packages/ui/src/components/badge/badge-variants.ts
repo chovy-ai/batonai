@@ -27,7 +27,7 @@ export const badgeVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground [button&,a&]:hover:bg-secondary/90',
         success: 'bg-success/8 text-success-foreground dark:bg-success/16',
         warning: 'bg-warning/8 text-warning-foreground dark:bg-warning/16',
-        label: 'bg-(--baton-badge-label-fill) text-(--baton-badge-label-text) ',
+        label: 'bg-(--baton-badge-label-fill) text-(--baton-badge-label-text)',
       },
     },
   },

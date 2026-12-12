@@ -98,4 +98,38 @@ describe('theme manager', () => {
 
     dispose();
   });
+
+  it('suppresses CSS transitions during runtime theme switches', () => {
+    const target = document.createElement('html');
+    const media = createFakeMediaQuery(false);
+    const frames: FrameRequestCallback[] = [];
+    const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    const cafSpy = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {});
+
+    try {
+      const manager = createThemeManager({
+        storage: null,
+        target,
+        matchMedia: () => media.query,
+      });
+      const dispose = manager.init();
+      expect(target.classList.contains('no-transitions')).toBe(false);
+
+      manager.setMode('dark');
+      expect(target.dataset.theme).toBe('dark');
+      expect(target.classList.contains('no-transitions')).toBe(true);
+      expect(frames).toHaveLength(1);
+
+      frames[0]?.(16);
+      expect(target.classList.contains('no-transitions')).toBe(false);
+
+      dispose();
+    } finally {
+      rafSpy.mockRestore();
+      cafSpy.mockRestore();
+    }
+  });
 });

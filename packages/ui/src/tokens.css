@@ -1,5 +1,19 @@
+@property --resizable-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant light (&:not([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant wco (&:is(.wco, .wco *));
+@custom-variant any-hover {
+  @media (any-hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 
 :root {
   --baton-app-scrollbar-width: 6px;
@@ -57,11 +71,15 @@
   --baton-workspace-native-controls-inset: 0px;
   --baton-workspace-titlebar-scroll-fade-height: 1.5rem;
   --baton-chat-content-max-width: 46rem;
+  --baton-html-preview-max-width: var(--baton-chat-content-max-width);
   --baton-conversation-details-panel-width: 17.5rem;
   --baton-font-size-prompt-touch: max(var(--baton-font-size-prompt, 1rem), 16px);
   --baton-workspace-gutter: 0.75rem;
   --baton-workspace-gutter-start: calc(env(safe-area-inset-left) + var(--baton-workspace-gutter));
   --baton-workspace-gutter-end: calc(env(safe-area-inset-right) + var(--baton-workspace-gutter));
+  --live-activity-focus-width: 4.5rem;
+  --diffs-font-family: var(--font-mono);
+  --diffs-header-font-family: var(--font-sans);
 
   /* Radius scale */
   --baton-radius-2xs: 3px;
@@ -118,17 +136,44 @@
   --baton-dialog-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
   --baton-dialog-glass-shadow: 0 24px 64px -24px rgb(0 0 0 / 65%);
   --baton-dialog-backdrop-bg: color-mix(in srgb, var(--baton-background) 60%, transparent);
+  --baton-dropdown-glass-surface: var(--baton-popover);
+  @supports (color: oklch(from white l c h / 1)) {
+    --baton-dropdown-glass-surface: oklch(from var(--baton-popover) l c h / 1);
+  }
   --baton-dropdown-glass-bg: color-mix(
     in srgb,
-    var(--baton-popover) 18%,
-    color-mix(in srgb, var(--baton-popover) var(--baton-glass-opacity), transparent)
+    var(--baton-dropdown-glass-surface) 18%,
+    color-mix(in srgb, var(--baton-dropdown-glass-surface) var(--baton-glass-opacity), transparent)
   );
   --baton-dropdown-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
   --baton-alert-glass-tint: transparent;
-  --baton-alert-glass-bg:
+  --baton-alert-glass-bg: color-mix(
+    in srgb,
+    var(--baton-background) var(--baton-glass-opacity),
+    transparent
+  );
+  --baton-alert-glass-bg-error:
     linear-gradient(
-      color-mix(in srgb, var(--baton-alert-glass-tint) 4%, transparent),
-      color-mix(in srgb, var(--baton-alert-glass-tint) 4%, transparent)
+      color-mix(in srgb, var(--baton-destructive) 4%, transparent),
+      color-mix(in srgb, var(--baton-destructive) 4%, transparent)
+    ),
+    color-mix(in srgb, var(--baton-background) var(--baton-glass-opacity), transparent);
+  --baton-alert-glass-bg-info:
+    linear-gradient(
+      color-mix(in srgb, var(--baton-info) 4%, transparent),
+      color-mix(in srgb, var(--baton-info) 4%, transparent)
+    ),
+    color-mix(in srgb, var(--baton-background) var(--baton-glass-opacity), transparent);
+  --baton-alert-glass-bg-success:
+    linear-gradient(
+      color-mix(in srgb, var(--baton-success) 4%, transparent),
+      color-mix(in srgb, var(--baton-success) 4%, transparent)
+    ),
+    color-mix(in srgb, var(--baton-background) var(--baton-glass-opacity), transparent);
+  --baton-alert-glass-bg-warning:
+    linear-gradient(
+      color-mix(in srgb, var(--baton-warning) 4%, transparent),
+      color-mix(in srgb, var(--baton-warning) 4%, transparent)
     ),
     color-mix(in srgb, var(--baton-background) var(--baton-glass-opacity), transparent);
   --baton-topbar-scroll-fade-mask:
@@ -230,8 +275,10 @@
   --baton-destructive-foreground: var(--baton-error-foreground);
   --baton-info: var(--color-blue-500);
   --baton-info-foreground: var(--color-blue-700);
+  --baton-info-surface: color-mix(in srgb, var(--baton-info) 8%, transparent);
   --baton-success: var(--color-emerald-500);
   --baton-success-foreground: var(--color-emerald-700);
+  --baton-success-surface: color-mix(in srgb, var(--baton-success) 8%, transparent);
   --baton-warning: var(--color-amber-500);
   --baton-warning-foreground: var(--color-amber-700);
   --baton-warning-surface: color-mix(in srgb, var(--baton-warning) 8%, transparent);
@@ -248,6 +295,15 @@
   --baton-sidebar-stage-fade: var(--baton-sidebar);
   --baton-code-background: color-mix(in srgb, var(--baton-card) 90%, var(--baton-background));
   --baton-code-foreground: var(--baton-foreground);
+  --baton-terminal-background: var(--baton-background);
+  --baton-terminal-foreground: var(--baton-foreground);
+  --baton-terminal-cursor: rgb(38 56 78);
+  --baton-terminal-selection-background: rgb(37 63 99 / 20%);
+  --baton-search-match-foreground: oklch(0.216164 0.028283 77.423);
+  --baton-search-match-background: oklch(0.915 0.11 85);
+  --baton-search-match-active-foreground: oklch(0.216164 0.028283 77.423);
+  --baton-search-match-active-background: oklch(0.774202 0.151946 74.331);
+  --baton-citation-highlight-comment: color-mix(in oklab, var(--baton-primary) 45%, transparent);
   --baton-diff-addition: var(--baton-success);
   --baton-diff-deletion: var(--baton-destructive);
   --baton-diff-addition-foreground: light-dark(var(--color-emerald-700), var(--color-emerald-400));
@@ -306,11 +362,14 @@
     --baton-error-foreground: var(--color-red-400);
     --baton-tool-error-icon: #fca5a5;
     --baton-error-surface: color-mix(in srgb, var(--baton-error) 16%, transparent);
-    --baton-destructive: var(--baton-error);
+    /* Keeps white button/badge text above 4.5:1 WCAG AA on dark destructive fills while matching red-500 hue. */
+    --baton-destructive: oklch(59% 0.215 25.331);
     --baton-border: --alpha(var(--color-white) / 8%);
     --baton-input: --alpha(var(--color-white) / 11%);
     --baton-info-foreground: var(--color-blue-400);
+    --baton-info-surface: color-mix(in srgb, var(--baton-info) 16%, transparent);
     --baton-success-foreground: var(--color-emerald-400);
+    --baton-success-surface: color-mix(in srgb, var(--baton-success) 16%, transparent);
     --baton-warning-foreground: var(--color-amber-400);
     --baton-warning-surface: color-mix(in srgb, var(--baton-warning) 16%, transparent);
     --baton-update-foreground: var(--color-blue-400);
@@ -320,6 +379,10 @@
     --baton-sidebar-row-active: var(--baton-accent);
     --baton-sidebar-row-selected: var(--baton-muted);
     --baton-sidebar-stage-fade: var(--baton-card);
+    --baton-terminal-cursor: rgb(180 203 255);
+    --baton-terminal-selection-background: rgb(180 203 255 / 25%);
+    --baton-search-match-foreground: oklch(0.970151 0 0);
+    --baton-search-match-background: oklch(0.55 0.1 85);
     --baton-diff-modified-icon: color-mix(in srgb, var(--baton-info-foreground) 65%, transparent);
     --baton-pr-merged: var(--color-violet-400);
   }
@@ -345,6 +408,11 @@
   --baton-sidebar-row-selected: var(--color-white);
   --baton-sidebar-border: var(--color-zinc-200);
   --baton-sidebar-stage-fade: var(--baton-sidebar);
+  --baton-sidebar-icon-color: color-mix(
+    in srgb,
+    var(--baton-sidebar-muted-foreground) 85%,
+    var(--baton-sidebar)
+  );
 
   @variant dark {
     --baton-background: #000;
@@ -366,7 +434,71 @@
     --baton-sidebar-row-selected: color-mix(in srgb, var(--baton-foreground) 7%, transparent);
     --baton-sidebar-border: var(--baton-border);
     --baton-sidebar-stage-fade: var(--baton-card);
+    --baton-sidebar-icon-color: color-mix(
+      in srgb,
+      var(--baton-sidebar-muted-foreground) 85%,
+      var(--baton-sidebar)
+    );
     --baton-secondary-label: #8f8f8f;
+  }
+}
+
+.wco {
+  --baton-native-titlebar-height: env(titlebar-area-height, 0px);
+  --baton-workspace-topbar-height: max(40px, env(titlebar-area-height, 52px));
+  --baton-workspace-controls-top: env(titlebar-area-y, 0px);
+  --baton-workspace-controls-left: calc(
+    env(titlebar-area-x, 0px) +
+    var(--baton-workspace-controls-left-inset)
+  );
+  --baton-workspace-controls-right: calc(
+    100vw -
+    env(titlebar-area-width, 100vw) -
+    env(titlebar-area-x, 0px) +
+    0.75rem
+  );
+  --baton-workspace-native-controls-inset: calc(
+    100vw -
+    env(titlebar-area-width, 100vw) -
+    env(titlebar-area-x, 0px) +
+    0.75rem
+  );
+}
+
+:root[data-chat-width="wide"] {
+  --baton-chat-content-max-width: 72rem;
+}
+
+:root[data-chat-width="full"] {
+  --baton-chat-content-max-width: 100%;
+}
+
+:root[data-html-preview-width="wide"] {
+  --baton-html-preview-max-width: 72rem;
+}
+
+:root[data-html-preview-width="full"] {
+  --baton-html-preview-max-width: 100%;
+}
+
+:root[data-diff-color-scheme="blue-orange"] {
+  --baton-diff-addition: light-dark(var(--color-blue-600), var(--color-blue-400));
+  --baton-diff-deletion: light-dark(var(--color-orange-600), var(--color-orange-400));
+  --baton-diff-addition-foreground: var(--baton-diff-addition);
+  --baton-diff-deletion-foreground: var(--baton-diff-deletion);
+  --baton-diff-modified-icon: var(--baton-muted-foreground);
+  --baton-diff-added-icon: initial;
+  --diffs-addition-color-override: var(--baton-diff-addition);
+  --diffs-deletion-color-override: var(--baton-diff-deletion);
+  --trees-status-added-override: var(--baton-diff-addition);
+  --trees-status-deleted-override: var(--baton-diff-deletion);
+  --trees-status-untracked-override: var(--baton-diff-addition);
+  --trees-git-added-color-override: var(--baton-diff-addition);
+  --trees-git-deleted-color-override: var(--baton-diff-deletion);
+  --trees-git-untracked-color-override: var(--baton-diff-addition);
+
+  @variant dark {
+    --baton-diff-modified-icon: color-mix(in srgb, var(--baton-muted-foreground) 65%, transparent);
   }
 }
 
