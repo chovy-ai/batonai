@@ -1,0 +1,26 @@
+import type { DaemonStreamStatus } from '@batonai/infra';
+import { makeAutoObservable } from 'mobx';
+import type { IShellModel, RightPanelTab } from '../shell.interface';
+
+export const DEFAULT_SIDEBAR_WIDTH = 256;
+export const MIN_SIDEBAR_WIDTH = 208;
+export const MAX_SIDEBAR_WIDTH = 420;
+export const DEFAULT_RIGHT_PANEL_WIDTH = 540;
+export const MIN_RIGHT_PANEL_WIDTH = 360;
+export const MAX_RIGHT_PANEL_WIDTH = 960;
+
+export class ShellModel implements IShellModel {
+  sidebarOpen = true;
+  sidebarWidth = DEFAULT_SIDEBAR_WIDTH;
+  rightPanelOpen = false;
+  rightPanelTab: RightPanelTab = 'subtasks';
+  rightPanelWidth = DEFAULT_RIGHT_PANEL_WIDTH;
+  rightPanelMaximized = false;
+  detailsPanelOpen = false;
+  commandPaletteOpen = false;
+  daemonStatus: DaemonStreamStatus = 'connecting';
+
+  constructor() {
+    makeAutoObservable(this);
+  }
+}

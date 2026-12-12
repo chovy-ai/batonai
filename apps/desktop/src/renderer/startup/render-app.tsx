@@ -2,7 +2,7 @@ import { InstantiationContext } from '@batonai/bedrock/di/react';
 import { Spinner } from '@batonai/ui/components';
 import { createRoot } from 'react-dom/client';
 import { desktopMessages } from '../desktop-i18n';
-import { ShellPlaceholder } from '../shell/shell-placeholder';
+import { AppShell } from '../shell/views/app-shell';
 import { StartupError } from './startup-error';
 import type { StartupView } from './startup-view';
 
@@ -42,7 +42,7 @@ export function createStartupView(element: HTMLElement): StartupView {
     render(container) {
       root.render(
         <InstantiationContext instantiationService={container}>
-          <ShellPlaceholder />
+          <AppShell />
         </InstantiationContext>,
       );
     },

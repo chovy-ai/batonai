@@ -1,6 +1,11 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
-import { IDaemonEndpointService, IHostFileService, type JobContribution } from '@batonai/infra';
+import {
+  IDaemonEndpointService,
+  IHostFileService,
+  type JobContribution,
+  LifecyclePhase,
+} from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
 import { DaemonEndpointService } from './daemon-endpoint/impl/daemon-endpoint-service';
@@ -11,6 +16,9 @@ import {
 import { DesktopBridgeService } from './desktop-bridge/impl/desktop-bridge-service';
 import { HostFileService } from './host-file/impl/host-file-service';
 import { HostWebPreviewService } from './host-web-preview/impl/host-web-preview-service';
+import { ShellService } from './shell/impl/shell-service';
+import { ShellStartupJob } from './shell/impl/shell-startup-job';
+import { IShellService } from './shell/shell.interface';
 import { appStartupJobs } from './startup';
 
 export function createRendererServices(
@@ -25,7 +33,8 @@ export function createRendererServices(
     .register(IHostFileService, HostFileService);
   const withInfra = configureInfraServices(useBinaryFormat)(registry);
   const withData = configureDataServices(withInfra);
-  return new InstantiationService(withData);
+  const withShell = withData.register(IShellService, ShellService);
+  return new InstantiationService(withShell);
 }
 
 export const rendererServiceIds = [
@@ -37,10 +46,12 @@ export const rendererServiceIds = [
   // new:feature:ids
   // new:service:ids
   IHostWebPreviewService,
+  IShellService,
 ] as const;
 
 export const rendererJobs = [
   ...infraJobs,
   ...appStartupJobs,
+  [LifecyclePhase.Ready, ShellStartupJob],
   // new:feature:jobs
 ] as const satisfies readonly JobContribution[];

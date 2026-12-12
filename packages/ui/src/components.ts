@@ -272,3 +272,18 @@ export { WizardHeader } from './components/wizard/wizard-header';
 export { WizardPanel } from './components/wizard/wizard-panel';
 export { WizardPopup } from './components/wizard/wizard-popup';
 export { WizardSteps } from './components/wizard/wizard-steps';
+export {
+  WorkspaceCommandPalette,
+  type WorkspaceCommandPaletteProps,
+} from './components/workspace-layout/workspace-command-palette';
+export {
+  WorkspaceConnectionBadge,
+  type WorkspaceConnectionBadgeProps,
+  type WorkspaceConnectionState,
+} from './components/workspace-layout/workspace-connection-badge';
+export {
+  WorkspaceRightPanel,
+  type WorkspaceRightPanelLabels,
+  type WorkspaceRightPanelProps,
+  type WorkspaceRightPanelTab,
+} from './components/workspace-layout/workspace-right-panel';
