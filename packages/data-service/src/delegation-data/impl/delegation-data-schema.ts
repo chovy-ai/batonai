@@ -36,7 +36,7 @@ const target = z.object({
   name: z.string(),
   description: z.string().optional(),
 });
-export const taskSchema = z
+const taskSchema = z
   .object({
     [names.taskId]: z.string().min(1),
     parent: owner,

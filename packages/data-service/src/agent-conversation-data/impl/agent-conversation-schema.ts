@@ -4,21 +4,12 @@ import {
   approvalSchema,
   eventSchema,
   fileEditKind,
-  interactionKind,
-  interactionSchema,
-  interactionStatus,
   itemStatus,
-  messageKind,
-  messageRole,
-  messageSchema,
   parseEventPayload,
   pathKind,
   permissionSchema,
   questionSchema,
-  submissionStatus,
   submitItemSchema,
-  turnSchema,
-  turnStatus,
 } from '../../common/agent-event-schema';
 import { conversationFields } from '../../common/conversation-fields';
 import { providerSchema } from '../../common/daemon-response';
@@ -26,23 +17,13 @@ import { providerSchema } from '../../common/daemon-response';
 export {
   answerSchema,
   approvalSchema,
-  eventSchema,
   fileEditKind,
-  interactionKind,
-  interactionSchema,
-  interactionStatus,
   itemStatus,
-  messageKind,
-  messageRole,
-  messageSchema,
   parseEventPayload,
   pathKind,
   permissionSchema,
   questionSchema,
-  submissionStatus,
   submitItemSchema,
-  turnSchema,
-  turnStatus,
 };
 
 const string = z.string();
@@ -58,7 +39,7 @@ export const conversationStatus = z.enum(['idle', 'running']);
 export const workspaceLookupProblem = z.enum(['missing', 'denied', 'ambiguous', 'incomplete']);
 export const importStatus = z.enum(['imported', 'skipped', 'failed']);
 
-export const summarySchema = z
+const summarySchema = z
   .object({
     [conversationFields.conversationId]: string,
     [conversationFields.listSeq]: sequence,

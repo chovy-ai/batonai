@@ -91,7 +91,7 @@ export interface ReadyDaemon {
   certificate: DaemonCertificate;
 }
 
-export function daemonEndpoint(baseUrl: string, token: string): DaemonEndpoint {
+function daemonEndpoint(baseUrl: string, token: string): DaemonEndpoint {
   return { baseUrl, token, wsUrl: `wss://${new URL(baseUrl).host}/stream` };
 }
 

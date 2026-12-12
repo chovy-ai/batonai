@@ -265,8 +265,6 @@ type RegistrationResult struct {
 }
 
 // BotSink receives status updates and inbound events for one bot connection (§9.3.6).
-//
-//go:generate go tool mockgen -destination=imtest/mock.go -package=imtest github.com/chovy-ai/batonai/daemon/internal/infra/im Runtime,BotSink,RegistrationSink
 type BotSink interface {
 	OnStatus(ctx context.Context, status *BotStatus)
 	OnInboundMessage(ctx context.Context, msg *InboundMessage) error

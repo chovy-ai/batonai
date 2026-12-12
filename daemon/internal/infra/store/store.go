@@ -77,8 +77,6 @@ type TxRunner interface {
 }
 
 // Store supplies the caller's transaction or a read-only connection pool.
-//
-//go:generate go tool mockgen -destination=storetest/mock.go -package=storetest github.com/chovy-ai/batonai/daemon/internal/infra/store Store,TxRunner,DBTX
 type Store interface {
 	TxRunner
 	DB(context.Context) DBTX

@@ -61,8 +61,6 @@ type Client interface {
 
 // Hub retains the most recent 10,000 entries and at most five minutes of history per audience.
 // All methods are concurrency-safe. Publishing after shutdown returns ErrClosed.
-//
-//go:generate go tool mockgen -destination=streamtest/mock.go -package=streamtest github.com/chovy-ai/batonai/daemon/internal/infra/stream Hub,Client
 type Hub interface {
 	Connect(Audience) (Client, error)
 	// Publish delivers a topic event to subscribers. A nil payload signals a change only.

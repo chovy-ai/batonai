@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
-export function typescriptFiles(dir) {
+function typescriptFiles(dir) {
   if (!existsSync(dir)) {
     return [];
   }

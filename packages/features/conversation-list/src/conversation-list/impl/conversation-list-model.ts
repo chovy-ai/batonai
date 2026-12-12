@@ -42,10 +42,6 @@ export class ConversationListModel implements IConversationListModel {
     makeAutoObservable(this);
   }
 
-  get selectedProjectId(): string | undefined {
-    return this.selectedProjectIds.length === 1 ? this.selectedProjectIds[0] : undefined;
-  }
-
   get visibleProjects(): readonly FolderProject[] {
     return sortVisibleProjects(this.projects, this.pinnedProjectIds, this.hiddenProjectIds);
   }
@@ -66,14 +62,6 @@ export class ConversationListModel implements IConversationListModel {
   get pinnedConversations(): readonly ConversationSummary[] {
     return sortConversations(
       this.filteredConversations.filter((item) => item.pinned && !item.archived),
-    );
-  }
-
-  get runningConversations(): readonly ConversationSummary[] {
-    return sortConversations(
-      this.filteredConversations.filter(
-        (item) => !item.archived && (item.status === 'running' || item.pendingInteractionCount > 0),
-      ),
     );
   }
 

@@ -13,8 +13,6 @@ type Sealer interface {
 }
 
 // Service signs subjects, verifies signatures, and seals local secrets. Calls are safe after startup.
-//
-//go:generate go tool mockgen -destination=credentialtest/mock.go -package=credentialtest github.com/chovy-ai/batonai/daemon/internal/infra/credential Service,Sealer
 type Service interface {
 	Sign(subject string) string
 	Verify(subject, token string) bool

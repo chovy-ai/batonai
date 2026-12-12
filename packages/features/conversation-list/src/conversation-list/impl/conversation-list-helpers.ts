@@ -134,7 +134,7 @@ export function buildSearchResults(
   return [...activeResults, ...archivedResults];
 }
 
-export function resolveProjectTitle(project: FolderProject): string {
+function resolveProjectTitle(project: FolderProject): string {
   const trimmed = project.title.trim();
   if (trimmed) {
     return trimmed;

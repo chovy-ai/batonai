@@ -8,7 +8,6 @@ import {
   encodeAnswer,
   formatTimestamp,
   mapEvent,
-  mapInteraction,
   mapMessage,
   mapTurn,
   mapTurnContent,
@@ -25,7 +24,7 @@ import { conversationStatus } from './agent-conversation-schema';
 
 export { encodeItem, mapQueue, mapSubmission } from '../../common/session-input-mapper';
 
-export { encodeAnswer, mapEvent, mapInteraction, mapMessage, mapTurn, mapTurnContent };
+export { encodeAnswer, mapEvent, mapMessage, mapTurn, mapTurnContent };
 
 export function mapSummary(wire: Conversation | undefined): ConversationSummary {
   const {

@@ -20,12 +20,10 @@
   },
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
-    "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "3.2.1",
     "@atlaskit/pragmatic-drag-and-drop-hitbox": "3.0.0",
     "@base-ui/react": "1.9.0",
     "@batonai/bedrock": "workspace:*",
     "@daypicker/react": "10.0.1",
-    "@fontsource-variable/lexend": "5.2.11",
     "@tanstack/react-virtual": "3.14.26",
     "@tiptap/core": "3.31.3",
     "@tiptap/pm": "3.31.3",
@@ -44,11 +42,9 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "4.0.1",
     "remark-math": "^6.0.0",
-    "remark-parse": "11.0.0",
     "shiki": "^4.6.1",
     "tailwind-merge": "3.7.0",
     "tailwindcss": "4.3.5",
-    "unified": "11.0.5",
     "yaml": "2.9.1"
   },
   "devDependencies": {

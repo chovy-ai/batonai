@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { parseAgentResponse, timestamp } from '../../common/agent-response';
-import { agentSchema } from '../../common/agent-schema';
 import {
   type ListedSkill,
   type RuntimeSkill,
@@ -27,7 +26,6 @@ const list = z.object({
     }),
   ),
 });
-const assignment = z.object({ agent: agentSchema });
 const runtime = z.object({
   skills: z.array(z.object({ name: string, description: string, path: string })),
 });
@@ -37,9 +35,6 @@ export function mapSkillData(data: unknown): Skill {
 }
 export function mapSkillsData(data: unknown): ListedSkill[] {
   return parseAgentResponse(list, data, SkillDataError).skills;
-}
-export function mapSkillAssignment(data: unknown) {
-  return parseAgentResponse(assignment, data, SkillDataError).agent;
 }
 export function mapRuntimeSkills(data: unknown): RuntimeSkill[] {
   return parseAgentResponse(runtime, data, SkillDataError).skills;

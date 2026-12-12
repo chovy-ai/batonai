@@ -121,8 +121,7 @@
       "!packages/proto/src",
       "!**/node_modules",
       "!.tools",
-      "!**/.turbo",
-      "!legacy"
+      "!**/.turbo"
     ]
   },
   "formatter": {
