@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
+  formatEffortLabel,
   ModelPicker,
   type ModelProviderId,
   type PermissionModeChoice,
@@ -63,7 +64,7 @@ export const ConversationModelControls = observer(function ConversationModelCont
     () =>
       (model.activeModel?.reasoningEfforts ?? []).map((item) => ({
         id: item.id,
-        label: item.id,
+        label: formatEffortLabel(item.id),
         description: item.description,
         isDefault: item.id === model.activeModel?.defaultReasoningEffort,
       })),

@@ -1,4 +1,6 @@
-import { type MouseEvent, memo } from 'react';
+import { Radio as RadioPrimitive } from '@base-ui/react/radio';
+import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
+import { memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { resolveServiceTierSpeed } from './effort-glyph-helpers';
@@ -19,6 +21,7 @@ export interface ModelPickerFooterProps {
   readonly onChangeServiceTier?: (tier: string) => void;
   readonly permissionMode?: PermissionModeChoice;
   readonly permissionLabels?: PermissionModePickerLabels;
+  readonly disabledPermissionModes?: Readonly<Partial<Record<PermissionModeChoice, string>>>;
   readonly onChangePermissionMode?: (mode: PermissionModeChoice) => void;
 }
 
@@ -31,12 +34,12 @@ export const ModelPickerFooter = memo(function ModelPickerFooter({
   onChangeServiceTier,
   permissionMode,
   permissionLabels,
+  disabledPermissionModes,
   onChangePermissionMode,
 }: ModelPickerFooterProps) {
-  const handleTierClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.tierId;
-    if (id !== undefined && onChangeServiceTier) {
-      onChangeServiceTier(id);
+  const handleTierChange = usePersistCallback((next: unknown) => {
+    if (typeof next === 'string' && onChangeServiceTier) {
+      onChangeServiceTier(next);
     }
   });
 
@@ -53,39 +56,37 @@ export const ModelPickerFooter = memo(function ModelPickerFooter({
       className="flex flex-wrap items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2"
     >
       {hasTiers ? (
-        <fieldset
+        <RadioGroupPrimitive
           aria-label={serviceTierLabel}
-          className="m-0 flex rounded-lg border-0 bg-input/40 p-0.5"
+          value={serviceTier ?? ''}
+          onValueChange={handleTierChange}
+          className="flex rounded-lg bg-input/40 p-0.5"
         >
           {serviceTierOptions.map((option) => {
-            const active = option.id === serviceTier;
             const speed = resolveServiceTierSpeed(option.id);
-            const button = (
-              <button
+            const segment = (
+              <RadioPrimitive.Root
                 key={option.id}
-                type="button"
-                aria-pressed={active}
-                data-checked={active || undefined}
+                value={option.id}
                 data-tier-id={option.id}
-                onClick={handleTierClick}
-                className="flex h-6 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-input/75 data-checked:text-foreground"
+                className="flex h-6 cursor-pointer items-center justify-center gap-1 px-2 text-xs text-muted-foreground outline-none transition-colors first:rounded-l-md last:rounded-r-md hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-input/72 data-checked:text-foreground"
               >
                 {speed.fast ? <FastBolt ultra={speed.ultra} /> : null}
                 <span>{option.label}</span>
-              </button>
+              </RadioPrimitive.Root>
             );
 
             if (!option.description) {
-              return button;
+              return segment;
             }
 
             return (
               <SharedTooltipTrigger key={option.id} label={option.description} side="top">
-                {button}
+                {segment}
               </SharedTooltipTrigger>
             );
           })}
-        </fieldset>
+        </RadioGroupPrimitive>
       ) : null}
 
       {hasPermissions && permissionMode && permissionLabels && onChangePermissionMode ? (
@@ -94,6 +95,7 @@ export const ModelPickerFooter = memo(function ModelPickerFooter({
             compact
             value={permissionMode}
             labels={permissionLabels}
+            disabledModes={disabledPermissionModes}
             onChange={onChangePermissionMode}
           />
         </div>

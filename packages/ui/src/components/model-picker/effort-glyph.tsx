@@ -36,6 +36,7 @@ export const EffortGlyph = memo(function EffortGlyph({
       style={svgStyle}
       className="shrink-0 text-current"
       data-composer-effort-glyph="true"
+      data-composer-control-icon="true"
     >
       {bars.map((barHeight, index) => {
         const x = index * step;

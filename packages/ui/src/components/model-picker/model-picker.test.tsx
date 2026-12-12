@@ -7,12 +7,12 @@ import { PermissionModePicker } from './permission-mode-picker';
 import { SessionSettingsBar } from './session-settings-bar';
 
 describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel', () => {
-  it('resolves effort glyph bars and service tier speed correctly', () => {
+  it('resolves effort glyph bars, formatted labels, and service tier speed correctly', () => {
     const options = [
-      { id: 'low', label: 'Low' },
-      { id: 'medium', label: 'Medium' },
-      { id: 'high', label: 'High' },
-      { id: 'max', label: 'Max' },
+      { id: 'low', label: 'low' },
+      { id: 'medium', label: 'medium' },
+      { id: 'high', label: 'high' },
+      { id: 'max', label: 'max' },
     ];
     expect(resolveEffortGlyph(options, 'medium')).toEqual({
       count: 3,
@@ -168,5 +168,60 @@ describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel
 
     container.querySelector<HTMLButtonElement>('button[aria-label="Remove"]')?.click();
     expect(onRemove).toHaveBeenCalledWith('s1');
+  });
+
+  it('filters by active provider tab, expands legacy models, and uses radio roles in effort column', async () => {
+    const onChangeReasoningEffort = vi.fn();
+    const { container } = await renderUi(
+      <ModelPicker
+        defaultOpen
+        provider="claude"
+        modelId="claude-sonnet-4"
+        providers={[
+          { id: 'claude', label: 'Claude', available: true },
+          { id: 'codex', label: 'Codex', available: true },
+        ]}
+        models={[
+          { id: 'claude-sonnet-4', name: 'Claude Sonnet 4', provider: 'claude', badge: 'new' },
+          { id: 'claude-3-5', name: 'Claude 3.5 Legacy', provider: 'claude', isLegacy: true },
+          { id: 'gpt-5-4', name: 'GPT-5.4', provider: 'codex' },
+        ]}
+        reasoningEffort="medium"
+        reasoningOptions={[
+          { id: 'low', label: 'Low' },
+          { id: 'medium', label: 'Medium', isDefault: true },
+          { id: 'high', label: 'High' },
+        ]}
+        labels={{
+          searchPlaceholder: 'Search models...',
+          noModels: 'No models found',
+          selectModel: 'Select model',
+          reasoningEffort: 'Effort',
+          showMore: 'Show more',
+          showLess: 'Show less',
+        }}
+        onSelectProvider={vi.fn()}
+        onSelectModel={vi.fn()}
+        onToggleFavorite={vi.fn()}
+        onChangeReasoningEffort={onChangeReasoningEffort}
+      />,
+    );
+
+    const popup = document.querySelector('[data-model-picker-content="true"]');
+    expect(popup).not.toBeNull();
+    expect(popup?.textContent).toContain('Claude Sonnet 4');
+    expect(popup?.textContent).not.toContain('GPT-5.4');
+    expect(popup?.textContent).not.toContain('Claude 3.5 Legacy');
+    expect(popup?.textContent).toContain('Show more');
+
+    const effortRadios = popup?.querySelectorAll('[role="radio"][data-effort-row="true"]') ?? [];
+    expect(effortRadios.length).toBe(3);
+    expect(
+      popup?.querySelector('[role="radio"][data-effort-id="medium"]')?.getAttribute('aria-checked'),
+    ).toBe('true');
+
+    (popup?.querySelector('[role="radio"][data-effort-id="high"]') as HTMLButtonElement)?.click();
+    expect(onChangeReasoningEffort).toHaveBeenCalledWith('high');
+    expect(container).toBeDefined();
   });
 });
