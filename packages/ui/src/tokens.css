@@ -1,981 +1,346 @@
+@custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --baton-selection-marker-width: 2.5px;
-  --baton-type-agent-document-title: 19px;
-  --baton-type-agent-hero: 22px;
-  --baton-leading-agent-hero: 28px;
-  --baton-type-agent-memory-heading: 15px;
-  --baton-composer-scroll-fade: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--baton-surface-composer) 78%, transparent),
-    color-mix(in srgb, var(--baton-surface-composer) 28%, transparent) 52%,
+  --baton-app-scrollbar-width: 6px;
+  --baton-app-scrollbar-thumb: rgb(217 217 217);
+  --baton-app-scrollbar-thumb-hover: rgb(191 191 191);
+  --baton-control-radius: 0.5rem;
+  --baton-sidebar-content-inset: 0.5rem;
+  --baton-sidebar-control-gap: 0.5rem;
+  --baton-sidebar-icon-color: color-mix(
+    in srgb,
+    var(--baton-sidebar-muted-foreground) 85%,
+    var(--baton-sidebar)
+  );
+  --baton-sidebar-row-content-inset: 0.625rem;
+  --baton-command-shell-inset: 0.5rem;
+  --baton-command-content-inset: 1rem;
+  --baton-floating-content-inset: 0.75rem;
+  --baton-z-sheet: 46;
+  --baton-glass-blur: 12px;
+  --baton-glass-opacity: 80%;
+  --baton-glass-saturation: 1.14;
+  --baton-composer-drawer-inset: 1.375rem;
+  --baton-composer-glass-surface: var(--baton-card);
+  --baton-composer-outline: rgb(0 0 0 / 8%);
+  --baton-composer-highlight: transparent;
+  --baton-composer-attached-surface: var(--baton-composer-glass-surface);
+  --baton-composer-attached-outline: var(--baton-composer-outline);
+  --baton-composer-attached-error-outline: color-mix(in srgb, var(--baton-error) 32%, transparent);
+  --baton-composer-attached-error-tint: color-mix(in srgb, var(--baton-error) 8%, transparent);
+  --baton-composer-attached-warning-outline: color-mix(
+    in srgb,
+    var(--baton-warning) 28%,
     transparent
   );
-  color-scheme: light;
-  --baton-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --baton-font-composer-mono: "SF Mono", Menlo, Monaco, monospace;
-  --baton-font-composer: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-  --baton-font-mono: "SF Mono", Menlo, Monaco, monospace;
-  --baton-task-font-sans: var(--baton-font-sans);
-  --baton-task-font-mono: var(--baton-font-mono);
-  --baton-font-stream: "Helvetica Neue", -apple-system, Arial, sans-serif;
-  --baton-font-stream-mono: Menlo, "SF Mono", Monaco, monospace;
-  --baton-stream-rule-width: 0.5px;
-  --baton-stream-shadow-rule: 0 0 0 var(--baton-stream-rule-width)
-    var(--baton-stream-ring-divider-color);
-  --baton-shadow-quote: inset 2px 0 0 var(--baton-border-divider);
-  --baton-stream-text-muted: #5d5d5d;
-  --baton-stream-text-faint: #6f6f6f;
-  --baton-stream-hover-fill: rgb(13 13 13 / 4%);
-  --baton-stream-chip-fill: #f3f3f3;
-  --baton-stream-command-failed-header: color-mix(
-    in srgb,
-    var(--baton-danger-fill) 70%,
-    var(--baton-surface-code)
+  --baton-composer-attached-warning-tint: color-mix(in srgb, var(--baton-warning) 8%, transparent);
+  --baton-composer-attached-info-outline: color-mix(in srgb, var(--baton-primary) 26%, transparent);
+  --baton-composer-attached-info-tint: color-mix(in srgb, var(--baton-primary) 6%, transparent);
+  --baton-desktop-window-right-resize-inset: 0px;
+  --baton-workspace-topbar-height: 52px;
+  --baton-titlebar-height: var(--baton-workspace-topbar-height);
+  --baton-workspace-controls-top: 0px;
+  --baton-workspace-titlebar-control-size: 2rem;
+  --baton-workspace-titlebar-control-gap: 0.75rem;
+  --baton-workspace-controls-left-inset: calc(
+    var(--baton-sidebar-content-inset) +
+    0.5rem -
+    (var(--baton-workspace-titlebar-control-size) - 1rem) /
+    2
   );
-  --baton-stream-selection-fill: rgb(13 13 13 / 5%);
-  /* Conversation v6 vector strokes straddle the box edge; use two half-width rings. */
-  --baton-stream-ring-divider-color: rgb(13 13 13 / 6%);
-  --baton-stream-ring-divider:
-    inset 0 0 0 0.35px var(--baton-stream-ring-divider-color),
-    0 0 0 0.35px var(--baton-stream-ring-divider-color);
-  --baton-stream-ring-code:
-    inset 0 0 0 0.3px var(--baton-stream-ring-divider-color),
-    0 0 0 0.3px var(--baton-stream-ring-divider-color);
-  --baton-stream-ring-control-color: rgb(13 13 13 / 12%);
-  --baton-stream-ring-control:
-    inset 0 0 0 0.375px var(--baton-stream-ring-control-color),
-    0 0 0 0.375px var(--baton-stream-ring-control-color);
-  --baton-stream-ring-warning-color: rgb(226 85 7 / 45%);
-  --baton-stream-ring-warning:
-    inset 0 0 0 0.425px var(--baton-stream-ring-warning-color),
-    0 0 0 0.425px var(--baton-stream-ring-warning-color);
-  --baton-stream-ring-danger-color: rgb(224 46 42 / 48%);
-  --baton-stream-ring-danger:
-    inset 0 0 0 0.425px var(--baton-stream-ring-danger-color),
-    0 0 0 0.425px var(--baton-stream-ring-danger-color);
-  --baton-stream-ring-info-color: rgb(1 105 204 / 32%);
-  --baton-stream-ring-info:
-    inset 0 0 0 0.425px var(--baton-stream-ring-info-color),
-    0 0 0 0.425px var(--baton-stream-ring-info-color);
-  --baton-stream-ring-accent-color: rgb(1 105 204 / 78%);
-  --baton-stream-ring-accent:
-    inset 0 0 0 0.5px var(--baton-stream-ring-accent-color),
-    0 0 0 0.5px var(--baton-stream-ring-accent-color);
-  /* Agent configuration v2: canvas → group → recessed / raised controls. */
-  --baton-surface-group: #f9f9f9;
-  --baton-surface-recessed: #ffffff;
-  --baton-surface-raised: #ffffff;
-  --baton-surface-soft-chip: #ededed;
-  --baton-surface-memory-index: #f3f3f3;
-  --baton-surface-inspector-card: #ffffff;
-  --baton-agent-scrim: rgb(0 0 0 / 30%);
-  --baton-shadow-agent-settings: 0 0 0 0.425px rgb(13 13 13 / 12%), 0 12px 40px rgb(0 0 0 / 14%);
-  --baton-agent-group-line: rgb(13 13 13 / 6%);
-  --baton-agent-control-line: rgb(13 13 13 / 10%);
-  --baton-agent-raised-line: rgb(13 13 13 / 8%);
-  --baton-agent-divider-line: rgb(13 13 13 / 5%);
-  --baton-agent-quote-line: rgb(13 13 13 / 20%);
-  --baton-shadow-agent-quote: inset 2.5px 0 0 var(--baton-agent-quote-line);
-  --baton-agent-avatar-line: rgb(1 105 204 / 22%);
-  --baton-agent-avatar-gradient: linear-gradient(135deg, #e5f3ff, #f9f5fe);
-  --baton-shadow-agent-group:
-    inset 0 0 0 0.4px var(--baton-agent-group-line), 0 0 0 0.4px var(--baton-agent-group-line);
-  --baton-shadow-agent-control:
-    inset 0 0 0 0.4px var(--baton-agent-control-line), 0 0 0 0.4px var(--baton-agent-control-line);
-  --baton-shadow-agent-raised:
-    inset 0 0 0 0.4px var(--baton-agent-raised-line), 0 0 0 0.4px var(--baton-agent-raised-line);
-  --baton-shadow-agent-avatar:
-    inset 0 0 0 0.45px var(--baton-agent-avatar-line), 0 0 0 0.45px var(--baton-agent-avatar-line);
-  --baton-shadow-agent-status: 0 0 0 2.5px var(--baton-surface-canvas);
-  --baton-agent-status-size: 10.5px;
-  --baton-agent-status-offset: -2.25px;
-  --baton-mask-instructions: linear-gradient(
-    to bottom,
-    #000 72%,
-    rgb(0 0 0 / 40%) 77%,
-    transparent 109%
+  --baton-workspace-controls-left: calc(
+    env(safe-area-inset-left) +
+    var(--baton-workspace-controls-left-inset)
   );
-  --baton-shadow-agent-divider:
-    inset 0 0.5px 0 var(--baton-agent-divider-line), 0 -0.5px 0 var(--baton-agent-divider-line);
-  --baton-shadow-agent-divider-bottom:
-    inset 0 -0.5px 0 var(--baton-agent-divider-line), 0 0.5px 0 var(--baton-agent-divider-line);
-  --baton-shadow-agent-divider-vertical:
-    inset 0.5px 0 0 var(--baton-agent-divider-line), -0.5px 0 0 var(--baton-agent-divider-line);
-  --baton-agent-mcp-fill: #f9f5fe;
-  --baton-mcp-fill: #f9f5fe;
-  --baton-mcp-text: #6b3ab4;
-  --baton-surface-code-header: #f3f3f3;
-  --baton-surface-usage-compact: #f3f3f3;
-  --baton-usage-compact-ring:
-    inset 0 0 0 0.375px rgb(13 13 13 / 10%), 0 0 0 0.375px rgb(13 13 13 / 10%);
-  --baton-sent-video-play: rgb(13 13 13 / 16%);
-  --baton-sent-video-play-foreground: #0d0d0d;
-  --baton-sent-video-badge: rgb(13 13 13 / 78%);
-  --baton-sent-video-play-ring-color: transparent;
-  --baton-sent-video-badge-ring-color: transparent;
-  --baton-sent-video-play-ring:
-    inset 0 0 0 0.4px var(--baton-sent-video-play-ring-color),
-    0 0 0 0.4px var(--baton-sent-video-play-ring-color);
-  --baton-sent-video-badge-ring:
-    inset 0 0 0 0.3px var(--baton-sent-video-badge-ring-color),
-    0 0 0 0.3px var(--baton-sent-video-badge-ring-color);
-  --baton-type-task-badge: 11px;
-  --baton-type-task-timer: 11px;
-  --baton-type-task-code: 12px;
-  --baton-type-task-meta: 12px;
-  --baton-type-task-body: 13.5px;
-  --baton-type-task-chip: 11.5px;
-  --baton-type-task-property: 12.5px;
-  --baton-type-task-section: 14.5px;
-  --baton-type-task-panel-title: 15px;
-  --baton-type-task-detail-title: 21px;
-  --baton-radius-chart-bar: 2px;
-  --baton-type-interaction: 12px;
-  --baton-type-stream-detail: 12px;
-  --baton-type-stream-label: 13px;
-  --baton-type-stream-title: 13.5px;
-  --baton-type-stream-action: 12.5px;
-  --baton-type-stream-timestamp: 11.5px;
-  --baton-question-heading-offset: -0.6px;
-  --baton-question-key-offset: 0.7px;
-  --baton-question-prompt-offset: -0.2px;
-  --baton-question-secret-gap: 29.5px;
-  --baton-stream-pending-uncertain-offset: 1px;
-  --baton-stream-pending-failed-offset: 0.5px;
-  --baton-stream-answer-label-gap: 0.25px;
-  --baton-stream-timestamp-offset: -0.4px;
-  --baton-stream-control-offset: -1.4px;
-  --baton-stream-status-offset: -1.2px;
-  --baton-stream-result-offset: 0.3px;
-  --baton-stream-action-offset: -0.5px;
-  --baton-shadow-code-highlight: inset 2.5px 0 var(--baton-accent-fill);
-  --baton-type-stream-chip: 11px;
-  --baton-type-stream-badge: 11px;
-  --baton-type-compact-label: 12px;
-  --baton-type-micro: 11px;
-  --baton-leading-micro: 15px;
-  --baton-type-meta: 12px;
-  --baton-leading-meta: 16px;
-  --baton-type-caption: 12px;
-  --baton-leading-caption: 17px;
-  --baton-type-label: 13px;
-  --baton-leading-label: 18px;
-  --baton-type-body: 14px;
-  --baton-leading-body: 20px;
-  --baton-type-message: 14.5px;
-  --baton-leading-message: 23.5px;
-  --baton-message-paragraph-gap: 0.65rem;
-  --baton-type-prompt: 14px;
-  --baton-type-prompt-touch: 16px;
-  --baton-leading-prompt: 22.5px;
-  --baton-leading-prompt-max: 21px;
-  --baton-type-code: 13px;
-  --baton-leading-code: 1.375;
-  --baton-type-inline-code: 0.85em;
-  --baton-type-section: 16px;
-  --baton-leading-section: 24px;
-  --baton-type-title: 18px;
-  --baton-leading-title: 24px;
-  --baton-type-heading: 20px;
-  --baton-leading-heading: 28px;
-  --baton-type-welcome: 24px;
-  --baton-leading-welcome: 32px;
-  --baton-leading-dialog-title: 1.375;
-  --baton-type-display: 24px;
-  --baton-leading-display: 32px;
-  --baton-space-unit: 4px;
-  --baton-radius-base: 8px;
-  --baton-radius-agent-breadcrumb: 5.5px;
-  --baton-radius-agent-navigation: 9px;
-  --baton-opacity-overridden: 0.88;
-  --baton-radius-xs: calc(var(--baton-radius-base) * 0.25);
-  --baton-radius-sm: calc(var(--baton-radius-base) * 0.5);
-  --baton-radius-md: calc(var(--baton-radius-base) * 0.75);
-  --baton-radius-lg: var(--baton-radius-base);
-  --baton-radius-xl: calc(var(--baton-radius-base) * 1.25);
-  --baton-radius-2xl: calc(var(--baton-radius-base) * 1.75);
-  --baton-radius-sheet: 10px;
-  --baton-radius-project-compact: 4.5px;
-  --baton-radius-command: 12px;
-  --baton-radius-conversation: 12px;
-  --baton-radius-delegation: 9px;
-  --baton-radius-media: 9px;
-  --baton-radius-stream-chip: 4.5px;
-  --baton-radius-composer-chip: 5px;
-  --baton-composer-chip-baseline-offset: -0.5px;
-  --baton-radius-thumbnail: 5px;
-  --baton-radius-inline-reference: 5.5px;
-  --baton-radius-stream-control: 7px;
-  --baton-radius-tonal-control: 6.5px;
-  --baton-radius-question-choice: 7.5px;
-  --baton-radius-question-action: 6.5px;
-  --baton-radius-notice: 8.5px;
-  --baton-radius-panel-compact: 9.5px;
-  --baton-radius-sent-message: 11px;
-  --baton-type-stream-tag: 11px;
-  --baton-stream-text-offset: 1.4px;
-  --baton-radius-compact-message: 9px;
-  --baton-type-queue-count: 11px;
-  --baton-radius-composer-tray: 16px;
-  --baton-radius-composer: 13px;
-  --baton-radius-conversation-tray: 18px;
-  --baton-radius-conversation-input: 14px;
-  --baton-radius-task-composer-tray: 18px;
-  --baton-radius-task-composer: 15px;
-  --baton-radius-task-comment: 10px;
-  --baton-task-label-dot-size: 6.4px;
+  --baton-workspace-controls-right: calc(env(safe-area-inset-right) + 0.75rem);
+  --baton-workspace-native-controls-inset: 0px;
+  --baton-workspace-titlebar-scroll-fade-height: 1.5rem;
+  --baton-chat-content-max-width: 46rem;
+  --baton-conversation-details-panel-width: 17.5rem;
+  --baton-font-size-prompt-touch: max(var(--baton-font-size-prompt, 1rem), 16px);
+  --baton-workspace-gutter: 0.75rem;
+  --baton-workspace-gutter-start: calc(env(safe-area-inset-left) + var(--baton-workspace-gutter));
+  --baton-workspace-gutter-end: calc(env(safe-area-inset-right) + var(--baton-workspace-gutter));
+
+  /* Radius scale */
+  --baton-radius-2xs: 3px;
+  --baton-radius-xs: 2px;
+  --baton-radius-sm: 4px;
+  --baton-radius-md: 6px;
+  --baton-radius-lg: 8px;
+  --baton-radius-xl: 12px;
+  --baton-radius-2xl: 16px;
+  --baton-radius-3xl: 20px;
   --baton-radius-full: 9999px;
-  --baton-page-header-height: 44px;
-  --baton-page-padding-x: 16px;
-  --baton-reading-width: 760px;
-  --baton-conversation-width: 760px;
-  --baton-conversation-workspace-width: 780px;
-  --baton-conversation-workspace-wide-width: 840px;
-  --baton-row-height: 36px;
-  --baton-settings-dialog-height: 765px;
-  --baton-settings-dialog-max-height: 85dvh;
-  --baton-settings-dialog-top: round(
-    nearest,
-    calc(
-      (100dvh - min(var(--baton-settings-dialog-height), var(--baton-settings-dialog-max-height))) /
-      2
+  --baton-radius-control: 0.5rem;
+  --baton-radius-inherit: inherit;
+  --baton-radius-sm-inner: calc(var(--baton-radius-sm) - 1px);
+  --baton-radius-md-inner: calc(var(--baton-radius-md) - 1px);
+  --baton-radius-lg-inner: calc(var(--baton-radius-lg) - 1px);
+  --baton-radius-xl-inner: calc(var(--baton-radius-xl) - 1px);
+  --baton-radius-2xl-inner: calc(var(--baton-radius-2xl) - 1px);
+  --baton-radius-control-inner: calc(var(--baton-radius-control) - 1px);
+
+  /* Theme color expressions exported to styles.css */
+  --baton-color-zinc-25: oklch(99.2% 0 0);
+  --baton-inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
+  --baton-inset-shadow-control-pressed: 0 1px rgb(0 0 0 / 8%);
+  --baton-shadow-composer: 0 1px 2px rgb(0 0 0 / 5%);
+  --baton-shadow-composer-dark: 0 14px 32px -18px rgb(0 0 0 / 75%);
+  --baton-background-image-composer-seam-below:
+    linear-gradient(
+      to bottom,
+      transparent 0 1rem,
+      rgb(0 0 0 / 18%) 1rem,
+      transparent calc(1rem + 10px)
     ),
-    1px
-  );
-  --baton-code-editor-font-size: var(--baton-type-code);
-  --baton-code-editor-line-height: 20px;
-  --baton-avatar-preview-emoji-size: 36px;
-  --baton-surface-illustration: var(--baton-surface-muted);
-  --baton-titlebar-height: 40px;
-  --baton-rail-width: 48px;
-  --baton-rail-item-icon-size: 20px;
-  --baton-rail-footer-icon-size: 18px;
-  --baton-shell-gutter: 6px;
-  --baton-sidebar-width: 240px;
-  --baton-inspector-width: 320px;
-  --baton-inspector-min-width: 260px;
-  --baton-inspector-max-width: 480px;
-  --baton-width-composer-menu: 532px;
-  --baton-width-slash-menu: 524px;
-  --baton-width-command-dialog: 600px;
-  --baton-width-command-palette: 660px;
-  --baton-width-model-panel: 576px;
-  --baton-width-branch-menu: 382px;
-  --baton-width-directory-menu: 344px;
-  --baton-width-permission-menu: 340px;
-  --baton-width-quote-panel: 464px;
-  --baton-composer-quote-fill: #ffffff;
-  --baton-composer-quote-hover-fill: #f3f3f3;
-  --baton-width-pasted-card: 196px;
-  --baton-width-video-card: 106px;
-  --baton-width-file-card: 174px;
-  --baton-height-attachment-card: 74px;
-  --baton-mac-traffic-light-width: 78px;
-  --baton-duration-micro: 100ms;
-  --baton-duration-overlay: 120ms;
-  --baton-duration-peek: 200ms;
-  --baton-duration-panel: 220ms;
-  --baton-duration-overlay-exit: 90ms;
-  --baton-duration-peek-exit: 150ms;
-  --baton-duration-selection: 160ms;
-  --baton-duration-selection-exit: 180ms;
-  --baton-duration-tree: 180ms;
-  --baton-duration-hover: 90ms;
-  --baton-duration-reply: 140ms;
-  --baton-duration-ambient: 1400ms;
-  --baton-ease-micro: ease-out;
-  --baton-ease-overlay: cubic-bezier(0.16, 1, 0.3, 1);
-  --baton-ease-panel: cubic-bezier(0.22, 1, 0.36, 1);
-  --baton-ease-ambient: ease-in-out;
-  --baton-control-height-xs: 24px;
-  --baton-control-height-sm: 28px;
-  --baton-control-height-md: 32px;
-  --baton-control-height-lg: 36px;
-  --baton-control-padding-compact: 8px;
-  --baton-control-padding-standard: 11px;
-  --baton-control-padding-wide: 14px;
-  --baton-control-icon-gap: 8px;
-  --baton-control-icon-gap-compact: 4px;
-  --baton-surface-conversation-new: #f3f3f3;
-  --baton-archived-badge-fill: #ededed;
-  --baton-archived-badge-text: #6f6f6f;
-  --baton-archived-hover: #f3f3f3;
-  --baton-surface-shell: #f3f3f3;
-  --baton-surface-canvas: #ffffff;
-  --baton-surface-sidebar: #f9f9f9;
-  --baton-surface-skeleton: #ededed;
-  --baton-text-default: #0d0d0d;
-  --baton-surface-panel: #ffffff;
-  --baton-surface-elevated: #ffffff;
-  --baton-surface-command: #ffffff;
-  --baton-surface-command-footer: #f9f9f9;
-  --baton-surface-kbd: #f3f3f3;
-  --baton-surface-command-kbd: #f3f3f3;
-  --baton-surface-input: #ffffff;
-  --baton-surface-code: #f9f9f9;
-  --baton-surface-chip: #f3f3f3;
-  --baton-composer-chip-fill: #f3f3f3;
-  --baton-surface-attachment: #f9f9f9;
-  --baton-surface-media-badge: rgb(13 13 13 / 64%);
-  --baton-text-media-badge: #ffffff;
-  --baton-surface-media-scrim: rgb(0 0 0 / 48%);
-  --baton-surface-media-frosted: rgb(255 255 255 / 26%);
-  --baton-surface-highlight: #ededed;
-  --baton-text-panel: var(--baton-text-default);
-  --baton-action-fill: #0d0d0d;
-  --baton-action-text: #ffffff;
-  --baton-action-hover-fill: #2f2f2f;
-  --baton-accent-fill: #0169cc;
-  --baton-accent-text: #ffffff;
-  --baton-accent-surface: #e5f3ff;
-  --baton-accent-text-subtle: #0169cc;
-  --baton-link: #0169cc;
-  --baton-selection-fill: rgb(13 13 13 / 5%);
-  --baton-task-selection-fill: rgb(13 13 13 / 6%);
-  --baton-task-modal-scrim: rgb(0 0 0 / 16%);
-  --baton-task-text-secondary: #414141;
-  --baton-task-text-muted: #5d5d5d;
-  --baton-task-text-faint: #6f6f6f;
-  --baton-progress-track: #ededed;
-  --baton-surface-task-card-selected: color-mix(in srgb, var(--baton-surface-canvas), #0d0d0d 5.5%);
-  --baton-selection-soft-fill: rgb(13 13 13 / 4%);
-  --baton-selection-hover-fill: rgb(13 13 13 / 8%);
-  --baton-selection-pressed-fill: rgb(13 13 13 / 12%);
-  --baton-hover-fill: rgb(13 13 13 / 4%);
-  --baton-surface-tray-pill-active: #ffffff;
-  --baton-secondary-fill: #f3f3f3;
-  --baton-secondary-text: var(--baton-text-default);
-  --baton-secondary-hover-fill: color-mix(
+    linear-gradient(rgb(255 255 255 / 1%), rgb(255 255 255 / 1%));
+  --baton-background-image-composer-seam-above:
+    linear-gradient(
+      var(--baton-composer-attached-tint, transparent),
+      var(--baton-composer-attached-tint, transparent)
+    ),
+    linear-gradient(
+      to top,
+      transparent 0 var(--baton-composer-attachment-overlap, 1rem),
+      var(--baton-composer-attached-seam, rgb(0 0 0 / 18%))
+        var(--baton-composer-attachment-overlap, 1rem),
+      transparent calc(var(--baton-composer-attachment-overlap, 1rem) + 10px)
+    );
+
+  /* Surface & utility color tokens */
+  --baton-surface-glass-bg: color-mix(
     in srgb,
-    var(--baton-secondary-fill) 95%,
-    var(--baton-text-default)
+    var(--baton-background) var(--baton-glass-opacity),
+    transparent
   );
-  --baton-surface-muted: var(--baton-secondary-fill);
-  --baton-surface-message: #f3f3f3;
-  --baton-surface-queued: rgb(from var(--baton-surface-message) r g b / 52%);
-  --baton-surface-file-icon: #e5f3ff;
-  --baton-text-file-icon: #0285ff;
-  --baton-surface-queue-edit: rgb(229 243 255 / 45%);
-  --baton-queue-ring-color: rgb(13 13 13 / 25%);
-  --baton-queue-edit-ring-color: rgb(1 105 204 / 72%);
-  --baton-queue-wake-ring-color: rgb(13 13 13 / 20%);
-  --baton-queue-ring-width: 0.5px;
-  --baton-radius-queue: 12px;
-  --baton-radius-queue-wake: 10px;
-  --baton-queue-dash-length: 4.5;
-  --baton-queue-dash-gap: 3.5;
-  --baton-queue-wake-dash-length: 4;
-  --baton-queue-wake-dash-gap: 3;
-  --baton-queue-edit-ring-width: 0.6px;
-  --baton-shadow-queue:
-    inset 0 0 0 var(--baton-queue-ring-width) var(--baton-queue-ring-color),
-    0 0 0 var(--baton-queue-ring-width) var(--baton-queue-ring-color);
-  --baton-shadow-queue-edit:
-    inset 0 0 0 var(--baton-queue-edit-ring-width) var(--baton-queue-edit-ring-color),
-    0 0 0 var(--baton-queue-edit-ring-width) var(--baton-queue-edit-ring-color);
-  --baton-shadow-queue-wake:
-    inset 0 0 0 var(--baton-queue-ring-width) var(--baton-queue-wake-ring-color),
-    0 0 0 var(--baton-queue-ring-width) var(--baton-queue-wake-ring-color);
-  --baton-mask-opaque: #000000;
-  --baton-surface-composer-tray: #f9f9f9;
-  --baton-surface-composer: #ffffff;
-  --baton-text-secondary: #414141;
-  --baton-text-muted: #5d5d5d;
-  --baton-conversation-chrome-muted: #5d5d5d;
-  --baton-text-faint: #6f6f6f;
-  --baton-text-dim: #666666;
-  --baton-border-shell: rgb(13 13 13 / 8%);
-  --baton-border-subtle: rgb(13 13 13 / 8%);
-  --baton-border-divider: rgb(13 13 13 / 6%);
-  --baton-border-control: rgb(13 13 13 / 12%);
-  --baton-border-kbd: rgb(13 13 13 / 10%);
-  --baton-rail-line: rgb(13 13 13 / 8%);
-  --baton-ring-shadow-width: calc(1px * 0.125);
-  --baton-badge-mask-outset: 1px;
-  --baton-radius-badge-ring: var(--baton-radius-sm);
-  --baton-badge-dash-length: 2.5px;
-  --baton-badge-dash-gap: 2px;
-  --baton-shadow-run-dot: 0 0 0 1.3px var(--baton-surface-canvas);
-  --baton-shadow-input-neutral:
-    inset 0 0 0 0.45px var(--baton-ring-shadow-color-composer-active),
-    0 0 0 0.45px var(--baton-ring-shadow-color-composer-active);
-  --baton-ring-shadow-color: var(--baton-border-subtle);
-  --baton-ring-shadow-color-shell: var(--baton-border-shell);
-  --baton-workspace-ring-width: 1px;
-  --baton-shadow-workspace: inset 0 0 0 var(--baton-workspace-ring-width)
-    var(--baton-ring-shadow-color-shell);
-  --baton-shadow-workspace-tab:
-    inset 0 var(--baton-workspace-ring-width) 0 var(--baton-ring-shadow-color-shell),
-    inset var(--baton-workspace-ring-width) 0 0 var(--baton-ring-shadow-color-shell),
-    inset calc(-1 * var(--baton-workspace-ring-width)) 0 0 var(--baton-ring-shadow-color-shell);
-  --baton-ring-shadow-color-divider: var(--baton-border-divider);
-  --baton-ring-shadow-color-control: var(--baton-border-control);
-  --baton-ring-shadow-color-kbd: var(--baton-border-kbd);
-  --baton-ring-shadow-color-panel: rgb(13 13 13 / 8%);
-  --baton-ring-shadow-color-command: rgb(13 13 13 / 10%);
-  --baton-ring-shadow-color-composer-tray: rgb(13 13 13 / 6%);
-  --baton-ring-shadow-color-composer: rgb(13 13 13 / 10%);
-  --baton-ring-shadow-color-composer-active: rgb(13 13 13 / 18%);
-  --baton-ring-shadow-color-accent: var(--baton-accent-fill);
-  --baton-ring-shadow-color-danger: var(--baton-danger);
-  /* Task v3 geometry and interaction roles; base outlines use the shared ring tokens. */
-  --baton-task-code-baseline-offset: 1.5px;
-  --baton-task-text-baseline-offset: 0.5px;
-  --baton-task-title-description-gap: 3px;
-  --baton-switch-compact-track: #dfdfdf;
-  --baton-switch-compact-thumb: #ffffff;
-  --baton-switch-tonal-track: rgb(13 13 13 / 16%);
-  --baton-switch-tonal-thumb: #ffffff;
-  --baton-switch-tonal-inset: 2.5px;
-  --baton-task-create-property-fill: #ffffff;
-  --baton-task-heading-baseline-offset: -0.5px;
-  --baton-task-status-active: #fb6a22;
-  --baton-task-run-dot-size: 6.8px;
-  --baton-task-ring-shadow-width: calc(1px * 0.8);
-  /* v3 SVG contours straddle the box; paired shadows preserve its layout size. */
-  --baton-shadow-task-ring:
-    inset 0 0 0 0.375px var(--baton-ring-shadow-color), 0 0 0 0.375px var(--baton-ring-shadow-color);
-  --baton-shadow-task-control:
-    inset 0 0 0 0.425px var(--baton-ring-shadow-color-control),
-    0 0 0 0.425px var(--baton-ring-shadow-color-control);
-  --baton-shadow-task-divider:
-    inset 0 0 0 0.375px var(--baton-ring-shadow-color-divider),
-    0 0 0 0.375px var(--baton-ring-shadow-color-divider);
-  --baton-task-pill-ring-color: rgb(13 13 13 / 10%);
-  --baton-task-checkbox-ring-color: rgb(13 13 13 / 22%);
-  --baton-shadow-task-checkbox:
-    inset 0 0 0 0.575px var(--baton-task-checkbox-ring-color),
-    0 0 0 0.575px var(--baton-task-checkbox-ring-color);
-  --baton-shadow-task-pill:
-    inset 0 0 0 0.4px var(--baton-task-pill-ring-color),
-    0 0 0 0.4px var(--baton-task-pill-ring-color);
-  --baton-shadow-task-composer-elevation: 0 4px 20px rgb(0 0 0 / 6%);
-  --baton-shadow-task-composer:
-    inset 0 0 0 0.375px var(--baton-ring-shadow-color-composer),
-    0 0 0 0.375px var(--baton-ring-shadow-color-composer),
-    var(--baton-shadow-task-composer-elevation);
-  --baton-shadow-task-composer-active:
-    inset 0 0 0 0.375px var(--baton-ring-shadow-color-composer-active),
-    0 0 0 0.375px var(--baton-ring-shadow-color-composer-active),
-    var(--baton-shadow-task-composer-elevation);
-  --baton-shadow-task-danger:
-    inset 0 0 0 0.425px color-mix(in srgb, var(--baton-danger-text) 26%, transparent),
-    0 0 0 0.425px color-mix(in srgb, var(--baton-danger-text) 26%, transparent);
-  --baton-task-selection-ring-width: 2px;
-  --baton-shadow-task-selection: inset 0 0 0 var(--baton-task-selection-ring-width)
-    color-mix(in srgb, var(--baton-text-default) 34%, transparent);
-  --baton-shadow-draft-dot: 0 0 0 1.2px var(--baton-surface-panel);
-  --baton-shadow-working-chip:
-    inset 0 0 0 0.4px color-mix(in srgb, var(--baton-ring-shadow-color-accent) 30%, transparent),
-    0 0 0 0.4px color-mix(in srgb, var(--baton-ring-shadow-color-accent) 30%, transparent);
-  --baton-shadow-ring: inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color);
-  --baton-shadow-tab-indicator: inset 0 -2px 0 0 var(--baton-text-default);
-  --baton-composer-video-play-ring-color: rgb(255 255 255 / 50%);
-  --baton-shadow-composer-video-play:
-    inset 0 0 0 0.425px var(--baton-composer-video-play-ring-color),
-    0 0 0 0.425px var(--baton-composer-video-play-ring-color);
-  --baton-shadow-tab-active:
-    inset 0 var(--baton-ring-shadow-width) 0 0 var(--baton-ring-shadow-color-shell),
-    inset var(--baton-ring-shadow-width) 0 0 0 var(--baton-ring-shadow-color-shell),
-    inset calc(var(--baton-ring-shadow-width) * -1) 0 0 0 var(--baton-ring-shadow-color-shell);
-  --baton-shadow-ring-shell: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-shell);
-  --baton-shadow-ring-divider-top: inset 0 var(--baton-ring-shadow-width) 0
-    var(--baton-ring-shadow-color-divider);
-  --baton-shadow-ring-divider-bottom: inset 0 calc(-1 * var(--baton-ring-shadow-width)) 0
-    var(--baton-ring-shadow-color-divider);
-  --baton-shadow-ring-divider: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-divider);
-  --baton-shadow-ring-divider-start: inset var(--baton-ring-shadow-width) 0 0
-    var(--baton-ring-shadow-color-divider);
-  --baton-shadow-ring-control: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-control);
-  --baton-shadow-ring-kbd: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-kbd);
-  --baton-shadow-ring-command-kbd:
-    inset 0 0 0 0.4px var(--baton-ring-shadow-color-control),
-    0 0 0 0.4px var(--baton-ring-shadow-color-control);
-  --baton-shadow-command-palette-inset: inset 0 0 0 0.3px var(--baton-ring-shadow-color-panel);
-  --baton-shadow-ring-accent: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-accent);
-  --baton-ring-shadow-color-warning: var(--baton-warning-border);
-  --baton-shadow-ring-info: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-accent);
-  --baton-shadow-ring-warning: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-warning);
-  --baton-shadow-ring-danger: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-danger);
-  --baton-shadow-tonal-danger:
-    inset 0 0 0 0.4px color-mix(in srgb, var(--baton-danger-text) 24%, transparent),
-    0 0 0 0.4px color-mix(in srgb, var(--baton-danger-text) 24%, transparent);
-  --baton-ring-shadow-color-success: var(--baton-success-text);
-  --baton-shadow-ring-success: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-success);
-  --baton-shadow-ring-media: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-surface-media-frosted);
-  --baton-shadow-ring-divider-left: inset var(--baton-ring-shadow-width) 0 0
-    var(--baton-ring-shadow-color-divider);
-  --baton-shadow-ring-divider-right: inset calc(-1 * var(--baton-ring-shadow-width)) 0 0
-    var(--baton-ring-shadow-color-divider);
-  --baton-tab-indicator-width: 2px;
-  --baton-shadow-tab-selection: inset 0 calc(-1 * var(--baton-tab-indicator-width)) 0
-    var(--baton-accent-fill);
-  --baton-shadow-tab-underline: inset 0 calc(-1 * var(--baton-tab-indicator-width)) 0
-    var(--baton-text-default);
-  --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 15%, transparent);
-  --baton-scrollbar-thumb-hover: color-mix(in srgb, var(--baton-text-muted) 30%, transparent);
-  --baton-scrollbar-size: 6px;
-  --baton-scrollbar-slim-track: rgb(13 13 13 / 4%);
-  --baton-scrollbar-slim-thumb: rgb(13 13 13 / 18%);
-  --baton-focus-ring: var(--baton-accent-fill);
-  --baton-success-fill: #edfaf2;
-  --baton-success-text: #00692a;
-  --baton-diff-add-fill: #edfaf2;
-  --baton-diff-add-text: #007e32;
-  --baton-diff-del-fill: #fff0f0;
-  --baton-diff-del-text: #ba2623;
-  --baton-info-fill: #f5faff;
-  --baton-info-text: var(--baton-link);
-  --baton-project-badge-0-fill: #e5f3ff;
-  --baton-project-badge-0-text: #0169cc;
-  --baton-project-badge-1-fill: #eef4ff;
-  --baton-project-badge-1-text: #2c67c5;
-  --baton-project-badge-2-fill: #f9f5fe;
-  --baton-project-badge-2-text: #6b3ab4;
-  --baton-project-badge-3-fill: #fff4f9;
-  --baton-project-badge-3-text: #ba437a;
-  --baton-project-badge-4-fill: #fff5f0;
-  --baton-project-badge-4-text: #b9480d;
-  --baton-project-badge-5-fill: #edfaf2;
-  --baton-project-badge-5-text: #00692a;
-  --baton-project-badge-6-fill: #fffbed;
-  --baton-project-badge-6-text: #916f00;
-  --baton-project-badge-7-fill: #f3f3f3;
-  --baton-project-badge-7-text: #414141;
-  --baton-surface-kanban: var(--baton-surface-canvas);
-  --baton-text-kanban: var(--baton-text-default);
-  --baton-text-kanban-muted: var(--baton-text-muted);
-  --baton-surface-kanban-column: var(--baton-surface-sidebar);
-  --baton-surface-kanban-status: var(--baton-secondary-fill);
-  --baton-surface-kanban-card: var(--baton-surface-elevated);
-  --baton-border-kanban-card: var(--baton-border-subtle);
-  --baton-kanban-priority-urgent: #e02e2a;
-  --baton-kanban-priority-urgent-mark: #fff;
-  --baton-kanban-priority-high: #fb6a22;
-  --baton-kanban-priority-normal: #e0ac00;
-  --baton-warning-fill: #fff5f0;
-  --baton-warning-text: #923b0f;
-  --baton-warning-border: #e25507;
-  --baton-quota-ring-track: rgb(13 13 13 / 14%);
-  --baton-quota-bar-track: rgb(13 13 13 / 8%);
-  --baton-quota-ring-normal: #5d5d5d;
-  --baton-quota-ring-warn: var(--baton-warning-border);
-  --baton-quota-ring-critical: var(--baton-danger);
-  --baton-surface-scrim: rgb(0 0 0 / 30%);
-  --baton-modal-scrim: color-mix(in srgb, var(--baton-surface-canvas) 56%, transparent);
-  --baton-command-scrim: rgb(242 242 242 / 55%);
-  --baton-danger: #e02e2a;
-  --baton-danger-text: #ba2623;
-  --baton-danger-on-solid: #fff;
-  --baton-danger-fill: #fff0f0;
-  --baton-danger-hover-fill: color-mix(in srgb, var(--baton-danger-fill) 90%, var(--baton-danger));
-  --baton-shadow-control: 0 1px 2px rgb(0 0 0 / 6%);
-  --baton-shadow-panel-sm:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
-    0 1px 3px rgb(0 0 0 / 5%), 0 4px 12px rgb(0 0 0 / 8%);
-  --baton-shadow-menu:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
-    0 2.5px 6px rgb(0 0 0 / 5%), 0 8px 16px -4px rgb(0 0 0 / 12%);
-  --baton-shadow-floating:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
-    0 3px 7.5px rgb(0 0 0 / 5%), 0 12px 28px -4px rgb(0 0 0 / 12%);
-  --baton-shadow-command:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-command),
-    0 4px 10px rgb(0 0 0 / 6%), 0 16px 32px -8px rgb(0 0 0 / 16%);
-  --baton-shadow-command-inset: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-command);
-  --baton-composer-elevation: 0 0 transparent;
-  --baton-composer-spec-tray-color: rgb(13 13 13 / 5%);
-  --baton-composer-spec-ring:
-    inset 0 0 0 0.25px var(--baton-ring-shadow-color-composer),
-    0 0 0 0.25px var(--baton-ring-shadow-color-composer);
-  --baton-composer-spec-ring-active:
-    inset 0 0 0 0.375px var(--baton-ring-shadow-color-composer-active),
-    0 0 0 0.375px var(--baton-ring-shadow-color-composer-active);
-  --baton-composer-spec-tray:
-    inset 0 0 0 0.25px var(--baton-composer-spec-tray-color),
-    0 0 0 0.25px var(--baton-composer-spec-tray-color), var(--baton-shadow-composer-elevation);
-  --baton-shadow-composer-elevation: 0 2px 8px rgb(0 0 0 / 4%), 0 4px 20px rgb(0 0 0 / 5%);
-  --baton-shadow-composer-tray:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-composer-tray),
-    0 2px 8px rgb(0 0 0 / 4%), 0 4px 20px rgb(0 0 0 / 5%);
-  --baton-shadow-composer: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-composer);
-  --baton-shadow-composer-active: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-composer-active);
-  --baton-swatch-ocean: #0169cc;
-  --baton-swatch-indigo: #3566f0;
-  --baton-swatch-violet: #8046d9;
-  --baton-swatch-emerald: #008635;
-  --baton-swatch-amber: #e25507;
-  --baton-swatch-rose: #e04c91;
+  --baton-dialog-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
+  --baton-dialog-glass-shadow: 0 24px 64px -24px rgb(0 0 0 / 65%);
+  --baton-dialog-backdrop-bg: color-mix(in srgb, var(--baton-background) 60%, transparent);
+  --baton-dropdown-glass-bg: color-mix(
+    in srgb,
+    var(--baton-popover) 18%,
+    color-mix(in srgb, var(--baton-popover) var(--baton-glass-opacity), transparent)
+  );
+  --baton-dropdown-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
+  --baton-topbar-scroll-fade-mask:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 10%) 10%,
+      rgb(0 0 0 / 30%) 24%,
+      rgb(0 0 0 / 58%) 42%,
+      rgb(0 0 0 / 82%) 62%,
+      rgb(0 0 0 / 96%) 82%,
+      black 100%
+    ),
+    linear-gradient(black, black), linear-gradient(black, black);
+  --baton-opaque-mask: linear-gradient(black, black);
+  --baton-live-tool-shine-bg:
+    linear-gradient(to right, transparent, var(--baton-foreground), transparent),
+    linear-gradient(var(--baton-secondary-label), var(--baton-secondary-label));
+  --baton-live-activity-focus-mask: linear-gradient(
+    to right,
+    transparent 0,
+    rgb(0 0 0 / 12%) 0.675rem,
+    rgb(0 0 0 / 55%) 1.575rem,
+    black 2.25rem,
+    rgb(0 0 0 / 55%) 2.925rem,
+    rgb(0 0 0 / 12%) 3.825rem,
+    transparent var(--live-activity-focus-width),
+    transparent 100%
+  );
+  --baton-surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  --baton-surface-grain-size: 256px 256px;
+
+  @variant sm {
+    --baton-workspace-gutter: 1.25rem;
+    --baton-workspace-titlebar-control-size: 1.75rem;
+  }
+
+  @variant dark {
+    --baton-app-scrollbar-thumb: rgb(255 255 255 / 36%);
+    --baton-app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
+    --baton-glass-blur: 16px;
+    --baton-glass-saturation: 1.08;
+    --baton-composer-glass-surface: var(--baton-surface-raised);
+    --baton-composer-outline: color-mix(in srgb, var(--color-white) 5%, transparent);
+    --baton-composer-highlight: rgb(255 255 255 / 3%);
+    --baton-dialog-glass-border: color-mix(in srgb, var(--color-white) 8%, transparent);
+    --baton-dialog-glass-shadow:
+      inset 0 1px rgb(255 255 255 / 4%), 0 24px 72px -20px rgb(0 0 0 / 90%);
+    --baton-dialog-backdrop-bg: color-mix(in srgb, var(--baton-background) 64%, transparent);
+  }
 }
 
-:root[data-accent="indigo"] {
-  --baton-surface-shell: #f2f3f7;
-  --baton-surface-sidebar: #f8f9fc;
-  --baton-action-fill: #2c67c5;
-  --baton-action-hover-fill: #1f4e94;
-  --baton-accent-fill: #3566f0;
-  --baton-accent-text: #ffffff;
-  --baton-accent-surface: #eef4ff;
-  --baton-accent-text-subtle: #2c67c5;
-  --baton-link: #2c67c5;
-  --baton-info-fill: #eef4ff;
+:root {
+  color-scheme: light;
+  --baton-on-solid: #fff;
+  --baton-scrim: #000;
+  --baton-background: var(--baton-color-zinc-25);
+  --baton-app-chrome-background: var(--baton-background);
+  --baton-toolbar-background: var(--baton-app-chrome-background);
+  --baton-toolbar-foreground: var(--baton-foreground);
+  --baton-toolbar-border: var(--baton-border);
+  --baton-toolbar-control: var(--baton-popover);
+  --baton-toolbar-control-foreground: var(--baton-foreground);
+  --baton-toolbar-control-hover: var(--baton-accent);
+  --baton-surface-raised: color-mix(in srgb, var(--baton-card) 20%, transparent);
+  --baton-foreground: var(--color-zinc-900);
+  --baton-card: var(--color-white);
+  --baton-card-foreground: var(--color-zinc-900);
+  --baton-popover: var(--color-white);
+  --baton-popover-foreground: var(--color-zinc-900);
+  --baton-primary: oklch(0.488 0.217 264);
+  --baton-primary-foreground: var(--color-white);
+  --baton-secondary: var(--color-zinc-50);
+  --baton-secondary-foreground: var(--color-zinc-800);
+  --baton-muted: var(--color-zinc-50);
+  --baton-muted-foreground: oklch(45.5% 0.016 285.938);
+  --baton-placeholder: var(--baton-muted-foreground);
+  --baton-secondary-label: var(--baton-muted-foreground);
+  --baton-icon-muted: var(--baton-muted-foreground);
+  --baton-message-surface: color-mix(in srgb, var(--color-zinc-200) 55%, var(--color-zinc-100));
+  --baton-message-foreground: var(--baton-foreground);
+  --baton-message-action: var(--baton-primary);
+  --baton-message-action-foreground: var(--baton-primary-foreground);
+  --baton-message-action-hover: color-mix(
+    in srgb,
+    var(--baton-primary) 90%,
+    var(--baton-background)
+  );
+  --baton-accent: var(--color-zinc-100);
+  --baton-accent-foreground: var(--color-zinc-900);
+  --baton-error: var(--color-red-500);
+  --baton-error-foreground: var(--color-red-700);
+  --baton-tool-error-icon: var(--baton-error);
+  --baton-error-surface: color-mix(in srgb, var(--baton-error) 8%, transparent);
+  --baton-destructive: oklch(52% 0.215 25.331);
+  --baton-border: var(--color-zinc-200);
+  --baton-input: var(--color-zinc-300);
+  --baton-ring: var(--baton-primary);
+  --baton-destructive-foreground: var(--baton-error-foreground);
+  --baton-info: var(--color-blue-500);
+  --baton-info-foreground: var(--color-blue-700);
+  --baton-success: var(--color-emerald-500);
+  --baton-success-foreground: var(--color-emerald-700);
+  --baton-warning: var(--color-amber-500);
+  --baton-warning-foreground: var(--color-amber-700);
+  --baton-warning-surface: color-mix(in srgb, var(--baton-warning) 8%, transparent);
+  --baton-update: var(--baton-primary);
+  --baton-update-foreground: var(--baton-primary);
+  --baton-sidebar: var(--color-zinc-50);
+  --baton-sidebar-foreground: var(--baton-foreground);
+  --baton-sidebar-muted-foreground: var(--baton-muted-foreground);
+  --baton-sidebar-control-surface: var(--color-zinc-100);
+  --baton-sidebar-row-hover: var(--baton-color-zinc-25);
+  --baton-sidebar-row-active: var(--color-white);
+  --baton-sidebar-row-selected: var(--color-white);
+  --baton-sidebar-border: var(--baton-border);
+  --baton-sidebar-stage-fade: var(--baton-sidebar);
+  --baton-code-background: color-mix(in srgb, var(--baton-card) 90%, var(--baton-background));
+  --baton-code-foreground: var(--baton-foreground);
+  --baton-diff-addition: var(--baton-success);
+  --baton-diff-deletion: var(--baton-destructive);
+  --baton-diff-addition-foreground: light-dark(var(--color-emerald-700), var(--color-emerald-400));
+  --baton-diff-deletion-foreground: light-dark(var(--color-red-700), var(--color-red-400));
+  --baton-diff-modified-icon: color-mix(
+    in srgb,
+    var(--baton-info-foreground) 50%,
+    var(--baton-muted-foreground)
+  );
+  --baton-diff-added-icon: var(--baton-success-foreground);
+
+  @variant dark {
+    color-scheme: dark;
+    --baton-background: #000;
+    --baton-surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --baton-foreground: var(--color-neutral-100);
+    --baton-card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --baton-card-foreground: var(--color-neutral-100);
+    --baton-popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --baton-popover-foreground: var(--color-neutral-100);
+    --baton-primary: oklch(0.571 0.21 264);
+    --baton-secondary: --alpha(var(--color-white) / 3%);
+    --baton-secondary-foreground: var(--color-neutral-100);
+    --baton-muted: --alpha(var(--color-white) / 3%);
+    --baton-muted-foreground: var(--color-neutral-400);
+    --baton-accent: --alpha(var(--color-white) / 4%);
+    --baton-accent-foreground: var(--color-neutral-100);
+    --baton-message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
+    --baton-error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
+    --baton-error-foreground: var(--color-red-400);
+    --baton-tool-error-icon: #fca5a5;
+    --baton-error-surface: color-mix(in srgb, var(--baton-error) 16%, transparent);
+    --baton-destructive: var(--baton-error);
+    --baton-border: --alpha(var(--color-white) / 8%);
+    --baton-input: --alpha(var(--color-white) / 11%);
+    --baton-info-foreground: var(--color-blue-400);
+    --baton-success-foreground: var(--color-emerald-400);
+    --baton-warning-foreground: var(--color-amber-400);
+    --baton-warning-surface: color-mix(in srgb, var(--baton-warning) 16%, transparent);
+    --baton-update-foreground: var(--color-blue-400);
+    --baton-sidebar: var(--baton-card);
+    --baton-sidebar-control-surface: var(--baton-muted);
+    --baton-sidebar-row-hover: var(--baton-accent);
+    --baton-sidebar-row-active: var(--baton-accent);
+    --baton-sidebar-row-selected: var(--baton-muted);
+    --baton-sidebar-stage-fade: var(--baton-card);
+    --baton-diff-modified-icon: color-mix(in srgb, var(--baton-info-foreground) 65%, transparent);
+  }
 }
 
-:root[data-accent="violet"] {
-  --baton-surface-shell: #f4f2f7;
-  --baton-surface-sidebar: #faf8fc;
-  --baton-action-fill: #6b3ab4;
-  --baton-action-hover-fill: #532d8d;
-  --baton-accent-fill: #8046d9;
-  --baton-accent-text: #ffffff;
-  --baton-accent-surface: #efe5fe;
-  --baton-accent-text-subtle: #6b3ab4;
-  --baton-link: #6b3ab4;
-  --baton-info-fill: #f9f5fe;
+[data-app-sidebar] {
+  --baton-background: var(--baton-color-zinc-25);
+  --baton-foreground: var(--color-zinc-900);
+  --baton-card: var(--color-white);
+  --baton-card-foreground: var(--color-zinc-900);
+  --baton-accent: var(--color-zinc-100);
+  --baton-accent-foreground: var(--color-zinc-900);
+  --baton-muted: var(--color-zinc-50);
+  --baton-muted-foreground: oklch(45.5% 0.016 285.938);
+  --baton-border: var(--color-zinc-200);
+  --baton-input: var(--color-zinc-300);
+  --baton-sidebar: var(--color-zinc-50);
+  --baton-sidebar-foreground: var(--color-zinc-900);
+  --baton-sidebar-muted-foreground: var(--baton-muted-foreground);
+  --baton-sidebar-control-surface: var(--color-zinc-100);
+  --baton-sidebar-row-hover: var(--baton-color-zinc-25);
+  --baton-sidebar-row-active: var(--color-white);
+  --baton-sidebar-row-selected: var(--color-white);
+  --baton-sidebar-border: var(--color-zinc-200);
+  --baton-sidebar-stage-fade: var(--baton-sidebar);
+
+  @variant dark {
+    --baton-background: #000;
+    --baton-foreground: #f1f3f7;
+    --baton-card: #000;
+    --baton-card-foreground: var(--baton-foreground);
+    --baton-accent: #191a1d;
+    --baton-accent-foreground: #f7f9ff;
+    --baton-muted: #0a0a0a;
+    --baton-muted-foreground: #a3a3a3;
+    --baton-border: rgb(255 255 255 / 8%);
+    --baton-input: rgb(255 255 255 / 18%);
+    --baton-sidebar: var(--baton-card);
+    --baton-sidebar-foreground: var(--baton-foreground);
+    --baton-sidebar-muted-foreground: var(--baton-muted-foreground);
+    --baton-sidebar-control-surface: var(--baton-muted);
+    --baton-sidebar-row-hover: color-mix(in srgb, var(--baton-foreground) 8%, transparent);
+    --baton-sidebar-row-active: color-mix(in srgb, var(--baton-foreground) 11%, transparent);
+    --baton-sidebar-row-selected: color-mix(in srgb, var(--baton-foreground) 7%, transparent);
+    --baton-sidebar-border: var(--baton-border);
+    --baton-sidebar-stage-fade: var(--baton-card);
+    --baton-secondary-label: #8f8f8f;
+  }
 }
 
-:root[data-accent="emerald"] {
-  --baton-surface-shell: #f1f5f2;
-  --baton-surface-sidebar: #f7faf8;
-  --baton-action-fill: #00692a;
-  --baton-action-hover-fill: #004f1f;
-  --baton-accent-fill: #008635;
-  --baton-accent-text: #ffffff;
-  --baton-accent-surface: #edfaf2;
-  --baton-accent-text-subtle: #00692a;
-  --baton-link: #00692a;
-  --baton-info-fill: #edfaf2;
-}
+[data-slot="badge"] {
+  --baton-badge-label-fill: color-mix(in srgb, var(--label) 8%, transparent);
+  --baton-badge-label-text: color-mix(in srgb, var(--label) 30%, var(--baton-foreground));
 
-:root[data-accent="amber"] {
-  --baton-surface-shell: #f6f2ef;
-  --baton-surface-sidebar: #fbf9f7;
-  --baton-action-fill: #b9480d;
-  --baton-action-hover-fill: #923b0f;
-  --baton-accent-fill: #e25507;
-  --baton-accent-text: #ffffff;
-  --baton-accent-surface: #fff5f0;
-  --baton-accent-text-subtle: #b9480d;
-  --baton-link: #b9480d;
-  --baton-info-fill: #fff5f0;
-}
-
-:root[data-accent="rose"] {
-  --baton-surface-shell: #f6f1f3;
-  --baton-surface-sidebar: #fbf8f9;
-  --baton-action-fill: #ba437a;
-  --baton-action-hover-fill: #963c67;
-  --baton-accent-fill: #e04c91;
-  --baton-accent-text: #ffffff;
-  --baton-accent-surface: #fff4f9;
-  --baton-accent-text-subtle: #ba437a;
-  --baton-link: #ba437a;
-  --baton-info-fill: #fff4f9;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --baton-surface-usage-compact: #282828;
-  --baton-usage-compact-ring:
-    inset 0 0 0 0.375px rgb(255 255 255 / 14%), 0 0 0 0.375px rgb(255 255 255 / 14%);
-  --baton-switch-compact-track: #414141;
-  --baton-switch-tonal-track: rgb(255 255 255 / 20%);
-  --baton-task-create-property-fill: #282828;
-  --baton-stream-text-muted: #9f9f9f;
-  --baton-stream-text-faint: #949494;
-  --baton-stream-hover-fill: rgb(255 255 255 / 4%);
-  --baton-stream-selection-fill: rgb(255 255 255 / 6%);
-  --baton-stream-ring-divider-color: rgb(255 255 255 / 8%);
-  --baton-stream-ring-divider:
-    inset 0 0 0 0.35px var(--baton-stream-ring-divider-color),
-    0 0 0 0.35px var(--baton-stream-ring-divider-color);
-  --baton-stream-ring-control-color: rgb(255 255 255 / 14%);
-  --baton-stream-ring-control:
-    inset 0 0 0 0.375px var(--baton-stream-ring-control-color),
-    0 0 0 0.375px var(--baton-stream-ring-control-color);
-  --baton-stream-ring-warning-color: rgb(251 106 34 / 45%);
-  --baton-stream-ring-warning:
-    inset 0 0 0 0.425px var(--baton-stream-ring-warning-color),
-    0 0 0 0.425px var(--baton-stream-ring-warning-color);
-  --baton-stream-ring-danger-color: rgb(250 66 62 / 48%);
-  --baton-stream-ring-danger:
-    inset 0 0 0 0.425px var(--baton-stream-ring-danger-color),
-    0 0 0 0.425px var(--baton-stream-ring-danger-color);
-  --baton-stream-ring-info-color: rgb(51 156 255 / 32%);
-  --baton-stream-ring-info:
-    inset 0 0 0 0.425px var(--baton-stream-ring-info-color),
-    0 0 0 0.425px var(--baton-stream-ring-info-color);
-  --baton-stream-ring-accent-color: rgb(51 156 255 / 78%);
-  --baton-stream-ring-accent:
-    inset 0 0 0 0.5px var(--baton-stream-ring-accent-color),
-    0 0 0 0.5px var(--baton-stream-ring-accent-color);
-  --baton-surface-group: #1c1c1c;
-  --baton-surface-recessed: #131313;
-  --baton-surface-raised: #282828;
-  --baton-surface-soft-chip: #282828;
-  --baton-surface-memory-index: #161616;
-  --baton-surface-inspector-card: #1c1c1c;
-  --baton-agent-scrim: rgb(0 0 0 / 50%);
-  --baton-shadow-agent-settings: 0 0 0 0.425px rgb(255 255 255 / 14%), 0 12px 44px rgb(0 0 0 / 60%);
-  --baton-agent-group-line: rgb(255 255 255 / 8%);
-  --baton-agent-control-line: rgb(255 255 255 / 12%);
-  --baton-agent-raised-line: rgb(255 255 255 / 15%);
-  --baton-agent-divider-line: rgb(255 255 255 / 6%);
-  --baton-agent-quote-line: rgb(255 255 255 / 22%);
-  --baton-agent-avatar-line: rgb(51 156 255 / 32%);
-  --baton-agent-avatar-gradient: linear-gradient(135deg, #00284d, #2c184a);
-  --baton-agent-mcp-fill: #211535;
-  --baton-stream-chip-fill: #282828;
-  --baton-mcp-fill: #211535;
-  --baton-mcp-text: #be95fa;
-  --baton-surface-code-header: #161616;
-  --baton-sent-video-play: rgb(13 13 13 / 62%);
-  --baton-sent-video-play-foreground: #ffffff;
-  --baton-sent-video-play-ring-color: rgb(255 255 255 / 32%);
-  --baton-sent-video-badge-ring-color: rgb(255 255 255 / 16%);
-  --baton-composer-spec-tray-color: rgb(255 255 255 / 8%);
-  --baton-surface-conversation-new: #212121;
-  --baton-archived-badge-fill: #242424;
-  --baton-archived-badge-text: #949494;
-  --baton-archived-hover: #262626;
-  --baton-composer-quote-fill: #282828;
-  --baton-composer-quote-hover-fill: #303030;
-  --baton-surface-shell: #0d0d0d;
-  --baton-surface-canvas: #181818;
-  --baton-surface-sidebar: #131313;
-  --baton-surface-skeleton: #282828;
-  --baton-text-default: #ededed;
-  --baton-surface-panel: #181818;
-  --baton-surface-elevated: #212121;
-  --baton-surface-command: #212121;
-  --baton-surface-command-footer: #1c1c1c;
-  --baton-surface-kbd: #282828;
-  --baton-surface-command-kbd: #282828;
-  --baton-surface-input: #1c1c1c;
-  --baton-surface-code: #101010;
-  --baton-surface-chip: #303030;
-  --baton-composer-chip-fill: #303030;
-  --baton-surface-attachment: #212121;
-  --baton-surface-media-badge: rgb(0 0 0 / 68%);
-  --baton-text-media-badge: #ffffff;
-  --baton-surface-media-scrim: rgb(0 0 0 / 56%);
-  --baton-surface-media-frosted: rgb(255 255 255 / 24%);
-  --baton-surface-highlight: #282828;
-  --baton-surface-composer-tray: #1c1c1c;
-  --baton-surface-composer: #282828;
-  --baton-action-fill: #f3f3f3;
-  --baton-action-text: #0d0d0d;
-  --baton-action-hover-fill: #dcdcdc;
-  --baton-accent-fill: #339cff;
-  --baton-accent-text: #0d0d0d;
-  --baton-accent-surface: #00284d;
-  --baton-accent-text-subtle: #66b5ff;
-  --baton-link: #339cff;
-  --baton-selection-fill: rgb(255 255 255 / 6%);
-  --baton-task-selection-fill: rgb(255 255 255 / 7%);
-  --baton-task-modal-scrim: rgb(0 0 0 / 50%);
-  --baton-task-text-secondary: #cdcdcd;
-  --baton-task-text-muted: #9f9f9f;
-  --baton-task-text-faint: #949494;
-  --baton-progress-track: #282828;
-  --baton-surface-task-card-selected: color-mix(in srgb, var(--baton-surface-canvas), #fff 6%);
-  --baton-selection-soft-fill: rgb(255 255 255 / 4%);
-  --baton-selection-hover-fill: rgb(255 255 255 / 8%);
-  --baton-selection-pressed-fill: rgb(255 255 255 / 12%);
-  --baton-hover-fill: rgb(255 255 255 / 4%);
-  --baton-surface-tray-pill-active: rgb(255 255 255 / 8%);
-  --baton-secondary-fill: #212121;
-  --baton-surface-message: #212121;
-  --baton-surface-queued: rgb(from var(--baton-surface-message) r g b / 62%);
-  --baton-surface-file-icon: #00284d;
-  --baton-text-file-icon: #339cff;
-  --baton-surface-queue-edit: rgb(0 40 77 / 45%);
-  --baton-queue-ring-color: rgb(255 255 255 / 26%);
-  --baton-queue-edit-ring-color: rgb(51 156 255 / 84%);
-  --baton-queue-wake-ring-color: rgb(255 255 255 / 22%);
-  --baton-text-secondary: #cdcdcd;
-  --baton-text-muted: #9f9f9f;
-  --baton-conversation-chrome-muted: #9f9f9f;
-  --baton-text-faint: #949494;
-  --baton-text-dim: #949494;
-  --baton-border-shell: rgb(255 255 255 / 8%);
-  --baton-border-subtle: rgb(255 255 255 / 8%);
-  --baton-border-divider: rgb(255 255 255 / 6%);
-  --baton-border-control: rgb(255 255 255 / 12%);
-  --baton-border-kbd: rgb(255 255 255 / 10%);
-  --baton-rail-line: rgb(255 255 255 / 8%);
-  --baton-task-pill-ring-color: rgb(255 255 255 / 10%);
-  --baton-task-checkbox-ring-color: rgb(255 255 255 / 26%);
-  --baton-shadow-task-composer-elevation: 0 4px 24px rgb(0 0 0 / 32%);
-  --baton-ring-shadow-color-panel: rgb(255 255 255 / 10%);
-  --baton-ring-shadow-color-command: rgb(255 255 255 / 12%);
-  --baton-ring-shadow-color-composer-tray: rgb(255 255 255 / 8%);
-  --baton-ring-shadow-color-composer: rgb(255 255 255 / 10%);
-  --baton-ring-shadow-color-composer-active: rgb(255 255 255 / 20%);
-  --baton-scrollbar-thumb: rgb(255 255 255 / 30%);
-  --baton-scrollbar-thumb-hover: rgb(255 255 255 / 42%);
-  --baton-scrollbar-slim-track: rgb(255 255 255 / 5%);
-  --baton-scrollbar-slim-thumb: rgb(255 255 255 / 20%);
-  --baton-success-fill: #0e2918;
-  --baton-success-text: #40c977;
-  --baton-diff-add-fill: #122b1c;
-  --baton-diff-add-text: #40c977;
-  --baton-diff-del-fill: #2d1414;
-  --baton-diff-del-text: #ff6764;
-  --baton-info-fill: #0d2238;
-  --baton-project-badge-0-fill: #00284d;
-  --baton-project-badge-0-text: #66b5ff;
-  --baton-project-badge-1-fill: #142347;
-  --baton-project-badge-1-text: #81a6f9;
-  --baton-project-badge-2-fill: #2c184a;
-  --baton-project-badge-2-text: #be95fa;
-  --baton-project-badge-3-fill: #3a1628;
-  --baton-project-badge-3-text: #ff8cc1;
-  --baton-project-badge-4-fill: #2e170a;
-  --baton-project-badge-4-text: #ff9e6c;
-  --baton-project-badge-5-fill: #0e2918;
-  --baton-project-badge-5-text: #66d492;
-  --baton-project-badge-6-fill: #2e2405;
-  --baton-project-badge-6-text: #ffdb66;
-  --baton-project-badge-7-fill: #282828;
-  --baton-project-badge-7-text: #cdcdcd;
-  --baton-surface-kanban-status: var(--baton-surface-kanban-column);
-  --baton-surface-kanban-card: var(--baton-surface-panel);
-  --baton-kanban-priority-urgent: #fa423e;
-  --baton-kanban-priority-high: #fb6a22;
-  --baton-kanban-priority-normal: #ffc300;
-  --baton-warning-fill: #2a190d;
-  --baton-warning-text: #ff8549;
-  --baton-warning-border: #fb6a22;
-  --baton-quota-ring-track: rgb(255 255 255 / 16%);
-  --baton-quota-bar-track: rgb(255 255 255 / 10%);
-  --baton-quota-ring-normal: #cdcdcd;
-  --baton-quota-ring-warn: var(--baton-warning-text);
-  --baton-quota-ring-critical: var(--baton-danger);
-  --baton-surface-scrim: rgb(0 0 0 / 50%);
-  --baton-modal-scrim: rgb(0 0 0 / 42%);
-  --baton-command-scrim: rgb(0 0 0 / 50%);
-  --baton-danger: #fa423e;
-  --baton-danger-text: #ff6764;
-  --baton-danger-on-solid: #ffffff;
-  --baton-danger-fill: #2d1414;
-  --baton-shadow-control: 0 1px 2px rgb(0 0 0 / 24%);
-  --baton-shadow-panel-sm:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
-    0 1.5px 4px rgb(0 0 0 / 30%), 0 5px 14px rgb(0 0 0 / 48%);
-  --baton-shadow-menu:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
-    0 3px 8px rgb(0 0 0 / 36%), 0 11px 26px -2px rgb(0 0 0 / 54%);
-  --baton-shadow-floating:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
-    0 4px 10px rgb(0 0 0 / 40%), 0 15px 36px -4px rgb(0 0 0 / 62%);
-  --baton-shadow-command:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-command),
-    0 4px 12px rgb(0 0 0 / 44%), 0 18px 44px -6px rgb(0 0 0 / 66%);
-  --baton-shadow-command-inset: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-command);
-  --baton-shadow-composer-elevation: 0 1.5px 4px rgb(0 0 0 / 24%), 0 4px 15px rgb(0 0 0 / 42%);
-  --baton-shadow-composer-tray:
-    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-composer-tray),
-    0 1.5px 4.4px rgb(0 0 0 / 24%), 0 4px 16px rgb(0 0 0 / 42%);
-  --baton-shadow-composer: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-composer);
-  --baton-shadow-composer-active: inset 0 0 0 var(--baton-ring-shadow-width)
-    var(--baton-ring-shadow-color-composer-active);
-  --baton-swatch-ocean: #339cff;
-  --baton-swatch-indigo: #81a6f9;
-  --baton-swatch-violet: #ad7bf9;
-  --baton-swatch-emerald: #40c977;
-  --baton-swatch-amber: #ff8549;
-  --baton-swatch-rose: #ff66ad;
-}
-
-:root[data-theme="dark"][data-accent="indigo"] {
-  --baton-surface-shell: #0d0e12;
-  --baton-surface-sidebar: #13141a;
-  --baton-action-fill: #81a6f9;
-  --baton-action-text: #0d0d0d;
-  --baton-action-hover-fill: #a4cdfb;
-  --baton-accent-fill: #81a6f9;
-  --baton-accent-text: #0d0d0d;
-  --baton-accent-surface: #142347;
-  --baton-accent-text-subtle: #a4cdfb;
-  --baton-link: #81a6f9;
-  --baton-info-fill: #142347;
-}
-
-:root[data-theme="dark"][data-accent="violet"] {
-  --baton-surface-shell: #0e0d12;
-  --baton-surface-sidebar: #15131a;
-  --baton-action-fill: #ad7bf9;
-  --baton-action-text: #0d0d0d;
-  --baton-action-hover-fill: #be95fa;
-  --baton-accent-fill: #ad7bf9;
-  --baton-accent-text: #0d0d0d;
-  --baton-accent-surface: #2c184a;
-  --baton-accent-text-subtle: #be95fa;
-  --baton-link: #ad7bf9;
-  --baton-info-fill: #211535;
-}
-
-:root[data-theme="dark"][data-accent="emerald"] {
-  --baton-surface-shell: #0c0f0d;
-  --baton-surface-sidebar: #121714;
-  --baton-action-fill: #40c977;
-  --baton-action-text: #0d0d0d;
-  --baton-action-hover-fill: #66d492;
-  --baton-accent-fill: #40c977;
-  --baton-accent-text: #0d0d0d;
-  --baton-accent-surface: #0e2918;
-  --baton-accent-text-subtle: #66d492;
-  --baton-link: #40c977;
-  --baton-info-fill: #0e2918;
-}
-
-:root[data-theme="dark"][data-accent="amber"] {
-  --baton-surface-shell: #100e0c;
-  --baton-surface-sidebar: #171411;
-  --baton-action-fill: #ff8549;
-  --baton-action-text: #0d0d0d;
-  --baton-action-hover-fill: #ff9e6c;
-  --baton-accent-fill: #ff8549;
-  --baton-accent-text: #0d0d0d;
-  --baton-accent-surface: #2e170a;
-  --baton-accent-text-subtle: #ff9e6c;
-  --baton-link: #ff8549;
-  --baton-info-fill: #2a190d;
-}
-
-:root[data-theme="dark"][data-accent="rose"] {
-  --baton-surface-shell: #100c0e;
-  --baton-surface-sidebar: #181215;
-  --baton-action-fill: #ff66ad;
-  --baton-action-text: #0d0d0d;
-  --baton-action-hover-fill: #ff8cc1;
-  --baton-accent-fill: #ff66ad;
-  --baton-accent-text: #0d0d0d;
-  --baton-accent-surface: #3a1628;
-  --baton-accent-text-subtle: #ff8cc1;
-  --baton-link: #ff66ad;
-  --baton-info-fill: #321422;
-}
-
-@media (forced-colors: active) {
-  :root {
-    --baton-scrollbar-thumb: CanvasText;
-    --baton-scrollbar-thumb-hover: CanvasText;
+  @variant dark {
+    --baton-badge-label-fill: color-mix(in srgb, var(--label) 12%, transparent);
+    --baton-badge-label-text: color-mix(in srgb, var(--label) 45%, var(--baton-foreground));
   }
 }

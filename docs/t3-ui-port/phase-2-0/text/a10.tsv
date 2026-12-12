@@ -1,0 +1,197 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	60	<T>		next	下次	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	69	<T>		paused	已暂停	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	128	gt`		Could not update automation	无法更新自动化	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	145	gt`		Could not run automation	无法运行自动化	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	152	gt`		Automations	自动化	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	161	gt`		Manage scheduled tasks	管理定时任务	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	174	<T>		Manage scheduled tasks	管理定时任务	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	224	gt`		Edit {title}	编辑 {title}	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	237	<T>		Edit automation	编辑自动化	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	249	gt`		Run {title} now	立即运行 {title}	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	260	<T>		Run now	立即运行	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	270	gt`		Pause {title}	暂停 {title}	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	271	gt`		Resume {title}	恢复 {title}	drop				dropped
+A10	apps/web/src/components/chat/ThreadAutomationsPanel.tsx	281	<T>		Could not load automations: {}		drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	94	gt`		Version Control	版本控制	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	94	gt`		Workspace	工作区	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	108	gt`		To pick up a block, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.	要拿起区块，请按空格键或回车键。用方向键移动，按空格键或回车键放下，按 Esc 取消。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	111	gt`		Picked up {item}.	已拿起{item}。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	117	gt`		{item} is back in its place.	{item} 已回到原位。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	118	gt`		{item} is over {target}.	{item} 位于 {target} 上方。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	122	gt`		Put {item} back.	已将{item}放回原处。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	123	gt`		Dropped {item} at {target}.	已将 {item} 放到 {target}。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	124	gt`		Put {item} back.	已将{item}放回原处。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsBlocks.tsx	265	gt`		Move {name}	移动{name}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsCard.tsx	42	gt`		Thread details	会话详情	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsControl.tsx	133	<T>		Show less	收起	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsControl.tsx	135	<T>		Show {} more	再显示 {count} 个	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsItemsMenu.tsx	27	<T>		Show in thread details	在会话详情中显示	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsItemsMenu.tsx	50	<T>		Reset to default	恢复默认值	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	77	gt`		{free} free across {}, { one: part		drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	84	gt`		{used} / {total} used ({percent}%)	已用 {used} / {total} ({percent}%)	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	86	gt`		{free} free of {total}	剩余 {free}（共 {total}）	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	87	gt`		{percent}% used · 1 disk · {name}	已用 {percent}% · 1 个磁盘 · {name}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	89	gt`		{free} free of {total}	剩余 {free}（共 {total}）	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	90	gt`		{percent}% used	已用 {percent}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	99	gt`		Almost out of disk space · {free} free	磁盘空间即将用尽 · 剩余 {free}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	100	gt`		Almost out of disk space	磁盘空间即将用尽	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	103	gt`		Agents fail once the disk is full. Free space or remove unused worktrees.	磁盘满后智能体会失败。请清理空间或删除不再使用的工作树。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	109	gt`		Running low on disk space · {free} free	磁盘空间不足 · 剩余 {free}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	110	gt`		Running low on disk space	磁盘空间不足	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	190	gt`		Machine load	机器负载	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	196	gt({})`	machine load row label	CPU	CPU	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	202	gt`		Unavailable	不可用	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	208	gt`		{}, { one: part		drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	215	gt`		Work waits for a free CPU or for the disk, so agents run slowly.	工作在等待空闲的 CPU 或磁盘，因此智能体运行缓慢。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	220	gt({})`	machine load row label	Memory	内存	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	230	gt`		{available} available	可用 {available}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	231	gt`		Agents keep waiting while the system frees up memory.	系统释放内存时智能体会反复等待。	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	237	gt({})`	machine load row label	Disk	磁盘	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	242	gt`		{used} of {total} used, {free} free	已用 {used} / {total}，剩余 {free}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsPanel.tsx	348	<T>		Choose what to show	选择要显示的内容	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	13	msg({})`	task step that has not started	Pending	未开始	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	14	msg()		Running	运行中	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	15	msg()		Completed	已完成	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	48	gt`		Tasks	任务	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	53	gt`		Tasks	任务	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	55	gt`		All done	全部完成	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	66	gt`		Tasks	任务	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	74	gt`		Collapse tasks, {done} of {total} completed	折叠任务，已完成 {done} 项，共 {total} 项	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	75	gt`		Expand tasks, {done} of {total} completed	展开任务，已完成 {done} 项，共 {total} 项	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsTasks.tsx	89	gt`		All done	全部完成	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	44	msg()		Ahead of pace	用量消耗偏快	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	45	msg()		On pace	用量消耗适中	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	46	msg()		Under pace	用量消耗偏慢	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	83	gt`		Usage limits	用量限制	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	123	gt({})`	usage limits row label	Limits	限制	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	126	gt`		Unavailable	不可用	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	155	gt({})`	usage limits row label	Limits	限制	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	160	gt({})`	allow reading an agent's usage limits	Set up	设置	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	163	gt`		Unavailable	不可用	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	204	gt`		Context window	上下文窗口	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	210	gt({})`	context window row label	Context	上下文	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	220	gt`		{usedTokens} tokens used	已使用 {usedTokens} token	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	220	gt`		{used}% used	已使用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	225	gt`		Context: {used}% used	上下文：已使用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	226	gt`		Context: {usedTokens} tokens used	上下文：已使用 {usedTokens} token	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	230	gt`		{used} of {max} tokens	{used} / {max} token	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	267	gt`		{timeLeft}% of the window left	窗口剩余 {timeLeft}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	270	gt`		Resets in {duration} · {time}	{duration} 后重置 · {time}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	280	gt`		{left}% left	剩余 {left}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	280	gt`		{used}% used	已使用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	287	gt`		{label}: {used}% used	{label}：已用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	288	gt`		{label}: {left}% left	{label}：剩余 {left}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	310	gt`		Signed-in accounts	已登录的账号	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	324	gt`		+{percent}% in {duration} · {time}	{duration}后 +{percent}% · {time}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	325	gt`		Resets in {duration} · {time}	{duration} 后重置 · {time}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	327	gt`		From {sources}	来自 {sources}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	340	gt`		{left}% left	剩余 {left}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	340	gt`		{used}% used	已使用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	348	gt`		{label}: {used}% used across {accounts} accounts	{label}：{accounts} 个账号共已用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	349	gt`		{label}: {used}% used	{label}：已用 {used}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	351	gt`		{label}: {left}% left across {accounts} accounts	{label}：{accounts} 个账号共剩余 {left}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	352	gt`		{label}: {left}% left	{label}：剩余 {left}%	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	395	gt`		{label}: {value}	{label}：{value}	drop				dropped
+A10	apps/web/src/components/chat/ThreadDetailsUsage.tsx	467	gt`		Open usage	打开用量	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	20	msg({})`	agent status	Starting	正在启动	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	23	msg({})`	agent status	Running	运行中	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	26	msg({})`	agent status	Queued	排队中	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	29	msg({})`	agent status	Waiting	等待中	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	31	msg({})`	agent status	Done	完成	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	34	msg({})`	agent status	Failed	失败	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	37	msg({})`	agent status	Stopped	已停止	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	39	msg({})`	agent status	Reverted	已回退	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	41	msg({})`	agent status	Resolved (native)	已解决（原生）	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	43	msg({})`	agent status	Resolved (portable)	已解决（通用）	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	45	msg({})`	agent status	Consumed	已使用	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	47	msg({})`	agent status	Superseded	已被替代	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	49	msg({})`	agent status	Idle	闲置	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipIcon.tsx	51	msg({})`	agent status	Unknown	未知	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	143	gt`		Related threads	相关会话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	155	<T>		Show {} more	再显示 {count} 个	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	210	<T>		{} failed	{count} 项失败	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	248	msg()		Open side chat	打开侧聊	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	249	msg()		Open context transfer in this chat	在此聊天中打开上下文转移	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	252	msg()		Open subagent	打开子智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	253	msg()		Open parent agent in this chat	在此聊天中打开父智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	256	msg()		Open fork in this chat	在此聊天中打开分叉	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	257	msg()		Open parent thread in this chat	在此聊天中打开父会话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	345	gt`		Subagent	子智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	381	<T>		on {}	位于 {environment}	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	400	gt`		Read the thread on {label}	读取 {label} 上的会话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	401	gt`		Open on {label}	在 {label} 上打开	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	445	gt`		Could not open the parent thread	无法打开父会话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	450	gt`		The parent thread was deleted	父会话已被删除	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	488	<T>		on {}	位于 {environment}	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	500	gt`		Delegated from {label}. Connect to it to open the parent thread.	委派自 {label}。连接到它以打开父会话。	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	501	gt`		Delegated from a linked environment. Connect to it to open the parent thread.	委派自已关联的环境。连接到它以打开父会话。	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	502	gt`		Open parent agent on {label}	在 {label} 上打开父智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	725	gt`		Previous agents	之前的智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	807	gt`		Could not merge back	无法合并回去	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	829	gt`		Could not disconnect agent session	无法断开智能体会话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	846	gt`		Could not stop subagent	无法停止子智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	859	gt`		Could not stop workflow	无法停止工作流	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1069	gt`		Merge back to {parentTitle}	合并回 {parentTitle}	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1070	gt`		Merge back to source conversation	合并回原对话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1084	gt`		Complete a run in this fork before merging it back	请先在这个分叉中完成一次运行，再合并回去	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1086	gt`		Merge this conversation back into {parentTitle}	将此对话合并回 {parentTitle}	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1087	gt`		Merge this conversation back into its source	把这段对话合并回原对话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1107	gt`		Stop subagent {threadTitle}	停止子智能体 {threadTitle}	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1114	<T>		Stop subagent	停止子智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1145	gt`		Lineage · {runningCount} running	会话关系 · {runningCount} 个运行中	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1146	gt({})`	thread details section: parent and child agents	Lineage	会话关系	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1169	gt`		Open subagents in panel	在面板中打开子智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1173	gt`		Open subagents in panel	在面板中打开子智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1187	gt`		More thread actions	更多会话操作	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1197	<T>		Disconnect agent session	断开智能体会话	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1251	gt`		Side chats	侧聊	drop				dropped
+A10	apps/web/src/components/chat/ThreadRelationshipsControl.tsx	1251	gt`		Side chats · {runningSideChats} running	侧聊 · {runningSideChats} 个运行中	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	120	gt`		Could not forward port {port}	无法转发端口 {port}	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	134	gt`		Unable to open in browser	无法在浏览器中打开	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	136	gt`		localhost:{port} runs on another machine, and port forwarding isn't available for it right now.	localhost:{port} 运行在另一台机器上，目前无法为它转发端口。	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	143	gt`		Unable to open in browser	无法在浏览器中打开	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	148	gt`		Unable to open preview	无法打开预览	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	161	gt`		Could not stop server	无法停止服务器	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	173	gt`		Could not forward port {port}	无法转发端口 {port}	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	181	gt({})`	thread details section: running dev servers	Servers	服务器	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	226	gt({})`	a remote dev server reachable on this machine's port	Forwarded to :{port}	已转发到 :{port}	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	231	gt({})`	who started a dev server	Agent	智能体	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	232	gt({})`	who started a dev server	Terminal	终端	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	241	<T>		Open in the browser panel. {} for your browser.		drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	265	gt`		Stop forwarding localhost:{port}	停止转发 localhost:{port}	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	266	gt`		Forward localhost:{port} to this machine	将 localhost:{port} 转发到本机	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	274	<T>		Forwarded to localhost:{} on this machine. Click to stop.		drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	279	<T>		Forward to this machine, for any app here	转发到本机，供这里的任何应用使用	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	302	gt`		Stop localhost:{port}	停止 localhost:{port}	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	309	<T>		Stop server	停止服务器	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	344	<T>		Show {} more	再显示 {count} 个	drop				dropped
+A10	apps/web/src/components/chat/ThreadServersPanel.tsx	348	<T>		Show less	收起	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	7	msg()		Environment and worktree	环境与工作树	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	8	msg()		Open in editor	在编辑器中打开	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	9	msg()		Project scripts	项目脚本	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	10	msg()		Branch and pull request	分支与 PR	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	11	msg()		Git actions	Git 操作	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	12	msg()		Repositories	仓库	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	15	msg({})`	thread details item: version control changes	Changes	更改	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	20	msg({})`	thread details item: running dev servers	Servers	服务器	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	23	msg()		Automations	自动化	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	26	msg({})`	thread details item: parent and child agents	Lineage	会话关系	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	29	msg()		Side chats	侧聊	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	30	msg()		Agent tasks	智能体任务	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	31	msg()		Usage limits	用量限制	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	32	msg()		Context window	上下文窗口	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	35	msg({})`	thread details item: CPU, memory and disk use	Machine load	机器负载	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	87	msg()		Environment and worktree	环境与工作树	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	88	msg()		Open in editor	在编辑器中打开	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	89	msg()		Project scripts	项目脚本	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	90	msg()		Branch and pull request	分支与 PR	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	91	msg()		Git actions	Git 操作	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	92	msg()		Repositories	仓库	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	96	msg({})`	thread details item: running dev servers	Servers	服务器	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	98	msg()		Automations	自动化	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	99	msg()		Lineage and side chats	谱系和侧边聊天	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	100	msg()		Agent tasks	智能体任务	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	101	msg()		Usage limits	用量限制	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	102	msg()		Context window	上下文窗口	drop				dropped
+A10	apps/web/src/components/chat/threadDetailsItems.ts	106	msg({})`	thread details item: CPU, memory and disk use	Machine load	机器负载	drop				dropped

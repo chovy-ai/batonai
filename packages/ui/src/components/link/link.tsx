@@ -1,32 +1,19 @@
-import { type ComponentProps, memo } from 'react';
+import { type AnchorHTMLAttributes, memo } from 'react';
 import { cn } from '../../lib/cn';
 
-type LinkProps = ComponentProps<'a'> & {
-  href: string;
-  variant?: 'default' | 'unstyled';
-};
+export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
 
-export const Link = memo(function Link({
-  className,
-  rel,
-  target,
-  variant = 'default',
-  ...props
-}: LinkProps) {
+export const Link = memo(function Link({ className, rel, target, ...props }: LinkProps) {
+  const safeRel = target === '_blank' ? (rel ?? 'noopener noreferrer') : rel;
   return (
     <a
-      data-slot="link"
-      {...props}
       target={target}
-      rel={rel ?? (target === '_blank' ? 'noreferrer' : undefined)}
-      className={
-        variant === 'unstyled'
-          ? className
-          : cn(
-              'text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring',
-              className,
-            )
-      }
+      rel={safeRel}
+      className={cn(
+        'text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary',
+        className,
+      )}
+      {...props}
     />
   );
 });

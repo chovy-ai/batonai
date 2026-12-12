@@ -1,32 +1,41 @@
-import { type ComponentProps, memo } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { type ComponentPropsWithoutRef, memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { LoaderCircle } from '../../icons';
-import type { WithoutStyleOverrides } from '../../lib/component-props';
+import { cn } from '../../lib/cn';
+import { observeVisibleAnimation } from '../../lib/visible-animation';
 
-const sizes = { sm: 12, inline: 14, default: 16, lg: 20 } as const;
-
-type SpinnerProps = Omit<
-  WithoutStyleOverrides<ComponentProps<typeof LoaderCircle>>,
-  'size' | 'width' | 'height'
-> & {
-  size?: keyof typeof sizes;
-  width?: never;
-  height?: never;
-};
+const spinnerVariants = cva('motion-safe:visible-animate-spin', {
+  variants: {
+    size: {
+      xs: 'size-3',
+      sm: 'size-3.5',
+      md: 'size-4',
+      lg: 'size-5',
+    },
+    tone: {
+      current: '',
+      muted: 'text-muted-foreground',
+    },
+  },
+  defaultVariants: { tone: 'current' },
+});
 
 export const Spinner = memo(function Spinner({
-  size = 'default',
-  'aria-label': label,
+  className,
+  size,
+  tone,
   ...props
-}: SpinnerProps) {
+}: ComponentPropsWithoutRef<typeof LoaderCircle> & VariantProps<typeof spinnerVariants>) {
+  const t = useTranslator(uiMessages);
   return (
     <LoaderCircle
+      aria-label={t('loading')}
+      ref={observeVisibleAnimation}
+      className={cn(spinnerVariants({ size, tone }), className)}
+      role="status"
       {...props}
-      data-slot="spinner"
-      className="shrink-0 motion-safe:animate-spin motion-safe:[animation-duration:var(--baton-duration-ambient)] motion-reduce:bg-current motion-reduce:[clip-path:circle(20%)] motion-reduce:[&>*]:opacity-0"
-      size={sizes[size]}
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={!label}
     />
   );
 });

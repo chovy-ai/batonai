@@ -28,6 +28,15 @@ it('creates and disposes the conversation-presentation-data service', () => {
     expect(service.readPinnedProjects()).toEqual([]);
     service.savePinnedProjects(['project-b', 'project-a']);
     expect(service.readPinnedProjects()).toEqual(['project-b', 'project-a']);
+    expect(service.readFavoriteModels()).toEqual([]);
+    service.saveFavoriteModels([
+      { provider: 'claude', modelId: 'claude-sonnet-4' },
+      { provider: 'codex', modelId: 'gpt-5' },
+    ]);
+    expect(service.readFavoriteModels()).toEqual([
+      { provider: 'claude', modelId: 'claude-sonnet-4' },
+      { provider: 'codex', modelId: 'gpt-5' },
+    ]);
 
     // Wrong-shape storage is rejected by Zod validation.
     values.set('conversation-pinned-projects:v1', JSON.stringify({ ids: ['a'] }));

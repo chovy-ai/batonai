@@ -1,43 +1,20 @@
-import type { ReactNode } from 'react';
+import { type ComponentProps, memo } from 'react';
 import { cn } from '../../lib/cn';
-import { formatShortcut } from '../../lib/shortcut';
 import { Kbd } from '../kbd/kbd';
-import type { CommandOption } from './command-types';
+import { KbdGroup } from '../kbd/kbd-group';
 
-export function renderCommandShortcut(
-  shortcut: CommandOption['shortcut'],
-  variant: 'kbd' | 'plain' | 'palette',
-  compact: boolean,
-): ReactNode {
-  if (!shortcut) {
-    return null;
-  }
-  const rawLabel = typeof shortcut === 'string' ? shortcut.trim() : formatShortcut(shortcut);
-  const label = variant === 'plain' && compact ? rawLabel.replace(/([⌘⌃⌥⇧])\s+/g, '$1') : rawLabel;
-  if (!label) {
-    return null;
-  }
-  if (variant === 'plain') {
-    return (
-      <span
-        data-slot="command-shortcut"
-        className={cn(
-          'min-w-6 text-right font-mono tabular-nums',
-          compact
-            ? 'text-interaction font-normal text-muted-foreground/75'
-            : 'text-meta text-muted-foreground',
-        )}
-      >
-        {label}
-      </span>
-    );
-  }
-  if (variant === 'palette') {
-    return typeof shortcut === 'string' ? (
-      <Kbd size="palette">{label}</Kbd>
-    ) : (
-      <Kbd keys={shortcut} size="palette" />
-    );
-  }
-  return typeof shortcut === 'string' ? <Kbd>{label}</Kbd> : <Kbd keys={shortcut} />;
-}
+export const CommandShortcut = memo(function CommandShortcut({
+  className,
+  children,
+  ...props
+}: ComponentProps<'kbd'>) {
+  // "Ctrl+Shift+N" and "⌘⇧N" become one key each; a trailing "+" is the plus key itself.
+  const keys = typeof children === 'string' ? children.split(/\+(?!$)|(?<=[⌃⌥⇧⌘])/) : null;
+  return (
+    <KbdGroup className={cn('ms-auto', className)} data-slot="command-shortcut" {...props}>
+      {keys
+        ? keys.map((key, index) => <Kbd key={index === keys.length - 1 ? 'key' : key}>{key}</Kbd>)
+        : children}
+    </KbdGroup>
+  );
+});

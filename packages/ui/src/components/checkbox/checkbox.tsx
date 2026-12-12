@@ -1,33 +1,72 @@
-import { Checkbox as Primitive } from 'radix-ui';
+import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 import { type ComponentProps, memo } from 'react';
-import { Check, Minus } from '../../icons';
 import { cn } from '../../lib/cn';
-import type { WithoutStyleOverrides } from '../../lib/component-props';
+import {
+  type CheckboxVariant,
+  indicatorClassName,
+  rootClassName,
+  variantClassNames,
+} from './checkbox-shared';
 
-type CheckboxProps = WithoutStyleOverrides<ComponentProps<typeof Primitive.Root>> & {
-  size?: 'default' | 'xs';
-};
-
-export const Checkbox = memo(function Checkbox({ size = 'default', ...props }: CheckboxProps) {
-  const iconSize = 12;
+function renderCheckboxIndicator(
+  indicatorProps: ComponentProps<'span'>,
+  state: { readonly indeterminate: boolean },
+) {
   return (
-    <Primitive.Root
-      {...props}
-      data-slot="checkbox"
-      data-size={size}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-sm ring-shadow-control bg-input text-accent-foreground outline-none focus-visible:ring-shadow-task-selection aria-invalid:ring-shadow-danger disabled:cursor-not-allowed disabled:opacity-50 enabled:data-[state=unchecked]:hover:bg-muted data-[state=checked]:not-aria-invalid:ring-shadow-accent data-[state=checked]:bg-accent data-[state=indeterminate]:not-aria-invalid:ring-shadow-accent data-[state=indeterminate]:bg-accent',
-        size === 'xs' ? 'size-3.5' : 'size-4',
-      )}
-    >
-      <Primitive.Indicator className="group">
-        <Check
-          size={iconSize}
+    <span {...indicatorProps}>
+      {state.indeterminate ? (
+        <svg
           aria-hidden="true"
-          className="group-data-[state=indeterminate]:hidden"
-        />
-        <Minus size={iconSize} aria-hidden="true" className="group-data-[state=checked]:hidden" />
-      </Primitive.Indicator>
-    </Primitive.Root>
+          className="size-3.5 text-current sm:size-3"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="3"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M5.252 12h13.496" />
+        </svg>
+      ) : (
+        <svg
+          aria-hidden="true"
+          className="size-3.5 text-current sm:size-3"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="3"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+export const Checkbox = memo(function Checkbox({
+  className,
+  variant = 'default',
+  ...props
+}: CheckboxPrimitive.Root.Props & { variant?: CheckboxVariant }) {
+  return (
+    <CheckboxPrimitive.Root
+      className={cn(rootClassName, variantClassNames[variant], className)}
+      data-slot="checkbox"
+      {...props}
+    >
+      <CheckboxPrimitive.Indicator
+        className={indicatorClassName}
+        data-slot="checkbox-indicator"
+        render={renderCheckboxIndicator}
+      />
+    </CheckboxPrimitive.Root>
   );
 });

@@ -1,44 +1,27 @@
-import { memo, type ReactNode } from 'react';
+import { type ComponentProps, memo } from 'react';
 import { cn } from '../../lib/cn';
 
-interface EmptyProps {
-  title: string;
-  description?: string;
-  icon?: ReactNode;
-  action?: ReactNode;
-  density?: 'default' | 'compact' | 'inline';
-}
+const emptySizeClassName = {
+  compact:
+    'min-h-64 gap-4 p-6 md:p-10 [&_[data-slot=empty-media]]:mb-0 [&_[data-slot=empty-title]]:text-[1.0625rem] [&_[data-slot=empty-title]]:leading-6 [&_[data-slot=empty-description]]:text-[0.8125rem] [&_[data-slot=empty-description]]:leading-[1.125rem]',
+  default: 'gap-6 p-6 md:p-12',
+  hero: 'gap-6 p-6 md:p-12 [&_[data-slot=empty-title]]:text-2xl sm:[&_[data-slot=empty-title]]:text-3xl',
+} as const;
 
 export const Empty = memo(function Empty({
-  title,
-  description,
-  icon,
-  action,
-  density = 'default',
-}: EmptyProps) {
+  className,
+  size = 'default',
+  ...props
+}: ComponentProps<'div'> & { size?: keyof typeof emptySizeClassName }) {
   return (
     <div
-      data-slot="empty"
-      data-density={density}
       className={cn(
-        'flex min-w-0 items-center gap-3',
-        density === 'inline'
-          ? 'flex-wrap rounded-lg ring-shadow px-3 py-2'
-          : 'flex-col text-center',
-        density === 'default' && 'px-4 py-12',
-        density === 'compact' && 'px-3 py-6',
+        'flex min-w-0 flex-1 flex-col items-center justify-center text-balance text-center',
+        emptySizeClassName[size],
+        className,
       )}
-    >
-      {icon && (
-        <span aria-hidden="true" className="shrink-0 text-muted-foreground [&>svg]:size-5">
-          {icon}
-        </span>
-      )}
-      <div className="min-w-0">
-        <p className="text-label font-medium">{title}</p>
-        {description && <p className="mt-1 text-caption text-muted-foreground">{description}</p>}
-      </div>
-      {action}
-    </div>
+      data-slot="empty"
+      {...props}
+    />
   );
 });

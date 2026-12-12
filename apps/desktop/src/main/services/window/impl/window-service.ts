@@ -1,5 +1,6 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { BrowserWindow, shell } from 'electron';
+import { windowFullscreenChangedChannel } from '../../../../ipc-channels';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
 import type { IWindowService } from '../window.interface';
 
@@ -33,6 +34,16 @@ export class WindowService extends Disposable implements IWindowService {
       },
     });
     this.window = window;
+    window.on('enter-full-screen', () => {
+      if (!window.isDestroyed()) {
+        window.webContents.send(windowFullscreenChangedChannel, true);
+      }
+    });
+    window.on('leave-full-screen', () => {
+      if (!window.isDestroyed()) {
+        window.webContents.send(windowFullscreenChangedChannel, false);
+      }
+    });
     window.on('close', (event) => {
       if (this.quitting) {
         return;

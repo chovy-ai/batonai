@@ -6,6 +6,7 @@ import {
   daemonEndpointChannel,
   openDirectoryInEditorChannel,
   webPreviewChannel,
+  windowFullscreenStateChannel,
 } from '../../../../ipc-channels';
 import { IDaemonProcessService } from '../../daemon-process/daemon-process.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
@@ -53,6 +54,10 @@ export class IpcService extends Disposable implements IIpcService {
       }
       return this.choosePath(event, kind === 'file' ? 'openFile' : 'openDirectory');
     });
+    ipcMain.handle(windowFullscreenStateChannel, (event) => {
+      this.assertTrusted(event);
+      return BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
+    });
   }
 
   private async choosePath(event: IpcMainInvokeEvent, kind: 'openFile' | 'openDirectory') {
@@ -81,6 +86,7 @@ export class IpcService extends Disposable implements IIpcService {
     ipcMain.removeHandler(openDirectoryInEditorChannel);
     ipcMain.removeHandler(chooseWorkspaceResourceChannel);
     ipcMain.removeHandler(webPreviewChannel);
+    ipcMain.removeHandler(windowFullscreenStateChannel);
     super.dispose();
   }
 }

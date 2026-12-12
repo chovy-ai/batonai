@@ -16,7 +16,10 @@
   },
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
+    "@batonai/feature-conversation": "workspace:*",
+    "@batonai/feature-conversation-list": "workspace:*",
     "@batonai/proto": "workspace:*",
+    "@batonai/session-base": "workspace:*",
     "@batonai/ui": "workspace:*",
     "@bufbuild/protobuf": "catalog:",
     "react": "catalog:",
@@ -26,13 +29,7 @@
     "mobx-react-lite": "4.1.1",
     "@batonai/infra": "workspace:*",
     "@batonai/data-service": "workspace:*",
-    "@batonai/feature-daemon-status": "workspace:*",
-    "@batonai/feature-agent-conversation": "workspace:*",
-    "@batonai/feature-task-board": "workspace:*",
-    "react-router": "7.18.6",
-    "@batonai/feature-agent": "workspace:*",
-    "@batonai/session-base": "workspace:*",
-    "@batonai/delegation-base": "workspace:*"
+    "react-router": "7.18.6"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",

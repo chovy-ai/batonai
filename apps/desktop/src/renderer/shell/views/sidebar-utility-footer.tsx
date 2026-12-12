@@ -1,0 +1,94 @@
+import { useService } from '@batonai/bedrock/di/react';
+import { IConversationListService } from '@batonai/feature-conversation-list';
+import { formatShortcut, usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
+import {
+  InlineButton,
+  SharedTooltipTrigger,
+  SidebarFooter,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  WorkspaceConnectionBadge,
+} from '@batonai/ui/components';
+import { Command, Moon, Sun, Undo2 } from '@batonai/ui/icons';
+import { observer } from 'mobx-react-lite';
+import { desktopMessages } from '../../desktop-i18n';
+import { IShellService } from '../shell.interface';
+
+export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
+  const shell = useService(IShellService);
+  const conversationList = useService(IConversationListService);
+  const t = useTranslator(desktopMessages);
+  const theme = useTheme();
+
+  const handleOpenCommandPalette = usePersistCallback(() => shell.setCommandPaletteOpen(true));
+  const handleToggleTheme = usePersistCallback(() => {
+    theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
+  });
+  const handleUndoArchive = usePersistCallback(() => {
+    void conversationList.undoLastArchive();
+  });
+
+  const daemonLabel =
+    shell.model.daemonStatus === 'disconnected' ? t('daemonDisconnected') : t('daemonConnecting');
+  const commandShortcut = formatShortcut(['Mod', 'k']);
+  const undoShortcut = formatShortcut(['Mod', 'z']);
+  const undoNotice = conversationList.model.undoNotice;
+
+  return (
+    <SidebarFooter className="px-2 py-1.5">
+      {shell.model.daemonStatus !== 'connected' ? (
+        <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
+      ) : null}
+      <SidebarMenu className="flex-row items-center gap-0.5">
+        <SidebarMenuItem className="shrink-0">
+          <SharedTooltipTrigger
+            label={t('openCommandPaletteTooltip', { shortcut: commandShortcut })}
+            side="top"
+          >
+            <SidebarMenuButton
+              size="icon"
+              aria-label={t('openCommandPalette')}
+              onClick={handleOpenCommandPalette}
+            >
+              <Command className="size-4" />
+            </SidebarMenuButton>
+          </SharedTooltipTrigger>
+        </SidebarMenuItem>
+        <SidebarMenuItem className="shrink-0">
+          <SharedTooltipTrigger label={t('toggleTheme')} side="top">
+            <SidebarMenuButton
+              size="icon"
+              aria-label={t('toggleTheme')}
+              onClick={handleToggleTheme}
+            >
+              {theme.resolvedTheme === 'dark' ? (
+                <Sun className="size-4" />
+              ) : (
+                <Moon className="size-4" />
+              )}
+            </SidebarMenuButton>
+          </SharedTooltipTrigger>
+        </SidebarMenuItem>
+        {undoNotice ? (
+          <SidebarMenuItem className="flex min-w-0 flex-1 items-center">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex h-6 min-w-0 flex-1 items-center justify-end gap-1.5 overflow-hidden text-2xs whitespace-nowrap text-sidebar-muted-foreground"
+            >
+              <span className="truncate">{t('undoArchivedSummary')}</span>
+              <InlineButton
+                onClick={handleUndoArchive}
+                className="inline-flex shrink-0 items-center gap-1 text-2xs"
+              >
+                <Undo2 className="size-3 shrink-0" aria-hidden />
+                <span>{t('undoActionLabel', { shortcut: undoShortcut })}</span>
+              </InlineButton>
+            </div>
+          </SidebarMenuItem>
+        ) : null}
+      </SidebarMenu>
+    </SidebarFooter>
+  );
+});

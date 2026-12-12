@@ -1,4 +1,4 @@
-import { initLocale, initTheme, registerScrollbarVisibility } from '@batonai/ui';
+import { initLocale, initTheme } from '@batonai/ui';
 import { configure } from 'mobx';
 import { createRendererServices, rendererJobs } from './services';
 import { AppStartup } from './startup';
@@ -13,7 +13,6 @@ if (!element) {
 
 initLocale();
 const disposeTheme = initTheme();
-const disposeScrollbarVisibility = registerScrollbarVisibility(document);
 
 const startup = new AppStartup(
   () => createRendererServices(window.desktopBridge),
@@ -26,7 +25,6 @@ startup.start();
 function dispose() {
   window.removeEventListener('beforeunload', dispose);
   disposeTheme();
-  disposeScrollbarVisibility();
   startup.dispose();
 }
 window.addEventListener('beforeunload', dispose, { once: true });

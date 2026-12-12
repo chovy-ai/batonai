@@ -1,0 +1,388 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A1	apps/web/src/appInit.tsx	188	msg()		No project	无项目	drop				dropped
+A1	apps/web/src/components/AppRouteModal.tsx	182	gt`		Close	关闭	drop				dropped
+A1	apps/web/src/components/AppRouteModal.tsx	188	<T>		Close (Esc)	关闭（Esc）	drop				dropped
+A1	apps/web/src/components/AppSidebarLayout.tsx	407	gt`		Toggle main sidebar	切换主侧边栏	drop				dropped
+A1	apps/web/src/components/AppSidebarLayout.tsx	412	gt`		Toggle main sidebar ({shortcut})	切换主侧边栏 ({shortcut})	drop				dropped
+A1	apps/web/src/components/AppSidebarLayout.tsx	413	gt`		Toggle main sidebar	切换主侧边栏	drop				dropped
+A1	apps/web/src/components/AppSidebarLayout.tsx	430	gt`		Threads	会话	drop				dropped
+A1	apps/web/src/components/AppSidebarLayout.tsx	493	gt`		Threads	会话	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	148	msg()		Close browser while the agent is using it?	关闭智能体正在使用的浏览器？	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	150	msg()		The agent is actively controlling this browser. Closing it may interrupt the current browser action.	智能体正在操作这个浏览器，关闭它可能会中断当前操作。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	158	msg`		{}, { one: part		drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	167	msg()		The agent is actively controlling these browsers. Closing them may interrupt the current browser actions.	智能体正在操作这些浏览器，关闭它们可能会中断当前操作。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	521	msg()		New thread	新建会话	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	617	msg()		Install Antigravity in provider settings before sending.	发送前请先在提供方设置中安装 Antigravity。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	620	msg()		Sign in to Antigravity in provider settings before sending.	发送前请先在提供方设置中登录 Antigravity。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	623	msg()		Choose an Antigravity model before sending.	发送前请先选择 Antigravity 模型。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	626	msg()		Refresh Antigravity models in provider settings before sending.	发送前请先在提供方设置中刷新 Antigravity 模型。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	633	msg()		That Antigravity model is no longer available. Choose another model.	该 Antigravity 模型已不可用。请选择其他模型。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	703	msg()		The environment returned an invalid attachment URL.	环境返回了无效的附件 URL。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	716	msg()		This message has an attachment that cannot be restored.	此消息包含无法恢复的附件。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	732	msg()		The environment returned an invalid attachment URL.	环境返回了无效的附件 URL。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	735	msg`		Could not restore attachment: {name}	无法恢复附件：{name}	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	846	msg`		"{}, { ""=1"": ""Expired terminal context won't be sent"", other: ""Expired terminal contexts won't be sent"", }, )}"		drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	855	msg`		"{}, { ""=1"": ""Remove it or re-add it to include terminal output."", other: ""Remove them or re-add them to include terminal output."", }, )}"		drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	867	msg`		"{}, { ""=1"": ""Expired terminal context omitted from message"", other: ""Expired terminal contexts omitted from message"", }, )}"		drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	876	msg`		"{}, { ""=1"": ""Re-add it if you want that terminal output included."", other: ""Re-add them if you want that terminal output included."", }, )}"		drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	996	msg()		Start a new chat to switch providers	开始新聊天以切换提供方	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	998	msg()		This thread does not support switching providers after it has started.	此会话开始后不支持切换提供方。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	1031	msg()		The thread has changed. Select a message to rewind again.	会话已更改。请选择一条消息重新回退。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	1074	msg()		Timed out waiting for the thread to rewind.	等待会话回退超时。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	1318	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	1438	msg`		{reason} Start a new thread to use this model.	{reason} 请开始新会话以使用此模型。	drop				dropped
+A1	apps/web/src/components/ChatView.logic.ts	1642	msg({})`	title seed for a new thread started from a review comment	Review: {label}	审查：{label}	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	844	gt`		The composer is not ready	输入框尚未就绪	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	845	gt`		Try citing the selection after the connection or pending input is resolved.	请等连接恢复或待处理的输入完成后，再引用选中内容。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	856	gt`		The composer is not ready	输入框尚未就绪	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	857	gt`		Try replying after the connection or pending input is resolved.	请在连接恢复或待处理的输入完成后重试回复。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	939	gt`		Conversation	对话	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1130	gt`		Parent thread	父会话	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1145	gt`		Parent thread	父会话	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1174	gt`		Open run	打开运行	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1174	gt`		Step of the workflow run	工作流运行的步骤	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1207	gt`		Parent thread	父会话	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1847	gt`		The environment is not connected.	环境未连接。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1865	gt`		Could not download {name}	无法下载 {name}	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	1866	gt`		The attachment is unavailable.	附件不可用。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	2233	gt`		Failed to interrupt the current turn.	无法中断当前这一轮。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	2252	gt`		Unable to add to chat	无法添加到聊天	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	2253	gt`		The composer is busy; try again once it is ready.	输入框正忙，请在就绪后重试。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	2262	gt`		Messages from apps need a started thread.	来自应用的消息需要已开始的会话。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	2276	gt`		Could not send the app's message.	无法发送应用的消息。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3380	gt`		Side chats cannot start side chats.	侧聊中不能再开始侧聊。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3382	gt`		Subagent threads cannot start side chats.	子智能体会话不能开始侧聊。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3384	gt`		Side chats are not ready yet. Try again in a moment.	侧聊尚未就绪，请稍后重试。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3386	gt`		Update this environment's T3 Code server to use side chats.	请更新此环境的 T3 Code 服务器后再使用侧聊。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3388	gt`		Return to the main window to start a side chat.	返回主窗口以开始侧聊。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3390	gt`		Side chats start after the first message.	发送第一条消息后才能开始侧聊。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3396	gt`		Available once the thread's worktree is set up.	会话的工作树设置完成后可用。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3427	gt`		Failed to compact context.	无法压缩上下文。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3639	gt`		Unable to add to chat	无法添加到聊天	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3640	gt`		The chat isn't ready to accept input right now.	聊天当前无法接收输入。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3653	gt`		Unable to add to chat	无法添加到聊天	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3654	gt`		The attachment is unavailable.	附件不可用。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	3765	gt`		{}, { one: gtPart		drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4355	gt`		This connection cannot change threads.	此连接无法修改会话。	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4357	gt`		Workspace folder missing	找不到工作区文件夹	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4361	gt`		Preparing machine	正在准备机器	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4363	gt`		Rewinding conversation	正在回退对话	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4365	gt`		Sending feedback	正在发送反馈	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4367	gt`		Messages loading	正在加载消息	drop				dropped
+A1	apps/web/src/components/ChatView.tsx	4369	gt`		Preparing worktree	正在准备工作树	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	40	<T>		No computer connected	尚未连接电脑	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	40	<T>		This computer is off	此电脑已停用	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	44	<T>		Turn it back on, or connect a different computer.	重新启用此电脑，或连接另一台电脑。	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	46	<T>		Your agents run on your computer.	智能体在你的电脑上运行。	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	48	<T>		Your agents run on your computer. Start T3 Code there first.	智能体在你的电脑上运行。请先在电脑上启动 T3 Code。	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	55	<T>		Open Environments	打开环境设置	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	81	<T>		Retry sign-in	重试登录	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	86	<T>		Signed in	已登录	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	90	<T>		Sign in	登录	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	114	<T>		Waiting for your computer…	正在等待你的电脑…	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	133	<T>		Add pairing link	添加配对链接	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	159	<T>		Run on your computer:	在你的电脑上运行：	drop				dropped
+A1	apps/web/src/components/HostedEmptyState.tsx	168	<T>		Or download the desktop app	或下载桌面应用	drop				dropped
+A1	apps/web/src/components/NoActiveThreadState.tsx	14	<T>		No active thread	没有打开的会话	drop				dropped
+A1	apps/web/src/components/NoActiveThreadState.tsx	19	<T>		No active thread	没有打开的会话	drop				dropped
+A1	apps/web/src/components/NoActiveThreadState.tsx	29	<T>		Pick a thread to continue	选择一个会话以继续	drop				dropped
+A1	apps/web/src/components/NoActiveThreadState.tsx	32	<T>		Select an existing thread or create a new one to get started.	选择已有会话，或新建一个会话开始。	drop				dropped
+A1	apps/web/src/components/RightPanelSheet.tsx	33	<T>		Workspace panel	工作区面板	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	226	msg()		Browser previews are only available in the T3 Code desktop app.	浏览器预览仅在 T3 Code 桌面应用中可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	227	msg()		Terminal surfaces are only available from a project thread.	终端面板仅在项目会话中可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	228	msg()		Files are only available when a project is open.	打开项目后才能使用文件面板。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	229	msg()		Diff is only available for server threads in Git repositories.	差异仅在 Git 仓库的服务器会话中可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	230	msg()		This thread's branch has no pull request yet.	此会话的分支尚无 pull request。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	231	msg()		This thread has no linked items.	此会话没有已关联项。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	232	msg()		Devices are only available from a thread.	设备仅在会话中可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	233	msg()		This thread has no subagents yet.	此会话还没有子智能体。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	234	msg()		Side chats start after the first message.	发送第一条消息后才能开始侧聊。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	253	msg()		Only available in the desktop app.	仅桌面应用可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	254	msg()		Available when a project is open.	打开项目后可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	255	msg()		Available when a project is open.	打开项目后可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	256	msg()		Available for Git repositories.	仅适用于 Git 仓库。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	257	msg()		No pull request on this branch yet.	此分支尚无 pull request。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	258	msg()		No linked items available.	没有可用的已关联项。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	259	msg()		Available from a thread.	在会话中可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	260	msg()		No subagents in this thread yet.	此会话中还没有子智能体。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	261	msg()		Available after the first message.	发送第一条消息后可用。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	306	msg()		Mute tab	将标签静音	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	306	msg()		Unmute tab	取消标签静音	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	406	msg()		Browser	浏览器	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	414	msg()		Terminal	终端	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	422	msg()		Files	文件	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	430	msg()		Diff	差异	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	438	msg()		Pull request	PR	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	447	msg()		Linked items	已关联项	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	456	msg()		Device	设备	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	457	msg()		Watch an iOS Simulator or Android Emulator.	查看 iOS 模拟器或 Android 模拟器。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	467	msg()		Subagents	子智能体	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	468	msg()		Watch and open subagents running for this thread.	查看并打开此会话正在运行的子智能体。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	480	msg()		Side chat	侧聊	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	481	msg()		Ask a side question while this thread keeps working.	在会话继续运行的同时追问一个旁支问题。	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	562	gt`		Open a surface	打开面板	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	573	<T>		Open a surface	打开面板	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	615	gt`		Open browser in a profile	在指定配置中打开浏览器	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	669	msg()		Diff	差异	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	671	msg()		Files	文件	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	684	msg()		Linked items	已关联项	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	686	msg()		Subagents	子智能体	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	691	msg()		Device	设备	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	694	msg()		Thread	会话	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	698	msg`		Thread on {label}	{label} 上的会话	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	701	msg()		Browser	浏览器	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	704	msg()		Browser	浏览器	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	706	msg()		Browser	浏览器	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	824	msg()		needs approval	待批准	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	825	msg()		needs input	待输入	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	826	msg({})`	side chat status	running	运行中	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1153	gt`		Close {title}	关闭 {title}	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1176	gt`		Mute {title}	将 {title} 静音	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1176	gt`		Unmute {title}	取消 {title} 的静音	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1191	gt`		Mute tab	将标签静音	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1191	gt`		Unmute tab	取消标签静音	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1196	gt`		Device tab name	设备标签名	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1232	gt`		{title}, {state}	{title}，{state}	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1375	msg()		Browser	浏览器	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1383	msg()		Terminal	终端	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1391	msg()		Files	文件	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1399	msg()		Diff	差异	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1407	msg()		Pull request	PR	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1416	msg()		Linked items	已关联项	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1425	msg()		Device	设备	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1435	msg()		Subagents	子智能体	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1447	msg()		Side chat	侧聊	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1527	gt`		Open in main view	在主视图中打开	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1530	gt`		Keep open	保持打开	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1533	gt`		Rename	重命名	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1535	gt`		Copy path	复制路径	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1543	gt`		Duplicate	复制	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1559	gt`		Close selected tabs	关闭选中的标签页	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1560	gt`		Close	关闭	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1563	gt`		Close others	关闭其他标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1568	gt`		Close to the right	关闭右侧标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1573	gt`		Close all	关闭全部标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1723	gt`		Workspace panel: {title}	工作区面板：{title}	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1731	gt`		Workspace panel	工作区面板	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1843	gt`		Add panel surface	添加面板	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1853	gt`		Add panel surface ({shortcut})	添加面板 ({shortcut})	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1854	gt`		Add panel surface	添加面板	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1927	gt`		Scroll panel tabs	滚动面板标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1933	gt`		Scroll tabs left	向左滚动标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1945	<T>		Scroll tabs left	向左滚动标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1953	gt`		Scroll tabs right	向右滚动标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	1965	<T>		Scroll tabs right	向右滚动标签	drop				dropped
+A1	apps/web/src/components/RightPanelTabs.tsx	2034	gt`		Device host	设备主机	drop				dropped
+A1	apps/web/src/components/ThreadPopoutHost.tsx	189	<T>		This thread is in its own window	此会话已在独立窗口中打开	drop				dropped
+A1	apps/web/src/components/ThreadPopoutHost.tsx	194	<T>		Bring back here	移回此处	drop				dropped
+A1	apps/web/src/components/ThreadPopoutHost.tsx	197	<T>		Show window	显示窗口	drop				dropped
+A1	apps/web/src/components/ThreadRouteView.tsx	287	<T>		Could not load this thread	无法加载此会话	drop				dropped
+A1	apps/web/src/components/ThreadRouteView.tsx	300	<T>		Thread unavailable	会话不可用	drop				dropped
+A1	apps/web/src/components/ThreadRouteView.tsx	303	<T>		This thread is on an environment this app is not connected to.	此会话位于本应用未连接的环境中。	drop				dropped
+A1	apps/web/src/components/ThreadRouteView.tsx	308	<T>		Open Environments	打开环境设置	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	102	gt`		No project	无项目	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	206	gt`		Thread title cannot be empty	会话标题不能为空	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	218	gt`		Failed to rename thread	重命名会话失败	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	219	gt`		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	253	gt`		Project settings	项目设置	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	298	gt`		Thread breadcrumb	会话路径导航	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	318	gt`		New thread in {project}	在 {project} 中新建会话	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	325	<T>		New thread in {}	在 {project} 中新建会话	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	347	gt`		Open parent thread: {title}	打开父会话：{title}	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	377	gt`		Thread title	会话标题	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	400	gt`		Thread actions for {title}	{title} 的会话操作	drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	437	<T>		Started by an agent on {} through a linked environment.		drop				dropped
+A1	apps/web/src/components/chat/ChatHeader.tsx	444	<T>		From {}	基于 {branch}	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	41	<T>		"= Atom.Writable; function makeThreadOverlayAtom(label: string): ThreadOverlayAtom { const atom = Atom.make(null).pipe( Atom.keepAlive, Atom.withLabel(`chat:{}`), ); registerChatOverlay((shown) => { const entry = appAtomRegistry.get(atom); if (entry !== null && !shown(entry.threadKey)) closeThreadOverlay(atom); }); return atom; } function closeThreadOverlay(atom: ThreadOverlayAtom): void { appAtomRegistry.set(atom, null); } function useThreadOverlay(atom: ThreadOverlayAtom, threadKey: string | null): T | null { const entry = useAtomValue(atom); return threadKey !== null && entry?.threadKey === threadKey ? entry.value : null; } const pullRequestThreadDialogAtom = makeThreadOverlayAtom(""pull-request-thread-dialog""); export function openPullRequestThreadDialog(threadKey: string, reference?: string): void { appAtomRegistry.set(pullRequestThreadDialogAtom, { threadKey, value: { initialReference: reference ?? null, key: Date.now() }, }); } export function PullRequestThreadDialogHost(props: { readonly threadKey: string | null; readonly environmentId: EnvironmentId; readonly threadId: ThreadId; readonly cwd: string | null; readonly onPrepared: (input: { branch: string; worktreePath: string | null; pullRequestUrl: string; }) => Promise | void; }) { const state = useThreadOverlay(pullRequestThreadDialogAtom, props.threadKey); if (state === null) return null; // A checkout can finish after its dialog was replaced or its route left; ignore it then. const isCurrent = () => appAtomRegistry.get(pullRequestThreadDialogAtom)?.value === state; return ( { if (!open && isCurrent()) closeThreadOverlay(pullRequestThreadDialogAtom); }} onPrepared={(input) => (isCurrent() ? props.onPrepared(input) : undefined)} /> ); } const deviceSetupDialogAtom = makeThreadOverlayAtom(""device-setup-dialog""); export function openDeviceSetupDialog(threadKey: string): void { appAtomRegistry.set(deviceSetupDialogAtom, { threadKey, value: true }); } function DeviceSetupDialogContent(props: { readonly threadRef: ScopedThreadRef }) { const { state } = useDeviceState(props.threadRef.environmentId); return ( { useRightPanelStore.getState().open(props.threadRef, ""device""); closeThreadOverlay(deviceSetupDialogAtom); }} /> ); } export function DeviceSetupDialogHost(props: { readonly threadKey: string | null; readonly threadRef: ScopedThreadRef | null; }) { const open = useThreadOverlay(deviceSetupDialogAtom, props.threadKey) !== null; const { threadRef } = props; return ( { if (!nextOpen) closeThreadOverlay(deviceSetupDialogAtom); }} > {open && threadRef ? : null} ); } const branchRestoreConfirmAtom = makeThreadOverlayAtom(""branch-restore-confirm""); export function openBranchRestoreConfirm(threadKey: string): void { appAtomRegistry.set(branchRestoreConfirmAtom, { threadKey, value: true }); } export function BranchRestoreConfirmHost(props: { readonly threadKey: string | null; readonly threadBranch: string; readonly canWriteSourceControl: boolean; readonly onConfirm: () => void; }) { const open = useThreadOverlay(branchRestoreConfirmAtom, props.threadKey) !== null; return ( { if (!nextOpen) closeThreadOverlay(branchRestoreConfirmAtom); }} > Switch to {} ?"		drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	179	<T>		You have uncommitted changes. They'll carry over to the other branch, or block the switch if they conflict.	你有未提交的更改。它们会带到另一个分支；如果有冲突，则无法切换。	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	187	<T>		Cancel	取消	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	197	<T>		Switch branch	切换分支	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	264	<T>		Edit from here?	从这里开始编辑？	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	268	<T>		Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert repositories too” also undoes your own edits in this thread’s repository worktrees. Files in the project folder itself stay as they are.	聊天将回退到这条消息之前，你的提示词和附件会回到输入框。选择“同时还原仓库”还会撤销你在此会话的仓库工作树中自己做的修改。项目文件夹本身的文件保持不变。	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	274	<T>		Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert files too” also undoes your own edits.	聊天将回退到这条消息之前，你的提示词和附件会回到输入框。选择“同时还原文件”还会撤销你自己做的修改。	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	283	<T>		Cancel	取消	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	291	<T>		Revert repositories too	同时还原仓库	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	293	<T>		Revert files too	同时还原文件	drop				dropped
+A1	apps/web/src/components/chat/ChatOverlayHosts.tsx	297	<T>		Revert and keep changes	回退并保留更改	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	209	gt`		Add a project	添加项目	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	232	<T>		or start without a project	或不使用项目开始	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	253	gt`		Choose a project	选择项目	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	259	<T>		What should we work on?	我们来做些什么？	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	261	<T>		{} to start		drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	265	<T>		Add a project to start	添加一个项目以开始	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	277	gt`		In group {name}	分组：{name}	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	313	gt`		No project	无项目	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	314	gt`		Choose a project	选择项目	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	363	gt`		Add project	添加项目	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	446	gt`		Search projects	搜索项目	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	447	gt`		Search projects...	搜索项目…	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroHeadline.tsx	462	<T>		No matching projects.	没有匹配的项目。	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroProjectHeading.tsx	18	gt`		What should we build in {project}?	要在 {project} 中构建什么？	drop				dropped
+A1	apps/web/src/components/chat/DraftHeroProjectHeading.tsx	63	gt`		What should we build?	我们要构建什么？	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	163	gt`		Open in {editor}	在 {editor} 中打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	164	gt`		Open in editor	在编辑器中打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	165	gt({})`	verb, opens the project in the preferred editor	Open	打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	170	gt`		No SSH route to {environment}	没有通往 {environment} 的 SSH 路由	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	171	gt`		No SSH route to this machine	没有到这台机器的 SSH 路由	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	174	gt`		Open from a computer to edit on {environment}	从电脑打开以在 {environment} 上编辑	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	175	gt`		Open from a computer to edit on this machine	请从电脑打开以在这台机器上编辑	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	188	<T>		No installed editors found	未找到已安装的编辑器	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	218	gt`		Opens over SSH. Needs your key on {environment}	通过 SSH 打开，需要你的密钥已配置在 {environment} 上	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	219	gt`		Opens over SSH. Needs your key on this machine	通过 SSH 打开。需要你的密钥位于这台机器上	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	237	<T>		Open in {}	在 {editor} 中打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	250	<T>		Open in…	打开方式…	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	259	gt`		Open file in preferred editor	在首选编辑器中打开文件	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	277	gt`		Opened in {editor}	已在 {editor} 中打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	310	gt`		Open in editor	在编辑器中打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	329	gt`		Choose editor	选择编辑器	drop				dropped
+A1	apps/web/src/components/chat/OpenInPicker.tsx	341	<T>		Choose editor	选择编辑器	drop				dropped
+A1	apps/web/src/components/chat/OpenInPickerShortcut.ts	91	msg`		Opened in {editor}	已在 {editor} 中打开	drop				dropped
+A1	apps/web/src/components/chat/OpenInPickerShortcut.ts	103	msg`		Opened in {editor}	已在 {editor} 中打开	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	72	gt`		Toggle thread details panel	切换会话详情面板	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	84	gt`		Toggle thread details ({shortcut})	切换会话详情 ({shortcut})	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	85	gt`		Toggle thread details	切换会话详情	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	109	gt`		Toggle terminal drawer ({shortcut})	切换终端抽屉 ({shortcut})	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	110	gt`		Toggle terminal drawer	切换终端抽屉	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	111	gt`		Terminal drawer is unavailable	终端抽屉不可用	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	121	gt`		Toggle terminal drawer	切换终端抽屉	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	136	gt`		Toggle right panel ({shortcut})	切换右侧面板 ({shortcut})	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	137	gt`		Toggle right panel	切换右侧面板	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	138	gt`		Right panel is unavailable	右侧面板不可用	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	160	gt`		Toggle right panel	切换右侧面板	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	184	gt`		Maximize panel	最大化面板	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	184	gt`		Restore panel size	恢复面板大小	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	187	gt`		Restore panel size ({shortcut})	恢复面板大小 ({shortcut})	drop				dropped
+A1	apps/web/src/components/chat/PanelLayoutControls.tsx	188	gt`		Maximize panel ({shortcut})	最大化面板 ({shortcut})	drop				dropped
+A1	apps/web/src/components/chat/RightPanelSurfaceContent.tsx	155	gt`		Pull requests unavailable	PR 不可用	drop				dropped
+A1	apps/web/src/components/chat/RightPanelSurfaceContent.tsx	156	gt`		Update this environment's T3 Code server to browse pull requests.	请更新此环境的 T3 Code 服务器后再浏览 pull request。	drop				dropped
+A1	apps/web/src/components/chat/RightPanelSurfaceContent.tsx	217	gt`		Issues unavailable	issue 不可用	drop				dropped
+A1	apps/web/src/components/chat/RightPanelSurfaceContent.tsx	218	gt`		Update this environment's T3 Code server to browse issues.	请更新此环境的 T3 Code 服务器以浏览 issue。	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	86	msg()		Side chat waiting	侧聊等待中	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	87	msg()		Subagent waiting	子智能体等待中	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	118	<T>		Open approval	打开审批	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	118	<T>		Open question	打开问题	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	156	msg()		Goal objective	目标内容	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	169	msg()		Failed to resume goal.	无法恢复目标。	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	172	<T>		Resume	继续	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	179	msg()		Failed to clear goal.	无法清除目标。	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	181	<T>		Clear	清除	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	206	<T>		Agent not responding to Stop	智能体对“停止”没有响应	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	208	<T>		Stopping	正在停止	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	211	<T>		It may be short on memory. Force stop kills its processes.	它可能内存不足。强制停止会结束它的进程。	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	224	<T>		Force stop	强制停止	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	224	<T>		Force stopping...	正在强制停止…	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	293	<T>		Waiting · {}	等待中 · {label}	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	297	<T>		Running · {}	运行中 · {label}	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	339	<T>		Stop	停止	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	339	<T>		Stopping...	正在停止…	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	368	<T>		This thread last ran on {}. Sending will continue on {}.		drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	382	<T>		Branch changed from {}		drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	390	<T>		Restore branch	恢复分支	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	390	<T>		Restoring...	正在恢复…	drop				dropped
+A1	apps/web/src/components/chat/ThreadActivityBanners.tsx	393	msg()		Dismiss branch change notice	关闭分支变更提示	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	22	msg()		Clipboard API is unavailable while copying admin request.	复制管理员请求时剪贴板 API 不可用。	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	23	msg()		Failed to copy admin request to the clipboard.	无法将管理员请求复制到剪贴板。	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	28	msg()		Request copied	已复制申请	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	29	msg()		Send it to your workspace admin.	请把它发送给你的工作区管理员。	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	31	msg()		Could not copy the request	无法复制申请	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	110	<T>		ChatGPT usage limit reached	已达到 ChatGPT 用量上限	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	114	gt`		You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.	你已达到工作区允许在其他应用中使用 ChatGPT 套餐的上限。复制一份申请，请工作区管理员提高用量限制。	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	126	<T>		Copy request for admin	复制给管理员的申请	drop				dropped
+A1	apps/web/src/components/chat/ThreadErrorBanner.tsx	135	gt`		Dismiss error	关闭错误	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	20	msg()		Clipboard API is unavailable while copying command.	复制命令时剪贴板 API 不可用。	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	21	msg()		Failed to copy command to the clipboard.	无法将命令复制到剪贴板。	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	27	<T>		What went wrong?	遇到了什么问题？	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	34	<T>		The agent reads T3 Code's logs and source here, and asks before it applies a fix or posts anything.	智能体会在这里读取 T3 Code 的日志和源码，并在应用修复或发布任何内容前先询问你。	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	42	<T>		This machine	本机	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	60	<T>		Copy command, for a terminal	复制命令，在终端中运行	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	66	<T>		Copied	已复制	drop				dropped
+A1	apps/web/src/components/chat/TriageDraftHero.tsx	68	<T>		or run {}		drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	87	gt`		{}, { one: part		drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	95	gt`		{}, { one: part		drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	102	gt`		{}, { one: part		drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	119	gt`		{title}. View machines	{title}。查看机器	drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	133	<T>		Manual update required	需要手动更新	drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	140	gt`		Ready to update to {version}	可以更新到 {version}	drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	141	gt`		Reconnect this machine to update	重新连接这台机器后才能更新	drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	152	gt`		{}, { one: part		drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	167	gt({})`	verb, retries the server updates	Retry	重试	drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	169	gt`		Update all	全部更新	drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	170	gt`		{}, { one: part		drop				dropped
+A1	apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	180	gt`		Dismiss update notice	关闭更新提示	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	422	msg()		Keep attachments on this machine	请把附件留在这台机器上	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	424	msg()		Remove attachments before choosing automatic routing, then attach them on the selected machine.	选择自动分配前请先移除附件，再在选中的机器上重新添加。	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	448	gt`		Auto balance	自动分配	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	450	gt`		Checking machines…	正在检查机器…	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	452	gt`		Auto balance unavailable	自动分配不可用	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	453	gt`		Auto balance	自动分配	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	526	msg()		Could not switch machine	无法切换机器	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	527	msg()		This project is no longer available.	此项目已不可用。	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	602	msg()		Could not switch machine	无法切换机器	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	603	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/useDraftEnvironmentRouting.ts	614	msg()		Could not switch machine	无法切换机器	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	47	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	56	gt`		Cloning repository	正在克隆仓库	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	58	gt`		Repository not cloned	仓库尚未克隆	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	60	gt`		Copying files	正在复制文件	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	83	gt`		Cloning {name}	正在克隆 {name}	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	90	msg()		Failed to cancel clone	无法取消克隆	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	95	<T>		Cancel	取消	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	105	gt`		Cancelled cloning {name}	已取消克隆 {name}	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	105	gt`		Failed to clone {name}	克隆 {name} 失败	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	106	gt`		Retry to bring in the repository.	重试即可重新获取仓库。	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	114	<T>		Remove project	移除项目	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	120	msg()		Failed to retry clone	无法重试克隆	drop				dropped
+A1	apps/web/src/components/chat/useProjectCloneBanner.tsx	125	<T>		Retry	重试	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	111	msg()		This connection cannot change keyboard shortcuts.	此连接无法修改快捷键。	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	163	msg()		The script was deleted, but its keyboard shortcut could not be removed because permission changed.	脚本已删除，但由于权限变化，无法移除它的快捷键。	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	168	msg()		The script was saved, but this connection can no longer change keyboard shortcuts.	脚本已保存，但此连接已无法修改快捷键。	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	271	msg()		Script not found.	找不到脚本。	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	316	msg({})`	fallback name of a deleted action	Unknown	未知	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	316	msg`		"Deleted action ""{})"		drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	324	msg()		Could not delete action	无法删除操作	drop				dropped
+A1	apps/web/src/components/chat/useProjectScriptEditing.ts	325	msg()		An unexpected error occurred.	发生了意外错误。	drop				dropped
+A1	apps/web/src/components/chat/useRightPanelActions.ts	158	msg()		Unable to open browser	无法打开浏览器	drop				dropped
+A1	apps/web/src/components/chat/useRightPanelActions.ts	340	msg()		Failed to copy path	复制路径失败	drop				dropped
+A1	apps/web/src/components/chat/useRightPanelActions.ts	341	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	283	msg()		Failed to un-settle thread	恢复会话失败	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	284	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	326	msg()		Failed to wake thread	唤醒会话失败	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	327	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	400	msg()		Failed to switch checkout	切换工作副本失败	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	424	msg()		Checkout switched, but the thread could not be updated	工作副本已切换，但会话无法更新	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	488	msg()		Failed to stop background work.	无法停止后台工作。	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	525	msg()		This thread is no longer available	这个会话已不可用	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	689	gt`		Snoozed, {remaining} left	稍后处理，剩余 {remaining}	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	690	gt({})`	thread status	Snoozed	稍后处理	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	693	gt`		Wake now	立即唤醒	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	693	gt`		Waking...	正在唤醒…	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	703	gt`		Settled {time}	已搞定 {time}	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	704	gt({})`	thread status	Settled	已搞定	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	707	gt`		Un-settle	恢复会话	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	707	gt`		Un-settling...	正在恢复会话…	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	714	gt`		Woke from snooze	已回到收件箱	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	715	gt`		Dismiss	忽略	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	727	msg()		An error occurred.	发生错误。	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	744	msg()		Failed to settle thread	无法将会话标为已搞定	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	763	msg()		Failed to pin thread	置顶会话失败	drop				dropped
+A1	apps/web/src/components/chat/useThreadLifecycle.tsx	763	msg()		Failed to unpin thread	取消置顶会话失败	drop				dropped
+A1	apps/web/src/rightPanelStore.ts	1164	msg({})`	a simulator or emulator	Device	设备	drop				dropped
+A1	apps/web/src/routes/__root.tsx	138	<T>		Page not found	页面不存在	drop				dropped
+A1	apps/web/src/routes/__root.tsx	141	<T>		This link doesn't point to a page in {}. Go home to choose a project or start a thread.		drop				dropped
+A1	apps/web/src/routes/__root.tsx	147	<T>		Go home	返回首页	drop				dropped
+A1	apps/web/src/routes/__root.tsx	269	gt`		An unexpected router error occurred.	发生意外的路由错误。	drop				dropped
+A1	apps/web/src/routes/__root.tsx	279	gt`		Something went wrong.	出了点问题。	drop				dropped
+A1	apps/web/src/routes/__root.tsx	288	<T>		Try again	重试	drop				dropped
+A1	apps/web/src/routes/__root.tsx	291	<T>		Reload app	重新加载应用	drop				dropped
+A1	apps/web/src/routes/__root.tsx	295	<T>		Use bundled frontend	使用内置前端	drop				dropped
+A1	apps/web/src/routes/__root.tsx	303	<T>		Error report	错误报告	drop				dropped
+A1	apps/web/src/routes/__root.tsx	317	msg()		Clipboard API is unavailable while copying error-report.	复制错误报告时剪贴板 API 不可用。	drop				dropped
+A1	apps/web/src/routes/__root.tsx	318	msg()		Failed to copy error-report to the clipboard.	无法将错误报告复制到剪贴板。	drop				dropped
+A1	apps/web/src/routes/__root.tsx	326	gt`		Copied	已复制	drop				dropped
+A1	apps/web/src/routes/__root.tsx	326	gt`		Copy error	复制错误信息	drop				dropped
+A1	apps/web/src/routes/_chat.index.tsx	96	gt({})`	the home screen	Home	首页	drop				dropped
+A1	apps/web/src/routes/_chat.index.tsx	107	<T>		Couldn’t start a new thread	无法新建会话	drop				dropped
+A1	apps/web/src/routes/_chat.index.tsx	110	<T>		The project is still available. Try opening the draft again.	项目仍然可用，请再次尝试打开草稿。	drop				dropped
+A1	apps/web/src/routes/_chat.index.tsx	115	<T>		Try again	重试	drop				dropped
+A1	apps/web/src/routes/_chat.new.tsx	21	<T>		Could not open the link	无法打开链接	drop				dropped
+A1	apps/web/src/threadPopoutActions.ts	16	msg()		Could not open the thread window	无法打开会话窗口	drop				dropped

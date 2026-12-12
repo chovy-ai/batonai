@@ -1,0 +1,318 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A5	apps/web/src/components/ComposerContextPermissions.tsx	67	gt`		Permissions: {label}	权限：{label}	drop				dropped
+A5	apps/web/src/components/ComposerContextPermissions.tsx	75	<T>		Permissions	权限	drop				dropped
+A5	apps/web/src/components/ComposerPromptEditorTiptap.tsx	391	gt`		Preview {path}	预览 {path}	drop				dropped
+A5	apps/web/src/components/EnvironmentContextChip.tsx	27	gt`		Machine, {label}	机器，{label}	drop				dropped
+A5	apps/web/src/components/EnvironmentContextChip.tsx	36	gt`		Machine not in this app	此应用中没有的机器	drop				dropped
+A5	apps/web/src/components/EnvironmentContextChip.tsx	36	gt`		T3 Code environment	T3 Code 环境	drop				dropped
+A5	apps/web/src/components/ThreadContextChip.tsx	69	gt`		Thread, {title}	会话，{title}	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	34	gt`		this environment	此环境	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	55	gt`		Searching…	正在搜索…	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	57	gt`		Search failed	搜索失败	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	59	gt`		Searching…	正在搜索…	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	62	gt`		Choose a thread	选择会话	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	63	gt`		Search threads or projects...	搜索会话或项目…	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	70	<T>		No active threads on {}. Threads on other environments can't be linked here.		drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	75	<T>		No matching active threads on {}. Threads on other environments can't be linked here.		drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	81	<T>		No active threads found.	未找到活动会话。	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	97	gt`		Untitled thread	未命名会话	drop				dropped
+A5	apps/web/src/components/ThreadLinkPicker.tsx	108	<T>		Linked	已关联	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1054	gt`		Update this server to send files with question answers	请更新此服务器，才能在回答问题时发送文件	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1060	gt`		Attach the interrupted file again or remove it	请重新添加中断的文件，或将其移除	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1061	gt`		Attach the interrupted files again or remove them	请重新添加中断的文件，或将它们移除	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1236	gt`		Select at least one model.	请至少选择一个模型。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1549	gt`		Sending when ready	就绪后发送	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1551	gt`		Resume thread	继续会话	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1553	gt`		Open composer to compact and send	打开输入框以压缩并发送	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1554	gt`		Send message	发送消息	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1673	gt`		Snapshot is no longer available.	快照已不可用。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	1676	gt`		The snapshot is not ready to copy.	快照尚未准备好复制。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	2357	gt`		Preparing voice input	正在准备语音输入	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	2790	gt`		Still bringing attached context into this message.	仍在把附加的上下文放入这条消息。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	2791	gt`		Send again once its chip resolves.	标签加载完成后请再次发送。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3238	gt`		Replying to {titles}	回复 {titles}	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3239	gt({})`	banner title; the message being replied to follows	Replying to	正在回复	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3255	gt`		Cancel reply	取消回复	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3280	<T>		Switch to {}	切换到 {label}	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3634	gt`		"Couldn't get the path of ""{name}"""	无法获取“{name}”的路径	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3635	gt`		Type the folder path with @ instead.	请改为用 @ 输入文件夹路径。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3645	gt`		Unable to add folder	无法添加文件夹	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3646	gt`		The composer is busy; try again once it is ready.	输入框正忙，请在就绪后重试。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3673	gt`		Folders can only be referenced on a server running on this computer	只有在本机运行的服务器上才能引用文件夹	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3714	gt`		Couldn't open the folder picker	无法打开文件夹选择器	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3740	msg()		The pasted image has not finished copying. Paste again in a moment.	粘贴的图片尚未复制完成。请稍后再粘贴一次。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3832	gt`		Unable to add to chat	无法添加到聊天	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3833	gt`		The composer is busy; try again once it is ready.	输入框正忙，请在就绪后重试。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3845	gt`		Loading thread context…	正在加载会话上下文…	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3870	gt`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3886	gt`		Unable to read the dropped thread	无法读取拖入的会话	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3890	gt`		This thread exceeds the attachment size limit. Try a shorter thread.	这个会话超出了附件大小限制，请换一个较短的会话。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3891	gt`		Check that its environment is connected and up to date, then try again.	请确认它所在的环境已连接且为最新版本，然后重试。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3934	gt`		Unable to add thread	无法添加会话	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	3935	gt`		The composer is busy; try again once it is ready.	输入框正忙，请在就绪后重试。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4067	gt`		This server does not support file attachments.	这个服务器不支持文件附件。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4219	msg()		Terminal output can't be added to a question answer.	终端输出无法添加到问题回答中。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4221	msg()		Answer or dismiss the question first, then add it to chat.	先回答或关闭问题，再将其添加到聊天中。	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4581	gt`		Expand composer	展开输入框	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4591	gt`		Enable a provider in Settings	请在设置中启用一个提供方	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4597	gt`		Ask anything...	随便问点什么…	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4691	gt`		Finding pull request...	正在查找 pull request…	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4693	gt`		Searching workspace skills...	正在搜索工作区技能…	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4694	gt`		Searching workspace files...	正在搜索工作区文件…	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4763	gt`		Message {title}	给 {title} 发消息	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4764	gt({})`	noun, label of the message input	Message	消息	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4798	gt`		Send feedback to decline this request	发送反馈以拒绝这个请求	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4799	gt`		Send a message to decline and redirect the agent	发送消息以拒绝，并给智能体新的指示	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4802	gt`		Choose an option above	请在上方选择一个选项	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4804	gt`		Type your answer	输入你的回答	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4805	gt`		Type your own answer, or leave this blank to use the selected option	输入你自己的回答，或留空以使用选中的选项	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4807	gt`		Choose a project above to start a thread	请在上方选择项目以开始会话	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4809	gt`		Enable a provider in Settings to send a message	请在设置中启用一个提供方后再发送消息	drop				dropped
+A5	apps/web/src/components/chat/ChatComposer.tsx	4818	gt`		Use suggested prompt	使用建议的提示词	drop				dropped
+A5	apps/web/src/components/chat/CompactComposerControlsMenu.tsx	38	gt`		More composer controls	更多输入框控件	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	84	gt`		Image attachment	图片附件	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	247	gt`		Preview {name}	预览 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	297	gt`		Draft attachment may not persist	草稿附件可能无法保留	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	305	<T>		Draft attachment could not be saved locally and may be lost on navigation.	草稿附件无法保存到本地，离开当前页面后可能丢失。	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	317	gt({})`	attachment status while an image is being processed	Preparing	正在准备	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	338	gt`		Retry upload for {name}	重新上传 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	357	gt`		Remove {name}	移除 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	394	gt`		Play {name}	播放 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	433	gt`		Retry upload for {name}	重新上传 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	446	gt`		Remove {name}	移除 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	511	gt`		Attach again	重新添加附件	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	513	gt`		Remove to send	移除后才能发送	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	539	gt`		Retry upload for {name}	重新上传 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	551	gt`		Remove {name}	移除 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	592	gt({})`	where an attachment comes from: the unsent message	Draft	草稿	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	640	gt`		Preview {name}	预览 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	690	gt`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	738	gt`		Remove {name}	移除 {name}	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	793	gt`		Attach files	添加附件	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	798	<T>		Attach files	添加附件	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	816	gt`		Attach files or a folder	添加文件或文件夹	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	823	<T>		Attach files or a folder	添加文件或文件夹	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	832	<T>		Files…	文件…	drop				dropped
+A5	apps/web/src/components/chat/ComposerAttachmentStrip.tsx	836	<T>		Folder…	文件夹…	drop				dropped
+A5	apps/web/src/components/chat/ComposerBannerStack.tsx	156	gt`		Notice details	提示详情	drop				dropped
+A5	apps/web/src/components/chat/ComposerBannerStack.tsx	193	gt`		Show full title: {title}	显示完整标题：{title}	drop				dropped
+A5	apps/web/src/components/chat/ComposerBannerStack.tsx	194	gt`		Show title details	显示标题详情	drop				dropped
+A5	apps/web/src/components/chat/ComposerBannerStack.tsx	204	gt`		Show details: {title}	显示详情：{title}	drop				dropped
+A5	apps/web/src/components/chat/ComposerBannerStack.tsx	205	gt`		Show notice details	显示提示详情	drop				dropped
+A5	apps/web/src/components/chat/ComposerBannerStack.tsx	218	gt`		Dismiss warning	关闭警告	drop				dropped
+A5	apps/web/src/components/chat/ComposerCodeBlockLanguagePicker.tsx	77	gt`		Code language: {language}	代码语言：{language}	drop				dropped
+A5	apps/web/src/components/chat/ComposerCodeBlockLanguagePicker.tsx	87	gt`		Search languages	搜索语言	drop				dropped
+A5	apps/web/src/components/chat/ComposerCodeBlockLanguagePicker.tsx	88	gt`		Search languages	搜索语言	drop				dropped
+A5	apps/web/src/components/chat/ComposerCodeBlockLanguagePicker.tsx	93	<T>		No matching languages.	没有匹配的语言。	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	269	gt`		Searching workspace skills...	正在搜索工作区技能…	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	271	gt`		Finding pull request...	正在查找 pull request…	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	272	gt`		Searching workspace files...	正在搜索工作区文件…	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	275	gt`		No skills found. Try / to browse provider commands.	未找到技能。试试输入 / 浏览提供方命令。	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	277	gt`		No matching files or folders.	没有匹配的文件或文件夹。	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	278	gt`		No matching command.	没有匹配的命令。	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	419	msg()		Files and folders	文件和文件夹	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	420	msg()		Pull requests	PR	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	421	msg()		Commands	命令	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	422	msg()		Skills	技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	439	msg({})`	skill source badge	App	应用	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	440	msg()		App Skill	应用技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	443	msg({})`	skill source badge	Repo	仓库	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	444	msg()		Repo Skill	仓库技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	447	msg({})`	skill source badge	Project	项目	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	448	msg()		Project Skill	项目技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	451	msg({})`	skill source badge	Personal	个人	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	452	msg()		Personal Skill	个人技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	455	msg({})`	skill source badge	System	跟随系统	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	456	msg()		System Skill	系统技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	459	msg({})`	skill source badge	Provider	提供方	drop				dropped
+A5	apps/web/src/components/chat/ComposerCommandMenu.tsx	460	msg()		Provider Skill	提供方技能	drop				dropped
+A5	apps/web/src/components/chat/ComposerControlsBar.tsx	267	gt`		No provider available	没有可用的提供方	drop				dropped
+A5	apps/web/src/components/chat/ComposerControlsBar.tsx	267	gt`		Open provider settings	打开提供方设置	drop				dropped
+A5	apps/web/src/components/chat/ComposerFeedback.tsx	35	msg()		Clipboard API is unavailable while copying Codex feedback thread ID.	复制 Codex 反馈会话 ID 时剪贴板 API 不可用。	drop				dropped
+A5	apps/web/src/components/chat/ComposerFeedback.tsx	38	msg()		Failed to copy Codex feedback thread ID to the clipboard.	无法将 Codex 反馈会话 ID 复制到剪贴板。	drop				dropped
+A5	apps/web/src/components/chat/ComposerFeedback.tsx	42	msg()		Could not copy thread ID	无法复制会话 ID	drop				dropped
+A5	apps/web/src/components/chat/ComposerFeedback.tsx	43	msg()		An error occurred.	发生错误。	drop				dropped
+A5	apps/web/src/components/chat/ComposerFeedback.tsx	48	msg()		Copy ID	复制 ID	drop				dropped
+A5	apps/web/src/components/chat/ComposerFeedback.tsx	52	msg()		Dismiss feedback notice	关闭反馈提示	drop				dropped
+A5	apps/web/src/components/chat/ComposerFooterControls.tsx	45	gt`		Permissions: {mode}. {description}	权限：{mode}。{description}	drop				dropped
+A5	apps/web/src/components/chat/ComposerFooterControls.tsx	65	gt`		Permissions: {mode}	权限：{mode}	drop				dropped
+A5	apps/web/src/components/chat/ComposerFooterControls.tsx	124	<T>		Permissions	权限	drop				dropped
+A5	apps/web/src/components/chat/ComposerFooterControls.tsx	127	gt`		Permissions	权限	drop				dropped
+A5	apps/web/src/components/chat/ComposerFreshSession.tsx	17	msg()		Your next message starts a fresh session	你的下一条消息将以全新上下文开始	drop				dropped
+A5	apps/web/src/components/chat/ComposerFreshSession.tsx	18	msg()		The agent won't see earlier messages in this thread.	智能体将看不到这个会话里之前的消息。	drop				dropped
+A5	apps/web/src/components/chat/ComposerFreshSession.tsx	19	msg()		Keep the current session	保留当前上下文	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	36	msg()		Voice input failed	语音输入失败	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	41	msg`		Downloading model {percent}%	正在下载模型 {percent}%	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	48	msg()		Starting…	正在启动…	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	53	msg({})`	voice input status	Recording	正在录音	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	57	msg()		Transcribing…	正在转写…	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	59	msg()		Cleaning up…	正在整理…	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	113	gt`		Retry transcription	重试转写	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	114	gt`		Start voice input	开始语音输入	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	116	gt`		Stop voice input	停止语音输入	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	150	gt`		Esc discards the recording	按 Esc 放弃录音	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	190	gt({})`	verb, skips cleaning up the transcript	Skip	跳过	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	218	gt`		Cancel download	取消下载	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	224	gt`		Cancel download	取消下载	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	320	gt`		No speech heard	未检测到语音	drop				dropped
+A5	apps/web/src/components/chat/ComposerSpeechButton.tsx	349	gt({})`	verb, skips cleaning up the transcript	Skip	跳过	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashBadge.tsx	42	gt`		Stashed prompts: {count}. Open stash.	暂存的提示词：{count} 条。打开暂存。	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashBadge.tsx	60	gt({})`	noun, saved prompts set aside for later	Stash	暂存	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	62	msg()		(empty)	（空）	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	66	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	77	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	86	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	251	gt`		Close stash	关闭暂存	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	260	gt({})`	noun, saved prompts set aside for later	Stash	暂存	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	268	gt`		Stashed prompts	暂存的提示词	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	273	<T>		Nothing stashed yet.	还没有暂存内容。	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	277	<T>		Press {} with a prompt in the composer to stash it.		drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	313	gt`		Restore stashed prompt: {snippet}	恢复暂存的提示词：{snippet}	drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	323	gt`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	333	gt`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/ComposerStashMenu.tsx	369	gt`		Delete stashed prompt	删除暂存的提示词	drop				dropped
+A5	apps/web/src/components/chat/SkillInlineText.tsx	134	gt`		Skill {label}	技能 {label}	drop				dropped
+A5	apps/web/src/components/chat/SkillInlineText.tsx	139	gt`		No description is available for this skill.	这个技能没有描述。	drop				dropped
+A5	apps/web/src/components/chat/SkillInlineText.tsx	145	<T>		View instructions	查看说明	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	29	gt`		Terminal excerpt, {label}	终端片段，{label}	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	39	gt`		Line {lineStart}	第 {lineStart} 行	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	40	gt`		Lines {lineStart}–{lineEnd}	第 {lineStart}–{lineEnd} 行	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	45	gt`		Captured terminal output	截取的终端输出	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	62	gt`		Terminal excerpt, {label}	终端片段，{label}	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	62	gt`		Terminal excerpt, {label}, expired	终端片段，{label}，已过期	drop				dropped
+A5	apps/web/src/components/chat/TerminalContextInlineChip.tsx	67	gt`		Terminal context expired. Remove and re-add {label} to include it in your message.	终端上下文已过期。请移除并重新添加 {label}，才能把它放进消息。	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	83	gt`		Preview {name}	预览 {name}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	167	gt`		Preview {name}	预览 {name}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	176	gt`		Annotated preview crop	带标注的预览截图	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	182	<T>		Screenshot unavailable	截图不可用	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	187	gt`		Preview annotation	预览标注	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	295	msg()		This context is no longer available.	此上下文已不可用。	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	406	msg()		Sending…	正在发送…	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	415	msg`		Video attachment, {label}, {size}	视频附件，{label}，{size}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	416	msg`		File attachment, {label}, {size}	文件附件，{label}，{size}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	452	msg`		Browser element, {label}	浏览器元素，{label}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	474	msg()		Review comment	审查评论	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	491	msg`		{kind}, {label}, {title}	{kind}，{label}，{title}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	493	msg`		{kind}, {label}	{kind}，{label}	drop				dropped
+A5	apps/web/src/components/chat/UserMessageContextChips.tsx	530	msg`		Preview annotation, {label}	预览标注，{label}	drop				dropped
+A5	apps/web/src/components/chat/composerAttachmentFiles.ts	270	msg()		Waiting for the server before file attachments can send	正在等待服务器，之后才能发送文件附件	drop				dropped
+A5	apps/web/src/components/chat/composerAttachmentFiles.ts	275	msg()		This server does not accept file attachments right now. Remove the files to send.	这个服务器目前不接受文件附件。请移除文件后再发送。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	182	msg()		This question cannot accept attachments.	这个问题不能附带附件。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	215	msg`		You can attach up to {max} files per message.	每条消息最多可附加 {max} 个文件。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	239	msg`		'{name}' could not be read as an image.	无法将“{name}”读取为图片。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	246	msg()		This server does not support file attachments.	这个服务器不支持文件附件。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	251	msg`		'{name}' is not a supported image type. Attach GIF, HEIC, HEIF, JPEG, PNG, or WebP images.	'{name}' 不是受支持的图片类型。请附加 GIF、HEIC、HEIF、JPEG、PNG 或 WebP 图片。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	254	msg`		'{name}' is too large to attach, even after compression.	“{name}”过大，即使压缩后也无法附加。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	311	msg`		'{name}' is empty or could not be read.	'{name}' 为空或无法读取。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	352	msg`		Large paste attached as {name}	大段粘贴内容已作为 {name} 附加	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	354	msg`		{size} · Use {shortcut} to keep a large paste inline.	{size} · 按 {shortcut} 可将大段内容直接粘贴到正文中。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	465	msg`		'{name}' could not be read as an image.	无法将“{name}”读取为图片。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	466	msg`		'{name}' is too large to attach, even after compression.	“{name}”过大，即使压缩后也无法附加。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	542	msg`		{names} could not be restored: the composer is at its {limit}-attachment limit.	无法恢复 {names}：输入框已达到 {limit} 个附件的上限。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	583	msg`		Remove {name} from the message? It is referenced in your text; removing it also removes every reference.	要从消息中移除 {name} 吗？ 正文中引用了它，移除后所有引用也会一并删除。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	587	msg()		Remove this image from the message?\nIt is referenced in your text; removing it also removes every reference.		drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	645	msg()		Pasted text is too large for this message	粘贴的文字对这条消息来说太长了	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	646	msg()		Remove some text or an attachment, then paste again.	请删除部分文字或附件后再粘贴。	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	665	msg()		Pasted text is too large to attach	粘贴的文字太大，无法作为附件	drop				dropped
+A5	apps/web/src/components/chat/useComposerAttachmentIntake.ts	666	msg()		Reduce the clipboard contents or save a smaller excerpt as a file.	请减少剪贴板内容，或把较短的摘录另存为文件。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	216	msg`		Couldn't bring {name} into this message	无法把 {name} 放入这条消息	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	217	msg`		{reason} Remove the chip or attach the file again.	{reason} 请移除这个标签，或重新添加文件。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	225	msg()		The environment it came from is not connected.	它来源的环境未连接。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	240	msg()		The environment it came from is not reachable right now.	它来源的环境暂时无法访问。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	241	msg()		The original attachment is no longer available.	原始附件已不可用。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	247	msg()		Downloading it from the source failed.	从来源下载失败。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	341	msg()		The attachment limit has been reached.	已达到附件数量上限。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	349	msg()		The draft rejected this attachment (duplicate or attachment limit reached).	草稿拒绝了这个附件（重复或已达到附件上限）。	drop				dropped
+A5	apps/web/src/components/chat/useComposerContextImport.ts	361	msg()		The draft rejected this attachment (duplicate or attachment limit reached).	草稿拒绝了这个附件（重复或已达到附件上限）。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	274	gt`		Switch response model for this thread	切换这个会话使用的回复模型	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	283	gt`		Ask a side question in a new side chat	在新的侧聊中问一个旁支问题	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	290	gt`		Same as /side	与 /side 相同	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	301	gt`		Start a fresh session; earlier messages stay visible	以全新的上下文重新开始，之前的消息仍会显示	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	319	gt`		Run provider command	运行提供方命令	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	331	gt`		{scope} skill	{scope} 技能	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	355	gt`		Run provider skill	运行提供方技能	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	355	gt`		{scope} skill	{scope} 技能	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	442	gt`		No skills found. Try / to browse provider commands.	未找到技能。试试输入 / 浏览提供方命令。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	446	gt`		Pull requests are not available for this project.	这个项目无法使用 pull request。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	452	gt`		Pull requests could not be read for this project.	无法读取这个项目的 pull request。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	455	gt`		No pull request matches {query}.	没有匹配 {query} 的 pull request。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	456	gt`		No pull requests found in this repository.	这个仓库中没有 pull request。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	459	gt`		No matching files or folders.	没有匹配的文件或文件夹。	drop				dropped
+A5	apps/web/src/components/chat/useComposerMenuItems.ts	460	gt`		No matching command.	没有匹配的命令。	drop				dropped
+A5	apps/web/src/components/chat/useComposerResume.ts	154	msg()		Could not resume thread.	无法继续会话。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	220	msg()		Restore this prompt after the agent's question is answered.	请回答智能体的问题后再恢复此提示词。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	225	msg()		Stashed machines can't go in an answer	暂存的机器无法加入回答	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	242	msg()		Stashed files belong to another environment	暂存的文件属于另一个环境	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	243	msg()		Restore this prompt in the environment that received its files.	请在收到这些文件的环境中恢复这条提示词。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	260	msg()		Stashed thread mentions belong to another environment	暂存的线程提及属于另一个环境	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	261	msg()		Restore this prompt in an environment that can read those threads.	请在能读取这些线程的环境中恢复这条提示词。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	273	msg()		Restore this prompt once its images are saved.	请在图片保存完成后再恢复此提示词。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	310	msg()		Restored prompt may reappear in the stash	已恢复的提示词可能会再次出现在暂存中	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	312	msg()		Browser storage rejected the update, so this entry could still be there after a reload.	浏览器存储拒绝了这次更新，所以刷新后这条记录可能仍在。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	547	msg`		{names} exceeded the stash size limit when this prompt was saved.	保存这条提示词时，{names} 超出了暂存大小限制。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	554	msg`		{names} could not be read when this prompt was saved.	保存这条提示词时，无法读取 {names}。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	561	msg`		{names} could not be restored: the composer is at its {limit}-attachment limit.	无法恢复 {names}：输入框已达到 {limit} 个附件的上限。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	568	msg`		{names} could not be restored: the composer is at its {limit}-attachment limit.	无法恢复 {names}：输入框已达到 {limit} 个附件的上限。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	575	msg`		{names}: stashed files are kept for 24 hours and this upload expired. Attach the file again.	{names}：暂存的文件只保留 24 小时，这次上传已过期，请重新添加文件。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	582	msg()		Some attachments were not restored	部分附件未能恢复	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	612	msg()		Stash entry may come back	暂存条目可能会再次出现	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	614	msg()		Browser storage rejected the delete, so this prompt could reappear after a reload.	浏览器存储拒绝了删除操作，所以刷新后这条提示词可能再次出现。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	628	msg()		Still bringing attached context into this message.	仍在把附加的上下文放入这条消息。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	629	msg()		Stash again once its chip resolves.	标签加载完成后请再次暂存。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	660	msg()		Still compressing a pasted image.	粘贴的图片仍在压缩。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	661	msg()		Stash again once it finishes compressing.	请在压缩完成后重新暂存。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	683	msg()		Retry or remove failed file uploads before stashing this prompt	暂存此提示词前，请重试或移除上传失败的文件	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	692	msg()		Attach dropped files again or remove them before stashing	暂存前请重新添加丢失的文件，或将其移除	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	700	msg()		Wait for file uploads before stashing this prompt	请等文件上传完成后再暂存这条提示词	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	748	msg()		Stash is full	暂存已满	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	750	msg`		The stash holds {max} prompts. Restore or delete one to make room; the composer was left as-is.	暂存最多保存 {max} 条提示词。请恢复或删除一条以腾出空间；输入框保持不变。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	759	msg()		Could not stash this prompt	无法暂存这条提示词	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	761	msg()		Browser storage rejected the write, so the composer was left as-is. Free up site data and try again.	浏览器存储拒绝了写入，输入框保持原样。请清理网站数据后重试。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	772	msg()		Stashed prompt will not survive a reload	刷新后暂存的提示词将会丢失	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	774	msg()		Browser storage is unavailable, so this stash is kept in memory only for this session.	浏览器存储不可用，这次暂存只保存在内存中，关闭页面后就会丢失。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	857	msg()		Stashed images were not saved	暂存的图片未能保存	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	859	msg()		The prompt was stashed, but browser storage rejected its images. They will be missing if you reload.	提示词已暂存，但浏览器存储拒绝了其中的图片，刷新后图片会丢失。	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	869	msg()		Stashed images did not attach	暂存的图片未能附加	drop				dropped
+A5	apps/web/src/components/chat/useComposerStash.ts	871	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	105	msg()		Could not reconnect environment	无法重新连接环境	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	106	msg()		Failed to reconnect.	重新连接失败。	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	134	msg()		Could not disconnect server	无法断开服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	135	msg()		Failed to disconnect.	断开连接失败。	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	157	gt`		{environment} server	{environment} 服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	158	gt({})`	noun, the T3 Code server	server	服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	182	gt`		Hide this server's threads. Switch it on again in Environments.	隐藏这个服务器的会话。可在“环境”设置中重新开启。	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	189	<T>		Disconnect server	断开服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	212	gt`		{environment} is waiting to approve this device	{environment} 正在等待批准此设备	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	214	gt`		{environment} is reconnecting	{environment} 正在重新连接	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	215	gt`		{environment} is offline	{environment} 已离线	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	236	gt`		Reconnect	重新连接	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	236	gt`		Retry now	立即重试	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	259	gt`		Could not update {environment} server	无法更新 {environment} 服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	260	gt`		Updating {environment} server	正在更新 {environment} 服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	262	gt`		Could not update server	无法更新服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	263	gt`		Updating server	正在更新服务器	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	280	gt({})`	verb, retries the server update	Retry	重试	drop				dropped
+A5	apps/web/src/components/chat/useSystemComposerBanners.tsx	286	gt`		Dismiss update notice	关闭更新提示	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	236	gt`		upload failed	上传失败	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	285	gt`		attach again	重新附加	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	300	gt`		Retry upload for {name}	重新上传 {name}	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	302	gt`		Preview video attachment, {name}, {size}	预览视频附件，{name}，{size}	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	303	gt`		File attachment, {name}, {size}	文件附件，{name}，{size}	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	315	gt`		{name} was not saved with this draft. Attach it again to send it.	{name} 未随此草稿保存。请重新附加后再发送。	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	354	msg()		Review comment	审查评论	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	374	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	387	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	400	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	413	msg`		{}, { one: part		drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	471	msg()		Preview annotation	预览标注	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	500	gt`		Annotated preview crop	带标注的预览截图	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	505	<T>		Screenshot unavailable	截图不可用	drop				dropped
+A5	apps/web/src/components/composerContextPresentation.tsx	535	gt`		This context is no longer available. Remove it or attach it again.	这段上下文已不可用。请移除它或重新添加。	drop				dropped
+A5	apps/web/src/components/contextChipParts.tsx	73	gt`		{label}. Show details	{label}。显示详情	drop				dropped
+A5	apps/web/src/components/contextChipParts.tsx	114	gt`		Open {kind} {label}: {title}	打开 {kind} {label}：{title}	drop				dropped
+A5	apps/web/src/components/contextChipParts.tsx	176	gt`		Image attachment, {name}, {size}, {status}	图片附件，{name}，{size}，{status}	drop				dropped
+A5	apps/web/src/components/contextChipParts.tsx	177	gt`		Image attachment, {name}, {size}	图片附件，{name}，{size}	drop				dropped
+A5	apps/web/src/components/contextChipParts.tsx	254	gt`		Unavailable context, {label}	不可用的上下文：{label}	drop				dropped
+A5	apps/web/src/composer-code-languages.ts	6	msg()		Plain text	纯文本	drop				dropped
+A5	apps/web/src/composer-code-languages.ts	7	msg()		Assembly	Assembly	drop				dropped
+A5	apps/web/src/composerPlaceholder.ts	3	msg()		Ask anything. @ files, $ skills, / commands	想问什么都可以。@ 引用文件，$ 使用技能，/ 输入命令	drop				dropped

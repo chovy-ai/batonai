@@ -1,10 +1,13 @@
+import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 import { memo } from 'react';
-import { Dialog, type DialogProps } from '../dialog/dialog';
+import { ControlledOpenContext } from '../dialog/controlled-open-context';
 
-interface SheetProps extends Omit<DialogProps, 'placement'> {
-  side?: 'left' | 'right';
+function SheetRoot<Payload>(props: SheetPrimitive.Root.Props<Payload>) {
+  return (
+    <ControlledOpenContext value={props.open}>
+      <SheetPrimitive.Root {...props} />
+    </ControlledOpenContext>
+  );
 }
 
-export const Sheet = memo(function Sheet({ side = 'right', ...props }: SheetProps) {
-  return <Dialog {...props} placement={side} />;
-});
+export const Sheet = memo(SheetRoot) as typeof SheetRoot;

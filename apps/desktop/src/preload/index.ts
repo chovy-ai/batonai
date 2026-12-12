@@ -5,11 +5,15 @@ import {
   daemonEndpointChannel,
   openDirectoryInEditorChannel,
   webPreviewChannel,
+  windowFullscreenChangedChannel,
+  windowFullscreenStateChannel,
 } from '../ipc-channels';
 import type { DesktopBridgeApi } from '../renderer/desktop-bridge/desktop-bridge.interface';
 
 let navigationListener: ((destination: string) => void) | undefined;
 let pendingDestination: string | undefined;
+const fullscreenListeners = new Set<(fullscreen: boolean) => void>();
+
 ipcRenderer.on('native:navigate', (_event, destination: unknown) => {
   if (typeof destination !== 'string') {
     return;
@@ -21,6 +25,15 @@ ipcRenderer.on('native:navigate', (_event, destination: unknown) => {
   }
 });
 
+ipcRenderer.on(windowFullscreenChangedChannel, (_event, fullscreen: unknown) => {
+  if (typeof fullscreen !== 'boolean') {
+    return;
+  }
+  for (const listener of fullscreenListeners) {
+    listener(fullscreen);
+  }
+});
+
 const bridge: DesktopBridgeApi = {
   chooseDirectory: () => ipcRenderer.invoke(chooseDirectoryChannel),
   chooseWorkspaceResource: (kind) => ipcRenderer.invoke(chooseWorkspaceResourceChannel, kind),
@@ -28,6 +41,14 @@ const bridge: DesktopBridgeApi = {
   openDirectoryInEditor: (path) => ipcRenderer.invoke(openDirectoryInEditorChannel, path),
   getPathForFile: (file) => webUtils.getPathForFile(file) || undefined,
   getDaemonEndpoint: () => ipcRenderer.invoke(daemonEndpointChannel),
+  getPlatform: () => process.platform,
+  getWindowFullscreenState: () => ipcRenderer.invoke(windowFullscreenStateChannel),
+  onWindowFullscreenStateChange: (listener) => {
+    fullscreenListeners.add(listener);
+    return () => {
+      fullscreenListeners.delete(listener);
+    };
+  },
   onNativeNavigation: (listener) => {
     navigationListener = listener;
     if (pendingDestination) {
