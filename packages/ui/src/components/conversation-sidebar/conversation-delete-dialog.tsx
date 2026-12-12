@@ -29,14 +29,20 @@ export const ConversationDeleteDialog = memo(function ConversationDeleteDialog({
 }: ConversationDeleteDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogPopup>
+      <AlertDialogPopup className="max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose render={<Button variant="outline">{cancelLabel}</Button>} />
-          <Button variant="destructive" onClick={onConfirm}>
+          <AlertDialogClose
+            render={
+              <Button variant="outline" size="sm">
+                {cancelLabel}
+              </Button>
+            }
+          />
+          <Button variant="destructive" size="sm" onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </AlertDialogFooter>

@@ -46,11 +46,32 @@ const rowLabels = {
   actions: 'Actions',
   pin: 'Pin',
   unpin: 'Unpin',
-  rename: 'Rename',
+  rename: 'Rename…',
   archive: 'Archive',
   restore: 'Restore',
-  remove: 'Delete',
+  filterProject: 'Filter by project',
+  copyGroup: 'Copy',
+  copyPath: 'Path',
+  openInEditor: 'Open in editor',
+  copyId: 'Conversation ID',
+  fork: 'Fork conversation',
+  remove: 'Delete…',
   untitled: 'Untitled conversation',
+  backgroundTasksCount: '2 background tasks',
+  statusRunning: 'Working',
+  statusWaiting: 'Approval',
+  statusInput: 'Input',
+  statusError: 'Failed',
+  statusUnread: 'Done',
+};
+
+const folderMenuLabels = {
+  newInProject: 'New conversation in project',
+  filterProject: 'Filter by project',
+  pinProject: 'Pin project',
+  unpinProject: 'Unpin project',
+  openInEditor: 'Open in editor',
+  hideProject: 'Hide project',
 };
 
 const shellLabels = {
@@ -66,6 +87,8 @@ const shellLabels = {
   noProjectsFound: 'No matching projects.',
   pinProject: 'Pin project',
   unpinProject: 'Unpin project',
+  draftEmptyLabel: 'New draft',
+  draftDiscardLabel: 'Discard draft',
   searchEmptyLabel: 'No conversations found',
   searchUntitledLabel: 'Untitled conversation',
   searchArchivedLabel: 'Archived',
@@ -310,6 +333,494 @@ export const EmptyNoProjects: Story = {
             Add project
           </Button>
         </div>
+      </ConversationSidebarShell>
+    </div>
+  ),
+};
+
+export const GroupedSections: Story = {
+  render: () => (
+    <div className="flex h-175 w-72 flex-col border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={SAMPLE_PROJECTS}
+        newConversationShortcutLabel="⌘N"
+        drafts={[
+          {
+            draftId: 'd1',
+            projectTitle: 'design-system',
+            preview: 'Polish sidebar hover transitions and focus rings',
+            active: false,
+          },
+        ]}
+        labels={shellLabels}
+        onSearchChange={noop}
+        onSelectProjectFilter={noop}
+        onTogglePinProject={noop}
+        onAddProject={noop}
+        onNewConversation={noop}
+        onSelectDraft={noop}
+        onDiscardDraft={noop}
+      >
+        <ConversationSidebarGroup
+          id="pinned"
+          variant="shelf"
+          label="Pinned"
+          count={1}
+          expanded={true}
+          onToggle={noop}
+        >
+          <ConversationSidebarRow
+            id="pin-1"
+            title="Release checklist for v0.9"
+            timestamp="4m"
+            projectTitle="batonai-core"
+            projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+            cwd="/Users/dev/batonai-core"
+            provider="claude"
+            status="ready"
+            active={false}
+            pinned={true}
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onStartRename={noop}
+            onRemove={noop}
+          />
+        </ConversationSidebarGroup>
+
+        <ConversationSidebarGroup
+          id="p1"
+          label="batonai-core"
+          count={8}
+          expanded={true}
+          showFolderIcon
+          projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+          hiddenCount={2}
+          showMoreLabel="Show 2 more"
+          addLabel="New conversation in batonai-core"
+          folderMenuLabels={folderMenuLabels}
+          onToggle={noop}
+          onAdd={noop}
+          onShowMore={noop}
+        >
+          <ConversationSidebarRow
+            id="c1"
+            title="Implement sidebar & timeline parity"
+            preview="Running vitest browser suite"
+            runningDuration="1m 24s"
+            projectTitle="batonai-core"
+            projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+            cwd="/Users/dev/batonai-core"
+            provider="claude"
+            backgroundTasks={2}
+            status="running"
+            active={true}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onStartRename={noop}
+            onFork={noop}
+            onCopyPath={noop}
+            onCopyId={noop}
+            onOpenInEditor={noop}
+            onRemove={noop}
+          />
+          <ConversationSidebarRow
+            id="c2"
+            title="Approve pnpm build command"
+            projectTitle="batonai-core"
+            cwd="/Users/dev/batonai-core"
+            provider="codex"
+            status="waiting"
+            active={false}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onRemove={noop}
+          />
+          <ConversationSidebarRow
+            id="c3"
+            title="Confirm target branch for release"
+            projectTitle="batonai-core"
+            provider="antigravity"
+            status="input"
+            active={false}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onRemove={noop}
+          />
+          <ConversationSidebarRow
+            id="c4"
+            title="Migrate database index"
+            projectTitle="batonai-core"
+            provider="claude"
+            status="error"
+            active={false}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onRemove={noop}
+          />
+          <ConversationSidebarRow
+            id="c5"
+            title="Review token architecture notes"
+            projectTitle="batonai-core"
+            provider="codex"
+            status="unread"
+            active={false}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onRemove={noop}
+          />
+          <ConversationSidebarRow
+            id="c6"
+            title="Clean up unused CSS variables"
+            timestamp="2h"
+            projectTitle="batonai-core"
+            status="ready"
+            hasUnsentDraft
+            active={false}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+            onTogglePin={noop}
+            onToggleArchive={noop}
+            onRemove={noop}
+          />
+        </ConversationSidebarGroup>
+
+        <ConversationSidebarGroup
+          id="p2"
+          label="design-system"
+          count={3}
+          expanded={false}
+          showFolderIcon
+          folderStatusDot="waiting"
+          folderStatusLabel="needs you"
+          addLabel="New conversation in design-system"
+          onToggle={noop}
+          onAdd={noop}
+        >
+          <div />
+        </ConversationSidebarGroup>
+
+        <ConversationSidebarGroup
+          id="p3"
+          label="daemon-engine"
+          count={2}
+          expanded={false}
+          showFolderIcon
+          folderStatusDot="failed"
+          folderStatusLabel="failed"
+          addLabel="New conversation in daemon-engine"
+          onToggle={noop}
+          onAdd={noop}
+        >
+          <div />
+        </ConversationSidebarGroup>
+
+        <ConversationSidebarGroup
+          id="archived"
+          variant="shelf"
+          label="Archived"
+          count={2}
+          expanded={true}
+          onToggle={noop}
+          className="mt-auto pt-2"
+        >
+          <ConversationSidebarRow
+            id="arch-1"
+            title="Initial workspace scaffolding"
+            timestamp="5d"
+            projectTitle="daemon-engine"
+            status="ready"
+            archived={true}
+            active={false}
+            labels={rowLabels}
+            onSelect={noop}
+            onToggleArchive={noop}
+            onRemove={noop}
+          />
+        </ConversationSidebarGroup>
+      </ConversationSidebarShell>
+    </div>
+  ),
+};
+
+export const RowMenuOpen: Story = {
+  render: () => (
+    <div className="flex h-130 w-96 flex-col border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+      <div className="flex min-h-0 w-68 flex-1 flex-col">
+        <ConversationSidebarShell
+          searchQuery=""
+          projects={SAMPLE_PROJECTS}
+          labels={shellLabels}
+          onSearchChange={noop}
+          onSelectProjectFilter={noop}
+          onAddProject={noop}
+          onNewConversation={noop}
+        >
+          <ConversationSidebarGroup
+            id="p1"
+            label="batonai-core"
+            count={2}
+            expanded={true}
+            showFolderIcon
+            projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+            onToggle={noop}
+          >
+            <ConversationSidebarRow
+              id="c1"
+              title="Refine sidebar row menu"
+              timestamp="5m"
+              projectTitle="batonai-core"
+              cwd="/Users/dev/batonai-core"
+              provider="claude"
+              status="ready"
+              active={true}
+              inFolder
+              defaultMenuOpen
+              labels={rowLabels}
+              onSelect={noop}
+              onStartRename={noop}
+              onTogglePin={noop}
+              onToggleArchive={noop}
+              onFilterProject={noop}
+              onCopyPath={noop}
+              onOpenInEditor={noop}
+              onCopyId={noop}
+              onFork={noop}
+              onRemove={noop}
+            />
+            <ConversationSidebarRow
+              id="c2"
+              title="Verify keyboard focus navigation"
+              timestamp="1h"
+              projectTitle="batonai-core"
+              status="ready"
+              active={false}
+              inFolder
+              labels={rowLabels}
+              onSelect={noop}
+            />
+          </ConversationSidebarGroup>
+        </ConversationSidebarShell>
+      </div>
+    </div>
+  ),
+};
+
+export const InlineRenameAndJumpHints: Story = {
+  render: () => {
+    const [editingValue, setEditingValue] = useState('Implement sidebar parity');
+    return (
+      <div className="flex h-130 w-72 flex-col border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+        <ConversationSidebarShell
+          searchQuery=""
+          projects={SAMPLE_PROJECTS}
+          showJumpHints
+          drafts={[
+            {
+              draftId: 'd1',
+              projectTitle: 'design-system',
+              preview: 'Draft prompt with jump hint',
+              active: true,
+              jumpIndex: 1,
+            },
+          ]}
+          labels={shellLabels}
+          onSearchChange={noop}
+          onSelectProjectFilter={noop}
+          onAddProject={noop}
+          onNewConversation={noop}
+          onSelectDraft={noop}
+          onDiscardDraft={noop}
+        >
+          <ConversationSidebarGroup
+            id="p1"
+            label="batonai-core"
+            count={3}
+            expanded={true}
+            showFolderIcon
+            projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+            onToggle={noop}
+          >
+            <ConversationSidebarRow
+              id="c1"
+              title="Implement sidebar parity"
+              status="ready"
+              active={true}
+              inFolder
+              editing={true}
+              editingValue={editingValue}
+              labels={rowLabels}
+              onSelect={noop}
+              onChangeRename={setEditingValue}
+              onCommitRename={noop}
+              onCancelRename={noop}
+            />
+            <ConversationSidebarRow
+              id="c2"
+              title="Audit token radii"
+              timestamp="12m"
+              status="ready"
+              active={false}
+              inFolder
+              jumpIndex={2}
+              showJumpHints
+              labels={rowLabels}
+              onSelect={noop}
+            />
+            <ConversationSidebarRow
+              id="c3"
+              title="Verify axe-core contrast"
+              status="unread"
+              active={false}
+              inFolder
+              jumpIndex={3}
+              showJumpHints
+              labels={rowLabels}
+              onSelect={noop}
+            />
+          </ConversationSidebarGroup>
+        </ConversationSidebarShell>
+      </div>
+    );
+  },
+};
+
+export const DragDropZones: Story = {
+  render: () => (
+    <div className="flex h-130 w-72 flex-col border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={SAMPLE_PROJECTS}
+        labels={shellLabels}
+        onSearchChange={noop}
+        onSelectProjectFilter={noop}
+        onAddProject={noop}
+        onNewConversation={noop}
+      >
+        <ConversationSidebarGroup
+          id="pinned"
+          variant="shelf"
+          label="Pinned"
+          count={0}
+          expanded={true}
+          dropZone="pinned"
+          dropBoundaryLabel="Pinned"
+          dropActionBadgeLabel="Pin"
+          forceDropDragging
+          forceDropOver
+          hideWhenEmpty
+          onToggle={noop}
+          onDropConversation={noop}
+        >
+          {null}
+        </ConversationSidebarGroup>
+        <ConversationSidebarGroup
+          id="p1"
+          label="batonai-core"
+          count={2}
+          expanded={true}
+          showFolderIcon
+          projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+          dropZone="active"
+          dropBoundaryLabel="Active"
+          dropActionBadgeLabel="Move to active"
+          forceDropDragging
+          onToggle={noop}
+          onDropConversation={noop}
+        >
+          <ConversationSidebarRow
+            id="c1"
+            title="Drag me into Pinned or Archived"
+            timestamp="2m"
+            status="ready"
+            active={true}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+          />
+        </ConversationSidebarGroup>
+        <ConversationSidebarGroup
+          id="archived"
+          variant="shelf"
+          label="Archived"
+          count={0}
+          expanded={false}
+          dropZone="archived"
+          dropBoundaryLabel="Archived"
+          dropActionBadgeLabel="Archive"
+          forceDropDragging
+          hideWhenEmpty
+          onToggle={noop}
+          onDropConversation={noop}
+          className="mt-auto pt-2"
+        >
+          {null}
+        </ConversationSidebarGroup>
+      </ConversationSidebarShell>
+    </div>
+  ),
+};
+
+export const DeleteConfirmationDialog: Story = {
+  render: () => (
+    <div className="flex h-130 w-120 flex-col border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={SAMPLE_PROJECTS}
+        labels={shellLabels}
+        deleteDialog={{
+          open: true,
+          title: 'Delete conversation permanently?',
+          description:
+            'Deleting "Implement sidebar & timeline parity" permanently clears conversation history for this conversation.',
+          cancelLabel: 'Cancel',
+          confirmLabel: 'Delete',
+          onOpenChange: noop,
+          onConfirm: noop,
+        }}
+        onSearchChange={noop}
+        onSelectProjectFilter={noop}
+        onAddProject={noop}
+        onNewConversation={noop}
+      >
+        <ConversationSidebarGroup
+          id="p1"
+          label="batonai-core"
+          count={1}
+          expanded={true}
+          showFolderIcon
+          projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+          onToggle={noop}
+        >
+          <ConversationSidebarRow
+            id="c1"
+            title="Implement sidebar & timeline parity"
+            timestamp="2m"
+            status="ready"
+            active={true}
+            inFolder
+            labels={rowLabels}
+            onSelect={noop}
+          />
+        </ConversationSidebarGroup>
       </ConversationSidebarShell>
     </div>
   ),

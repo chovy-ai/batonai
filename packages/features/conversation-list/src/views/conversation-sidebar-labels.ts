@@ -3,6 +3,7 @@ import type {
   ConversationSidebarGroupProps,
   ConversationSidebarRowLabels,
   ConversationSidebarShellLabels,
+  FolderStatusDot,
 } from '@batonai/ui/components';
 import { useMemo } from 'react';
 import { conversationListMessages } from './conversation-list-i18n';
@@ -46,12 +47,18 @@ export function useConversationSidebarLabels() {
       archive: t('archive'),
       restore: t('restore'),
       filterProject: t('filterThisProject'),
+      copyGroup: t('copyGroup'),
       copyPath: t('copyPath'),
       openInEditor: t('openInEditor'),
       copyId: t('copyId'),
       fork: t('fork'),
       remove: t('remove'),
       untitled: t('untitled'),
+      statusRunning: t('statusRunning'),
+      statusWaiting: t('statusWaiting'),
+      statusInput: t('statusInput'),
+      statusError: t('statusError'),
+      statusUnread: t('statusUnread'),
     }),
     [t],
   );
@@ -68,5 +75,15 @@ export function useConversationSidebarLabels() {
     [t],
   );
 
-  return { t, shellLabels, rowLabels, folderMenuLabels };
+  const folderStatusLabels = useMemo<Readonly<Record<FolderStatusDot, string>>>(
+    () => ({
+      waiting: t('folderStatusWaiting'),
+      failed: t('folderStatusFailed'),
+      unread: t('folderStatusUnread'),
+      running: t('folderStatusRunning'),
+    }),
+    [t],
+  );
+
+  return { t, shellLabels, rowLabels, folderMenuLabels, folderStatusLabels };
 }

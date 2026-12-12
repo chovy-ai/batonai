@@ -19,7 +19,7 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
     <header
       ref={state.headerRef}
       data-slot="conversation-header"
-      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 px-3 group-data-[state=collapsed]/sidebar-wrapper:pl-[var(--baton-workspace-titlebar-content-left)]"
+      className="baton-drag-region flex h-(--baton-workspace-topbar-height) min-h-(--baton-workspace-topbar-height) max-h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 pl-(--baton-workspace-gutter-start) pr-(--baton-workspace-gutter-end) wco:pr-(--baton-workspace-native-controls-inset) group-data-[state=collapsed]/sidebar-wrapper:pl-[var(--baton-workspace-titlebar-content-left)]"
     >
       <div
         ref={state.breadcrumbContainerRef}
@@ -36,6 +36,8 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
             showTitle={showTitle}
             canMutate={canMutate}
             editing={state.editing}
+            menuOpen={state.menuOpen}
+            titleButtonRef={state.titleButtonRef}
             labels={labels}
             onNewInProject={props.onNewInProject}
             onOpenParent={state.handleOpenParent}
@@ -47,7 +49,7 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
           />
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex h-full shrink-0 items-center gap-1">
         {props.navigatorSlot}
         <PanelLayoutControls
           detailsOpen={props.detailsOpen}
@@ -57,6 +59,7 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
           showRightPanelControl={props.showRightPanelControl ?? true}
           rightPanelOpen={props.rightPanelOpen}
           rightPanelMaximized={props.rightPanelMaximized}
+          rightPanelAvailable={props.rightPanelAvailable}
           labels={labels}
           onToggleDetails={props.onToggleDetails}
           onToggleRightPanel={props.onToggleRightPanel}
@@ -72,6 +75,7 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
           isRunning={props.isRunning}
           cwd={props.cwd}
           conversationId={props.conversationId}
+          pinShortcutLabel={props.pinShortcutLabel}
           labels={labels}
           onOpenChange={state.setMenuOpen}
           onStartRename={state.startRename}

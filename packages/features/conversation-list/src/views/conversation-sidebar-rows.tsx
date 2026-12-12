@@ -12,6 +12,7 @@ import {
 
 export interface ConversationSidebarRowsProps {
   readonly items: IConversationListService['model']['conversations'];
+  readonly inFolder?: boolean;
   readonly rowLabels: ConversationSidebarRowLabels;
   readonly minuteNow: number;
   readonly secondNow: number;
@@ -25,6 +26,7 @@ export interface ConversationSidebarRowsProps {
 
 export const ConversationSidebarRows = observer(function ConversationSidebarRows({
   items,
+  inFolder = false,
   rowLabels,
   minuteNow,
   secondNow,
@@ -41,8 +43,8 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
   const [editingValue, setEditingValue] = useState('');
 
-  const projectTitleById = useMemo(
-    () => new Map(list.model.projects.map((project) => [project.id, project.title])),
+  const projectById = useMemo(
+    () => new Map(list.model.projects.map((project) => [project.id, project])),
     [list.model.projects],
   );
 
@@ -124,6 +126,8 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
             ? t('backgroundTasksCount', { count: item.backgroundTasks })
             : undefined;
 
+        const project = item.projectId ? projectById.get(item.projectId) : undefined;
+
         return (
           <ConversationSidebarRow
             key={item.conversationId}
@@ -132,7 +136,8 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
             preview={item.lastMessagePreview}
             timestamp={timestamp}
             runningDuration={runningDuration}
-            projectTitle={item.projectId ? projectTitleById.get(item.projectId) : undefined}
+            projectTitle={project?.title}
+            projectIconDataUrl={project?.iconDataUrl}
             cwd={item.cwd}
             provider={item.provider}
             backgroundTasks={item.backgroundTasks}
@@ -140,6 +145,7 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
             active={list.model.activeConversationId === item.conversationId}
             pinned={item.pinned}
             archived={item.archived}
+            inFolder={inFolder}
             editing={editingId === item.conversationId}
             editingValue={editingValue}
             jumpIndex={jumpIndexById.get(item.conversationId)}

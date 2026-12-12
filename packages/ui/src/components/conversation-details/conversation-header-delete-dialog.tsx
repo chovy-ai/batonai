@@ -27,13 +27,13 @@ export const ConversationHeaderDeleteDialog = memo(function ConversationHeaderDe
       <AlertDialogPopup>
         <AlertDialogHeader>
           <AlertDialogTitle>{labels.deleteConfirmTitle ?? 'Delete conversation?'}</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogDescription className="whitespace-pre-line">
             {labels.deleteConfirmDescription ??
               'This permanently removes the conversation and its local history.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose render={<Button variant="ghost" />}>
+          <AlertDialogClose render={<Button variant="outline" />}>
             {labels.cancel ?? 'Cancel'}
           </AlertDialogClose>
           <Button variant="destructive" onClick={onConfirm}>

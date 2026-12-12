@@ -4,17 +4,21 @@ import {
   Archive,
   ArchiveRestore,
   Copy,
+  Folder,
   GitFork,
+  MessageSquare,
   Minimize2,
   Pencil,
   Pin,
   PinOff,
   Trash2,
 } from '../../icons';
+import { formatShortcut } from '../../lib/shortcut';
 import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
 import { MenuPopup } from '../menu/menu-popup';
 import { MenuSeparator } from '../menu/menu-separator';
+import { MenuShortcut } from '../menu/menu-shortcut';
 import { MenuSub } from '../menu/menu-sub';
 import { MenuSubPopup } from '../menu/menu-sub-popup';
 import { MenuSubTrigger } from '../menu/menu-sub-trigger';
@@ -34,6 +38,7 @@ export interface ConversationHeaderMenuProps {
   readonly isRunning?: boolean;
   readonly cwd?: string;
   readonly conversationId?: string;
+  readonly pinShortcutLabel?: string;
   readonly labels: ConversationHeaderMenuLabels;
   readonly onOpenChange: (open: boolean) => void;
   readonly onStartRename: () => void;
@@ -63,14 +68,16 @@ function renderCopySubmenu(
           <span>{labels.copy ?? 'Copy'}</span>
         </MenuSubTrigger>
         <MenuSubPopup>
-          {cwd ? (
-            <MenuItem onClick={onCopyPath}>
-              <span>{labels.copyPath ?? 'Copy path'}</span>
-            </MenuItem>
-          ) : null}
           {conversationId ? (
             <MenuItem onClick={onCopyId}>
+              <MessageSquare className="size-3.5" />
               <span>{labels.copyConversationId ?? 'Copy conversation ID'}</span>
+            </MenuItem>
+          ) : null}
+          {cwd ? (
+            <MenuItem onClick={onCopyPath}>
+              <Folder className="size-3.5" />
+              <span>{labels.copyPath ?? 'Copy path'}</span>
             </MenuItem>
           ) : null}
         </MenuSubPopup>
@@ -122,16 +129,10 @@ export const ConversationHeaderMenu = memo(function ConversationHeaderMenu(
       toastManager.add({ type: 'success', title: labels.copied ?? 'Copied to clipboard' });
     });
   });
-  const handleCopyPath = usePersistCallback(() => {
-    if (props.cwd) {
-      copyValue(props.cwd);
-    }
-  });
-  const handleCopyId = usePersistCallback(() => {
-    if (props.conversationId) {
-      copyValue(props.conversationId);
-    }
-  });
+  const handleCopyPath = usePersistCallback(() => props.cwd && copyValue(props.cwd));
+  const handleCopyId = usePersistCallback(
+    () => props.conversationId && copyValue(props.conversationId),
+  );
   const handleRequestDelete = usePersistCallback(() => {
     props.onOpenChange(false);
     setConfirmDeleteOpen(true);
@@ -143,16 +144,21 @@ export const ConversationHeaderMenu = memo(function ConversationHeaderMenu(
 
   const PinIcon = pinned ? PinOff : Pin;
   const pinLabel = pinned ? (labels.unpin ?? 'Unpin') : (labels.pin ?? 'Pin');
+  const pinShortcut = props.pinShortcutLabel ?? formatShortcut(['Mod', 'Shift', 'p']);
 
   return (
     <>
       <Menu open={open} onOpenChange={props.onOpenChange}>
         <MenuPopup align="start" side="bottom" anchor={virtualAnchor}>
           {props.onTogglePin ? (
-            <MenuItem onClick={props.onTogglePin}>
-              <PinIcon className="size-3.5" />
-              <span>{pinLabel}</span>
-            </MenuItem>
+            <>
+              <MenuItem onClick={props.onTogglePin}>
+                <PinIcon className="size-3.5" />
+                <span>{pinLabel}</span>
+                {pinShortcut ? <MenuShortcut className="ps-4">{pinShortcut}</MenuShortcut> : null}
+              </MenuItem>
+              <MenuSeparator />
+            </>
           ) : null}
           <MenuItem onClick={props.onStartRename}>
             <Pencil className="size-3.5" />

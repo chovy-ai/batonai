@@ -91,6 +91,7 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
     <>
       <ConversationSidebarGroup
         id="pinned"
+        variant="shelf"
         label={t('pinnedSection')}
         count={model.pinnedConversations.length}
         expanded={model.expandedSections.pinned ?? true}

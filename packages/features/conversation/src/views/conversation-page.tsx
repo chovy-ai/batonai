@@ -5,16 +5,21 @@ import {
   SessionQueueView,
   SessionTimeline,
 } from '@batonai/session-base/views';
-import { cn } from '@batonai/ui';
+import { cn, usePersistCallback } from '@batonai/ui';
 import {
+  Button,
   ConversationHeader,
   type DraftHeroProjectOption,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
   ImageLightbox,
   SystemEventRow,
   ThreadNowRow,
 } from '@batonai/ui/components';
+import { Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { ConversationContextStrip } from './conversation-context-strip';
 import { ConversationDetailsView } from './conversation-details-view';
@@ -29,8 +34,86 @@ export type { ConversationPageProps };
 
 const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
+type PageActions = ReturnType<typeof useConversationPageActions>;
+
+function renderNoProjectsHero(actions: PageActions) {
+  return (
+    <Empty size="hero" className="flex-1">
+      <div className="w-full max-w-lg px-8 py-12">
+        <EmptyHeader className="max-w-none">
+          <EmptyTitle>{actions.t('noProjectsTitle')}</EmptyTitle>
+          <EmptyDescription>{actions.t('noProjectsDescription')}</EmptyDescription>
+          <div className="mt-6 flex justify-center gap-2">
+            <Button size="sm" onClick={actions.handleAddProject}>
+              <Plus className="size-4" />
+              {actions.t('noProjectsAddAction')}
+            </Button>
+          </div>
+        </EmptyHeader>
+      </div>
+    </Empty>
+  );
+}
+
+function renderComposerDock(
+  props: ConversationPageProps,
+  model: IConversationService['model'],
+  isConversation: boolean,
+  actions: PageActions,
+) {
+  const projects = props.projects ?? EMPTY_PROJECTS;
+  const sessionKey = model.sessionKey;
+  return (
+    <div
+      ref={actions.transitionGroupRef}
+      className={cn('relative shrink-0 px-4', isConversation ? 'pb-3' : 'pb-4')}
+    >
+      {!isConversation ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-full px-4 pb-4">
+          <ConversationDraftHero
+            projects={projects}
+            onAddProject={actions.handleAddProject}
+            onTogglePinProject={props.onTogglePinProject}
+          />
+        </div>
+      ) : null}
+      <div ref={actions.composerAnchorRef}>
+        {sessionKey ? (
+          <SessionComposer
+            sessionKey={sessionKey}
+            cwd={model.cwd}
+            composerPreferences={props.composerPreferences ?? model.composerPreferences}
+            attachedDrawers={
+              isConversation ? (
+                <SessionQueueView
+                  sessionKey={sessionKey}
+                  embedded
+                  onPreviewImage={actions.handlePreviewImage}
+                  onPreviewGallery={actions.handlePreviewGallery}
+                />
+              ) : undefined
+            }
+            citationAnchor={isConversation ? actions.citationAnchor : undefined}
+            onJumpToCitation={actions.handleJumpToCitation}
+            onPreviewImage={actions.handlePreviewImage}
+            onPreviewGallery={actions.handlePreviewGallery}
+            leadingControls={<ConversationModelControls />}
+            contextStrip={
+              <ConversationContextStrip
+                projects={projects}
+                onAddProject={props.onAddProject ? actions.handleAddProject : undefined}
+              />
+            }
+            onSubmitOverride={isConversation ? undefined : actions.handleSubmitDraft}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export const ConversationPage = observer(function ConversationPage(props: ConversationPageProps) {
-  const { projects = EMPTY_PROJECTS, onAddProject } = props;
+  const projects = props.projects ?? EMPTY_PROJECTS;
   const conversation = useService(IConversationService);
   const { model } = conversation;
   const sessionKey = model.sessionKey;
@@ -43,45 +126,31 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
     activeProject,
   });
 
-  const renderEntry = useMemo(
-    () =>
-      (
-        entry: Parameters<typeof SessionEntryView>[0]['entry'],
-        highlighted: boolean,
-        isLatest: boolean,
-      ) =>
-        sessionKey ? (
-          <SessionEntryView
-            key={entry.id}
-            sessionKey={sessionKey}
-            entry={entry}
-            highlighted={highlighted}
-            isLatest={isLatest}
-            subtasks={model.subtasks}
-            onOpenLink={actions.handleOpenLink}
-            onOpenDiff={actions.handleOpenDiff}
-            onLoadChangeDiff={actions.handleLoadChangeDiff}
-            onPreviewImage={actions.handlePreviewImage}
-            onPreviewGallery={actions.handlePreviewGallery}
-            onInspectSubagent={actions.handleInspectSubagent}
-            onForkTurn={actions.handleFork}
-            onJumpToCitation={actions.handleJumpToCitation}
-            resolveWorkspaceImage={actions.resolveWorkspaceImage}
-          />
-        ) : null,
-    [
-      actions.handleFork,
-      actions.handleInspectSubagent,
-      actions.handleJumpToCitation,
-      actions.handleLoadChangeDiff,
-      actions.handleOpenDiff,
-      actions.handleOpenLink,
-      actions.handlePreviewGallery,
-      actions.handlePreviewImage,
-      actions.resolveWorkspaceImage,
-      model.subtasks,
-      sessionKey,
-    ],
+  const renderEntry = usePersistCallback(
+    (
+      entry: Parameters<typeof SessionEntryView>[0]['entry'],
+      highlighted: boolean,
+      isLatest: boolean,
+    ) =>
+      sessionKey ? (
+        <SessionEntryView
+          key={entry.id}
+          sessionKey={sessionKey}
+          entry={entry}
+          highlighted={highlighted}
+          isLatest={isLatest}
+          subtasks={model.subtasks}
+          onOpenLink={actions.handleOpenLink}
+          onOpenDiff={actions.handleOpenDiff}
+          onLoadChangeDiff={actions.handleLoadChangeDiff}
+          onPreviewImage={actions.handlePreviewImage}
+          onPreviewGallery={actions.handlePreviewGallery}
+          onInspectSubagent={actions.handleInspectSubagent}
+          onForkTurn={actions.handleFork}
+          onJumpToCitation={actions.handleJumpToCitation}
+          resolveWorkspaceImage={actions.resolveWorkspaceImage}
+        />
+      ) : null,
   );
 
   const timelineHeaderSlot = actions.lineageProps ? (
@@ -98,66 +167,28 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
         data-workspace-area="chat"
         className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       >
-        {isConversation && sessionKey ? (
-          <SessionTimeline
-            sessionKey={sessionKey}
-            renderEntry={renderEntry}
-            headerSlot={timelineHeaderSlot}
-            footerSlot={<ThreadNowRow {...actions.threadNowProps} />}
-            topFadeEnabled
-            jumpToCitationRef={actions.jumpToCitationRef}
-            onCiteSelection={actions.handleCiteSelection}
-          />
+        {actions.isNoProjectsState ? (
+          renderNoProjectsHero(actions)
         ) : (
-          <div className="min-h-0 flex-1" />
-        )}
-        <div
-          ref={actions.transitionGroupRef}
-          className={cn('relative shrink-0 px-4', isConversation ? 'pb-3' : 'pb-4')}
-        >
-          {!isConversation ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-full px-4 pb-4">
-              <ConversationDraftHero
-                projects={projects}
-                onAddProject={actions.handleAddProject}
-                onTogglePinProject={props.onTogglePinProject}
-              />
-            </div>
-          ) : null}
-          <div ref={actions.composerAnchorRef}>
-            {sessionKey ? (
-              <SessionComposer
+          <>
+            {isConversation && sessionKey ? (
+              <SessionTimeline
                 sessionKey={sessionKey}
-                cwd={model.cwd}
-                composerPreferences={props.composerPreferences ?? model.composerPreferences}
-                attachedDrawers={
-                  isConversation ? (
-                    <SessionQueueView
-                      sessionKey={sessionKey}
-                      embedded
-                      onPreviewImage={actions.handlePreviewImage}
-                      onPreviewGallery={actions.handlePreviewGallery}
-                    />
-                  ) : undefined
-                }
-                citationAnchor={isConversation ? actions.citationAnchor : undefined}
-                onJumpToCitation={actions.handleJumpToCitation}
-                onPreviewImage={actions.handlePreviewImage}
-                onPreviewGallery={actions.handlePreviewGallery}
-                leadingControls={<ConversationModelControls />}
-                contextStrip={
-                  <ConversationContextStrip
-                    projects={projects}
-                    onAddProject={onAddProject ? actions.handleAddProject : undefined}
-                  />
-                }
-                onSubmitOverride={isConversation ? undefined : actions.handleSubmitDraft}
+                renderEntry={renderEntry}
+                headerSlot={timelineHeaderSlot}
+                footerSlot={<ThreadNowRow {...actions.threadNowProps} />}
+                topFadeEnabled
+                jumpToCitationRef={actions.jumpToCitationRef}
+                onCiteSelection={actions.handleCiteSelection}
               />
-            ) : null}
-          </div>
-        </div>
-        {!isConversation ? <div className="min-h-0 flex-1" /> : null}
-        <ConversationDetailsView {...actions.detailsProps} />
+            ) : (
+              <div className="min-h-0 flex-1" />
+            )}
+            {renderComposerDock(props, model, isConversation, actions)}
+            {!isConversation ? <div className="min-h-0 flex-1" /> : null}
+            <ConversationDetailsView {...actions.detailsProps} />
+          </>
+        )}
       </div>
       <ImageLightbox
         images={actions.lightbox?.images}

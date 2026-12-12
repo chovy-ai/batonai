@@ -72,7 +72,7 @@ export const DraftHeroProjectPicker = memo(function DraftHeroProjectPicker(
     );
   }, [labels.addProject, open, sorted]);
 
-  const trimmedQuery = query.trim();
+  const trimmedQuery = query.trim().normalize('NFC');
   const filteredItems = useMemo(
     () =>
       trimmedQuery.length === 0
@@ -80,7 +80,7 @@ export const DraftHeroProjectPicker = memo(function DraftHeroProjectPicker(
         : pickerItems.filter(
             (item) =>
               item.value !== ADD_PROJECT_VALUE &&
-              filter.contains(item, trimmedQuery, itemToStringLabel),
+              filter.contains(item.label.normalize('NFC'), trimmedQuery),
           ),
     [filter, pickerItems, trimmedQuery],
   );
@@ -88,8 +88,9 @@ export const DraftHeroProjectPicker = memo(function DraftHeroProjectPicker(
 
   const handleOpenChange = usePersistCallback((nextOpen: boolean) => {
     setOpen(nextOpen);
+    setQuery('');
     if (!nextOpen) {
-      setQuery('');
+      highlightedRef.current = null;
     }
   });
   const handleValueChange = usePersistCallback((item: DraftHeroPickerRowItem | null) => {
@@ -97,6 +98,7 @@ export const DraftHeroProjectPicker = memo(function DraftHeroProjectPicker(
       return;
     }
     setOpen(false);
+    setQuery('');
     if (item.value === ADD_PROJECT_VALUE) {
       onAddProject();
       return;
@@ -110,6 +112,9 @@ export const DraftHeroProjectPicker = memo(function DraftHeroProjectPicker(
     setQuery(event.target.value);
   });
   const handleSearchKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
     const highlighted = highlightedRef.current;
     const isPin =
       (event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'p';

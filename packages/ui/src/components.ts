@@ -378,6 +378,7 @@ export {
   type WorkspaceBreadcrumbSeparatorProps,
 } from './components/conversation-details/workspace-breadcrumb-separator';
 export { WorkspaceBreadcrumbText } from './components/conversation-details/workspace-breadcrumb-text';
+export type { FolderStatusDot } from './components/conversation-sidebar/conversation-folder-header';
 export {
   ConversationSidebarGroup,
   type ConversationSidebarGroupProps,

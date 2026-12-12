@@ -25,8 +25,16 @@ export const ProjectPinButton = memo(function ProjectPinButton({
     event.stopPropagation();
   });
 
+  const handlePointerUp = usePersistCallback((event: PointerEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+  });
+
   const handleMouseDown = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+  });
+
+  const handleMouseUp = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
   });
 
   const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
@@ -47,11 +55,13 @@ export const ProjectPinButton = memo(function ProjectPinButton({
       <SharedTooltipTrigger label={tooltipLabel} side="right">
         <Button
           size="icon-xs"
-          variant="ghost"
+          variant="ghost-muted"
           tabIndex={-1}
-          aria-label={actionLabel}
+          aria-hidden="true"
           onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
           onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
           onClick={handleClick}
         >
           {pinned ? (

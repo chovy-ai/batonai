@@ -39,6 +39,8 @@ export const ConversationDraftHero = observer(function ConversationDraftHero({
       buildInTemplate: t('welcomeTitleInProject'),
       fallbackHeading: t('welcomeTitle'),
       chooseProject: t('draftChooseProject'),
+      chooseProjectToStartPrefix: t('draftChooseProjectPrefix'),
+      chooseProjectToStartSuffix: t('draftChooseProjectSuffix'),
       searchProjects: t('draftSearchProjects'),
       noProjects: t('draftNoProjects'),
       addProject: t('draftAddProject'),

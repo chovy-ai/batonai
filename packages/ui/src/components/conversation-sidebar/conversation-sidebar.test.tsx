@@ -248,4 +248,141 @@ describe('ConversationSidebar components', () => {
     unpinBtn.click();
     expect(onTogglePin).toHaveBeenCalledWith('p1');
   });
+
+  it('renders project monograms on folder headers & drafts, status badges, and guards IME/double-commit rename', async () => {
+    const onStartRename = vi.fn();
+    const onCommitRename = vi.fn();
+    const onCancelRename = vi.fn();
+    const richLabels = {
+      ...ROW_LABELS,
+      copyGroup: 'Copy',
+      copyPath: 'Path',
+      copyId: 'Conversation ID',
+      statusRunning: 'Working',
+      statusWaiting: 'Approval',
+      statusInput: 'Input',
+      statusError: 'Failed',
+      statusUnread: 'Done',
+    };
+
+    const { container } = await renderUi(
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={[{ id: 'p1', title: 'Design System' }]}
+        drafts={[
+          { draftId: 'd1', projectTitle: 'Design System', preview: 'Draft prompt', active: false },
+        ]}
+        labels={SHELL_LABELS}
+        onSearchChange={vi.fn()}
+        onSelectProjectFilter={vi.fn()}
+        onAddProject={vi.fn()}
+        onNewConversation={vi.fn()}
+        onSelectDraft={vi.fn()}
+        onDiscardDraft={vi.fn()}
+      >
+        <ConversationSidebarGroup
+          id="p1"
+          label="Design System"
+          count={2}
+          expanded={true}
+          showFolderIcon
+          onToggle={vi.fn()}
+        >
+          <ConversationSidebarRow
+            id="c-err"
+            title="Broken build"
+            status="error"
+            active={false}
+            inFolder
+            labels={richLabels}
+            onSelect={vi.fn()}
+            onStartRename={onStartRename}
+          />
+          <ConversationSidebarRow
+            id="c-edit"
+            title="Renaming row"
+            status="ready"
+            active={true}
+            inFolder
+            editing={true}
+            editingValue="Updated title"
+            labels={richLabels}
+            onSelect={vi.fn()}
+            onChangeRename={vi.fn()}
+            onCommitRename={onCommitRename}
+            onCancelRename={onCancelRename}
+          />
+        </ConversationSidebarGroup>
+      </ConversationSidebarShell>,
+    );
+
+    // Both draft and folder header render DS monogram
+    const monograms = Array.from(container.querySelectorAll('[data-slot="project-monogram"]'));
+    expect(monograms.length).toBeGreaterThanOrEqual(2);
+    expect(monograms[0]?.textContent).toBe('DS');
+
+    // Error status badge renders 'Failed'
+    expect(container.textContent).toContain('Failed');
+
+    // F2 triggers inline rename on focused row button
+    const errBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Broken build'),
+    );
+    assert(errBtn);
+    errBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+    expect(onStartRename).toHaveBeenCalledWith('c-err');
+
+    // IME Enter must not commit; real Enter commits once and subsequent blur does not double-commit
+    const renameInput = container.querySelector<HTMLInputElement>('input[aria-label="Rename"]');
+    assert(renameInput);
+    renameInput.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true }),
+    );
+    expect(onCommitRename).not.toHaveBeenCalled();
+
+    renameInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    renameInput.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
+    expect(onCommitRename).toHaveBeenCalledTimes(1);
+    expect(onCommitRename).toHaveBeenCalledWith('c-edit');
+  });
+
+  it('renders open row action menu with Copy submenu and disables Archive while running', async () => {
+    const richLabels = {
+      ...ROW_LABELS,
+      copyGroup: 'Copy',
+      copyPath: 'Path',
+      copyId: 'Conversation ID',
+    };
+
+    await renderUi(
+      <ConversationSidebarRow
+        id="c-run"
+        title="Running task"
+        status="running"
+        runningDuration="42s"
+        active={true}
+        defaultMenuOpen
+        labels={richLabels}
+        onSelect={vi.fn()}
+        onTogglePin={vi.fn()}
+        onToggleArchive={vi.fn()}
+        onStartRename={vi.fn()}
+        onCopyPath={vi.fn()}
+        onCopyId={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    );
+
+    const popup = document.querySelector('[data-slot="menu-popup"]');
+    assert(popup);
+    expect(popup.textContent).toContain('Pin');
+    expect(popup.textContent).toContain('Copy');
+    expect(popup.textContent).toContain('Delete');
+
+    const archiveItem = Array.from(popup.querySelectorAll('[data-slot="menu-item"]')).find((el) =>
+      el.textContent?.includes('Archive'),
+    );
+    assert(archiveItem);
+    expect(archiveItem.hasAttribute('data-disabled')).toBe(true);
+  });
 });

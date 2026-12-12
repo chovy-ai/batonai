@@ -13,6 +13,7 @@ export type DetailsPanelPresentation = 'inline' | 'popover';
 export interface PanelLayoutControlsLabels {
   readonly toggleDetails: string;
   readonly toggleRightPanel: string;
+  readonly rightPanelUnavailable?: string;
   readonly maximizeRightPanel?: string;
   readonly restoreRightPanel?: string;
 }
@@ -33,6 +34,14 @@ export interface PanelLayoutControlsProps {
   readonly onToggleDetails: () => void;
   readonly onToggleRightPanel: () => void;
   readonly onToggleRightPanelMaximized?: () => void;
+}
+
+function formatTooltip(label: string, shortcut: string | undefined): string {
+  return shortcut ? `${label} (${shortcut})` : label;
+}
+
+function isPointerTriggered(event: Event): boolean {
+  return 'detail' in event && typeof event.detail === 'number' && event.detail > 0;
 }
 
 function focusChatContent(): void {
@@ -78,8 +87,8 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 
   const handleRightPanelPressedChange = usePersistCallback(
     (_pressed: boolean, details: { event: Event }) => {
-      const isPointerClick = details.event instanceof MouseEvent && details.event.detail > 0;
-      const shouldFocusChat = isPointerClick && closeFromPanelByPointerRef.current;
+      const shouldFocusChat =
+        isPointerTriggered(details.event) && closeFromPanelByPointerRef.current;
       closeFromPanelByPointerRef.current = false;
       onToggleRightPanel();
       if (shouldFocusChat) {
@@ -88,18 +97,14 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
     },
   );
 
-  const detailsTooltip = resolvedDetailsShortcut
-    ? `${labels.toggleDetails} (${resolvedDetailsShortcut})`
-    : labels.toggleDetails;
-  const rightPanelTooltip = resolvedRightPanelShortcut
-    ? `${labels.toggleRightPanel} (${resolvedRightPanelShortcut})`
-    : labels.toggleRightPanel;
+  const detailsTooltip = formatTooltip(labels.toggleDetails, resolvedDetailsShortcut);
+  const rightPanelTooltip = rightPanelAvailable
+    ? formatTooltip(labels.toggleRightPanel, resolvedRightPanelShortcut)
+    : (labels.rightPanelUnavailable ?? 'Right panel is unavailable');
   const maximizeLabel = rightPanelMaximized
     ? (labels.restoreRightPanel ?? 'Restore panel size')
     : (labels.maximizeRightPanel ?? 'Maximize panel');
-  const maximizeTooltip = resolvedMaximizeShortcut
-    ? `${maximizeLabel} (${resolvedMaximizeShortcut})`
-    : maximizeLabel;
+  const maximizeTooltip = formatTooltip(maximizeLabel, resolvedMaximizeShortcut);
 
   const detailsToggle = (
     <Toggle
@@ -117,7 +122,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   return (
     <div
       data-slot="panel-layout-controls"
-      className="flex shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
+      className="flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
     >
       {onToggleRightPanelMaximized ? (
         <span
