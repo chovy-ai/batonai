@@ -15,9 +15,12 @@ import { ISessionBaseService, type TimelineEntry } from '../session-base/session
 import { sessionBaseMessages } from './session-base-i18n';
 import {
   ASSISTANT_STATUS_LABEL_KEY,
+  buildItemTimestamps,
+  findWorkGroupStartedAt,
   mapUserAttachments,
   mapWorkItem,
   resolveAssistantStatus,
+  resolveErrorEntryProps,
 } from './session-entry-helpers';
 import { SessionInteractionCard } from './session-interaction-card';
 
@@ -52,22 +55,23 @@ export const SessionEntryView = observer(function SessionEntryView({
   const fileUrl = usePersistCallback((fileId: string) => sessionBase.fileUrl(fileId));
 
   const handleQuote = usePersistCallback((text: string) => {
-    if (entry.kind === 'assistant_text') {
-      const trimmed = text.trim();
-      sessionBase.addCitation(sessionKey, {
-        id: `reply-${entry.item.itemId}`,
-        messageId: entry.item.itemId,
-        text: trimmed.slice(0, 300),
-        start: 0,
-        end: Math.min(trimmed.length, 300),
-        prefix: '',
-        suffix: '',
-      });
-    } else {
+    if (entry.kind !== 'assistant_text') {
       sessionBase.setQuote(sessionKey, text.slice(0, 240));
+      return;
     }
+    const trimmed = text.trim();
+    sessionBase.addCitation(sessionKey, {
+      id: `reply-${entry.item.itemId}`,
+      messageId: entry.item.itemId,
+      text: trimmed.slice(0, 300),
+      start: 0,
+      end: Math.min(trimmed.length, 300),
+      prefix: '',
+      suffix: '',
+    });
   });
   const handleFork = usePersistCallback(() => onForkTurn?.(entry.turnId));
+  const turnContent = model?.turns.find((item) => item.turn.turnId === entry.turnId);
 
   switch (entry.kind) {
     case 'user_message':
@@ -96,7 +100,7 @@ export const SessionEntryView = observer(function SessionEntryView({
         />
       );
     case 'assistant_text': {
-      const turn = model?.turns.find((item) => item.turn.turnId === entry.turnId)?.turn;
+      const turn = turnContent?.turn;
       const status = resolveAssistantStatus(entry.item.status, turn?.status);
       const statusKey =
         status in ASSISTANT_STATUS_LABEL_KEY
@@ -130,50 +134,61 @@ export const SessionEntryView = observer(function SessionEntryView({
       );
     }
     case 'work_group': {
-      const mapped = entry.items.map((item) => mapWorkItem(item, fileUrl));
-      const turn = model?.turns.find((item) => item.turn.turnId === entry.turnId)?.turn;
+      const timestamps = buildItemTimestamps(turnContent?.events);
+      const mapped = entry.items.map((item) => mapWorkItem(item, fileUrl, timestamps));
       return (
         <WorkActivityGroup
-          summary={t('stepsCount', { count: mapped.length })}
           status={entry.status}
-          startedAt={turn?.startedAt}
+          startedAt={findWorkGroupStartedAt(timestamps, entry.items)}
           items={mapped}
           highlighted={highlighted}
+          loadFullDiffLabel={t('loadFullDiff')}
+          openDiffLabel={t('openDiff')}
           onPreviewImage={onPreviewImage}
         />
       );
     }
-    case 'delegation':
+    case 'delegation': {
+      const range = buildItemTimestamps(turnContent?.events).get(entry.item.itemId);
       return (
         <SubagentRow
-          id={entry.item.sessionId ?? entry.item.itemId}
+          id={entry.item.owner?.id ?? entry.item.sessionId ?? entry.item.itemId}
           title={entry.item.text || entry.item.provider || 'Subagent'}
           provider={entry.item.provider}
           status={entry.item.status}
+          startedAt={range?.firstAt}
+          durationMs={entry.item.durationMs ?? entry.item.elapsedMs}
           inspectLabel={t('inspectSubagent')}
           highlighted={highlighted}
           onInspect={onInspectSubagent}
         />
       );
-    case 'compaction':
+    }
+    case 'compaction': {
+      const active = entry.item.status === 'in_progress';
       return (
         <SystemEventRow
           kind="compaction"
-          title={t('compactedTitle')}
+          title={active ? t('compactingTitle') : t('compactedTitle')}
           detail={entry.item.text}
+          active={active}
+          failed={entry.item.status === 'failed'}
           highlighted={highlighted}
         />
       );
-    case 'error':
+    }
+    case 'error': {
+      const props = resolveErrorEntryProps(entry, t('interruptedTitle'), t('errorTitle'));
       return (
         <SystemEventRow
-          kind="error"
-          title={t('errorTitle')}
-          detail={entry.reason?.msg ?? entry.item?.text}
+          {...props}
+          copyLabel={t('copy')}
+          copiedLabel={t('copied')}
           highlighted={highlighted}
         />
       );
+    }
     case 'interaction':
-      return <SessionInteractionCard sessionKey={sessionKey} entry={entry} />;
+      return <SessionInteractionCard sessionKey={sessionKey} entry={entry} presentation="inline" />;
   }
 });

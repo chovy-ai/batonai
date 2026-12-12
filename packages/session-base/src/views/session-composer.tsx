@@ -14,6 +14,8 @@ import { type ReactNode, useMemo } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import { SessionComposerCitationChip } from './session-composer-citation-chip';
+import { findDockedInteraction, toInteractionEntry } from './session-entry-helpers';
+import { SessionInteractionCard } from './session-interaction-card';
 import { useComposerTriggers } from './use-composer-triggers';
 import {
   buildComposerLabels,
@@ -73,6 +75,8 @@ export const SessionComposer = observer(function SessionComposer({
     onSubmitOverride,
     composerPreferences.runningAction,
   );
+  const docked = findDockedInteraction(model);
+  const dockedEntry = useMemo(() => toInteractionEntry(docked), [docked]);
 
   if (!model) {
     return null;
@@ -89,6 +93,9 @@ export const SessionComposer = observer(function SessionComposer({
     model.quote && model.citations.length === 0
       ? { text: model.quote, clearLabel: t('clearQuote'), onClear: actions.handleClearQuote }
       : undefined;
+  const dockedInteraction = dockedEntry ? (
+    <SessionInteractionCard sessionKey={sessionKey} presentation="composer" entry={dockedEntry} />
+  ) : undefined;
   const primaryActions = trailingControls
     ? undefined
     : {
@@ -111,6 +118,7 @@ export const SessionComposer = observer(function SessionComposer({
       onDropFiles={actions.handleSelectFiles}
       editBanner={editBanner}
       quoteBanner={quoteBanner}
+      dockedInteraction={dockedInteraction}
       triggerMenu={
         <ComposerTriggerMenu
           open={trigger !== undefined}

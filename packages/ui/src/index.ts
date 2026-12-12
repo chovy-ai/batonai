@@ -12,6 +12,12 @@ export {
 export { formatQuestionChoice } from './format';
 /** Stable callback for props passed to memo and observer children. */
 export {
+  DRAFT_HERO_TRANSITION_ANIMATION_ID,
+  DRAFT_HERO_TRANSITION_DURATION_MS,
+  DRAFT_HERO_TRANSITION_EASING,
+  useDraftHeroLayoutTransition,
+} from './hooks/use-draft-hero-layout-transition';
+export {
   type PanelInlineSizeOptions,
   type PanelInlineSizeResult,
   type PanelResizeHandlers,

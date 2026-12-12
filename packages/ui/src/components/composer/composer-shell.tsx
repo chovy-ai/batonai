@@ -4,7 +4,9 @@ import { Folder, Pencil, Reply } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { ComposerBanner } from './composer-banner';
+import { ComposerBannerAttachment } from './composer-banner-attachment';
 import { COMPOSER_SURFACE_OUTLINE_CLASS } from './composer-banner-styles';
+import { ComposerBannerSurface } from './composer-banner-surface';
 import {
   ComposerPrimaryActions,
   type ComposerPrimaryActionsProps,
@@ -24,6 +26,7 @@ export interface ComposerEditBannerProps {
 
 export interface ComposerShellProps {
   readonly banner?: ReactNode;
+  readonly dockedInteraction?: ReactNode;
   readonly attachedDrawers?: ReactNode;
   readonly quoteBanner?: ComposerQuoteBannerProps;
   readonly editBanner?: ComposerEditBannerProps;
@@ -47,6 +50,7 @@ function hasFilePayload(event: DragEvent<HTMLDivElement>): boolean {
 
 export const ComposerShell = memo(function ComposerShell({
   banner,
+  dockedInteraction,
   attachedDrawers,
   quoteBanner,
   editBanner,
@@ -73,7 +77,6 @@ export const ComposerShell = memo(function ComposerShell({
     dragDepthRef.current += 1;
     setDraggingOver(true);
   });
-
   const handleDragOver = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
     if (!onDropFiles || !hasFilePayload(event)) {
       return;
@@ -81,7 +84,6 @@ export const ComposerShell = memo(function ComposerShell({
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
   });
-
   const handleDragLeave = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
     if (!onDropFiles || !hasFilePayload(event)) {
       return;
@@ -92,7 +94,6 @@ export const ComposerShell = memo(function ComposerShell({
       setDraggingOver(false);
     }
   });
-
   const handleDrop = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
     if (!onDropFiles) {
       return;
@@ -108,15 +109,15 @@ export const ComposerShell = memo(function ComposerShell({
 
   const isDragHighlighted = dragActive || draggingOver;
   const hasContextRow = Boolean(contextStrip || cwd);
-
+  const drawerClass = cn(
+    '@container/composer-surface group/composer-surface relative isolate mx-auto w-full max-w-(--baton-chat-content-max-width)',
+    className,
+  );
   return (
     <div
       data-slot="composer-shell"
       data-context-row={hasContextRow || undefined}
-      className={cn(
-        '@container/composer-surface group/composer-surface relative isolate mx-auto w-full max-w-(--baton-chat-content-max-width)',
-        className,
-      )}
+      className={drawerClass}
     >
       {triggerMenu}
       {attachedDrawers}
@@ -143,6 +144,13 @@ export const ComposerShell = memo(function ComposerShell({
         />
       ) : null}
       {banner ? <ComposerBanner variant="default">{banner}</ComposerBanner> : null}
+      {dockedInteraction ? (
+        <ComposerBannerAttachment>
+          <ComposerBannerSurface className="min-w-0 after:block after:h-(--baton-composer-attachment-overlap)">
+            {dockedInteraction}
+          </ComposerBannerSurface>
+        </ComposerBannerAttachment>
+      ) : null}
 
       <section
         aria-label="Composer"

@@ -83,6 +83,84 @@ function createNonWorkEntry(turnId: string, item: Item): TimelineEntry | undefin
   return undefined;
 }
 
+function isStandaloneTodo(item: Item): boolean {
+  return item.kind === 'tool_call' && item.tool === 'TodoWrite';
+}
+
+function appendAnchoredApprovals(
+  turnId: string,
+  itemIds: readonly string[],
+  anchoredByItemId: Map<string, Interaction[]>,
+  entries: TimelineEntry[],
+): void {
+  for (const itemId of itemIds) {
+    const attached = anchoredByItemId.get(itemId);
+    if (!attached) {
+      continue;
+    }
+    for (const interaction of attached) {
+      entries.push({
+        kind: 'interaction',
+        id: `interaction:${interaction.interactionId}`,
+        turnId,
+        interaction,
+      });
+    }
+    anchoredByItemId.delete(itemId);
+  }
+}
+
+function collectTurnInteractions(
+  interactions: readonly Interaction[],
+  turnItemIds: ReadonlySet<string>,
+) {
+  const anchoredApprovals = new Map<string, Interaction[]>();
+  const resolvedInteractions: Interaction[] = [];
+
+  for (const interaction of interactions) {
+    if (interaction.status !== 'pending') {
+      resolvedInteractions.push(interaction);
+      continue;
+    }
+    if (
+      interaction.kind === 'approval' &&
+      interaction.itemId &&
+      turnItemIds.has(interaction.itemId)
+    ) {
+      const list = anchoredApprovals.get(interaction.itemId) ?? [];
+      list.push(interaction);
+      anchoredApprovals.set(interaction.itemId, list);
+    }
+  }
+  return { anchoredApprovals, resolvedInteractions };
+}
+
+function appendTurnTerminalStatus(
+  turnContent: TurnContent,
+  items: readonly Item[],
+  entries: TimelineEntry[],
+): void {
+  if (items.some((item) => item.kind === 'error')) {
+    return;
+  }
+  const turnId = turnContent.turn.turnId;
+  if (turnContent.turn.status === 'failed' && turnContent.turn.reason) {
+    entries.push({
+      kind: 'error',
+      id: `turn-error:${turnId}`,
+      turnId,
+      reason: turnContent.turn.reason,
+    });
+  } else if (turnContent.turn.status === 'interrupted') {
+    entries.push({
+      kind: 'error',
+      id: `turn-interrupted:${turnId}`,
+      turnId,
+      reason: turnContent.turn.reason,
+    });
+  }
+}
+
 function appendTurnEntries(turnContent: TurnContent, entries: TimelineEntry[]): void {
   const turnId = turnContent.turn.turnId;
 
@@ -93,57 +171,67 @@ function appendTurnEntries(turnContent: TurnContent, entries: TimelineEntry[]): 
   }
 
   const items = rebuildTurnItems(turnContent.events);
+  const turnItemIds = new Set(items.map((item) => item.itemId));
+  const { anchoredApprovals, resolvedInteractions } = collectTurnInteractions(
+    turnContent.interactions,
+    turnItemIds,
+  );
+
   let pendingWork: Item[] = [];
   const flushWork = () => {
     if (pendingWork.length === 0) {
       return;
     }
-    const firstId = pendingWork[0]?.itemId ?? turnId;
+    const groupItems = pendingWork;
+    const firstId = groupItems[0]?.itemId ?? turnId;
     entries.push({
       kind: 'work_group',
       id: `work:${turnId}:${firstId}`,
       turnId,
-      items: pendingWork,
-      status: summarizeGroupStatus(pendingWork),
+      items: groupItems,
+      status: summarizeGroupStatus(groupItems),
     });
     pendingWork = [];
+    appendAnchoredApprovals(
+      turnId,
+      groupItems.map((item) => item.itemId),
+      anchoredApprovals,
+      entries,
+    );
   };
 
   for (const item of items) {
-    if (WORK_ITEM_KINDS.has(item.kind)) {
+    if (isStandaloneTodo(item)) {
+      flushWork();
+      entries.push({
+        kind: 'work_group',
+        id: `work:${turnId}:${item.itemId}`,
+        turnId,
+        items: [item],
+        status: item.status,
+      });
+      appendAnchoredApprovals(turnId, [item.itemId], anchoredApprovals, entries);
+    } else if (WORK_ITEM_KINDS.has(item.kind)) {
       pendingWork.push(item);
-      continue;
-    }
-    flushWork();
-    const entry = createNonWorkEntry(turnId, item);
-    if (entry) {
-      entries.push(entry);
+    } else {
+      flushWork();
+      const entry = createNonWorkEntry(turnId, item);
+      if (entry) {
+        entries.push(entry);
+      }
+      appendAnchoredApprovals(turnId, [item.itemId], anchoredApprovals, entries);
     }
   }
   flushWork();
+  appendTurnTerminalStatus(turnContent, items, entries);
 
-  if (
-    turnContent.turn.status === 'failed' &&
-    turnContent.turn.reason &&
-    !items.some((item) => item.kind === 'error')
-  ) {
+  for (const interaction of resolvedInteractions) {
     entries.push({
-      kind: 'error',
-      id: `turn-error:${turnId}`,
+      kind: 'interaction',
+      id: `interaction:${interaction.interactionId}`,
       turnId,
-      reason: turnContent.turn.reason,
+      interaction,
     });
-  }
-
-  for (const interaction of turnContent.interactions) {
-    if (interaction.status === 'pending') {
-      entries.push({
-        kind: 'interaction',
-        id: `interaction:${interaction.interactionId}`,
-        turnId,
-        interaction,
-      });
-    }
   }
 }
 
@@ -223,7 +311,13 @@ function entrySearchableText(entry: TimelineEntry): string {
     case 'work_group':
       return entry.items
         .map((item) =>
-          [item.text ?? '', item.command ?? '', item.output ?? '', item.tool ?? ''].join('\n'),
+          [
+            item.text ?? '',
+            item.command ?? '',
+            item.output ?? '',
+            item.tool ?? '',
+            item.error?.msg ?? '',
+          ].join('\n'),
         )
         .join('\n');
     case 'delegation':

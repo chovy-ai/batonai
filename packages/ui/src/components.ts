@@ -174,6 +174,18 @@ export {
   type DraftHeroProjectOption,
 } from './components/composer/draft-hero-headline';
 export {
+  DraftHeroProjectHeading,
+  type DraftHeroProjectHeadingProps,
+} from './components/composer/draft-hero-project-heading';
+export {
+  DraftHeroProjectName,
+  type DraftHeroProjectNameProps,
+} from './components/composer/draft-hero-project-name';
+export {
+  ProjectPinButton,
+  type ProjectPinButtonProps,
+} from './components/composer/project-pin-button';
+export {
   ContextChip,
   type ContextChipProps,
 } from './components/context-chip/context-chip';
@@ -198,11 +210,69 @@ export {
   type DetailsResourceItem,
   type DetailsUsageSummary,
 } from './components/conversation-details/conversation-details-panel';
+export type {
+  DetailsRelatedConversation,
+  DetailsSectionId,
+  DetailsSubtaskItem,
+  DetailsUsageWindow,
+} from './components/conversation-details/conversation-details-types';
 export {
   ConversationHeader,
   type ConversationHeaderLabels,
   type ConversationHeaderProps,
 } from './components/conversation-details/conversation-header';
+export type { ParentConversationLink } from './components/conversation-details/conversation-header-types';
+export {
+  DetailsUsageRow,
+  type DetailsUsageRowProps,
+  type DetailsUsageTone,
+} from './components/conversation-details/details-usage-row';
+export {
+  DetailsUsageRows,
+  type DetailsUsageRowsProps,
+} from './components/conversation-details/details-usage-rows';
+export {
+  type DetailsPanelPresentation,
+  PanelLayoutControls,
+  type PanelLayoutControlsLabels,
+  type PanelLayoutControlsProps,
+} from './components/conversation-details/panel-layout-controls';
+export {
+  ProjectFavicon,
+  type ProjectFaviconProps,
+} from './components/conversation-details/project-favicon';
+export {
+  ThreadDetailsCard,
+  type ThreadDetailsCardMode,
+  type ThreadDetailsCardProps,
+} from './components/conversation-details/thread-details-card';
+export {
+  ThreadDetailsControl,
+  type ThreadDetailsControlPart,
+  type ThreadDetailsControlProps,
+  type ThreadDetailsControlTone,
+} from './components/conversation-details/thread-details-control';
+export {
+  ThreadDetailsMoreButton,
+  type ThreadDetailsMoreButtonProps,
+} from './components/conversation-details/thread-details-more-button';
+export {
+  ThreadDetailsSection,
+  type ThreadDetailsSectionProps,
+} from './components/conversation-details/thread-details-section';
+export {
+  WorkspaceBreadcrumb,
+  type WorkspaceBreadcrumbProps,
+} from './components/conversation-details/workspace-breadcrumb';
+export {
+  WorkspaceBreadcrumbItem,
+  type WorkspaceBreadcrumbItemProps,
+} from './components/conversation-details/workspace-breadcrumb-item';
+export {
+  WorkspaceBreadcrumbSeparator,
+  type WorkspaceBreadcrumbSeparatorProps,
+} from './components/conversation-details/workspace-breadcrumb-separator';
+export { WorkspaceBreadcrumbText } from './components/conversation-details/workspace-breadcrumb-text';
 export {
   ConversationSidebarGroup,
   type ConversationSidebarGroupProps,
@@ -266,12 +336,26 @@ export {
   type ApprovalCardProps,
 } from './components/interaction/approval-card';
 export {
+  ApprovalText,
+  type ApprovalTextProps,
+} from './components/interaction/approval-text';
+export {
+  type ApprovalTextPart,
+  type ApprovalTextSplit,
+  splitApprovalText,
+} from './components/interaction/approval-text-parts';
+export {
   QuestionCard,
   type QuestionCardLabels,
   type QuestionCardProps,
   type QuestionItemView,
   type QuestionOptionItem,
 } from './components/interaction/question-card';
+export {
+  type ResolvedAnswerEntry,
+  ResolvedInteractionRow,
+  type ResolvedInteractionRowProps,
+} from './components/interaction/resolved-interaction-row';
 export { Kbd } from './components/kbd/kbd';
 export { KbdGroup } from './components/kbd/kbd-group';
 export { Label } from './components/label/label';
@@ -523,9 +607,33 @@ export { WizardPanel } from './components/wizard/wizard-panel';
 export { WizardPopup } from './components/wizard/wizard-popup';
 export { WizardSteps } from './components/wizard/wizard-steps';
 export {
+  ActivityShimmerOverlay,
+  type ActivityShimmerOverlayProps,
+} from './components/work-activity/activity-shimmer';
+export { type AnsiSpan, parseAnsiSpans } from './components/work-activity/ansi-spans';
+export {
+  formatDurationMs,
+  formatElapsedFromIso,
+  formatElapsedSeconds,
+} from './components/work-activity/elapsed-time';
+export {
+  FileDiffView,
+  type FileDiffViewProps,
+} from './components/work-activity/file-diff-view';
+export {
+  LiveElapsedText,
+  type LiveElapsedTextProps,
+} from './components/work-activity/live-elapsed-text';
+export {
+  SubagentGroup,
+  type SubagentGroupItem,
+  type SubagentGroupProps,
+} from './components/work-activity/subagent-group';
+export {
   SubagentRow,
   type SubagentRowProps,
 } from './components/work-activity/subagent-row';
+export type { SubagentRowStatus } from './components/work-activity/subagent-visuals';
 export {
   type SubtaskApprovalScope,
   type SubtaskItemView,
@@ -538,9 +646,30 @@ export {
   type SystemEventRowProps,
 } from './components/work-activity/system-event-row';
 export {
+  type ThreadNowBackgroundWork,
+  ThreadNowRow,
+  type ThreadNowRowProps,
+  type ThreadNowWaitingSubtask,
+} from './components/work-activity/thread-now-row';
+export {
   type ParsedTodoItem,
   parseTodoWriteInput,
 } from './components/work-activity/todo-write-parser';
+export {
+  type ClassifiableWorkItem,
+  classifyWorkItem,
+  extractLiveThoughtLine,
+  getToolCategoryIcon,
+  getWorkGroupHeaderIcon,
+  summarizeWorkGroup,
+  type ToolCategory,
+  type WorkGroupSummaryResult,
+} from './components/work-activity/tool-classification';
+export {
+  type ViewedImageEntry,
+  ViewedImagesStrip,
+  type ViewedImagesStripProps,
+} from './components/work-activity/viewed-images-strip';
 export {
   WorkActivityGroup,
   type WorkActivityGroupProps,
@@ -551,6 +680,10 @@ export {
   type WorkItemRowProps,
   type WorkItemView,
 } from './components/work-activity/work-item-row';
+export {
+  WorkLogDetails,
+  type WorkLogDetailsProps,
+} from './components/work-activity/work-log-details';
 export {
   DiffFileCard,
   type DiffFileCardLabels,

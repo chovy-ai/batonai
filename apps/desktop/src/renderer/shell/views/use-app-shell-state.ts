@@ -1,10 +1,23 @@
 import { useService } from '@batonai/bedrock/di/react';
+import type { ConversationPageProps } from '@batonai/feature-conversation/views';
 import { IConversationListService } from '@batonai/feature-conversation-list';
+import { IAppStorageService, IHostFileService } from '@batonai/infra';
+import { ISessionBaseService } from '@batonai/session-base';
 import { usePersistCallback } from '@batonai/ui';
+import {
+  type DetailsResourceItem,
+  type ParsedTodoItem,
+  parseTodoWriteInput,
+} from '@batonai/ui/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useNavigationType } from 'react-router';
+import { useLocation, useMatch, useNavigate, useNavigationType } from 'react-router';
 import { IDesktopBridgeService } from '../../desktop-bridge/desktop-bridge.interface';
 import { IShellService } from '../shell.interface';
+
+const DETAILS_SECTIONS_STORAGE_KEY = 'batonai.details.sections.v1';
+type DetailsVisibleSections = NonNullable<ConversationPageProps['detailsVisibleSections']>;
+type RelatedConversations = NonNullable<ConversationPageProps['relatedConversations']>;
+type SubtaskOpenItem = Parameters<NonNullable<ConversationPageProps['onOpenSubtask']>>[0];
 
 function consumeKeyEvent(event: KeyboardEvent): void {
   event.preventDefault();
@@ -25,6 +38,11 @@ function handleAltPanelShortcut(event: KeyboardEvent, key: string, shell: IShell
 }
 
 function handleModPanelShortcut(event: KeyboardEvent, key: string, shell: IShellService): void {
+  if (key === 'i') {
+    consumeKeyEvent(event);
+    shell.toggleDetailsPanel();
+    return;
+  }
   if (key === 'd') {
     consumeKeyEvent(event);
     if (shell.model.rightPanelOpen && shell.model.rightPanelActiveSurfaceId === 'diff') {
@@ -66,17 +84,147 @@ function handleRightPanelShortcut(
   }
 }
 
-export function useAppShellState() {
+function readStoredDetailsSections(storage: IAppStorageService): DetailsVisibleSections {
+  try {
+    const raw = storage.read(DETAILS_SECTIONS_STORAGE_KEY);
+    if (!raw) {
+      return {};
+    }
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as DetailsVisibleSections) : {};
+  } catch {
+    return {};
+  }
+}
+
+function extractLatestTodos(
+  sessionBase: ISessionBaseService,
+  conversationId?: string,
+): readonly ParsedTodoItem[] {
+  if (!conversationId) {
+    return [];
+  }
+  const entries = sessionBase.session(`conversation:${conversationId}`)?.timelineEntries;
+  if (!entries || entries.length === 0) {
+    return [];
+  }
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const entry = entries[i];
+    if (entry?.kind !== 'work_group') {
+      continue;
+    }
+    for (let j = entry.items.length - 1; j >= 0; j--) {
+      const item = entry.items[j];
+      if (item?.kind === 'tool_call' && item.tool === 'TodoWrite') {
+        const parsed = parseTodoWriteInput(item.input);
+        if (parsed && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    }
+  }
+  return [];
+}
+
+function deriveLineage(
+  conversationList: IConversationListService,
+  conversationId?: string,
+  untitledFallback = 'New conversation',
+): {
+  parentConversation?: ConversationPageProps['parentConversation'];
+  relatedConversations: RelatedConversations;
+} {
+  if (!conversationId) {
+    return { relatedConversations: [] };
+  }
+  const conversations = conversationList.model.conversations;
+  const current = conversations.find((item) => item.conversationId === conversationId);
+  const parentId =
+    current?.fork?.sourceConversationId ??
+    current?.side?.sourceConversationId ??
+    current?.parentSessionId;
+  const parent = parentId
+    ? conversations.find((item) => item.conversationId === parentId)
+    : undefined;
+  const parentConversation = parent
+    ? { id: parent.conversationId, title: parent.title.trim() || untitledFallback }
+    : undefined;
+  const related: { id: string; title: string; relation: 'parent' | 'fork' | 'side' }[] = [];
+  if (parentConversation) {
+    related.push({ ...parentConversation, relation: 'parent' });
+  }
+  for (const item of conversations) {
+    if (item.conversationId === conversationId) {
+      continue;
+    }
+    if (item.fork?.sourceConversationId === conversationId) {
+      related.push({
+        id: item.conversationId,
+        title: item.title.trim() || untitledFallback,
+        relation: 'fork',
+      });
+    } else if (item.side?.sourceConversationId === conversationId) {
+      related.push({
+        id: item.conversationId,
+        title: item.title.trim() || untitledFallback,
+        relation: 'side',
+      });
+    }
+  }
+  return { parentConversation, relatedConversations: related };
+}
+
+export function useAppShellState(untitledLabel = 'New conversation') {
   const shell = useService(IShellService);
   const conversationList = useService(IConversationListService);
   const desktopBridge = useService(IDesktopBridgeService);
+  const hostFile = useService(IHostFileService);
+  const storage = useService(IAppStorageService);
+  const sessionBase = useService(ISessionBaseService);
   const navigate = useNavigate();
   const location = useLocation();
   const navigationType = useNavigationType();
+  const activeConversationId = useMatch('/c/:conversationId')?.params.conversationId;
+  const activeDraftId = useMatch('/draft/:draftId')?.params.draftId;
+
+  useEffect(() => {
+    const scope = activeConversationId
+      ? `c:${activeConversationId}`
+      : activeDraftId
+        ? `draft:${activeDraftId}`
+        : 'global';
+    shell.setActiveScope(scope);
+  }, [activeConversationId, activeDraftId, shell]);
+
+  const pinnedSet = useMemo(
+    () => new Set(conversationList.model.pinnedProjectIds),
+    [conversationList.model.pinnedProjectIds],
+  );
+  const projects = useMemo(
+    () =>
+      conversationList.model.visibleProjects.map((project) => ({
+        id: project.id,
+        title: project.title,
+        path: project.path,
+        iconDataUrl: project.iconDataUrl,
+        pinned: pinnedSet.has(project.id),
+      })),
+    [conversationList.model.visibleProjects, pinnedSet],
+  );
+  const activeSummary = activeConversationId
+    ? conversationList.model.conversations.find(
+        (item) => item.conversationId === activeConversationId,
+      )
+    : undefined;
+  const lineage = deriveLineage(conversationList, activeConversationId, untitledLabel);
+  const todos = extractLatestTodos(sessionBase, activeConversationId);
 
   const historyRef = useRef({ index: 0, keys: [location.key] });
   const [historyNav, setHistoryNav] = useState({ canBack: false, canForward: false });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [detailsVisibleSections, setDetailsVisibleSections] = useState<DetailsVisibleSections>(() =>
+    readStoredDetailsSections(storage),
+  );
   const [isCompact, setIsCompact] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(max-width: 980px)').matches
@@ -154,6 +302,89 @@ export function useAppShellState() {
     );
     void navigate(entry.kind === 'draft' ? `/draft/${entry.id}` : `/c/${entry.id}`);
   });
+  const toggleDetailsSection = usePersistCallback(
+    (section: keyof DetailsVisibleSections, visible: boolean) => {
+      setDetailsVisibleSections((prev) => {
+        const next = { ...prev, [section]: visible };
+        try {
+          storage.write(DETAILS_SECTIONS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage persistence errors.
+        }
+        return next;
+      });
+    },
+  );
+  const openInEditor = usePersistCallback((cwd: string) => {
+    void hostFile.openDirectoryInEditor(cwd);
+  });
+  const openResource = usePersistCallback((item: DetailsResourceItem) => {
+    if (item.kind === 'change') {
+      shell.openSurface({ id: 'diff', kind: 'diff' });
+      return;
+    }
+    if (item.path) {
+      shell.openSurface({ id: `file:${item.path}`, kind: 'file', path: item.path });
+    }
+  });
+  const openSubtask = usePersistCallback((item: SubtaskOpenItem) => {
+    shell.openSurface({
+      id: `thread:${item.targetId}`,
+      kind: 'thread',
+      threadKind: 'subtask',
+      targetId: item.targetId,
+      title: item.title,
+    });
+  });
+  const openSideChat = usePersistCallback((id: string, title: string) => {
+    shell.openSurface({
+      id: `thread:${id}`,
+      kind: 'thread',
+      threadKind: 'side-chat',
+      targetId: id,
+      title,
+    });
+  });
+  const setSidebarOpen = usePersistCallback((open: boolean) => shell.setSidebarOpen(open));
+  const setSidebarWidth = usePersistCallback((width: number) => shell.setSidebarWidth(width));
+  const toggleDetails = usePersistCallback(() => shell.toggleDetailsPanel());
+  const setDetailsOpen = usePersistCallback((open: boolean) => shell.setDetailsPanelOpen(open));
+  const toggleRightPanel = usePersistCallback(() => shell.toggleRightPanel());
+  const toggleRightPanelMaximized = usePersistCallback(() => shell.toggleRightPanelMaximized());
+  const openSubtasksPanel = usePersistCallback(() =>
+    shell.openSurface({ id: 'subtasks', kind: 'subtasks' }),
+  );
+  const openConversation = usePersistCallback((id: string) => void navigate(`/c/${id}`));
+  const openDraft = usePersistCallback((draftId: string) => void navigate(`/draft/${draftId}`));
+  const addProject = usePersistCallback(() => void conversationList.addProject());
+  const togglePinProject = usePersistCallback((projectId: string) =>
+    conversationList.togglePinProject(projectId),
+  );
+  const newInProject = usePersistCallback(
+    (projectId?: string) =>
+      void navigate(`/draft/${conversationList.createDraft(projectId).draftId}`),
+  );
+  const renameHandled = usePersistCallback(() => shell.requestRenameConversation(undefined));
+  const toggleActivePin = usePersistCallback(() => {
+    if (activeConversationId) {
+      void conversationList.pin(activeConversationId, !activeSummary?.pinned);
+    }
+  });
+  const toggleActiveArchive = usePersistCallback(() => {
+    if (!activeConversationId) {
+      return;
+    }
+    if (activeSummary?.archived) {
+      void conversationList.restore(activeConversationId);
+    } else {
+      void conversationList.archive(activeConversationId);
+    }
+  });
+  const deleteActiveConversation = usePersistCallback(() => {
+    if (activeConversationId) {
+      void conversationList.remove(activeConversationId).then(() => void navigate('/'));
+    }
+  });
 
   const shortcuts = useMemo(
     () => ({
@@ -202,14 +433,39 @@ export function useAppShellState() {
 
   return {
     shell,
-    conversationList,
-    navigate,
+    activeConversationId,
+    activeDraftId,
+    projects,
+    lineage,
+    todos,
     historyNav,
     isFullscreen,
     isCompact,
     isMac,
+    detailsVisibleSections,
     goBack,
     goForward,
+    setSidebarOpen,
+    setSidebarWidth,
+    toggleDetails,
+    setDetailsOpen,
+    toggleRightPanel,
+    toggleRightPanelMaximized,
+    openSubtasksPanel,
+    openConversation,
+    openDraft,
+    addProject,
+    togglePinProject,
+    newInProject,
+    renameHandled,
+    toggleActivePin,
+    toggleActiveArchive,
+    deleteActiveConversation,
+    toggleDetailsSection,
+    openInEditor,
+    openResource,
+    openSubtask,
+    openSideChat,
     shortcuts,
   };
 }
