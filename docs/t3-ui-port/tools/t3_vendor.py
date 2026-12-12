@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Builds, copies and verifies the T3 Code source staged under vendor/t3code/.
 
-Every file is read from the upstream Git object database at BASELINE, never from
-a working tree, so the result does not depend on what is checked out there.
+Every file is read from the upstream Git object database at the baseline commit,
+never from a working tree, so the result does not depend on what is checked out there.
 
     python3 t3_vendor.py build  --upstream <clone> --out MANIFEST.tsv
     python3 t3_vendor.py copy   --upstream <clone> --manifest MANIFEST.tsv --dest vendor/t3code
     python3 t3_vendor.py verify --manifest MANIFEST.tsv --dest vendor/t3code
     python3 t3_vendor.py report --upstream <clone>
+
+Without selection options the commands reproduce the main-page port (P0 at
+BASELINE). A later port selects its own scope with --profile, or with --baseline,
+--modules, --follow, --keep, --exclude and --extra; build, copy and report must
+receive the same selection.
 
 Python 3.9 or later, standard library only. Exit status is 0 on success and 1
 when a check fails; the reason is printed to stderr.
@@ -39,7 +44,9 @@ EXTRA = [
 # Ordered: the first rule that matches a path under apps/web/src names its module.
 RULES = [
     ("G4", r"^components/pullRequest/(guide/|PullRequestStack|PullRequestGuideTab|pullRequestStackSnapshot)|usePullRequestStack"),
-    ("G5", r"^components/pullRequest/(ThreadPullRequestsPanel|LinkPullRequestDialog|PullRequestLinkPreview|PullRequestThreadLinks|useThreadLinkedPullRequest|PullRequestCandidatePicker|pullRequestLinkContextMenu|pullRequestProjectAssignment)|^components/chat/(ThreadDetailsPr|usePullRequestDraftThread)|^components/(PullRequestThreadDialog|PullRequestContextDetails)"),
+    # The candidate picker, link context menu and project assignment serve the PR pages
+    # themselves, so they fall through to G3.
+    ("G5", r"^components/pullRequest/(ThreadPullRequestsPanel|LinkPullRequestDialog|PullRequestLinkPreview|PullRequestThreadLinks|useThreadLinkedPullRequest)|^components/chat/(ThreadDetailsPr|usePullRequestDraftThread)|^components/(PullRequestThreadDialog|PullRequestContextDetails)"),
     ("G2", r"^components/pullRequest/(PullRequestsPage|PullRequestsColumn|PullRequestList|PullRequestRow|PullRequestCompactFilterMenu|PullRequestsUnavailable|pullRequestList|usePullRequestListView|pullRequestSavedViews|usePullRequestIntentPrefetch|PullRequestGhosts|PullRequestSpeedActions)|^routes/_chat\.pull-requests"),
     ("G3", r"^components/pullRequest/"),
     ("G6", r"^components/(diffs/|DiffPanel|DiffWorkerPool|DiffFilePathCopy)|^diffPanelStore|^diffFileActions|^components/chat/DiffStatLabel|^reviewCommentContext|^lib/(diff|review)"),
@@ -69,8 +76,7 @@ RULES = [
 RULES = [(name, re.compile(pattern)) for name, pattern in RULES]
 
 P0 = {"A1", "A2", "A3", "A4a", "A4b", "A5", "A6", "A7", "A8", "A10"}
-# The closure may enter these modules. Every other module is a cut edge.
-FOLLOW = P0 | {"C1", "C3"}
+# By default the closure may also enter C1 and C3; every other module is a cut edge.
 EXCLUDE = re.compile(
     r"^components/usage/"
     r"|^components/sidebar/(updateEverything|useUpdateEverything|UpdateEverything|SidebarUpdate|DesktopUpdateStatus|SidebarProviderUpdatePill)"
@@ -89,6 +95,45 @@ BUSINESS_SHARED = re.compile(
 )
 UI_LOGIC_PACKAGES = ("client-runtime", "shared")
 
+# Named selections. Each value has the same meaning as the option of the same name.
+PROFILES = {
+    # The GitHub pull request pages (docs/t3-pr-review-port-plan.md, P1-P6).
+    "pr-review": {
+        "baseline": "71f66999ebd9ae30f7668b3ff0cf98fd8746969a",
+        "modules": ["G2", "G3"],
+        "follow": ["G6", "C3"],
+        # Pure pull request logic that the main-page port classified as business.
+        "keep": [
+            r"^@t3tools/client-runtime/(pull-request(?!s$)|change-request-links|diff)",
+            r"^@t3tools/shared/(pullRequestAnchor|pullRequestComposerTrigger|reviewCommentFormat|changedFileKind|markdownGithubAlerts|diffCutLines)$",
+        ],
+        # UI logic that only serves pages this port leaves out (guide, sidebar, composer, theme).
+        "drop": [
+            r"^@t3tools/client-runtime/(review-guide-tour|state/thread-sort)$",
+            r"^@t3tools/shared/(composerContextClipboard|keybindings|themePalettes)$",
+        ],
+        # Conversation links (P9) that live outside components/pullRequest; in the main-page
+        # port they belong to C3, so they are excluded here instead of being moved to G5.
+        "exclude": [
+            r"^hooks/(usePullRequestLinking|useOpenPanelPullRequestUrl)",
+            r"^lib/openPullRequestLink",
+            # App wiring the PR pages reach through C3: settings, theme, i18n runtime,
+            # shortcuts, threads, composer, terminal, preview and hosting. BatonAI has its own.
+            r"^(i18n/|shortcuts/|assets/)",
+            r"^(env|localApi|hostedPairing|branding|branding\.logic|clientPersistenceStorage|confirmDialog|contextMenu(Fallback|Source)|linkedThreadSurface|modelPickerVisibility|panelAnimations|shortcutModifierState)\.ts$",
+            r"^hooks/(useSettings|useTheme|useHandleNewThread|useThreadRouteTarget|useSidebarProjectGroups|useActiveCopyReferenceTarget|useIntentTarget)\.",
+            r"^lib/(storage|workspaceFocus|terminalFocus|terminalContext|previewFocus|elementContext|chatThreadActions|composerContext(References|Records)|draftWorkspaceDefaults|t3ProjectFileDefaults|attachmentUploadState|copyThreadReference|contextChipAccents)\.",
+            r"^components/EnvironmentMachineIcon\.",
+            # The local diff panel and the chat review comment, not the PR code tab.
+            r"^(diffPanelStore|reviewCommentContext)\.",
+        ],
+        "extra": [
+            "packages/contracts/src/pullRequest.ts:contracts:reference",
+            "patches/@pierre__diffs@1.7.0-beta.4.patch:deps:reference",
+        ],
+    },
+}
+
 IMPORT = re.compile(
     r"""(?:^|\n)\s*(?:import|export)\s+(type\s+)?[^;]*?from\s+["']([^"']+)["']"""
     r"""|import\(\s*["']([^"']+)["']\s*\)"""
@@ -106,14 +151,15 @@ def fail(message):
 class Upstream:
     """Reads paths and blobs of the baseline commit from a clone."""
 
-    def __init__(self, root):
+    def __init__(self, root, baseline=BASELINE):
         self.root = root
         if not os.path.isdir(root):
             fail(f"{root} is not a directory")
-        kind = self._git("cat-file", "-t", BASELINE, check=False).strip()
+        kind = self._git("cat-file", "-t", baseline, check=False).strip()
         if kind != "commit":
-            fail(f"{root} does not contain commit {BASELINE}; run `git fetch origin` in it")
-        listing = self._git("ls-tree", "-r", "--name-only", "-z", BASELINE)
+            fail(f"{root} does not contain commit {baseline}; run `git fetch origin` in it")
+        self.baseline = self._git("rev-parse", baseline + "^{commit}").strip()
+        listing = self._git("ls-tree", "-r", "--name-only", "-z", self.baseline)
         self.paths = set(p for p in listing.split("\0") if p)
         self._cache = {}
 
@@ -126,11 +172,11 @@ class Upstream:
     def read(self, path):
         if path not in self._cache:
             result = subprocess.run(
-                ["git", "-C", self.root, "cat-file", "blob", f"{BASELINE}:{path}"],
+                ["git", "-C", self.root, "cat-file", "blob", f"{self.baseline}:{path}"],
                 capture_output=True,
             )
             if result.returncode != 0:
-                fail(f"cannot read {path} at {BASELINE}")
+                fail(f"cannot read {path} at {self.baseline}")
             self._cache[path] = result.stdout
         return self._cache[path]
 
@@ -191,11 +237,66 @@ def module_of(relative):
     raise AssertionError(relative)
 
 
-def is_business(specifier):
-    return bool(BUSINESS_CLIENT_RUNTIME.search(specifier) or BUSINESS_SHARED.search(specifier))
+class Selection:
+    """What one port copies. The defaults reproduce the main-page port."""
+
+    def __init__(self, modules=None, follow=None, keep=(), exclude=(), extra=None, drop=()):
+        self.modules = set(modules) if modules else set(P0)
+        self.follow = self.modules | (set(follow) if follow is not None else {"C1", "C3"})
+        self.keep = [re.compile(p) for p in keep]
+        self.drop = [re.compile(p) for p in drop]
+        self.exclude = [EXCLUDE] + [re.compile(p) for p in exclude]
+        self.extra = EXTRA if extra is None else extra
+
+    def excluded(self, relative):
+        return any(p.search(relative) for p in self.exclude)
+
+    def is_business(self, specifier):
+        if any(p.search(specifier) for p in self.drop):
+            return True
+        if any(p.search(specifier) for p in self.keep):
+            return False
+        return bool(BUSINESS_CLIENT_RUNTIME.search(specifier) or BUSINESS_SHARED.search(specifier))
 
 
-def analyse(upstream):
+def parse_extra(values):
+    extra = []
+    for value in values:
+        parts = value.rsplit(":", 2)
+        if len(parts) != 3 or not all(parts):
+            fail(f"--extra {value!r} is not path:module:kind")
+        extra.append(tuple(parts))
+    return extra
+
+
+def selection_from(args):
+    profile = PROFILES[args.profile] if args.profile else {}
+    split = lambda value: [v for v in value.split(",") if v] if value is not None else None
+    modules = split(args.modules) or profile.get("modules")
+    follow = split(args.follow)
+    if follow is None:
+        follow = profile.get("follow")
+    keep = (args.keep or []) + profile.get("keep", [])
+    drop = (args.drop or []) + profile.get("drop", [])
+    exclude = (args.exclude or []) + profile.get("exclude", [])
+    extra = None
+    if args.extra or "extra" in profile:
+        extra = [("LICENSE", "meta", "license")] + parse_extra(profile.get("extra", []) + (args.extra or []))
+        if not args.no_text:
+            extra += [e for e in EXTRA if e[2] == "text"]
+    return Selection(modules, follow, keep, exclude, extra, drop)
+
+
+def baseline_from(args):
+    if args.baseline:
+        return args.baseline
+    if args.profile:
+        return PROFILES[args.profile]["baseline"]
+    return BASELINE
+
+
+def analyse(upstream, selection=None):
+    selection = selection or Selection()
     resolver = Resolver(upstream)
     web = sorted(
         p[len(WEB) + 1 :]
@@ -208,7 +309,7 @@ def analyse(upstream):
     )
     module = {relative: module_of(relative) for relative in web}
 
-    selected = set(r for r in web if module[r] in P0 and not EXCLUDE.search(r))
+    selected = set(r for r in web if module[r] in selection.modules and not selection.excluded(r))
     queue = sorted(selected)
     specifiers = {}
     cut = {}
@@ -227,8 +328,8 @@ def analyse(upstream):
             target = target[len(WEB) + 1 :]
             if target not in module:
                 continue
-            if module[target] in FOLLOW:
-                if target not in selected and not EXCLUDE.search(target):
+            if module[target] in selection.follow:
+                if target not in selected and not selection.excluded(target):
                     selected.add(target)
                     queue.append(target)
             else:
@@ -238,7 +339,7 @@ def analyse(upstream):
     kept, dropped = [], []
     for specifier in sorted(specifiers):
         package = specifier.split("/")[1]
-        if package in UI_LOGIC_PACKAGES and not is_business(specifier):
+        if package in UI_LOGIC_PACKAGES and not selection.is_business(specifier):
             kept.append(specifier)
         else:
             dropped.append(specifier)
@@ -286,7 +387,9 @@ def analyse(upstream):
         add(path, "pkg:" + path.split("/")[1], "source")
     for path in package_tests:
         add(path, "pkg:" + path.split("/")[1], "test")
-    for path, name, kind in EXTRA:
+    for path, name, kind in selection.extra:
+        if path not in upstream.paths:
+            fail(f"extra file {path} does not exist at {upstream.baseline}")
         add(path, name, kind)
 
     return {
@@ -321,7 +424,8 @@ def format_manifest(rows):
 
 
 def command_build(args):
-    result = analyse(Upstream(args.upstream))
+    upstream = Upstream(args.upstream, baseline_from(args))
+    result = analyse(upstream, selection_from(args))
     text = format_manifest(result["rows"])
     if args.check:
         with open(args.check, encoding="utf8") as handle:
@@ -329,7 +433,7 @@ def command_build(args):
         # The status column changes as modules are rewritten; compare the rest.
         strip = lambda t: [line.rsplit("\t", 1)[0] for line in t.split("\n")]
         if strip(current) != strip(text):
-            fail(f"{args.check} differs from the manifest generated at {BASELINE}")
+            fail(f"{args.check} differs from the manifest generated at {upstream.baseline}")
         print(f"ok: {args.check} matches the generated manifest ({len(result['rows'])} files)")
         return
     with open(args.out, "w", encoding="utf8", newline="") as handle:
@@ -338,7 +442,7 @@ def command_build(args):
 
 
 def command_copy(args):
-    upstream = Upstream(args.upstream)
+    upstream = Upstream(args.upstream, baseline_from(args))
     rows = read_manifest(args.manifest)
     if os.path.exists(args.dest) and os.listdir(args.dest):
         fail(f"{args.dest} exists and is not empty; copy only into an empty directory")
@@ -384,15 +488,17 @@ def command_verify(args):
 
 
 def command_report(args):
-    upstream = Upstream(args.upstream)
-    result = analyse(upstream)
+    upstream = Upstream(args.upstream, baseline_from(args))
+    selection = selection_from(args)
+    result = analyse(upstream, selection)
     rows = result["rows"]
 
     def total(predicate):
         chosen = [row for row in rows if predicate(row)]
         return len(chosen), sum(int(row[4]) for row in chosen)
 
-    print(f"baseline {BASELINE}")
+    print(f"baseline {upstream.baseline}")
+    print("modules: " + ", ".join(sorted(selection.modules)) + "; follow: " + ", ".join(sorted(selection.follow - selection.modules)))
     print("manifest: %d files, %d lines" % total(lambda r: True))
     print("  web source: %d files, %d lines" % total(lambda r: r[3] == "source" and not r[2].startswith("pkg:")))
     print("  web tests: %d files, %d lines" % total(lambda r: r[3] == "test" and not r[2].startswith("pkg:")))
@@ -401,13 +507,13 @@ def command_report(args):
     print("by module (source only):")
     for name in sorted(set(row[2] for row in rows)):
         print("  %-20s %4d files %7d lines" % ((name,) + total(lambda r: r[2] == name and r[3] == "source")))
-    print(f"package subpaths imported by P0: {len(result['specifiers'])}; copied {len(result['kept'])}, left upstream {len(result['dropped'])}")
+    print(f"package subpaths imported: {len(result['specifiers'])}; copied {len(result['kept'])}, left upstream {len(result['dropped'])}")
     if result["unresolved"]:
         print("unresolved kept subpaths: " + ", ".join(result["unresolved"]))
     controls = sorted(r for r in result["web"] if result["module"][r] == "C1")
     unused = [r for r in controls if r not in result["selected"]]
-    print(f"controls: {len(controls)} files, {len(controls) - len(unused)} in the manifest; not used by P0: " + ", ".join(posixpath.basename(r) for r in unused))
-    print("cut edges (imports from P0 into modules that are not copied):")
+    print(f"controls: {len(controls)} files, {len(controls) - len(unused)} in the manifest; not copied: " + ", ".join(posixpath.basename(r) for r in unused))
+    print("cut edges (imports from copied files into modules that are not copied):")
     for name in sorted(result["cut"]):
         files = result["cut"][name]
         print(f"  {name}: {sum(files.values())} imports of {len(files)} files")
@@ -415,6 +521,7 @@ def command_report(args):
         with open(args.json, "w", encoding="utf8") as handle:
             json.dump(
                 {
+                    "baseline": upstream.baseline,
                     "kept": result["kept"],
                     "dropped": result["dropped"],
                     "cut": result["cut"],
@@ -430,8 +537,21 @@ def command_report(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
+
+    def selection_options(command):
+        command.add_argument("--profile", choices=sorted(PROFILES), help="named selection; options below add to it")
+        command.add_argument("--baseline", help=f"upstream commit (default {BASELINE[:10]} or the profile's)")
+        command.add_argument("--modules", help="comma-separated modules copied in full (default: P0)")
+        command.add_argument("--follow", help="comma-separated modules the import closure may enter (default: C1,C3)")
+        command.add_argument("--keep", action="append", help="regex of package subpaths copied even if classified as business")
+        command.add_argument("--drop", action="append", help="regex of package subpaths left upstream even if UI logic")
+        command.add_argument("--exclude", action="append", help="regex of apps/web/src paths never copied")
+        command.add_argument("--extra", action="append", help="path:module:kind of a further upstream file")
+        command.add_argument("--no-text", action="store_true", help="with --extra or a profile, leave out en.json and zh.json")
+
     build = commands.add_parser("build", help="generate the manifest from the upstream baseline")
     build.add_argument("--upstream", required=True)
+    selection_options(build)
     group = build.add_mutually_exclusive_group(required=True)
     group.add_argument("--out")
     group.add_argument("--check", help="compare with an existing manifest instead of writing one")
@@ -440,6 +560,7 @@ def main():
     copy.add_argument("--upstream", required=True)
     copy.add_argument("--manifest", required=True)
     copy.add_argument("--dest", required=True)
+    selection_options(copy)
     copy.set_defaults(run=command_copy)
     verify = commands.add_parser("verify", help="compare a staged tree with its manifest")
     verify.add_argument("--manifest", required=True)
@@ -448,6 +569,7 @@ def main():
     report = commands.add_parser("report", help="print the counts behind the manifest")
     report.add_argument("--upstream", required=True)
     report.add_argument("--json")
+    selection_options(report)
     report.set_defaults(run=command_report)
     args = parser.parse_args()
     args.run(args)
