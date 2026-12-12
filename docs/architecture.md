@@ -5255,6 +5255,23 @@ agent：
 - 新的名字里，`agent` 只用来指智能体；Claude Code、Codex 这一层叫 `provider`。
 - 例外：已有的 `agentrun`、`agentconversation` 等模块名，以及本表“agent：”一节、“子 agent”“agent 输出的文字”里的 agent，指的是 provider 这一层，保留不改。
 
+GitHub 与 Pull Request（2026-12-12，PR 评审页面移植）：
+
+| 意思                     | 统一的词                                                                         | 不再用的说法                    |
+| ------------------------ | -------------------------------------------------------------------------------- | ------------------------------- |
+| GitHub 拉取请求          | `pull_request`（界面文案「PR」）                                                 | `change_request`、`MR`、`CR`    |
+| PR 生命周期状态          | `status`（`open`、`closed`、`merged`），`is_draft` 独立                          | `state`                         |
+| PR 评审结论状态          | `review_status`（`none`、`pending`、`approved`、`changes_requested`）            | `reviewDecision`                |
+| PR 检查汇总状态          | `checks_status`（`none`、`pending`、`running`、`passed`、`failed`、`cancelled`） | `checksState`                   |
+| PR 可合并性              | `mergeability`（`mergeable`、`conflicting`、`behind`、`blocked`、`unknown`）     | —                               |
+| 行内代码评审线索         | `review_thread` / `reviewThread`                                                 | 单独称为 `thread`               |
+| PR 对话区普通评论        | `comment`                                                                        | `issue_comment`                 |
+| 本地未提交的行内评审评论 | `pending_comment` / `pendingComment`                                             | `review_comment_draft`、`draft` |
+| 提交评审动作             | `event`（`approve`、`request_changes`、`comment`）                               | `verdict`                       |
+| 代码页本地已查看文件     | `viewed_file` / `viewedFile`                                                     | `files_viewed`                  |
+| GitHub 仓库标识          | `GitHubRepoRef`（`{ host, owner, repo }`）                                       | `owner/name` 字符串散落传递     |
+| 本地目录项目             | `folder_project` / `FolderProject`                                               | `environment`                   |
+
 **生命周期的状态**
 
 不同的对象各有一套词，同一个意思在一套里只用一个词：

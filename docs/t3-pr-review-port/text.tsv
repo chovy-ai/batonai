@@ -1,0 +1,818 @@
+module	file	line	form	context	english	upstream_zh
+G2	apps/web/src/components/pullRequest/PullRequestCompactFilterMenu.tsx	42	gt`		{label}: {value}	{label}：{value}
+G2	apps/web/src/components/pullRequest/PullRequestCompactFilterMenu.tsx	44	gt`		{label}: {value}	{label}：{value}
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	50	msg({})`	pull request tab	Summary	摘要
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	51	msg({})`	pull request tab	Timeline	动态
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	52	msg({})`	pull request tab	Code	代码
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	58	gt`		Loading pull requests	正在加载 PR
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	144	gt`		Loading {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	166	gt`		Back to this thread's pull requests	返回到此会话的 PR
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	179	gt`		Open {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} #{number} on host	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	206	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} actions loading	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	221	gt`		Collapse {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} panel	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	261	<T>		updated {}	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	279	msg`		Clipboard API is unavailable while copying {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout command.	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	287	msg`		Failed to copy {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout command to the clipboard.	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	296	gt`		Copy checkout command	复制检出工作副本的命令
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	297	gt`		Checkout command copied	已复制检出工作副本的命令
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	322	msg()		Clipboard API is unavailable while copying branch name.	复制分支名称时剪贴板 API 不可用。
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	325	msg()		Failed to copy branch name to the clipboard.	无法将分支名称复制到剪贴板。
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	327	gt`		Copy {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} branch	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	335	gt`		Branch name copied	已复制分支名称
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	346	gt`		{}, { one: part	
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	396	<T>		Reviewers	审查者
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	400	gt`		Reviewers loading	正在加载审查者
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	408	<T>		Labels	标签
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	423	<T>		None	无
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	432	gt`		Labels loading	正在加载标签
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	444	<T>		Description	描述
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	472	gt`		Loading people	正在加载人员
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	490	gt`		Loading timeline	正在加载动态
+G2	apps/web/src/components/pullRequest/PullRequestGhosts.tsx	517	gt`		Loading {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} conversation	
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	93	<T>		No projects in this workspace	此工作区没有项目
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	96	<T>		Add a project, and the pull requests from its repository appear here.	添加项目后，其仓库的 pull request 会显示在这里。
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	102	<T>		Add project	添加项目
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	113	gt`		Searching every host for “{query}”	正在所有托管平台上搜索“{query}”
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	124	<T>		Nothing matches “{}”	
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	129	<T>		The hosts were searched for it. Try fewer words, or search by number, author or branch.	已在各托管平台上搜索过。请尝试更少的关键词，或按编号、作者、分支搜索。
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	138	<T>		Clear search	清除搜索
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	142	gt`		Check again	重新检查
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	142	gt`		Checking...	正在检查…
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	153	gt`		No pull requests	没有 PR
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	153	gt`		Nothing under these filters	这些筛选条件下没有结果
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	156	gt`		Widen the state, involvement or project filter to see more.	放宽状态、参与方式或项目筛选以查看更多。
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	157	gt`		Pull requests from every project in this workspace appear here.	此工作区中所有项目的 pull request 都会显示在这里。
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	163	gt`		Load more pull requests	加载更多 PR
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	163	gt`		Loading...	加载中…
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	168	gt`		Check again	重新检查
+G2	apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	168	gt`		Checking...	正在检查…
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	176	msg({})`	pull request filter	All	全部
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	179	msg()		Drafts only	仅草稿
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	180	msg()		Hide drafts	隐藏草稿
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	186	msg({})`	pull request filter	All	全部
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	191	msg({})`	review decision	Approved	已批准
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	194	msg()		Changes requested	已请求修改
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	195	msg()		Review required	需要审查
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	196	msg()		No reviews	无审查结果
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	202	msg({})`	pull request filter	All	全部
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	205	msg({})`	checks filter	Passing	通过
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	206	msg({})`	checks filter	Failing	失败
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	241	gt({})`	filter option	Unavailable	不可用
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	353	gt`		Search authors	搜索作者
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	354	gt`		Search authors	搜索作者
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	361	<T>		Anyone	任何人
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	371	gt`		{}, { one: part	
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	386	gt`		No authors found	未找到作者
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	387	gt`		Couldn't search authors on the host	无法在托管平台上搜索作者
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	414	<T>		Author	作者
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	417	gt`		Anyone	任何人
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	466	gt`		Search labels	搜索标签
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	467	gt`		Search labels	搜索标签
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	472	gt`		Couldn't search labels on the host	无法在托管平台上搜索标签
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	472	gt`		No labels found	未找到标签
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	529	<T>		Labels	标签
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	533	gt({})`	no label filter	Any	任意
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	534	gt`		{}, { one: part	
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	636	gt`		All projects	所有项目
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	658	<T>		Filters	筛选条件
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	668	gt({})`	pull request filter	State	状态
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	674	gt`		Involvement	参与方式
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	697	gt({})`	pull request filter	Draft	草稿
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	703	gt({})`	pull request filter	Review	查看
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	709	gt({})`	pull request filter	Checks	检查
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	718	gt({})`	pull request filter	Host	托管平台
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	729	gt({})`	pull request filter	Server	服务器
+G2	apps/web/src/components/pullRequest/PullRequestListFilters.tsx	740	gt({})`	pull request filter	Project	项目
+G2	apps/web/src/components/pullRequest/PullRequestRow.tsx	223	<T>		Matched in the description	在描述中匹配到
+G2	apps/web/src/components/pullRequest/PullRequestRow.tsx	228	<T>		matched in the description	在描述中匹配到
+G2	apps/web/src/components/pullRequest/PullRequestRow.tsx	232	<T>		matched in the description	在描述中匹配到
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	77	msg()		No merge method is available for this repository.	此仓库没有可用的合并方式。
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	93	gt`		Quick actions for {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} #{number}	
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	107	gt`		Open this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} to merge its stack	
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	138	gt`		Close immediately, or drag across rows to close several	立即关闭，或跨行拖动以关闭多个
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	192	msg({})`	verb, close a pull request	Close	关闭
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	193	msg`		Close #{number}	关闭 #{number}
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	194	msg()		Close immediately	立即关闭
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	198	msg({})`	verb, merge a pull request	Merge	合并
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	199	msg`		Merge #{number}	合并 #{number}
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	200	msg()		Merge immediately	立即合并
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	204	msg()		Ready for review	标记为可审查
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	205	msg`		Ready for review #{number}	将 #{number} 标记为可供审查
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	206	msg()		Ready for review immediately	立即标记为可供审查
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	210	msg()		Reopen	重新打开
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	211	msg`		Reopen #{number}	重新打开 #{number}
+G2	apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	212	msg()		Reopen immediately	立即重新打开
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	69	gt`		Search pull requests	搜索 PR
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	125	gt`		Pull requests	PR
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	192	gt`		Pull request scope	PR 范围
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	195	<T>		Pull requests	PR
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	201	gt`		Filter by state	按状态筛选
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	208	gt`		Filter by involvement	按参与方式筛选
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	215	gt`		Filter by host	按托管平台筛选
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	224	gt`		Pull requests breadcrumb	PR 面包屑
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	227	<T>		Pull requests	PR
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	264	gt`		Filter by provider	按提供方筛选
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	268	gt({})`	all providers	All	全部
+G2	apps/web/src/components/pullRequest/PullRequestsColumn.tsx	301	gt`		Refresh pull requests	刷新 PR
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1308	gt`		Search pull requests	搜索 PR
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1309	gt`		Search pull requests, or label:bug	搜索 PR，或 label:bug
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1329	gt`		Select a pull request first	请先选择一个 pull request
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1353	gt`		Environment	环境
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1362	gt`		Loading pull requests…	正在加载 PR…
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1365	gt`		Pull requests unavailable	PR 不可用
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1366	gt`		Update your T3 Code servers to browse pull requests.	更新你的 T3 Code 服务器以浏览 pull request。
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1369	gt`		Loading pull requests…	正在加载 PR…
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1417	gt`		{error} Showing the last pull requests loaded.	{error} 以下是上次加载的 pull request。
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1419	<T>		Retry	重试
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1428	gt`		Loading more	正在加载更多
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1428	gt`		Updating pull requests	正在更新 PR
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1437	<T>		Load more pull requests	加载更多 PR
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1441	<T>		Narrow your search to find more pull requests.	缩小搜索范围以找到更多 pull request。
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1449	gt({})`	all hosts	All	全部
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1458	gt`		This host could not be read.	无法读取此托管平台。
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1463	gt`		All servers	所有服务器
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1472	gt`		Sort pull requests	排序 PR
+G2	apps/web/src/components/pullRequest/PullRequestsPage.tsx	1474	gt({})`	verb, sort a list	Sort	排序
+G2	apps/web/src/components/pullRequest/PullRequestsUnavailableState.tsx	36	gt`		Could not load pull requests	无法加载 pull request
+G2	apps/web/src/components/pullRequest/PullRequestsUnavailableState.tsx	50	<T>		Retry	重试
+G2	apps/web/src/components/pullRequest/pullRequestList.logic.ts	68	msg()		Review requested	已请求我审查
+G2	apps/web/src/components/pullRequest/pullRequestList.logic.ts	69	msg()		Authored	我创建的
+G2	apps/web/src/components/pullRequest/pullRequestList.logic.ts	70	msg()		Others	其他
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	23	msg({})`	pull request filter	All	全部
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	26	msg({})`	pull request filter	Reviewing	我审查的
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	31	msg({})`	pull request filter	Authored	我创建的
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	37	msg({})`	pull request filter	All	全部
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	40	msg({})`	pull request state	Open	打开
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	45	msg({})`	pull request state	Closed	已关闭
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	50	msg({})`	pull request state	Merged	已合并
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	56	msg()		Merge readiness	合并就绪状态
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	57	msg()		Blocked on me	等我处理
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	58	msg()		Recently updated	最近更新
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	59	msg()		Newest shown	最新在前
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	60	msg()		Oldest shown	最早在前
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	61	msg()		Largest shown	改动最多在前
+G2	apps/web/src/components/pullRequest/pullRequestListOptions.ts	62	msg()		Smallest shown	改动最少在前
+G2	apps/web/src/components/pullRequest/pullRequestSavedViews.ts	34	msg()		PRs Requesting My Review	请求我审查的 PR
+G2	apps/web/src/components/pullRequest/pullRequestSavedViews.ts	36	msg()		PRs Requesting My Review	请求我审查的 PR
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	6	msg({})`	kind of changed file	Code	代码
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	7	msg({})`	kind of changed file	Tests	测试
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	8	msg({})`	kind of changed file	Mocks	模拟
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	9	msg({})`	kind of changed file	Generated	生成文件
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	10	msg({})`	kind of changed file	Docs	文档
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	41	gt({})`	sum of changed lines	Total	总计
+G3	apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	57	gt`		{additions} additions, {deletions} deletions	{additions} 处新增，{deletions} 处删除
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	208	msg()		Could not save maintainer access	无法保存维护者权限
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	209	msg()		Try again.	请重试。
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	224	gt`		Refreshing {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	232	gt`		More {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} actions	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	255	gt`		Refreshing {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	263	gt`		More {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} actions	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	284	<T>		Refresh	刷新
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	289	gt`		Ask a question	提问
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	289	gt`		Opening...	正在打开…
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	292	gt`		Adds the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} to this thread's composer.	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	300	gt`		Opens a thread that knows which {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} you mean.	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	316	gt`		Opening...	正在打开…
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	317	gt`		Explain this {}, { mr: "MR", cr: "change request", other: "PR", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	327	<T>		A walk through the diff and what to read closely.	逐一讲解差异，并指出需要重点阅读的地方。
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	333	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	339	gt`		Writing guide...	正在编写导览…
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	341	gt`		Write guide	编写导览
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	342	gt`		Rewrite guide	重写导览
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	361	gt`		Allow edits from maintainers	允许维护者编辑
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	367	<T>		Allow edits from maintainers	允许维护者编辑
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	370	<T>		Maintainers can push to this branch. If your fork has workflows, this can also give access to its secrets.	维护者可以向此分支推送。如果你的 fork 配置了工作流，这也可能让其访问其中的凭据。
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	377	<T>		Saving…	正在保存…
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	397	gt`		Convert to draft	转为草稿
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	397	gt`		Ready for review	标记为可审查
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	403	gt`		Confirm merge?	确认合并？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	403	gt`		Merge now	立即合并
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	408	gt`		Confirm merge?	确认合并？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	408	gt`		Merge now	立即合并
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	414	<T>		Disable auto-merge	关闭自动合并
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	414	<T>		Remove from queue	从队列中移除
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	421	gt`		Confirm auto-merge?	确认自动合并？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	422	gt`		Enable auto-merge	启用自动合并
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	432	gt`		Confirm auto-merge?	确认自动合并？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	433	gt`		Enable auto-merge	启用自动合并
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	477	msg`		Failed to copy {}, { mr: "MR", cr: "change request", other: "PR", }, )} link	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	490	<T>		Copy link	复制链接
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	500	msg`		Failed to copy {}, { mr: "MR", cr: "change request", other: "PR", }, )} number	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	513	<T>		Copy PR number	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	531	gt`		Confirm close?	确认关闭？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	532	gt`		Close {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	547	gt`		Confirm close?	确认关闭？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	548	gt`		Close {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	563	<T>		Reopen pull request	
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	581	gt`		Confirm revert?	确认还原？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	581	gt`		Revert changes	还原更改
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	588	gt`		Confirm revert?	确认还原？
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	588	gt`		Revert changes	还原更改
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	603	gt`		Delete branch	删除分支
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	603	gt`		Deleting branch...	正在删除分支…
+G3	apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	606	gt`		Reconnect to delete this branch	重新连接以删除此分支
+G3	apps/web/src/components/pullRequest/PullRequestActivityUnavailableState.tsx	30	<T>		Could not load pull request activity	
+G3	apps/web/src/components/pullRequest/PullRequestActivityUnavailableState.tsx	41	<T>		Retry	重试
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	44	gt`		This branch is out-of-date with {baseBranch}.	此分支落后于 {baseBranch}。
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	45	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	75	<T>		Changes can be cleanly merged.	可以无冲突地合并。
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	88	gt`		Update branch	更新分支
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	88	gt`		Update with rebase	通过变基更新
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	120	gt`		Stacked pull request	堆叠的 PR
+G3	apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	147	gt`		Stacked on {baseBranch}	堆叠在 {baseBranch} 上
+G3	apps/web/src/components/pullRequest/PullRequestChangeBreakdownStat.tsx	59	<T>		Loading breakdown	正在加载明细
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	53	gt`		Loading checks…	正在加载检查…
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	53	gt`		No checks reported	未报告任何检查
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	78	<T>		No checks reported	未报告任何检查
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	117	msg()		Unable to open check details	无法打开检查详情
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	122	<T>		Details	详情
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	137	gt`		Show all	全部显示
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	137	gt`		Show less	收起
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	177	gt`		Open checks: {summary}	打开检查：{summary}
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	178	gt`		Checks: {summary}	检查：{summary}
+G3	apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	208	<T>		Check details are out of date. Refresh the pull request to update them.	检查详情已过期。刷新 pull request 以更新。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	349	gt({})`	file changed since viewed	Changed	有更新
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	350	gt({})`	file marked as viewed	Viewed	已查看
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	366	<T>		This file has been pushed to since you marked it viewed.	你标记已查看后，此文件有新的推送。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	371	<T>		Changed	有更新
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	375	<T>		Viewed	已查看
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	501	gt`		Fix in a thread	在会话中修复
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1225	<T>		The rest of this diff could not be loaded.	此差异的剩余部分无法加载。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1228	<T>		Retry	重试
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1232	gt`		Loading more files...	正在加载更多文件…
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1245	gt`		Collapse diff	折叠差异
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1245	gt`		Expand diff	展开差异
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1296	msg()		Unchanged lines are unavailable in a file with cut lines.	包含截断行的文件中无法查看未更改的行。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1375	msg()		More comments could not be loaded	无法加载更多评论
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1382	msg()		Reply could not be posted	无法发表回复
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1397	msg()		The comment could not be saved	无法保存评论
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1405	msg()		The conversation could not be updated	无法更新对话
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1457	gt`		Add to agent	添加给智能体
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1457	gt`		Add to review	添加到审查
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1461	gt`		Add to agent	添加给智能体
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1498	gt`		All commits	全部提交
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1520	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1541	gt`		Diff scope: {scope}	差异范围：{scope}
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1563	<T>		All commits	全部提交
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1593	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1609	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1643	gt`		viewed in {app}	已在 {app} 中查看
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1644	gt({})`	files marked as viewed	viewed	已查看
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1651	<T>		This host keeps no shared record of which files you have read, so these ticks are kept by this environment. They follow you between the apps connected to it, but the host's own web UI will not show them.	此托管平台不保存你已阅读哪些文件的共享记录，因此这些勾选由当前环境保存。它们会在此环境关联的各应用之间同步，但托管平台自带的网页界面不会显示。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1661	gt`		These ticks are kept here, not on the host	这些勾选保存在此处，而非托管平台
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1671	<T>		The boxes below are whatever was last read, and empty if nothing has been read yet. {}	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1680	gt`		Your ticks could not be read	无法读取你的勾选
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1690	<T>		This change has more files than the host will report ticks for in one read, so the count is short and some boxes below start empty.	此更改的文件数超过托管平台一次能返回的勾选数量，因此计数偏小，下方部分勾选框初始为空。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1699	gt`		This count covers only part of the change	此计数只涵盖更改的一部分
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1711	<T>		The host withheld part of this diff: a binary file, or a change too large to inline.	托管平台未提供此差异的一部分：二进制文件，或体积过大无法内联显示的更改。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1720	gt`		Some of this diff was not shown	此差异的一部分未显示
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1730	<T>		A comment is anchored to the whole change, so switch to All commits to write one.	评论会锚定到整个更改，请切换到“全部提交”再写评论。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1739	gt`		Line comments are written from the whole change	请基于完整更改添加行内评论
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1753	gt`		Diff options	差异选项
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1758	<T>		Diff options	差异选项
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1769	<T>		Hide whitespace changes	隐藏空白字符更改
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1775	<T>		Wrap lines	自动换行
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1787	<T>		Stacked	上下排列
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1790	<T>		Split	并排
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1800	gt`		Hide whitespace changes	隐藏空白字符更改
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1800	gt`		Show whitespace changes	显示空白字符更改
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1808	gt`		Hide whitespace changes	隐藏空白字符更改
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1808	gt`		Show whitespace changes	显示空白字符更改
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1813	gt`		Diff layout	差异布局
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1824	gt`		Stacked diff view	堆叠式差异视图
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1827	gt`		Split diff view	并排式差异视图
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1835	gt`		Disable diff line wrapping	关闭差异自动换行
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1835	gt`		Enable diff line wrapping	开启差异自动换行
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1845	gt`		Disable line wrapping	关闭自动换行
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1845	gt`		Enable line wrapping	开启自动换行
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1857	gt`		Collapse all files	折叠所有文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1857	gt`		Expand all files	展开所有文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1861	gt`		Collapse all files	折叠所有文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1861	gt`		Expand all files	展开所有文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1874	gt`		Hide test files	隐藏测试文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1881	gt`		Hide test files	隐藏测试文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1881	gt`		Show test files	显示测试文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1890	gt`		Hide file tree	隐藏文件树
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1890	gt`		Show file tree	显示文件树
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1897	gt`		Hide file tree	隐藏文件树
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1897	gt`		Show file tree	显示文件树
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	1993	gt`		Loading {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} diff...	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2028	gt`		Show test files	显示测试文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2035	gt`		This {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} has no file changes.	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2043	gt`		This commit has no file changes.	此提交没有文件更改。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2071	gt`		Conversations not on the current diff	不在当前差异中的对话
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2072	gt`		Conversations not on the diff loaded so far	不在已加载差异中的对话
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2082	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2105	<T>		Line {}	第 {lineStart} 行
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2176	gt`		Resize PR Code files	调整 PR 代码文件区大小
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2179	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} #{number} files	
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2202	gt`		Retry	重试
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2204	gt`		Loading more files...	正在加载更多文件…
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2205	gt`		Load more files	加载更多文件
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2234	gt`		Couldn't load this diff.	无法加载此差异。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2236	gt`		No text diff for this file.	此文件没有文本差异。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2237	gt`		Diff too large to display.	差异过大，无法显示。
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2246	gt`		Load diff	加载差异
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2246	gt`		Loading...	加载中…
+G3	apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	2246	gt`		Retry	重试
+G3	apps/web/src/components/pullRequest/PullRequestCommentBody.tsx	65	gt`		Show full comment	显示完整评论
+G3	apps/web/src/components/pullRequest/PullRequestCommentBody.tsx	65	gt`		Show less	收起
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	115	msg()		Could not post the comment	无法发表评论
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	139	gt`		Leave a comment	留下评论
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	140	gt`		Comment on this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	186	<T>		Close with comment	评论并关闭
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	190	gt`		Closing...	正在关闭…
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	192	gt`		Confirm close?	确认关闭？
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	193	gt`		Close with comment	评论并关闭
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	197	gt`		Reopening...	正在重新打开…
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	199	gt`		Reopen with comment	评论并重新打开
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	211	gt`		Posting...	正在发表…
+G3	apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	212	gt({})`	verb, submit button	Comment	评论
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	90	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	112	gt`		Review {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	120	gt`		Comment on {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	147	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} composer	
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	159	gt`		Composer mode	撰写模式
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	168	<T>		Comment	评论
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	172	gt`		Review ({count})	审查（{count}）
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	173	gt({})`	noun, composer mode	Review	查看
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	179	gt`		Review {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	187	gt`		Comment on {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	202	gt`		Discard pending line comments	放弃待提交的行内评论
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	203	gt`		Discard pending line comments	放弃待提交的行内评论
+G3	apps/web/src/components/pullRequest/PullRequestComposer.tsx	212	gt`		Close composer	关闭撰写框
+G3	apps/web/src/components/pullRequest/PullRequestCopyableCode.tsx	61	<T>		Copied	已复制
+G3	apps/web/src/components/pullRequest/PullRequestCopyableCode.tsx	65	gt`		Copied	已复制
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	128	gt`		Check out	检出
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	128	gt`		Checking out...	正在检出…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	132	gt`		Check out	检出
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	132	gt`		Checking out...	正在检出…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	141	<T>		Check out this pull request	
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	155	<T>		In a separate worktree	在独立工作树中
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	158	<T>		Its own folder and thread. Nothing you have open moves.	单独的文件夹和会话。你已打开的内容不会移动。
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	166	<T>		In this repository	在此仓库中
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	169	<T>		Switches the branch you are working in.	切换你当前工作的分支。
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	205	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	205	gt`		Resolve conflicts	解决冲突
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	209	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	209	gt`		Resolve conflicts	解决冲突
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	214	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	214	gt`		Resolve conflicts	解决冲突
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	260	gt`		{label}: the host will merge this on its own once its requirements are met	{label}：满足要求后，托管平台会自行合并
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	274	gt`		Ready for review	标记为可审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	278	<T>		Ready for review	标记为可审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	285	<T>		Ready for review	标记为可审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	307	gt`		Enabling...	正在启用…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	309	gt`		Confirm auto-merge?	确认自动合并？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	325	gt`		Enabling...	正在启用…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	327	gt`		Confirm auto-merge?	确认自动合并？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	338	gt`		Enabling...	正在启用…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	340	gt`		Confirm auto-merge?	确认自动合并？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	352	gt`		{label}: the host will merge this on its own once its requirements are met	{label}：满足要求后，托管平台会自行合并
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	369	gt`		Merging...	正在合并…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	371	gt`		Confirm merge?	确认合并？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	387	gt`		Merging...	正在合并…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	389	gt`		Confirm merge?	确认合并？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	400	gt`		Merging...	正在合并…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	402	gt`		Confirm merge?	确认合并？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	442	gt`		Approving...	正在批准…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	444	gt`		Confirm approve?	确认批准？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	445	gt`		Approve workflows to run	批准待运行的工作流
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	451	<T>		Approve workflows to run	批准待运行的工作流
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	454	<T>		Confirm approve?	确认批准？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	458	gt`		Approving...	正在批准…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	460	gt`		Confirm approve?	确认批准？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	461	gt`		Approve workflows to run	批准待运行的工作流
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	469	gt`		Approving...	正在批准…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	471	gt`		Confirm approve?	确认批准？
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	472	gt`		Approve workflows to run	批准待运行的工作流
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	538	<T>		Finish review	完成审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	545	<T>		Finish review	完成审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	553	gt({})`	review outcome	Approved	已批准
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	584	msg()		The review could not be submitted	无法提交审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	587	msg()		Something went wrong. Try again.	出了点问题。请重试。
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	595	msg`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} approved	
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	610	gt({})`	review verdict	Approve	批准
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	611	gt`		Approving...	正在批准…
+G3	apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	611	gt`		Confirm approve?	确认批准？
+G3	apps/web/src/components/pullRequest/PullRequestDetailCrumbs.tsx	50	gt`		Back to this thread's pull requests	返回到此会话的 PR
+G3	apps/web/src/components/pullRequest/PullRequestDetailCrumbs.tsx	57	<T>		Back to pull requests	返回到 PR
+G3	apps/web/src/components/pullRequest/PullRequestDetailCrumbs.tsx	94	gt`		Open {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} #{number} on host	
+G3	apps/web/src/components/pullRequest/PullRequestDetailCrumbs.tsx	178	gt`		Open {repository} repository	打开 {repository} 仓库
+G3	apps/web/src/components/pullRequest/PullRequestDetailLayout.tsx	14	gt`		Private	私有
+G3	apps/web/src/components/pullRequest/PullRequestDetailLayout.tsx	29	gt`		Private	私有
+G3	apps/web/src/components/pullRequest/PullRequestDetailLayout.tsx	69	gt({})`	screen reader label for an arrow between the base branch, read before it, and the head branch, read after it	receives changes from	接收来自以下分支的更改
+G3	apps/web/src/components/pullRequest/PullRequestDetailLayout.tsx	118	gt`		Pull request tabs	PR 标签页
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	197	msg`		Could not merge this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	206	msg()		Could not mark this ready for review	无法将其标记为可审查
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	207	msg()		Could not convert this to a draft	无法将其转为草稿
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	209	msg`		Could not close this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	219	msg`		Could not reopen this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	228	msg()		Could not update this branch	无法更新此分支
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	229	msg()		Could not turn on auto-merge	无法启用自动合并
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	230	msg()		Could not turn off auto-merge	无法关闭自动合并
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	232	msg`		Could not open a revert {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	241	msg()		Could not delete this branch	无法删除此分支
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	242	msg()		Could not approve workflows	无法批准工作流
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	247	msg()		The host refused the merge. Check that you have write access, that the checks it requires have passed, and that the branch is not conflicting.	托管平台拒绝了合并。请确认你有写入权限、其要求的检查已通过，且分支没有冲突。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	251	msg()		The host refused it. Check that you have write access to this repository.	托管平台拒绝了该操作。请确认你对此仓库有写入权限。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	252	msg()		The host refused it. Check that you have write access to this repository.	托管平台拒绝了该操作。请确认你对此仓库有写入权限。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	253	msg()		The host refused it. Check that you have write access, or that you opened it.	托管平台拒绝了该操作。请确认你有写入权限，或该项由你创建。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	255	msg()		The host refused it. Check that you have write access, and that the branch still exists.	托管平台拒绝了该操作。请确认你有写入权限，且分支仍然存在。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	258	msg()		The host refused it. Check that you have write access to the branch (a fork branch also needs its author to allow edits from maintainers), and that it does not conflict with the base.	托管平台拒绝了该操作。请确认你有该分支的写入权限（fork 分支还需要其作者允许维护者编辑），且它与基础分支没有冲突。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	263	msg()		The host refused it. Check that this repository allows auto-merge, that you have write access, and that there is something left for it to wait on.	托管平台拒绝了该操作。请确认此仓库允许自动合并、你有写入权限，且仍有尚未满足的合并条件。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	268	msg()		The host refused it. Check that you have write access, and that the merge has not already happened.	托管平台拒绝了该操作。请确认你有写入权限，且尚未完成合并。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	273	msg`		The host refused it. Check that you have write access and that this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} was merged on the host.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	283	msg()		The host refused it. Check that you have write access to the source repository and that the branch has not moved since this page loaded.	托管平台拒绝了该操作。请确认你对源仓库有写入权限，且分支在此页面加载后没有变动。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	288	msg()		The host refused it. Check that you have Actions write access and that these workflow runs are still awaiting approval.	托管平台拒绝了该操作。请确认你有 Actions 的写入权限，且这些工作流运行仍在等待批准。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	295	msg()		Auto-merge (merge)	自动合并（合并）
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	296	msg()		Auto-merge (squash and merge)	自动合并（压缩合并）
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	297	msg()		Auto-merge (rebase and merge)	自动合并（变基合并）
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	298	msg()		Auto-merge (fast-forward merge)	自动合并（快进合并）
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	301	msg()		The host refused it. A rebase stops at the first commit that does not apply cleanly; updating with a merge commit may still work.	托管平台拒绝了该操作。变基在应用提交时遇到冲突就会停止；改用合并提交更新或许可行。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	306	msg({})`	pull request tab	Summary	摘要
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	307	msg({})`	pull request tab	Guide	导览
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	308	msg({})`	pull request tab	Timeline	动态
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	309	msg({})`	pull request tab	Code	代码
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	319	msg()		Could not copy checkout command	无法复制检出工作副本的命令
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	673	msg`		Clipboard API is unavailable while copying {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} reference.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	681	msg`		Failed to copy {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} reference to the clipboard.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	716	msg`		Failed to copy {}, { mr: "MR", cr: "change request", other: "PR", }, )} number	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	798	gt`		Couldn't check stack membership	无法检查堆叠归属
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	799	gt`		Checking stack membership…	正在检查堆叠归属…
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1016	msg`		Revert {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} opened	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1028	msg()		Branch deleted	已删除分支
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1060	msg()		Could not post the comment	无法发表评论
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1115	msg()		Added to the composer	已添加到输入框
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1118	msg()		The question is in the composer. Read it over, then send.	问题已在输入框中。请检查后发送。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1120	msg`		The {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} is in the composer. Type your question, then send.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1155	msg()		Could not open a thread	无法打开会话
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1156	msg()		Try again from the project, or open a thread first.	请从项目中重试，或先打开一个会话。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1162	msg()		Asked in a thread	已在会话中提问
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1165	msg()		The question is in the composer. Read it over, then send.	问题已在输入框中。请检查后发送。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1167	msg`		The {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} is in the composer. Type your question, then send.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1198	msg()		Added to the composer	已添加到输入框
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1199	msg()		The task is in the composer. Read it over, then send.	任务已在输入框中。请检查后发送。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1226	msg`		Preparing the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout...	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1256	msg()		Could not open a thread for the checkout	无法为工作副本打开会话
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1257	msg()		Try again from the project, or open a thread first.	请从项目中重试，或先打开一个会话。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1287	msg`		Could not prepare the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1308	msg()		Checked out	已检出
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1308	msg()		Checked out here	已在此检出
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1312	msg`		This repository is on the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}'s branch, with a thread open on it.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1322	msg`		The {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} is in its own worktree, with a thread open on it.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1342	msg()		Checkout ready	工作副本已就绪
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1343	msg()		The task is in the composer. Read it over, then send.	任务已在输入框中。请检查后发送。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1460	msg()		Added to the composer	已添加到输入框
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1542	msg`		Could not load {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} activity	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1594	gt`		Queued (#{position}, {}, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1597	gt`		Auto-merge	自动合并
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1673	msg`		Delete branch {branch}?	删除分支 {branch}？
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1675	msg`		This deletes {branch} from {repository}. Local branches and worktrees are not changed.	这会从 {repository} 删除 {branch}。本地分支和工作树不受影响。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1686	gt`		No checks reported	未报告任何检查
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1813	<T>		Retry stack lookup	重试查询堆叠
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1936	gt`		Collapse {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} panel	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	1997	gt({})`	screen reader label for an arrow between the base branch, read before it, and the head branch, read after it	receives changes from	接收来自以下分支的更改
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2015	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2080	<T>		updated {}	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2095	msg`		Clipboard API is unavailable while copying {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout command.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2103	msg`		Failed to copy {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout command to the clipboard.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2112	gt`		Copy checkout command	复制检出工作副本的命令
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2113	gt`		Checkout command copied	已复制检出工作副本的命令
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2136	msg()		Clipboard API is unavailable while copying branch name.	复制分支名称时剪贴板 API 不可用。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2139	msg()		Failed to copy branch name to the clipboard.	无法将分支名称复制到剪贴板。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2141	gt`		Copy {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} branch	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2149	gt`		Branch name copied	已复制分支名称
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2152	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2179	gt`		New commits were pushed. A merge or review still applies to {sha}.	有新的提交被推送。合并或评审仍针对 {sha}。
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2193	gt`		Load new commits	加载新提交
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2218	gt`		Checks: {summary}	检查：{summary}
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2219	gt({})`	CI checks section	Checks	检查
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2248	gt`		Comments unavailable	评论不可用
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2249	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2269	gt`		Commits unavailable	提交不可用
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2270	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2296	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2312	gt`		Show oldest activity first	先显示最早的动态
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2313	gt`		Show newest activity first	先显示最新的动态
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2320	gt`		Newest first	最新在前
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2320	gt`		Oldest first	最早在前
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2361	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} #{number} not found	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2369	gt`		It may be an issue rather than a {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}, or this account can't see it.	
+G3	apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	2489	gt`		Loading {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} diff...	
+G3	apps/web/src/components/pullRequest/PullRequestDiffUnavailableState.tsx	49	<T>		Try again	重试
+G3	apps/web/src/components/pullRequest/PullRequestDiffUnavailableState.tsx	61	<T>		Open on {}	在 {machine} 上打开
+G3	apps/web/src/components/pullRequest/PullRequestDiffUnavailableState.tsx	68	<T>		Technical details	技术详情
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	63	msg`		Could not put {names} on	无法添加 {names}
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	64	msg`		Could not take {names} off	无法移除 {names}
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	67	msg()		The host refused it. Check that you have triage access on this repository.	托管平台拒绝了该操作。请确认你在此仓库有分类管理权限。
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	88	gt`		Change labels	更改标签
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	90	gt`		Changing labels needs triage access on this repository	更改标签需要此仓库的分类管理权限
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	95	gt`		Search labels	搜索标签
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	99	gt`		This repository has no labels.	此仓库没有标签。
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	100	gt`		No label matches that.	没有匹配的标签。
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	101	gt`		The labels could not be read.	无法读取标签。
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	103	gt`		This repository has more labels than are listed here. Apply the rest on the host.	此仓库的标签多于此处列出的数量。其余标签请在托管平台上应用。
+G3	apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	128	gt({})`	label is applied	Applied	已应用
+G3	apps/web/src/components/pullRequest/PullRequestMarkdown.tsx	90	gt`		Pull request video	PR 视频
+G3	apps/web/src/components/pullRequest/PullRequestMarkdown.tsx	226	gt`		Pull request video	PR 视频
+G3	apps/web/src/components/pullRequest/PullRequestMarkdown.tsx	253	<T>		Open attachment on {}	
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	89	gt`		Markdown editor mode	Markdown 编辑器模式
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	99	<T>		Write	编写
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	102	<T>		Preview	预览
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	109	<T>		Nothing to preview.	没有可预览的内容。
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	137	<T>		Cancel	取消
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	153	gt`		Save	保存
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	153	gt`		Saving...	正在保存…
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	106	msg()		Open issue	开放的 issue
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	111	msg()		Closed issue	已关闭的 issue
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	151	msg()		Mention a user	提及用户
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	152	msg()		Searching users...	正在搜索用户…
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	153	msg()		Couldn't search users on the host	无法在托管平台上搜索用户
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	154	msg()		No matching users	没有匹配的用户
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	157	msg()		Reference an issue or change request	引用 issue 或 change request
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	158	msg()		Searching...	正在搜索…
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	159	msg()		Couldn't search the host	无法搜索托管平台
+G3	apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	160	msg()		No matching issues or change requests	没有匹配的 issue 或 change request
+G3	apps/web/src/components/pullRequest/PullRequestMoreReplies.tsx	21	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestMoreReplies.tsx	28	gt`		More replies	更多回复
+G3	apps/web/src/components/pullRequest/PullRequestMoreReplies.tsx	41	<T>		View on host	在托管平台上查看
+G3	apps/web/src/components/pullRequest/PullRequestReactions.tsx	77	msg()		The reaction could not be saved	无法保存表情回应
+G3	apps/web/src/components/pullRequest/PullRequestReactions.tsx	91	gt({})`	reaction button: reaction name and how many people used it	{reaction}, {count}	{reaction}，{count}
+G3	apps/web/src/components/pullRequest/PullRequestReactions.tsx	118	gt`		Add a reaction	添加表情回应
+G3	apps/web/src/components/pullRequest/PullRequestResolveThreadButton.tsx	53	msg()		The conversation could not be updated	无法更新对话
+G3	apps/web/src/components/pullRequest/PullRequestResolveThreadButton.tsx	67	gt`		Resolve	解决
+G3	apps/web/src/components/pullRequest/PullRequestResolveThreadButton.tsx	67	gt`		Unresolve	标记为未解决
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	108	msg()		Comments must be anchored to a line within the diff.	评论必须锚定到差异中的某一行。
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	150	<T>		Pending. Sent when you submit the review	待提交。提交审查时会一并发送
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	156	gt`		Discard this comment	放弃此评论
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	194	gt`		{}, { "=1": "Resolved conversation", other: part	
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	393	gt({})`	review thread state	Resolved	已解决
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	394	gt({})`	review thread state	Open	打开
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	396	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	406	<T>		Outdated	已过时
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	418	gt`		Fix in a thread	在会话中修复
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	418	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	429	<T>		Add to chat	添加到聊天
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	440	gt`		Resolve	解决
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	440	gt`		Unresolve	标记为未解决
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	473	gt`		Edit comment	编辑评论
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	488	gt`		Edit comment	编辑评论
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	505	gt`		Load more comments	加载更多评论
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	505	gt`		Loading...	加载中…
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	531	gt({})`	noun, placeholder	Reply	回复
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	532	gt`		Reply to this conversation	回复此对话
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	547	<T>		Cancel	取消
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	558	<T>		Reply	回复
+G3	apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	566	<T>		Reply	回复
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	42	msg({})`	review verdict	Comment	评论
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	43	msg()		Review submitted	已提交审查
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	48	msg({})`	review verdict	Approve	批准
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	51	msg`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} approved	
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	64	msg()		Request changes	请求修改
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	65	msg()		Changes requested	已请求修改
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	151	msg()		The review could not be submitted	无法提交审查
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	154	msg()		The host refused the review. Your draft is still here to try again.	托管平台拒绝了该审查。你的草稿仍保留，可再次尝试。
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	177	gt`		Summarize your review (optional)	总结你的审查（可选）
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	179	gt`		Summarize your review (required to request changes)	总结你的审查（请求修改时必填）
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	180	gt`		Summarize your review or add line comments	总结你的审查或添加行内评论
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	192	gt`		Review summary	审查总结
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	217	gt`		Review verdict	审查结论
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	248	gt`		Submit review	提交审查
+G3	apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	248	gt`		Submitting...	正在提交…
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	41	msg()		This repository has more people with access than are listed here. Ask for the rest on the host.	此仓库有访问权限的人数多于此处列出的数量。其余人员请在托管平台上查询。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	47	msg()		This repository has more people with access than are listed here. Search to find them.	此仓库有访问权限的人数多于此处列出的数量。请搜索以找到他们。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	51	msg`		Only the people already listed are matched: the host search failed. {error}	仅在已列出的人员中匹配：托管平台搜索失败。{error}
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	54	msg()		More people match than the host returned. Keep typing to narrow it down.	匹配人数超过托管平台返回的数量。继续输入以缩小范围。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	119	msg`		Could not ask {logins} for a review	无法请求 {logins} 审查
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	120	msg`		Could not take back the review request to {logins}	无法撤回对 {logins} 的审查请求
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	124	msg()		The host refused it. Check that you have write access on this repository, and that they still have access to it.	托管平台拒绝了该操作。请确认你在此仓库有写入权限，且对方仍有该仓库的访问权限。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	159	gt`		Request a review	请求审查
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	161	gt`		Asking someone to review needs write access on this repository	请求他人审查需要此仓库的写入权限
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	166	gt`		Search people with access	搜索有访问权限的人
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	176	gt`		Nobody else has access to this repository.	没有其他人可以访问此仓库。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	177	gt`		Nobody with access matches that.	没有匹配的有权访问此仓库的人员。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	178	gt`		The people with access could not be read.	无法读取有访问权限的人员。
+G3	apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	200	gt`		Already asked	已请求
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	167	gt`		Open comment on host	在托管平台上打开评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	196	<T>		Outdated	已过时
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	204	msg({})`	review state	Commented	已评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	205	msg({})`	review state	Pending	未开始
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	247	gt`		Edit comment	编辑评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	267	gt`		Edit comment	编辑评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	299	<T>		Add to chat	添加到聊天
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	353	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	570	gt`		Fix in a thread	在会话中修复
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	572	gt({})`	verb, fix a review finding	Fix	修复
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	628	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	673	msg()		Unable to open check details	无法打开检查详情
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	796	msg()		Could not save the description	无法保存描述
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	831	msg()		Could not save the comment	无法保存评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	907	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	955	gt({})`	review thread state	Resolved	已解决
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	956	gt`		Review dismissed	审查已撤销
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	995	gt`		Reviewers	审查者
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	999	<T>		None	无
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1069	gt`		Labels	标签
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1073	<T>		None	无
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1116	gt`		Description	描述
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1129	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} description	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1137	gt`		Describe this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1153	gt`		_No description provided._	_未提供描述。_
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1161	gt`		Edit description	编辑描述
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1173	gt({})`	CI checks section	Checks	检查
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1181	<T>		Check details are out of date.	检查详情已过期。
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1184	<T>		Refresh	刷新
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1189	<T>		No checks reported.	未报告任何检查。
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1229	gt`		Preparing...	正在准备…
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1243	gt`		Comments ({count})	评论（{count}）
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1249	gt`		Filter comments	筛选评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1253	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1260	gt({})`	noun, filter menu	Filter	筛选
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1265	<T>		Show	显示
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1272	<T>		Bot comments	机器人评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1281	<T>		Resolved or dismissed	已解决或已撤销
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1291	gt`		Show oldest comments first	先显示最早的评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1292	gt`		Show newest comments first	先显示最新的评论
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1301	gt`		Newest first	最新在前
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1301	gt`		Oldest first	最早在前
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1319	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1330	<T>		No comments yet.	还没有评论。
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1335	gt`		The only comment is hidden by the filter.	唯一的评论被筛选条件隐藏了。
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1336	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	1356	<T>		Show only {} recent conversations	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	214	gt`		Add to chat	添加到聊天
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	220	<T>		Add to chat	添加到聊天
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	241	gt`		Open activity on host	在托管平台上打开动态
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	286	msg()		Could not save the comment	无法保存评论
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	310	<T>		{} reviewed	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	317	<T>		{} commented	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	344	gt`		Edit comment	编辑评论
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	372	gt`		Edit comment	编辑评论
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	457	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	466	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	560	<T>		Overview	概览
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	573	<T>		Resolved	已解决
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	578	<T>		Review dismissed	审查已撤销
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	583	<T>		Outdated	已过时
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	593	gt`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	667	gt`		View commit {sha}	查看提交 {sha}
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	677	gt`		Untitled commit	未命名提交
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	710	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} opened	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	722	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} merged	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	733	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} closed	
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	765	gt`		Approved, before the latest commits	已批准，早于最新提交
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	767	gt`		Changes requested, before the latest commits	已请求更改，早于最新提交
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	769	gt`		Review dismissed, before the latest commits	审查已忽略，早于最新提交
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	1079	<T>		No activity yet.	还没有动态。
+G3	apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	1111	<T>		The linked item is not in the loaded activity.	链接的条目不在已加载的动态中。
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	67	msg()		The title could not be saved	无法保存标题
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	70	msg()		The host refused the new title.	托管平台拒绝了新标题。
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	93	gt`		Edit title	编辑标题
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	117	gt`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} title	
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	136	<T>		Cancel	取消
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	144	gt`		Save	保存
+G3	apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	144	gt`		Saving...	正在保存…
+G3	apps/web/src/components/pullRequest/filesViewedStore.ts	250	msg()		Could not update viewed files	无法更新已查看的文件
+G3	apps/web/src/components/pullRequest/pullRequestCheckoutToast.ts	11	msg()		Checked out, but not confirmed on the latest commit	已检出，但未确认是否为最新提交
+G3	apps/web/src/components/pullRequest/pullRequestCheckoutToast.ts	13	msg`		This checkout could not be confirmed at the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}'s latest commit, so its code may differ. Local commits or uncommitted work keep a checkout where it is.	
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	64	msg()		Merge	合并
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	65	msg()		Squash and merge	压缩并合并
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	66	msg()		Rebase and merge	变基并合并
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	67	msg()		Fast-forward merge	快进合并
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	257	msg({})`	verb, fix a review finding	Fix	修复
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	258	msg()		Fix in this thread	在此会话中修复
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	259	msg()		Fix findings in this thread	在此会话中修复问题
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	262	msg()		Fix in a thread	在会话中修复
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	263	msg({})`	verb, fix a review finding	Fix	修复
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	264	msg()		Fix findings in a thread	在会话中修复问题
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	339	msg()		No checks reported	未报告任何检查
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	348	msg`		{pending} of {total} running	{total} 个中有 {pending} 个正在运行
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	350	msg`		{actionRequired} of {total} awaiting action	{total} 个中有 {actionRequired} 个等待操作
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	355	msg`		{failed} failed	{failed} 个失败
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	356	msg`		{failed} of {total} failing	{total} 个中有 {failed} 个失败
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	361	msg()		All checks passed	所有检查均已通过
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	362	msg`		{passed} of {total} passing	{total} 个中有 {passed} 个通过
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	864	msg`		opened this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	888	msg`		Commit {sha}	提交 {sha}
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	928	msg`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} merged	
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	957	msg`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} closed	
+G3	apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	1649	msg()		Check that the branch still exists and is not checked out elsewhere, then try again.	请确认该分支仍然存在且未在其他位置检出，然后重试。
+G3	apps/web/src/components/pullRequest/pullRequestDiffError.ts	16	msg`		{providerName} rate limit reached	已达到 {providerName} 速率限制
+G3	apps/web/src/components/pullRequest/pullRequestDiffError.ts	18	msg`		{providerName} is temporarily limiting requests, so this diff couldn't be loaded. Try again after the limit resets, or view the changes on {providerName}.	{providerName} 正在临时限制请求，因此无法加载此差异。请在限制重置后重试，或在 {providerName} 上查看更改。
+G3	apps/web/src/components/pullRequest/pullRequestDiffError.ts	24	msg()		Couldn't load the changes	无法加载更改
+G3	apps/web/src/components/pullRequest/pullRequestDiffError.ts	26	msg`		The environment couldn't load this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}'s diff. Try again, or view the changes on {providerName}.	
+G3	apps/web/src/components/pullRequest/pullRequestIcons.tsx	37	msg({})`	pull request state	Open	打开
+G3	apps/web/src/components/pullRequest/pullRequestIcons.tsx	42	msg({})`	pull request state	Draft	草稿
+G3	apps/web/src/components/pullRequest/pullRequestIcons.tsx	47	msg({})`	pull request state	Closed	已关闭
+G3	apps/web/src/components/pullRequest/pullRequestIcons.tsx	52	msg({})`	pull request state	Merged	已合并
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	22	msg()		Open on host	在托管平台上打开
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	23	msg`		Open on {host}	在 {host} 上打开
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	29	msg()		Copy link	复制链接
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	61	msg()		Clipboard API is unavailable while copying link.	复制链接时剪贴板 API 不可用。
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	62	msg()		Failed to copy link to the clipboard.	无法将链接复制到剪贴板。
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	70	msg()		Could not copy the link	无法复制链接
+G3	apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	71	msg()		Could not open the link	无法打开链接
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	83	msg({})`	review decision	Approved	已批准
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	89	msg()		Changes requested	已请求修改
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	95	msg()		Awaiting review	等待审查
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	151	msg`		Conflicts with {baseBranch}	与 {baseBranch} 冲突
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	152	msg()		Has conflicts	存在冲突
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	223	msg({})`	check status	Running	运行中
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	228	msg()		Awaiting action	等待处理
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	233	msg({})`	check status	Passed	已通过
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	238	msg({})`	check status	Failed	失败
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	243	msg({})`	check status	Cancelled	已取消
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	248	msg({})`	check status	Skipped	已跳过
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	253	msg({})`	check status	Neutral	中性
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	275	msg()		Awaiting approval	等待批准
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	291	msg()		All checks have passed	所有检查均已通过
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	296	msg()		Some checks were not successful	部分检查未成功
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	301	msg()		Some checks haven't completed yet	部分检查尚未完成
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	330	msg({})`	review outcome	Approved	已批准
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	331	msg({})`	tooltip: this approval was given before the latest commits were pushed	Approved earlier changes	已批准较早的更改
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	343	msg()		Changes requested	已请求修改
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	344	msg({})`	tooltip: the reviewer requested changes on an older version, before the latest commits	Changes requested earlier changes	已对较早的更改请求修改
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	356	msg()		Review dismissed	审查已撤销
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	357	msg({})`	tooltip: a review of an older version, before the latest commits, was dismissed	Review dismissed earlier changes	对较早更改的审查已忽略
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	537	gt`		Open {login}'s profile	打开 {login} 的主页
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	552	gt`		Open profile	打开个人资料
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	577	gt`		{additions} additions, {deletions} deletions	{additions} 处新增，{deletions} 处删除
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	632	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	644	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	656	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	672	msg()		No checks reported	未报告任何检查
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	681	msg`		{failed} of {total} failing	{total} 个中有 {failed} 个失败
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	684	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	701	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	712	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	721	msg`		{pending} of {total} running	{total} 个中有 {pending} 个正在运行
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	723	msg()		All checks passed	所有检查均已通过
+G3	apps/web/src/components/pullRequest/pullRequestPresentation.tsx	724	msg`		{passed} of {total} passing	{total} 个中有 {passed} 个通过
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	88	msg()		Merge requested	已请求合并
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	89	msg()		Marked ready for review	已标记为可审查
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	90	msg()		Converted to draft	已转为草稿
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	92	msg`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} closed	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	102	msg`		{}, { mr: "Merge request", cr: "Change request", other: "Pull request", }, )} reopened	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	111	msg()		Branch updated with the base branch	已用基础分支更新分支
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	112	msg()		Auto-merge enabled	已启用自动合并
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	113	msg()		Auto-merge disabled	已停用自动合并
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	115	msg`		Revert {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} opened	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	124	msg()		Branch deleted	已删除分支
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	125	msg()		Workflows approved	已批准工作流
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	130	msg`		Could not merge this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	139	msg()		Could not mark this ready for review	无法将其标记为可审查
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	140	msg()		Could not convert this to a draft	无法将其转为草稿
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	142	msg`		Could not close this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	152	msg`		Could not reopen this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	161	msg()		Could not update this branch	无法更新此分支
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	162	msg()		Could not enable auto-merge	无法开启自动合并
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	163	msg()		Could not disable auto-merge	无法关闭自动合并
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	165	msg`		Could not open a revert {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	174	msg()		Could not delete this branch	无法删除此分支
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	175	msg()		Could not approve workflows	无法批准工作流
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	180	msg()		The host refused the merge. Check that you have write access, that the checks it requires have passed, and that the branch is not conflicting.	托管平台拒绝了合并。请确认你有写入权限、其要求的检查已通过，且分支没有冲突。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	184	msg()		The host refused it. Check that you have write access to this repository.	托管平台拒绝了该操作。请确认你对此仓库有写入权限。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	185	msg()		The host refused it. Check that you have write access to this repository.	托管平台拒绝了该操作。请确认你对此仓库有写入权限。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	186	msg()		The host refused it. Check that you have write access, or that you opened it.	托管平台拒绝了该操作。请确认你有写入权限，或该项由你创建。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	188	msg()		The host refused it. Check that you have write access, and that the branch still exists.	托管平台拒绝了该操作。请确认你有写入权限，且分支仍然存在。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	191	msg()		The host refused it. Check that you have write access, and that the base branch has not diverged in a way the host cannot merge.	托管平台拒绝了此操作。请确认你有写入权限，且基础分支没有以托管平台无法合并的方式分叉。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	196	msg()		The host refused it. Check that auto-merge is enabled for this repository and that you have write access.	托管平台拒绝了此操作。请确认此仓库已允许自动合并，且你有写入权限。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	201	msg()		The host refused it. Check that you have write access to this repository.	托管平台拒绝了该操作。请确认你对此仓库有写入权限。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	204	msg`		The host refused it. Check that you have write access and that this {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} was merged on the host.	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	214	msg()		The host refused it. Check that you have write access to the source repository and that the branch has not moved since this page loaded.	托管平台拒绝了该操作。请确认你对源仓库有写入权限，且分支在此页面加载后没有变动。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	219	msg()		The host refused it. Check that you have Actions write access and that these workflow runs are still awaiting approval.	托管平台拒绝了该操作。请确认你有 Actions 的写入权限，且这些工作流运行仍在等待批准。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	347	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	356	msg`		{}, { one: part	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	496	msg()		Could not open a thread	无法打开会话
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	497	msg()		Try again from the project, or open a thread first.	请从项目中重试，或先打开一个会话。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	503	msg()		Asked in a thread	已在会话中提问
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	506	msg()		The question is in the composer. Read it over, then send.	问题已在输入框中。请检查后发送。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	508	msg`		The {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} is in the composer. Type your question, then send.	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	533	msg`		Preparing the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout...	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	560	msg()		Could not open a thread for the checkout	无法为工作副本打开会话
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	561	msg()		Try again from the project, or open a thread first.	请从项目中重试，或先打开一个会话。
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	591	msg`		Could not prepare the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} checkout	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	612	msg()		Checked out	已检出
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	612	msg()		Checked out here	已在此检出
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	616	msg`		This repository is on the {}, { mr: "merge request", cr: "change request", other: "pull request", }, )}'s branch, with a thread open on it.	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	626	msg`		The {}, { mr: "merge request", cr: "change request", other: "pull request", }, )} is in its own worktree, with a thread open on it.	
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	646	msg()		Checkout ready	工作副本已就绪
+G3	apps/web/src/components/pullRequest/usePullRequestActions.ts	647	msg()		The task is in the composer. Read it over, then send.	任务已在输入框中。请检查后发送。
+G6	apps/web/src/components/DiffWorkerPoolProvider.tsx	106	<T>		Loading code...	正在加载代码…
+G6	apps/web/src/components/diffs/DiffCommentAnnotation.tsx	105	gt`		Delete comment	删除评论
+G6	apps/web/src/components/diffs/DiffCommentAnnotation.tsx	161	gt`		Add a comment…	添加评论…
+G6	apps/web/src/components/diffs/DiffCommentAnnotation.tsx	162	gt`		Comment on lines {rangeLabel}	评论第 {rangeLabel} 行
+G6	apps/web/src/components/diffs/DiffCommentAnnotation.tsx	183	gt`		{shortcut} to send	{shortcut} 发送
+G6	apps/web/src/components/diffs/DiffCommentAnnotation.tsx	187	<T>		Cancel	取消
+G6	apps/web/src/components/diffs/DiffCommentAnnotation.tsx	209	gt({})`	verb, submit button	Comment	评论
+G6	apps/web/src/components/diffs/DiffFileTree.tsx	239	<T>		Files	文件
+G6	apps/web/src/components/diffs/DiffFileTree.tsx	251	gt`		Collapse all folders	折叠全部文件夹
+G6	apps/web/src/components/diffs/DiffFileTree.tsx	251	gt`		Expand all folders	展开全部文件夹
+G6	apps/web/src/components/diffs/DiffFileTree.tsx	258	gt`		Collapse all folders	折叠全部文件夹
+G6	apps/web/src/components/diffs/DiffFileTree.tsx	258	gt`		Expand all folders	展开全部文件夹
+G6	apps/web/src/components/diffs/StyledDiffCodeView.tsx	242	gt({})`	diff line, read by screen readers	Removed	已删除
+G6	apps/web/src/components/diffs/StyledDiffCodeView.tsx	245	gt({})`	diff line, read by screen readers	Added	已添加
+G6	apps/web/src/lib/diffFileContents.ts	133	msg()		This file changed since the diff was loaded. Refresh the diff to expand it.	加载差异后此文件已更改。刷新差异后再展开。
+G6	apps/web/src/lib/diffRendering.ts	354	msg()		Unsupported diff format. Showing raw patch.	不支持的差异格式，正在显示原始补丁。
+G6	apps/web/src/lib/diffRendering.ts	360	msg()		Failed to parse patch. Showing raw patch.	无法解析补丁，正在显示原始补丁。
