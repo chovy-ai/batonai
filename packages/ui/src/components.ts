@@ -383,6 +383,10 @@ export {
   type ConversationSidebarGroupProps,
 } from './components/conversation-sidebar/conversation-sidebar-group';
 export {
+  ConversationSidebarHeader,
+  type ConversationSidebarHeaderProps,
+} from './components/conversation-sidebar/conversation-sidebar-header';
+export {
   type ConversationRowStatus,
   ConversationSidebarRow,
   type ConversationSidebarRowLabels,

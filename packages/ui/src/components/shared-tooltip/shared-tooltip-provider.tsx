@@ -130,10 +130,7 @@ export const SharedTooltipProvider = memo(function SharedTooltipProvider({
     };
   }, [activeAnchor, popupId]);
 
-  const api = useMemo<SharedTooltipApi>(
-    () => ({ open, close, holdOpen, activeAnchor }),
-    [activeAnchor],
-  );
+  const api = useMemo<SharedTooltipApi>(() => ({ open, close, holdOpen }), []);
 
   return (
     <SharedTooltipContext.Provider value={api}>

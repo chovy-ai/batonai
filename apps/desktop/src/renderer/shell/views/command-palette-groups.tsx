@@ -1,3 +1,4 @@
+import { formatRelativeTime } from '@batonai/ui/format';
 import { MessageSquare } from '@batonai/ui/icons';
 import {
   type BuildCommandPaletteGroupsInput,
@@ -13,12 +14,17 @@ export function buildCommandPaletteGroups(input: BuildCommandPaletteGroupsInput)
   readonly groups: readonly PaletteGroup[];
   readonly searchGroups: readonly PaletteGroup[];
 } {
-  const { list, navigate, t } = input;
+  const { list, navigate, activeConversationId, t } = input;
   const projectById = new Map(list.model.projects.map((project) => [project.id, project]));
+  const activeProjectId = activeConversationId
+    ? list.model.conversations.find((item) => item.conversationId === activeConversationId)
+        ?.projectId
+    : undefined;
   const newInProjects: PaletteItem[] = list.model.visibleProjects.map((project) => ({
     id: `new-in:${project.id}`,
     kind: 'action',
     title: project.title,
+    subtitle: project.id === activeProjectId ? t('commandCurrentProject') : undefined,
     description: project.path,
     projectIconDataUrl: project.iconDataUrl ?? '',
     onSelect: () => void navigate(`/draft/${list.createDraft(project.id).draftId}`),
@@ -29,11 +35,15 @@ export function buildCommandPaletteGroups(input: BuildCommandPaletteGroupsInput)
     .filter((item) => !item.parentSessionId)
     .map((conv) => {
       const project = conv.projectId ? projectById.get(conv.projectId) : undefined;
+      const timestampSource = conv.lastTurnSentAt ?? conv.updatedAt;
+      const timestamp = timestampSource ? formatRelativeTime(timestampSource) : undefined;
       return {
         id: `conv:${conv.conversationId}`,
         kind: 'conversation',
         title: conv.title.trim() || t('untitledConversation'),
-        description: project?.title ?? conv.cwd,
+        subtitle: project?.title,
+        description: project ? undefined : conv.cwd,
+        timestamp,
         searchTerms: [conv.lastMessagePreview, conv.cwd, project?.title ?? ''].filter(Boolean),
         archived: conv.archived,
         archivedLabel: t('commandArchivedBadge'),

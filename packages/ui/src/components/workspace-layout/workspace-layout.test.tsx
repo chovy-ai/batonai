@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { act } from 'react';
 import { expect, it, vi } from 'vitest';
 import { renderUi } from '../../test-support/render-ui';
+import { computeMatchSegments } from './command-palette-matcher';
 import { WorkspaceCommandPalette } from './workspace-command-palette';
 import { WorkspaceConnectionBadge } from './workspace-connection-badge';
 import { WorkspaceRightPanel } from './workspace-right-panel';
@@ -127,16 +129,34 @@ it('renders dynamic WorkspaceRightPanel surfaces, empty launcher, and maximized 
   );
 });
 
-it('renders WorkspaceConnectionBadge with semantic status attribute', async () => {
-  const { container } = await renderUi(
-    <WorkspaceConnectionBadge status="connected" label="本地服务已连接" />,
-  );
-  const badge = container.querySelector('[data-slot="workspace-connection-badge"]');
-  assert(badge);
-  expect(badge.getAttribute('data-status')).toBe('connected');
+it('renders WorkspaceConnectionBadge for all semantic states including tooltip and ping ring', async () => {
+  const states = [
+    { status: 'connected' as const, label: 'Connected', ping: false },
+    { status: 'connecting' as const, label: 'Connecting…', ping: true },
+    { status: 'reconnecting' as const, label: 'Reconnecting…', ping: true },
+    { status: 'disconnected' as const, label: 'Disconnected', ping: false },
+    { status: 'error' as const, label: 'Auth error', ping: false },
+  ];
+
+  for (const entry of states) {
+    const { container } = await renderUi(
+      <WorkspaceConnectionBadge
+        status={entry.status}
+        label={entry.label}
+        tooltip={`Details: ${entry.label}`}
+      />,
+    );
+    const badge = container.querySelector('[data-slot="workspace-connection-badge"]');
+    assert(badge);
+    expect(badge.getAttribute('data-status')).toBe(entry.status);
+    expect(badge.getAttribute('role')).toBe('status');
+    expect(badge.getAttribute('tabindex')).toBe('0');
+    const ping = badge.querySelector('.motion-safe\\:animate-status-ping');
+    expect(Boolean(ping)).toBe(entry.ping);
+  }
 });
 
-it('filters WorkspaceCommandPalette with > command mode and opens submenus', async () => {
+it('filters WorkspaceCommandPalette with > command mode, opens submenus, and restores parent query on Escape', async () => {
   const onSelectTheme = vi.fn();
   const onOpenChange = vi.fn();
   const { container } = await renderUi(
@@ -160,9 +180,16 @@ it('filters WorkspaceCommandPalette with > command mode and opens submenus', asy
                   label: 'Theme',
                   items: [
                     {
+                      id: 'theme:disabled',
+                      kind: 'action',
+                      title: 'Disabled theme',
+                      disabled: true,
+                    },
+                    {
                       id: 'theme:dark',
                       kind: 'action',
                       title: 'Dark',
+                      selected: true,
                       onSelect: onSelectTheme,
                     },
                   ],
@@ -185,6 +212,7 @@ it('filters WorkspaceCommandPalette with > command mode and opens submenus', asy
       ]}
       labels={{
         placeholder: 'Search…',
+        clear: 'Clear search',
         emptyTitle: 'Empty',
         emptyDescription: 'No results',
         back: 'Back',
@@ -196,10 +224,46 @@ it('filters WorkspaceCommandPalette with > command mode and opens submenus', asy
   );
 
   const root = container.ownerDocument;
+  const clearBtn = root.querySelector<HTMLButtonElement>('button[aria-label="Clear search"]');
+  assert(clearBtn);
+
   const items = Array.from(
-    root.querySelectorAll<HTMLButtonElement>('[data-slot="command-palette-item"]'),
+    root.querySelectorAll<HTMLElement>('[data-slot="command-palette-item"]'),
   );
   expect(items).toHaveLength(1);
   expect(items[0]?.textContent).toContain('Change theme');
-  items[0]?.click();
+
+  await act(async () => {
+    items[0]?.click();
+  });
+
+  const breadcrumbs = root.querySelector('[data-slot="command-palette-breadcrumbs"]');
+  assert(breadcrumbs);
+  expect(breadcrumbs.textContent).toContain('Theme');
+
+  const submenuItems = Array.from(
+    root.querySelectorAll<HTMLElement>('[data-slot="command-palette-item"]'),
+  );
+  expect(submenuItems).toHaveLength(2);
+  expect(submenuItems[0]?.getAttribute('aria-disabled')).toBe('true');
+  expect(submenuItems[1]?.getAttribute('data-active')).toBe('true');
+
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]');
+  assert(input);
+  await act(async () => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+  });
+  expect(input.value).toBe('> theme');
+  expect(onOpenChange).not.toHaveBeenCalled();
+});
+
+it('computes both exact and fuzzy subsequence match highlight segments without wide noise', () => {
+  const exact = computeMatchSegments('Refactor OAuth token', 'oauth');
+  expect(exact.some((part) => part.matched && part.text === 'OAuth')).toBe(true);
+
+  const fuzzy = computeMatchSegments('Change theme', 'ct');
+  expect(fuzzy.filter((part) => part.matched).map((part) => part.text)).toEqual(['C', 't']);
+
+  const noisy = computeMatchSegments('Audit command palette keyboard navigation', 'baton');
+  expect(noisy.some((part) => part.matched)).toBe(false);
 });

@@ -6,6 +6,7 @@ import {
   type ConversationSidebarGroupProps,
   type ConversationSidebarRowLabels,
 } from '@batonai/ui/components';
+import { Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IConversationListService } from '../conversation-list/conversation-list.interface';
 import { conversationListMessages } from './conversation-list-i18n';
@@ -46,6 +47,9 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
   const handleToggleSection = usePersistCallback((id: string) => list.toggleSection(id));
   const handleShowMoreArchived = usePersistCallback(() => list.showMoreArchived());
   const handleClearFilter = usePersistCallback(() => list.clearProjectFilter());
+  const handleAddProject = usePersistCallback(() => {
+    void list.addProject();
+  });
   const handleDropConversation = usePersistCallback(
     (conversationId: string, zone: DropZoneKind) => {
       const target = model.conversations.find((item) => item.conversationId === conversationId);
@@ -81,6 +85,7 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
     model.pinnedConversations.length > 0 ||
     model.projectGroups.some((group) => group.totalCount > 0);
   const hasProjectFilter = model.selectedProjectIds.length > 0;
+  const hasNoProjects = model.visibleProjects.length === 0;
 
   return (
     <>
@@ -123,13 +128,35 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
       )}
 
       {!hasActiveRows ? (
-        <div className="flex flex-col items-center gap-2 px-3 py-6 text-center text-xs text-sidebar-muted-foreground/80">
-          <span>{hasProjectFilter ? t('emptyFiltered') : t('empty')}</span>
-          {hasProjectFilter ? (
-            <Button variant="outline" size="xs" onClick={handleClearFilter}>
-              {t('showAllProjects')}
-            </Button>
-          ) : null}
+        <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-sidebar-muted-foreground">
+          {hasNoProjects ? (
+            <>
+              <span>{t('noProjectsYet')}</span>
+              <Button
+                variant="ghost-muted"
+                size="xs"
+                onClick={handleAddProject}
+                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+              >
+                <Plus className="size-3" aria-hidden />
+                {t('addProject')}
+              </Button>
+            </>
+          ) : hasProjectFilter ? (
+            <>
+              <span>{t('emptyFiltered')}</span>
+              <Button
+                variant="ghost-muted"
+                size="xs"
+                onClick={handleClearFilter}
+                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+              >
+                {t('showAllProjects')}
+              </Button>
+            </>
+          ) : (
+            <span>{t('empty')}</span>
+          )}
         </div>
       ) : null}
 

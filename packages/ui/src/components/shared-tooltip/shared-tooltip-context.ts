@@ -20,7 +20,6 @@ export interface SharedTooltipApi {
   readonly open: (state: SharedTooltipState, options?: { readonly immediate?: boolean }) => void;
   readonly close: (anchor?: HTMLElement, options?: { readonly immediate?: boolean }) => void;
   readonly holdOpen: () => void;
-  readonly activeAnchor: HTMLElement | null;
 }
 
 export const SharedTooltipContext = createContext<SharedTooltipApi | null>(null);

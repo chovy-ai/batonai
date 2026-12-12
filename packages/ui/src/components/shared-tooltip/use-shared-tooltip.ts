@@ -22,21 +22,23 @@ export function useSharedTooltip(
   existing?: SharedTooltipTriggerHandlers,
 ): SharedTooltipTriggerHandlers {
   const api = useContext(SharedTooltipContext);
+  const apiRef = useRef(api);
+  apiRef.current = api;
   const anchorRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!content && api && anchorRef.current) {
-      api.close(anchorRef.current, { immediate: true });
+    if (!content && apiRef.current && anchorRef.current) {
+      apiRef.current.close(anchorRef.current, { immediate: true });
     }
-  }, [api, content]);
+  }, [content]);
 
   useEffect(
     () => () => {
-      if (api && anchorRef.current) {
-        api.close(anchorRef.current, { immediate: true });
+      if (apiRef.current && anchorRef.current) {
+        apiRef.current.close(anchorRef.current, { immediate: true });
       }
     },
-    [api],
+    [],
   );
 
   const onMouseEnter = usePersistCallback((event: MouseEvent<HTMLElement>) => {

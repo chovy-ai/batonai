@@ -1,66 +1,66 @@
-import { type ChangeEvent, memo, useMemo, useState } from 'react';
+import { type ChangeEvent, type KeyboardEvent, memo, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check, Folder, FolderPlus } from '../../icons';
-import { Button } from '../button/button';
 import { Combobox } from '../combobox/combobox';
-import { ComboboxEmpty } from '../combobox/combobox-empty';
-import { ComboboxItem } from '../combobox/combobox-item';
 import { ComboboxList } from '../combobox/combobox-list';
 import { ComboboxPopup } from '../combobox/combobox-popup';
 import { ComboboxSearchInput } from '../combobox/combobox-search-input';
 import { ComboboxTrigger } from '../combobox/combobox-trigger';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { SidebarMenuButton } from '../sidebar/sidebar-menu-button';
 import {
   ConversationProjectFilterItem,
-  hasShiftKey,
+  renderProjectFilterActionRows,
   renderProjectTriggerIcon,
-  type SidebarProjectOption,
 } from './conversation-project-filter-item';
+import {
+  ADD_PROJECT_ITEM_VALUE,
+  ALL_PROJECTS_ITEM_VALUE,
+  type ConversationProjectFilterProps,
+  hasShiftKey,
+  isProjectOptionKey,
+  orderProjectsWhileOpen,
+  POPUP_COLLISION_AVOIDANCE,
+  sortProjectsPinnedFirst,
+} from './conversation-project-filter-logic';
 
-export interface ConversationProjectFilterLabels {
-  readonly filterProjects: string;
-  readonly allProjects: string;
-  readonly addProject: string;
-  readonly searchProjectsPlaceholder?: string;
-  readonly noProjectsFound?: string;
-  readonly pinProject?: string;
-  readonly unpinProject?: string;
-  readonly multiSelectHint?: string;
-}
-
-export interface ConversationProjectFilterProps {
-  readonly projects: readonly SidebarProjectOption[];
-  readonly selectedProjectIds: readonly string[];
-  readonly labels: ConversationProjectFilterLabels;
-  readonly onSelectProject: (projectId: string, multi: boolean) => void;
-  readonly onSelectAll: () => void;
-  readonly onTogglePinProject?: (projectId: string) => void;
-  readonly onAddProject: () => void;
-}
+export type {
+  ConversationProjectFilterLabels,
+  ConversationProjectFilterProps,
+} from './conversation-project-filter-logic';
 
 export const ConversationProjectFilter = memo(function ConversationProjectFilter({
   projects,
   selectedProjectIds,
   labels,
+  defaultOpen = false,
   onSelectProject,
   onSelectAll,
   onTogglePinProject,
   onAddProject,
 }: ConversationProjectFilterProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [query, setQuery] = useState('');
+  const [openOrderIds, setOpenOrderIds] = useState<readonly string[] | null>(() =>
+    defaultOpen ? sortProjectsPinnedFirst(projects).map((project) => project.id) : null,
+  );
+  const highlightedKeyRef = useRef<string | undefined>(undefined);
   const selectedSet = useMemo(() => new Set(selectedProjectIds), [selectedProjectIds]);
   const selectedProjects = useMemo(
     () => projects.filter((project) => selectedSet.has(project.id)),
     [projects, selectedSet],
   );
-  const filteredProjects = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    const matched = normalized
-      ? projects.filter((project) => project.title.toLowerCase().includes(normalized))
-      : projects;
-    return [...matched].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
-  }, [projects, query]);
+  const orderedProjects = useMemo(
+    () => orderProjectsWhileOpen(projects, open, openOrderIds),
+    [open, openOrderIds, projects],
+  );
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredProjects = useMemo(
+    () =>
+      normalizedQuery
+        ? orderedProjects.filter((project) => project.title.toLowerCase().includes(normalizedQuery))
+        : orderedProjects,
+    [normalizedQuery, orderedProjects],
+  );
 
   const handleOpenChange = usePersistCallback(
     (nextOpen: boolean, details?: { reason?: string; event?: Event }) => {
@@ -68,59 +68,75 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
         return;
       }
       setOpen(nextOpen);
-      if (!nextOpen) {
+      if (nextOpen) {
+        setOpenOrderIds(sortProjectsPinnedFirst(projects).map((project) => project.id));
+      } else {
         setQuery('');
+        setOpenOrderIds(null);
+        highlightedKeyRef.current = undefined;
       }
     },
   );
-  const handleQueryChange = usePersistCallback((e: ChangeEvent<HTMLInputElement>) =>
-    setQuery(e.target.value),
+  const handleQueryChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) =>
+    setQuery(event.target.value),
   );
-  const handleValueChange = usePersistCallback(
-    (value: string | null, details?: { event?: Event }) => {
-      if (!value) {
-        return;
-      }
-      if (value === '__all__') {
-        onSelectAll();
-        setOpen(false);
-        return;
-      }
-      const multi = hasShiftKey(details?.event);
-      onSelectProject(value, multi);
-      if (!multi) {
-        setOpen(false);
-      }
-    },
-  );
-  const handleAddProject = usePersistCallback(() => {
-    setOpen(false);
-    onAddProject();
+  const handleItemHighlighted = usePersistCallback((value: string | undefined) => {
+    highlightedKeyRef.current = value;
   });
+  const handleSearchKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.key === 'Process' || event.keyCode === 229) {
+      return;
+    }
+    const key = highlightedKeyRef.current;
+    if (event.shiftKey && event.key === 'Enter' && isProjectOptionKey(key)) {
+      event.preventDefault();
+      onSelectProject(key, true);
+    }
+  });
+  const handleValueChange = usePersistCallback((rawValue: unknown, details?: { event?: Event }) => {
+    const value = typeof rawValue === 'string' ? rawValue : null;
+    if (!value) {
+      return;
+    }
+    if (value === ADD_PROJECT_ITEM_VALUE) {
+      setOpen(false);
+      setQuery('');
+      onAddProject();
+      return;
+    }
+    if (value === ALL_PROJECTS_ITEM_VALUE) {
+      onSelectAll();
+      setOpen(false);
+      return;
+    }
+    const multi = hasShiftKey(details?.event);
+    onSelectProject(value, multi);
+    if (!multi) {
+      setOpen(false);
+    }
+  });
+
   const tooltipLabel =
     selectedProjects.length === 0
       ? labels.filterProjects
-      : selectedProjects.map((project) => project.title).join(', ');
+      : `${labels.filterProjects}: ${selectedProjects.map((project) => project.title).join(', ')}`;
   const triggerButton = useMemo(
     () => (
-      <Button
-        variant={selectedProjects.length > 0 ? 'secondary' : 'ghost-muted'}
-        size="icon-sm"
-        aria-label={labels.filterProjects}
-        className="relative size-7"
-      >
+      <SidebarMenuButton size="icon" aria-label={tooltipLabel} className="relative size-7 shrink-0">
         {renderProjectTriggerIcon(selectedProjects)}
-      </Button>
+      </SidebarMenuButton>
     ),
-    [labels.filterProjects, selectedProjects],
+    [selectedProjects, tooltipLabel],
   );
   const pinLabel = labels.pinProject ?? labels.filterProjects;
   const unpinLabel = labels.unpinProject ?? labels.filterProjects;
+  const isFiltering = normalizedQuery.length > 0;
 
   return (
     <Combobox
       open={open}
       onOpenChange={handleOpenChange}
+      onItemHighlighted={handleItemHighlighted}
       value={null}
       onValueChange={handleValueChange}
       autoHighlight
@@ -129,24 +145,28 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
       <SharedTooltipTrigger label={tooltipLabel} side="bottom">
         <ComboboxTrigger render={triggerButton} />
       </SharedTooltipTrigger>
-      <ComboboxPopup align="start" className="w-60">
+      <ComboboxPopup
+        align="start"
+        aria-label={labels.filterProjects}
+        collisionAvoidance={POPUP_COLLISION_AVOIDANCE}
+        className="w-72 max-w-(--available-width) overflow-hidden"
+      >
         <ComboboxSearchInput
           value={query}
           onChange={handleQueryChange}
+          onKeyDown={handleSearchKeyDown}
           placeholder={labels.searchProjectsPlaceholder ?? labels.filterProjects}
         />
-        <ComboboxList scrollAreaClassName="max-h-64">
-          <ComboboxItem
-            value="__all__"
-            selectedFill={false}
-            data-selected={selectedProjectIds.length === 0 || undefined}
-          >
-            <Folder className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 truncate">{labels.allProjects}</span>
-            {selectedProjectIds.length === 0 ? (
-              <Check className="size-3.5 shrink-0 text-primary" aria-hidden />
-            ) : null}
-          </ComboboxItem>
+        <ComboboxList scrollAreaClassName="max-h-72" aria-multiselectable="true">
+          {!isFiltering
+            ? renderProjectFilterActionRows(
+                ADD_PROJECT_ITEM_VALUE,
+                ALL_PROJECTS_ITEM_VALUE,
+                labels.addProject,
+                labels.allProjects,
+                selectedProjectIds.length === 0,
+              )
+            : null}
           {filteredProjects.map((project) => (
             <ConversationProjectFilterItem
               key={project.id}
@@ -157,25 +177,12 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
               onTogglePin={onTogglePinProject}
             />
           ))}
-          {filteredProjects.length === 0 && query.trim() ? (
-            <ComboboxEmpty>{labels.noProjectsFound ?? labels.filterProjects}</ComboboxEmpty>
-          ) : null}
-        </ComboboxList>
-        <div className="border-t border-border/70 p-1">
-          <button
-            type="button"
-            onClick={handleAddProject}
-            className="flex h-7 w-full cursor-pointer items-center gap-2 rounded-sm px-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground"
-          >
-            <FolderPlus className="size-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{labels.addProject}</span>
-          </button>
-          {labels.multiSelectHint ? (
-            <div className="px-2 pt-1 text-2xs text-muted-foreground/75">
-              {labels.multiSelectHint}
+          {filteredProjects.length === 0 && isFiltering ? (
+            <div className="p-2 text-center text-sm text-muted-foreground" role="status">
+              {labels.noProjectsFound ?? labels.filterProjects}
             </div>
           ) : null}
-        </div>
+        </ComboboxList>
       </ComboboxPopup>
     </Combobox>
   );

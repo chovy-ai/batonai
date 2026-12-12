@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useLocale, usePersistCallback } from '@batonai/ui';
+import { formatShortcut, useLocale, usePersistCallback } from '@batonai/ui';
 import { ConversationSidebarShell } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
@@ -7,7 +7,8 @@ import { IConversationListService } from '../conversation-list/conversation-list
 import {
   buildDraftViews,
   buildJumpIndexMap,
-  formatCompactRelativeTime,
+  buildSearchResultItems,
+  pushRecentSearchQuery,
   useSharedMinuteTick,
   useSharedSecondTick,
 } from './conversation-sidebar-format';
@@ -37,6 +38,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
   const { model } = list;
 
   const [deleteTargetId, setDeleteTargetId] = useState<string | undefined>(undefined);
+  const [recentSearchQueries, setRecentSearchQueries] = useState<readonly string[]>([]);
   const hasRunning = model.conversations.some(
     (item) => item.status === 'running' && !item.archived,
   );
@@ -69,32 +71,23 @@ export const ConversationSidebar = observer(function ConversationSidebar({
   );
   const searchResultItems = useMemo(
     () =>
-      model.searchResults.map((result) => ({
-        id: result.conversation.conversationId,
-        title: result.conversation.title,
-        projectTitle: result.projectTitle,
-        projectIconDataUrl: result.projectIconDataUrl,
-        matchLabel:
-          result.matchField === 'preview'
-            ? t('matchPreview')
-            : result.matchField === 'cwd'
-              ? t('matchCwd')
-              : undefined,
-        matchSnippet: result.matchSnippet,
-        timestamp: formatCompactRelativeTime(
-          result.conversation.lastTurnSentAt ?? result.conversation.updatedAt,
-          minuteNow,
-          locale,
-        ),
-        archived: result.conversation.archived,
-        active: model.activeConversationId === result.conversation.conversationId,
-      })),
+      buildSearchResultItems(model.searchResults, model.activeConversationId, minuteNow, locale, {
+        matchPreview: t('matchPreview'),
+        matchCwd: t('matchCwd'),
+      }),
     [locale, minuteNow, model.activeConversationId, model.searchResults, t],
   );
   const handleSelectConversation = usePersistCallback((conversationId: string) => {
     list.setActiveSelection({ conversationId });
     void list.markCompletionRead(conversationId);
     onOpenConversation(conversationId);
+  });
+  const handleSelectSearchResult = usePersistCallback((conversationId: string) => {
+    setRecentSearchQueries((prev) => pushRecentSearchQuery(prev, model.searchQuery));
+    handleSelectConversation(conversationId);
+  });
+  const handleClearSearchHistory = usePersistCallback(() => {
+    setRecentSearchQueries([]);
   });
   const handleSelectDraft = usePersistCallback((draftId: string) => {
     list.setActiveSelection({ draftId });
@@ -162,19 +155,23 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     }),
     [deleteTarget?.title, deleteTargetId, t],
   );
+  const newConversationShortcutLabel = useMemo(() => formatShortcut(['Mod', 'n']), []);
 
   return (
     <ConversationSidebarShell
       searchQuery={model.searchQuery}
+      recentSearchQueries={recentSearchQueries}
       projects={projectOptions}
       selectedProjectIds={model.selectedProjectIds}
+      newConversationShortcutLabel={newConversationShortcutLabel}
       searchResults={searchResultItems}
       drafts={draftViews}
       showJumpHints={showJumpHints}
       deleteDialog={deleteDialog}
       labels={shellLabels}
       onSearchChange={handleSearchChange}
-      onSelectSearchResult={handleSelectConversation}
+      onClearSearchHistory={handleClearSearchHistory}
+      onSelectSearchResult={handleSelectSearchResult}
       onSelectProjectFilter={handleSelectProjectFilter}
       onTogglePinProject={handleTogglePinProject}
       onAddProject={handleAddProject}

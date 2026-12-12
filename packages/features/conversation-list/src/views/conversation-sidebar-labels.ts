@@ -18,6 +18,8 @@ export function useConversationSidebarLabels() {
       addProject: t('addProject'),
       searchPlaceholder: t('searchPlaceholder'),
       clearSearch: t('clearSearch'),
+      recentSearches: t('recentSearches'),
+      clearSearchHistory: t('clearSearchHistory'),
       filterProjects: t('filterProjects'),
       allProjects: t('allProjects'),
       searchProjectsPlaceholder: t('searchProjectsPlaceholder'),
