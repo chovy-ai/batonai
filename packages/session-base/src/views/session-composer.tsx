@@ -8,6 +8,7 @@ import {
   ComposerEditor,
   ComposerShell,
   ComposerTriggerMenu,
+  type ImageLightboxItem,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useMemo } from 'react';
@@ -19,6 +20,7 @@ import { SessionInteractionCard } from './session-interaction-card';
 import { useComposerTriggers } from './use-composer-triggers';
 import {
   buildComposerLabels,
+  buildComposerPrimaryActions,
   type SessionComposerPreferences,
   type SessionComposerSubmitPayload,
   useSessionComposerActions,
@@ -31,6 +33,7 @@ export interface SessionComposerProps {
   readonly leadingControls?: ReactNode;
   readonly trailingControls?: ReactNode;
   readonly contextStrip?: ReactNode;
+  readonly attachedDrawers?: ReactNode;
   readonly composerPreferences?: SessionComposerPreferences;
   readonly citationAnchor?: {
     readonly citationId: string;
@@ -38,6 +41,7 @@ export interface SessionComposerProps {
   };
   readonly onJumpToCitation?: (citation: AssistantCitation) => void;
   readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
+  readonly onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void;
   readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
   readonly placeholder?: string;
   readonly cwd?: string;
@@ -53,10 +57,12 @@ export const SessionComposer = observer(function SessionComposer({
   leadingControls,
   trailingControls,
   contextStrip,
+  attachedDrawers,
   composerPreferences = DEFAULT_PREFERENCES,
   citationAnchor,
   onJumpToCitation,
   onPreviewImage,
+  onPreviewGallery,
   onSubmitOverride,
   placeholder,
   cwd,
@@ -74,6 +80,8 @@ export const SessionComposer = observer(function SessionComposer({
     model,
     onSubmitOverride,
     composerPreferences.runningAction,
+    onPreviewImage,
+    onPreviewGallery,
   );
   const docked = findDockedInteraction(model);
   const dockedEntry = useMemo(() => toInteractionEntry(docked), [docked]);
@@ -98,23 +106,17 @@ export const SessionComposer = observer(function SessionComposer({
   ) : undefined;
   const primaryActions = trailingControls
     ? undefined
-    : {
-        isRunning: model.isRunning,
-        runId: model.activeTurnId,
-        canSend: model.canSend,
-        isEditing: Boolean(model.editingSubmissionId),
-        isSending: model.isSending,
-        runningAction: composerPreferences.runningAction,
-        labels: labels.primary,
+    : buildComposerPrimaryActions(model, composerPreferences.runningAction, labels.primary, {
         onSubmit: actions.handleSubmit,
         onAlternateSubmit: actions.handleAlternateSubmit,
         onInterrupt: actions.handleInterrupt,
-      };
+      });
 
   return (
     <ComposerShell
       cwd={cwd ?? model.cwd}
       contextStrip={contextStrip}
+      attachedDrawers={attachedDrawers}
       onDropFiles={actions.handleSelectFiles}
       editBanner={editBanner}
       quoteBanner={quoteBanner}
@@ -156,7 +158,9 @@ export const SessionComposer = observer(function SessionComposer({
             removeLabel={t('removeAttachment')}
             retryLabel={t('retryUpload')}
             onRemove={actions.handleRemoveAttachment}
-            onPreviewImage={onPreviewImage}
+            onPreviewImage={
+              onPreviewGallery || onPreviewImage ? actions.handlePreviewAttachmentImage : undefined
+            }
             onRetryUpload={actions.handleRetryUpload}
           />
         </>

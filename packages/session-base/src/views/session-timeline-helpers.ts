@@ -6,11 +6,35 @@ import {
   type TimelineViewportHandle,
   triggerAssistantCitationPulse,
 } from '@batonai/ui/components';
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useEffect, useState } from 'react';
 import type { ISessionBaseService, TimelineEntry } from '../session-base/session-base.interface';
+
+export function computeAutoFollowKey(entries: readonly TimelineEntry[]): string {
+  const lastEntry = entries.at(-1);
+  const tailLen = lastEntry?.kind === 'assistant_text' ? (lastEntry.item.text?.length ?? 0) : 0;
+  return `${entries.length}:${lastEntry?.id ?? ''}:${tailLen}`;
+}
+
+export function buildTimelineLabels(t: (key: never) => string) {
+  const tr = t as unknown as (key: string) => string;
+  return {
+    viewport: {
+      loadOlder: tr('loadOlder'),
+      loadingOlder: tr('loadingOlder'),
+      jumpToBottom: tr('jumpToBottom'),
+    },
+    find: {
+      placeholder: tr('findPlaceholder'),
+      previous: tr('findPrevious'),
+      next: tr('findNext'),
+      close: tr('findClose'),
+    },
+  };
+}
 
 export function buildMinimapItems(
   entries: readonly TimelineEntry[],
+  rowIndexOffset = 0,
 ): readonly TimelineMinimapItem[] {
   const result: TimelineMinimapItem[] = [];
   for (let i = 0; i < entries.length; i += 1) {
@@ -28,9 +52,41 @@ export function buildMinimapItems(
         assistantText = next.item.text.trim();
       }
     }
-    result.push({ id: entry.id, rowIndex: i, userText: entry.message.text.trim(), assistantText });
+    result.push({
+      id: entry.id,
+      rowIndex: i + rowIndexOffset,
+      userText: entry.message.text.trim(),
+      assistantText,
+    });
   }
   return result;
+}
+
+export function useTimelineSideGutter(scrollEl: HTMLDivElement | null): number {
+  const [sideGutter, setSideGutter] = useState(64);
+
+  useEffect(() => {
+    if (!scrollEl || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const measure = () => {
+      const viewportWidth = scrollEl.clientWidth || scrollEl.getBoundingClientRect().width;
+      const contentEl = scrollEl.firstElementChild as HTMLElement | null;
+      const contentWidth = contentEl ? contentEl.getBoundingClientRect().width : viewportWidth;
+      if (viewportWidth > 0) {
+        setSideGutter(Math.max(0, (viewportWidth - contentWidth) / 2));
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scrollEl);
+    if (scrollEl.firstElementChild) {
+      observer.observe(scrollEl.firstElementChild);
+    }
+    return () => observer.disconnect();
+  }, [scrollEl]);
+
+  return sideGutter;
 }
 
 export interface UseSessionTimelineActionsInput {
@@ -38,6 +94,7 @@ export interface UseSessionTimelineActionsInput {
   readonly sessionKey: string;
   readonly viewportRef: RefObject<TimelineViewportHandle | null>;
   readonly jumpToCitationRef?: RefObject<((citation: AssistantCitation) => void) | null>;
+  readonly enableFindShortcut?: boolean;
   readonly onCiteSelection?: (
     citation: AssistantCitation,
     anchor: AssistantCitationSourceAnchor,
@@ -50,6 +107,7 @@ export function useSessionTimelineActions({
   sessionKey,
   viewportRef,
   jumpToCitationRef,
+  enableFindShortcut = true,
   onCiteSelection,
   onPinCitation,
 }: UseSessionTimelineActionsInput) {
@@ -104,6 +162,9 @@ export function useSessionTimelineActions({
   }, [jumpToCitationRef]);
 
   useEffect(() => {
+    if (!enableFindShortcut) {
+      return;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f') {
         event.preventDefault();
@@ -112,7 +173,7 @@ export function useSessionTimelineActions({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [sessionBase, sessionKey]);
+  }, [enableFindShortcut, sessionBase, sessionKey]);
 
   return {
     handleLoadOlder,

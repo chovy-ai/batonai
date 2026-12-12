@@ -212,6 +212,94 @@ describe('SessionBaseService', () => {
     expect(model?.attachments).toHaveLength(1);
     expect(model?.pastedFileIds).toEqual(['file-1']);
 
+    // Side chat reference + send
+    service.setDraftText('c1', 'Follow up');
+    service.addReference('c1', { kind: 'session', id: 'side-1', label: 'Side chat 1' });
+    expect(model?.references).toHaveLength(1);
+    service.addCitation('c1', {
+      id: 'cit-1',
+      messageId: 'a-t2',
+      text: 'Reply to Second prompt',
+      start: 0,
+      end: 22,
+      prefix: '',
+      suffix: '',
+    });
+    await service.send('c1');
+    expect(model?.messageCitations['sub-new']).toHaveLength(1);
+    expect(model?.messageDisplayText['sub-new']).toBe('Follow up');
+    expect(model?.citations).toHaveLength(0);
+    expect(model?.references).toHaveLength(0);
+    expect(source.submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        references: [{ kind: 'session', id: 'side-1', label: 'Side chat 1', offset: 9 }],
+      }),
+      expect.any(String),
+    );
+
+    // Steer with citations mirrors send()
+    service.setDraftText('c1', 'Steer prompt');
+    service.addCitation('c1', {
+      id: 'cit-2',
+      messageId: 'a-t2',
+      text: 'Quoted line',
+      start: 0,
+      end: 11,
+      prefix: '',
+      suffix: '',
+    });
+    await service.steer('c1');
+    expect(model?.messageCitations['sub-steer']).toHaveLength(1);
+    expect(model?.messageDisplayText['sub-steer']).toBe('Steer prompt');
+    expect(model?.citations).toHaveLength(0);
+
+    // Cached diff & consecutive delegations group
+    service.cacheChangeDiff('c1', 'item-diff', 0, '@@ -1 +1 @@\n-old\n+new');
+    expect(model?.loadedChangeDiffs['item-diff:0']).toBe('@@ -1 +1 @@\n-old\n+new');
+    pushEvents?.(
+      [
+        {
+          seq: 24,
+          turnId: 't3',
+          turnSeq: 4,
+          itemId: 'del-1',
+          final: true,
+          createdAt: '2026-12-12T00:02:03Z',
+          firstSeq: 24,
+          firstAt: '2026-12-12T00:02:03Z',
+          type: 'item.completed',
+          payload: {
+            itemId: 'del-1',
+            kind: 'delegation',
+            status: 'completed',
+            sessionId: 'sub-1',
+            text: 'Task 1',
+          },
+        },
+        {
+          seq: 25,
+          turnId: 't3',
+          turnSeq: 5,
+          itemId: 'del-2',
+          final: true,
+          createdAt: '2026-12-12T00:02:04Z',
+          firstSeq: 25,
+          firstAt: '2026-12-12T00:02:04Z',
+          type: 'item.completed',
+          payload: {
+            itemId: 'del-2',
+            kind: 'delegation',
+            status: 'completed',
+            sessionId: 'sub-2',
+            text: 'Task 2',
+          },
+        },
+      ],
+      25,
+    );
+    const grouped = model?.timelineEntries.find((e) => e.kind === 'delegation_group');
+    expect(grouped?.kind === 'delegation_group' ? grouped.items.length : 0).toBe(2);
+
     service.dispose();
   });
 });

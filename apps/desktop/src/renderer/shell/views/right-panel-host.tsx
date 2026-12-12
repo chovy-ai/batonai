@@ -14,6 +14,7 @@ import { useRightPanelHost } from './use-right-panel-host';
 
 export interface RightPanelHostProps {
   readonly showTrafficLightInset?: boolean;
+  readonly diffTargetPath?: string;
   readonly onNavigateConversation?: (conversationId: string) => void;
 }
 
@@ -21,6 +22,7 @@ function renderActiveSurface(
   surface: RightPanelSurface | undefined,
   host: ReturnType<typeof useRightPanelHost>,
   renderFileWebPreview: (content: WorkspaceFileWebContent) => ReactNode,
+  diffTargetPath?: string,
 ) {
   if (!surface) {
     return null;
@@ -60,7 +62,7 @@ function renderActiveSurface(
         />
       );
     case 'diff':
-      return <WorkspaceDiffView onOpenFile={host.handleOpenFile} />;
+      return <WorkspaceDiffView targetPath={diffTargetPath} onOpenFile={host.handleOpenFile} />;
     case 'preview':
       return (
         <WebPreviewSurface
@@ -75,6 +77,7 @@ function renderActiveSurface(
 
 export const RightPanelHost = observer(function RightPanelHost({
   showTrafficLightInset = false,
+  diffTargetPath,
   onNavigateConversation,
 }: RightPanelHostProps) {
   const host = useRightPanelHost(onNavigateConversation);
@@ -111,8 +114,9 @@ export const RightPanelHost = observer(function RightPanelHost({
       onCreateSurface={host.handleCreateSurface}
       onContextAction={host.handleContextAction}
       onMoveSurface={host.handleMoveSurface}
+      onSelectedIdsChange={host.handleSelectedIdsChange}
     >
-      {renderActiveSurface(activeSurface, host, renderFileWebPreview)}
+      {renderActiveSurface(activeSurface, host, renderFileWebPreview, diffTargetPath)}
     </WorkspaceRightPanel>
   );
 });

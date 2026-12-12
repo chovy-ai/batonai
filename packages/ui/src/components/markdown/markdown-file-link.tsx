@@ -1,4 +1,4 @@
-import { type MouseEvent, memo, type ReactNode, useState } from 'react';
+import { type MouseEvent, memo, type ReactNode, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { File, FileCode, Image as ImageIcon } from '../../icons';
 import { ContextChip } from '../context-chip/context-chip';
@@ -31,6 +31,7 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
   onOpenLink,
 }: MarkdownFileLinkProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuCoords, setMenuCoords] = useState<{ x: number; y: number } | null>(null);
   const parsed = parseFileLink(href);
   const fullPath = resolveFullPath(parsed.path, cwd);
   const lineSuffix =
@@ -56,8 +57,32 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
     onOpenLink?.(href, true);
   });
 
+  const virtualAnchor = useMemo(
+    () =>
+      menuCoords
+        ? {
+            getBoundingClientRect: () =>
+              typeof DOMRect !== 'undefined' && typeof DOMRect.fromRect === 'function'
+                ? DOMRect.fromRect({ x: menuCoords.x, y: menuCoords.y, width: 0, height: 0 })
+                : ({
+                    x: menuCoords.x,
+                    y: menuCoords.y,
+                    width: 0,
+                    height: 0,
+                    top: menuCoords.y,
+                    left: menuCoords.x,
+                    right: menuCoords.x,
+                    bottom: menuCoords.y,
+                    toJSON: () => ({}),
+                  } as DOMRect),
+          }
+        : undefined,
+    [menuCoords],
+  );
+
   const handleContextMenu = usePersistCallback((event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
+    setMenuCoords({ x: event.clientX, y: event.clientY });
     setMenuOpen(true);
   });
 
@@ -102,7 +127,7 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
           <ContextChipLabel>{labelContent}</ContextChipLabel>
         </ContextChip>
       </SharedTooltipTrigger>
-      <MenuPopup align="start">
+      <MenuPopup anchor={virtualAnchor} align="start">
         <MenuItem onClick={handleOpenPreview}>Open in preview</MenuItem>
         <MenuItem onClick={handleCopyRelative}>Copy relative path</MenuItem>
         <MenuItem onClick={handleCopyFull}>Copy full path</MenuItem>

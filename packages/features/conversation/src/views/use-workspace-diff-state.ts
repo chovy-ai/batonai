@@ -1,25 +1,39 @@
 import { usePersistCallback } from '@batonai/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { IConversationService } from '../conversation/conversation.interface';
 import type { SessionDiffFileRecord } from './workspace-diff-card';
 import { parseSessionUnifiedDiff } from './workspace-diff-parser';
 
+type RawDiffFile = Omit<SessionDiffFileRecord, 'diff' | 'loading'>;
+
 export function useWorkspaceDiffState(conversation: IConversationService) {
+  const conversationId = conversation.model.conversationId;
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshToken, setRefreshToken] = useState(0);
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [diffCache, setDiffCache] = useState<Record<string, { diff?: string; loading: boolean }>>(
     {},
   );
+  const requestedIdsRef = useRef<Set<string>>(new Set());
+  const controllersRef = useRef<Map<string, AbortController>>(new Map());
+  const prevConversationIdRef = useRef(conversationId);
 
-  const changeFiles = useMemo<readonly SessionDiffFileRecord[]>(() => {
-    const byPath = new Map<string, SessionDiffFileRecord>();
+  const abortAll = usePersistCallback(() => {
+    for (const controller of controllersRef.current.values()) {
+      controller.abort();
+    }
+    controllersRef.current.clear();
+    requestedIdsRef.current.clear();
+  });
+
+  const rawChangeFiles = useMemo<readonly RawDiffFile[]>(() => {
+    const byPath = new Map<string, RawDiffFile>();
     for (const resource of conversation.model.resources) {
       if (resource.kind !== 'change') {
         continue;
       }
       const id = `${resource.seq}:${resource.change.index}`;
-      const cached = diffCache[id];
       byPath.set(resource.change.path, {
         id,
         path: resource.change.path,
@@ -28,23 +42,51 @@ export function useWorkspaceDiffState(conversation: IConversationService) {
         seq: resource.seq,
         index: resource.change.index,
         hasDiff: resource.change.hasDiff,
-        diff: cached?.diff,
-        loading: cached?.loading ?? false,
       });
     }
     return [...byPath.values()];
-  }, [conversation.model.resources, diffCache]);
+  }, [conversation.model.resources]);
+
+  const changeFiles = useMemo<readonly SessionDiffFileRecord[]>(
+    () =>
+      rawChangeFiles.map((file) => {
+        const cached = diffCache[file.id];
+        return {
+          ...file,
+          diff: cached?.diff,
+          loading: cached?.loading ?? false,
+        };
+      }),
+    [diffCache, rawChangeFiles],
+  );
 
   useEffect(() => {
-    const controller = new AbortController();
-    for (const file of changeFiles) {
-      if (!file.hasDiff || diffCache[file.id]) {
+    if (prevConversationIdRef.current !== conversationId) {
+      prevConversationIdRef.current = conversationId;
+      abortAll();
+      setDiffCache({});
+      setCollapsedIds({});
+      setSelectedId(null);
+    }
+  }, [conversationId]);
+
+  useEffect(() => {
+    void refreshToken;
+    if (!conversationId) {
+      return;
+    }
+    for (const file of rawChangeFiles) {
+      if (!file.hasDiff || requestedIdsRef.current.has(file.id)) {
         continue;
       }
+      requestedIdsRef.current.add(file.id);
+      const controller = new AbortController();
+      controllersRef.current.set(file.id, controller);
       setDiffCache((prev) => ({ ...prev, [file.id]: { loading: true } }));
       void conversation
         .readChange(file.seq, file.index, controller.signal)
         .then((edit) => {
+          controllersRef.current.delete(file.id);
           if (!controller.signal.aborted) {
             setDiffCache((prev) => ({
               ...prev,
@@ -53,13 +95,15 @@ export function useWorkspaceDiffState(conversation: IConversationService) {
           }
         })
         .catch(() => {
+          controllersRef.current.delete(file.id);
           if (!controller.signal.aborted) {
             setDiffCache((prev) => ({ ...prev, [file.id]: { diff: '', loading: false } }));
           }
         });
     }
-    return () => controller.abort();
-  }, [changeFiles, conversation, diffCache]);
+  }, [conversation, conversationId, rawChangeFiles, refreshToken]);
+
+  useEffect(() => () => abortAll(), []);
 
   const totals = useMemo(() => {
     let additions = 0;
@@ -86,8 +130,10 @@ export function useWorkspaceDiffState(conversation: IConversationService) {
     setCollapsedIds(next);
   });
   const refresh = usePersistCallback(() => {
+    abortAll();
     setRefreshing(true);
     setDiffCache({});
+    setRefreshToken((prev) => prev + 1);
     void conversation.refreshResources().finally(() => setRefreshing(false));
   });
   const selectFile = usePersistCallback((id: string) => {

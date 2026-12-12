@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IConversationListService } from '../conversation-list/conversation-list.interface';
 import {
+  buildDraftViews,
   buildJumpIndexMap,
   formatCompactRelativeTime,
   useSharedMinuteTick,
@@ -19,6 +20,7 @@ export interface ConversationSidebarProps {
   readonly onRenameRequestHandled?: () => void;
   readonly onOpenConversation: (conversationId: string) => void;
   readonly onOpenDraft: (draftId: string) => void;
+  readonly onActiveTargetRemoved?: () => void;
 }
 
 export const ConversationSidebar = observer(function ConversationSidebar({
@@ -27,6 +29,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
   onRenameRequestHandled,
   onOpenConversation,
   onOpenDraft,
+  onActiveTargetRemoved,
 }: ConversationSidebarProps) {
   const list = useService(IConversationListService);
   const locale = useLocale();
@@ -59,22 +62,9 @@ export const ConversationSidebar = observer(function ConversationSidebar({
   );
   const draftViews = useMemo(
     () =>
-      model.drafts.map((draft) => {
-        const project = draft.projectId ? projectById.get(draft.projectId) : undefined;
-        const preview =
-          draft.previewText ||
-          (draft.attachmentCount
-            ? t('draftAttachments', { count: draft.attachmentCount })
-            : undefined);
-        return {
-          draftId: draft.draftId,
-          projectTitle: project?.title,
-          projectIconDataUrl: project?.iconDataUrl,
-          preview,
-          active: model.activeDraftId === draft.draftId,
-          jumpIndex: jumpIndexById.get(draft.draftId),
-        };
-      }),
+      buildDraftViews(model.drafts, projectById, model.activeDraftId, jumpIndexById, (count) =>
+        t('draftAttachments', { count }),
+      ),
     [jumpIndexById, model.activeDraftId, model.drafts, projectById, t],
   );
   const searchResultItems = useMemo(
@@ -101,7 +91,6 @@ export const ConversationSidebar = observer(function ConversationSidebar({
       })),
     [locale, minuteNow, model.activeConversationId, model.searchResults, t],
   );
-
   const handleSelectConversation = usePersistCallback((conversationId: string) => {
     list.setActiveSelection({ conversationId });
     void list.markCompletionRead(conversationId);
@@ -111,7 +100,13 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     list.setActiveSelection({ draftId });
     onOpenDraft(draftId);
   });
-  const handleDiscardDraft = usePersistCallback((draftId: string) => list.removeDraft(draftId));
+  const handleDiscardDraft = usePersistCallback((draftId: string) => {
+    const wasActive = model.activeDraftId === draftId;
+    list.removeDraft(draftId);
+    if (wasActive) {
+      onActiveTargetRemoved?.();
+    }
+  });
   const handleNewConversation = usePersistCallback(() =>
     onOpenDraft(list.createDraft(model.selectedProjectIds[0]).draftId),
   );
@@ -139,11 +134,17 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     }
   });
   const handleConfirmDelete = usePersistCallback(() => {
-    if (deleteTargetId) {
-      const id = deleteTargetId;
-      setDeleteTargetId(undefined);
-      void list.remove(id);
+    if (!deleteTargetId) {
+      return;
     }
+    const id = deleteTargetId;
+    const wasActive = model.activeConversationId === id;
+    setDeleteTargetId(undefined);
+    void list.remove(id).then(() => {
+      if (wasActive) {
+        onActiveTargetRemoved?.();
+      }
+    });
   });
 
   const deleteTarget = deleteTargetId

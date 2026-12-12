@@ -12,15 +12,22 @@ import {
   type ImageLightboxItem,
   type ParsedTodoItem,
   PopoverCreateHandle,
+  type SystemEventRowProps,
+  type ThreadNowRowProps,
 } from '@batonai/ui/components';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { IConversationService } from '../conversation/conversation.interface';
+import type {
+  ConversationSummary,
+  IConversationService,
+} from '../conversation/conversation.interface';
 import type { ConversationDetailsViewProps } from './conversation-details-view';
 import { conversationMessages } from './conversation-i18n';
 
 export interface ConversationPageProps {
   readonly conversationId?: string;
   readonly draftId?: string;
+  readonly draftCwd?: string;
+  readonly activeSummary?: ConversationSummary;
   readonly detailsOpen: boolean;
   readonly rightPanelOpen: boolean;
   readonly rightPanelMaximized?: boolean;
@@ -34,6 +41,9 @@ export interface ConversationPageProps {
   readonly onAddProject?: () => void;
   readonly onTogglePinProject?: (projectId: string) => void;
   readonly onNewInProject?: (projectId?: string) => void;
+  readonly onDraftSubmitted?: (draftId: string) => void;
+  readonly onOpenFile?: (path: string) => void;
+  readonly onOpenDiff?: (path?: string) => void;
   readonly onTogglePinConversation?: () => void;
   readonly onToggleArchiveConversation?: () => void;
   readonly onDeleteConversation?: () => void;
@@ -61,6 +71,124 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function normalizeWorkspaceFilePath(href: string, cwd: string): string {
+  let path = href.trim();
+  if (path.startsWith('file://')) {
+    const raw = path.slice('file://'.length);
+    try {
+      path = decodeURIComponent(raw);
+    } catch {
+      path = raw;
+    }
+  }
+  path = path.replace(/#L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/i, '');
+  const colonMatch = /^(.+):(\d+)(?::(\d+))?$/.exec(path);
+  if (colonMatch?.[1] && !/^[a-zA-Z]$/.test(colonMatch[1])) {
+    path = colonMatch[1];
+  }
+  const normPath = path.replace(/\\/g, '/');
+  const normCwd = cwd.replace(/\\/g, '/').replace(/\/+$/, '');
+  if (normCwd && (normPath === normCwd || normPath.startsWith(`${normCwd}/`))) {
+    return normPath.slice(normCwd.length).replace(/^\/+/, '') || normPath;
+  }
+  return normPath.replace(/^\.\//, '');
+}
+
+function useConversationTranslator() {
+  return useTranslator(conversationMessages);
+}
+
+type ConversationTranslator = ReturnType<typeof useConversationTranslator>;
+
+function buildLineageProps(
+  summary: ConversationSummary | undefined,
+  parentTitle: string | undefined,
+  t: ConversationTranslator,
+  onNavigateConversation: (id: string) => void,
+): SystemEventRowProps | undefined {
+  if (!summary) {
+    return undefined;
+  }
+  if (summary.fork) {
+    const parentId = summary.fork.sourceConversationId;
+    return {
+      kind: 'lineage',
+      lineageKind: 'fork',
+      title: t('lineageForkedFrom'),
+      detail: parentTitle,
+      actionLabel: t('lineageOpenParent'),
+      onAction: parentId ? () => onNavigateConversation(parentId) : undefined,
+    };
+  }
+  if (summary.side) {
+    const parentId = summary.side.sourceConversationId;
+    return {
+      kind: 'lineage',
+      lineageKind: 'side',
+      title: t('lineageSideChatOf'),
+      detail: parentTitle ?? summary.side.quote,
+      actionLabel: t('lineageOpenParent'),
+      onAction: parentId ? () => onNavigateConversation(parentId) : undefined,
+    };
+  }
+  if (summary.parentSessionId) {
+    const parentId = summary.parentSessionId;
+    return {
+      kind: 'lineage',
+      lineageKind: 'subagent',
+      title: t('lineageSubagentOf'),
+      detail: parentTitle,
+      actionLabel: t('lineageOpenParent'),
+      onAction: () => onNavigateConversation(parentId),
+    };
+  }
+  return undefined;
+}
+
+function buildThreadNowProps(
+  conversation: IConversationService,
+  summary: ConversationSummary | undefined,
+  t: ConversationTranslator,
+  onInspectSubagent: (id: string) => void,
+  onOpenSubtasksPanel: () => void,
+  onStopBackgroundTasks: () => void,
+): ThreadNowRowProps {
+  const waiting = conversation.model.waitingSubtasks;
+  const firstWaiting = waiting[0];
+  const waitingSubtask = firstWaiting
+    ? {
+        taskId: firstWaiting.taskId,
+        title:
+          waiting.length > 1
+            ? t('waitingSubtasksBanner', { count: waiting.length })
+            : `${firstWaiting.title || firstWaiting.target.name} · ${
+                firstWaiting.status === 'waiting_answer'
+                  ? t('threadNowWaitingAnswer')
+                  : t('threadNowWaitingApproval')
+              }`,
+        kind: (firstWaiting.status === 'waiting_answer' ? 'question' : 'approval') as
+          | 'approval'
+          | 'question',
+        actionLabel: t('inspectWaitingSubtasks'),
+        onAction: () =>
+          waiting.length === 1
+            ? onInspectSubagent(firstWaiting.owner.id || firstWaiting.taskId)
+            : onOpenSubtasksPanel(),
+      }
+    : undefined;
+  const bgCount = summary?.backgroundTasks ?? 0;
+  const backgroundWork =
+    bgCount > 0
+      ? {
+          count: bgCount,
+          label: t('threadNowBackgroundTasks', { count: bgCount }),
+          stopLabel: t('threadNowStopBackground'),
+          onStop: onStopBackgroundTasks,
+        }
+      : undefined;
+  return { waitingSubtask, backgroundWork };
+}
+
 export interface UseConversationPageActionsInput {
   readonly conversation: IConversationService;
   readonly pageProps: ConversationPageProps;
@@ -77,13 +205,14 @@ export function useConversationPageActions({
   const {
     conversationId,
     draftId,
+    draftCwd,
     rightPanelOpen,
     onAddProject,
     onNewInProject,
     onToggleRightPanel,
     onNavigateConversation,
   } = pageProps;
-  const t = useTranslator(conversationMessages);
+  const t = useConversationTranslator();
 
   const headerLabels = useMemo(
     () => ({
@@ -119,9 +248,9 @@ export function useConversationPageActions({
     if (conversationId) {
       void conversation.openConversation(conversationId);
     } else {
-      void conversation.openDraft(draftId ?? 'default');
+      void conversation.openDraft(draftId ?? 'default', draftCwd ? { path: draftCwd } : undefined);
     }
-  }, [conversation, conversationId, draftId]);
+  }, [conversation, conversationId, draftCwd, draftId]);
 
   const [lightbox, setLightbox] = useState<{
     images: readonly ImageLightboxItem[];
@@ -134,12 +263,27 @@ export function useConversationPageActions({
   const [detailsPresentation, setDetailsPresentation] = useState<'inline' | 'popover'>('inline');
   const [detailsPopoverHandle] = useState(() => PopoverCreateHandle());
   const jumpToCitationRef = useRef<((citation: AssistantCitation) => void) | null>(null);
+  const headerAnchorRef = useRef<HTMLDivElement | null>(null);
   const detailsContainerRef = useRef<HTMLDivElement | null>(null);
   const transitionGroupRef = useRef<HTMLDivElement | null>(null);
   const composerAnchorRef = useRef<HTMLDivElement | null>(null);
   const previousDraftStateRef = useRef(isDraftHeroState);
   const previousComposerRectRef = useRef<DOMRect | null>(null);
   const flipAnimationRef = useRef<Animation | null>(null);
+  const workspaceImageCacheRef = useRef<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    const cache = workspaceImageCacheRef.current;
+    const activeId = conversationId;
+    return () => {
+      if (activeId !== undefined && typeof URL !== 'undefined') {
+        for (const url of cache.values()) {
+          URL.revokeObjectURL?.(url);
+        }
+      }
+      cache.clear();
+    };
+  }, [conversationId]);
 
   useEffect(() => {
     const container = detailsContainerRef.current;
@@ -201,25 +345,108 @@ export function useConversationPageActions({
   const handleNewInProject = usePersistCallback(() => onNewInProject?.(activeProject?.id));
   const handleAddProject = usePersistCallback(() => onAddProject?.());
   const handleSubmitDraft = usePersistCallback((payload: SessionComposerSubmitPayload) => {
+    const submittedDraftId = draftId ?? conversation.model.draftId ?? 'default';
     previousComposerRectRef.current = composerAnchorRef.current?.getBoundingClientRect() ?? null;
     void conversation.submitDraft(payload).then((created) => {
       if (created) {
+        pageProps.onDraftSubmitted?.(submittedDraftId);
         onNavigateConversation(created.conversationId);
       }
     });
   });
   const handleOpenLink = usePersistCallback((href: string, isFile: boolean) => {
     if (isFile) {
-      if (!rightPanelOpen) {
+      const relPath = normalizeWorkspaceFilePath(href, conversation.model.cwd);
+      if (pageProps.onOpenFile) {
+        pageProps.onOpenFile(relPath);
+      } else if (pageProps.onOpenResource) {
+        pageProps.onOpenResource({
+          id: `file:${relPath}`,
+          kind: 'file',
+          label: relPath,
+          path: relPath,
+        });
+      } else if (!rightPanelOpen) {
         onToggleRightPanel();
       }
       return;
     }
     window.open(href, '_blank', 'noopener,noreferrer');
   });
+  const handleOpenDiff = usePersistCallback((path: string) => {
+    if (pageProps.onOpenDiff) {
+      pageProps.onOpenDiff(path);
+    } else if (pageProps.onOpenResource) {
+      pageProps.onOpenResource({
+        id: `change:${path}`,
+        kind: 'change',
+        label: path,
+        path,
+      });
+    } else if (!rightPanelOpen) {
+      onToggleRightPanel();
+    }
+  });
+  const handleLoadChangeDiff = usePersistCallback((itemId: string, changeIndex: number) => {
+    void conversation.loadChangeDiff(itemId, changeIndex);
+  });
+  const resolveWorkspaceImage = usePersistCallback(
+    async (src: string): Promise<string | undefined> => {
+      if (!conversation.model.conversationId) {
+        return undefined;
+      }
+      const normalized = normalizeWorkspaceFilePath(src, conversation.model.cwd);
+      const cached = workspaceImageCacheRef.current.get(normalized);
+      if (cached) {
+        return cached;
+      }
+      try {
+        const preview = await conversation.readWorkspaceFile(normalized);
+        if (
+          preview.kind === 'image' &&
+          typeof URL !== 'undefined' &&
+          typeof URL.createObjectURL === 'function'
+        ) {
+          const url = URL.createObjectURL(preview.image);
+          workspaceImageCacheRef.current.set(normalized, url);
+          return url;
+        }
+      } catch {
+        return undefined;
+      }
+      return undefined;
+    },
+  );
+  const handleInspectSubagent = usePersistCallback((id: string) => {
+    const matched = conversation.model.subtasks.find(
+      (task) => task.taskId === id || task.owner.id === id,
+    );
+    if (matched && pageProps.onOpenSubtask) {
+      pageProps.onOpenSubtask({
+        taskId: matched.taskId,
+        targetId: matched.owner.id,
+        title: matched.title || matched.target.name,
+        targetName: matched.target.name,
+        status: matched.status,
+        waiting: matched.interaction?.status === 'pending',
+      });
+      return;
+    }
+    pageProps.onOpenSubtasksPanel();
+  });
+  const handleStopBackgroundTasks = usePersistCallback(() => {
+    void conversation.stopBackgroundTasks();
+  });
   const handlePreviewImage = usePersistCallback((src: string, alt?: string, index: number = 0) => {
     setLightbox({ images: [{ src, alt, name: alt }], index });
   });
+  const handlePreviewGallery = usePersistCallback(
+    (images: readonly ImageLightboxItem[], index: number) => {
+      if (images.length > 0) {
+        setLightbox({ images, index });
+      }
+    },
+  );
   const handleClosePreview = usePersistCallback(() => setLightbox(null));
   const handleCiteSelection = usePersistCallback(
     (citation: AssistantCitation, anchor: AssistantCitationSourceAnchor) => {
@@ -232,19 +459,19 @@ export function useConversationPageActions({
 
   const { model } = conversation;
   const isConversation = !isDraftHeroState;
-  const summary = isConversation ? model.summary : undefined;
+  const effectiveSummary = isConversation ? (pageProps.activeSummary ?? model.summary) : undefined;
   const breadcrumbProject = activeProject?.title ?? model.cwd.split(/[\\/]/).filter(Boolean).pop();
 
   const headerProps: ConversationHeaderProps = {
     projectTitle: breadcrumbProject,
     projectIconDataUrl: activeProject?.iconDataUrl,
-    parentConversation: summary ? pageProps.parentConversation : undefined,
-    title: summary?.title ?? '',
+    parentConversation: effectiveSummary ? pageProps.parentConversation : undefined,
+    title: effectiveSummary?.title ?? '',
     showTitle: true,
     canMutate: isConversation,
-    pinned: summary?.pinned,
-    archived: summary?.archived,
-    isRunning: summary?.status === 'running',
+    pinned: effectiveSummary?.pinned,
+    archived: effectiveSummary?.archived,
+    isRunning: effectiveSummary?.status === 'running',
     cwd: model.cwd,
     conversationId: model.conversationId,
     detailsOpen: pageProps.detailsOpen,
@@ -272,9 +499,9 @@ export function useConversationPageActions({
     mode: detailsPresentation,
     open: pageProps.detailsOpen,
     popoverHandle: detailsPopoverHandle,
-    popoverAnchor: detailsContainerRef,
-    relatedConversations: summary ? pageProps.relatedConversations : undefined,
-    todos: summary ? pageProps.todos : undefined,
+    popoverAnchor: headerAnchorRef,
+    relatedConversations: effectiveSummary ? pageProps.relatedConversations : undefined,
+    todos: effectiveSummary ? pageProps.todos : undefined,
     visibleSections: pageProps.detailsVisibleSections,
     onOpenChange: pageProps.onSetDetailsOpen,
     onOpenSubtasks: pageProps.onOpenSubtasksPanel,
@@ -286,13 +513,31 @@ export function useConversationPageActions({
     onToggleSection: pageProps.onToggleDetailsSection,
   };
 
+  const lineageProps = buildLineageProps(
+    effectiveSummary,
+    pageProps.parentConversation?.title,
+    t,
+    onNavigateConversation,
+  );
+  const threadNowProps = buildThreadNowProps(
+    conversation,
+    effectiveSummary,
+    t,
+    handleInspectSubagent,
+    pageProps.onOpenSubtasksPanel,
+    handleStopBackgroundTasks,
+  );
+
   return {
     t,
     headerProps,
     detailsProps,
+    lineageProps,
+    threadNowProps,
     lightbox,
     citationAnchor,
     jumpToCitationRef,
+    headerAnchorRef,
     detailsContainerRef,
     transitionGroupRef,
     composerAnchorRef,
@@ -300,9 +545,14 @@ export function useConversationPageActions({
     handleAddProject,
     handleSubmitDraft,
     handleOpenLink,
+    handleOpenDiff,
+    handleLoadChangeDiff,
+    handleInspectSubagent,
     handlePreviewImage,
+    handlePreviewGallery,
     handleClosePreview,
     handleCiteSelection,
     handleJumpToCitation,
+    resolveWorkspaceImage,
   };
 }

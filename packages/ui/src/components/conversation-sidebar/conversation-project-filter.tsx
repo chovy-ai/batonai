@@ -12,9 +12,10 @@ import { ComboboxTrigger } from '../combobox/combobox-trigger';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import {
   ConversationProjectFilterItem,
+  hasShiftKey,
+  renderProjectTriggerIcon,
   type SidebarProjectOption,
 } from './conversation-project-filter-item';
-import { ConversationProjectIcon } from './conversation-project-icon';
 
 export interface ConversationProjectFilterLabels {
   readonly filterProjects: string;
@@ -48,61 +49,58 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
 }: ConversationProjectFilterProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-
   const selectedSet = useMemo(() => new Set(selectedProjectIds), [selectedProjectIds]);
   const selectedProjects = useMemo(
     () => projects.filter((project) => selectedSet.has(project.id)),
     [projects, selectedSet],
   );
-
   const filteredProjects = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     const matched = normalized
       ? projects.filter((project) => project.title.toLowerCase().includes(normalized))
       : projects;
-    return [...matched].sort((left, right) => {
-      if (Boolean(left.pinned) !== Boolean(right.pinned)) {
-        return left.pinned ? -1 : 1;
-      }
-      return 0;
-    });
+    return [...matched].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
   }, [projects, query]);
 
-  const handleOpenChange = usePersistCallback((nextOpen: boolean) => {
-    setOpen(nextOpen);
-    if (!nextOpen) {
-      setQuery('');
-    }
-  });
-
-  const handleQueryChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
-  });
-
-  const handleSelectAll = usePersistCallback(() => {
-    onSelectAll();
-    setOpen(false);
-  });
-
-  const handleSelectProject = usePersistCallback((projectId: string, multi: boolean) => {
-    onSelectProject(projectId, multi);
-    if (!multi) {
-      setOpen(false);
-    }
-  });
-
+  const handleOpenChange = usePersistCallback(
+    (nextOpen: boolean, details?: { reason?: string; event?: Event }) => {
+      if (!nextOpen && details?.reason === 'item-press' && hasShiftKey(details.event)) {
+        return;
+      }
+      setOpen(nextOpen);
+      if (!nextOpen) {
+        setQuery('');
+      }
+    },
+  );
+  const handleQueryChange = usePersistCallback((e: ChangeEvent<HTMLInputElement>) =>
+    setQuery(e.target.value),
+  );
+  const handleValueChange = usePersistCallback(
+    (value: string | null, details?: { event?: Event }) => {
+      if (!value) {
+        return;
+      }
+      if (value === '__all__') {
+        onSelectAll();
+        setOpen(false);
+        return;
+      }
+      const multi = hasShiftKey(details?.event);
+      onSelectProject(value, multi);
+      if (!multi) {
+        setOpen(false);
+      }
+    },
+  );
   const handleAddProject = usePersistCallback(() => {
     setOpen(false);
     onAddProject();
   });
-
-  const tooltipLabel = useMemo(() => {
-    if (selectedProjects.length === 0) {
-      return labels.filterProjects;
-    }
-    return selectedProjects.map((project) => project.title).join(', ');
-  }, [labels.filterProjects, selectedProjects]);
-
+  const tooltipLabel =
+    selectedProjects.length === 0
+      ? labels.filterProjects
+      : selectedProjects.map((project) => project.title).join(', ');
   const triggerButton = useMemo(
     () => (
       <Button
@@ -111,32 +109,23 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
         aria-label={labels.filterProjects}
         className="relative size-7"
       >
-        {selectedProjects.length === 0 ? (
-          <Folder className="size-4" />
-        ) : selectedProjects.length === 1 ? (
-          <ConversationProjectIcon
-            iconDataUrl={selectedProjects[0]?.iconDataUrl}
-            className="size-4"
-          />
-        ) : (
-          <span className="flex items-center">
-            <ConversationProjectIcon
-              iconDataUrl={selectedProjects[0]?.iconDataUrl}
-              className="size-3.5"
-            />
-            <ConversationProjectIcon
-              iconDataUrl={selectedProjects[1]?.iconDataUrl}
-              className="-ml-1.5 size-3.5 rounded-xs bg-sidebar ring-1 ring-sidebar"
-            />
-          </span>
-        )}
+        {renderProjectTriggerIcon(selectedProjects)}
       </Button>
     ),
     [labels.filterProjects, selectedProjects],
   );
+  const pinLabel = labels.pinProject ?? labels.filterProjects;
+  const unpinLabel = labels.unpinProject ?? labels.filterProjects;
 
   return (
-    <Combobox open={open} onOpenChange={handleOpenChange} filter={null}>
+    <Combobox
+      open={open}
+      onOpenChange={handleOpenChange}
+      value={null}
+      onValueChange={handleValueChange}
+      autoHighlight
+      filter={null}
+    >
       <SharedTooltipTrigger label={tooltipLabel} side="bottom">
         <ComboboxTrigger render={triggerButton} />
       </SharedTooltipTrigger>
@@ -151,7 +140,6 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
             value="__all__"
             selectedFill={false}
             data-selected={selectedProjectIds.length === 0 || undefined}
-            onClick={handleSelectAll}
           >
             <Folder className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{labels.allProjects}</span>
@@ -164,9 +152,8 @@ export const ConversationProjectFilter = memo(function ConversationProjectFilter
               key={project.id}
               project={project}
               selected={selectedSet.has(project.id)}
-              pinLabel={labels.pinProject ?? labels.filterProjects}
-              unpinLabel={labels.unpinProject ?? labels.filterProjects}
-              onSelect={handleSelectProject}
+              pinLabel={pinLabel}
+              unpinLabel={unpinLabel}
               onTogglePin={onTogglePinProject}
             />
           ))}

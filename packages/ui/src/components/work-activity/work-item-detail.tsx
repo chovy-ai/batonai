@@ -132,7 +132,7 @@ export const WorkItemDetail = memo(function WorkItemDetail({
       {item.command ? renderCommandBlock(item.command, item.cwd) : null}
 
       {renderedAnsi ? (
-        <pre className="max-h-56 overflow-auto rounded-lg bg-secondary/50 px-2.5 py-2 font-mono text-2xs leading-snug text-muted-foreground dark:bg-input/20">
+        <pre className="overflow-x-auto rounded-lg bg-secondary/50 px-2.5 py-2 font-mono text-2xs leading-snug text-muted-foreground dark:bg-input/20">
           <code>{renderedAnsi}</code>
         </pre>
       ) : showEmptyOutput ? (

@@ -4,7 +4,7 @@ import type { SubtaskThreadTarget } from '@batonai/feature-conversation/views';
 import { IHostFileService } from '@batonai/infra';
 import { formatShortcut, usePersistCallback, useTranslator } from '@batonai/ui';
 import type { WorkspaceRightPanelProps } from '@batonai/ui/components';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService, type RightPanelSurface } from '../shell.interface';
 
@@ -236,9 +236,15 @@ export function useRightPanelHost(onNavigateConversation?: (conversationId: stri
       shell.closeSurface(activeSurface.id);
     }
   });
+  const selectedIdsRef = useRef<readonly string[]>([]);
+  const handleSelectedIdsChange = usePersistCallback((ids: readonly string[]) => {
+    selectedIdsRef.current = ids;
+  });
   const handleMoveSurface = usePersistCallback(
     (sourceId: string, targetId: string, edge: 'left' | 'right') => {
-      shell.moveSurfaces([sourceId], targetId, edge);
+      const selected = selectedIdsRef.current;
+      const idsToMove = selected.length > 0 && selected.includes(sourceId) ? selected : [sourceId];
+      shell.moveSurfaces(idsToMove, targetId, edge);
     },
   );
   const handleCreateSurface = usePersistCallback((kind: CreateKind) => {
@@ -314,6 +320,7 @@ export function useRightPanelHost(onNavigateConversation?: (conversationId: stri
     handleActivate,
     handleCloseSurface,
     handleCloseActiveSurface,
+    handleSelectedIdsChange,
     handleMoveSurface,
     handleCreateSurface,
     handleContextAction,

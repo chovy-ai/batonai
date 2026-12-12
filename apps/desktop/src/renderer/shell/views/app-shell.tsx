@@ -4,6 +4,7 @@ import { cn, formatShortcut, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
   Button,
+  ImageLightbox,
   SharedTooltipProvider,
   SharedTooltipTrigger,
   Sidebar,
@@ -93,6 +94,7 @@ const ShellContent = observer(function ShellContent() {
             onRenameRequestHandled={state.renameHandled}
             onOpenConversation={state.openConversation}
             onOpenDraft={state.openDraft}
+            onActiveTargetRemoved={state.navigateHome}
           />
         </SidebarContent>
         <SidebarUtilityFooter />
@@ -104,6 +106,8 @@ const ShellContent = observer(function ShellContent() {
             <ConversationPage
               conversationId={activeConversationId}
               draftId={state.activeDraftId}
+              draftCwd={state.activeDraftCwd}
+              activeSummary={state.activeSummary}
               detailsOpen={shell.model.detailsPanelOpen}
               rightPanelOpen={shell.model.rightPanelOpen}
               rightPanelMaximized={shell.model.rightPanelMaximized}
@@ -115,6 +119,7 @@ const ShellContent = observer(function ShellContent() {
               onAddProject={state.addProject}
               onTogglePinProject={state.togglePinProject}
               onNewInProject={state.newInProject}
+              onDraftSubmitted={state.handleDraftSubmitted}
               onTogglePinConversation={activeConversationId ? state.toggleActivePin : undefined}
               onToggleArchiveConversation={
                 activeConversationId ? state.toggleActiveArchive : undefined
@@ -130,6 +135,8 @@ const ShellContent = observer(function ShellContent() {
               onOpenSubtask={state.openSubtask}
               onOpenSideChat={state.openSideChat}
               onOpenInEditor={state.openInEditor}
+              onOpenFile={state.openFile}
+              onOpenDiff={state.openDiff}
               onOpenResource={state.openResource}
               onToggleDetailsSection={state.toggleDetailsSection}
               onNavigateConversation={state.openConversation}
@@ -137,11 +144,17 @@ const ShellContent = observer(function ShellContent() {
           </div>
           <RightPanelHost
             showTrafficLightInset={showTrafficLightInset}
+            diffTargetPath={state.diffTargetPath}
             onNavigateConversation={state.openConversation}
           />
         </div>
       </SidebarInset>
       <CommandPaletteHost />
+      <ImageLightbox
+        images={state.resourceLightboxImages}
+        initialIndex={0}
+        onClose={state.closeResourceLightbox}
+      />
     </SidebarProvider>
   );
 });

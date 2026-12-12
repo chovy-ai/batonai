@@ -1,8 +1,10 @@
 import type {
+  ComposerPreferences,
   ConversationResource,
   ConversationSummary,
   ConversationUsage,
   DelegationTask,
+  FavoriteModelRef,
   Provider,
   ProviderModel,
   ProviderRuntime,
@@ -30,6 +32,9 @@ export class ConversationModel implements IConversationModel {
   models: ProviderModel[] = [];
   usage?: ConversationUsage = undefined;
   resources: ConversationResource[] = [];
+  resourcesNextBefore?: number = undefined;
+  composerPreferences?: ComposerPreferences = undefined;
+  favoriteModels: FavoriteModelRef[] = [];
   subtasks: DelegationTask[] = [];
   loading = false;
   error?: string = undefined;

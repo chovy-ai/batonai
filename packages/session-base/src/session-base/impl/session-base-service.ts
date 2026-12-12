@@ -1,6 +1,7 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   type Answer,
+  type ConversationReference,
   type FileRef,
   IFileDataService,
   type PathRef,
@@ -348,6 +349,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     }
     runInAction(() => {
       record.model.attachments = record.model.attachments.filter((item) => item.fileId !== fileId);
+      record.model.references = record.model.references.filter((item) => item.id !== fileId);
       record.model.pastedFileIds = record.model.pastedFileIds.filter((id) => id !== fileId);
       if (fileId in record.model.pastedTextByFileId) {
         const next = { ...record.model.pastedTextByFileId };
@@ -382,6 +384,76 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     this.persistDraft(record);
   }
 
+  addReference(
+    key: string,
+    reference: Omit<ConversationReference, 'offset'> & { readonly offset?: number },
+  ): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    const nextRef: ConversationReference = {
+      kind: reference.kind,
+      id: reference.id,
+      label: reference.label,
+      offset: reference.offset ?? record.model.draftText.length,
+    };
+    runInAction(() => {
+      const idx = record.model.references.findIndex((item) => item.id === nextRef.id);
+      if (idx >= 0) {
+        record.model.references[idx] = nextRef;
+      } else {
+        record.model.references.push(nextRef);
+      }
+    });
+    this.persistDraft(record);
+  }
+
+  removeReference(key: string, id: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.references = record.model.references.filter((item) => item.id !== id);
+    });
+    this.persistDraft(record);
+  }
+
+  findItemEventSeq(key: string, itemId: string): number | undefined {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return undefined;
+    }
+    let seq: number | undefined;
+    for (const turn of record.model.turns) {
+      for (const event of turn.events) {
+        const id =
+          event.itemId ||
+          (event.type === 'item.started' || event.type === 'item.completed'
+            ? event.payload.itemId
+            : '');
+        if (id === itemId) {
+          seq = event.seq;
+        }
+      }
+    }
+    return seq;
+  }
+
+  cacheChangeDiff(key: string, itemId: string, changeIndex: number, diff: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.loadedChangeDiffs = {
+        ...record.model.loadedChangeDiffs,
+        [`${itemId}:${changeIndex}`]: diff,
+      };
+    });
+  }
+
   syncMentionPaths(key: string, activePaths: readonly string[]): void {
     const record = this.sessions.get(key);
     if (!record) {
@@ -414,16 +486,18 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     });
     try {
       const citationsSnapshot = [...record.model.citations];
+      const rawDraftText = record.model.draftText;
       const formattedText =
         citationsSnapshot.length > 0
-          ? formatCitationsForPrompt(citationsSnapshot, record.model.draftText)
+          ? formatCitationsForPrompt(citationsSnapshot, rawDraftText)
           : record.model.quote
-            ? `> ${record.model.quote}\n\n${record.model.draftText}`
-            : record.model.draftText;
+            ? `> ${record.model.quote}\n\n${rawDraftText}`
+            : rawDraftText;
       const item: SubmitItem = {
         text: formattedText,
         files: [...record.model.attachments],
         paths: [...record.model.paths],
+        ...(record.model.references.length > 0 ? { references: [...record.model.references] } : {}),
         ...overrides,
       };
 
@@ -456,6 +530,10 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
             ...record.model.messageCitations,
             [result.submission.submissionId]: citationsSnapshot,
           };
+          record.model.messageDisplayText = {
+            ...record.model.messageDisplayText,
+            [result.submission.submissionId]: rawDraftText,
+          };
         }
         setModelQueueState(record.model, result.queue, result.submission);
         clearModelDraft(record.model);
@@ -479,16 +557,36 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       record.model.isSending = true;
     });
     try {
-      const text = record.model.quote
-        ? `> ${record.model.quote}\n\n${record.model.draftText}`
-        : record.model.draftText;
-      await record.source.steer({
+      const citationsSnapshot = [...record.model.citations];
+      const rawDraftText = record.model.draftText;
+      const text =
+        citationsSnapshot.length > 0
+          ? formatCitationsForPrompt(citationsSnapshot, rawDraftText)
+          : record.model.quote
+            ? `> ${record.model.quote}\n\n${rawDraftText}`
+            : rawDraftText;
+      const result = await record.source.steer({
         text,
         files: [...record.model.attachments],
         paths: [...record.model.paths],
       });
       runInAction(() => {
+        if (citationsSnapshot.length > 0) {
+          const messageKey = result.message.submissionId || result.message.messageId;
+          if (messageKey) {
+            record.model.messageCitations = {
+              ...record.model.messageCitations,
+              [messageKey]: citationsSnapshot,
+            };
+            record.model.messageDisplayText = {
+              ...record.model.messageDisplayText,
+              [messageKey]: rawDraftText,
+            };
+          }
+        }
         clearModelDraft(record.model);
+        record.model.citations = [];
+        record.model.editingCitationId = undefined;
       });
       record.source.clearDraft?.();
     } finally {

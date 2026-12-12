@@ -61,6 +61,7 @@ function createDraftSessionSource(
         paths: editor.paths,
         pastedFileIds: editor.pastedFileIds ?? [],
         quote: editor.quote,
+        references: editor.references,
       };
     },
     saveDraft(draft) {
@@ -70,6 +71,7 @@ function createDraftSessionSource(
         paths: draft.paths,
         pastedFileIds: draft.pastedFileIds,
         quote: draft.quote,
+        references: draft.references,
         dirty: {},
       });
     },
@@ -105,6 +107,7 @@ export class ConversationService extends Disposable implements IConversationServ
     private readonly sessionBase: ISessionBaseService,
   ) {
     super();
+    this.syncPresentationPreferences();
     this._register(
       this.delegationData.subscribe((push) => {
         if (push.type === 'delegation_task.updated' && this.state.conversationId) {
@@ -157,10 +160,12 @@ export class ConversationService extends Disposable implements IConversationServ
       this.state.draftId = undefined;
       this.state.usage = undefined;
       this.state.resources = [];
+      this.state.resourcesNextBefore = undefined;
       this.state.subtasks = [];
       this.state.loading = true;
       this.state.error = undefined;
     });
+    this.syncPresentationPreferences();
 
     const source = createConversationSessionSource({
       conversationId,
@@ -231,9 +236,11 @@ export class ConversationService extends Disposable implements IConversationServ
       };
       this.state.usage = undefined;
       this.state.resources = [];
+      this.state.resourcesNextBefore = undefined;
       this.state.subtasks = [];
       this.state.error = undefined;
     });
+    this.syncPresentationPreferences();
 
     await this.sessionBase.open(
       `draft:${draftId}`,
@@ -392,6 +399,24 @@ export class ConversationService extends Disposable implements IConversationServ
       const page = await this.conversationData.listResources(this.state.conversationId);
       runInAction(() => {
         this.state.resources = [...page.entries];
+        this.state.resourcesNextBefore = page.nextBefore;
+      });
+    } catch {
+      // Ignore transient resource load errors.
+    }
+  }
+
+  async loadMoreResources(): Promise<void> {
+    const id = this.state.conversationId;
+    const before = this.state.resourcesNextBefore;
+    if (!id || before === undefined) {
+      return;
+    }
+    try {
+      const page = await this.conversationData.listResources(id, before);
+      runInAction(() => {
+        this.state.resources = [...this.state.resources, ...page.entries];
+        this.state.resourcesNextBefore = page.nextBefore;
       });
     } catch {
       // Ignore transient resource load errors.
@@ -408,6 +433,12 @@ export class ConversationService extends Disposable implements IConversationServ
     for (const entry of sessionModel?.timelineEntries ?? []) {
       if (entry.kind === 'delegation' && entry.item.sessionId) {
         ids.add(entry.item.sessionId);
+      } else if (entry.kind === 'delegation_group') {
+        for (const item of entry.items) {
+          if (item.sessionId) {
+            ids.add(item.sessionId);
+          }
+        }
       }
     }
     if (ids.size === 0) {
@@ -420,6 +451,32 @@ export class ConversationService extends Disposable implements IConversationServ
       });
     } catch {
       // Ignore transient delegation load errors.
+    }
+  }
+
+  async stopBackgroundTasks(): Promise<void> {
+    if (!this.state.conversationId) {
+      return;
+    }
+    await this.conversationData.stopBackgroundTasks(this.state.conversationId);
+  }
+
+  toggleFavoriteModel(provider: Provider, modelId: string): void {
+    const exists = this.state.favoriteModels.some(
+      (item) => item.provider === provider && item.modelId === modelId,
+    );
+    const next = exists
+      ? this.state.favoriteModels.filter(
+          (item) => !(item.provider === provider && item.modelId === modelId),
+        )
+      : [...this.state.favoriteModels, { provider, modelId }];
+    runInAction(() => {
+      this.state.favoriteModels = next;
+    });
+    try {
+      this.presentation.saveFavoriteModels?.(next);
+    } catch {
+      // Ignore storage persistence errors.
     }
   }
 
@@ -479,6 +536,25 @@ export class ConversationService extends Disposable implements IConversationServ
     return this.conversationData.readChange(this.state.conversationId, seq, index, signal);
   }
 
+  async loadChangeDiff(itemId: string, changeIndex: number): Promise<void> {
+    const key = this.state.sessionKey;
+    if (!key || !this.state.conversationId) {
+      return;
+    }
+    const seq = this.sessionBase.findItemEventSeq(key, itemId);
+    if (seq === undefined) {
+      return;
+    }
+    try {
+      const edit = await this.readChange(seq, changeIndex);
+      if (edit.diff !== undefined) {
+        this.sessionBase.cacheChangeDiff(key, itemId, changeIndex, edit.diff);
+      }
+    } catch {
+      // Ignore transient diff load errors.
+    }
+  }
+
   async createSideChat(quote?: string): Promise<ConversationSummary | undefined> {
     if (!this.state.conversationId) {
       return undefined;
@@ -525,12 +601,33 @@ export class ConversationService extends Disposable implements IConversationServ
     }
   }
 
-  addSideChatToMainDraft(title: string): void {
+  addSideChatToMainDraft(targetId: string, title: string): void {
     const mainKey = this.state.sessionKey;
     if (!mainKey) {
       return;
     }
-    this.sessionBase.setQuote(mainKey, title);
+    this.sessionBase.addReference(mainKey, {
+      kind: 'session',
+      id: targetId,
+      label: title || targetId,
+    });
+  }
+
+  private syncPresentationPreferences(): void {
+    try {
+      const composerPreferences = this.presentation.readComposerPreferences?.();
+      const favoriteModels = this.presentation.readFavoriteModels?.();
+      runInAction(() => {
+        if (composerPreferences) {
+          this.state.composerPreferences = composerPreferences;
+        }
+        if (favoriteModels) {
+          this.state.favoriteModels = [...favoriteModels];
+        }
+      });
+    } catch {
+      // Ignore storage read errors.
+    }
   }
 
   override dispose(): void {

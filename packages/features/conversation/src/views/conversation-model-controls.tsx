@@ -6,7 +6,7 @@ import {
   type PermissionModeChoice,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 
@@ -20,40 +20,6 @@ export interface ConversationModelControlsProps {
   readonly onToggleFavoriteModel?: (provider: ModelProviderId, modelId: string) => void;
 }
 
-const FAVORITE_MODELS_KEY = 'batonai:conversation-favorite-models:v1';
-
-function readLocalFavorites(): readonly FavoriteModelRef[] {
-  try {
-    const raw =
-      typeof window !== 'undefined' ? window.localStorage?.getItem(FAVORITE_MODELS_KEY) : null;
-    const parsed = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.filter(
-      (item): item is FavoriteModelRef =>
-        Boolean(item) &&
-        typeof item === 'object' &&
-        (item.provider === 'claude' ||
-          item.provider === 'codex' ||
-          item.provider === 'antigravity') &&
-        typeof item.modelId === 'string',
-    );
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalFavorites(next: readonly FavoriteModelRef[]): void {
-  try {
-    if (typeof window !== 'undefined') {
-      window.localStorage?.setItem(FAVORITE_MODELS_KEY, JSON.stringify(next));
-    }
-  } catch {
-    // Ignore storage errors in restricted environments.
-  }
-}
-
 export const ConversationModelControls = observer(function ConversationModelControls({
   favoriteModels,
   onToggleFavoriteModel,
@@ -61,9 +27,7 @@ export const ConversationModelControls = observer(function ConversationModelCont
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
   const { model } = conversation;
-  const [localFavorites, setLocalFavorites] =
-    useState<readonly FavoriteModelRef[]>(readLocalFavorites);
-  const activeFavorites = favoriteModels ?? localFavorites;
+  const activeFavorites = favoriteModels ?? model.favoriteModels;
 
   const providerOptions = useMemo(() => {
     const labelFor = (id: ModelProviderId) =>
@@ -157,14 +121,7 @@ export const ConversationModelControls = observer(function ConversationModelCont
       onToggleFavoriteModel(provider, modelId);
       return;
     }
-    setLocalFavorites((prev) => {
-      const exists = prev.some((item) => item.provider === provider && item.modelId === modelId);
-      const next = exists
-        ? prev.filter((item) => !(item.provider === provider && item.modelId === modelId))
-        : [...prev, { provider, modelId }];
-      writeLocalFavorites(next);
-      return next;
-    });
+    conversation.toggleFavoriteModel(provider, modelId);
   });
 
   return (

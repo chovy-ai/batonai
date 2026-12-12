@@ -1,5 +1,15 @@
-import type { AssistantMessageStatus, WorkItemView } from '@batonai/ui/components';
-import type { ISessionModel, TimelineEntry } from '../session-base/session-base.interface';
+import type {
+  AssistantMessageStatus,
+  SubagentGroupItem,
+  SubagentRowStatus,
+  WorkItemView,
+} from '@batonai/ui/components';
+import type {
+  DelegationStatus,
+  DelegationTask,
+  ISessionModel,
+  TimelineEntry,
+} from '../session-base/session-base.interface';
 
 type SessionTurnContent = ISessionModel['turns'][number];
 type SessionEvent = SessionTurnContent['events'][number];
@@ -37,6 +47,7 @@ const WORK_KINDS = new Set([
 export interface ItemTimestampRange {
   readonly firstAt: string;
   readonly createdAt: string;
+  readonly seq?: number;
 }
 
 export function buildItemTimestamps(
@@ -47,14 +58,32 @@ export function buildItemTimestamps(
     return map;
   }
   for (const event of events) {
-    if (!event.itemId) {
+    const itemId =
+      event.itemId ||
+      (event.type === 'item.started' || event.type === 'item.completed'
+        ? event.payload.itemId
+        : '');
+    if (!itemId) {
       continue;
     }
-    const existing = map.get(event.itemId);
+    const existing = map.get(itemId);
     const firstAt = existing?.firstAt ?? event.firstAt ?? event.createdAt;
-    map.set(event.itemId, { firstAt, createdAt: event.createdAt });
+    map.set(itemId, { firstAt, createdAt: event.createdAt, seq: event.seq });
   }
   return map;
+}
+
+export function findItemEventSeq(
+  turns: readonly SessionTurnContent[],
+  itemId: string,
+): number | undefined {
+  for (const turn of turns) {
+    const range = buildItemTimestamps(turn.events).get(itemId);
+    if (range?.seq !== undefined) {
+      return range.seq;
+    }
+  }
+  return undefined;
 }
 
 export function findWorkGroupStartedAt(
@@ -74,6 +103,7 @@ export function mapWorkItem(
   item: Extract<TimelineEntry, { kind: 'work_group' }>['items'][number],
   fileUrl: (fileId: string) => string,
   timestamps?: ReadonlyMap<string, ItemTimestampRange>,
+  loadedDiffs?: Readonly<Record<string, string>>,
 ): WorkItemView {
   const title =
     item.tool ??
@@ -82,6 +112,24 @@ export function mapWorkItem(
     (item.kind === 'reasoning' ? 'Reasoning' : item.kind);
   const kind = (WORK_KINDS.has(item.kind) ? item.kind : 'tool_call') as WorkItemView['kind'];
   const range = timestamps?.get(item.itemId);
+  const changes = item.changes?.map((change, index) => {
+    const loaded = loadedDiffs?.[`${item.itemId}:${index}`];
+    return {
+      path: change.path,
+      kind: change.kind,
+      movePath: change.movePath,
+      evidence: change.evidence,
+      diff: loaded ?? change.diff,
+      index,
+    };
+  });
+  const allDiffsLoaded = Boolean(
+    changes?.length &&
+      changes.every((change, index) => {
+        const key = `${item.itemId}:${index}`;
+        return Boolean(change.diff) || Boolean(loadedDiffs && key in loadedDiffs);
+      }),
+  );
   return {
     id: item.itemId,
     kind,
@@ -101,17 +149,55 @@ export function mapWorkItem(
     elapsedMs: item.elapsedMs,
     startedAt: range?.firstAt,
     createdAt: range?.createdAt,
-    changesIncomplete: item.changesIncomplete,
-    changes: item.changes?.map((change, index) => ({
-      path: change.path,
-      kind: change.kind,
-      movePath: change.movePath,
-      evidence: change.evidence,
-      diff: change.diff,
-      index,
-    })),
+    changesIncomplete: allDiffsLoaded ? false : item.changesIncomplete,
+    changes,
     imageUrl: item.fileId ? fileUrl(item.fileId) : undefined,
   };
+}
+
+function toSubagentRowStatus(
+  taskStatus: DelegationStatus | undefined,
+  fallback: Extract<TimelineEntry, { kind: 'delegation' }>['item']['status'],
+): SubagentRowStatus {
+  if (!taskStatus) {
+    return fallback;
+  }
+  return taskStatus === 'interrupted' ? 'cancelled' : taskStatus;
+}
+
+export function mapSubagentItem(
+  item: Extract<TimelineEntry, { kind: 'delegation' }>['item'],
+  timestamps: ReadonlyMap<string, ItemTimestampRange>,
+  subtasks?: readonly DelegationTask[],
+): SubagentGroupItem {
+  const range = timestamps.get(item.itemId);
+  const task = subtasks?.find(
+    (candidate) =>
+      (item.sessionId &&
+        (candidate.taskId === item.sessionId || candidate.owner.id === item.sessionId)) ||
+      (item.owner?.id && candidate.owner.id === item.owner.id),
+  );
+  return {
+    id: task?.owner.id ?? item.owner?.id ?? item.sessionId ?? item.itemId,
+    title: task?.title || item.text || task?.target.name || item.provider || 'Subagent',
+    provider: item.provider ?? task?.target.id ?? task?.target.name,
+    status: toSubagentRowStatus(task?.status, item.status),
+    lastMessagePreview: task?.lastMessagePreview || undefined,
+    rounds: task?.rounds,
+    startedAt: range?.firstAt,
+    durationMs: item.durationMs ?? item.elapsedMs,
+  };
+}
+
+export function resolveUserMessageDisplay(
+  model: ISessionModel | undefined,
+  message: Extract<TimelineEntry, { kind: 'user_message' }>['message'],
+) {
+  const key = message.submissionId || message.messageId;
+  const citations = model?.messageCitations[key];
+  const hasDisplayText = Boolean(model && key in model.messageDisplayText);
+  const text = hasDisplayText ? (model?.messageDisplayText[key] ?? '') : message.text;
+  return { citations, text };
 }
 
 export function mapUserAttachments(
@@ -256,6 +342,59 @@ export function resolveErrorEntryProps(
     kind: interrupted ? 'interrupted' : 'error',
     title: interrupted ? interruptedTitle : errorTitle,
     detail: interrupted ? entry.reason?.msg : (entry.reason?.msg ?? entry.item?.text),
+  };
+}
+
+export function buildEntryLabels(t: (key: never) => string) {
+  const tr = t as unknown as (key: string) => string;
+  return {
+    user: {
+      steeredLabel: tr('steered'),
+      steeredTooltip: tr('steeredTooltip'),
+      copyLabel: tr('copy'),
+      copiedLabel: tr('copied'),
+      expandLabel: tr('showMore'),
+      collapseLabel: tr('showLess'),
+    },
+    assistant: {
+      emptyResponseLabel: tr('emptyResponse'),
+      copyLabel: tr('copy'),
+      copiedLabel: tr('copied'),
+      quoteLabel: tr('quote'),
+      forkLabel: tr('forkFromHere'),
+      wrapLabel: tr('toggleWrap'),
+    },
+  };
+}
+
+export function buildQuoteCitation(itemId: string, text: string) {
+  const trimmed = text.trim();
+  return {
+    id: `reply-${itemId}`,
+    messageId: itemId,
+    text: trimmed.slice(0, 300),
+    start: 0,
+    end: Math.min(trimmed.length, 300),
+    prefix: '',
+    suffix: '',
+  };
+}
+
+export function resolveAssistantMeta(
+  itemStatus: string,
+  turn: SessionTurnContent['turn'] | undefined,
+  t: (key: never) => string,
+) {
+  const status = resolveAssistantStatus(itemStatus, turn?.status);
+  const statusKey =
+    status in ASSISTANT_STATUS_LABEL_KEY
+      ? ASSISTANT_STATUS_LABEL_KEY[status as keyof typeof ASSISTANT_STATUS_LABEL_KEY]
+      : undefined;
+  const ts = turn?.completedAt ?? turn?.startedAt;
+  return {
+    status,
+    statusLabel: statusKey ? t(statusKey as never) : undefined,
+    ts,
   };
 }
 

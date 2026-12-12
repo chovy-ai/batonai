@@ -10,16 +10,22 @@ import { ResponseReplyCard } from '../citation/response-reply-card';
 import { MarkdownContent } from '../markdown/markdown-content';
 import { findRevealRef } from '../markdown/markdown-find-context';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import type { ImageLightboxItem } from './image-lightbox';
 import {
+  type UserMessageBubbleProps as BaseUserMessageBubbleProps,
   type UserMessageAttachment,
   UserMessageAttachments,
-  type UserMessageBubbleProps,
   type UserMessagePathRef,
 } from './user-message-attachments';
 import { UserMessageFooter } from './user-message-footer';
 import { UserMessageMedia } from './user-message-media';
 
-export type { UserMessageAttachment, UserMessageBubbleProps, UserMessagePathRef };
+export interface UserMessageBubbleProps extends BaseUserMessageBubbleProps {
+  readonly resolveWorkspaceImage?: (src: string) => Promise<string | undefined>;
+  readonly onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void;
+}
+
+export type { UserMessageAttachment, UserMessagePathRef };
 
 const EMPTY_ATTACHMENTS: readonly UserMessageAttachment[] = [];
 const EMPTY_PATHS: readonly UserMessagePathRef[] = [];
@@ -51,8 +57,10 @@ export const UserMessageBubble = memo(function UserMessageBubble({
   highlighted = false,
   onOpenLink,
   onPreviewImage,
+  onPreviewGallery,
   onJumpToCitation,
   onCopy,
+  resolveWorkspaceImage,
 }: UserMessageBubbleProps) {
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -81,11 +89,19 @@ export const UserMessageBubble = memo(function UserMessageBubble({
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1200);
   });
-
   const handleToggleExpand = usePersistCallback(() => setExpanded((prev) => !prev));
   const handleRevealForFind = usePersistCallback(() => setExpanded(true));
+  const handlePreviewMedia = usePersistCallback((src: string, alt?: string, index: number = 0) => {
+    if (onPreviewGallery && imageItems.length > 0) {
+      const items = imageItems.map((img) => ({ src: img.url, alt: img.name, name: img.name }));
+      onPreviewGallery(items, index);
+      return;
+    }
+    onPreviewImage?.(src, alt, index);
+  });
   const foldRevealRef = useMemo(() => findRevealRef(handleRevealForFind), []);
   const isFolded = tallEnough && !expanded;
+  const ExpandIcon = expanded ? ChevronUp : ChevronDown;
 
   return (
     <div
@@ -93,7 +109,10 @@ export const UserMessageBubble = memo(function UserMessageBubble({
       data-thread-find-text="true"
       className={cn('group/user flex flex-col items-end gap-1', groupedWithNext && 'pb-0.5')}
     >
-      <UserMessageMedia images={imageItems} onPreviewImage={onPreviewImage} />
+      <UserMessageMedia
+        images={imageItems}
+        onPreviewImage={onPreviewGallery || onPreviewImage ? handlePreviewMedia : undefined}
+      />
 
       <div
         ref={foldRevealRef}
@@ -149,6 +168,7 @@ export const UserMessageBubble = memo(function UserMessageBubble({
               cwd={cwd}
               onOpenLink={onOpenLink}
               onPreviewImage={onPreviewImage}
+              resolveWorkspaceImage={resolveWorkspaceImage}
               className="user-message-markdown text-message-foreground"
             />
           </div>
@@ -157,11 +177,7 @@ export const UserMessageBubble = memo(function UserMessageBubble({
         {tallEnough ? (
           <div className="mt-1 flex justify-end">
             <Button variant="ghost" size="xs" onClick={handleToggleExpand}>
-              {expanded ? (
-                <ChevronUp className="size-3.5" aria-hidden />
-              ) : (
-                <ChevronDown className="size-3.5" aria-hidden />
-              )}
+              <ExpandIcon className="size-3.5" aria-hidden />
               <span>{expanded ? collapseLabel : expandLabel}</span>
             </Button>
           </div>

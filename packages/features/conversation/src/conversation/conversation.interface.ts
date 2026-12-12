@@ -1,10 +1,12 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type {
   Answer,
+  ComposerPreferences,
   ConversationResource,
   ConversationSummary,
   ConversationUsage,
   DelegationTask,
+  FavoriteModelRef,
   FileEdit,
   FileRef,
   FolderProject,
@@ -17,6 +19,8 @@ import type {
   WorkspaceDirectory,
   WorkspacePreview,
 } from '@batonai/data-service';
+
+export type { ConversationSummary };
 
 export type ConversationViewMode = 'empty' | 'draft' | 'conversation';
 
@@ -34,6 +38,9 @@ export interface IConversationModel {
   readonly activeModel?: ProviderModel;
   readonly usage?: ConversationUsage;
   readonly resources: readonly ConversationResource[];
+  readonly resourcesNextBefore?: number;
+  readonly composerPreferences?: ComposerPreferences;
+  readonly favoriteModels: readonly FavoriteModelRef[];
   readonly subtasks: readonly DelegationTask[];
   readonly waitingSubtasks: readonly DelegationTask[];
   readonly loading: boolean;
@@ -62,7 +69,10 @@ export interface IConversationService extends BrandedService {
   compact(): Promise<void>;
   refreshUsage(force?: boolean): Promise<void>;
   refreshResources(): Promise<void>;
+  loadMoreResources(): Promise<void>;
   refreshSubtasks(): Promise<void>;
+  stopBackgroundTasks(): Promise<void>;
+  toggleFavoriteModel(provider: Provider, modelId: string): void;
   answerSubtaskApproval(
     taskId: string,
     interactionId: string,
@@ -81,11 +91,12 @@ export interface IConversationService extends BrandedService {
     grantId?: string,
   ): Promise<WorkspacePreview>;
   readChange(seq: number, index: number, signal?: AbortSignal): Promise<FileEdit>;
+  loadChangeDiff(itemId: string, changeIndex: number): Promise<void>;
   createSideChat(quote?: string): Promise<ConversationSummary | undefined>;
   deleteSideConversation(conversationId: string): Promise<void>;
   openEmbeddedSession(targetId: string): Promise<string>;
   closeEmbeddedSession(targetId: string): void;
-  addSideChatToMainDraft(title: string): void;
+  addSideChatToMainDraft(targetId: string, title: string): void;
 }
 
 export const IConversationService = createServiceId<IConversationService>()('conversationService');

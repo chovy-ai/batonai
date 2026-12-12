@@ -35,7 +35,7 @@ function resolveChangeBadgeVariant(
 export interface DetailsResourcesSectionProps {
   readonly resources: readonly DetailsResourceItem[];
   readonly hasMoreResources?: boolean;
-  readonly labels: ConversationDetailsPanelLabels;
+  readonly labels: ConversationDetailsPanelLabels & { readonly loadMore?: string };
   readonly onOpenResource?: (item: DetailsResourceItem) => void;
   readonly onLoadMoreResources?: () => void;
 }
@@ -91,7 +91,15 @@ export const DetailsResourcesSection = memo(function DetailsResourcesSection({
         ))}
         {hasMoreResources && onLoadMoreResources ? (
           <ThreadDetailsMoreButton
-            label={labels.showMore?.replace('{count}', '')?.trim() || 'Show more'}
+            label={
+              labels.loadMore ??
+              (labels.showMore
+                ?.replace(/\s*\(\{count\}\)\s*/g, '')
+                .replace(/\s*\{count\}\s*/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim() ||
+                'Show more')
+            }
             onToggle={onLoadMoreResources}
           />
         ) : null}

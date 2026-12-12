@@ -18,6 +18,7 @@ import {
 } from './right-panel-types';
 
 export interface RightPanelEmptyStateProps {
+  readonly active?: boolean;
   readonly title: string;
   readonly actions: readonly RightPanelCreateAction[];
   readonly onSelectAction: (kind: RightPanelCreateKind) => void;
@@ -33,6 +34,7 @@ const ACTION_ICONS: Readonly<Record<RightPanelCreateKind, typeof Files>> = {
 };
 
 export const RightPanelEmptyState = memo(function RightPanelEmptyState({
+  active = true,
   title,
   actions,
   onSelectAction,
@@ -44,6 +46,7 @@ export const RightPanelEmptyState = memo(function RightPanelEmptyState({
 
   const handleGlobalShortcut = usePersistCallback((event: KeyboardEvent) => {
     if (
+      !active ||
       event.defaultPrevented ||
       event.metaKey ||
       event.ctrlKey ||
@@ -71,10 +74,13 @@ export const RightPanelEmptyState = memo(function RightPanelEmptyState({
   });
 
   useEffect(() => {
+    if (!active) {
+      return;
+    }
     const listener = (event: KeyboardEvent) => handleGlobalShortcut(event);
     window.addEventListener('keydown', listener, true);
     return () => window.removeEventListener('keydown', listener, true);
-  }, []);
+  }, [active]);
 
   const handleKeyDown = usePersistCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {

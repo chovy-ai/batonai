@@ -7,12 +7,12 @@ import {
 } from '@batonai/session-base/views';
 import { cn } from '@batonai/ui';
 import {
-  Button,
   ConversationHeader,
   type DraftHeroProjectOption,
   ImageLightbox,
+  SystemEventRow,
+  ThreadNowRow,
 } from '@batonai/ui/components';
-import { Bot } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
@@ -29,25 +29,8 @@ export type { ConversationPageProps };
 
 const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
-function renderWaitingBanner(count: number, label: string, action: string, onClick: () => void) {
-  if (count === 0) {
-    return null;
-  }
-  return (
-    <div className="flex items-center justify-between gap-2 border-b border-warning/30 bg-warning/10 px-4 py-1.5 text-xs text-foreground">
-      <div className="flex items-center gap-2">
-        <Bot className="size-3.5 text-warning" aria-hidden />
-        <span>{label}</span>
-      </div>
-      <Button variant="outline" size="xs" onClick={onClick}>
-        {action}
-      </Button>
-    </div>
-  );
-}
-
 export const ConversationPage = observer(function ConversationPage(props: ConversationPageProps) {
-  const { projects = EMPTY_PROJECTS, onAddProject, onOpenSubtasksPanel } = props;
+  const { projects = EMPTY_PROJECTS, onAddProject } = props;
   const conversation = useService(IConversationService);
   const { model } = conversation;
   const sessionKey = model.sessionKey;
@@ -74,32 +57,42 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
             entry={entry}
             highlighted={highlighted}
             isLatest={isLatest}
+            subtasks={model.subtasks}
             onOpenLink={actions.handleOpenLink}
+            onOpenDiff={actions.handleOpenDiff}
+            onLoadChangeDiff={actions.handleLoadChangeDiff}
             onPreviewImage={actions.handlePreviewImage}
-            onInspectSubagent={onOpenSubtasksPanel}
+            onPreviewGallery={actions.handlePreviewGallery}
+            onInspectSubagent={actions.handleInspectSubagent}
             onForkTurn={actions.handleFork}
             onJumpToCitation={actions.handleJumpToCitation}
+            resolveWorkspaceImage={actions.resolveWorkspaceImage}
           />
         ) : null,
     [
       actions.handleFork,
+      actions.handleInspectSubagent,
       actions.handleJumpToCitation,
+      actions.handleLoadChangeDiff,
+      actions.handleOpenDiff,
       actions.handleOpenLink,
+      actions.handlePreviewGallery,
       actions.handlePreviewImage,
-      onOpenSubtasksPanel,
+      actions.resolveWorkspaceImage,
+      model.subtasks,
       sessionKey,
     ],
   );
 
+  const timelineHeaderSlot = actions.lineageProps ? (
+    <SystemEventRow {...actions.lineageProps} />
+  ) : undefined;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
-      <ConversationHeader {...actions.headerProps} />
-      {renderWaitingBanner(
-        model.waitingSubtasks.length,
-        actions.t('waitingSubtasksBanner', { count: model.waitingSubtasks.length }),
-        actions.t('inspectWaitingSubtasks'),
-        onOpenSubtasksPanel,
-      )}
+      <div ref={actions.headerAnchorRef} className="shrink-0">
+        <ConversationHeader {...actions.headerProps} />
+      </div>
       <div
         ref={actions.detailsContainerRef}
         data-workspace-area="chat"
@@ -109,6 +102,7 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
           <SessionTimeline
             sessionKey={sessionKey}
             renderEntry={renderEntry}
+            headerSlot={timelineHeaderSlot}
             jumpToCitationRef={actions.jumpToCitationRef}
             onCiteSelection={actions.handleCiteSelection}
           />
@@ -128,18 +122,27 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
               />
             </div>
           ) : null}
-          {isConversation && sessionKey ? (
-            <SessionQueueView sessionKey={sessionKey} onPreviewImage={actions.handlePreviewImage} />
-          ) : null}
+          {isConversation ? <ThreadNowRow {...actions.threadNowProps} /> : null}
           <div ref={actions.composerAnchorRef}>
             {sessionKey ? (
               <SessionComposer
                 sessionKey={sessionKey}
                 cwd={model.cwd}
-                composerPreferences={props.composerPreferences}
+                composerPreferences={props.composerPreferences ?? model.composerPreferences}
+                attachedDrawers={
+                  isConversation ? (
+                    <SessionQueueView
+                      sessionKey={sessionKey}
+                      embedded
+                      onPreviewImage={actions.handlePreviewImage}
+                      onPreviewGallery={actions.handlePreviewGallery}
+                    />
+                  ) : undefined
+                }
                 citationAnchor={isConversation ? actions.citationAnchor : undefined}
                 onJumpToCitation={actions.handleJumpToCitation}
                 onPreviewImage={actions.handlePreviewImage}
+                onPreviewGallery={actions.handlePreviewGallery}
                 leadingControls={<ConversationModelControls />}
                 contextStrip={
                   <ConversationContextStrip

@@ -178,6 +178,7 @@ function appendTurnEntries(turnContent: TurnContent, entries: TimelineEntry[]): 
   );
 
   let pendingWork: Item[] = [];
+  let pendingDelegations: Item[] = [];
   const flushWork = () => {
     if (pendingWork.length === 0) {
       return;
@@ -199,10 +200,40 @@ function appendTurnEntries(turnContent: TurnContent, entries: TimelineEntry[]): 
       entries,
     );
   };
+  const flushDelegations = () => {
+    if (pendingDelegations.length === 0) {
+      return;
+    }
+    const groupItems = pendingDelegations;
+    pendingDelegations = [];
+    if (groupItems.length === 1 && groupItems[0]) {
+      const only = groupItems[0];
+      entries.push({ kind: 'delegation', id: `item:${only.itemId}`, turnId, item: only });
+      appendAnchoredApprovals(turnId, [only.itemId], anchoredApprovals, entries);
+      return;
+    }
+    const firstId = groupItems[0]?.itemId ?? turnId;
+    entries.push({
+      kind: 'delegation_group',
+      id: `delegations:${turnId}:${firstId}`,
+      turnId,
+      items: groupItems,
+    });
+    appendAnchoredApprovals(
+      turnId,
+      groupItems.map((item) => item.itemId),
+      anchoredApprovals,
+      entries,
+    );
+  };
 
   for (const item of items) {
-    if (isStandaloneTodo(item)) {
+    if (item.kind === 'delegation') {
       flushWork();
+      pendingDelegations.push(item);
+    } else if (isStandaloneTodo(item)) {
+      flushWork();
+      flushDelegations();
       entries.push({
         kind: 'work_group',
         id: `work:${turnId}:${item.itemId}`,
@@ -212,9 +243,11 @@ function appendTurnEntries(turnContent: TurnContent, entries: TimelineEntry[]): 
       });
       appendAnchoredApprovals(turnId, [item.itemId], anchoredApprovals, entries);
     } else if (WORK_ITEM_KINDS.has(item.kind)) {
+      flushDelegations();
       pendingWork.push(item);
     } else {
       flushWork();
+      flushDelegations();
       const entry = createNonWorkEntry(turnId, item);
       if (entry) {
         entries.push(entry);
@@ -223,6 +256,7 @@ function appendTurnEntries(turnContent: TurnContent, entries: TimelineEntry[]): 
     }
   }
   flushWork();
+  flushDelegations();
   appendTurnTerminalStatus(turnContent, items, entries);
 
   for (const interaction of resolvedInteractions) {
@@ -322,6 +356,8 @@ function entrySearchableText(entry: TimelineEntry): string {
         .join('\n');
     case 'delegation':
       return entry.item.text ?? entry.item.provider ?? '';
+    case 'delegation_group':
+      return entry.items.map((item) => item.text ?? item.provider ?? '').join('\n');
     case 'compaction':
       return entry.item.text ?? '';
     case 'error':

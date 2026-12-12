@@ -196,6 +196,13 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     shell.setActiveScope(scope);
   }, [activeConversationId, activeDraftId, shell]);
 
+  useEffect(() => {
+    conversationList.setActiveSelection({
+      conversationId: activeConversationId,
+      draftId: activeDraftId,
+    });
+  }, [activeConversationId, activeDraftId, conversationList]);
+
   const pinnedSet = useMemo(
     () => new Set(conversationList.model.pinnedProjectIds),
     [conversationList.model.pinnedProjectIds],
@@ -216,12 +223,20 @@ export function useAppShellState(untitledLabel = 'New conversation') {
         (item) => item.conversationId === activeConversationId,
       )
     : undefined;
+  const activeDraft = activeDraftId
+    ? conversationList.model.drafts.find((item) => item.draftId === activeDraftId)
+    : undefined;
+  const hasUndoNotice = Boolean(conversationList.model.undoNotice);
   const lineage = deriveLineage(conversationList, activeConversationId, untitledLabel);
   const todos = extractLatestTodos(sessionBase, activeConversationId);
 
   const historyRef = useRef({ index: 0, keys: [location.key] });
   const [historyNav, setHistoryNav] = useState({ canBack: false, canForward: false });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [diffTargetPath, setDiffTargetPath] = useState<string | undefined>(undefined);
+  const [resourceLightbox, setResourceLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
   const [detailsVisibleSections, setDetailsVisibleSections] = useState<DetailsVisibleSections>(() =>
     readStoredDetailsSections(storage),
   );
@@ -318,15 +333,40 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   const openInEditor = usePersistCallback((cwd: string) => {
     void hostFile.openDirectoryInEditor(cwd);
   });
+  const openFile = usePersistCallback((path: string) => {
+    shell.openSurface({ id: `file:${path}`, kind: 'file', path });
+  });
+  const openDiff = usePersistCallback((path?: string) => {
+    setDiffTargetPath(path);
+    shell.openSurface({ id: 'diff', kind: 'diff' });
+  });
   const openResource = usePersistCallback((item: DetailsResourceItem) => {
     if (item.kind === 'change') {
-      shell.openSurface({ id: 'diff', kind: 'diff' });
+      openDiff(item.path);
+      return;
+    }
+    if (item.kind === 'file' && !item.path && item.id.startsWith('file:')) {
+      const fileId = item.id.split(':').slice(2).join(':');
+      if (!fileId) {
+        return;
+      }
+      const url = sessionBase.fileUrl(fileId);
+      if (/\.(?:png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i.test(item.label)) {
+        setResourceLightbox({ src: url, alt: item.label });
+      } else if (typeof window !== 'undefined') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
       return;
     }
     if (item.path) {
-      shell.openSurface({ id: `file:${item.path}`, kind: 'file', path: item.path });
+      openFile(item.path);
     }
   });
+  const closeResourceLightbox = usePersistCallback(() => setResourceLightbox(null));
+  const resourceLightboxImages = useMemo(
+    () => (resourceLightbox ? [resourceLightbox] : undefined),
+    [resourceLightbox],
+  );
   const openSubtask = usePersistCallback((item: SubtaskOpenItem) => {
     shell.openSurface({
       id: `thread:${item.targetId}`,
@@ -356,6 +396,10 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   );
   const openConversation = usePersistCallback((id: string) => void navigate(`/c/${id}`));
   const openDraft = usePersistCallback((draftId: string) => void navigate(`/draft/${draftId}`));
+  const navigateHome = usePersistCallback(() => void navigate('/'));
+  const handleDraftSubmitted = usePersistCallback((draftId: string) =>
+    conversationList.removeDraft(draftId),
+  );
   const addProject = usePersistCallback(() => void conversationList.addProject());
   const togglePinProject = usePersistCallback((projectId: string) =>
     conversationList.togglePinProject(projectId),
@@ -422,19 +466,34 @@ export function useAppShellState(untitledLabel = 'New conversation') {
           shell.requestRenameConversation(conversationList.model.activeConversationId);
         }
       },
-      onUndoArchive: () => {
-        if (conversationList.model.undoNotice) {
-          void conversationList.undoLastArchive();
-        }
-      },
+      onUndoArchive: hasUndoNotice
+        ? () => {
+            if (conversationList.model.undoNotice) {
+              void conversationList.undoLastArchive();
+            }
+          }
+        : undefined,
     }),
-    [conversationList, historyNav.canBack, historyNav.canForward, isMac, navigate, shell],
+    [
+      conversationList,
+      hasUndoNotice,
+      historyNav.canBack,
+      historyNav.canForward,
+      isMac,
+      navigate,
+      shell,
+    ],
   );
 
   return {
     shell,
     activeConversationId,
     activeDraftId,
+    activeDraftCwd: activeDraft?.cwd,
+    activeSummary,
+    diffTargetPath,
+    resourceLightboxImages,
+    closeResourceLightbox,
     projects,
     lineage,
     todos,
@@ -454,6 +513,8 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     openSubtasksPanel,
     openConversation,
     openDraft,
+    navigateHome,
+    handleDraftSubmitted,
     addProject,
     togglePinProject,
     newInProject,
@@ -463,6 +524,8 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     deleteActiveConversation,
     toggleDetailsSection,
     openInEditor,
+    openFile,
+    openDiff,
     openResource,
     openSubtask,
     openSideChat,

@@ -99,11 +99,28 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
         <ConversationSidebarRows items={model.pinnedConversations} {...sharedRowProps} />
       </ConversationSidebarGroup>
 
-      <ConversationSidebarProjectGroups
-        {...sharedRowProps}
-        onNewInProject={onNewInProject}
-        onDropConversation={handleDropConversation}
-      />
+      {model.projectGroups.length > 0 ? (
+        <ConversationSidebarProjectGroups
+          {...sharedRowProps}
+          onNewInProject={onNewInProject}
+          onDropConversation={handleDropConversation}
+        />
+      ) : (
+        <ConversationSidebarGroup
+          id="active-empty"
+          label={t('activeSection')}
+          count={0}
+          expanded={false}
+          dropZone="active"
+          dropBoundaryLabel={t('activeSection')}
+          dropActionBadgeLabel={t('dropActiveAction')}
+          hideWhenEmpty
+          onToggle={handleToggleSection}
+          onDropConversation={handleDropConversation}
+        >
+          {null}
+        </ConversationSidebarGroup>
+      )}
 
       {!hasActiveRows ? (
         <div className="flex flex-col items-center gap-2 px-3 py-6 text-center text-xs text-sidebar-muted-foreground/80">

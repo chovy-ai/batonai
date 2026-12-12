@@ -1,5 +1,5 @@
 import { usePersistCallback } from '@batonai/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { IConversationService } from '../conversation/conversation.interface';
 
 export interface DirItem {
@@ -24,6 +24,7 @@ export function useWorkspaceFilesTree(options: {
 }) {
   const { conversation, conversationId, grantId, folderTrail, rootLabel, onFolderTrailChange } =
     options;
+  const [trackedConversationId, setTrackedConversationId] = useState(conversationId);
   const [currentDir, setCurrentDir] = useState('');
   const [entries, setEntries] = useState<readonly DirItem[]>([]);
   const [childrenByPath, setChildrenByPath] = useState<Record<string, readonly DirItem[]>>({});
@@ -31,6 +32,18 @@ export function useWorkspaceFilesTree(options: {
   const [truncated, setTruncated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('');
+  const conversationIdRef = useRef(conversationId);
+  conversationIdRef.current = conversationId;
+
+  if (trackedConversationId !== conversationId) {
+    setTrackedConversationId(conversationId);
+    setCurrentDir('');
+    setEntries([]);
+    setChildrenByPath({});
+    setExpanded([]);
+    setTruncated(false);
+    setFilter('');
+  }
 
   useEffect(() => {
     if (!conversationId) {
@@ -68,9 +81,12 @@ export function useWorkspaceFilesTree(options: {
     setExpanded((prev) =>
       prev.includes(path) ? prev.filter((item) => item !== path) : [...prev, path],
     );
-    if (!childrenByPath[path] && conversationId) {
+    const targetConversationId = conversationId;
+    if (!childrenByPath[path] && targetConversationId) {
       void conversation.listWorkspaceDirectory(path, undefined, grantId).then((dir) => {
-        setChildrenByPath((prev) => ({ ...prev, [path]: sortItems(dir.entries) }));
+        if (conversationIdRef.current === targetConversationId) {
+          setChildrenByPath((prev) => ({ ...prev, [path]: sortItems(dir.entries) }));
+        }
       });
     }
   });

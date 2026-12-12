@@ -102,6 +102,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
         {state.isDynamic ? (
           state.effectiveActiveId === null ? (
             <RightPanelEmptyState
+              active={open}
               title={labels.emptyStateTitle ?? 'Open a surface'}
               actions={createActions}
               onSelectAction={state.handleCreateSurface}
@@ -126,6 +127,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
       <Sheet open={open} onOpenChange={state.handleSheetOpenChange}>
         <SheetPopup
           side="right"
+          data-workspace-area="panel"
           showCloseButton={false}
           keepMounted
           transitionDurationMs={200}
@@ -144,6 +146,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
     <aside
       ref={state.attachHost}
       data-slot="workspace-right-panel"
+      data-workspace-area="panel"
       data-open={open ? 'true' : 'false'}
       data-maximized={maximized ? 'true' : 'false'}
       onFocus={state.handleHostFocus}

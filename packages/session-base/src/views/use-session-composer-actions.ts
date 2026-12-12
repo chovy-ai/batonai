@@ -1,5 +1,5 @@
 import { usePersistCallback } from '@batonai/ui';
-import type { ComposerAttachmentItem } from '@batonai/ui/components';
+import type { ComposerAttachmentItem, ImageLightboxItem } from '@batonai/ui/components';
 import { useMemo } from 'react';
 import type { ISessionBaseService, ISessionModel } from '../session-base/session-base.interface';
 
@@ -37,12 +37,36 @@ export function buildComposerLabels(t: (key: never) => string) {
   };
 }
 
+export function buildComposerPrimaryActions(
+  model: ISessionModel,
+  runningAction: 'steer' | 'queue',
+  labels: ReturnType<typeof buildComposerLabels>['primary'],
+  handlers: {
+    onSubmit: () => void;
+    onAlternateSubmit: () => void;
+    onInterrupt: () => void;
+  },
+) {
+  return {
+    isRunning: model.isRunning,
+    runId: model.activeTurnId,
+    canSend: model.canSend,
+    isEditing: Boolean(model.editingSubmissionId),
+    isSending: model.isSending,
+    runningAction,
+    labels,
+    ...handlers,
+  };
+}
+
 export function useSessionComposerActions(
   sessionBase: ISessionBaseService,
   sessionKey: string,
   model: ISessionModel | undefined,
   onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void,
   runningAction: 'steer' | 'queue' = 'steer',
+  onPreviewImage?: (src: string, alt?: string, index?: number) => void,
+  onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void,
 ) {
   const handleChange = usePersistCallback((text: string) =>
     sessionBase.setDraftText(sessionKey, text),
@@ -141,7 +165,12 @@ export function useSessionComposerActions(
         name: item.path,
         kind: item.kind === 'directory' ? 'directory' : 'path',
       }));
-    return [...uploaded, ...pending, ...paths];
+    const references: ComposerAttachmentItem[] = model.references.map((item) => ({
+      id: item.id,
+      name: item.label,
+      kind: 'file',
+    }));
+    return [...uploaded, ...pending, ...paths, ...references];
   }, [
     model,
     model?.attachments,
@@ -150,8 +179,27 @@ export function useSessionComposerActions(
     model?.pastedTextByFileId,
     model?.paths,
     model?.pendingUploads,
+    model?.references,
     sessionBase,
   ]);
+
+  const handlePreviewAttachmentImage = usePersistCallback(
+    (src: string, alt?: string, index: number = 0) => {
+      if (onPreviewGallery) {
+        const gallery = attachmentItems
+          .filter(
+            (item): item is ComposerAttachmentItem & { previewUrl: string } =>
+              item.kind === 'image' && Boolean(item.previewUrl),
+          )
+          .map((item) => ({ src: item.previewUrl, alt: item.name, name: item.name }));
+        if (gallery.length > 0) {
+          onPreviewGallery(gallery, Math.min(index, gallery.length - 1));
+          return;
+        }
+      }
+      onPreviewImage?.(src, alt, index);
+    },
+  );
 
   const mentionPaths = useMemo(
     () => (model ? model.paths.map((item) => ({ path: item.path, kind: item.kind })) : []),
@@ -171,6 +219,7 @@ export function useSessionComposerActions(
     handleRecallLatest,
     handleMentionPathsChange,
     handleRemoveAttachment,
+    handlePreviewAttachmentImage,
     attachmentItems,
     mentionPaths,
   };

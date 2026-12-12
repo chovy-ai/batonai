@@ -180,9 +180,12 @@ describe('ConversationListService', () => {
     expect(presentation.saveHiddenProjects).toHaveBeenCalledWith(['p2']);
     expect(service.model.visibleProjects.some((p) => p.id === 'p2')).toBe(false);
 
-    // Draft preview reading
+    // Draft preview reading & removal use draft:${draftId} storage key
     const draft = service.createDraft('p1');
     expect(draft.previewText).toBe('Draft first line');
+    expect(draftData.read).toHaveBeenCalledWith(`draft:${draft.draftId}`);
+    service.removeDraft(draft.draftId);
+    expect(draftData.remove).toHaveBeenCalledWith(`draft:${draft.draftId}`);
 
     // Archive sets undo notice and undoLastArchive restores
     await service.archive('c2');

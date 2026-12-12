@@ -121,6 +121,7 @@ export function snapshotModelDraft(model: SessionModel): SessionDraftState {
     paths: [...model.paths],
     pastedFileIds: [...model.pastedFileIds],
     quote: model.quote,
+    references: [...model.references],
   };
 }
 
@@ -130,6 +131,7 @@ export function restoreModelDraft(model: SessionModel, draft: SessionDraftState)
   model.paths = [...draft.paths];
   model.pastedFileIds = [...draft.pastedFileIds];
   model.quote = draft.quote;
+  model.references = [...(draft.references ?? [])];
 }
 
 export function clearModelDraft(model: SessionModel): void {
@@ -138,4 +140,5 @@ export function clearModelDraft(model: SessionModel): void {
   model.paths = [];
   model.pastedFileIds = [];
   model.quote = undefined;
+  model.references = [];
 }

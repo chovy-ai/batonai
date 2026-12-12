@@ -70,14 +70,14 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
       noResources: t('noResources'),
       showMore: t('detailsShowMore'),
       showLess: t('detailsShowLess'),
+      loadMore: t('detailsLoadMoreResources'),
       customizeSections: t('detailsCustomizeSections'),
     }),
     [t],
   );
 
-  const handleRefreshUsage = usePersistCallback(() => {
-    void conversation.refreshUsage(true);
-  });
+  const handleRefreshUsage = usePersistCallback(() => void conversation.refreshUsage(true));
+  const handleLoadMoreResources = usePersistCallback(() => void conversation.loadMoreResources());
 
   const usage: DetailsUsageSummary | undefined = model.usage
     ? {
@@ -120,7 +120,6 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
           id: `file:${entry.seq}:${entry.file.fileId}`,
           kind: 'file',
           label: entry.file.name,
-          path: entry.file.name,
           seq: entry.seq,
         },
   );
@@ -140,6 +139,7 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
       todos={props.todos}
       usage={usage}
       resources={resources}
+      hasMoreResources={Boolean(model.resourcesNextBefore)}
       visibleSections={props.visibleSections}
       labels={labels}
       onOpenSubtasks={props.onOpenSubtasks}
@@ -148,6 +148,7 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
       onOpenSideChat={props.onOpenSideChat}
       onOpenInEditor={props.onOpenInEditor}
       onOpenResource={props.onOpenResource}
+      onLoadMoreResources={handleLoadMoreResources}
       onRefreshUsage={handleRefreshUsage}
       onToggleSection={props.onToggleSection}
     />
