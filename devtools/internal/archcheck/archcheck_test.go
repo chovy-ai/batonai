@@ -588,7 +588,7 @@ func TestMigrationsImmutability(t *testing.T) {
 	runCmd(exec.CommandContext(t.Context(), "git", "update-ref", "refs/remotes/origin/main", "HEAD"))
 
 	// Clean committed history passes.
-	violations, err := archcheck.Run(t.Context(), root)
+	violations, err := archcheck.RunWithOptions(t.Context(), root, archcheck.Options{})
 	if err != nil {
 		t.Fatalf("Run clean: %v", err)
 	}
@@ -601,7 +601,7 @@ func TestMigrationsImmutability(t *testing.T) {
 	if err := os.WriteFile(newMigration, []byte("CREATE TABLE extra (id INT);\n"), 0o600); err != nil {
 		t.Fatalf("write new migration: %v", err)
 	}
-	violations, err = archcheck.Run(t.Context(), root)
+	violations, err = archcheck.RunWithOptions(t.Context(), root, archcheck.Options{})
 	if err != nil {
 		t.Fatalf("Run add: %v", err)
 	}
@@ -613,7 +613,7 @@ func TestMigrationsImmutability(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(migrationFile)), []byte("SELECT 1;\n"), 0o600); err != nil {
 		t.Fatalf("modify migration: %v", err)
 	}
-	violations, err = archcheck.Run(t.Context(), root)
+	violations, err = archcheck.RunWithOptions(t.Context(), root, archcheck.Options{})
 	if err != nil {
 		t.Fatalf("Run modified: %v", err)
 	}

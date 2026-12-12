@@ -101,14 +101,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     return this.sessions.get(key)?.model;
   }
 
-  async retry(key: string): Promise<void> {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    await this.loadSnapshot(record);
-  }
-
   async loadOlder(key: string): Promise<void> {
     const record = this.sessions.get(key);
     if (!record || record.model.loadingOlder || !record.model.hasOlderTurns) {
@@ -233,18 +225,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     runInAction(() => {
       record.model.editingCitationId = citationId;
     });
-  }
-
-  clearCitations(key: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.citations = [];
-      record.model.editingCitationId = undefined;
-    });
-    this.persistDraft(record);
   }
 
   async addFile(key: string, file: File): Promise<FileRef | undefined> {
@@ -405,17 +385,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       } else {
         record.model.references.push(nextRef);
       }
-    });
-    this.persistDraft(record);
-  }
-
-  removeReference(key: string, id: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.references = record.model.references.filter((item) => item.id !== id);
     });
     this.persistDraft(record);
   }

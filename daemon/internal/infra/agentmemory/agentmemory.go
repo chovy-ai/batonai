@@ -59,8 +59,6 @@ type TrashEntry struct {
 
 // Service stores files beneath the data directory. It serializes operations on
 // the same agent. Entry paths must be normalized by the caller.
-//
-//go:generate go tool mockgen -destination=agentmemorytest/mock.go -package=agentmemorytest github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory Service
 type Service interface {
 	Root(agentID string) string
 	// ReadIndex returns the current, complete MEMORY.md text, repairing the derived file if needed.

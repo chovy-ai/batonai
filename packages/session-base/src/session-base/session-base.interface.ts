@@ -195,7 +195,6 @@ export interface ISessionBaseService extends BrandedService {
   open(key: string, source: SessionSource): Promise<void>;
   destroy(key: string): void;
   session(key: string): ISessionModel | undefined;
-  retry(key: string): Promise<void>;
   loadOlder(key: string): Promise<void>;
   readTurnNavigation(
     key: string,
@@ -207,7 +206,6 @@ export interface ISessionBaseService extends BrandedService {
   updateCitationComment(key: string, citationId: string, comment: string): void;
   removeCitation(key: string, citationId: string): void;
   setEditingCitationId(key: string, citationId?: string): void;
-  clearCitations(key: string): void;
   addFile(key: string, file: File): Promise<FileRef | undefined>;
   retryUpload(key: string, pendingId: string): Promise<FileRef | undefined>;
   dismissUpload(key: string, pendingId: string): void;
@@ -219,7 +217,6 @@ export interface ISessionBaseService extends BrandedService {
     key: string,
     reference: Omit<ConversationReference, 'offset'> & { readonly offset?: number },
   ): void;
-  removeReference(key: string, id: string): void;
   findItemEventSeq(key: string, itemId: string): number | undefined;
   cacheChangeDiff(key: string, itemId: string, changeIndex: number, diff: string): void;
   syncMentionPaths(key: string, activePaths: readonly string[]): void;

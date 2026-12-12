@@ -7,12 +7,17 @@ import type {
   Settings,
   SubmitItem,
 } from '../agent-conversation-data/agent-conversation-data.interface';
-import type {
-  PendingQueueReplacement,
-  PendingSubmissionDraft,
-} from '../session-draft-data/session-draft-data.interface';
 
-export type { PendingSubmissionDraft } from '../session-draft-data/session-draft-data.interface';
+export interface PendingSubmissionDraft {
+  readonly requestId: string;
+  readonly item: SubmitItem;
+  readonly submitOnly: boolean;
+}
+
+interface PendingQueueReplacement {
+  readonly revision: number;
+  readonly item: SubmitItem;
+}
 
 export interface ComposerDraft {
   readonly text: string;

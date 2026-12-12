@@ -11,6 +11,4 @@ type Snapshot struct {
 }
 
 // Service returns process metadata. It is safe for concurrent use and has no side effects.
-//
-//go:generate go tool mockgen -destination=infotest/mock.go -package=infotest github.com/chovy-ai/batonai/server/internal/info Service
 type Service interface{ GetInfo() Snapshot }

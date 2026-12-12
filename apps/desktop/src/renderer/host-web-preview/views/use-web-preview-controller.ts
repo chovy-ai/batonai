@@ -8,7 +8,7 @@ import { type RefObject, useEffect, useMemo, useState } from 'react';
 
 const POPUP_SELECTOR = '[data-slot$="-popup"][data-open]';
 
-export function readPreviewSlotArea(slot: HTMLElement | null) {
+function readPreviewSlotArea(slot: HTMLElement | null) {
   if (!slot) {
     return null;
   }

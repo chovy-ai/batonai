@@ -1,9 +1,7 @@
-import { create, fromJson, toJson } from '@bufbuild/protobuf';
-import { type Timestamp, TimestampSchema } from '@bufbuild/protobuf/wkt';
+import { create, toJson } from '@bufbuild/protobuf';
+import { TimestampSchema } from '@bufbuild/protobuf/wkt';
 import { z } from 'zod';
 
-export const agentProvider = z.enum(['claude', 'codex', 'antigravity', 'scripted']);
-export const stringMap = z.record(z.string(), z.string());
 export const timestamp = z
   .object({
     seconds: z.bigint().min(-62135596800n).max(253402300799n),
@@ -21,8 +19,4 @@ export function parseAgentResponse<T>(
     throw new ErrorType({ cause: result.error });
   }
   return result.data;
-}
-
-export function encodeTimestamp(value: string | undefined): Timestamp | undefined {
-  return value === undefined ? undefined : fromJson(TimestampSchema, value);
 }

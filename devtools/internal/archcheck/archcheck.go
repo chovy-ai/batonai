@@ -28,11 +28,6 @@ type Options struct {
 	SkipMigrations bool
 }
 
-// Run executes all Go architecture boundary checks against the repository at root.
-func Run(ctx context.Context, root string) ([]Violation, error) {
-	return RunWithOptions(ctx, root, Options{})
-}
-
 // RunWithOptions executes Go architecture boundary checks with configurable options.
 func RunWithOptions(ctx context.Context, root string, opts Options) ([]Violation, error) {
 	files, err := scanWorkspace(root)

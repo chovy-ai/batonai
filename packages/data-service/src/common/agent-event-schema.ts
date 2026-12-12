@@ -21,7 +21,7 @@ const optionalMessageKind = z.union([messageKind, z.literal('')]).optional();
 export const turnStatus = z.enum(['running', 'completed', 'interrupted', 'failed']);
 export const submissionStatus = z.enum(['queued', 'attached', 'removed']);
 export const interactionKind = z.enum(['approval', 'question']);
-export const answerStatus = z.enum(['approved', 'declined', 'answered', 'cancelled']);
+const answerStatus = z.enum(['approved', 'declined', 'answered', 'cancelled']);
 export const interactionStatus = z.union([z.literal('pending'), answerStatus]);
 export const pathKind = z.enum(['file', 'directory']);
 export const itemStatus = z.enum(['in_progress', 'completed', 'failed', 'declined', 'cancelled']);
@@ -225,7 +225,7 @@ export const interactionSchema = z
         : undefined,
   }));
 
-export const conversationReferenceSchema = z.object({
+const conversationReferenceSchema = z.object({
   kind: z.literal('session'),
   id: z.string(),
   label: z.string(),

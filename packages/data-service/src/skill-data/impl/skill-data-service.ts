@@ -1,20 +1,15 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IDaemonTransportService } from '@batonai/infra';
 import { SkillService } from '@batonai/proto/daemon/v1/skill';
-import type { Agent, AgentProvider } from '../../agent-data/agent-data.interface';
 import type {
   ISkillDataService,
   ListedSkill,
   RuntimeSkill,
   Skill,
   SkillPatch,
+  SkillProvider,
 } from '../skill-data.interface';
-import {
-  mapRuntimeSkills,
-  mapSkillAssignment,
-  mapSkillData,
-  mapSkillsData,
-} from './skill-data-mapper';
+import { mapRuntimeSkills, mapSkillData, mapSkillsData } from './skill-data-mapper';
 
 export class SkillDataService extends Disposable implements ISkillDataService {
   static readonly deps = [IDaemonTransportService] as const;
@@ -55,24 +50,7 @@ export class SkillDataService extends Disposable implements ISkillDataService {
     await client.deleteSkill({ skillId });
   }
 
-  async setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<Agent> {
-    const client = await this.transport.createClient(SkillService);
-    return mapSkillAssignment(await client.setAgentSkills({ agentId, skillIds: [...skillIds] }));
-  }
-
-  async setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<Agent> {
-    const client = await this.transport.createClient(SkillService);
-    return mapSkillAssignment(await client.setAgentSkillEnabled({ agentId, skillId, enabled }));
-  }
-
-  async setDisabledRuntimeSkills(agentId: string, names: readonly string[]): Promise<Agent> {
-    const client = await this.transport.createClient(SkillService);
-    return mapSkillAssignment(
-      await client.setDisabledRuntimeSkills({ agentId, disabledRuntimeSkills: [...names] }),
-    );
-  }
-
-  async listRuntimeSkills(provider: AgentProvider, signal?: AbortSignal): Promise<RuntimeSkill[]> {
+  async listRuntimeSkills(provider: SkillProvider, signal?: AbortSignal): Promise<RuntimeSkill[]> {
     const client = await this.transport.createClient(SkillService);
     return mapRuntimeSkills(await client.listRuntimeSkills({ provider }, { signal }));
   }
