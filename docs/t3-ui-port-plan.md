@@ -4,6 +4,7 @@
 > 状态：方案已确认（2026-12-12）；尚未开始实施
 > 基线：T3 Code `7289d32435`（本地 worktree `t3code-worktrees/ui-extract`），BatonAI `a10fa15d`（分支 `codex/t3-ui-port`）
 > 取代：[T3 Code 桌面对话 UI 复刻实施方案](t3-chat-ui-replication-plan.md)。那份方案是在 BatonAI 现有结构里对照重写，本方案改为搬运源码后按 T3 的 UI 从头搭框架，M1–M8 的落位表不再适用。
+> 执行：各阶段的操作步骤和任务卡在 [`t3-ui-port/`](t3-ui-port/README.md)。
 
 把 T3 Code 的主页面搬进 BatonAI。先把源码原样挪进仓库，再按 BatonAI 的代码规范、照 T3 的 UI 从头搭一套新框架，替换现有的应用外框和会话 UI。daemon 不改。
 
@@ -60,11 +61,11 @@
 | A8 审批、问答、请求卡片      | `usePendingThreadRequests.ts`、`ComposerPendingUserInputPanel.tsx`                            | 18     | 4 445     | 做实       |
 | A10 会话详情面板             | `ThreadDetailsPanel.tsx`、`ThreadDetails*.tsx`                                                | 21     | 4 756     | 做实       |
 | C1 基础控件                  | `components/ui/*`                                                                             | 50     | 7 643     | 同步       |
-| C3 通用 lib、hooks、图标     | `lib/*`、`hooks/*`、`session-logic.ts`                                                        | 212    | 31 676    | 随模块按需 |
+| C3 通用 lib、hooks、图标     | `lib/*`、`hooks/*`、`session-logic.ts`                                                        | 211    | 31 664    | 随模块按需 |
 | A9 命令面板                  | `CommandPalette.tsx`                                                                          | 15     | 6 641     | 空壳       |
 | G6 / B1 / B2 / B3            | diff、文件、终端、预览                                                                        | —      | 约 63 000 | 空壳       |
 
-- P0 的 Web 清单共 **692 个文件、约 16.9 万行**，另有同名测试 230 个、约 5.3 万行。
+- P0 的 Web 清单共 **691 个文件、约 16.9 万行**，另有同名测试 221 个、约 4.6 万行。
 - 已从 A 组剔除：用量页（`components/usage/`）、T3 自更新相关的侧栏文件、`GitHubStarPrompt`。
 - 16.9 万行是输入量。去掉数据绑定、i18n 包装和 T3 独有能力后，落地代码会明显更少。
 
@@ -76,7 +77,7 @@
 vendor/t3code/
   README.md              基线提交、用途、只读声明、清单生成规则
   LICENSE                T3 Code 的 MIT 许可原文
-  MANIFEST.tsv           路径、sha256、所属模块、行数、状态
+  MANIFEST.tsv           路径、sha256、所属模块、类型、行数、状态
   apps/web/src/…         保持上游路径
   packages/shared/src/…
   packages/client-runtime/src/…
@@ -92,6 +93,7 @@ vendor/t3code/
 - 这些文件沿 import 追到的 C1、C3 文件。追踪只在 P0、C1、C3 之间进行，不跨进空壳模块和不做的模块。
 - 以上文件的同名测试（`.test.ts`、`.test.tsx`、`.browser.test.tsx`）。测试是现成的行为说明，改写逻辑时用作对照。
 - `index.css` 整份。
+- `i18n/translations/en.json` 和 `zh.json`：英文源文案和 T3 自带的中文译文，写文案表时作初稿。
 - 不带：数据绑定层（`state/`、`connection/`、`rpc/`、`environments/`）、空壳模块、不做的模块、商标素材（`T3Wordmark`、`T3AppIcon`、`assets/` 里的品牌图）。
 
 **packages 部分**（D11 的判定）
@@ -111,7 +113,7 @@ vendor/t3code/
 
 ### 3.3 步骤
 
-1. 用脚本按 [§3.2](#32-清单规则) 生成 `MANIFEST.tsv`。脚本放在 `vendor/t3code/` 内，README 写明复现命令。
+1. 用脚本按 [§3.2](#32-清单规则) 生成 `MANIFEST.tsv`。脚本是 `docs/t3-ui-port/tools/t3_vendor.py`，预先生成的清单是 `docs/t3-ui-port/phase-1-manifest.tsv`，共 1101 个文件。
 2. 按清单从 `7289d32435` 原样拷贝，不改任何内容，不重新格式化。
 3. 放入 `LICENSE` 和 `README.md`。README 注明这是 T3 Code 源码的非官方衍生用途，不使用其名称和标识。
 4. 调整检查范围（见下表）。
@@ -271,19 +273,19 @@ vendor/t3code/                    暂存的 T3 源码，改写完一个模块删
 T3 的 56 个控件文件里，P0 引用到 50 个。同步规则：
 
 1. **保留复合部件 API**（`Dialog`、`DialogPopup`、`DialogHeader` 这种），因为搬来的视图大量按这个 API 写。
-2. **按部件拆文件**：每个部件一个文件，放在同名目录下，用 `memo` 包裹，目录的 `index.ts` 汇总导出。这样满足一个文件一个组件和 200 行上限。`sidebar.tsx`（1041 行）、`toast.tsx`（880 行）、`shared-tooltip.tsx`（567 行）、`menu.tsx`（453 行）都按部件拆开。
+2. **按部件拆文件**：每个部件一个文件，放在同名目录下，用 `memo` 包裹，由 `packages/ui/src/components.ts` 逐文件导出（沿用现有做法，不建目录级 `index.ts`）。这样满足一个文件一个组件和 200 行上限。`sidebar.tsx`（1041 行）、`toast.tsx`（880 行）、`shared-tooltip.tsx`（567 行）、`menu.tsx`（453 行）都按部件拆开。
 3. **文件名改 kebab-case**：`anchoredCopyToast.ts`、`sidebarState.ts`、`toastHelpers.ts`、`toast.logic.ts` 等。
 4. **文案**：8 个文件里的 `gt-react` 文案改用 `ui-messages`。
 5. **图标**：16 个文件里的 `lucide-react` 改经 `@batonai/ui/icons`。
 6. **裸色值**：`text-white`、`--theme(--color-white/…)` 之类换成 token。
-7. **去耦**：`qr-code`、`toast`、`toast.logic` 三个文件里的 `@t3tools/*` 引用去掉。
+7. **去耦**：`toast`、`toast.logic` 两个文件里的 `@t3tools/*` 引用去掉。
 8. 每个控件带单测和 Storybook。
 
-| 类别                | 控件                                                                                                                                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 同名替换（25）      | `alert`、`alert-dialog`、`badge`、`button`、`calendar`、`checkbox`、`collapsible`、`combobox`、`command`、`dialog`、`empty`、`input`、`kbd`、`label`、`popover`、`scroll-area`、`select`、`separator`、`sheet`、`skeleton`、`spinner`、`switch`、`table`、`textarea`、`tooltip` |
-| 新增                | `menu`、`toast` 及辅助、`sidebar`、`shared-tooltip`、`autocomplete`、`preview-card`、`toggle`、`toggle-group`、`radio-group`、`number-field`、`input-group`、`group`、`middle-truncate` 等                                                                                      |
-| P0 用不到，暂不同步 | 由清单脚本列出的 6 个                                                                                                                                                                                                                                                           |
+| 类别                | 控件                                                                                                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 同名替换（24）      | `alert`、`alert-dialog`、`badge`、`button`、`calendar`、`checkbox`、`collapsible`、`combobox`、`command`、`dialog`、`empty`、`input`、`kbd`、`label`、`popover`、`scroll-area`、`select`、`separator`、`sheet`、`skeleton`、`spinner`、`switch`、`textarea`、`tooltip` |
+| 新增                | `menu`、`toast` 及辅助、`sidebar`、`shared-tooltip`、`autocomplete`、`toggle`、`toggle-group`、`radio-group`、`number-field`、`input-group`、`group`、`middle-truncate` 等                                                                                             |
+| P0 用不到，暂不同步 | `color-picker`、`discovery-list`、`draft-input`、`preview-card`、`qr-code`、`table`                                                                                                                                                                                    |
 
 ### 6.5 外框
 
@@ -480,7 +482,7 @@ T3 主页面要用的能力，对照 daemon 现有接口。daemon 不改（D17�
 | Q5   | 现有 62 张视觉基线（零容差）和 11 个断言计算样式的浏览器测试                                                                                         | 随旧组件停放，新框架重建                                                                                                                    | 按建议 |
 | Q6   | `scripts/arch/lint-suppressions.mjs` 跳过 `vendor/` 和 `legacy/`                                                                                     | 跳过                                                                                                                                        | 按建议 |
 | Q7   | T3 的 Markdown 渲染依赖 `@pierre/words`，它以本地 tarball 的形式放在 T3 仓库里（`apps/web/deps/`），许可和可获得性尚未核实                           | 二-0 核实。不可用时改用仓库已有的 `unified` / `remark` 管线，A4a 的工作量会增加                                                             | 已确认 |
-| Q8   | T3 只有英文源文案，BatonAI 默认语言是 zh-CN，且有 UI-COPY-01 的文案规则                                                                              | 改写时逐模块补中文文案，术语按 `design.md` 的术语表                                                                                         | 按建议 |
+| Q8   | T3 的源文案是英文，自带一份中文译文（`zh.json`）。BatonAI 默认语言是 zh-CN，且有 UI-COPY-01 的文案规则                                               | 以 T3 的中文译文为初稿，逐模块按 `design.md` 的术语表改写                                                                                   | 按建议 |
 | Q9   | 侧栏的 Settled 架没有后端状态                                                                                                                        | 用「已归档」承载，标签也写「已归档」                                                                                                        | 按建议 |
 | Q10  | UI-RADIUS-01 的允许列表                                                                                                                              | 增加 `2xl`、`3xl`                                                                                                                           | 按建议 |
 | Q11  | 新依赖：`@base-ui/react`、`@tiptap/*`（约 14 个包）、`@legendapp/list`、`lucide-react`、`katex`、`dompurify`、`hast-util-*`、`@tanstack/react-pacer` | 版本与 T3 基线保持一致，集中放在 `packages/ui` 和 `session-base`                                                                            | 按建议 |

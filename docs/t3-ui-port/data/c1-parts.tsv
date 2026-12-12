@@ -1,0 +1,404 @@
+upstream	name	kind	exported	lines	target
+alert-dialog.tsx	AlertDialog	component	yes	9	packages/ui/src/components/alert-dialog/alert-dialog.tsx
+alert-dialog.tsx	AlertDialogPortal	primitive	yes	3	packages/ui/src/components/alert-dialog/alert-dialog-portal.ts
+alert-dialog.tsx	AlertDialogBackdrop	component	yes	12	packages/ui/src/components/alert-dialog/alert-dialog-backdrop.tsx
+alert-dialog.tsx	AlertDialogViewport	component	yes	14	packages/ui/src/components/alert-dialog/alert-dialog-viewport.tsx
+alert-dialog.tsx	AlertDialogPopup	component	yes	41	packages/ui/src/components/alert-dialog/alert-dialog-popup.tsx
+alert-dialog.tsx	AlertDialogHeader	component	yes	14	packages/ui/src/components/alert-dialog/alert-dialog-header.tsx
+alert-dialog.tsx	AlertDialogFooter	component	yes	22	packages/ui/src/components/alert-dialog/alert-dialog-footer.tsx
+alert-dialog.tsx	AlertDialogTitle	component	yes	11	packages/ui/src/components/alert-dialog/alert-dialog-title.tsx
+alert-dialog.tsx	AlertDialogDescription	component	yes	14	packages/ui/src/components/alert-dialog/alert-dialog-description.tsx
+alert-dialog.tsx	AlertDialogClose	component	yes	20	packages/ui/src/components/alert-dialog/alert-dialog-close.tsx
+alert-dialog.tsx	AlertDialogOverlay	alias of AlertDialogBackdrop	yes	0	(same file as AlertDialogBackdrop)
+alert-dialog.tsx	AlertDialogContent	alias of AlertDialogPopup	yes	0	(same file as AlertDialogPopup)
+alert-dialog.tsx	AlertDialogAction	alias of DialogAction	yes	0	(same file as DialogAction)
+alert.tsx	alertVariants	variants	no	30	(with its user; own file when two parts use it)
+alert.tsx	alertChildSlot	helper	no	20	(with its user; own file when two parts use it)
+alert.tsx	Alert	component	yes	81	packages/ui/src/components/alert/alert.tsx
+alert.tsx	AlertTitle	component	yes	5	packages/ui/src/components/alert/alert-title.tsx
+alert.tsx	AlertDescription	component	yes	11	packages/ui/src/components/alert/alert-description.tsx
+alert.tsx	AlertAction	component	yes	10	packages/ui/src/components/alert/alert-action.tsx
+anchoredCopyToast.ts	ANCHORED_COPY_TOAST_TIMEOUT_MS	helper	yes	3	packages/ui/src/components/toast/anchored-copy-toast-timeout-ms.ts
+anchoredCopyToast.ts	showAnchoredCopyErrorToast	helper	yes	12	packages/ui/src/components/toast/show-anchored-copy-error-toast.ts
+autocomplete.tsx	Autocomplete	primitive	yes	3	packages/ui/src/components/autocomplete/autocomplete.ts
+autocomplete.tsx	AutocompleteInput	component	yes	67	packages/ui/src/components/autocomplete/autocomplete-input.tsx
+autocomplete.tsx	AutocompletePopup	component	yes	48	packages/ui/src/components/autocomplete/autocomplete-popup.tsx
+autocomplete.tsx	AutocompleteItem	component	yes	16	packages/ui/src/components/autocomplete/autocomplete-item.tsx
+autocomplete.tsx	AutocompleteGroup	component	yes	11	packages/ui/src/components/autocomplete/autocomplete-group.tsx
+autocomplete.tsx	GROUP_LABEL_CLASS_NAME	helper	no	3	(with its user; own file when two parts use it)
+autocomplete.tsx	AutocompleteGroupLabel	component	yes	11	packages/ui/src/components/autocomplete/autocomplete-group-label.tsx
+autocomplete.tsx	AutocompleteListHeading	component	yes	12	packages/ui/src/components/autocomplete/autocomplete-list-heading.tsx
+autocomplete.tsx	AutocompleteListVirtualized	component	yes	11	packages/ui/src/components/autocomplete/autocomplete-list-virtualized.tsx
+autocomplete.tsx	AutocompleteEmpty	component	yes	14	packages/ui/src/components/autocomplete/autocomplete-empty.tsx
+autocomplete.tsx	AutocompleteList	component	yes	26	packages/ui/src/components/autocomplete/autocomplete-list.tsx
+autocomplete.tsx	AutocompleteClear	component	yes	16	packages/ui/src/components/autocomplete/autocomplete-clear.tsx
+autocomplete.tsx	AutocompleteCollection	component	yes	5	packages/ui/src/components/autocomplete/autocomplete-collection.tsx
+autocomplete.tsx	AutocompleteTrigger	component	yes	32	packages/ui/src/components/autocomplete/autocomplete-trigger.tsx
+badge.tsx	badgeVariants	variants	yes	35	packages/ui/src/components/badge/badge-variants.ts
+badge.tsx	BadgeProps	type	no	6	(with its owner)
+badge.tsx	Badge	component	yes	15	packages/ui/src/components/badge/badge.tsx
+button.tsx	buttonVariants	variants	yes	77	packages/ui/src/components/button/button-variants.ts
+button.tsx	ButtonVariant	type	yes	2	(with its owner)
+button.tsx	ButtonSize	type	yes	3	(with its owner)
+button.tsx	ButtonProps	type	no	6	(with its owner)
+button.tsx	Button	component	yes	21	packages/ui/src/components/button/button.tsx
+button.tsx	inlineButtonVariants	variants	no	20	(with its user; own file when two parts use it)
+button.tsx	InlineButton	component	yes	19	packages/ui/src/components/button/inline-button.tsx
+calendar.tsx	buttonClassNames	helper	no	4	(with its user; own file when two parts use it)
+calendar.tsx	defaultComponents	helper	no	35	(with its user; own file when two parts use it)
+calendar.tsx	localizedFormatters	helper	no	21	(with its user; own file when two parts use it)
+calendar.tsx	Calendar	component	yes	78	packages/ui/src/components/calendar/calendar.tsx
+checkbox.tsx	rootClassName	helper	no	4	(with its user; own file when two parts use it)
+checkbox.tsx	indicatorClassName	helper	no	4	(with its user; own file when two parts use it)
+checkbox.tsx	variantClassNames	helper	no	6	(with its user; own file when two parts use it)
+checkbox.tsx	CheckboxVariant	type	no	3	(with its owner)
+checkbox.tsx	Checkbox	component	yes	57	packages/ui/src/components/checkbox/checkbox.tsx
+checkbox.tsx	CheckboxMark	component	yes	37	packages/ui/src/components/checkbox/checkbox-mark.tsx
+closing-positioner.tsx	PLACEMENT_KEYS	helper	no	3	(with its user; own file when two parts use it)
+closing-positioner.tsx	Placement	type	no	3	(with its owner)
+closing-positioner.tsx	ClosingPositioner	component	no	10	packages/ui/src/components/overlay-support/closing-positioner.tsx
+closing-positioner.tsx	renderClosingPositioner	helper	yes	4	packages/ui/src/components/overlay-support/render-closing-positioner.ts
+collapsible-section-header.tsx	tones	helper	no	7	(with its user; own file when two parts use it)
+collapsible-section-header.tsx	CollapsibleSectionHeader	component	yes	40	packages/ui/src/components/collapsible-section-header/collapsible-section-header.tsx
+collapsible-section-header.tsx	SectionHeaderStatus	component	yes	6	packages/ui/src/components/collapsible-section-header/section-header-status.tsx
+collapsible.tsx	Collapsible	component	yes	5	packages/ui/src/components/collapsible/collapsible.tsx
+collapsible.tsx	CollapsibleTrigger	component	yes	11	packages/ui/src/components/collapsible/collapsible-trigger.tsx
+collapsible.tsx	CollapsiblePanel	component	yes	26	packages/ui/src/components/collapsible/collapsible-panel.tsx
+collapsible.tsx	CollapsibleContent	alias of CollapsiblePanel	yes	0	(same file as CollapsiblePanel)
+combobox.tsx	ComboboxContext	context	no	9	(with its user; own file when two parts use it)
+combobox.tsx	Combobox	component	yes	16	packages/ui/src/components/combobox/combobox.tsx
+combobox.tsx	ComboboxInput	component	yes	79	packages/ui/src/components/combobox/combobox-input.tsx
+combobox.tsx	ComboboxSearchInput	component	yes	23	packages/ui/src/components/combobox/combobox-search-input.tsx
+combobox.tsx	ComboboxTrigger	component	yes	9	packages/ui/src/components/combobox/combobox-trigger.tsx
+combobox.tsx	ComboboxPopup	component	yes	55	packages/ui/src/components/combobox/combobox-popup.tsx
+combobox.tsx	ComboboxItem	component	yes	33	packages/ui/src/components/combobox/combobox-item.tsx
+combobox.tsx	ComboboxEmpty	component	yes	14	packages/ui/src/components/combobox/combobox-empty.tsx
+combobox.tsx	ComboboxList	component	yes	21	packages/ui/src/components/combobox/combobox-list.tsx
+combobox.tsx	ComboboxListVirtualized	component	yes	18	packages/ui/src/components/combobox/combobox-list-virtualized.tsx
+combobox.tsx	ComboboxClear	component	yes	5	packages/ui/src/components/combobox/combobox-clear.tsx
+combobox.tsx	ComboboxStatus	component	yes	14	packages/ui/src/components/combobox/combobox-status.tsx
+combobox.tsx	ComboboxFilter	type	no	5	(with its owner)
+combobox.tsx	composeAccents	helper	no	10	(with its user; own file when two parts use it)
+combobox.tsx	useComboboxFilter	hook	yes	26	packages/ui/src/components/combobox/use-combobox-filter.ts
+command.tsx	CommandDialog	primitive	yes	3	packages/ui/src/components/command/command-dialog.ts
+command.tsx	CommandDialogPortal	component	no	5	packages/ui/src/components/command/command-dialog-portal.tsx
+command.tsx	CommandDialogTrigger	component	yes	5	packages/ui/src/components/command/command-dialog-trigger.tsx
+command.tsx	CommandDialogBackdrop	component	no	11	packages/ui/src/components/command/command-dialog-backdrop.tsx
+command.tsx	CommandDialogViewport	component	no	20	packages/ui/src/components/command/command-dialog-viewport.tsx
+command.tsx	POPUP	helper	no	3	(with its user; own file when two parts use it)
+command.tsx	canFocus	helper	no	5	(with its user; own file when two parts use it)
+command.tsx	CloseOpenPopups	component	no	13	packages/ui/src/components/command/close-open-popups.tsx
+command.tsx	CommandDialogPopup	component	yes	63	packages/ui/src/components/command/command-dialog-popup.tsx
+command.tsx	Command	component	yes	17	packages/ui/src/components/command/command.tsx
+command.tsx	CommandInput	component	yes	23	packages/ui/src/components/command/command-input.tsx
+command.tsx	CommandList	component	yes	11	packages/ui/src/components/command/command-list.tsx
+command.tsx	CommandListVirtualized	component	yes	14	packages/ui/src/components/command/command-list-virtualized.tsx
+command.tsx	CommandListHeading	component	yes	10	packages/ui/src/components/command/command-list-heading.tsx
+command.tsx	CommandPanel	component	yes	13	packages/ui/src/components/command/command-panel.tsx
+command.tsx	CommandGroup	component	yes	5	packages/ui/src/components/command/command-group.tsx
+command.tsx	CommandGroupLabel	component	yes	10	packages/ui/src/components/command/command-group-label.tsx
+command.tsx	CommandCollection	component	yes	6	packages/ui/src/components/command/command-collection.tsx
+command.tsx	CommandItem	component	yes	24	packages/ui/src/components/command/command-item.tsx
+command.tsx	CommandShortcut	component	yes	13	packages/ui/src/components/command/command-shortcut.tsx
+command.tsx	CommandFooter	component	yes	14	packages/ui/src/components/command/command-footer.tsx
+command.tsx	CommandFooterAction	component	yes	33	packages/ui/src/components/command/command-footer-action.tsx
+dialog-styles.ts	DIALOG_BACKDROP_BASE_CLASS	helper	no	4	(with its user; own file when two parts use it)
+dialog-styles.ts	DIALOG_BACKDROP_CLASS	helper	yes	2	packages/ui/src/components/dialog/dialog-backdrop-class.ts
+dialog-styles.ts	DIALOG_MEDIA_BACKDROP_CLASS	helper	yes	3	packages/ui/src/components/dialog/dialog-media-backdrop-class.ts
+dialog-styles.ts	DIALOG_POPUP_BASE_CLASS	helper	no	4	(with its user; own file when two parts use it)
+dialog-styles.ts	DIALOG_POPUP_CLASS	helper	yes	2	packages/ui/src/components/dialog/dialog-popup-class.ts
+dialog-styles.ts	DIALOG_MEDIA_POPUP_CLASS	helper	yes	3	packages/ui/src/components/dialog/dialog-media-popup-class.ts
+dialog-styles.ts	DIALOG_MOBILE_SHEET_CLASS	helper	yes	11	packages/ui/src/components/dialog/dialog-mobile-sheet-class.ts
+dialog.tsx	ControlledOpenContext	context	yes	3	packages/ui/src/components/dialog/controlled-open-context.ts
+dialog.tsx	RetainedWhileClosed	component	no	11	packages/ui/src/components/dialog/retained-while-closed.tsx
+dialog.tsx	renderRetainedPopup	helper	yes	9	packages/ui/src/components/dialog/render-retained-popup.ts
+dialog.tsx	Dialog	component	yes	9	packages/ui/src/components/dialog/dialog.tsx
+dialog.tsx	useDialogActionInitialFocus	hook	yes	15	packages/ui/src/components/dialog/use-dialog-action-initial-focus.ts
+dialog.tsx	DialogPortal	component	yes	5	packages/ui/src/components/dialog/dialog-portal.tsx
+dialog.tsx	DialogTrigger	component	yes	5	packages/ui/src/components/dialog/dialog-trigger.tsx
+dialog.tsx	DialogClose	component	yes	5	packages/ui/src/components/dialog/dialog-close.tsx
+dialog.tsx	DialogBackdrop	component	yes	19	packages/ui/src/components/dialog/dialog-backdrop.tsx
+dialog.tsx	DialogViewport	component	yes	15	packages/ui/src/components/dialog/dialog-viewport.tsx
+dialog.tsx	DialogPopup	component	yes	75	packages/ui/src/components/dialog/dialog-popup.tsx
+dialog.tsx	DialogActionProps	type	no	5	(with its owner)
+dialog.tsx	DialogAction	component	yes	5	packages/ui/src/components/dialog/dialog-action.tsx
+dialog.tsx	DialogHeader	component	yes	14	packages/ui/src/components/dialog/dialog-header.tsx
+dialog.tsx	DialogFooter	component	yes	22	packages/ui/src/components/dialog/dialog-footer.tsx
+dialog.tsx	DialogTitle	component	yes	11	packages/ui/src/components/dialog/dialog-title.tsx
+dialog.tsx	DialogDescription	component	yes	11	packages/ui/src/components/dialog/dialog-description.tsx
+dialog.tsx	DialogPanel	component	yes	40	packages/ui/src/components/dialog/dialog-panel.tsx
+dialog.tsx	DialogOverlay	alias of DialogBackdrop	yes	0	(same file as DialogBackdrop)
+dialog.tsx	DialogContent	alias of DialogPopup	yes	0	(same file as DialogPopup)
+empty.tsx	emptySizeClassName	helper	no	8	(with its user; own file when two parts use it)
+empty.tsx	Empty	component	yes	19	packages/ui/src/components/empty/empty.tsx
+empty.tsx	EmptyHeader	component	yes	11	packages/ui/src/components/empty/empty-header.tsx
+empty.tsx	emptyMediaVariants	variants	no	16	(with its user; own file when two parts use it)
+empty.tsx	EmptyMedia	component	yes	36	packages/ui/src/components/empty/empty-media.tsx
+empty.tsx	EmptyTitle	component	yes	7	packages/ui/src/components/empty/empty-title.tsx
+empty.tsx	EmptyDescription	component	yes	14	packages/ui/src/components/empty/empty-description.tsx
+empty.tsx	EmptyContent	component	yes	15	packages/ui/src/components/empty/empty-content.tsx
+group.tsx	groupVariants	variants	yes	18	packages/ui/src/components/group/group-variants.ts
+group.tsx	Group	component	yes	24	packages/ui/src/components/group/group.tsx
+group.tsx	GroupSeparator	component	yes	27	packages/ui/src/components/group/group-separator.tsx
+group.tsx	ButtonGroup	alias of Group	yes	0	(same file as Group)
+group.tsx	ButtonGroupSeparator	alias of GroupSeparator	yes	0	(same file as GroupSeparator)
+input-group.tsx	inputGroupVariants	variants	no	25	(with its user; own file when two parts use it)
+input-group.tsx	InputGroup	component	yes	17	packages/ui/src/components/input-group/input-group.tsx
+input-group.tsx	inputGroupAddonVariants	variants	no	38	(with its user; own file when two parts use it)
+input-group.tsx	InputGroupAddon	component	yes	33	packages/ui/src/components/input-group/input-group-addon.tsx
+input-group.tsx	InputGroupInput	component	yes	6	packages/ui/src/components/input-group/input-group-input.tsx
+input.tsx	InputProps	type	yes	8	(with its owner)
+input.tsx	Input	component	yes	69	packages/ui/src/components/input/input.tsx
+kbd.tsx	Kbd	component	yes	24	packages/ui/src/components/kbd/kbd.tsx
+kbd.tsx	KbdGroup	component	yes	12	packages/ui/src/components/kbd/kbd-group.tsx
+label.tsx	Label	component	yes	18	packages/ui/src/components/label/label.tsx
+menu.tsx	Menu	component	yes	10	packages/ui/src/components/menu/menu.tsx
+menu.tsx	MenuTrigger	component	yes	9	packages/ui/src/components/menu/menu-trigger.tsx
+menu.tsx	MenuPopup	component	yes	58	packages/ui/src/components/menu/menu-popup.tsx
+menu.tsx	forcedColorsHighlightClassName	helper	no	4	(with its user; own file when two parts use it)
+menu.tsx	forcedColorsOpenSubmenuClassName	helper	no	5	(with its user; own file when two parts use it)
+menu.tsx	MenuSearchInput	component	yes	45	packages/ui/src/components/menu/menu-search-input.tsx
+menu.tsx	MenuGroup	component	yes	5	packages/ui/src/components/menu/menu-group.tsx
+menu.tsx	MenuItem	component	yes	35	packages/ui/src/components/menu/menu-item.tsx
+menu.tsx	MenuItemLabel	component	yes	14	packages/ui/src/components/menu/menu-item-label.tsx
+menu.tsx	MenuCheckboxItem	component	yes	72	packages/ui/src/components/menu/menu-checkbox-item.tsx
+menu.tsx	MenuRadioGroup	component	yes	5	packages/ui/src/components/menu/menu-radio-group.tsx
+menu.tsx	MenuRadioItem	component	yes	24	packages/ui/src/components/menu/menu-radio-item.tsx
+menu.tsx	MenuRadioItemIndicator	component	yes	18	packages/ui/src/components/menu/menu-radio-item-indicator.tsx
+menu.tsx	MenuGroupLabel	component	yes	21	packages/ui/src/components/menu/menu-group-label.tsx
+menu.tsx	MenuSeparator	component	yes	11	packages/ui/src/components/menu/menu-separator.tsx
+menu.tsx	MenuShortcut	component	yes	16	packages/ui/src/components/menu/menu-shortcut.tsx
+menu.tsx	MenuItemDetail	component	yes	11	packages/ui/src/components/menu/menu-item-detail.tsx
+menu.tsx	MenuSub	component	yes	5	packages/ui/src/components/menu/menu-sub.tsx
+menu.tsx	MenuSubTrigger	component	yes	32	packages/ui/src/components/menu/menu-sub-trigger.tsx
+menu.tsx	MenuSubPopup	component	yes	61	packages/ui/src/components/menu/menu-sub-popup.tsx
+menu.tsx	DropdownMenu	alias of Menu	yes	0	(same file as Menu)
+menu.tsx	DropdownMenuTrigger	alias of MenuTrigger	yes	0	(same file as MenuTrigger)
+menu.tsx	DropdownMenuContent	alias of MenuPopup	yes	0	(same file as MenuPopup)
+menu.tsx	DropdownMenuGroup	alias of MenuGroup	yes	0	(same file as MenuGroup)
+menu.tsx	DropdownMenuItem	alias of MenuItem	yes	0	(same file as MenuItem)
+menu.tsx	DropdownMenuCheckboxItem	alias of MenuCheckboxItem	yes	0	(same file as MenuCheckboxItem)
+menu.tsx	DropdownMenuRadioGroup	alias of MenuRadioGroup	yes	0	(same file as MenuRadioGroup)
+menu.tsx	DropdownMenuRadioItem	alias of MenuRadioItem	yes	0	(same file as MenuRadioItem)
+menu.tsx	DropdownMenuLabel	alias of MenuGroupLabel	yes	0	(same file as MenuGroupLabel)
+menu.tsx	DropdownMenuSeparator	alias of MenuSeparator	yes	0	(same file as MenuSeparator)
+menu.tsx	DropdownMenuShortcut	alias of MenuShortcut	yes	0	(same file as MenuShortcut)
+menu.tsx	DropdownMenuSub	alias of MenuSub	yes	0	(same file as MenuSub)
+menu.tsx	DropdownMenuSubTrigger	alias of MenuSubTrigger	yes	0	(same file as MenuSubTrigger)
+menu.tsx	DropdownMenuSubContent	alias of MenuSubPopup	yes	0	(same file as MenuSubPopup)
+middle-truncate.tsx	MiddleTruncate	component	yes	61	packages/ui/src/components/middle-truncate/middle-truncate.tsx
+middle-truncate.tsx	pendingFits	helper	no	3	(with its user; own file when two parts use it)
+middle-truncate.tsx	scheduleFit	helper	no	9	(with its user; own file when two parts use it)
+middle-truncate.tsx	fitPendingHeads	helper	no	19	(with its user; own file when two parts use it)
+middle-truncate.tsx	measureSlack	helper	no	28	(with its user; own file when two parts use it)
+middle-truncate.tsx	collapseSegments	helper	no	8	(with its user; own file when two parts use it)
+middle-truncate.tsx	DEFAULT_TAIL	helper	no	2	(with its user; own file when two parts use it)
+middle-truncate.tsx	MAX_SEGMENT_TAIL	helper	no	2	(with its user; own file when two parts use it)
+middle-truncate.tsx	MIN_WORD_TAIL	helper	no	2	(with its user; own file when two parts use it)
+middle-truncate.tsx	WORD_BREAK	helper	no	2	(with its user; own file when two parts use it)
+middle-truncate.tsx	graphemes	helper	no	3	(with its user; own file when two parts use it)
+middle-truncate.tsx	splitForMiddleTruncate	helper	yes	42	packages/ui/src/components/middle-truncate/split-for-middle-truncate.ts
+middle-truncate.tsx	snapToGraphemeStart	helper	no	13	(with its user; own file when two parts use it)
+number-field.tsx	NumberField	component	yes	22	packages/ui/src/components/number-field/number-field.tsx
+number-field.tsx	NumberFieldGroup	component	yes	17	packages/ui/src/components/number-field/number-field-group.tsx
+number-field.tsx	NumberFieldDecrement	component	yes	19	packages/ui/src/components/number-field/number-field-decrement.tsx
+number-field.tsx	NumberFieldIncrement	component	yes	19	packages/ui/src/components/number-field/number-field-increment.tsx
+number-field.tsx	NumberFieldInput	component	yes	18	packages/ui/src/components/number-field/number-field-input.tsx
+open-popups.tsx	PopupActionsRef	type	no	4	(with its owner)
+open-popups.tsx	openPopups	helper	no	2	(with its user; own file when two parts use it)
+open-popups.tsx	PopupActionsContext	context	no	7	(with its user; own file when two parts use it)
+open-popups.tsx	closeOpenPopups	helper	yes	6	packages/ui/src/components/overlay-support/close-open-popups.ts
+open-popups.tsx	usePopupActionsRef	hook	yes	8	packages/ui/src/components/overlay-support/use-popup-actions-ref.ts
+open-popups.tsx	PopupActionsProvider	helper	yes	4	packages/ui/src/components/overlay-support/popup-actions-provider.ts
+open-popups.tsx	OpenPopupRegistration	component	yes	14	packages/ui/src/components/overlay-support/open-popup-registration.tsx
+panel-tab-close-button.tsx	PanelTabCloseButtonProps	type	no	8	(with its owner)
+panel-tab-close-button.tsx	PanelTabCloseButton	component	yes	25	packages/ui/src/components/panel-tab-close-button/panel-tab-close-button.tsx
+picker-row-content.tsx	PickerRowContent	component	yes	37	packages/ui/src/components/picker-row-content/picker-row-content.tsx
+popover.tsx	PopoverCreateHandle	helper	yes	3	packages/ui/src/components/popover/popover-create-handle.ts
+popover.tsx	Popover	component	yes	10	packages/ui/src/components/popover/popover.tsx
+popover.tsx	PopoverTrigger	component	yes	9	packages/ui/src/components/popover/popover-trigger.tsx
+popover.tsx	popoverPopupWidthClassName	helper	no	8	(with its user; own file when two parts use it)
+popover.tsx	popoverViewportPaddingClassName	helper	no	7	(with its user; own file when two parts use it)
+popover.tsx	PopoverPopup	component	yes	107	packages/ui/src/components/popover/popover-popup.tsx
+popover.tsx	PopoverClose	component	yes	5	packages/ui/src/components/popover/popover-close.tsx
+popover.tsx	PopoverTitle	component	yes	20	packages/ui/src/components/popover/popover-title.tsx
+popover.tsx	PopoverContent	alias of PopoverPopup	yes	0	(same file as PopoverPopup)
+portal-container.ts	PortalContainerContext	context	yes	3	packages/ui/src/components/overlay-support/portal-container-context.ts
+portal-container.ts	usePortalContainer	hook	yes	2	packages/ui/src/components/overlay-support/use-portal-container.ts
+radio-group.tsx	RadioGroup	component	yes	11	packages/ui/src/components/radio-group/radio-group.tsx
+radio-group.tsx	Radio	component	yes	20	packages/ui/src/components/radio-group/radio.tsx
+radio-group.tsx	RadioGroupItem	alias of Radio	yes	0	(same file as Radio)
+refresh-icon.tsx	refreshIconVariants	variants	no	12	(with its user; own file when two parts use it)
+refresh-icon.tsx	RefreshIcon	component	yes	21	packages/ui/src/components/refresh-icon/refresh-icon.tsx
+scroll-area.tsx	getVirtualizedScrollFadeClassName	helper	yes	18	packages/ui/src/components/scroll-area/get-virtualized-scroll-fade-class-name.ts
+scroll-area.tsx	ScrollArea	component	yes	80	packages/ui/src/components/scroll-area/scroll-area.tsx
+scroll-area.tsx	ScrollBar	component	yes	25	packages/ui/src/components/scroll-area/scroll-bar.tsx
+select.tsx	Select	component	yes	12	packages/ui/src/components/select/select.tsx
+select.tsx	selectTriggerVariants	variants	no	27	(with its user; own file when two parts use it)
+select.tsx	SelectTrigger	component	yes	24	packages/ui/src/components/select/select-trigger.tsx
+select.tsx	SelectButton	component	yes	28	packages/ui/src/components/select/select-button.tsx
+select.tsx	SelectValue	component	yes	11	packages/ui/src/components/select/select-value.tsx
+select.tsx	SelectPopup	component	yes	71	packages/ui/src/components/select/select-popup.tsx
+select.tsx	SelectItem	component	yes	29	packages/ui/src/components/select/select-item.tsx
+select.tsx	SelectGroup	component	yes	5	packages/ui/src/components/select/select-group.tsx
+select.tsx	SelectGroupLabel	component	yes	11	packages/ui/src/components/select/select-group-label.tsx
+select.tsx	SelectSeparator	component	yes	23	packages/ui/src/components/select/select-separator.tsx
+select.tsx	SelectContent	alias of SelectPopup	yes	0	(same file as SelectPopup)
+separator.tsx	Separator	component	yes	16	packages/ui/src/components/separator/separator.tsx
+shared-tooltip.tsx	OPEN_DELAY_MS	helper	no	2	(with its user; own file when two parts use it)
+shared-tooltip.tsx	REOPEN_WINDOW_MS	helper	no	3	(with its user; own file when two parts use it)
+shared-tooltip.tsx	CLOSE_GRACE_MS	helper	no	3	(with its user; own file when two parts use it)
+shared-tooltip.tsx	SharedTooltipContent	type	no	13	(with its owner)
+shared-tooltip.tsx	SharedTooltipState	type	no	9	(with its owner)
+shared-tooltip.tsx	HoveredTrigger	type	no	6	(with its owner)
+shared-tooltip.tsx	SafePolygonGuard	type	no	7	(with its owner)
+shared-tooltip.tsx	SharedTooltipApi	type	no	15	(with its owner)
+shared-tooltip.tsx	resolvePopupSide	helper	no	9	(with its user; own file when two parts use it)
+shared-tooltip.tsx	setAriaDescribedBy	helper	no	14	(with its user; own file when two parts use it)
+shared-tooltip.tsx	isLikePlacement	helper	no	5	(with its user; own file when two parts use it)
+shared-tooltip.tsx	createPositionAnchor	helper	no	19	(with its user; own file when two parts use it)
+shared-tooltip.tsx	SharedTooltipContext	context	no	7	(with its user; own file when two parts use it)
+shared-tooltip.tsx	SharedTooltipProvider	component	yes	276	packages/ui/src/components/shared-tooltip/shared-tooltip-provider.tsx
+shared-tooltip.tsx	SharedTooltipTriggerProps	type	yes	13	(with its owner)
+shared-tooltip.tsx	useSharedTooltip	hook	yes	61	packages/ui/src/components/shared-tooltip/use-shared-tooltip.ts
+shared-tooltip.tsx	Handlers	type	no	4	(with its owner)
+shared-tooltip.tsx	withSharedTooltip	helper	yes	26	packages/ui/src/components/shared-tooltip/with-shared-tooltip.ts
+shared-tooltip.tsx	renderedDisabled	helper	no	8	(with its user; own file when two parts use it)
+shared-tooltip.tsx	SharedTooltipTrigger	component	yes	54	packages/ui/src/components/shared-tooltip/shared-tooltip-trigger.tsx
+sheet.tsx	Sheet	component	yes	9	packages/ui/src/components/sheet/sheet.tsx
+sheet.tsx	SheetPortal	component	yes	5	packages/ui/src/components/sheet/sheet-portal.tsx
+sheet.tsx	SheetBackdrop	component	yes	14	packages/ui/src/components/sheet/sheet-backdrop.tsx
+sheet.tsx	SheetViewport	component	no	27	packages/ui/src/components/sheet/sheet-viewport.tsx
+sheet.tsx	SheetPopup	component	yes	74	packages/ui/src/components/sheet/sheet-popup.tsx
+sheet.tsx	SheetHeader	component	yes	14	packages/ui/src/components/sheet/sheet-header.tsx
+sheet.tsx	SheetTitle	component	yes	11	packages/ui/src/components/sheet/sheet-title.tsx
+sheet.tsx	SheetDescription	component	yes	22	packages/ui/src/components/sheet/sheet-description.tsx
+sheet.tsx	SheetOverlay	alias of SheetBackdrop	yes	0	(same file as SheetBackdrop)
+sheet.tsx	SheetContent	alias of SheetPopup	yes	0	(same file as SheetPopup)
+sidebar.tsx	SIDEBAR_WIDTH	helper	no	2	(with its user; own file when two parts use it)
+sidebar.tsx	SIDEBAR_WIDTH_MOBILE	helper	no	2	(with its user; own file when two parts use it)
+sidebar.tsx	SIDEBAR_WIDTH_ICON	helper	no	2	(with its user; own file when two parts use it)
+sidebar.tsx	SIDEBAR_RESIZE_DEFAULT_MIN_WIDTH	helper	no	2	(with its user; own file when two parts use it)
+sidebar.tsx	SIDEBAR_COLLAPSE_DRAG_RATIO	helper	no	3	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarContextProps	type	no	15	(with its owner)
+sidebar.tsx	SidebarResizableOptions	type	no	17	(with its owner)
+sidebar.tsx	SidebarResolvedResizableOptions	type	no	17	(with its owner)
+sidebar.tsx	SidebarInstanceContextProps	type	no	6	(with its owner)
+sidebar.tsx	SidebarMobileContextProps	type	no	3	(with its owner)
+sidebar.tsx	SidebarContext	context	no	3	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarMobileContext	context	no	2	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarInstanceContext	context	no	3	(with its user; own file when two parts use it)
+sidebar.tsx	useSidebar	hook	yes	10	packages/ui/src/components/sidebar/use-sidebar.ts
+sidebar.tsx	useSidebarMobile	hook	yes	10	packages/ui/src/components/sidebar/use-sidebar-mobile.ts
+sidebar.tsx	useSidebarVisibility	hook	yes	7	packages/ui/src/components/sidebar/use-sidebar-visibility.ts
+sidebar.tsx	useMobileSidebarSheetMounted	hook	yes	7	packages/ui/src/components/sidebar/use-mobile-sidebar-sheet-mounted.ts
+sidebar.tsx	SIDEBAR_MOBILE_QUERY	helper	no	3	(with its user; own file when two parts use it)
+sidebar.tsx	isMobileViewport	helper	no	5	(with its user; own file when two parts use it)
+sidebar.tsx	readStoredSidebarOpen	helper	no	12	(with its user; own file when two parts use it)
+sidebar.tsx	moveFocusOutOfCollapsingSidebar	helper	no	13	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarOpenState	type	no	7	(with its owner)
+sidebar.tsx	createSidebarOpenStore	helper	no	46	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarProvider	component	yes	69	packages/ui/src/components/sidebar/sidebar-provider.tsx
+sidebar.tsx	resolveSidebarResizable	helper	no	25	(with its user; own file when two parts use it)
+sidebar.tsx	Sidebar	component	yes	150	packages/ui/src/components/sidebar/sidebar.tsx
+sidebar.tsx	SidebarTrigger	component	yes	30	packages/ui/src/components/sidebar/sidebar-trigger.tsx
+sidebar.tsx	clampSidebarWidth	helper	no	5	(with its user; own file when two parts use it)
+sidebar.tsx	commitSidebarWidth	helper	no	17	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarRestoreHandle	component	no	89	packages/ui/src/components/sidebar/sidebar-restore-handle.tsx
+sidebar.tsx	SidebarRail	component	yes	180	packages/ui/src/components/sidebar/sidebar-rail.tsx
+sidebar.tsx	SidebarInput	component	yes	14	packages/ui/src/components/sidebar/sidebar-input.tsx
+sidebar.tsx	SidebarInset	component	yes	15	packages/ui/src/components/sidebar/sidebar-inset.tsx
+sidebar.tsx	SidebarHeader	component	yes	12	packages/ui/src/components/sidebar/sidebar-header.tsx
+sidebar.tsx	SidebarFooter	component	yes	15	packages/ui/src/components/sidebar/sidebar-footer.tsx
+sidebar.tsx	SidebarContent	component	yes	36	packages/ui/src/components/sidebar/sidebar-content.tsx
+sidebar.tsx	SidebarGroup	component	yes	15	packages/ui/src/components/sidebar/sidebar-group.tsx
+sidebar.tsx	SidebarMenu	component	yes	12	packages/ui/src/components/sidebar/sidebar-menu.tsx
+sidebar.tsx	SidebarMenuItem	component	yes	12	packages/ui/src/components/sidebar/sidebar-menu-item.tsx
+sidebar.tsx	sidebarMenuButtonVariants	variants	no	24	(with its user; own file when two parts use it)
+sidebar.tsx	SidebarMenuButton	component	yes	54	packages/ui/src/components/sidebar/sidebar-menu-button.tsx
+sidebar.tsx	SidebarMenuSub	component	yes	16	packages/ui/src/components/sidebar/sidebar-menu-sub.tsx
+sidebar.tsx	SidebarMenuSubItem	component	yes	12	packages/ui/src/components/sidebar/sidebar-menu-sub-item.tsx
+sidebar.tsx	SidebarMenuSubButton	component	yes	55	packages/ui/src/components/sidebar/sidebar-menu-sub-button.tsx
+sidebarState.ts	ResponsiveSidebarState	type	yes	3	(with its owner)
+sidebarState.ts	resolveSidebarState	helper	yes	8	packages/ui/src/components/sidebar/resolve-sidebar-state.ts
+skeleton.tsx	skeletonVariants	variants	no	12	(with its user; own file when two parts use it)
+skeleton.tsx	Skeleton	component	yes	12	packages/ui/src/components/skeleton/skeleton.tsx
+spinner.tsx	spinnerVariants	variants	no	17	(with its user; own file when two parts use it)
+spinner.tsx	Spinner	component	yes	20	packages/ui/src/components/spinner/spinner.tsx
+standalone-page.tsx	StandalonePage	component	yes	10	packages/ui/src/components/standalone-page/standalone-page.tsx
+standalone-page.tsx	StandalonePageHeader	component	yes	25	packages/ui/src/components/standalone-page/standalone-page-header.tsx
+switch.tsx	Switch	component	yes	36	packages/ui/src/components/switch/switch.tsx
+textarea.tsx	TextareaProps	type	yes	6	(with its owner)
+textarea.tsx	Textarea	component	yes	50	packages/ui/src/components/textarea/textarea.tsx
+toast.logic.ts	hasVisibleToastAction	helper	yes	12	packages/ui/src/components/toast/has-visible-toast-action.ts
+toast.logic.ts	shouldHideCollapsedToastContent	helper	yes	9	packages/ui/src/components/toast/should-hide-collapsed-toast-content.ts
+toast.logic.ts	ToastWithHeight	type	no	5	(with its owner)
+toast.logic.ts	ToastWithTransitionStatus	type	no	5	(with its owner)
+toast.logic.ts	ToastWithLayoutProps	type	no	3	(with its owner)
+toast.logic.ts	VisibleToastLayoutItem	type	no	7	(with its owner)
+toast.logic.ts	buildVisibleToastLayout	helper	yes	49	packages/ui/src/components/toast/build-visible-toast-layout.ts
+toast.logic.ts	normalizeToastHeight	helper	no	5	(with its user; own file when two parts use it)
+toast.logic.ts	shouldRenderThreadScopedToast	helper	yes	25	packages/ui/src/components/toast/should-render-thread-scoped-toast.ts
+toast.tsx	ThreadToastData	type	yes	38	(with its owner)
+toast.tsx	BaseToastManager	type	no	2	(with its owner)
+toast.tsx	ToastManagerListener	type	no	2	(with its owner)
+toast.tsx	ToastManagerEvent	type	no	8	(with its owner)
+toast.tsx	createBufferedToastManager	helper	no	24	(with its user; own file when two parts use it)
+toast.tsx	toastManager	helper	yes	2	packages/ui/src/components/toast/toast-manager.ts
+toast.tsx	anchoredToastManager	helper	yes	2	packages/ui/src/components/toast/anchored-toast-manager.ts
+toast.tsx	ToastId	type	no	2	(with its owner)
+toast.tsx	threadToastVisibleTimeoutRemainingMs	helper	no	3	(with its user; own file when two parts use it)
+toast.tsx	TOAST_ICONS	helper	no	9	(with its user; own file when two parts use it)
+toast.tsx	ERROR_DESCRIPTION_CLAMP_MIN_CHARS	helper	no	2	(with its user; own file when two parts use it)
+toast.tsx	errorDescriptionClampClass	helper	no	15	(with its user; own file when two parts use it)
+toast.tsx	toastCornerDismissClass	helper	no	2	(with its user; own file when two parts use it)
+toast.tsx	toastCornerOrbClass	helper	no	7	(with its user; own file when two parts use it)
+toast.tsx	handleToastDismissClick	helper	no	10	(with its user; own file when two parts use it)
+toast.tsx	CopyErrorButton	component	no	30	packages/ui/src/components/toast/copy-error-button.tsx
+toast.tsx	toastExpandablePanelClassName	helper	no	4	(with its user; own file when two parts use it)
+toast.tsx	ToastExpandableSection	component	no	33	packages/ui/src/components/toast/toast-expandable-section.tsx
+toast.tsx	ToastDescriptionAndExpandable	component	no	93	packages/ui/src/components/toast/toast-description-and-expandable.tsx
+toast.tsx	ToastIconComponent	type	no	3	(with its owner)
+toast.tsx	ToastBodyDescriptor	type	no	11	(with its owner)
+toast.tsx	deriveToastBodyDescriptor	helper	no	37	(with its user; own file when two parts use it)
+toast.tsx	ToastBodyContentProps	type	no	8	(with its owner)
+toast.tsx	ToastBodyContent	component	no	97	packages/ui/src/components/toast/toast-body-content.tsx
+toast.tsx	ToastPosition	type	yes	9	(with its owner)
+toast.tsx	ToastProviderProps	type	no	5	(with its owner)
+toast.tsx	useActiveThreadRefFromRoute	hook	no	19	(with its user; own file when two parts use it)
+toast.tsx	ThreadToastVisibleAutoDismiss	component	no	84	packages/ui/src/components/toast/thread-toast-visible-auto-dismiss.tsx
+toast.tsx	consumeToastEscape	helper	no	13	(with its user; own file when two parts use it)
+toast.tsx	ToastProvider	component	yes	10	packages/ui/src/components/toast/toast-provider.tsx
+toast.tsx	ToastWindowPortal	component	no	12	packages/ui/src/components/toast/toast-window-portal.tsx
+toast.tsx	Toasts	component	no	156	packages/ui/src/components/toast/toasts.tsx
+toast.tsx	AnchoredToastProvider	component	yes	10	packages/ui/src/components/toast/anchored-toast-provider.tsx
+toast.tsx	AnchoredToasts	component	no	112	packages/ui/src/components/toast/anchored-toasts.tsx
+toastHelpers.ts	StackedThreadToastOptions	type	yes	12	(with its owner)
+toastHelpers.ts	stackedThreadToast	helper	yes	35	packages/ui/src/components/toast/stacked-thread-toast.ts
+toggle-group.tsx	ToggleGroupContext	context	no	6	(with its user; own file when two parts use it)
+toggle-group.tsx	ToggleGroup	component	yes	39	packages/ui/src/components/toggle-group/toggle-group.tsx
+toggle-group.tsx	Toggle	component	yes	28	packages/ui/src/components/toggle-group/toggle.tsx
+toggle-group.tsx	ToggleGroupItem	alias of Toggle	yes	0	(same file as Toggle)
+toggle.tsx	toggleVariants	variants	yes	33	packages/ui/src/components/toggle/toggle-variants.ts
+toggle.tsx	Toggle	component	yes	17	packages/ui/src/components/toggle/toggle.tsx
+tooltip.tsx	COLLISION_PADDING	helper	no	3	(with its user; own file when two parts use it)
+tooltip.tsx	TooltipProvider	primitive	yes	3	packages/ui/src/components/tooltip/tooltip-provider.ts
+tooltip.tsx	TooltipVariant	type	yes	3	(with its owner)
+tooltip.tsx	TooltipActionsRef	type	no	4	(with its owner)
+tooltip.tsx	createTooltipHoverTracker	helper	no	23	(with its user; own file when two parts use it)
+tooltip.tsx	TooltipHoverTracker	type	no	2	(with its owner)
+tooltip.tsx	TooltipHoverContext	context	no	2	(with its user; own file when two parts use it)
+tooltip.tsx	TooltipScrollContext	context	no	6	(with its user; own file when two parts use it)
+tooltip.tsx	TooltipScrollDismissArea	component	yes	20	packages/ui/src/components/tooltip/tooltip-scroll-dismiss-area.tsx
+tooltip.tsx	Tooltip	component	yes	23	packages/ui/src/components/tooltip/tooltip.tsx
+tooltip.tsx	TooltipTrigger	component	yes	20	packages/ui/src/components/tooltip/tooltip-trigger.tsx
+tooltip.tsx	TooltipPositioner	component	no	27	packages/ui/src/components/tooltip/tooltip-positioner.tsx
+tooltip.tsx	TooltipPath	component	yes	13	packages/ui/src/components/tooltip/tooltip-path.tsx
+tooltip.tsx	TooltipPopup	component	yes	60	packages/ui/src/components/tooltip/tooltip-popup.tsx
+tooltip.tsx	useTooltipScrollTracker	hook	yes	3	packages/ui/src/components/tooltip/use-tooltip-scroll-tracker.ts
+tooltip.tsx	useTooltipHoldPositionOnExit	hook	yes	13	packages/ui/src/components/tooltip/use-tooltip-hold-position-on-exit.ts
+wizard.tsx	WizardPopup	component	yes	15	packages/ui/src/components/wizard/wizard-popup.tsx
+wizard.tsx	WizardHeader	component	yes	22	packages/ui/src/components/wizard/wizard-header.tsx
+wizard.tsx	WizardFooter	component	yes	20	packages/ui/src/components/wizard/wizard-footer.tsx
+wizard.tsx	WizardSteps	component	yes	76	packages/ui/src/components/wizard/wizard-steps.tsx
+wizard.tsx	WizardPanel	component	yes	23	packages/ui/src/components/wizard/wizard-panel.tsx

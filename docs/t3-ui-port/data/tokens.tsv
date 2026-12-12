@@ -1,0 +1,112 @@
+upstream	tailwind_color	light	dark	sidebar_light	sidebar_dark
+--accent	accent	var(--color-zinc-100)	--alpha(var(--color-white) / 4%)	var(--color-zinc-100)	#191a1d
+--accent-foreground	accent-foreground	var(--color-zinc-900)	var(--color-neutral-100)	var(--color-zinc-900)	#f7f9ff
+--app-chrome-background		var(--background)			
+--app-scrollbar-thumb		rgb(217 217 217)	rgb(255 255 255 / 36%)		
+--app-scrollbar-thumb-hover		rgb(191 191 191)	rgb(255 255 255 / 45%)		
+--app-scrollbar-width		6px			
+--background	background	var(--color-zinc-25)	#000	var(--color-zinc-25)	#000
+--border	border	var(--color-zinc-200)	--alpha(var(--color-white) / 8%)	var(--color-zinc-200)	rgb(255 255 255 / 8%)
+--card	card	var(--color-white)	color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white))	var(--color-white)	#000
+--card-foreground	card-foreground	var(--color-zinc-900)	var(--color-neutral-100)	var(--color-zinc-900)	var(--foreground)
+--chat-content-max-width		46rem			
+--code-background	code	color-mix(in srgb, var(--card) 90%, var(--background))			
+--code-foreground		var(--foreground)			
+--command-content-inset		1rem			
+--command-shell-inset		0.5rem			
+--control-radius		0.5rem			
+--desktop-window-right-resize-inset		0px			
+--destructive	destructive	var(--error)			
+--destructive-foreground	destructive-foreground	var(--error-foreground)			
+--diff-added-icon			var(--success-foreground)		
+--diff-addition	diff-addition	var(--success)			
+--diff-addition-foreground	diff-addition-foreground	light-dark(var(--color-emerald-700), var(--color-emerald-400))			
+--diff-deletion	diff-deletion	var(--destructive)			
+--diff-deletion-foreground	diff-deletion-foreground	light-dark(var(--color-red-700), var(--color-red-400))			
+--diff-modified-icon		color-mix(in srgb, var(--info-foreground) 50%, var(--muted-foreground))	color-mix(in srgb, var(--info-foreground) 65%, transparent)		
+--diffs-font-family		var(--font-mono)			
+--diffs-header-font-family		var(--font-sans)			
+--error	error	var(--color-red-500)	color-mix(in srgb, var(--color-red-500) 90%, var(--color-white))		
+--error-foreground	error-foreground	var(--color-red-700)	var(--color-red-400)		
+--error-surface	error-surface	color-mix(in srgb, var(--error) 8%, transparent)	color-mix(in srgb, var(--error) 16%, transparent)		
+--floating-content-inset		0.75rem			
+--font-size-prompt-touch		max(var(--font-size-prompt, 1rem), 16px)			
+--foreground	foreground	var(--color-zinc-900)	var(--color-neutral-100)	var(--color-zinc-900)	#f1f3f7
+--glass-blur		12px	16px		
+--glass-opacity		80%			
+--glass-saturation		1.14	1.08		
+--guest	guest	var(--color-fuchsia-500)			
+--guest-foreground	guest-foreground	var(--color-fuchsia-600)	var(--color-fuchsia-300)		
+--guest-surface	guest-surface	color-mix(in srgb, var(--guest) 14%, var(--message-surface))			
+--html-preview-max-width		var(--chat-content-max-width)			
+--icon-muted	icon-muted	var(--muted-foreground)			
+--info	info	var(--color-blue-500)			
+--info-foreground	info-foreground	var(--color-blue-700)	var(--color-blue-400)		
+--input	input	var(--color-zinc-300)	--alpha(var(--color-white) / 11%)	var(--color-zinc-300)	rgb(255 255 255 / 18%)
+--message-action	message-action	var(--primary)			
+--message-action-foreground	message-action-foreground	var(--primary-foreground)			
+--message-action-hover	message-action-hover	color-mix(in srgb, var(--primary) 90%, var(--background))			
+--message-foreground	message-foreground	var(--foreground)			
+--message-surface	message	color-mix(in srgb, var(--color-zinc-200) 55%, var(--color-zinc-100))	color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white))		
+--muted	muted	var(--color-zinc-50)	--alpha(var(--color-white) / 3%)	var(--color-zinc-50)	#0a0a0a
+--muted-foreground	muted-foreground	var(--color-zinc-500)	var(--color-neutral-400)	var(--color-zinc-500)	#a3a3a3
+--placeholder	placeholder	var(--muted-foreground)			
+--popover	popover	var(--color-white)	color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white))		
+--popover-foreground	popover-foreground	var(--color-zinc-900)	var(--color-neutral-100)		
+--primary	primary	oklch(0.488 0.217 264)	oklch(0.571 0.21 264)		
+--primary-foreground	primary-foreground	var(--color-white)			
+--radius		0.5rem			
+--read-aloud-block		color-mix(in srgb, var(--info) 9%, transparent)	color-mix(in srgb, var(--info) 22%, transparent)		
+--read-aloud-word		color-mix(in srgb, var(--info) 32%, transparent)	color-mix(in srgb, var(--info) 55%, transparent)		
+--ring	ring	var(--primary)			
+--secondary	secondary	var(--color-zinc-50)	--alpha(var(--color-white) / 3%)		
+--secondary-foreground	secondary-foreground	var(--color-zinc-800)	var(--color-neutral-100)		
+--secondary-label	secondary-label	var(--muted-foreground)			#8f8f8f
+--sidebar	sidebar	var(--color-zinc-50)	var(--card)	var(--color-zinc-50)	var(--card)
+--sidebar-border	sidebar-border	var(--border)		var(--color-zinc-200)	var(--border)
+--sidebar-content-inset		0.5rem			
+--sidebar-control-gap		0.5rem			
+--sidebar-control-surface	sidebar-control-surface	var(--color-zinc-100)	var(--muted)	var(--color-zinc-100)	var(--muted)
+--sidebar-foreground	sidebar-foreground	var(--foreground)		var(--color-zinc-900)	var(--foreground)
+--sidebar-icon-color		color-mix( in srgb, var(--contrast-sidebar-muted-foreground) 85%, var(--sidebar) )			
+--sidebar-muted-foreground	sidebar-muted-foreground	var(--muted-foreground)		var(--color-zinc-500)	var(--muted-foreground)
+--sidebar-row-active	sidebar-row-active	var(--color-white)	var(--accent)	var(--color-white)	color-mix(in srgb, var(--contrast-foreground) 11%, transparent)
+--sidebar-row-content-inset		0.625rem			
+--sidebar-row-hover	sidebar-row-hover	var(--color-zinc-25)	var(--accent)	var(--color-zinc-25)	color-mix(in srgb, var(--contrast-foreground) 8%, transparent)
+--sidebar-row-selected	sidebar-row-selected	var(--color-white)	var(--muted)	var(--color-white)	color-mix(in srgb, var(--contrast-foreground) 7%, transparent)
+--sidebar-stage-fade		var(--sidebar)	var(--card)	var(--sidebar)	var(--card)
+--success	success	var(--color-emerald-500)			
+--success-foreground	success-foreground	var(--color-emerald-700)	var(--color-emerald-400)		
+--surface-grain		url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")			
+--surface-grain-size		256px 256px			
+--surface-raised		color-mix(in srgb, var(--card) 20%, transparent)	color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white))		
+--terminal-background		var(--background)			
+--terminal-cursor		rgb(38 56 78)	rgb(180 203 255)		
+--terminal-foreground		var(--foreground)			
+--terminal-selection-background		rgb(37 63 99 / 20%)	rgb(180 203 255 / 25%)		
+--thread-details-panel-width		17.5rem			
+--tool-error-icon	tool-error-icon	var(--error)	#fca5a5		
+--toolbar-background		var(--app-chrome-background)			
+--toolbar-border		var(--border)			
+--toolbar-control		var(--popover)			
+--toolbar-control-foreground		var(--foreground)			
+--toolbar-control-hover		var(--accent)			
+--toolbar-foreground		var(--foreground)			
+--update	update	var(--primary)			
+--update-foreground	update-foreground	var(--primary)	var(--color-blue-400)		
+--warning	warning	var(--color-amber-500)			
+--warning-foreground	warning-foreground	var(--color-amber-700)	var(--color-amber-400)		
+--warning-surface	warning-surface	color-mix(in srgb, var(--warning) 8%, transparent)	color-mix(in srgb, var(--warning) 16%, transparent)		
+--workspace-controls-left		calc(env(safe-area-inset-left) + var(--workspace-controls-left-inset))			
+--workspace-controls-left-inset		calc( var(--sidebar-content-inset) + 0.5rem - (var(--workspace-titlebar-control-size) - 1rem) / 2 )			
+--workspace-controls-right		calc(env(safe-area-inset-right) + 0.75rem)			
+--workspace-controls-top		0px			
+--workspace-gutter		0.75rem			
+--workspace-gutter-end		calc(env(safe-area-inset-right) + var(--workspace-gutter))			
+--workspace-gutter-start		calc(env(safe-area-inset-left) + var(--workspace-gutter))			
+--workspace-native-controls-inset		0px			
+--workspace-titlebar-control-gap		0.75rem			
+--workspace-titlebar-control-size		2rem			
+--workspace-titlebar-scroll-fade-height		1.5rem			
+--workspace-topbar-height		52px			
+--z-sheet		46			

@@ -1,0 +1,51 @@
+upstream	directory	lines	components	baton	used_by	controls	helpers	packages	icons	strings	dark	colors	radius
+alert-dialog.tsx	alert-dialog	167	10	replace	3	portal-container dialog dialog-styles	lib/utils	@base-ui/react/alert-dialog @base-ui/react/use-render		0	0		rounded-b-[calc(var(--radius-2xl)-1px)]
+alert.tsx	alert	157	4	replace	3		lib/utils	class-variance-authority		0	1		
+anchoredCopyToast.ts	toast	19	0	new	2	toast	i18n/messages	gt-react		1	0		
+autocomplete.tsx	autocomplete	269	13	new	0	portal-container input scroll-area	lib/utils	@base-ui/react/autocomplete lucide-react	ChevronsUpDownIcon XIcon	0	2		rounded-[calc(var(--radius-lg)-1px)]
+badge.tsx	badge	59	1	replace	9		lib/utils	@base-ui/react/merge-props @base-ui/react/use-render class-variance-authority		0	8	bg-[color-mix(in_srgb,var(--label)_12%,transparent)] bg-[color-mix(in_srgb,var(--label)_8%,transparent)] text-[color-mix(in_srgb,var(--label)_30%,var(--color-foreground))] text-[color-mix(in_srgb,var(--label)_45%,var(--color-foreground))] text-white	rounded-[.25rem] rounded-[var(--control-radius)]
+button.tsx	button	148	2	replace	102		lib/utils	@base-ui/react/merge-props @base-ui/react/use-render class-variance-authority		0	10	bg-black/65 bg-black/70 bg-black/80 bg-black/90 bg-white/10 ring-white ring-white/20 text-white text-white/65 text-white/90	rounded-[calc(var(--control-radius)-1px)] rounded-[calc(var(--radius-md)-1px)] rounded-[calc(var(--radius-sm)-1px)] rounded-[var(--control-radius)]
+calendar.tsx	calendar	140	1	replace	1		i18n/I18nProvider lib/utils	@daypicker/react lucide-react	ChevronLeftIcon ChevronRightIcon ChevronsUpDownIcon	0	0		
+checkbox.tsx	checkbox	109	2	replace	3		lib/utils	@base-ui/react/checkbox		0	4		rounded-[.25rem] rounded-[3px]
+closing-positioner.tsx	overlay-support	18	1	new	0					0	0		
+collapsible-section-header.tsx	collapsible-section-header	54	2	new	3		lib/utils	lucide-react	ChevronDownIcon	0	0		
+collapsible.tsx	collapsible	43	3	replace	4		lib/utils	@base-ui/react/collapsible		0	0		
+combobox.tsx	combobox	332	11	replace	6	open-popups portal-container input scroll-area	lib/utils	@base-ui/react/combobox lucide-react	ChevronsUpDownIcon SearchIcon XIcon	0	1		
+command.tsx	command	322	20	replace	2	kbd portal-container autocomplete button dialog-styles open-popups	lib/utils lib/windowControlsOverlay	@base-ui/react/dialog lucide-react	SearchIcon	0	0		rounded-b-2xl rounded-b-[calc(var(--radius-2xl)-1px)]
+dialog-styles.ts	dialog	22	0	replace	0					0	0	bg-black/75	rounded-2xl
+dialog.tsx	dialog	287	14	replace	16	portal-container button dialog-styles scroll-area	lib/utils lib/windowControlsOverlay	@base-ui/react/dialog @base-ui/react/use-render gt-react lucide-react	XIcon	1	0		rounded-b-[calc(var(--radius-2xl)-1px)]
+empty.tsx	empty	122	6	replace	10		lib/utils	class-variance-authority		0	2		rounded-[calc(var(--radius-md)-1px)]
+group.tsx	group	72	2	new	2	separator	lib/utils	class-variance-authority		0	5		
+input-group.tsx	input-group	120	3	new	3	input	lib/utils	class-variance-authority		0	5	border-[color-mix(in_srgb,var(--contrast-foreground)_18%,transparent)]	rounded-2xl rounded-[calc(var(--control-radius)-1px)] rounded-[calc(var(--radius)-5px)] rounded-[var(--control-radius)]
+input.tsx	input	80	1	replace	9		lib/utils	@base-ui/react/input		0	5		rounded-[calc(var(--radius-lg)-1px)] rounded-[calc(var(--radius-md)-1px)] rounded-[inherit]
+kbd.tsx	kbd	38	2	replace	6		lib/utils			0	0		rounded
+label.tsx	label	22	1	replace	4		lib/utils	@base-ui/react/merge-props @base-ui/react/use-render		0	0		
+menu.tsx	menu	453	18	new	19	button closing-positioner input open-popups portal-container spinner	lib/utils	@base-ui/react/menu lucide-react	CheckIcon ChevronRightIcon SearchIcon	0	1		rounded-(--thumb-size) rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)]
+middle-truncate.tsx	middle-truncate	186	1	new	7		lib/observeResize lib/utils			0	0		
+number-field.tsx	number-field	95	5	new	1		lib/utils	@base-ui/react/number-field lucide-react	MinusIcon PlusIcon	0	5		rounded-[calc(var(--radius-lg)-1px)] rounded-e-[calc(var(--radius-lg)-1px)] rounded-s-[calc(var(--radius-lg)-1px)]
+open-popups.tsx	overlay-support	40	1	new	3					0	0		
+panel-tab-close-button.tsx	panel-tab-close-button	35	1	new	1	shared-tooltip		lucide-react	X	0	0		
+picker-row-content.tsx	picker-row-content	40	1	new	1		lib/utils			0	0		
+popover.tsx	popover	169	5	replace	16	closing-positioner open-popups portal-container	lib/utils	@base-ui/react/popover		0	2		rounded-[calc(var(--radius-lg)-1px)] rounded-[calc(var(--radius-md)-1px)] rounded-[calc(var(--radius-xl)-1px)]
+portal-container.ts	overlay-support	9	0	new	5					0	0		
+radio-group.tsx	radio-group	34	2	new	1		lib/utils	@base-ui/react/radio @base-ui/react/radio-group		0	4		
+refresh-icon.tsx	refresh-icon	38	1	new	3		lib/utils lib/visibleAnimation	class-variance-authority lucide-react	RefreshCwIcon	0	0		
+scroll-area.tsx	scroll-area	124	2	replace	8		lib/utils	@base-ui/react/scroll-area		0	0		rounded-[inherit]
+select.tsx	select	242	9	replace	4	open-popups portal-container	lib/utils	@base-ui/react/merge-props @base-ui/react/select @base-ui/react/use-render class-variance-authority lucide-react	ChevronDownIcon ChevronUpIcon	0	5		rounded-[calc(var(--radius-lg)-1px)] rounded-[calc(var(--radius-md)-1px)] rounded-b-[calc(var(--radius-lg)-1px)] rounded-t-[calc(var(--radius-lg)-1px)]
+separator.tsx	separator	19	1	replace	0		lib/utils	@base-ui/react/separator		0	0		
+shared-tooltip.tsx	shared-tooltip	567	2	new	61	tooltip	lib/safePolygon lib/utils			0	0		
+sheet.tsx	sheet	177	8	replace	1	portal-container button dialog	lib/utils	@base-ui/react/dialog gt-react lucide-react	XIcon	1	2		rounded-2xl rounded-[calc(var(--radius-2xl)-1px)] rounded-b-[calc(var(--radius-2xl)-1px)]
+sidebar.tsx	sidebar	1041	17	new	14	sidebarState button input scroll-area shared-tooltip sheet tooltip	hooks/useLocalStorage hooks/useMediaQuery hooks/useResizeDrag hooks/useSettings lib/accessibilityAnnouncements lib/utils	@base-ui/react/merge-props @base-ui/react/use-render class-variance-authority effect/Schema gt-react lucide-react	PanelLeftCloseIcon PanelLeftIcon	8	0		rounded-[var(--control-radius)]
+sidebarState.ts	sidebar	9	0	new	0					0	0		
+skeleton.tsx	skeleton	26	1	replace	1		lib/utils	class-variance-authority		0	0		
+spinner.tsx	spinner	42	1	replace	9		lib/utils lib/visibleAnimation	class-variance-authority gt-react lucide-react	LoaderCircleIcon	1	0		
+standalone-page.tsx	standalone-page	37	2	new	2		components/T3Wordmark			0	0		rounded-2xl
+switch.tsx	switch	39	1	replace	4		lib/utils	@base-ui/react/switch		0	1		rounded-(--thumb-size) rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.1)]
+textarea.tsx	textarea	60	1	replace	1		lib/utils	@base-ui/react/field @base-ui/react/merge-props		0	4		rounded-[calc(var(--radius-lg)-1px)] rounded-[inherit]
+toast.logic.ts	toast	115	0	new	0			@t3tools/contracts		0	0		
+toast.tsx	toast	880	10	new	78	portal-container shared-tooltip toast.logic toastHelpers button spinner	composerDraftStore hooks/useCopyToClipboard hooks/useThreadRouteTarget lib/utils threadPopoutStore	@base-ui/react/toast @t3tools/contracts gt-react lucide-react	CheckIcon ChevronDownIcon ChevronUpIcon CircleAlertIcon CircleCheckIcon CopyIcon InfoIcon TriangleAlertIcon XIcon	11	0	shadow-black/25	
+toastHelpers.ts	toast	50	0	new	3	toast		@base-ui/react/toast		0	0		
+toggle-group.tsx	toggle-group	78	2	new	3	toggle	lib/utils	@base-ui/react/toggle @base-ui/react/toggle-group class-variance-authority		0	6		
+toggle.tsx	toggle	53	1	new	1		lib/utils	@base-ui/react/toggle class-variance-authority		0	8		rounded-[calc(var(--radius-lg)-1px)] rounded-[calc(var(--radius-md)-1px)]
+tooltip.tsx	tooltip	225	7	replace	24	portal-container	lib/utils lib/windowControlsOverlay	@base-ui/react/tooltip		0	2	shadow-black/25	rounded-[calc(var(--radius-md)-1px)]
+wizard.tsx	wizard	160	5	new	2	dialog scroll-area	lib/utils components/AnimatedHeight	gt-react lucide-react	CheckIcon	3	8	bg-white/2 bg-white/4 bg-white/5 ring-black/10 ring-black/5 ring-white/10 ring-white/5	
