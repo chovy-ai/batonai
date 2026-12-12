@@ -11,6 +11,7 @@ import type { AssistantCitation } from '@batonai/ui/components';
 import { makeAutoObservable } from 'mobx';
 import type {
   ISessionModel,
+  PendingFileUpload,
   SessionDraftState,
   TimelineEntry,
   TimelineFindMatch,
@@ -44,9 +45,12 @@ export class SessionModel implements ISessionModel {
   editingCitationId?: string = undefined;
   messageCitations: Record<string, readonly AssistantCitation[]> = {};
   attachments: FileRef[] = [];
+  pendingUploads: PendingFileUpload[] = [];
   paths: PathRef[] = [];
   pastedFileIds: string[] = [];
+  pastedTextByFileId: Record<string, string> = {};
   editingSubmissionId?: string = undefined;
+  isSending = false;
   savedBeforeEdit?: SessionDraftState = undefined;
   findOpen = false;
   findQuery = '';

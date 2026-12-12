@@ -11,6 +11,13 @@ export {
 } from '@batonai/bedrock/i18n';
 export { formatQuestionChoice } from './format';
 /** Stable callback for props passed to memo and observer children. */
+export {
+  type PanelInlineSizeOptions,
+  type PanelInlineSizeResult,
+  type PanelResizeHandlers,
+  RIGHT_PANEL_WIDTH_VAR,
+  usePanelInlineSize,
+} from './hooks/use-panel-inline-size';
 export { usePersistCallback } from './hooks/use-persist-callback';
 export { useTallEnoughToFold } from './hooks/use-tall-enough-to-fold';
 export { useI18n, useLocale, useTranslator } from './i18n/use-i18n';

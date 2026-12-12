@@ -1,22 +1,38 @@
 import { EditorContent, useEditor } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
 import { memo, useEffect, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
+import {
+  COMPOSER_EDITOR_ATTRIBUTES,
+  COMPOSER_EDITOR_EXTENSIONS,
+  type ComposerMentionDescriptor,
+  collectMentionPaths,
+  handleComposerPromptKeyDown,
+  serializeComposerDoc,
+  toComposerEditorHtml,
+} from './composer-editor-helpers';
 import {
   type ComposerTriggerState,
   detectComposerTrigger,
   shouldCollapsePaste,
 } from './composer-helpers';
+import type { ComposerSendShortcut } from './composer-primary-actions-helpers';
 
 export interface ComposerEditorProps {
   readonly value: string;
   readonly placeholder: string;
   readonly disabled?: boolean;
   readonly sendOnEnter?: boolean;
+  readonly sendShortcut?: ComposerSendShortcut;
+  readonly isEditing?: boolean;
+  readonly mentionPaths?: readonly ComposerMentionDescriptor[];
   readonly triggerMenuOpen?: boolean;
   readonly onChange: (value: string) => void;
   readonly onSubmit: () => void;
+  readonly onAlternateSubmit?: () => void;
+  readonly onRecallLatest?: () => boolean;
+  readonly onCancelEdit?: () => void;
+  readonly onMentionPathsChange?: (paths: readonly string[]) => void;
   readonly onTriggerChange?: (trigger: ComposerTriggerState | undefined) => void;
   readonly onTriggerNavigate?: (direction: 'up' | 'down' | 'accept' | 'close') => boolean;
   readonly onPasteLargeText?: (text: string) => void;
@@ -24,66 +40,23 @@ export interface ComposerEditorProps {
   readonly className?: string;
 }
 
-const STARTER_KIT_EXTENSIONS = [
-  StarterKit.configure({
-    heading: false,
-    blockquote: false,
-    bulletList: false,
-    orderedList: false,
-    listItem: false,
-    horizontalRule: false,
-    codeBlock: false,
-  }),
-];
-
-const TRIGGER_KEY_MAP: Readonly<Record<string, 'up' | 'down' | 'accept' | 'close'>> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  Enter: 'accept',
-  Tab: 'accept',
-  Escape: 'close',
-};
-
-function escapeHtml(text: string): string {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
-
-function toParagraphHtml(value: string): string {
-  return value ? `<p>${escapeHtml(value).replace(/\n/g, '</p><p>')}</p>` : '';
-}
-
-function handlePromptKeyDown(
-  event: KeyboardEvent,
-  triggerOpen: boolean,
-  sendOnEnter: boolean,
-  onNavigate: (direction: 'up' | 'down' | 'accept' | 'close') => boolean,
-  onSubmit: () => void,
-): boolean {
-  if (event.isComposing || event.keyCode === 229) {
-    return false;
-  }
-  const triggerDir = triggerOpen ? TRIGGER_KEY_MAP[event.key] : undefined;
-  if (triggerDir && onNavigate(triggerDir)) {
-    event.preventDefault();
-    return true;
-  }
-  const isModifier = event.metaKey || event.ctrlKey;
-  if (event.key === 'Enter' && !event.shiftKey && (sendOnEnter || isModifier)) {
-    event.preventDefault();
-    onSubmit();
-    return true;
-  }
-  return false;
-}
+const EMPTY_MENTIONS: readonly ComposerMentionDescriptor[] = [];
 
 export const ComposerEditor = memo(function ComposerEditor({
   value,
   placeholder,
   disabled = false,
   sendOnEnter = true,
+  sendShortcut,
+  isEditing = false,
+  mentionPaths = EMPTY_MENTIONS,
   triggerMenuOpen = false,
   onChange,
   onSubmit,
+  onAlternateSubmit,
+  onRecallLatest,
+  onCancelEdit,
+  onMentionPathsChange,
   onTriggerChange,
   onTriggerNavigate,
   onPasteLargeText,
@@ -91,44 +64,64 @@ export const ComposerEditor = memo(function ComposerEditor({
   className,
 }: ComposerEditorProps) {
   const syncingRef = useRef(false);
+  const lastMentionsRef = useRef('');
   const triggerOpenRef = useRef(triggerMenuOpen);
   triggerOpenRef.current = triggerMenuOpen;
-  const sendOnEnterRef = useRef(sendOnEnter);
-  sendOnEnterRef.current = sendOnEnter;
+  const shortcutRef = useRef<ComposerSendShortcut>(
+    sendShortcut ?? (sendOnEnter ? 'enter' : 'modifier_enter'),
+  );
+  shortcutRef.current = sendShortcut ?? (sendOnEnter ? 'enter' : 'modifier_enter');
+  const isEditingRef = useRef(isEditing);
+  isEditingRef.current = isEditing;
+  const valueRef = useRef(value);
+  valueRef.current = value;
 
-  const emitChange = usePersistCallback((nextText: string, cursorOffset: number) => {
-    onChange(nextText);
-    onTriggerChange?.(detectComposerTrigger(nextText, cursorOffset));
-  });
+  const emitChange = usePersistCallback(
+    (nextText: string, cursorOffset: number, activeMentions: readonly string[]) => {
+      onChange(nextText);
+      onTriggerChange?.(detectComposerTrigger(nextText, cursorOffset));
+      const serialized = activeMentions.join('\0');
+      if (serialized !== lastMentionsRef.current) {
+        lastMentionsRef.current = serialized;
+        onMentionPathsChange?.(activeMentions);
+      }
+    },
+  );
   const handleSubmit = usePersistCallback(() => onSubmit());
-  const handleNavigate = usePersistCallback((dir: 'up' | 'down' | 'accept' | 'close') => {
-    return onTriggerNavigate?.(dir) ?? false;
-  });
+  const handleAlternateSubmit = usePersistCallback(() => onAlternateSubmit?.());
+  const handleRecall = usePersistCallback(() => onRecallLatest?.() ?? false);
+  const handleCancelEdit = usePersistCallback(() => onCancelEdit?.());
+  const handleNavigate = usePersistCallback(
+    (dir: 'up' | 'down' | 'accept' | 'close') => onTriggerNavigate?.(dir) ?? false,
+  );
   const handleLargePaste = usePersistCallback((text: string) => onPasteLargeText?.(text));
   const handleFilesPaste = usePersistCallback((files: readonly File[]) => onPasteFiles?.(files));
 
   const editor = useEditor({
-    extensions: STARTER_KIT_EXTENSIONS,
-    content: toParagraphHtml(value),
+    extensions: COMPOSER_EDITOR_EXTENSIONS,
+    content: toComposerEditorHtml(value, mentionPaths),
     editable: !disabled,
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        role: 'textbox',
-        'aria-multiline': 'true',
+        ...COMPOSER_EDITOR_ATTRIBUTES,
         'aria-label': placeholder,
         'data-placeholder': placeholder,
-        class:
-          'min-h-[52px] max-h-52 overflow-y-auto px-4 pt-3.5 pb-2 text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
       },
       handleKeyDown: (_view, event) =>
-        handlePromptKeyDown(
+        handleComposerPromptKeyDown({
           event,
-          triggerOpenRef.current,
-          sendOnEnterRef.current,
-          handleNavigate,
-          handleSubmit,
-        ),
+          triggerOpen: triggerOpenRef.current,
+          sendShortcut: shortcutRef.current,
+          isEmpty: valueRef.current.length === 0,
+          isMultiline: valueRef.current.includes('\n'),
+          isEditing: isEditingRef.current,
+          onNavigate: handleNavigate,
+          onSubmit: handleSubmit,
+          onAlternateSubmit: onAlternateSubmit ? handleAlternateSubmit : undefined,
+          onRecallLatest: onRecallLatest ? handleRecall : undefined,
+          onCancelEdit: onCancelEdit ? handleCancelEdit : undefined,
+        }),
       handlePaste: (_view, event) => {
         const clipboard = event.clipboardData;
         if (!clipboard) {
@@ -153,10 +146,10 @@ export const ComposerEditor = memo(function ComposerEditor({
       if (syncingRef.current) {
         return;
       }
-      const nextText = current.getText({ blockSeparator: '\n' });
+      const nextText = serializeComposerDoc(current.state.doc);
       const { from } = current.state.selection;
       const beforeCursor = current.state.doc.textBetween(0, from, '\n', '\n');
-      emitChange(nextText, beforeCursor.length);
+      emitChange(nextText, beforeCursor.length, collectMentionPaths(current.state.doc));
     },
   });
 
@@ -165,13 +158,25 @@ export const ComposerEditor = memo(function ComposerEditor({
   }, [disabled, editor]);
 
   useEffect(() => {
-    if (!editor || editor.getText({ blockSeparator: '\n' }) === value) {
+    if (!editor) {
+      return;
+    }
+    const currentText = serializeComposerDoc(editor.state.doc);
+    const currentMentions = collectMentionPaths(editor.state.doc);
+    const expectedMentions = mentionPaths
+      .map((item) => item.path)
+      .filter((path) => value.includes(`@${path}`));
+    const mentionsSynced =
+      currentMentions.length === expectedMentions.length &&
+      currentMentions.every((path, idx) => path === expectedMentions[idx]);
+    if (currentText === value && mentionsSynced) {
       return;
     }
     syncingRef.current = true;
-    editor.commands.setContent(toParagraphHtml(value), { emitUpdate: false });
+    editor.commands.setContent(toComposerEditorHtml(value, mentionPaths), { emitUpdate: false });
+    lastMentionsRef.current = collectMentionPaths(editor.state.doc).join('\0');
     syncingRef.current = false;
-  }, [editor, value]);
+  }, [editor, mentionPaths, value]);
 
   return (
     <div data-slot="composer-editor" className={cn('relative w-full', className)}>

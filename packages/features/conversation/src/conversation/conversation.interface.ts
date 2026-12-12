@@ -5,6 +5,7 @@ import type {
   ConversationSummary,
   ConversationUsage,
   DelegationTask,
+  FileEdit,
   FileRef,
   FolderProject,
   PathRef,
@@ -13,6 +14,8 @@ import type {
   ProviderModel,
   ProviderRuntime,
   Settings,
+  WorkspaceDirectory,
+  WorkspacePreview,
 } from '@batonai/data-service';
 
 export type ConversationViewMode = 'empty' | 'draft' | 'conversation';
@@ -67,6 +70,22 @@ export interface IConversationService extends BrandedService {
     scope?: 'once' | 'session' | 'parent_session',
   ): Promise<void>;
   answerSubtaskQuestion(taskId: string, interactionId: string, answer: Answer): Promise<void>;
+  listWorkspaceDirectory(
+    path: string,
+    signal?: AbortSignal,
+    grantId?: string,
+  ): Promise<WorkspaceDirectory>;
+  readWorkspaceFile(
+    path: string,
+    signal?: AbortSignal,
+    grantId?: string,
+  ): Promise<WorkspacePreview>;
+  readChange(seq: number, index: number, signal?: AbortSignal): Promise<FileEdit>;
+  createSideChat(quote?: string): Promise<ConversationSummary | undefined>;
+  deleteSideConversation(conversationId: string): Promise<void>;
+  openEmbeddedSession(targetId: string): Promise<string>;
+  closeEmbeddedSession(targetId: string): void;
+  addSideChatToMainDraft(title: string): void;
 }
 
 export const IConversationService = createServiceId<IConversationService>()('conversationService');

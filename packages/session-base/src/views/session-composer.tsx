@@ -3,49 +3,58 @@ import { useTranslator } from '@batonai/ui';
 import {
   type AssistantCitation,
   type AssistantCitationSourceAnchor,
-  Button,
   ComposerAttachButton,
   ComposerAttachments,
   ComposerEditor,
   ComposerShell,
   ComposerTriggerMenu,
 } from '@batonai/ui/components';
-import { ArrowUp, Square, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import { SessionComposerCitationChip } from './session-composer-citation-chip';
 import { useComposerTriggers } from './use-composer-triggers';
 import {
+  buildComposerLabels,
+  type SessionComposerPreferences,
   type SessionComposerSubmitPayload,
   useSessionComposerActions,
 } from './use-session-composer-actions';
 
-export type { SessionComposerSubmitPayload };
+export type { SessionComposerPreferences, SessionComposerSubmitPayload };
 
 export interface SessionComposerProps {
   readonly sessionKey: string;
   readonly leadingControls?: ReactNode;
   readonly trailingControls?: ReactNode;
   readonly contextStrip?: ReactNode;
+  readonly composerPreferences?: SessionComposerPreferences;
   readonly citationAnchor?: {
     readonly citationId: string;
     readonly anchor: AssistantCitationSourceAnchor;
   };
   readonly onJumpToCitation?: (citation: AssistantCitation) => void;
+  readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
   readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
   readonly placeholder?: string;
   readonly cwd?: string;
 }
+
+const DEFAULT_PREFERENCES: SessionComposerPreferences = {
+  sendShortcut: 'enter',
+  runningAction: 'steer',
+};
 
 export const SessionComposer = observer(function SessionComposer({
   sessionKey,
   leadingControls,
   trailingControls,
   contextStrip,
+  composerPreferences = DEFAULT_PREFERENCES,
   citationAnchor,
   onJumpToCitation,
+  onPreviewImage,
   onSubmitOverride,
   placeholder,
   cwd,
@@ -53,40 +62,69 @@ export const SessionComposer = observer(function SessionComposer({
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
-  const { trigger, setTrigger, options, activeIndex, handleSelectOption, handleNavigate } =
-    useComposerTriggers(sessionBase, sessionKey, t('compactCommandDesc'), t('clearCommandDesc'));
-  const actions = useSessionComposerActions(sessionBase, sessionKey, model, onSubmitOverride);
+  const labels = useMemo(() => buildComposerLabels(t as unknown as (key: never) => string), [t]);
+
+  const { trigger, setTrigger, options, loading, activeIndex, handleSelectOption, handleNavigate } =
+    useComposerTriggers(sessionBase, sessionKey, labels.trigger);
+  const actions = useSessionComposerActions(
+    sessionBase,
+    sessionKey,
+    model,
+    onSubmitOverride,
+    composerPreferences.runningAction,
+  );
 
   if (!model) {
     return null;
   }
 
+  const editBanner = model.editingSubmissionId
+    ? {
+        label: t('editingQueueBanner'),
+        cancelLabel: t('cancelEdit'),
+        onCancel: actions.handleCancelEdit,
+      }
+    : undefined;
+  const quoteBanner =
+    model.quote && model.citations.length === 0
+      ? { text: model.quote, clearLabel: t('clearQuote'), onClear: actions.handleClearQuote }
+      : undefined;
+  const primaryActions = trailingControls
+    ? undefined
+    : {
+        isRunning: model.isRunning,
+        runId: model.activeTurnId,
+        canSend: model.canSend,
+        isEditing: Boolean(model.editingSubmissionId),
+        isSending: model.isSending,
+        runningAction: composerPreferences.runningAction,
+        labels: labels.primary,
+        onSubmit: actions.handleSubmit,
+        onAlternateSubmit: actions.handleAlternateSubmit,
+        onInterrupt: actions.handleInterrupt,
+      };
+
   return (
     <ComposerShell
       cwd={cwd ?? model.cwd}
       contextStrip={contextStrip}
-      banner={
-        model.editingSubmissionId ? (
-          <div className="flex items-center justify-between gap-2">
-            <span>{t('editingQueueBanner')}</span>
-            <Button variant="ghost" size="xs" onClick={actions.handleCancelEdit}>
-              {t('cancelEdit')}
-            </Button>
-          </div>
-        ) : undefined
-      }
+      onDropFiles={actions.handleSelectFiles}
+      editBanner={editBanner}
+      quoteBanner={quoteBanner}
       triggerMenu={
         <ComposerTriggerMenu
           open={trigger !== undefined}
           items={options}
           activeIndex={activeIndex}
+          loading={loading}
+          loadingLabel={trigger?.kind === 'command' ? t('loadingSkills') : t('loadingFiles')}
           emptyLabel={t('noSuggestions')}
           onSelect={handleSelectOption}
         />
       }
       attachments={
         <>
-          {model.citations.length > 0 || model.quote ? (
+          {model.citations.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
               {model.citations.map((citation) => (
                 <SessionComposerCitationChip
@@ -95,9 +133,7 @@ export const SessionComposer = observer(function SessionComposer({
                   citation={citation}
                   commentOpen={model.editingCitationId === citation.id}
                   sourceAnchor={
-                    citationAnchor && citationAnchor.citationId === citation.id
-                      ? citationAnchor.anchor
-                      : undefined
+                    citationAnchor?.citationId === citation.id ? citationAnchor.anchor : undefined
                   }
                   editLabel={citation.comment ? t('editCitationComment') : t('addCitationComment')}
                   removeLabel={t('removeCitation')}
@@ -105,25 +141,15 @@ export const SessionComposer = observer(function SessionComposer({
                   onSubmit={actions.handleSubmit}
                 />
               ))}
-              {model.quote && model.citations.length === 0 ? (
-                <span className="inline-flex max-w-xs items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
-                  <span className="truncate">{model.quote}</span>
-                  <Button
-                    variant="ghost-muted"
-                    size="icon-tiny"
-                    aria-label={t('clearQuote')}
-                    onClick={actions.handleClearQuote}
-                  >
-                    <X className="size-3" />
-                  </Button>
-                </span>
-              ) : null}
             </div>
           ) : null}
           <ComposerAttachments
             items={actions.attachmentItems}
             removeLabel={t('removeAttachment')}
+            retryLabel={t('retryUpload')}
             onRemove={actions.handleRemoveAttachment}
+            onPreviewImage={onPreviewImage}
+            onRetryUpload={actions.handleRetryUpload}
           />
         </>
       }
@@ -131,9 +157,16 @@ export const SessionComposer = observer(function SessionComposer({
         <ComposerEditor
           value={model.draftText}
           placeholder={placeholder ?? t('composerPlaceholder')}
-          triggerMenuOpen={trigger !== undefined && options.length > 0}
+          sendShortcut={composerPreferences.sendShortcut}
+          isEditing={Boolean(model.editingSubmissionId)}
+          mentionPaths={actions.mentionPaths}
+          triggerMenuOpen={trigger !== undefined && (options.length > 0 || loading)}
           onChange={actions.handleChange}
           onSubmit={actions.handleSubmit}
+          onAlternateSubmit={model.isRunning ? actions.handleAlternateSubmit : undefined}
+          onRecallLatest={actions.handleRecallLatest}
+          onCancelEdit={actions.handleCancelEdit}
+          onMentionPathsChange={actions.handleMentionPathsChange}
           onTriggerChange={setTrigger}
           onTriggerNavigate={handleNavigate}
           onPasteLargeText={actions.handlePasteLargeText}
@@ -141,42 +174,13 @@ export const SessionComposer = observer(function SessionComposer({
         />
       }
       leadingActions={
-        <ComposerAttachButton label={t('attachFile')} onSelectFiles={actions.handleSelectFiles} />
+        <>
+          <ComposerAttachButton label={t('attachFile')} onSelectFiles={actions.handleSelectFiles} />
+          {leadingControls}
+        </>
       }
-      trailingActions={
-        trailingControls ?? (
-          <>
-            {leadingControls}
-            {model.isRunning ? (
-              <Button
-                variant="destructive"
-                size="icon-sm"
-                aria-label={t('stop')}
-                onClick={actions.handleInterrupt}
-                className="size-8 rounded-full"
-              >
-                <Square className="size-3 fill-current" />
-              </Button>
-            ) : null}
-            {!model.isRunning || model.canSend ? (
-              <Button
-                variant={model.canSend ? 'default' : 'secondary'}
-                size="icon-sm"
-                disabled={!model.canSend}
-                aria-label={t('send')}
-                onClick={actions.handleSubmit}
-                className={
-                  model.canSend
-                    ? 'size-8 rounded-full border-transparent bg-message-action text-message-action-foreground shadow-xs hover:bg-message-action-hover'
-                    : 'size-8 rounded-full border-transparent bg-foreground/10 text-muted-foreground/60 shadow-none'
-                }
-              >
-                <ArrowUp className="size-4" />
-              </Button>
-            ) : null}
-          </>
-        )
-      }
+      trailingActions={trailingControls}
+      primaryActions={primaryActions}
     />
   );
 });

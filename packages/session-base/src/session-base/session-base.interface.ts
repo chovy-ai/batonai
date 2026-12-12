@@ -53,6 +53,16 @@ export interface TimelineFindMatch {
   readonly occurrence: number;
 }
 
+export interface PendingFileUpload {
+  readonly id: string;
+  readonly name: string;
+  readonly mimeType: string;
+  readonly size: number;
+  readonly previewUrl?: string;
+  readonly progress: number;
+  readonly error?: string;
+}
+
 export interface SessionSource {
   loadSnapshot(signal?: AbortSignal): Promise<SessionSnapshot>;
   loadOlderTurns(beforeIndex: number, limit: number, signal?: AbortSignal): Promise<TurnPage>;
@@ -148,9 +158,12 @@ export interface ISessionModel {
   readonly editingCitationId?: string;
   readonly messageCitations: Readonly<Record<string, readonly AssistantCitation[]>>;
   readonly attachments: readonly FileRef[];
+  readonly pendingUploads: readonly PendingFileUpload[];
   readonly paths: readonly PathRef[];
   readonly pastedFileIds: readonly string[];
+  readonly pastedTextByFileId: Readonly<Record<string, string>>;
   readonly editingSubmissionId?: string;
+  readonly isSending: boolean;
   readonly findOpen: boolean;
   readonly findQuery: string;
   readonly findMatches: readonly TimelineFindMatch[];
@@ -181,10 +194,13 @@ export interface ISessionBaseService extends BrandedService {
   setEditingCitationId(key: string, citationId?: string): void;
   clearCitations(key: string): void;
   addFile(key: string, file: File): Promise<FileRef | undefined>;
+  retryUpload(key: string, pendingId: string): Promise<FileRef | undefined>;
+  dismissUpload(key: string, pendingId: string): void;
   addPastedText(key: string, text: string): Promise<FileRef | undefined>;
   removeAttachment(key: string, fileId: string): void;
   addPath(key: string, pathRef: PathRef): void;
   removePath(key: string, path: string): void;
+  syncMentionPaths(key: string, activePaths: readonly string[]): void;
   fileUrl(fileId: string): string;
   send(key: string, overrides?: Partial<SubmitItem>): Promise<void>;
   steer(key: string): Promise<void>;

@@ -119,22 +119,49 @@ export {
   ComposerAttachments,
   type ComposerAttachmentsProps,
 } from './components/composer/composer-attachments';
+export { ComposerBanner, type ComposerBannerProps } from './components/composer/composer-banner';
+export {
+  ComposerBannerAttachment,
+  type ComposerBannerAttachmentProps,
+} from './components/composer/composer-banner-attachment';
+export type { ComposerBannerVariant } from './components/composer/composer-banner-styles';
+export {
+  ComposerBannerSurface,
+  type ComposerBannerSurfaceProps,
+} from './components/composer/composer-banner-surface';
 export { ComposerEditor, type ComposerEditorProps } from './components/composer/composer-editor';
 export {
   type ComposerTriggerState,
   detectComposerTrigger,
+  formatAttachmentBytes,
   PASTE_COLLAPSE_CHAR_LIMIT,
   PASTE_COLLAPSE_LINE_LIMIT,
   replaceComposerTrigger,
   shouldCollapsePaste,
+  splitMentionDirectoryQuery,
 } from './components/composer/composer-helpers';
+export {
+  ComposerPrimaryActions,
+  type ComposerPrimaryActionsLabels,
+  type ComposerPrimaryActionsProps,
+} from './components/composer/composer-primary-actions';
+export type {
+  ComposerRunningAction,
+  ComposerSendShortcut,
+} from './components/composer/composer-primary-actions-helpers';
 export {
   ComposerQueuePanel,
   type ComposerQueuePanelLabels,
   type ComposerQueuePanelProps,
+  type QueuedSubmissionThumbnail,
   type QueuedSubmissionView,
 } from './components/composer/composer-queue-panel';
-export { ComposerShell, type ComposerShellProps } from './components/composer/composer-shell';
+export {
+  type ComposerEditBannerProps,
+  type ComposerQuoteBannerProps,
+  ComposerShell,
+  type ComposerShellProps,
+} from './components/composer/composer-shell';
 export {
   ComposerTriggerMenu,
   type ComposerTriggerMenuProps,
@@ -331,7 +358,16 @@ export {
 } from './components/message/zoomable-image';
 export { MiddleTruncate } from './components/middle-truncate/middle-truncate';
 export { splitForMiddleTruncate } from './components/middle-truncate/split-for-middle-truncate';
+export { EffortGlyph, type EffortGlyphProps } from './components/model-picker/effort-glyph';
 export {
+  type EffortChoiceOption,
+  formatEffortLabel,
+  resolveEffortGlyph,
+  resolveServiceTierSpeed,
+} from './components/model-picker/effort-glyph-helpers';
+export { FastBolt, type FastBoltProps } from './components/model-picker/fast-bolt';
+export {
+  type FavoriteModelItem,
   type ModelChoiceOption,
   ModelPicker,
   type ModelPickerLabels,
@@ -339,6 +375,7 @@ export {
   type ModelProviderId,
   type ModelProviderOption,
 } from './components/model-picker/model-picker';
+export type { ServiceTierChoiceOption } from './components/model-picker/model-picker-footer';
 export {
   PermissionModePicker,
   type PermissionModePickerLabels,
@@ -490,6 +527,7 @@ export {
   type SubagentRowProps,
 } from './components/work-activity/subagent-row';
 export {
+  type SubtaskApprovalScope,
   type SubtaskItemView,
   SubtasksPanel,
   type SubtasksPanelLabels,
@@ -514,6 +552,63 @@ export {
   type WorkItemView,
 } from './components/work-activity/work-item-row';
 export {
+  DiffFileCard,
+  type DiffFileCardLabels,
+  type DiffFileCardProps,
+  type DiffFileEntryView,
+  type DiffViewMode,
+} from './components/workspace-diff/diff-file-card';
+export {
+  DiffSurface,
+  type DiffSurfaceLabels,
+  type DiffSurfaceProps,
+} from './components/workspace-diff/diff-surface';
+export {
+  buildSplitDiffRows,
+  type DiffLineKind,
+  type ParsedDiffHunk,
+  type ParsedDiffLine,
+  type ParsedUnifiedDiff,
+  parseUnifiedDiff,
+  type SplitDiffRow,
+} from './components/workspace-diff/parse-unified-diff';
+export {
+  FileBreadcrumbs,
+  type FileBreadcrumbsProps,
+} from './components/workspace-files/file-breadcrumbs';
+export {
+  FilePreviewSurface,
+  type FilePreviewSurfaceProps,
+} from './components/workspace-files/file-preview-surface';
+export {
+  WorkspaceFileTree,
+  type WorkspaceFileTreeProps,
+} from './components/workspace-files/workspace-file-tree';
+export {
+  type FilePreviewSurfaceLabels,
+  isMarkdownFilePath,
+  sortWorkspaceEntries,
+  type WorkspaceFileEntry,
+  type WorkspaceFilePreviewContent,
+  type WorkspaceFileTreeLabels,
+} from './components/workspace-files/workspace-files-types';
+export {
+  RightPanelEmptyState,
+  type RightPanelEmptyStateProps,
+} from './components/workspace-layout/right-panel-empty-state';
+export {
+  RightPanelResizeHandle,
+  type RightPanelResizeHandleProps,
+} from './components/workspace-layout/right-panel-resize-handle';
+export type {
+  RightPanelContextAction,
+  RightPanelCreateAction,
+  RightPanelCreateKind,
+  RightPanelSurfaceKind,
+  RightPanelSurfaceStatus,
+  RightPanelSurfaceTab,
+} from './components/workspace-layout/right-panel-types';
+export {
   WorkspaceCommandPalette,
   type WorkspaceCommandPaletteProps,
 } from './components/workspace-layout/workspace-command-palette';
@@ -528,3 +623,14 @@ export {
   type WorkspaceRightPanelProps,
   type WorkspaceRightPanelTab,
 } from './components/workspace-layout/workspace-right-panel';
+export {
+  PreviewChromeRow,
+  type PreviewChromeRowLabels,
+  type PreviewChromeRowProps,
+} from './components/workspace-preview/preview-chrome-row';
+export {
+  type PreviewEmptyPreset,
+  PreviewEmptyState,
+  type PreviewEmptyStateLabels,
+  type PreviewEmptyStateProps,
+} from './components/workspace-preview/preview-empty-state';

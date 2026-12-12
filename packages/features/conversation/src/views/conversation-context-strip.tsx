@@ -1,16 +1,56 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { type PermissionModeChoice, PermissionModePicker } from '@batonai/ui/components';
-import { Folder } from '@batonai/ui/icons';
+import {
+  Button,
+  type DraftHeroProjectOption,
+  Input,
+  type PermissionModeChoice,
+  PermissionModePicker,
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+  SharedTooltipTrigger,
+} from '@batonai/ui/components';
+import { Check, Folder, FolderPlus, Gauge } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { type ChangeEvent, type MouseEvent, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 
-export const ConversationContextStrip = observer(function ConversationContextStrip() {
+export interface ConversationContextStripProps {
+  readonly projects?: readonly DraftHeroProjectOption[];
+  readonly onAddProject?: () => void;
+}
+
+const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
+
+function formatUsage(used?: number, limit?: number) {
+  if (!used || used <= 0) {
+    return null;
+  }
+  const fmt = (n: number) =>
+    n >= 1_000_000
+      ? `${(n / 1_000_000).toFixed(1)}M`
+      : n >= 1_000
+        ? `${Math.round(n / 1_000)}k`
+        : String(n);
+  const usedStr = fmt(used);
+  if (limit && limit > 0) {
+    const pct = Math.min(100, Math.round((used / limit) * 100));
+    return { compact: `${pct}%`, detail: `${usedStr} / ${fmt(limit)}` };
+  }
+  return { compact: usedStr, detail: usedStr };
+}
+
+export const ConversationContextStrip = observer(function ConversationContextStrip({
+  projects = EMPTY_PROJECTS,
+  onAddProject,
+}: ConversationContextStripProps) {
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
   const { model } = conversation;
+  const [dirOpen, setDirOpen] = useState(false);
+  const [query, setQuery] = useState('');
 
   const permissionLabels = useMemo(
     () => ({
@@ -21,22 +61,130 @@ export const ConversationContextStrip = observer(function ConversationContextStr
     }),
     [t],
   );
+  const filteredProjects = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q
+      ? projects.filter(
+          (p) => p.title.toLowerCase().includes(q) || p.path.toLowerCase().includes(q),
+        )
+      : projects;
+  }, [projects, query]);
+  const activeProject = projects.find((p) => p.path === model.cwd);
 
-  const handlePermission = usePersistCallback((mode: PermissionModeChoice) => {
-    void conversation.setPermissionMode(mode);
+  const handlePermission = usePersistCallback((m: PermissionModeChoice) => {
+    void conversation.setPermissionMode(m);
   });
+  const handleSearchChange = usePersistCallback((e: ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+  });
+  const handleSelectPathClick = usePersistCallback((e: MouseEvent<HTMLButtonElement>) => {
+    const path = e.currentTarget.dataset.projectPath;
+    if (path) {
+      setDirOpen(false);
+      setQuery('');
+      void conversation.setDirectory(path);
+    }
+  });
+  const handleAddProject = usePersistCallback(() => {
+    setDirOpen(false);
+    onAddProject?.();
+  });
+
+  const usage = formatUsage(model.usage?.context?.usedTokens, model.usage?.context?.limitTokens);
+  const dirLabel = activeProject?.title ?? model.cwd;
 
   return (
     <>
       <div className="flex min-w-0 items-center gap-1.5">
-        {model.cwd ? (
-          <>
+        {projects.length > 0 || onAddProject ? (
+          <Popover open={dirOpen} onOpenChange={setDirOpen}>
+            <SharedTooltipTrigger label={model.cwd || t('draftChooseProject')} side="top">
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    data-slot="context-directory-trigger"
+                    className="h-6 max-w-64 gap-1.5 rounded-md px-1.5 font-normal text-muted-foreground hover:text-foreground"
+                  >
+                    <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
+                    <span className="truncate font-mono text-xs">
+                      {dirLabel || t('draftChooseProject')}
+                    </span>
+                  </Button>
+                }
+              />
+            </SharedTooltipTrigger>
+            <PopoverPopup align="start" side="top" padding="compact" width="sm">
+              <div className="flex flex-col gap-1.5">
+                {projects.length > 3 ? (
+                  <Input
+                    size="sm"
+                    value={query}
+                    onChange={handleSearchChange}
+                    placeholder={t('draftSearchProjects')}
+                    aria-label={t('draftSearchProjects')}
+                  />
+                ) : null}
+                <div className="flex max-h-52 flex-col gap-0.5 overflow-y-auto">
+                  {filteredProjects.length === 0 ? (
+                    <div className="px-2 py-2 text-xs text-muted-foreground">
+                      {t('draftNoProjects')}
+                    </div>
+                  ) : (
+                    filteredProjects.map((project) => (
+                      <Button
+                        key={project.id}
+                        variant="ghost"
+                        size="sm"
+                        data-project-path={project.path}
+                        onClick={handleSelectPathClick}
+                        className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-left"
+                      >
+                        <Folder className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+                          {project.title}
+                        </span>
+                        {project.path === model.cwd ? (
+                          <Check className="size-3.5 shrink-0" aria-hidden />
+                        ) : null}
+                      </Button>
+                    ))
+                  )}
+                </div>
+                {onAddProject ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleAddProject}
+                    className="w-full justify-start gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    <FolderPlus className="size-3.5 shrink-0" aria-hidden />
+                    <span>{t('draftAddProject')}</span>
+                  </Button>
+                ) : null}
+              </div>
+            </PopoverPopup>
+          </Popover>
+        ) : model.cwd ? (
+          <div className="flex min-w-0 items-center gap-1.5 px-1">
             <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
             <span className="truncate font-mono">{model.cwd}</span>
-          </>
+          </div>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center">
+      <div className="flex shrink-0 items-center gap-2">
+        {usage ? (
+          <SharedTooltipTrigger label={`${t('usage')}: ${usage.detail}`} side="top">
+            <span
+              data-slot="context-usage-indicator"
+              className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground tabular-nums"
+            >
+              <Gauge className="size-3 shrink-0 opacity-75" aria-hidden />
+              <span>{usage.compact}</span>
+            </span>
+          </SharedTooltipTrigger>
+        ) : null}
         <PermissionModePicker
           value={model.settings.permissionMode}
           labels={permissionLabels}

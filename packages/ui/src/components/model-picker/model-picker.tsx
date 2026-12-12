@@ -1,194 +1,193 @@
-import { type ChangeEvent, type MouseEvent, memo, useMemo, useState } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { AntigravityLogo, ChevronDown, ClaudeLogo, OpenAIBlossom } from '../../icons';
+import { memo, useMemo } from 'react';
+import { AntigravityLogo, ClaudeLogo, OpenAIBlossom } from '../../icons';
 import { cn } from '../../lib/cn';
-import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
 import { PopoverPopup } from '../popover/popover-popup';
 import { PopoverTrigger } from '../popover/popover-trigger';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { EffortGlyph } from './effort-glyph';
+import {
+  type EffortChoiceOption,
+  resolveEffortGlyph,
+  resolveServiceTierSpeed,
+} from './effort-glyph-helpers';
+import { FastBolt } from './fast-bolt';
 import { ModelPickerEffortColumn } from './model-picker-effort-column';
+import { ModelPickerFooter, type ServiceTierChoiceOption } from './model-picker-footer';
 import { ModelPickerList } from './model-picker-list';
-import type { SettingsChoiceOption } from './session-settings-bar';
+import { ModelPickerSidebar } from './model-picker-sidebar';
+import {
+  type FavoriteModelItem,
+  type ModelChoiceOption,
+  type ModelPickerLabels,
+  type ModelPickerProps,
+  type ModelProviderId,
+  type ModelProviderOption,
+  useModelPickerState,
+} from './use-model-picker-state';
 
-export type ModelProviderId = 'claude' | 'codex' | 'antigravity';
-
-export interface ModelProviderOption {
-  readonly id: ModelProviderId;
-  readonly label: string;
-  readonly available: boolean;
-}
-
-export interface ModelChoiceOption {
-  readonly id: string;
-  readonly name: string;
-  readonly description?: string;
-}
-
-export interface ModelPickerLabels {
-  readonly searchPlaceholder: string;
-  readonly noModels: string;
-  readonly selectModel: string;
-  readonly reasoningEffort?: string;
-  readonly serviceTier?: string;
-}
-
-export interface ModelPickerProps {
-  readonly provider: ModelProviderId;
-  readonly modelId: string;
-  readonly providers: readonly ModelProviderOption[];
-  readonly models: readonly ModelChoiceOption[];
-  readonly reasoningEffort?: string;
-  readonly reasoningOptions?: readonly SettingsChoiceOption[];
-  readonly serviceTier?: string;
-  readonly serviceTierOptions?: readonly SettingsChoiceOption[];
-  readonly disabled?: boolean;
-  readonly labels: ModelPickerLabels;
-  readonly onSelectProvider: (provider: ModelProviderId) => void;
-  readonly onSelectModel: (modelId: string) => void;
-  readonly onChangeReasoningEffort?: (effort: string) => void;
-  readonly onChangeServiceTier?: (tier: string) => void;
-}
+export type {
+  FavoriteModelItem,
+  ModelChoiceOption,
+  ModelPickerLabels,
+  ModelPickerProps,
+  ModelProviderId,
+  ModelProviderOption,
+};
 
 function renderProviderIcon(provider: ModelProviderId) {
   if (provider === 'claude') {
     return <ClaudeLogo size={14} aria-hidden />;
   }
-  if (provider === 'codex') {
-    return <OpenAIBlossom size={14} aria-hidden />;
-  }
-  return <AntigravityLogo size={14} aria-hidden />;
+  return provider === 'codex' ? (
+    <OpenAIBlossom size={14} aria-hidden />
+  ) : (
+    <AntigravityLogo size={14} aria-hidden />
+  );
 }
 
-const EMPTY_OPTIONS: readonly SettingsChoiceOption[] = [];
+const EMPTY_EFFORTS: readonly EffortChoiceOption[] = [];
+const EMPTY_TIERS: readonly ServiceTierChoiceOption[] = [];
+const EMPTY_FAVORITES: readonly FavoriteModelItem[] = [];
 
-export const ModelPicker = memo(function ModelPicker({
-  provider,
-  modelId,
-  providers,
-  models,
-  reasoningEffort,
-  reasoningOptions = EMPTY_OPTIONS,
-  serviceTier,
-  serviceTierOptions = EMPTY_OPTIONS,
-  disabled = false,
-  labels,
-  onSelectProvider,
-  onSelectModel,
-  onChangeReasoningEffort,
-  onChangeServiceTier,
-}: ModelPickerProps) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-
-  const handleSearchChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
+export const ModelPicker = memo(function ModelPicker(props: ModelPickerProps) {
+  const {
+    provider,
+    modelId,
+    providers,
+    models,
+    favoriteModels = EMPTY_FAVORITES,
+    reasoningEffort,
+    reasoningOptions = EMPTY_EFFORTS,
+    serviceTier,
+    serviceTierOptions = EMPTY_TIERS,
+    permissionMode,
+    permissionLabels,
+    disabled = false,
+    defaultOpen = false,
+    labels,
+    onSelectProvider,
+    onSelectModel,
+    onToggleFavorite,
+    onChangeReasoningEffort,
+    onChangeServiceTier,
+    onChangePermissionMode,
+  } = props;
+  const state = useModelPickerState({
+    provider,
+    models,
+    favoriteModels,
+    reasoningOptions,
+    defaultOpen,
+    onSelectProvider,
+    onSelectModel,
   });
 
-  const handleProviderClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const next = event.currentTarget.dataset.provider as ModelProviderId | undefined;
-    if (next) {
-      onSelectProvider(next);
-    }
-  });
-
-  const handleModelClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const next = event.currentTarget.dataset.modelId;
-    if (next) {
-      onSelectModel(next);
-      setOpen(false);
-    }
-  });
-
-  const filteredModels = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) {
-      return models;
-    }
-    return models.filter(
-      (item) =>
-        item.name.toLowerCase().includes(normalized) ||
-        item.id.toLowerCase().includes(normalized) ||
-        (item.description ?? '').toLowerCase().includes(normalized),
-    );
-  }, [models, query]);
-
-  const currentModel = models.find((item) => item.id === modelId);
-  const effortBadge = reasoningOptions.find((item) => item.id === reasoningEffort)?.label;
-  const hasEffortColumn = reasoningOptions.length > 0 || serviceTierOptions.length > 0;
+  const currentModelLabel =
+    models.find((item) => item.id === modelId)?.name ?? (modelId || labels.selectModel);
+  const effortGlyph = useMemo(
+    () => resolveEffortGlyph(reasoningOptions, reasoningEffort),
+    [reasoningEffort, reasoningOptions],
+  );
+  const tierSpeed = resolveServiceTierSpeed(serviceTier);
+  const currentTierLabel = serviceTierOptions.find((item) => item.id === serviceTier)?.label;
+  const triggerTooltip = [currentModelLabel, effortGlyph?.label, currentTierLabel]
+    .filter(Boolean)
+    .join(' · ');
+  const isFavoritesView = state.selectedTab === 'favorites' && state.query.trim().length === 0;
+  const emptyListText = isFavoritesView ? (labels.noFavorites ?? labels.noModels) : labels.noModels;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            className="h-8 max-w-72 gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {renderProviderIcon(provider)}
-            <span className="truncate text-foreground">
-              {currentModel?.name ?? (modelId || labels.selectModel)}
-            </span>
-            {effortBadge ? (
-              <span className="shrink-0 text-2xs font-normal text-muted-foreground">
-                {effortBadge}
-              </span>
-            ) : null}
-            <ChevronDown className="size-3 shrink-0 opacity-60" aria-hidden />
-          </Button>
-        }
-      />
+    <Popover open={state.open} onOpenChange={state.handleOpenChange}>
+      <SharedTooltipTrigger label={triggerTooltip} side="top">
+        <PopoverTrigger
+          render={
+            <button
+              type="button"
+              disabled={disabled}
+              data-slot="model-picker-trigger"
+              aria-label={triggerTooltip}
+              className="group/model-trigger inline-flex h-7 max-w-64 shrink cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs font-medium text-foreground/85 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground disabled:pointer-events-none disabled:opacity-50"
+            >
+              <span className="shrink-0">{renderProviderIcon(provider)}</span>
+              <span className="min-w-0 truncate">{currentModelLabel}</span>
+              {effortGlyph || tierSpeed.fast ? (
+                <span className="flex shrink-0 items-center gap-1 text-muted-foreground group-hover/model-trigger:text-foreground group-data-popup-open/model-trigger:text-foreground">
+                  {effortGlyph?.special ? (
+                    <span className="max-w-16 truncate text-2xs">{effortGlyph.special}</span>
+                  ) : effortGlyph ? (
+                    <EffortGlyph count={effortGlyph.count} filled={effortGlyph.filled} size="sm" />
+                  ) : null}
+                  {tierSpeed.fast ? <FastBolt ultra={tierSpeed.ultra} /> : null}
+                </span>
+              ) : null}
+            </button>
+          }
+        />
+      </SharedTooltipTrigger>
       <PopoverPopup
-        align="end"
+        align="start"
         side="top"
+        padding="none"
+        initialFocus={state.searchInputRef}
         className={cn(
-          'p-0',
-          hasEffortColumn ? 'w-[min(34rem,calc(100vw-2rem))]' : 'w-[min(24rem,calc(100vw-2rem))]',
+          'before:hidden',
+          reasoningOptions.length > 0
+            ? 'w-[min(34rem,calc(100vw-2rem))]'
+            : 'w-[min(24rem,calc(100vw-2rem))]',
         )}
       >
-        <div className="flex min-h-56">
-          <div className="flex w-28 shrink-0 flex-col gap-0.5 border-r border-border/70 p-1.5">
-            {providers.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={!item.available}
-                data-provider={item.id}
-                onClick={handleProviderClick}
-                className={cn(
-                  'flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors',
-                  provider === item.id
-                    ? 'bg-accent font-medium text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                  !item.available && 'opacity-40',
-                )}
-              >
-                {renderProviderIcon(item.id)}
-                <span className="truncate">{item.label}</span>
-              </button>
-            ))}
+        <div data-model-picker-content="true" className="flex max-h-(--available-height) flex-col">
+          <div className="flex h-86.5 min-h-0">
+            <ModelPickerSidebar
+              selectedTab={state.selectedTab}
+              providers={providers}
+              showFavorites={Boolean(onToggleFavorite) || favoriteModels.length > 0}
+              favoritesLabel={labels.favorites ?? 'Favorites'}
+              providersAriaLabel={labels.providers ?? 'Providers'}
+              onSelectTab={state.handleSelectTab}
+              onFocusSearch={state.focusSearch}
+            />
+            <ModelPickerList
+              query={state.query}
+              activeProvider={provider}
+              modelId={modelId}
+              models={state.displayedModels}
+              highlightedIndex={state.highlightedIndex}
+              favoriteKeys={state.favoriteKeySet}
+              favoriteStarOnHover={isFavoritesView}
+              showJumpKeys={state.query.trim().length === 0}
+              searchPlaceholder={labels.searchPlaceholder}
+              noModels={emptyListText}
+              defaultBadgeLabel={labels.defaultBadge}
+              addFavoriteLabel={labels.addFavorite ?? 'Add to favorites'}
+              removeFavoriteLabel={labels.removeFavorite ?? 'Remove from favorites'}
+              searchInputRef={state.searchInputRef}
+              onSearchChange={state.handleSearchChange}
+              onSearchKeyDown={state.handleSearchKeyDown}
+              onHighlightChange={state.setHighlightedIndex}
+              onSelectModel={state.handlePickModel}
+              onToggleFavorite={onToggleFavorite}
+            />
+            <ModelPickerEffortColumn
+              modelName={currentModelLabel}
+              reasoningEffort={reasoningEffort}
+              reasoningOptions={reasoningOptions}
+              reasoningLabel={labels.reasoningEffort}
+              defaultBadgeLabel={labels.defaultBadge}
+              columnRef={state.effortColumnRef}
+              onChangeReasoningEffort={onChangeReasoningEffort}
+              onFocusSearch={state.focusSearch}
+            />
           </div>
-
-          <ModelPickerList
-            query={query}
-            modelId={modelId}
-            models={filteredModels}
-            searchPlaceholder={labels.searchPlaceholder}
-            noModels={labels.noModels}
-            onSearchChange={handleSearchChange}
-            onModelClick={handleModelClick}
-          />
-
-          <ModelPickerEffortColumn
-            reasoningEffort={reasoningEffort}
-            reasoningOptions={reasoningOptions}
+          <ModelPickerFooter
             serviceTier={serviceTier}
             serviceTierOptions={serviceTierOptions}
-            reasoningLabel={labels.reasoningEffort}
             serviceTierLabel={labels.serviceTier}
-            onChangeReasoningEffort={onChangeReasoningEffort}
             onChangeServiceTier={onChangeServiceTier}
+            permissionMode={permissionMode}
+            permissionLabels={permissionLabels}
+            onChangePermissionMode={onChangePermissionMode}
           />
         </div>
       </PopoverPopup>

@@ -2,6 +2,7 @@ import { Disposable } from '@batonai/bedrock/dispose';
 import {
   type Answer,
   type ConversationSummary,
+  type FileEdit,
   type FileRef,
   type FolderProject,
   IAgentConversationDataService,
@@ -14,7 +15,10 @@ import {
   type PermissionMode,
   type Provider,
   type Settings,
+  type WorkspaceDirectory,
+  type WorkspacePreview,
 } from '@batonai/data-service';
+import type { IDaemonSubscription } from '@batonai/infra';
 import { ISessionBaseService, type SessionSource } from '@batonai/session-base';
 import { runInAction } from 'mobx';
 import type { IConversationModel, IConversationService } from '../conversation.interface';
@@ -88,6 +92,8 @@ export class ConversationService extends Disposable implements IConversationServ
   declare readonly _serviceBrand: undefined;
   private readonly state = new ConversationModel();
   readonly model: IConversationModel = this.state;
+  private resourceSubscription?: IDaemonSubscription;
+  private readonly embeddedKeys = new Set<string>();
 
   constructor(
     private readonly conversationData: IAgentConversationDataService,
@@ -142,6 +148,8 @@ export class ConversationService extends Disposable implements IConversationServ
     if (previousKey) {
       this.sessionBase.destroy(previousKey);
     }
+    this.resourceSubscription?.dispose();
+    this.resourceSubscription = undefined;
 
     runInAction(() => {
       this.state.mode = 'conversation';
@@ -175,6 +183,17 @@ export class ConversationService extends Disposable implements IConversationServ
 
     try {
       await this.sessionBase.open(`conversation:${conversationId}`, source);
+      this.resourceSubscription = this.conversationData.subscribeConversation(
+        conversationId,
+        (push) => {
+          if (
+            push.type === 'conversation.events' &&
+            push.events?.some((event) => event.type === 'conversation.resources_changed')
+          ) {
+            void this.refreshResources();
+          }
+        },
+      );
       void this.refreshResources();
       void this.refreshSubtasks();
       void this.refreshUsage(false);
@@ -419,6 +438,109 @@ export class ConversationService extends Disposable implements IConversationServ
     answer: Answer,
   ): Promise<void> {
     await this.delegationData.answerQuestion(taskId, interactionId, answer);
+  }
+
+  async listWorkspaceDirectory(
+    path: string,
+    signal?: AbortSignal,
+    grantId?: string,
+  ): Promise<WorkspaceDirectory> {
+    if (!this.state.conversationId) {
+      return { path, entries: [], truncated: false };
+    }
+    return this.conversationData.listWorkspaceDirectory(
+      this.state.conversationId,
+      path,
+      signal,
+      grantId,
+    );
+  }
+
+  async readWorkspaceFile(
+    path: string,
+    signal?: AbortSignal,
+    grantId?: string,
+  ): Promise<WorkspacePreview> {
+    if (!this.state.conversationId) {
+      throw new Error('No active conversation.');
+    }
+    return this.conversationData.readWorkspaceFile(
+      this.state.conversationId,
+      path,
+      signal,
+      grantId,
+    );
+  }
+
+  async readChange(seq: number, index: number, signal?: AbortSignal): Promise<FileEdit> {
+    if (!this.state.conversationId) {
+      throw new Error('No active conversation.');
+    }
+    return this.conversationData.readChange(this.state.conversationId, seq, index, signal);
+  }
+
+  async createSideChat(quote?: string): Promise<ConversationSummary | undefined> {
+    if (!this.state.conversationId) {
+      return undefined;
+    }
+    return this.conversationData.createSideConversation({
+      sourceConversationId: this.state.conversationId,
+      quote,
+      clientRequestId: crypto.randomUUID(),
+    });
+  }
+
+  async deleteSideConversation(conversationId: string): Promise<void> {
+    this.closeEmbeddedSession(conversationId);
+    await this.conversationData.deleteConversation(conversationId);
+  }
+
+  async openEmbeddedSession(targetId: string): Promise<string> {
+    const key = `embedded:${targetId}`;
+    if (this.sessionBase.session(key)) {
+      this.embeddedKeys.add(key);
+      return key;
+    }
+    const source = createConversationSessionSource({
+      conversationId: targetId,
+      provider: () => this.state.provider,
+      settings: () => this.state.settings,
+      conversationData: this.conversationData,
+      draftData: this.draftData,
+      skillData: this.skillData,
+      onCompact: async () => {
+        await this.conversationData.compactConversation(targetId, crypto.randomUUID());
+      },
+      onSnapshotLoaded: () => undefined,
+    });
+    this.embeddedKeys.add(key);
+    await this.sessionBase.open(key, source);
+    return key;
+  }
+
+  closeEmbeddedSession(targetId: string): void {
+    const key = `embedded:${targetId}`;
+    if (this.embeddedKeys.delete(key) || this.sessionBase.session(key)) {
+      this.sessionBase.destroy(key);
+    }
+  }
+
+  addSideChatToMainDraft(title: string): void {
+    const mainKey = this.state.sessionKey;
+    if (!mainKey) {
+      return;
+    }
+    this.sessionBase.setQuote(mainKey, title);
+  }
+
+  override dispose(): void {
+    this.resourceSubscription?.dispose();
+    this.resourceSubscription = undefined;
+    for (const key of this.embeddedKeys) {
+      this.sessionBase.destroy(key);
+    }
+    this.embeddedKeys.clear();
+    super.dispose();
   }
 
   private async applySettingsPatch(patch: Partial<Settings>): Promise<void> {

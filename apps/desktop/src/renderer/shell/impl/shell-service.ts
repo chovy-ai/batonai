@@ -1,14 +1,14 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IAppStorageService, IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
-import type { IShellModel, IShellService, RightPanelTab } from '../shell.interface';
-import {
-  MAX_RIGHT_PANEL_WIDTH,
-  MAX_SIDEBAR_WIDTH,
-  MIN_RIGHT_PANEL_WIDTH,
-  MIN_SIDEBAR_WIDTH,
-  ShellModel,
-} from './shell-model';
+import type {
+  IShellModel,
+  IShellService,
+  RightPanelSurface,
+  RightPanelTab,
+} from '../shell.interface';
+import { RightPanelStore, type ScopedRightPanelState } from './right-panel-store';
+import { MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH, ShellModel } from './shell-model';
 
 const STORAGE_KEY = 'batonai.shell.layout.v1';
 const VALID_TABS = new Set<RightPanelTab>(['subtasks', 'diff', 'files', 'preview', 'terminal']);
@@ -25,10 +25,45 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
+function tabToSurface(tab: RightPanelTab): RightPanelSurface {
+  switch (tab) {
+    case 'diff':
+      return { id: 'diff', kind: 'diff' };
+    case 'files':
+      return { id: 'files', kind: 'files' };
+    case 'preview':
+      return { id: 'preview:default', kind: 'preview' };
+    default:
+      return { id: 'subtasks', kind: 'subtasks' };
+  }
+}
+
+function activeSurfaceToTab(
+  surfaces: readonly RightPanelSurface[],
+  activeId: string | null,
+): RightPanelTab {
+  const active = surfaces.find((item) => item.id === activeId);
+  if (!active) {
+    return 'subtasks';
+  }
+  switch (active.kind) {
+    case 'diff':
+      return 'diff';
+    case 'files':
+    case 'file':
+      return 'files';
+    case 'preview':
+      return 'preview';
+    default:
+      return 'subtasks';
+  }
+}
+
 export class ShellService extends Disposable implements IShellService {
   static readonly deps = [IAppStorageService, IDaemonStreamService] as const;
   declare readonly _serviceBrand: undefined;
   private readonly state = new ShellModel();
+  private readonly rightPanelStore: RightPanelStore;
   readonly model: IShellModel = this.state;
   private started = false;
 
@@ -37,6 +72,7 @@ export class ShellService extends Disposable implements IShellService {
     private readonly stream: IDaemonStreamService,
   ) {
     super();
+    this.rightPanelStore = new RightPanelStore(storage);
   }
 
   start(): void {
@@ -44,7 +80,9 @@ export class ShellService extends Disposable implements IShellService {
       return;
     }
     this.started = true;
+    this.rightPanelStore.restore();
     this.restoreLayout();
+    this.syncRightPanelState(this.rightPanelStore.current);
     this._register(
       this.stream.onDidChangeStatus((status) => {
         runInAction(() => {
@@ -75,42 +113,113 @@ export class ShellService extends Disposable implements IShellService {
     this.persistLayout();
   }
 
-  openRightPanel(tab?: RightPanelTab): void {
+  setActiveScope(scopeKey: string): void {
+    if (this.state.activeScopeKey === scopeKey) {
+      return;
+    }
+    const next = this.rightPanelStore.setScope(scopeKey);
     runInAction(() => {
-      this.state.rightPanelOpen = true;
-      if (tab) {
-        this.state.rightPanelTab = tab;
-      }
+      this.state.activeScopeKey = this.rightPanelStore.activeScopeKey;
     });
+    this.syncRightPanelState(next);
+  }
+
+  openRightPanel(tab?: RightPanelTab): void {
+    const next = tab
+      ? this.rightPanelStore.openSurface(tabToSurface(tab))
+      : this.rightPanelStore.setOpen(true);
+    this.syncRightPanelState(next);
     this.persistLayout();
   }
 
   closeRightPanel(): void {
-    runInAction(() => {
-      this.state.rightPanelOpen = false;
-      this.state.rightPanelMaximized = false;
-    });
+    this.syncRightPanelState(this.rightPanelStore.setOpen(false));
     this.persistLayout();
   }
 
+  toggleRightPanel(): void {
+    if (this.state.rightPanelOpen) {
+      this.closeRightPanel();
+    } else {
+      this.openRightPanel();
+    }
+  }
+
   setRightPanelTab(tab: RightPanelTab): void {
-    runInAction(() => {
-      this.state.rightPanelTab = tab;
-      this.state.rightPanelOpen = true;
-    });
+    this.syncRightPanelState(this.rightPanelStore.openSurface(tabToSurface(tab)));
     this.persistLayout();
   }
 
   setRightPanelWidth(width: number): void {
-    runInAction(() => {
-      this.state.rightPanelWidth = clamp(width, MIN_RIGHT_PANEL_WIDTH, MAX_RIGHT_PANEL_WIDTH);
-    });
+    this.syncRightPanelState(this.rightPanelStore.setWidth(width));
     this.persistLayout();
   }
 
   toggleRightPanelMaximized(): void {
+    this.syncRightPanelState(this.rightPanelStore.toggleMaximized());
+  }
+
+  openSurface(surface: RightPanelSurface): void {
+    this.syncRightPanelState(this.rightPanelStore.openSurface(surface));
+    this.persistLayout();
+  }
+
+  updateSurface(
+    surfaceId: string,
+    updater: (surface: RightPanelSurface) => RightPanelSurface,
+  ): void {
+    this.syncRightPanelState(this.rightPanelStore.updateSurface(surfaceId, updater));
+  }
+
+  activateSurface(surfaceId: string): void {
+    this.syncRightPanelState(this.rightPanelStore.activateSurface(surfaceId));
+    this.persistLayout();
+  }
+
+  closeSurface(surfaceId: string): void {
+    this.syncRightPanelState(this.rightPanelStore.closeSurface(surfaceId));
+    this.persistLayout();
+  }
+
+  closeSurfaces(surfaceIds: readonly string[]): void {
+    this.syncRightPanelState(this.rightPanelStore.closeSurfaces(surfaceIds));
+    this.persistLayout();
+  }
+
+  closeOtherSurfaces(surfaceId: string): void {
+    this.syncRightPanelState(this.rightPanelStore.closeOtherSurfaces(surfaceId));
+    this.persistLayout();
+  }
+
+  closeSurfacesToRight(surfaceId: string): void {
+    this.syncRightPanelState(this.rightPanelStore.closeSurfacesToRight(surfaceId));
+    this.persistLayout();
+  }
+
+  closeAllSurfaces(): void {
+    this.syncRightPanelState(this.rightPanelStore.closeAllSurfaces());
+    this.persistLayout();
+  }
+
+  moveSurfaces(
+    sourceIds: readonly string[],
+    targetId: string,
+    edge: 'left' | 'right' = 'left',
+  ): void {
+    this.syncRightPanelState(this.rightPanelStore.moveSurfaces(sourceIds, targetId, edge));
+  }
+
+  reopenLastClosedSurface(): void {
+    this.syncRightPanelState(this.rightPanelStore.reopenLastClosed());
+    this.persistLayout();
+  }
+
+  requestAddSurfaceMenu(): void {
     runInAction(() => {
-      this.state.rightPanelMaximized = !this.state.rightPanelMaximized;
+      if (!this.state.rightPanelOpen) {
+        this.syncRightPanelState(this.rightPanelStore.setOpen(true));
+      }
+      this.state.addSurfaceMenuRequestId += 1;
     });
   }
 
@@ -145,6 +254,17 @@ export class ShellService extends Disposable implements IShellService {
     });
   }
 
+  private syncRightPanelState(next: ScopedRightPanelState): void {
+    runInAction(() => {
+      this.state.rightPanelOpen = next.isOpen;
+      this.state.rightPanelSurfaces = [...next.surfaces];
+      this.state.rightPanelActiveSurfaceId = next.activeSurfaceId;
+      this.state.rightPanelWidth = next.width;
+      this.state.rightPanelMaximized = next.maximized;
+      this.state.rightPanelTab = activeSurfaceToTab(next.surfaces, next.activeSurfaceId);
+    });
+  }
+
   private restoreLayout(): void {
     try {
       const raw = this.storage.read(STORAGE_KEY);
@@ -163,20 +283,17 @@ export class ShellService extends Disposable implements IShellService {
             MAX_SIDEBAR_WIDTH,
           );
         }
-        if (typeof parsed.rightPanelOpen === 'boolean') {
-          this.state.rightPanelOpen = parsed.rightPanelOpen;
-        }
-        if (parsed.rightPanelTab && VALID_TABS.has(parsed.rightPanelTab)) {
-          this.state.rightPanelTab = parsed.rightPanelTab;
+      });
+      if (this.rightPanelStore.current.surfaces.length === 0) {
+        if (parsed.rightPanelTab && VALID_TABS.has(parsed.rightPanelTab) && parsed.rightPanelOpen) {
+          this.rightPanelStore.openSurface(tabToSurface(parsed.rightPanelTab));
+        } else if (typeof parsed.rightPanelOpen === 'boolean') {
+          this.rightPanelStore.setOpen(parsed.rightPanelOpen);
         }
         if (typeof parsed.rightPanelWidth === 'number') {
-          this.state.rightPanelWidth = clamp(
-            parsed.rightPanelWidth,
-            MIN_RIGHT_PANEL_WIDTH,
-            MAX_RIGHT_PANEL_WIDTH,
-          );
+          this.rightPanelStore.setWidth(parsed.rightPanelWidth);
         }
-      });
+      }
     } catch {
       // Ignore corrupt persisted layout and keep defaults.
     }

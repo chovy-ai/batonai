@@ -1,13 +1,27 @@
-import { type MouseEvent, memo } from 'react';
+import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ArrowDown, ArrowUp, Pause, Pencil, Play, SendHorizontal, Trash2 } from '../../icons';
+import { ChevronDown, Pause, Play } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Badge } from '../badge/badge';
 import { Button } from '../button/button';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { ComposerBannerAttachment } from './composer-banner-attachment';
+import { ComposerBannerSurface } from './composer-banner-surface';
+import { ComposerQueueRow } from './composer-queue-row';
+
+const QUEUE_VISIBLE_ROWS = 3;
+
+export interface QueuedSubmissionThumbnail {
+  readonly id: string;
+  readonly name: string;
+  readonly previewUrl: string;
+}
 
 export interface QueuedSubmissionView {
   readonly submissionId: string;
   readonly text: string;
   readonly attachmentCount: number;
+  readonly thumbnails?: readonly QueuedSubmissionThumbnail[];
 }
 
 export interface ComposerQueuePanelLabels {
@@ -19,164 +33,143 @@ export interface ComposerQueuePanelLabels {
   readonly moveUp: string;
   readonly moveDown: string;
   readonly sendNow: string;
+  readonly steerNow?: string;
   readonly remove: string;
+  readonly cancelEdit?: string;
+  readonly showAll?: string;
+  readonly showLess?: string;
 }
 
 export interface ComposerQueuePanelProps {
   readonly items: readonly QueuedSubmissionView[];
   readonly paused: boolean;
+  readonly pauseReason?: string;
+  readonly isRunning?: boolean;
   readonly editingSubmissionId?: string;
   readonly labels: ComposerQueuePanelLabels;
   readonly onTogglePaused: (paused: boolean) => void;
   readonly onEdit: (submissionId: string) => void;
+  readonly onCancelEdit?: () => void;
   readonly onMove: (submissionId: string, direction: -1 | 1) => void;
   readonly onSendNow: (submissionId: string) => void;
   readonly onRemove: (submissionId: string) => void;
+  readonly onPreviewImage?: (src: string, name: string) => void;
 }
 
 export const ComposerQueuePanel = memo(function ComposerQueuePanel({
   items,
   paused,
+  pauseReason,
+  isRunning = false,
   editingSubmissionId,
   labels,
   onTogglePaused,
   onEdit,
+  onCancelEdit,
   onMove,
   onSendNow,
   onRemove,
+  onPreviewImage,
 }: ComposerQueuePanelProps) {
+  const [expanded, setExpanded] = useState(false);
+
   const handleTogglePaused = usePersistCallback(() => {
     onTogglePaused(!paused);
   });
 
-  const handleEditClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.submissionId;
-    if (id) {
-      onEdit(id);
-    }
-  });
-
-  const handleMoveUpClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.submissionId;
-    if (id) {
-      onMove(id, -1);
-    }
-  });
-
-  const handleMoveDownClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.submissionId;
-    if (id) {
-      onMove(id, 1);
-    }
-  });
-
-  const handleSendNowClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.submissionId;
-    if (id) {
-      onSendNow(id);
-    }
-  });
-
-  const handleRemoveClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.submissionId;
-    if (id) {
-      onRemove(id);
-    }
+  const handleToggleExpanded = usePersistCallback(() => {
+    setExpanded((prev) => !prev);
   });
 
   if (items.length === 0) {
     return null;
   }
 
+  const hasOverflow = items.length > QUEUE_VISIBLE_ROWS;
+  const visibleItems = hasOverflow && !expanded ? items.slice(0, QUEUE_VISIBLE_ROWS) : items;
+
+  const pausedBadge = paused ? (
+    <Badge variant="warning" size="sm">
+      {labels.paused}
+    </Badge>
+  ) : null;
+
   return (
     <div
       data-slot="composer-queue-panel"
-      className="mx-auto -mb-3 flex w-[calc(100%-2.25rem)] max-w-[calc(var(--baton-chat-content-max-width)-2.25rem)] flex-col gap-1.5 rounded-t-2xl border border-b-0 border-border/80 bg-card/90 px-3 pt-2 pb-4 text-xs dark:bg-surface-raised"
+      className="mx-auto w-full max-w-(--baton-chat-content-max-width)"
     >
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-1.5">
-          <span className="font-medium text-foreground">{labels.title}</span>
-          <Badge variant="secondary" size="sm">
-            {items.length}
-          </Badge>
-          {paused ? (
-            <Badge variant="warning" size="sm">
-              {labels.paused}
-            </Badge>
-          ) : null}
-        </div>
-        <Button variant="ghost" size="xs" onClick={handleTogglePaused}>
-          {paused ? (
-            <Play className="size-3" aria-hidden />
-          ) : (
-            <Pause className="size-3" aria-hidden />
-          )}
-          <span>{paused ? labels.resume : labels.pause}</span>
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        {items.map((item, index) => (
-          <div
-            key={item.submissionId}
-            data-editing={editingSubmissionId === item.submissionId || undefined}
-            className="flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/70 px-2 py-1"
-          >
-            <span className="min-w-0 flex-1 truncate text-foreground">
-              {item.text.trim() || `(${item.attachmentCount})`}
-            </span>
-            <div className="flex shrink-0 items-center gap-0.5">
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                data-submission-id={item.submissionId}
-                disabled={index === 0}
-                aria-label={labels.moveUp}
-                onClick={handleMoveUpClick}
-              >
-                <ArrowUp className="size-3" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                data-submission-id={item.submissionId}
-                disabled={index === items.length - 1}
-                aria-label={labels.moveDown}
-                onClick={handleMoveDownClick}
-              >
-                <ArrowDown className="size-3" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                data-submission-id={item.submissionId}
-                aria-label={labels.edit}
-                onClick={handleEditClick}
-              >
-                <Pencil className="size-3" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                data-submission-id={item.submissionId}
-                aria-label={labels.sendNow}
-                onClick={handleSendNowClick}
-              >
-                <SendHorizontal className="size-3" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                data-submission-id={item.submissionId}
-                aria-label={labels.remove}
-                onClick={handleRemoveClick}
-              >
-                <Trash2 className="size-3" />
+      <ComposerBannerAttachment>
+        <ComposerBannerSurface
+          variant={paused ? 'warning' : 'default'}
+          className="px-2.5 pt-2 text-xs after:block after:h-(--baton-composer-attachment-overlap)"
+        >
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="font-medium text-foreground">{labels.title}</span>
+                <Badge variant="secondary" size="sm" className="tabular-nums">
+                  {items.length}
+                </Badge>
+                {pausedBadge && pauseReason ? (
+                  <SharedTooltipTrigger label={pauseReason} side="top" className="max-w-xs">
+                    <span>{pausedBadge}</span>
+                  </SharedTooltipTrigger>
+                ) : (
+                  pausedBadge
+                )}
+              </div>
+              <Button variant="ghost" size="xs" onClick={handleTogglePaused}>
+                {paused ? (
+                  <Play className="size-3" aria-hidden />
+                ) : (
+                  <Pause className="size-3" aria-hidden />
+                )}
+                <span>{paused ? labels.resume : labels.pause}</span>
               </Button>
             </div>
+
+            <div className="flex flex-col gap-1">
+              {visibleItems.map((item, index) => (
+                <ComposerQueueRow
+                  key={item.submissionId}
+                  item={item}
+                  index={index}
+                  total={items.length}
+                  isEditing={editingSubmissionId === item.submissionId}
+                  isRunning={isRunning}
+                  labels={labels}
+                  onEdit={onEdit}
+                  onCancelEdit={onCancelEdit}
+                  onMove={onMove}
+                  onSendNow={onSendNow}
+                  onRemove={onRemove}
+                  onPreviewImage={onPreviewImage}
+                />
+              ))}
+            </div>
+
+            {hasOverflow ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={handleToggleExpanded}
+                className="h-6 justify-center gap-1 text-2xs text-muted-foreground hover:text-foreground"
+              >
+                <ChevronDown
+                  className={cn('size-3 transition-transform', expanded && 'rotate-180')}
+                  aria-hidden
+                />
+                <span>
+                  {expanded
+                    ? (labels.showLess ?? 'Show less')
+                    : (labels.showAll ?? `Show all ${items.length}`)}
+                </span>
+              </Button>
+            ) : null}
           </div>
-        ))}
-      </div>
+        </ComposerBannerSurface>
+      </ComposerBannerAttachment>
     </div>
   );
 });

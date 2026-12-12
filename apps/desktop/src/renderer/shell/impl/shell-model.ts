@@ -1,6 +1,6 @@
 import type { DaemonStreamStatus } from '@batonai/infra';
 import { makeAutoObservable } from 'mobx';
-import type { IShellModel, RightPanelTab } from '../shell.interface';
+import type { IShellModel, RightPanelSurface, RightPanelTab } from '../shell.interface';
 
 export const DEFAULT_SIDEBAR_WIDTH = 256;
 export const MIN_SIDEBAR_WIDTH = 208;
@@ -12,10 +12,14 @@ export const MAX_RIGHT_PANEL_WIDTH = 960;
 export class ShellModel implements IShellModel {
   sidebarOpen = true;
   sidebarWidth = DEFAULT_SIDEBAR_WIDTH;
+  activeScopeKey = 'global';
   rightPanelOpen = false;
   rightPanelTab: RightPanelTab = 'subtasks';
+  rightPanelSurfaces: RightPanelSurface[] = [];
+  rightPanelActiveSurfaceId: string | null = null;
   rightPanelWidth = DEFAULT_RIGHT_PANEL_WIDTH;
   rightPanelMaximized = false;
+  addSurfaceMenuRequestId = 0;
   detailsPanelOpen = false;
   commandPaletteOpen = false;
   jumpHintsVisible = false;

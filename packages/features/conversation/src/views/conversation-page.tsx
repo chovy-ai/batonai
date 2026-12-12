@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import {
   SessionComposer,
+  type SessionComposerProps,
   SessionEntryView,
   SessionQueueView,
   SessionTimeline,
@@ -31,6 +32,7 @@ export interface ConversationPageProps {
   readonly detailsOpen: boolean;
   readonly rightPanelOpen: boolean;
   readonly projects?: readonly DraftHeroProjectOption[];
+  readonly composerPreferences?: SessionComposerProps['composerPreferences'];
   readonly headerLeadingSlot?: ReactNode;
   readonly onAddProject?: () => void;
   readonly onNewInProject?: (projectId?: string) => void;
@@ -40,20 +42,8 @@ export interface ConversationPageProps {
   readonly onNavigateConversation: (conversationId: string) => void;
 }
 
-export const ConversationPage = observer(function ConversationPage({
-  conversationId,
-  draftId,
-  detailsOpen,
-  rightPanelOpen,
-  projects = EMPTY_PROJECTS,
-  headerLeadingSlot,
-  onAddProject,
-  onNewInProject,
-  onToggleDetails,
-  onToggleRightPanel,
-  onOpenSubtasksPanel,
-  onNavigateConversation,
-}: ConversationPageProps) {
+export const ConversationPage = observer(function ConversationPage(props: ConversationPageProps) {
+  const { projects = EMPTY_PROJECTS, onAddProject, onNewInProject, onOpenSubtasksPanel } = props;
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
   const { model } = conversation;
@@ -70,21 +60,17 @@ export const ConversationPage = observer(function ConversationPage({
     }),
     [t],
   );
-  const activeProject = useMemo(
-    () => projects.find((item) => item.path === model.cwd),
-    [model.cwd, projects],
-  );
-
+  const activeProject = projects.find((item) => item.path === model.cwd);
   const actions = useConversationPageActions({
     conversation,
-    conversationId,
-    draftId,
+    conversationId: props.conversationId,
+    draftId: props.draftId,
     activeProject,
-    rightPanelOpen,
+    rightPanelOpen: props.rightPanelOpen,
     onAddProject,
     onNewInProject,
-    onToggleRightPanel,
-    onNavigateConversation,
+    onToggleRightPanel: props.onToggleRightPanel,
+    onNavigateConversation: props.onNavigateConversation,
   });
 
   const sessionKey = model.sessionKey;
@@ -129,18 +115,17 @@ export const ConversationPage = observer(function ConversationPage({
         title={model.summary?.title ?? ''}
         showTitle={isConversation}
         canMutate={isConversation}
-        detailsOpen={detailsOpen}
-        rightPanelOpen={rightPanelOpen}
-        leadingSlot={headerLeadingSlot}
+        detailsOpen={props.detailsOpen}
+        rightPanelOpen={props.rightPanelOpen}
+        leadingSlot={props.headerLeadingSlot}
         labels={headerLabels}
         onNewInProject={onNewInProject ? actions.handleNewInProject : undefined}
         onRename={actions.handleRename}
         onFork={actions.handleFork}
         onCompact={actions.handleCompact}
-        onToggleDetails={onToggleDetails}
-        onToggleRightPanel={onToggleRightPanel}
+        onToggleDetails={props.onToggleDetails}
+        onToggleRightPanel={props.onToggleRightPanel}
       />
-
       {model.waitingSubtasks.length > 0 ? (
         <div className="flex items-center justify-between gap-2 border-b border-warning/30 bg-warning/10 px-4 py-1.5 text-xs text-foreground">
           <div className="flex items-center gap-2">
@@ -152,7 +137,6 @@ export const ConversationPage = observer(function ConversationPage({
           </Button>
         </div>
       ) : null}
-
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {isConversation && sessionKey ? (
@@ -164,14 +148,24 @@ export const ConversationPage = observer(function ConversationPage({
                 onCiteSelection={actions.handleCiteSelection}
               />
               <div className="shrink-0 px-4 pb-3">
-                <SessionQueueView sessionKey={sessionKey} />
+                <SessionQueueView
+                  sessionKey={sessionKey}
+                  onPreviewImage={actions.handlePreviewImage}
+                />
                 <SessionComposer
                   sessionKey={sessionKey}
                   cwd={model.cwd}
+                  composerPreferences={props.composerPreferences}
                   citationAnchor={actions.citationAnchor}
                   onJumpToCitation={actions.handleJumpToCitation}
+                  onPreviewImage={actions.handlePreviewImage}
                   leadingControls={<ConversationModelControls />}
-                  contextStrip={<ConversationContextStrip />}
+                  contextStrip={
+                    <ConversationContextStrip
+                      projects={projects}
+                      onAddProject={onAddProject ? actions.handleAddProject : undefined}
+                    />
+                  }
                 />
               </div>
             </>
@@ -179,16 +173,17 @@ export const ConversationPage = observer(function ConversationPage({
             <ConversationDraftHero
               sessionKey={sessionKey}
               projects={projects}
+              composerPreferences={props.composerPreferences}
               onAddProject={actions.handleAddProject}
+              onPreviewImage={actions.handlePreviewImage}
               onSubmitDraft={actions.handleSubmitDraft}
             />
           )}
         </div>
-        {detailsOpen && isConversation ? (
+        {props.detailsOpen && isConversation ? (
           <ConversationDetailsView onOpenSubtasks={onOpenSubtasksPanel} />
         ) : null}
       </div>
-
       <ImageLightbox
         images={actions.lightbox?.images}
         initialIndex={actions.lightbox?.index ?? 0}

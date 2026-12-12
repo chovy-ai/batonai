@@ -1,13 +1,18 @@
-import { type ChangeEvent, memo, useRef } from 'react';
+import { type ChangeEvent, memo, type PointerEvent, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Plus } from '../../icons';
+import { Paperclip } from '../../icons';
 import { Button } from '../button/button';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 
 export interface ComposerAttachButtonProps {
   readonly label: string;
   readonly disabled?: boolean;
   readonly onSelectFiles: (files: readonly File[]) => void;
 }
+
+const preventPointerFocus = (event: PointerEvent<HTMLButtonElement>) => {
+  event.preventDefault();
+};
 
 export const ComposerAttachButton = memo(function ComposerAttachButton({
   label,
@@ -38,16 +43,19 @@ export const ComposerAttachButton = memo(function ComposerAttachButton({
         className="hidden"
         onChange={handleChange}
       />
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        disabled={disabled}
-        aria-label={label}
-        onClick={handleOpen}
-        className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
-      >
-        <Plus className="size-4" />
-      </Button>
+      <SharedTooltipTrigger label={label} side="top">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          disabled={disabled}
+          aria-label={label}
+          onPointerDown={preventPointerFocus}
+          onClick={handleOpen}
+          className="size-8 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          <Paperclip className="size-4" />
+        </Button>
+      </SharedTooltipTrigger>
     </>
   );
 });

@@ -8,14 +8,18 @@ import { sessionBaseMessages } from './session-base-i18n';
 
 export interface SessionQueueViewProps {
   readonly sessionKey: string;
+  readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
 }
 
 export const SessionQueueView = observer(function SessionQueueView({
   sessionKey,
+  onPreviewImage,
 }: SessionQueueViewProps) {
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
+
+  const count = model?.queuedSubmissions.length ?? 0;
 
   const labels = useMemo(
     () => ({
@@ -27,9 +31,13 @@ export const SessionQueueView = observer(function SessionQueueView({
       moveUp: t('queueMoveUp'),
       moveDown: t('queueMoveDown'),
       sendNow: t('queueSendNow'),
+      steerNow: t('queueSteerNow'),
       remove: t('queueRemove'),
+      cancelEdit: t('cancelEdit'),
+      showAll: t('queueShowAll', { count }),
+      showLess: t('queueShowLess'),
     }),
-    [t],
+    [count, t],
   );
 
   const handleTogglePaused = usePersistCallback((paused: boolean) => {
@@ -38,6 +46,10 @@ export const SessionQueueView = observer(function SessionQueueView({
 
   const handleEdit = usePersistCallback((submissionId: string) => {
     sessionBase.startEditSubmission(sessionKey, submissionId);
+  });
+
+  const handleCancelEdit = usePersistCallback(() => {
+    sessionBase.cancelEditSubmission(sessionKey);
   });
 
   const handleMove = usePersistCallback((submissionId: string, direction: -1 | 1) => {
@@ -71,6 +83,10 @@ export const SessionQueueView = observer(function SessionQueueView({
     void sessionBase.updateQueue(sessionKey, { type: 'remove', submissionId });
   });
 
+  const handlePreviewThumb = usePersistCallback((src: string, name: string) => {
+    onPreviewImage?.(src, name, 0);
+  });
+
   if (!model || model.queuedSubmissions.length === 0) {
     return null;
   }
@@ -79,19 +95,30 @@ export const SessionQueueView = observer(function SessionQueueView({
     submissionId: item.submissionId,
     text: item.item.text,
     attachmentCount: item.item.files.length + item.item.paths.length,
+    thumbnails: item.item.files
+      .filter((file) => file.mimeType.startsWith('image/'))
+      .map((file) => ({
+        id: file.fileId,
+        name: file.name,
+        previewUrl: sessionBase.fileUrl(file.fileId),
+      })),
   }));
 
   return (
     <ComposerQueuePanel
       items={items}
       paused={model.queue.paused}
+      pauseReason={model.queue.reason?.msg}
+      isRunning={model.isRunning}
       editingSubmissionId={model.editingSubmissionId}
       labels={labels}
       onTogglePaused={handleTogglePaused}
       onEdit={handleEdit}
+      onCancelEdit={handleCancelEdit}
       onMove={handleMove}
       onSendNow={handleSendNow}
       onRemove={handleRemove}
+      onPreviewImage={onPreviewImage ? handlePreviewThumb : undefined}
     />
   );
 });

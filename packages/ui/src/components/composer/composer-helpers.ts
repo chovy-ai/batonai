@@ -65,3 +65,31 @@ export function replaceComposerTrigger(
   const suffix = text.slice(trigger.endOffset);
   return `${prefix}${replacement}${suffix}`;
 }
+
+export function splitMentionDirectoryQuery(query: string): {
+  readonly dirPrefix: string;
+  readonly filterTerm: string;
+} {
+  const normalized = query.replace(/^\/+/, '');
+  const slashIndex = normalized.lastIndexOf('/');
+  if (slashIndex < 0) {
+    return { dirPrefix: '', filterTerm: normalized.toLowerCase() };
+  }
+  return {
+    dirPrefix: normalized.slice(0, slashIndex),
+    filterTerm: normalized.slice(slashIndex + 1).toLowerCase(),
+  };
+}
+
+export function formatAttachmentBytes(bytes?: number): string | undefined {
+  if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) {
+    return undefined;
+  }
+  if (bytes < 1024) {
+    return `${Math.round(bytes)} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

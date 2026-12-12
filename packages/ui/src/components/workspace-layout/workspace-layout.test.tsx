@@ -35,9 +35,96 @@ it('renders WorkspaceRightPanel tabs and switches active tab', async () => {
   const panel = container.querySelector('[data-slot="workspace-right-panel"]');
   assert(panel);
   const tabs = container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-  expect(tabs.length).toBe(5);
+  expect(tabs.length).toBe(4);
   tabs[0]?.click();
   expect(onSelectTab).toHaveBeenCalledWith('subtasks');
+});
+
+it('renders dynamic WorkspaceRightPanel surfaces, empty launcher, and maximized mode without border-l', async () => {
+  const onCreateSurface = vi.fn();
+  const onActivateSurface = vi.fn();
+  const onCloseSurface = vi.fn();
+  const labels = {
+    subtasks: 'Subtasks',
+    diff: 'Diff',
+    files: 'Files',
+    preview: 'Browser',
+    terminal: 'Terminal',
+    close: 'Close',
+    maximize: 'Maximize',
+    restore: 'Restore',
+    resize: 'Resize',
+    placeholderTitle: 'Empty',
+    placeholderDescription: 'Empty',
+    emptyStateTitle: 'Open a surface',
+  };
+  const createActions = [
+    { kind: 'files' as const, label: 'Files', shortcut: 'F', available: true },
+    {
+      kind: 'terminal' as const,
+      label: 'Terminal',
+      shortcut: 'T',
+      available: false,
+      disabledReason: 'Requires local PTY backend.',
+    },
+  ];
+
+  const { container: emptyContainer } = await renderUi(
+    <WorkspaceRightPanel
+      open
+      width={540}
+      maximized
+      labels={labels}
+      surfaces={[]}
+      activeSurfaceId={null}
+      createActions={createActions}
+      onClose={vi.fn()}
+      onWidthChange={vi.fn()}
+      onToggleMaximized={vi.fn()}
+      onCreateSurface={onCreateSurface}
+    />,
+  );
+  const panel = emptyContainer.querySelector('[data-slot="workspace-right-panel"]');
+  assert(panel);
+  expect(panel.getAttribute('data-maximized')).toBe('true');
+  expect(panel.className).not.toContain('border-l');
+  const filesItem = emptyContainer.querySelector<HTMLButtonElement>('[data-surface-kind="files"]');
+  const terminalItem = emptyContainer.querySelector<HTMLButtonElement>(
+    '[data-surface-kind="terminal"]',
+  );
+  assert(filesItem);
+  assert(terminalItem);
+  expect(terminalItem.disabled).toBe(true);
+  filesItem.click();
+  expect(onCreateSurface).toHaveBeenCalledWith('files');
+
+  const { container: tabsContainer } = await renderUi(
+    <WorkspaceRightPanel
+      open
+      width={540}
+      labels={labels}
+      surfaces={[
+        { id: 'files', kind: 'files', title: 'Files' },
+        { id: 'diff', kind: 'diff', title: 'Diff' },
+      ]}
+      activeSurfaceId="files"
+      createActions={createActions}
+      onClose={vi.fn()}
+      onWidthChange={vi.fn()}
+      onToggleMaximized={vi.fn()}
+      onActivateSurface={onActivateSurface}
+      onCloseSurface={onCloseSurface}
+    >
+      <div data-testid="active-body">Files body</div>
+    </WorkspaceRightPanel>,
+  );
+  const diffTab = tabsContainer.querySelector<HTMLButtonElement>('[data-tab="diff"]');
+  assert(diffTab);
+  diffTab.click();
+  expect(onActivateSurface).toHaveBeenCalledWith('diff');
+  expect(tabsContainer.querySelector('[data-testid="active-body"]')?.textContent).toBe(
+    'Files body',
+  );
 });
 
 it('renders WorkspaceConnectionBadge with semantic status attribute', async () => {

@@ -10,6 +10,11 @@ export interface ModelPreferences {
   readonly byProvider: Readonly<Partial<Record<Provider, ModelPreference>>>;
 }
 
+export interface FavoriteModelRef {
+  readonly provider: Provider;
+  readonly modelId: string;
+}
+
 export type SideTab =
   | { readonly kind: 'resources' | 'sides'; readonly key: string }
   | { readonly kind: 'changes'; readonly key: string; readonly path?: string }
@@ -58,6 +63,8 @@ export interface IConversationPresentationDataService extends BrandedService {
   saveSidebarSections(expansion: SidebarSectionExpansion): void;
   readModels(): ModelPreferences;
   saveModels(preferences: ModelPreferences): void;
+  readFavoriteModels(): readonly FavoriteModelRef[];
+  saveFavoriteModels(favorites: readonly FavoriteModelRef[]): void;
   readSideLayout(id: string): SideLayout | undefined;
   saveSideLayout(id: string, layout?: SideLayout): void;
 }

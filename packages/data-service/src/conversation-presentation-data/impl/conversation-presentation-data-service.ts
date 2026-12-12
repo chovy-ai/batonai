@@ -3,6 +3,7 @@ import { IAppStorageService } from '@batonai/infra';
 import { z } from 'zod';
 import type {
   ComposerPreferences,
+  FavoriteModelRef,
   IConversationPresentationDataService,
   ModelPreferences,
   SidebarSectionExpansion,
@@ -19,6 +20,13 @@ const preferences = z.object({
   lastProvider: provider.optional(),
   byProvider: z.partialRecord(provider, modelPreference),
 });
+const favoriteModelsKey = 'conversation-favorite-models:v1';
+const favoriteModelsSchema = z.array(
+  z.object({
+    provider,
+    modelId: z.string(),
+  }),
+);
 const composerPreferencesKey = 'conversation-composer-preferences:v1';
 const composerPreferences = z.object({
   sendShortcut: z.enum(['modifier_enter', 'enter', 'single_line_enter']),
@@ -105,6 +113,15 @@ export class ConversationPresentationDataService
 
   saveModels(value: ModelPreferences): void {
     this.storage.write('conversation-model-preferences:v1', JSON.stringify(value));
+  }
+
+  readFavoriteModels(): readonly FavoriteModelRef[] {
+    const value = this.storage.read(favoriteModelsKey);
+    return value === null ? [] : favoriteModelsSchema.parse(JSON.parse(value));
+  }
+
+  saveFavoriteModels(favorites: readonly FavoriteModelRef[]): void {
+    this.storage.write(favoriteModelsKey, JSON.stringify(favorites));
   }
 
   readSideLayout(id: string): SideLayout | undefined {

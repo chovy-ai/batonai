@@ -6,6 +6,66 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router';
 import { IDesktopBridgeService } from '../../desktop-bridge/desktop-bridge.interface';
 import { IShellService } from '../shell.interface';
 
+function consumeKeyEvent(event: KeyboardEvent): void {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function handleAltPanelShortcut(event: KeyboardEvent, key: string, shell: IShellService): void {
+  if (key === 'b') {
+    consumeKeyEvent(event);
+    shell.toggleRightPanel();
+  } else if (key === 'e') {
+    consumeKeyEvent(event);
+    if (!shell.model.rightPanelOpen) {
+      shell.openRightPanel();
+    }
+    shell.toggleRightPanelMaximized();
+  }
+}
+
+function handleModPanelShortcut(event: KeyboardEvent, key: string, shell: IShellService): void {
+  if (key === 'd') {
+    consumeKeyEvent(event);
+    if (shell.model.rightPanelOpen && shell.model.rightPanelActiveSurfaceId === 'diff') {
+      shell.closeSurface('diff');
+    } else {
+      shell.openSurface({ id: 'diff', kind: 'diff' });
+    }
+    return;
+  }
+  if (!shell.model.rightPanelOpen) {
+    return;
+  }
+  if (key === 't') {
+    consumeKeyEvent(event);
+    shell.requestAddSurfaceMenu();
+  } else if (key === 'w' && shell.model.rightPanelActiveSurfaceId) {
+    consumeKeyEvent(event);
+    shell.closeSurface(shell.model.rightPanelActiveSurfaceId);
+  }
+}
+
+function handleRightPanelShortcut(
+  event: KeyboardEvent,
+  isMac: boolean,
+  shell: IShellService,
+): void {
+  const mod = isMac ? event.metaKey : event.ctrlKey;
+  if (event.isComposing || !mod) {
+    return;
+  }
+  const key = event.key.toLowerCase();
+  if (event.altKey && !event.shiftKey) {
+    handleAltPanelShortcut(event, key, shell);
+  } else if (!event.altKey && event.shiftKey && key === 't') {
+    consumeKeyEvent(event);
+    shell.reopenLastClosedSurface();
+  } else if (!event.altKey && !event.shiftKey) {
+    handleModPanelShortcut(event, key, shell);
+  }
+}
+
 export function useAppShellState() {
   const shell = useService(IShellService);
   const conversationList = useService(IConversationListService);
@@ -17,7 +77,23 @@ export function useAppShellState() {
   const historyRef = useRef({ index: 0, keys: [location.key] });
   const [historyNav, setHistoryNav] = useState({ canBack: false, canForward: false });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 980px)').matches
+      : false,
+  );
   const isMac = desktopBridge.getPlatform?.() === 'darwin';
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const query = window.matchMedia('(max-width: 980px)');
+    const sync = () => setIsCompact(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const history = historyRef.current;
@@ -51,6 +127,16 @@ export function useAppShellState() {
       unsub();
     };
   }, [desktopBridge]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const onKeyDownCapture = (event: KeyboardEvent) =>
+      handleRightPanelShortcut(event, isMac, shell);
+    window.addEventListener('keydown', onKeyDownCapture, true);
+    return () => window.removeEventListener('keydown', onKeyDownCapture, true);
+  }, [isMac, shell]);
 
   const goBack = usePersistCallback(() => {
     if (historyNav.canBack) {
@@ -120,6 +206,7 @@ export function useAppShellState() {
     navigate,
     historyNav,
     isFullscreen,
+    isCompact,
     isMac,
     goBack,
     goForward,

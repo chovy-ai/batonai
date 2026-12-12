@@ -20,6 +20,22 @@
   --baton-glass-blur: 12px;
   --baton-glass-opacity: 80%;
   --baton-glass-saturation: 1.14;
+  --baton-composer-drawer-inset: 1.375rem;
+  --baton-composer-glass-surface: var(--baton-card);
+  --baton-composer-outline: rgb(0 0 0 / 8%);
+  --baton-composer-highlight: transparent;
+  --baton-composer-attached-surface: var(--baton-composer-glass-surface);
+  --baton-composer-attached-outline: var(--baton-composer-outline);
+  --baton-composer-attached-error-outline: color-mix(in srgb, var(--baton-error) 32%, transparent);
+  --baton-composer-attached-error-tint: color-mix(in srgb, var(--baton-error) 8%, transparent);
+  --baton-composer-attached-warning-outline: color-mix(
+    in srgb,
+    var(--baton-warning) 28%,
+    transparent
+  );
+  --baton-composer-attached-warning-tint: color-mix(in srgb, var(--baton-warning) 8%, transparent);
+  --baton-composer-attached-info-outline: color-mix(in srgb, var(--baton-primary) 26%, transparent);
+  --baton-composer-attached-info-tint: color-mix(in srgb, var(--baton-primary) 6%, transparent);
   --baton-desktop-window-right-resize-inset: 0px;
   --baton-workspace-topbar-height: 52px;
   --baton-titlebar-height: var(--baton-workspace-topbar-height);
@@ -147,6 +163,9 @@
     --baton-app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
     --baton-glass-blur: 16px;
     --baton-glass-saturation: 1.08;
+    --baton-composer-glass-surface: var(--baton-surface-raised);
+    --baton-composer-outline: color-mix(in srgb, var(--color-white) 5%, transparent);
+    --baton-composer-highlight: rgb(255 255 255 / 3%);
     --baton-dialog-glass-border: color-mix(in srgb, var(--color-white) 8%, transparent);
     --baton-dialog-glass-shadow:
       inset 0 1px rgb(255 255 255 / 4%), 0 24px 72px -20px rgb(0 0 0 / 90%);

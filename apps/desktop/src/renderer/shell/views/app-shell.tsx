@@ -1,6 +1,6 @@
-import { ConversationPage, ConversationSubtasksView } from '@batonai/feature-conversation/views';
+import { ConversationPage } from '@batonai/feature-conversation/views';
 import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
-import { formatShortcut, usePersistCallback, useTranslator } from '@batonai/ui';
+import { cn, formatShortcut, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
   Button,
@@ -17,7 +17,7 @@ import {
 } from '@batonai/ui/components';
 import { ArrowLeft, ArrowRight, BatonMark } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MemoryRouter, useMatch } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { CommandPaletteHost } from './command-palette-host';
@@ -34,6 +34,7 @@ const ShellContent = observer(function ShellContent() {
     navigate,
     historyNav,
     isFullscreen,
+    isCompact,
     isMac,
     goBack,
     goForward,
@@ -42,6 +43,17 @@ const ShellContent = observer(function ShellContent() {
   const t = useTranslator(desktopMessages);
   const conversationMatch = useMatch('/c/:conversationId');
   const draftMatch = useMatch('/draft/:draftId');
+  const activeConversationId = conversationMatch?.params.conversationId;
+  const activeDraftId = draftMatch?.params.draftId;
+
+  useEffect(() => {
+    const scopeKey = activeConversationId
+      ? `c:${activeConversationId}`
+      : activeDraftId
+        ? `draft:${activeDraftId}`
+        : 'global';
+    shell.setActiveScope(scopeKey);
+  }, [activeConversationId, activeDraftId, shell]);
 
   const projects = useMemo(
     () =>
@@ -58,10 +70,10 @@ const ShellContent = observer(function ShellContent() {
     shell.setSidebarWidth(width),
   );
   const handleToggleDetails = usePersistCallback(() => shell.toggleDetailsPanel());
-  const handleToggleRightPanel = usePersistCallback(() =>
-    shell.model.rightPanelOpen ? shell.closeRightPanel() : shell.openRightPanel(),
+  const handleToggleRightPanel = usePersistCallback(() => shell.toggleRightPanel());
+  const handleOpenSubtasksPanel = usePersistCallback(() =>
+    shell.openSurface({ id: 'subtasks', kind: 'subtasks' }),
   );
-  const handleOpenSubtasksPanel = usePersistCallback(() => shell.openRightPanel('subtasks'));
   const handleOpenConversation = usePersistCallback((id: string) => void navigate(`/c/${id}`));
   const handleOpenDraft = usePersistCallback(
     (draftId: string) => void navigate(`/draft/${draftId}`),
@@ -76,6 +88,9 @@ const ShellContent = observer(function ShellContent() {
   const backTooltip = t('navBackTooltip', { shortcut: formatShortcut(['Mod', '[']) });
   const forwardTooltip = t('navForwardTooltip', { shortcut: formatShortcut(['Mod', ']']) });
   const sidebarTooltip = t('toggleSidebarTooltip', { shortcut: formatShortcut(['Mod', 'b']) });
+  const hideMainChatForMaximize =
+    shell.model.rightPanelOpen && shell.model.rightPanelMaximized && !isCompact;
+  const showTrafficLightInset = isMac && !isFullscreen && !shell.model.sidebarOpen;
 
   return (
     <SidebarProvider
@@ -134,10 +149,15 @@ const ShellContent = observer(function ShellContent() {
       </Sidebar>
       <SidebarInset>
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div
+            className={cn(
+              'flex min-h-0 min-w-0 flex-1 flex-col',
+              hideMainChatForMaximize && 'hidden',
+            )}
+          >
             <ConversationPage
-              conversationId={conversationMatch?.params.conversationId}
-              draftId={draftMatch?.params.draftId}
+              conversationId={activeConversationId}
+              draftId={activeDraftId}
               detailsOpen={shell.model.detailsPanelOpen}
               rightPanelOpen={shell.model.rightPanelOpen}
               projects={projects}
@@ -149,7 +169,10 @@ const ShellContent = observer(function ShellContent() {
               onNavigateConversation={handleOpenConversation}
             />
           </div>
-          <RightPanelHost subtasksContent={<ConversationSubtasksView />} />
+          <RightPanelHost
+            showTrafficLightInset={showTrafficLightInset}
+            onNavigateConversation={handleOpenConversation}
+          />
         </div>
       </SidebarInset>
       <CommandPaletteHost />
