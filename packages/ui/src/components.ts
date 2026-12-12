@@ -481,8 +481,12 @@ export { findRevealRef, MarkdownFindContext } from './components/markdown/markdo
 export { MarkdownImage } from './components/markdown/markdown-image';
 export { MarkdownMermaidBlock } from './components/markdown/markdown-mermaid-block';
 export {
+  autolinkPullRequestReferences,
+  formatPullRequestCommentPreview,
   replaceGithubEmojiShortcodes,
   toggleMarkdownTaskItem,
+  trimPullRequestCommentBody,
+  visiblePullRequestBody,
 } from './components/markdown/markdown-pr-extensions';
 export { MarkdownTable } from './components/markdown/markdown-table';
 export { Menu, Menu as DropdownMenu } from './components/menu/menu';
@@ -607,6 +611,10 @@ export {
   type PullRequestActionsMenuProps,
 } from './components/pull-request/pull-request-actions-menu';
 export {
+  PullRequestActivityUnavailable,
+  type PullRequestActivityUnavailableProps,
+} from './components/pull-request/pull-request-activity-unavailable';
+export {
   PullRequestActorAvatar,
   type PullRequestActorAvatarProps,
 } from './components/pull-request/pull-request-actor-avatar';
@@ -655,10 +663,22 @@ export {
   type PullRequestChecksStatusLineProps,
 } from './components/pull-request/pull-request-checks-status-line';
 export {
+  PullRequestCollapsedComment,
+  type PullRequestCollapsedCommentProps,
+} from './components/pull-request/pull-request-collapsed-comment';
+export {
+  PullRequestCommentBody,
+  type PullRequestCommentBodyProps,
+} from './components/pull-request/pull-request-comment-body';
+export {
   PullRequestCommentCard,
   type PullRequestCommentCardLabels,
   type PullRequestCommentCardProps,
 } from './components/pull-request/pull-request-comment-card';
+export {
+  PullRequestCommentIdentity,
+  type PullRequestCommentIdentityProps,
+} from './components/pull-request/pull-request-comment-identity';
 export {
   PullRequestCompactFilterMenu,
   type PullRequestCompactFilterMenuProps,
@@ -670,6 +690,25 @@ export {
   type PullRequestComposerBarProps,
   type PullRequestReviewEventKind,
 } from './components/pull-request/pull-request-composer-bar';
+export {
+  PullRequestComposerCommentForm,
+  type PullRequestComposerCommentFormLabels,
+  type PullRequestComposerCommentFormProps,
+} from './components/pull-request/pull-request-composer-comment-form';
+export {
+  PullRequestComposerPendingList,
+  type PullRequestComposerPendingListProps,
+  type PullRequestPendingCommentView,
+} from './components/pull-request/pull-request-composer-pending-list';
+export {
+  PullRequestComposerReviewForm,
+  type PullRequestComposerReviewFormLabels,
+  type PullRequestComposerReviewFormProps,
+} from './components/pull-request/pull-request-composer-review-form';
+export {
+  PullRequestConversationGhost,
+  type PullRequestConversationGhostProps,
+} from './components/pull-request/pull-request-conversation-ghost';
 export {
   PullRequestCopyableCode,
   type PullRequestCopyableCodeProps,
@@ -843,6 +882,10 @@ export {
   type PullRequestMetaLineProps,
 } from './components/pull-request/pull-request-meta-line';
 export {
+  PullRequestMetaRow,
+  type PullRequestMetaRowProps,
+} from './components/pull-request/pull-request-meta-row';
+export {
   formatDiffCount,
   formatRelativeTime,
   normalizeLabelHexColor,
@@ -851,6 +894,8 @@ export {
   type PullRequestLabelView,
   type PullRequestReviewKind,
   type PullRequestStatusKind,
+  type PullRequestTimelineConversationEntryView,
+  type PullRequestTimelineLabels,
 } from './components/pull-request/pull-request-presentation';
 export {
   PullRequestPrimaryAction,
@@ -866,6 +911,22 @@ export {
   PullRequestReviewCard,
   type PullRequestReviewCardProps,
 } from './components/pull-request/pull-request-review-card';
+export {
+  normalizePullRequestReviewOutcome,
+  type PullRequestReviewOutcome,
+  pullRequestReviewOutcomeBadgeVariant,
+  pullRequestReviewOutcomeFillClassName,
+  pullRequestReviewOutcomeRingClassName,
+  pullRequestReviewOutcomeToneClassName,
+} from './components/pull-request/pull-request-review-outcome';
+export {
+  PullRequestReviewOutcomeAvatarBadge,
+  type PullRequestReviewOutcomeAvatarBadgeProps,
+} from './components/pull-request/pull-request-review-outcome-avatar-badge';
+export {
+  PullRequestReviewOutcomeBadge,
+  type PullRequestReviewOutcomeBadgeProps,
+} from './components/pull-request/pull-request-review-outcome-badge';
 export {
   PullRequestReviewThreadCard,
   type PullRequestReviewThreadCardLabels,
@@ -895,6 +956,14 @@ export {
   type PullRequestSearchFieldProps,
 } from './components/pull-request/pull-request-search-field';
 export {
+  PullRequestSection,
+  type PullRequestSectionProps,
+} from './components/pull-request/pull-request-section';
+export {
+  BoundedStateCache,
+  sectionCollapseAnchorScrollTop,
+} from './components/pull-request/pull-request-section-logic';
+export {
   type PullRequestSpeedActionKind,
   PullRequestSpeedActions,
   type PullRequestSpeedActionsLabels,
@@ -905,14 +974,42 @@ export {
   type PullRequestStatusIconProps,
 } from './components/pull-request/pull-request-status-icon';
 export {
+  PullRequestSummaryChecks,
+  type PullRequestSummaryChecksProps,
+} from './components/pull-request/pull-request-summary-checks';
+export {
+  PullRequestTimelineConversationCard,
+  type PullRequestTimelineConversationCardProps,
+} from './components/pull-request/pull-request-timeline-conversation-card';
+export {
+  PullRequestTimelineConversationGroup,
+  type PullRequestTimelineConversationGroupProps,
+} from './components/pull-request/pull-request-timeline-conversation-group';
+export {
+  PullRequestTimelineGhost,
+  type PullRequestTimelineGhostProps,
+} from './components/pull-request/pull-request-timeline-ghost';
+export {
   PullRequestTimelineList,
   type PullRequestTimelineListProps,
 } from './components/pull-request/pull-request-timeline-list';
+export {
+  PullRequestTimelineMarker,
+  type PullRequestTimelineMarkerProps,
+} from './components/pull-request/pull-request-timeline-marker';
+export {
+  PullRequestTimelineReviewRow,
+  type PullRequestTimelineReviewRowProps,
+} from './components/pull-request/pull-request-timeline-review-row';
 export {
   PullRequestTimelineRow,
   type PullRequestTimelineRowItem,
   type PullRequestTimelineRowProps,
 } from './components/pull-request/pull-request-timeline-row';
+export {
+  PullRequestTimelineThreadRow,
+  type PullRequestTimelineThreadRowProps,
+} from './components/pull-request/pull-request-timeline-thread-row';
 export {
   PullRequestTitleEditor,
   type PullRequestTitleEditorProps,

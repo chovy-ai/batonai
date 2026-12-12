@@ -15,6 +15,8 @@ import {
   deriveBaseFreshness,
   deriveMergeActionState,
   groupPullRequestChecks,
+  latestReviewOutcomes,
+  pageConversationItems,
   resolvePullRequestPrimaryControl,
   resolvePullRequestViewerReview,
   resolveUnseenHeadSha,
@@ -55,9 +57,24 @@ const pr: GitHubPullRequest = {
 };
 
 describe('pull-request-detail-logic', () => {
-  it('merges and filters conversation items chronologically', () => {
+  it('merges and filters conversation items chronologically with bot/resolved filters and pagination', () => {
     const comments: GitHubComment[] = [
-      { id: 1, nativeRef: 'C1', body: 'First', htmlUrl: '', createdAt: '2026-12-10T10:00:00.000Z' },
+      {
+        id: 1,
+        nativeRef: 'C1',
+        author: { login: 'alice', avatarUrl: '', htmlUrl: '' },
+        body: 'First',
+        htmlUrl: '',
+        createdAt: '2026-12-10T10:00:00.000Z',
+      },
+      {
+        id: 5,
+        nativeRef: 'C5',
+        author: { login: 'codecov[bot]', avatarUrl: '', htmlUrl: '' },
+        body: 'Coverage report',
+        htmlUrl: '',
+        createdAt: '2026-12-10T10:01:00.000Z',
+      },
     ];
     const threads: GitHubReviewThread[] = [
       {
@@ -71,6 +88,7 @@ describe('pull-request-detail-logic', () => {
           {
             id: 2,
             nativeRef: 'RC1',
+            author: { login: 'bob', avatarUrl: '', htmlUrl: '' },
             body: 'Fix nit',
             htmlUrl: '',
             createdAt: '2026-12-10T10:05:00.000Z',
@@ -88,6 +106,7 @@ describe('pull-request-detail-logic', () => {
           {
             id: 3,
             nativeRef: 'RC2',
+            author: { login: 'bob', avatarUrl: '', htmlUrl: '' },
             body: 'Done',
             htmlUrl: '',
             createdAt: '2026-12-10T10:02:00.000Z',
@@ -99,23 +118,50 @@ describe('pull-request-detail-logic', () => {
       {
         id: 4,
         nativeRef: 'R1',
+        author: { login: 'carol', avatarUrl: '', htmlUrl: '' },
         decision: 'approved',
         body: 'LGTM',
         commitSha: 'sha7',
         htmlUrl: '',
         submittedAt: '2026-12-10T10:10:00.000Z',
       },
+      {
+        id: 6,
+        nativeRef: 'R2',
+        author: { login: 'dave', avatarUrl: '', htmlUrl: '' },
+        decision: 'dismissed',
+        body: 'Old verdict',
+        commitSha: 'sha7',
+        htmlUrl: '',
+        submittedAt: '2026-12-10T10:03:00.000Z',
+      },
     ];
 
-    expect(
-      buildConversationItems(comments, threads, reviews, 'all').map((item) => item.id),
-    ).toEqual(['comment:1', 'thread:T2', 'thread:T1', 'review:4']);
-    expect(
-      buildConversationItems(comments, threads, reviews, 'unresolved').map((item) => item.id),
-    ).toEqual(['thread:T1']);
+    const allShown = buildConversationItems(comments, threads, reviews, {
+      showBots: true,
+      showResolved: true,
+    });
+    expect(allShown.map((item) => item.id)).toEqual([
+      'comment:1',
+      'comment:5',
+      'thread:T2',
+      'review:6',
+      'thread:T1',
+      'review:4',
+    ]);
+
+    const defaultFiltered = buildConversationItems(comments, threads, reviews, {
+      showBots: false,
+      showResolved: false,
+    });
+    expect(defaultFiltered.map((item) => item.id)).toEqual(['comment:1', 'thread:T1', 'review:4']);
+
+    const paged = pageConversationItems(allShown, 2);
+    expect(paged.hidden).toBe(4);
+    expect(paged.shown.map((item) => item.id)).toEqual(['thread:T1', 'review:4']);
   });
 
-  it('groups consecutive comments in timeline and summarizes checks & merge state', () => {
+  it('groups consecutive comments and commented reviews in timeline, includes review threads, and preserves reviewer verdicts', () => {
     const commits: GitHubPullRequestCommit[] = [
       {
         sha: 'abc1234',
@@ -130,10 +176,61 @@ describe('pull-request-detail-logic', () => {
       { id: 1, nativeRef: 'C1', body: 'One', htmlUrl: '', createdAt: '2026-12-10T10:00:00.000Z' },
       { id: 2, nativeRef: 'C2', body: 'Two', htmlUrl: '', createdAt: '2026-12-10T10:05:00.000Z' },
     ];
-    const timeline = buildTimelineItems(pr, commits, comments, []);
-    expect(timeline.map((item) => item.kind)).toEqual(['opened', 'commit', 'comment_group']);
-    const group = timeline[2];
-    expect(group?.kind === 'comment_group' && group.comments.length).toBe(2);
+    const reviews: GitHubReview[] = [
+      {
+        id: 10,
+        nativeRef: 'R10',
+        author: { login: 'bob', avatarUrl: '', htmlUrl: '' },
+        decision: 'COMMENTED',
+        body: 'Note',
+        commitSha: 'abc1234',
+        htmlUrl: '',
+        submittedAt: '2026-12-10T10:06:00.000Z',
+      },
+      {
+        id: 11,
+        nativeRef: 'R11',
+        author: { login: 'bob', avatarUrl: '', htmlUrl: '' },
+        decision: 'APPROVED',
+        body: 'Looks good',
+        commitSha: 'abc1234',
+        htmlUrl: '',
+        submittedAt: '2026-12-10T09:15:00.000Z',
+      },
+    ];
+    const threads: GitHubReviewThread[] = [
+      {
+        nativeRef: 'RT_1',
+        path: 'src/a.ts',
+        line: 8,
+        side: 'RIGHT',
+        isResolved: false,
+        isOutdated: false,
+        comments: [
+          {
+            id: 20,
+            nativeRef: 'RC20',
+            body: 'Inline note',
+            htmlUrl: '',
+            createdAt: '2026-12-10T10:20:00.000Z',
+          },
+        ],
+      },
+    ];
+    const timeline = buildTimelineItems(pr, commits, comments, reviews, threads, 'oldest');
+    expect(timeline.map((item) => item.kind)).toEqual([
+      'opened',
+      'review',
+      'commit',
+      'comment_group',
+      'review_thread',
+    ]);
+    const group = timeline[3];
+    expect(group?.kind === 'comment_group' && group.entries.length).toBe(3);
+
+    const outcomes = latestReviewOutcomes(reviews, commits);
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]).toMatchObject({ login: 'bob', outcome: 'approved', stale: true });
 
     const checks: GitHubCheckRun[] = [
       {

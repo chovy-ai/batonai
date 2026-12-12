@@ -36,12 +36,14 @@ const DEFAULT_PENDING_REVIEW: PullRequestPendingReviewState = {
   pendingComments: [],
 };
 
+const DEFAULT_COMMENT_FILTER = { showBots: false, showResolved: false } as const;
+
 const DEFAULT_LAYOUT: PullRequestLayoutPreferences = {
   detailWidth: 760,
   fileTreeOpen: true,
   fileTreeWidth: 240,
   hideTestFiles: false,
-  commentFilter: 'all',
+  commentFilter: DEFAULT_COMMENT_FILTER,
   diffViewMode: 'unified',
   diffWrapLines: false,
 };
@@ -112,12 +114,25 @@ const viewedFilesSchema = z.object({
   paths: z.array(z.string()),
 });
 
+const commentFilterSchema = z
+  .union([
+    z.object({
+      showBots: z.boolean(),
+      showResolved: z.boolean(),
+    }),
+    z.enum(['all', 'unresolved', 'comments', 'reviews']).transform((legacy) => ({
+      showBots: legacy === 'all',
+      showResolved: legacy !== 'unresolved',
+    })),
+  ])
+  .default(DEFAULT_COMMENT_FILTER);
+
 const layoutSchema = z.object({
   detailWidth: z.number().positive(),
   fileTreeOpen: z.boolean(),
   fileTreeWidth: z.number().positive(),
   hideTestFiles: z.boolean(),
-  commentFilter: z.enum(['all', 'unresolved', 'comments', 'reviews']),
+  commentFilter: commentFilterSchema,
   diffViewMode: z.enum(['unified', 'split']),
   diffWrapLines: z.boolean(),
 });

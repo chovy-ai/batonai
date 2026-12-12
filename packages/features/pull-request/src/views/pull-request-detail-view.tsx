@@ -10,6 +10,7 @@ import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { PullRequestCodeTab } from './pull-request-code-tab';
+import { PullRequestComposer } from './pull-request-composer';
 import { PullRequestDetailHeader } from './pull-request-detail-header';
 import {
   findPullRequestDetailSeed,
@@ -46,7 +47,7 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
   });
 
   const handleFinishReview = usePersistCallback(() => {
-    service.setActiveTab('summary');
+    service.requestOpenReviewComposer();
   });
 
   const tabs = useMemo<PullRequestDetailTabItem[]>(
@@ -122,7 +123,7 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
                 : 'invisible absolute inset-0 flex flex-col'
             }
           >
-            <PullRequestSummaryTab />
+            <PullRequestSummaryTab onOpenExternalUrl={onOpenExternalUrl} />
           </div>
         ) : null}
         {shell.mountedTabs.has('timeline') ? (
@@ -148,6 +149,11 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
           </div>
         ) : null}
       </div>
+      {detail.pullRequest ? (
+        <div className="absolute right-4 bottom-3 z-20">
+          <PullRequestComposer />
+        </div>
+      ) : null}
     </section>
   );
 });

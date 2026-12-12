@@ -71,9 +71,22 @@ it('reads, saves, and validates pull-request presentation preferences', () => {
 
     const layout = service.readLayout();
     expect(layout.diffViewMode).toBe('unified');
-    service.saveLayout({ ...layout, diffViewMode: 'split', hideTestFiles: true });
+    expect(layout.commentFilter).toEqual({ showBots: false, showResolved: false });
+    service.saveLayout({
+      ...layout,
+      diffViewMode: 'split',
+      hideTestFiles: true,
+      commentFilter: { showBots: true, showResolved: false },
+    });
     expect(service.readLayout().diffViewMode).toBe('split');
     expect(service.readLayout().hideTestFiles).toBe(true);
+    expect(service.readLayout().commentFilter).toEqual({ showBots: true, showResolved: false });
+
+    values.set(
+      'pull-request-layout:v1',
+      JSON.stringify({ ...layout, commentFilter: 'unresolved' }),
+    );
+    expect(service.readLayout().commentFilter).toEqual({ showBots: false, showResolved: false });
 
     values.set('pull-request-layout:v1', JSON.stringify({ detailWidth: -5 }));
     expect(() => service.readLayout()).toThrow();

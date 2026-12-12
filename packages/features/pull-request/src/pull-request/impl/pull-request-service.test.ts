@@ -38,7 +38,7 @@ const defaultLayout: PullRequestLayoutPreferences = {
   fileTreeOpen: true,
   fileTreeWidth: 240,
   hideTestFiles: false,
-  commentFilter: 'all',
+  commentFilter: { showBots: false, showResolved: false },
   diffViewMode: 'unified',
   diffWrapLines: false,
 };

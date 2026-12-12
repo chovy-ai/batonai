@@ -135,6 +135,20 @@ export type PullRequestConversationItem =
       readonly review: GitHubReview;
     };
 
+export type PullRequestTimelineConversationEntry =
+  | {
+      readonly kind: 'comment';
+      readonly id: string;
+      readonly timestamp: string;
+      readonly comment: GitHubComment;
+    }
+  | {
+      readonly kind: 'review';
+      readonly id: string;
+      readonly timestamp: string;
+      readonly review: GitHubReview;
+    };
+
 export type PullRequestTimelineItem =
   | {
       readonly kind: 'opened';
@@ -153,13 +167,20 @@ export type PullRequestTimelineItem =
       readonly kind: 'comment_group';
       readonly id: string;
       readonly timestamp: string;
-      readonly comments: readonly GitHubComment[];
+      readonly entries: readonly PullRequestTimelineConversationEntry[];
+    }
+  | {
+      readonly kind: 'review_thread';
+      readonly id: string;
+      readonly timestamp: string;
+      readonly reviewThread: GitHubReviewThread;
     }
   | {
       readonly kind: 'review';
       readonly id: string;
       readonly timestamp: string;
       readonly review: GitHubReview;
+      readonly stale: boolean;
     }
   | {
       readonly kind: 'merged';
@@ -217,11 +238,28 @@ export interface IPullRequestListModel {
   readonly matchedElsewhereKeys: ReadonlySet<string>;
 }
 
+export interface PullRequestCommentActionResult {
+  readonly commentPosted: boolean;
+  readonly actionSucceeded: boolean;
+}
+
+export interface PullRequestReviewerOutcomeInfo {
+  readonly key: string;
+  readonly login: string;
+  readonly actor?: GitHubUser;
+  readonly outcome: 'approved' | 'changes-requested';
+  readonly timestamp: number;
+  readonly stale: boolean;
+}
+
 export interface IPullRequestDetailModel {
   readonly prKey: string;
   readonly ref: PullRequestRef;
   readonly loading: boolean;
   readonly refreshing: boolean;
+  readonly activityLoading: boolean;
+  readonly activityError?: string;
+  readonly commentsTruncated: boolean;
   readonly error?: string;
   readonly pullRequest?: GitHubPullRequest;
   readonly repoInfo?: GitHubRepo;
@@ -248,13 +286,22 @@ export interface IPullRequestDetailModel {
   readonly viewedPaths: readonly string[];
   readonly busyAction?: string;
   readonly actionError?: string;
+  readonly descriptionBody: string;
+  readonly descriptionSaving: boolean;
+  readonly openReviewNonce: number;
+  readonly allConversationItems: readonly PullRequestConversationItem[];
   readonly conversationItems: readonly PullRequestConversationItem[];
+  readonly totalCommentCount: number;
+  readonly filteredOutCommentCount: number;
+  readonly reviewerOutcomes: readonly PullRequestReviewerOutcomeInfo[];
   readonly timelineItems: readonly PullRequestTimelineItem[];
   readonly checksSummary: PullRequestChecksSummary;
   readonly mergeActionState: PullRequestMergeActionState;
   readonly primaryControl: PullRequestPrimaryControl;
   readonly viewerReview: PullRequestViewerReviewState;
   readonly canEditTitle: boolean;
+  readonly canEditDescription: boolean;
+  readonly canEditLabels: boolean;
   readonly baseFreshness: PullRequestBaseFreshness | null;
   readonly approvalCount: number;
   readonly hasPendingReviewDraft: boolean;
@@ -334,6 +381,8 @@ export interface IPullRequestService extends BrandedService {
   rerunChecks(failedOnly: boolean): Promise<boolean>;
   readJobLog(jobId: number): Promise<GitHubCheckJobLog | undefined>;
   createComment(body: string): Promise<boolean>;
+  commentAndClose(body: string): Promise<PullRequestCommentActionResult>;
+  commentAndReopen(body: string): Promise<PullRequestCommentActionResult>;
   updateComment(commentId: number, body: string): Promise<boolean>;
   deleteComment(commentId: number): Promise<boolean>;
   replyToReviewThread(threadNativeRef: string, body: string): Promise<boolean>;
@@ -341,6 +390,8 @@ export interface IPullRequestService extends BrandedService {
   addPendingComment(path: string, line: number, side: 'LEFT' | 'RIGHT', body: string): void;
   updatePendingComment(commentId: string, body: string): void;
   removePendingComment(commentId: string): void;
+  clearPendingComments(): void;
+  requestOpenReviewComposer(): void;
   setReviewDraftEvent(event: PullRequestReviewEvent): void;
   setReviewDraftBody(body: string): void;
   setCommentDraftBody(body: string): void;

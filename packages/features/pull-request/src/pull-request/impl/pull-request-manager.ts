@@ -14,6 +14,7 @@ import {
 import { toggleMarkdownTaskItem } from '@batonai/ui/components';
 import { runInAction } from 'mobx';
 import type {
+  PullRequestCommentActionResult,
   PullRequestDetailTab,
   PullRequestDetailTimelineOrder,
 } from '../pull-request.interface';
@@ -158,18 +159,45 @@ export class PullRequestManager extends Disposable {
   }
 
   async updateBody(body: string): Promise<boolean> {
-    return this.runMutation('update_body', async (detail) => {
-      const updated = await this.prData.update(detail.ref, { body });
-      this.applyUpdatedPullRequest(detail, updated);
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return false;
+    }
+    const previousDraft = detail.descriptionDraft;
+    runInAction(() => {
+      detail.descriptionDraft = body;
+      detail.descriptionSavesInFlight += 1;
+      detail.actionError = undefined;
     });
+    try {
+      const updated = await this.prData.update(detail.ref, { body });
+      runInAction(() => {
+        detail.descriptionSavesInFlight = Math.max(0, detail.descriptionSavesInFlight - 1);
+        detail.pullRequest = updated;
+        if (detail.descriptionSavesInFlight === 0) {
+          detail.descriptionDraft = undefined;
+        }
+      });
+      this.listManager.upsertItem(updated);
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        detail.descriptionSavesInFlight = Math.max(0, detail.descriptionSavesInFlight - 1);
+        if (detail.descriptionSavesInFlight === 0) {
+          detail.descriptionDraft = previousDraft;
+        }
+        detail.actionError = errorMessage(error);
+      });
+      return false;
+    }
   }
 
   async toggleDescriptionTask(taskIndex: number, checked: boolean): Promise<boolean> {
     const detail = this.rootModel.activeDetailModel;
-    const currentBody = detail?.pullRequest?.body;
-    if (currentBody === undefined) {
+    if (!detail?.pullRequest) {
       return false;
     }
+    const currentBody = detail.descriptionBody;
     const nextBody = toggleMarkdownTaskItem(currentBody, taskIndex, checked);
     if (nextBody === currentBody) {
       return false;
@@ -312,8 +340,27 @@ export class PullRequestManager extends Disposable {
       const page = await this.prData.listComments(detail.ref, { page: 1, perPage: 100 });
       runInAction(() => {
         detail.comments = [...page.comments];
+        detail.commentsTruncated = page.pageInfo.hasNextPage;
       });
     });
+  }
+
+  async commentAndClose(body: string): Promise<PullRequestCommentActionResult> {
+    const commentPosted = await this.createComment(body);
+    if (!commentPosted) {
+      return { commentPosted: false, actionSucceeded: false };
+    }
+    const actionSucceeded = await this.close();
+    return { commentPosted: true, actionSucceeded };
+  }
+
+  async commentAndReopen(body: string): Promise<PullRequestCommentActionResult> {
+    const commentPosted = await this.createComment(body);
+    if (!commentPosted) {
+      return { commentPosted: false, actionSucceeded: false };
+    }
+    const actionSucceeded = await this.reopen();
+    return { commentPosted: true, actionSucceeded };
   }
 
   async updateComment(commentId: number, body: string): Promise<boolean> {
@@ -400,6 +447,27 @@ export class PullRequestManager extends Disposable {
       detail.pendingComments = detail.pendingComments.filter((item) => item.id !== commentId);
     });
     this.persistPendingReview(detail);
+  }
+
+  clearPendingComments(): void {
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return;
+    }
+    runInAction(() => {
+      detail.pendingComments = [];
+    });
+    this.persistPendingReview(detail);
+  }
+
+  requestOpenReviewComposer(): void {
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return;
+    }
+    runInAction(() => {
+      detail.openReviewNonce += 1;
+    });
   }
 
   setReviewDraftEvent(event: PullRequestReviewEvent): void {
@@ -529,9 +597,16 @@ export class PullRequestManager extends Disposable {
   }
 
   private async loadDetail(detail: PullRequestDetailModel, isRefresh: boolean): Promise<void> {
+    const hasActivityData =
+      detail.commits.length > 0 ||
+      detail.reviews.length > 0 ||
+      detail.reviewThreads.length > 0 ||
+      detail.comments.length > 0;
     runInAction(() => {
       detail.loading = !isRefresh;
       detail.refreshing = isRefresh;
+      detail.activityLoading = !hasActivityData;
+      detail.activityError = undefined;
       detail.error = undefined;
     });
 
@@ -567,6 +642,7 @@ export class PullRequestManager extends Disposable {
           detail.error = errorMessage(pr.reason);
           detail.loading = false;
           detail.refreshing = false;
+          detail.activityLoading = false;
         });
         return;
       }
@@ -588,6 +664,15 @@ export class PullRequestManager extends Disposable {
       const repoKey = formatRepoKey(detail.ref.repo);
       const cachedLabels = this.rootModel.list.repoLabels[repoKey] ?? [];
       const viewed = this.readViewedPathsForSha(detail.prKey, pr.value.headSha);
+
+      const activityRejections = [commitsRes, reviewsRes, threadsRes, commentsRes].filter(
+        (result): result is PromiseRejectedResult => result.status === 'rejected',
+      );
+      const activityError =
+        activityRejections.length > 0 ? errorMessage(activityRejections[0]?.reason) : undefined;
+      const commentsTruncated =
+        (commentsRes.status === 'fulfilled' && commentsRes.value.pageInfo.hasNextPage) ||
+        (reviewsRes.status === 'fulfilled' && reviewsRes.value.pageInfo.hasNextPage);
 
       runInAction(() => {
         detail.pullRequest = pr.value;
@@ -618,6 +703,9 @@ export class PullRequestManager extends Disposable {
         if (commentsRes.status === 'fulfilled') {
           detail.comments = [...commentsRes.value.comments];
         }
+        detail.commentsTruncated = commentsTruncated;
+        detail.activityError = activityError;
+        detail.activityLoading = false;
         detail.viewedPaths = viewed;
         detail.loading = false;
         detail.refreshing = false;
@@ -633,6 +721,7 @@ export class PullRequestManager extends Disposable {
         detail.error = errorMessage(error);
         detail.loading = false;
         detail.refreshing = false;
+        detail.activityLoading = false;
       });
     }
   }

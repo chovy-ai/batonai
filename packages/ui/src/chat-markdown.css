@@ -158,6 +158,19 @@
   color: var(--baton-info-foreground);
 }
 
+/* PR prose links stay underlined so inline references (#42, commit SHAs) are distinguishable without color alone. */
+.chat-markdown.pr-markdown
+  a:not(
+    .chat-markdown-file-link,
+    :has([data-slot="context-chip-label"]),
+    [data-markdown-image-link],
+    [data-citation-card],
+    [href*="/user-attachments/"]
+  ) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .chat-markdown
   a:not(
     .chat-markdown-file-link,

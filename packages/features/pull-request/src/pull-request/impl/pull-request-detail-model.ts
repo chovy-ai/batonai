@@ -26,27 +26,37 @@ import type {
   PullRequestDetailTimelineOrder,
   PullRequestMergeActionState,
   PullRequestPrimaryControl,
+  PullRequestReviewerOutcomeInfo,
   PullRequestTimelineItem,
   PullRequestViewerReviewState,
 } from '../pull-request.interface';
 import {
-  buildConversationItems,
+  buildAllConversationItems,
   buildTimelineItems,
+  canEditPullRequestLabels,
   canEditPullRequestTitle,
+  countConversationComments,
   countLatestApprovals,
   deriveBaseFreshness,
   deriveMergeActionState,
+  filterConversationItems,
+  latestReviewOutcomes,
   resolvePullRequestPrimaryControl,
   resolvePullRequestViewerReview,
   resolveUnseenHeadSha,
   summarizeChecks,
 } from './pull-request-detail-logic';
 
+const DEFAULT_COMMENT_FILTER: PullRequestCommentFilter = { showBots: false, showResolved: false };
+
 export class PullRequestDetailModel implements IPullRequestDetailModel {
   readonly prKey: string;
   readonly ref: PullRequestRef;
   loading = false;
   refreshing = false;
+  activityLoading = false;
+  activityError?: string = undefined;
+  commentsTruncated = false;
   error?: string = undefined;
   pullRequest?: GitHubPullRequest = undefined;
   repoInfo?: GitHubRepo = undefined;
@@ -65,7 +75,7 @@ export class PullRequestDetailModel implements IPullRequestDetailModel {
   activeTab: PullRequestDetailTab = 'summary';
   timelineOrder: PullRequestDetailTimelineOrder = 'newest';
   seenHeadSha?: string = undefined;
-  commentFilter: PullRequestCommentFilter = 'all';
+  commentFilter: PullRequestCommentFilter = DEFAULT_COMMENT_FILTER;
   pendingEvent: PullRequestReviewEvent = 'comment';
   reviewDraftBody = '';
   commentDraftBody = '';
@@ -73,6 +83,9 @@ export class PullRequestDetailModel implements IPullRequestDetailModel {
   viewedPaths: string[] = [];
   busyAction?: string = undefined;
   actionError?: string = undefined;
+  descriptionDraft?: string = undefined;
+  descriptionSavesInFlight = 0;
+  openReviewNonce = 0;
 
   constructor(
     prKey: string,
@@ -94,20 +107,47 @@ export class PullRequestDetailModel implements IPullRequestDetailModel {
       jobLogs: observable.shallow,
       pendingComments: observable.ref,
       viewedPaths: observable.ref,
+      commentFilter: observable.ref,
     });
   }
 
+  get descriptionBody(): string {
+    return this.descriptionDraft ?? this.pullRequest?.body ?? '';
+  }
+
+  get descriptionSaving(): boolean {
+    return this.descriptionSavesInFlight > 0;
+  }
+
+  get allConversationItems(): readonly PullRequestConversationItem[] {
+    return buildAllConversationItems(this.comments, this.reviewThreads, this.reviews);
+  }
+
   get conversationItems(): readonly PullRequestConversationItem[] {
-    return buildConversationItems(
-      this.comments,
-      this.reviewThreads,
-      this.reviews,
-      this.commentFilter,
-    );
+    return filterConversationItems(this.allConversationItems, this.commentFilter);
+  }
+
+  get totalCommentCount(): number {
+    return countConversationComments(this.allConversationItems);
+  }
+
+  get filteredOutCommentCount(): number {
+    return Math.max(0, this.totalCommentCount - countConversationComments(this.conversationItems));
+  }
+
+  get reviewerOutcomes(): readonly PullRequestReviewerOutcomeInfo[] {
+    return latestReviewOutcomes(this.reviews, this.commits);
   }
 
   get timelineItems(): readonly PullRequestTimelineItem[] {
-    return buildTimelineItems(this.pullRequest, this.commits, this.comments, this.reviews);
+    return buildTimelineItems(
+      this.pullRequest,
+      this.commits,
+      this.comments,
+      this.reviews,
+      this.reviewThreads,
+      this.timelineOrder,
+    );
   }
 
   get checksSummary(): PullRequestChecksSummary {
@@ -142,6 +182,14 @@ export class PullRequestDetailModel implements IPullRequestDetailModel {
 
   get canEditTitle(): boolean {
     return canEditPullRequestTitle(this.pullRequest, this.repoInfo, this.getViewerLogin());
+  }
+
+  get canEditDescription(): boolean {
+    return canEditPullRequestTitle(this.pullRequest, this.repoInfo, this.getViewerLogin());
+  }
+
+  get canEditLabels(): boolean {
+    return canEditPullRequestLabels(this.repoInfo);
   }
 
   get baseFreshness(): PullRequestBaseFreshness | null {

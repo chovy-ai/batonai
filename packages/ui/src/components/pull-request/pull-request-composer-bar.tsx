@@ -1,160 +1,195 @@
-import { type ChangeEvent, type KeyboardEvent, memo, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { MessageSquare, ShieldCheck } from '../../icons';
-import { Badge } from '../badge/badge';
+import { MessageSquare, Trash2, X } from '../../icons';
 import { Button } from '../button/button';
-import { Textarea } from '../textarea/textarea';
+import { OpenPopupRegistration } from '../overlay-support/open-popup-registration';
+import { Popover } from '../popover/popover';
+import { PopoverClose } from '../popover/popover-close';
+import { PopoverPopup } from '../popover/popover-popup';
+import { PopoverTrigger } from '../popover/popover-trigger';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { Toggle } from '../toggle-group/toggle';
+import { ToggleGroup } from '../toggle-group/toggle-group';
+import { PullRequestComposerCommentForm } from './pull-request-composer-comment-form';
+import { PullRequestComposerReviewForm } from './pull-request-composer-review-form';
+import {
+  formatReviewToggleLabel,
+  formatTriggerAriaLabel,
+  type PullRequestComposerBarLabels,
+  type PullRequestComposerBarProps,
+  type PullRequestReviewEventKind,
+} from './pull-request-composer-types';
 
-export type PullRequestReviewEventKind = 'approve' | 'request_changes' | 'comment';
+export type {
+  PullRequestComposerBarLabels,
+  PullRequestComposerBarProps,
+  PullRequestReviewEventKind,
+};
 
-export interface PullRequestComposerBarLabels {
-  readonly commentMode: string;
-  readonly reviewMode: string;
-  readonly commentPlaceholder: string;
-  readonly reviewPlaceholder: string;
-  readonly submitComment: string;
-  readonly submitReview: string;
-  readonly approve: string;
-  readonly requestChanges: string;
-  readonly commentOnly: string;
-  readonly pendingCountLabel?: string;
-}
-
-export interface PullRequestComposerBarProps {
-  readonly commentBody: string;
-  readonly reviewBody: string;
-  readonly reviewEvent: PullRequestReviewEventKind;
-  readonly pendingCommentCount: number;
-  readonly busy?: boolean;
-  readonly labels: PullRequestComposerBarLabels;
-  readonly onCommentBodyChange: (body: string) => void;
-  readonly onReviewBodyChange: (body: string) => void;
-  readonly onReviewEventChange: (event: PullRequestReviewEventKind) => void;
-  readonly onSubmitComment: () => void;
-  readonly onSubmitReview: () => void;
-}
+const EMPTY_PENDING_COMMENTS: readonly never[] = [];
 
 export const PullRequestComposerBar = memo(function PullRequestComposerBar({
+  scopeKey = '',
   commentBody,
   reviewBody,
   reviewEvent,
   pendingCommentCount,
+  pendingComments = EMPTY_PENDING_COMMENTS,
+  followUpAction = null,
+  submittingAction = null,
+  openReviewRequest,
+  defaultOpen = false,
   busy = false,
   labels,
   onCommentBodyChange,
   onReviewBodyChange,
   onReviewEventChange,
+  onRemovePendingComment,
+  onClearPendingComments,
   onSubmitComment,
+  onCommentAction,
   onSubmitReview,
 }: PullRequestComposerBarProps) {
-  const [mode, setMode] = useState<'comment' | 'review'>(
-    pendingCommentCount > 0 ? 'review' : 'comment',
-  );
+  const effectivePending = Math.max(pendingCommentCount, pendingComments.length);
+  const reviewStarted = effectivePending > 0 || reviewBody.trim().length > 0;
+  const [open, setOpen] = useState(defaultOpen);
+  const [mode, setMode] = useState<'comment' | 'review'>(reviewStarted ? 'review' : 'comment');
+  const [answeredOpenRequest, setAnsweredOpenRequest] = useState(openReviewRequest);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
+  const reviewRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleModeComment = usePersistCallback(() => setMode('comment'));
-  const handleModeReview = usePersistCallback(() => setMode('review'));
-  const handleSelectApprove = usePersistCallback(() => onReviewEventChange('approve'));
-  const handleSelectChanges = usePersistCallback(() => onReviewEventChange('request_changes'));
-  const handleSelectComment = usePersistCallback(() => onReviewEventChange('comment'));
+  if (openReviewRequest !== answeredOpenRequest) {
+    setAnsweredOpenRequest(openReviewRequest);
+    if (openReviewRequest !== undefined && openReviewRequest > 0) {
+      setMode('review');
+      setOpen(true);
+    }
+  }
 
-  const handleTextChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
-    const next = event.currentTarget.value;
-    if (mode === 'comment') {
-      onCommentBodyChange(next);
-    } else {
-      onReviewBodyChange(next);
+  const modeValue = useMemo(() => [mode], [mode]);
+
+  const handleOpenChange = usePersistCallback((nextOpen: boolean) => {
+    if (nextOpen) {
+      setMode(reviewStarted ? 'review' : 'comment');
+    }
+    setOpen(nextOpen);
+  });
+  const handleModeChange = usePersistCallback((next: string[]) => {
+    const selected = next[0];
+    if (selected === 'comment' || selected === 'review') {
+      setMode(selected);
+    }
+  });
+  const handleSubmitComment = usePersistCallback(async () => {
+    if ((await onSubmitComment()) !== false) {
+      setOpen(false);
+    }
+  });
+  const handleCommentAction = usePersistCallback(async (action: 'close' | 'reopen') => {
+    if ((await onCommentAction?.(action)) !== false) {
+      setOpen(false);
+    }
+  });
+  const handleSubmitReview = usePersistCallback(async () => {
+    if ((await onSubmitReview()) !== false) {
+      setOpen(false);
     }
   });
 
-  const isReview = mode === 'review';
-  const activeBody = isReview ? reviewBody : commentBody;
-  const activePlaceholder = isReview ? labels.reviewPlaceholder : labels.commentPlaceholder;
-  const submitLabel = isReview ? labels.submitReview : labels.submitComment;
-  const canSubmit = isReview
-    ? !busy &&
-      (reviewEvent === 'approve' || reviewBody.trim().length > 0 || pendingCommentCount > 0)
-    : !busy && commentBody.trim().length > 0;
-
-  const handleSubmit = usePersistCallback(() => {
-    if (!canSubmit) {
-      return;
-    }
-    if (isReview) {
-      onSubmitReview();
-    } else {
-      onSubmitComment();
-    }
-  });
-
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault();
-      handleSubmit();
-    }
-  });
+  const reviewToggleLabel = formatReviewToggleLabel(labels, effectivePending);
+  const triggerAriaLabel = formatTriggerAriaLabel(labels, effectivePending);
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-5 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
-          <Button size="xs" variant={isReview ? 'ghost' : 'secondary'} onClick={handleModeComment}>
-            <MessageSquare aria-hidden className="size-3.5" />
-            <span>{labels.commentMode}</span>
-          </Button>
-          <Button size="xs" variant={isReview ? 'secondary' : 'ghost'} onClick={handleModeReview}>
-            <ShieldCheck aria-hidden className="size-3.5" />
-            <span>{labels.reviewMode}</span>
-            {pendingCommentCount > 0 ? (
-              <Badge size="sm" variant="info">
-                {pendingCommentCount}
-              </Badge>
-            ) : null}
-          </Button>
-        </div>
-        {isReview ? (
-          <div className="flex items-center gap-1">
-            <Button
-              size="xs"
-              variant={reviewEvent === 'approve' ? 'default' : 'outline'}
-              onClick={handleSelectApprove}
-            >
-              {labels.approve}
-            </Button>
-            <Button
-              size="xs"
-              variant={reviewEvent === 'request_changes' ? 'destructive' : 'outline'}
-              onClick={handleSelectChanges}
-            >
-              {labels.requestChanges}
-            </Button>
-            <Button
-              size="xs"
-              variant={reviewEvent === 'comment' ? 'secondary' : 'outline'}
-              onClick={handleSelectComment}
-            >
-              {labels.commentOnly}
-            </Button>
-          </div>
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      {open ? <OpenPopupRegistration /> : null}
+      <div className="relative">
+        <PopoverTrigger
+          render={<Button size="icon" variant="glass" aria-label={triggerAriaLabel} />}
+        >
+          <MessageSquare aria-hidden className="size-4" />
+        </PopoverTrigger>
+        {effectivePending > 0 ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-info px-1 text-3xs font-semibold tabular-nums text-primary-foreground"
+          >
+            {effectivePending}
+          </span>
         ) : null}
       </div>
-      <Textarea
-        value={activeBody}
-        rows={2}
-        disabled={busy}
-        placeholder={activePlaceholder}
-        aria-label={activePlaceholder}
-        onChange={handleTextChange}
-        onKeyDown={handleKeyDown}
-        className="min-h-16 resize-y text-sm"
-      />
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-2xs text-muted-foreground">
-          {isReview && pendingCommentCount > 0 ? labels.pendingCountLabel : ''}
-        </span>
-        <Button size="xs" variant="default" disabled={!canSubmit} onClick={handleSubmit}>
-          {submitLabel}
-        </Button>
-      </div>
-    </div>
+      <PopoverPopup
+        keepMounted
+        side="top"
+        align="end"
+        sideOffset={8}
+        width="lg"
+        initialFocus={mode === 'review' ? reviewRef : commentRef}
+        aria-label={labels.triggerAriaLabel ?? labels.commentMode}
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <ToggleGroup
+            aria-label={labels.modeAriaLabel ?? labels.commentMode}
+            variant="segmented"
+            value={modeValue}
+            onValueChange={handleModeChange}
+          >
+            <Toggle value="comment">{labels.commentMode}</Toggle>
+            <Toggle value="review">{reviewToggleLabel}</Toggle>
+          </ToggleGroup>
+          <div className="flex items-center gap-1">
+            {mode === 'review' && effectivePending > 0 && onClearPendingComments ? (
+              <SharedTooltipTrigger
+                label={labels.discardPending ?? 'Discard pending line comments'}
+              >
+                <Button
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={labels.discardPending ?? 'Discard pending line comments'}
+                  disabled={busy}
+                  onClick={onClearPendingComments}
+                >
+                  <Trash2 aria-hidden className="size-3.5" />
+                </Button>
+              </SharedTooltipTrigger>
+            ) : null}
+            <PopoverClose
+              render={<Button size="icon-xs" variant="ghost" />}
+              aria-label={labels.closeComposer ?? 'Close composer'}
+            >
+              <X aria-hidden className="size-3.5" />
+            </PopoverClose>
+          </div>
+        </div>
+        <div hidden={mode !== 'review'}>
+          <PullRequestComposerReviewForm
+            body={reviewBody}
+            reviewEvent={reviewEvent}
+            pendingComments={pendingComments}
+            pendingCommentCount={effectivePending}
+            busy={busy}
+            textareaRef={reviewRef}
+            labels={labels}
+            onBodyChange={onReviewBodyChange}
+            onReviewEventChange={onReviewEventChange}
+            onRemovePendingComment={onRemovePendingComment}
+            onSubmitReview={handleSubmitReview}
+          />
+        </div>
+        <div hidden={mode !== 'comment'}>
+          <PullRequestComposerCommentForm
+            scopeKey={scopeKey}
+            body={commentBody}
+            busy={busy}
+            followUpAction={followUpAction}
+            submittingAction={submittingAction}
+            textareaRef={commentRef}
+            labels={labels}
+            onBodyChange={onCommentBodyChange}
+            onSubmitComment={handleSubmitComment}
+            onCommentAction={onCommentAction ? handleCommentAction : undefined}
+          />
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 });

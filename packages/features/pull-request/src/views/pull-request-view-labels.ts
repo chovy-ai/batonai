@@ -1,28 +1,35 @@
 import type { MessageParams, ScopedTranslator } from '@batonai/ui';
-import type {
-  PullRequestActionsMenuLabels,
-  PullRequestApproveActionLabels,
-  PullRequestBaseBranchDialogLabels,
-  PullRequestBaseBranchLabels,
-  PullRequestChangeBreakdownLabels,
-  PullRequestCheckStatus,
-  PullRequestChecksKind,
-  PullRequestCompactOption,
-  PullRequestDetailSkeletonLabels,
-  PullRequestFilterChoice,
-  PullRequestFilterMenuLabels,
-  PullRequestListHeaderLabels,
-  PullRequestListRightPanelLabels,
-  PullRequestListRowItem,
-  PullRequestMergeButtonLabels,
-  PullRequestMergeMethodKind,
-  PullRequestPrimaryActionLabels,
-  PullRequestReviewerItem,
-  PullRequestReviewKind,
-  PullRequestSavedViewsMenuLabels,
-  PullRequestSpeedActionsLabels,
-  PullRequestStatusKind,
-  PullRequestTimelineRowItem,
+import {
+  normalizePullRequestReviewOutcome,
+  type PullRequestActionsMenuLabels,
+  type PullRequestApproveActionLabels,
+  type PullRequestBaseBranchDialogLabels,
+  type PullRequestBaseBranchLabels,
+  type PullRequestChangeBreakdownLabels,
+  type PullRequestCheckStatus,
+  type PullRequestChecksKind,
+  type PullRequestCommentCardLabels,
+  type PullRequestCompactOption,
+  type PullRequestDetailSkeletonLabels,
+  type PullRequestFilterChoice,
+  type PullRequestFilterMenuLabels,
+  type PullRequestLabelPickerLabels,
+  type PullRequestListHeaderLabels,
+  type PullRequestListRightPanelLabels,
+  type PullRequestListRowItem,
+  type PullRequestMarkdownEditorLabels,
+  type PullRequestMergeButtonLabels,
+  type PullRequestMergeMethodKind,
+  type PullRequestPrimaryActionLabels,
+  type PullRequestReviewerItem,
+  type PullRequestReviewKind,
+  type PullRequestReviewOutcome,
+  type PullRequestReviewThreadCardLabels,
+  type PullRequestSavedViewsMenuLabels,
+  type PullRequestSpeedActionsLabels,
+  type PullRequestStatusKind,
+  type PullRequestTimelineLabels,
+  type PullRequestTimelineRowItem,
 } from '@batonai/ui/components';
 import {
   CalendarArrowDown,
@@ -667,46 +674,208 @@ export function translateReviewState(t: PullRequestTranslator, state: string): s
   if (upper === 'CHANGES_REQUESTED') {
     return t('filterReviewChangesRequested');
   }
+  if (upper === 'DISMISSED') {
+    return t('reviewDismissed');
+  }
   return t('reviewCommentedState');
+}
+
+export function translateReviewOutcomeStaleLabel(
+  t: PullRequestTranslator,
+  outcome: PullRequestReviewOutcome,
+): string {
+  if (outcome === 'approved') {
+    return t('approvedStale');
+  }
+  if (outcome === 'changes-requested') {
+    return t('changesRequestedStale');
+  }
+  return t('dismissedStale');
+}
+
+function toReviewerVerdict(
+  outcome: PullRequestReviewOutcome | null,
+): PullRequestReviewerItem['verdict'] {
+  if (outcome === 'approved') {
+    return 'approved';
+  }
+  if (outcome === 'changes-requested') {
+    return 'changes_requested';
+  }
+  return 'pending';
+}
+
+function resolveReviewerVerdictLabel(
+  t: PullRequestTranslator,
+  outcome: PullRequestReviewOutcome | null,
+  stale: boolean,
+): string {
+  if (!outcome) {
+    return t('filterReviewPending');
+  }
+  return stale ? translateReviewOutcomeStaleLabel(t, outcome) : translateReviewState(t, outcome);
 }
 
 export function buildReviewerItems(
   detail: IPullRequestDetailModel,
   t: PullRequestTranslator,
 ): PullRequestReviewerItem[] {
-  const byLogin = new Map<string, PullRequestReviewerItem>();
+  const outcomeByLogin = new Map(
+    detail.reviewerOutcomes.map((entry) => [entry.login, entry] as const),
+  );
+  const items: PullRequestReviewerItem[] = [];
+  const seen = new Set<string>();
+
   for (const reviewer of detail.pullRequest?.requestedReviewers ?? []) {
-    byLogin.set(reviewer.login.toLowerCase(), {
+    const login = reviewer.login.toLowerCase();
+    seen.add(login);
+    const entry = outcomeByLogin.get(login);
+    const outcome = entry?.outcome ?? null;
+    const stale = entry?.stale ?? false;
+    items.push({
       actor: reviewer,
-      verdict: 'pending',
-      verdictLabel: t('filterReviewPending'),
+      verdict: toReviewerVerdict(outcome),
+      outcome,
+      stale,
+      verdictLabel: resolveReviewerVerdictLabel(t, outcome, stale),
     });
   }
-  for (const review of detail.reviews) {
-    const login = review.author?.login;
-    if (!login || !review.author) {
+
+  for (const entry of detail.reviewerOutcomes) {
+    if (seen.has(entry.login) || !entry.actor) {
       continue;
     }
-    const upper = review.decision.toUpperCase();
-    const verdict: PullRequestReviewKind =
-      upper === 'APPROVED'
-        ? 'approved'
-        : upper === 'CHANGES_REQUESTED'
-          ? 'changes_requested'
-          : 'none';
-    byLogin.set(login.toLowerCase(), {
-      actor: review.author,
-      verdict,
-      verdictLabel: translateReviewState(t, review.decision),
+    seen.add(entry.login);
+    items.push({
+      actor: entry.actor,
+      verdict: toReviewerVerdict(entry.outcome),
+      outcome: entry.outcome,
+      stale: entry.stale,
+      verdictLabel: resolveReviewerVerdictLabel(t, entry.outcome, entry.stale),
     });
   }
-  return [...byLogin.values()];
+
+  return items;
+}
+
+export function buildSummaryMetaLabels(t: PullRequestTranslator): {
+  readonly editorLabels: PullRequestMarkdownEditorLabels;
+  readonly labelPickerLabels: PullRequestLabelPickerLabels;
+} {
+  return {
+    editorLabels: {
+      writeTab: t('writeTab'),
+      previewTab: t('previewTab'),
+      placeholder: t('commentPlaceholder'),
+      emptyPreview: t('emptyPreview'),
+      submit: t('save'),
+      saving: t('saving'),
+      cancel: t('cancel'),
+    },
+    labelPickerLabels: {
+      trigger: t('changeLabels'),
+      searchPlaceholder: t('searchLabelsPlaceholder'),
+      empty: t('noLabels'),
+      noMatch: t('labelPickerNoMatch'),
+      disabledReason: t('labelPickerDisabledReason'),
+      appliedAria: t('labelAppliedAria'),
+    },
+  };
+}
+
+export function resolveEmptyCommentsCopy(
+  allCount: number,
+  filteredCount: number,
+  filteredOutCount: number,
+  t: PullRequestTranslator,
+): string | null {
+  if (allCount === 0) {
+    return t('noCommentsYet');
+  }
+  if (filteredCount > 0) {
+    return null;
+  }
+  return filteredOutCount === 1
+    ? t('onlyCommentHidden')
+    : t('allCommentsHidden', { count: filteredOutCount });
+}
+
+export function buildSummaryCommentLabels(t: PullRequestTranslator): PullRequestCommentCardLabels {
+  return {
+    edit: t('edit'),
+    delete: t('delete'),
+    confirmDelete: t('confirmDelete'),
+    writeTab: t('writeTab'),
+    previewTab: t('previewTab'),
+    save: t('save'),
+    saving: t('saving'),
+    cancel: t('cancel'),
+    placeholder: t('commentPlaceholder'),
+    emptyPreview: t('emptyPreview'),
+    showFullComment: t('showFullComment'),
+    showLess: t('showLess'),
+    openOnHost: t('openCommentOnHost'),
+    openProfile: t('openProfile'),
+    edited: t('commentEdited'),
+    outdated: t('outdatedBadge'),
+  };
+}
+
+export function buildSummaryThreadLabels(
+  t: PullRequestTranslator,
+  commentLabels: PullRequestCommentCardLabels,
+): PullRequestReviewThreadCardLabels {
+  return {
+    resolved: t('resolvedBadge'),
+    outdated: t('outdatedBadge'),
+    resolve: t('resolveThread'),
+    unresolve: t('unresolveThread'),
+    replyPlaceholder: t('replyPlaceholder'),
+    replyAction: t('replyAction'),
+    cancel: t('cancel'),
+    writeTab: t('writeTab'),
+    previewTab: t('previewTab'),
+    emptyPreview: t('emptyPreview'),
+    replyCount: (count: number) => t('replyCount', { count }),
+    showMoreReplies: (count: number) => t('showMoreReplies', { count }),
+    commentCard: commentLabels,
+  };
+}
+
+export function buildTimelineLabels(t: PullRequestTranslator): PullRequestTimelineLabels {
+  return {
+    commented: t('timelineCommented'),
+    reviewed: t('timelineReviewed'),
+    resolved: t('resolvedBadge'),
+    outdated: t('outdatedBadge'),
+    overview: t('timelineOverview'),
+    resolve: t('resolveThread'),
+    unresolve: t('unresolveThread'),
+    edit: t('edit'),
+    writeTab: t('writeTab'),
+    previewTab: t('previewTab'),
+    save: t('save'),
+    saving: t('saving'),
+    cancel: t('cancel'),
+    placeholder: t('commentPlaceholder'),
+    emptyPreview: t('emptyPreview'),
+    openOnHost: t('timelineOpenOnHost'),
+    untitledCommit: t('timelineUntitledCommit'),
+    formatCommentCount: (count) => t('timelineCommentsGrouped', { count }),
+    formatAuthorCount: (count) => t('timelineAuthorsCount', { count }),
+    formatReplyCount: (count) => t('replyCount', { count }),
+  };
 }
 
 export function mapTimelineRowItems(
   detail: IPullRequestDetailModel,
   t: PullRequestTranslator,
+  activeAccountLogin?: string,
 ): PullRequestTimelineRowItem[] {
+  const viewerLower = activeAccountLogin?.toLowerCase();
+  const isOwnLogin = (login?: string) =>
+    Boolean(viewerLower && login?.toLowerCase() === viewerLower);
+
   return detail.timelineItems.map((entry): PullRequestTimelineRowItem => {
     switch (entry.kind) {
       case 'opened':
@@ -714,7 +883,9 @@ export function mapTimelineRowItems(
           kind: 'opened',
           id: entry.id,
           timestamp: entry.timestamp,
-          actor: { login: entry.authorLogin, avatarUrl: entry.authorAvatarUrl },
+          actor: entry.authorLogin
+            ? { login: entry.authorLogin, avatarUrl: entry.authorAvatarUrl }
+            : undefined,
           label: t('timelineOpened'),
         };
       case 'commit':
@@ -724,6 +895,7 @@ export function mapTimelineRowItems(
           timestamp: entry.timestamp,
           sha: entry.commit.sha,
           message: entry.commit.message,
+          author: entry.commit.authorLogin ? { login: entry.commit.authorLogin } : undefined,
           authorLabel: entry.commit.authorLogin || entry.commit.authorName,
           htmlUrl: entry.commit.htmlUrl || undefined,
         };
@@ -732,24 +904,73 @@ export function mapTimelineRowItems(
           kind: 'comment_group',
           id: entry.id,
           timestamp: entry.timestamp,
-          groupLabel: t('timelineCommentsGrouped', { count: entry.comments.length }),
-          comments: entry.comments.map((comment) => ({
-            id: comment.id,
-            actor: comment.author,
-            body: comment.body,
-            timestamp: comment.createdAt ?? '',
+          entries: entry.entries.map((item) =>
+            item.kind === 'comment'
+              ? {
+                  id: item.id,
+                  commentId: item.comment.id,
+                  kind: 'comment',
+                  actor: item.comment.author,
+                  body: item.comment.body,
+                  timestamp: item.timestamp,
+                  htmlUrl: item.comment.htmlUrl || undefined,
+                  canEdit: isOwnLogin(item.comment.author?.login),
+                }
+              : {
+                  id: item.id,
+                  kind: 'review',
+                  actor: item.review.author,
+                  body: item.review.body,
+                  timestamp: item.timestamp,
+                  htmlUrl: item.review.htmlUrl || undefined,
+                  reviewStateLabel: translateReviewState(t, item.review.decision),
+                },
+          ),
+        };
+      case 'review_thread': {
+        const [first, ...rest] = entry.reviewThread.comments;
+        return {
+          kind: 'review_thread',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          nativeRef: entry.reviewThread.nativeRef,
+          path: entry.reviewThread.path,
+          line: entry.reviewThread.line,
+          isResolved: entry.reviewThread.isResolved,
+          isOutdated: entry.reviewThread.isOutdated,
+          root: {
+            id: `tc:${first?.id ?? entry.id}`,
+            kind: 'comment',
+            actor: first?.author,
+            body: first?.body ?? '',
+            timestamp: first?.createdAt ?? entry.timestamp,
+            htmlUrl: first?.htmlUrl || undefined,
+          },
+          replies: rest.map((reply) => ({
+            id: `tc:${reply.id}`,
+            kind: 'comment',
+            actor: reply.author,
+            body: reply.body,
+            timestamp: reply.createdAt ?? '',
+            htmlUrl: reply.htmlUrl || undefined,
           })),
         };
-      case 'review':
+      }
+      case 'review': {
+        const outcome = normalizePullRequestReviewOutcome(entry.review.decision) ?? 'dismissed';
         return {
           kind: 'review',
           id: entry.id,
           timestamp: entry.timestamp,
           actor: entry.review.author,
-          state: entry.review.decision,
+          outcome,
           verdictLabel: translateReviewState(t, entry.review.decision),
+          stale: entry.stale,
+          staleLabel: entry.stale ? translateReviewOutcomeStaleLabel(t, outcome) : undefined,
           body: entry.review.body,
+          htmlUrl: entry.review.htmlUrl || undefined,
         };
+      }
       case 'merged':
         return {
           kind: 'merged',

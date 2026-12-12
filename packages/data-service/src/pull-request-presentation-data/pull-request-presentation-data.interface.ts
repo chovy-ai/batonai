@@ -16,7 +16,10 @@ export type PullRequestSortMode =
   | 'oldest'
   | 'largest'
   | 'smallest';
-export type PullRequestCommentFilter = 'all' | 'unresolved' | 'comments' | 'reviews';
+export interface PullRequestCommentFilter {
+  readonly showBots: boolean;
+  readonly showResolved: boolean;
+}
 export type PullRequestDiffViewMode = 'unified' | 'split';
 
 export interface PullRequestListPreferences {

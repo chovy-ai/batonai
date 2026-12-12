@@ -23,56 +23,11 @@ export interface PullRequestActorView {
   readonly htmlUrl?: string;
 }
 
-export type PullRequestTimelineRowItem =
-  | {
-      readonly kind: 'opened';
-      readonly id: string;
-      readonly timestamp: string;
-      readonly actor: PullRequestActorView;
-      readonly label: string;
-    }
-  | {
-      readonly kind: 'commit';
-      readonly id: string;
-      readonly timestamp: string;
-      readonly sha: string;
-      readonly message: string;
-      readonly authorLabel: string;
-      readonly htmlUrl?: string;
-    }
-  | {
-      readonly kind: 'comment_group';
-      readonly id: string;
-      readonly timestamp: string;
-      readonly groupLabel: string;
-      readonly comments: readonly {
-        readonly id: number;
-        readonly actor?: PullRequestActorView;
-        readonly body: string;
-        readonly timestamp: string;
-      }[];
-    }
-  | {
-      readonly kind: 'review';
-      readonly id: string;
-      readonly timestamp: string;
-      readonly actor?: PullRequestActorView;
-      readonly verdictLabel: string;
-      readonly state: string;
-      readonly body: string;
-    }
-  | {
-      readonly kind: 'merged';
-      readonly id: string;
-      readonly timestamp: string;
-      readonly label: string;
-    }
-  | {
-      readonly kind: 'closed';
-      readonly id: string;
-      readonly timestamp: string;
-      readonly label: string;
-    };
+export type {
+  PullRequestTimelineConversationEntryView,
+  PullRequestTimelineLabels,
+  PullRequestTimelineRowItem,
+} from './pull-request-timeline-types';
 
 /** Normalizes a 3- or 6-character GitHub label hex code into a CSS hex color string. */
 export function normalizeLabelHexColor(raw?: string): string | undefined {

@@ -1,7 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
-  Button,
   type CodeReviewAnnotation,
   CodeReviewFileTree,
   CodeReviewFileTreePane,
@@ -12,17 +11,12 @@ import {
   DiffUnavailableState,
   InlineButton,
   OrphanReviewThreads,
-  Popover,
-  PopoverPopup,
-  PopoverTrigger,
 } from '@batonai/ui/components';
-import { MessageSquare } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { PullRequestCodeAnnotation } from './pull-request-code-annotation';
 import { usePullRequestCodeTabState } from './pull-request-code-fold';
 import type { CodeLineAnnotationPayload } from './pull-request-code-logic';
-import { PullRequestComposer } from './pull-request-composer';
 import { pullRequestMessages } from './pull-request-i18n';
 
 export const PullRequestCodeTab = observer(function PullRequestCodeTab() {
@@ -175,23 +169,6 @@ export const PullRequestCodeTab = observer(function PullRequestCodeTab() {
           </div>
         </>
       )}
-      {s.pendingCount > 0 ? (
-        <div className="pointer-events-none absolute right-4 bottom-4 z-20 flex justify-end">
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button size="sm" variant="default" className="pointer-events-auto shadow-md" />
-              }
-            >
-              <MessageSquare aria-hidden className="size-3.5" />
-              <span>{t('codeSubmitReviewTrigger', { count: s.pendingCount })}</span>
-            </PopoverTrigger>
-            <PopoverPopup align="end" side="top" className="w-96 p-0">
-              <PullRequestComposer />
-            </PopoverPopup>
-          </Popover>
-        </div>
-      ) : null}
     </div>
   );
 });

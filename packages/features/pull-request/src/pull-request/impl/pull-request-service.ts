@@ -17,6 +17,7 @@ import { runInAction } from 'mobx';
 import type {
   IPullRequestModel,
   IPullRequestService,
+  PullRequestCommentActionResult,
   PullRequestDetailTab,
   PullRequestDetailTimelineOrder,
   PullRequestPanelTab,
@@ -47,7 +48,7 @@ const FALLBACK_LAYOUT: PullRequestLayoutPreferences = {
   fileTreeOpen: true,
   fileTreeWidth: 240,
   hideTestFiles: false,
-  commentFilter: 'all',
+  commentFilter: { showBots: false, showResolved: false },
   diffViewMode: 'unified',
   diffWrapLines: false,
 };
@@ -473,6 +474,14 @@ export class PullRequestService extends Disposable implements IPullRequestServic
     return this.detailManager.createComment(body);
   }
 
+  commentAndClose(body: string): Promise<PullRequestCommentActionResult> {
+    return this.detailManager.commentAndClose(body);
+  }
+
+  commentAndReopen(body: string): Promise<PullRequestCommentActionResult> {
+    return this.detailManager.commentAndReopen(body);
+  }
+
   updateComment(commentId: number, body: string): Promise<boolean> {
     return this.detailManager.updateComment(commentId, body);
   }
@@ -499,6 +508,14 @@ export class PullRequestService extends Disposable implements IPullRequestServic
 
   removePendingComment(commentId: string): void {
     this.detailManager.removePendingComment(commentId);
+  }
+
+  clearPendingComments(): void {
+    this.detailManager.clearPendingComments();
+  }
+
+  requestOpenReviewComposer(): void {
+    this.detailManager.requestOpenReviewComposer();
   }
 
   setReviewDraftEvent(event: PullRequestReviewEvent): void {
