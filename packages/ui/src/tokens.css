@@ -272,6 +272,9 @@
     var(--baton-primary) 12%,
     var(--baton-code-background)
   );
+  --baton-tree-selected-bg: color-mix(in srgb, currentColor 12%, transparent);
+  --baton-tree-hover-bg: color-mix(in srgb, currentColor 7%, transparent);
+  --baton-tree-border: color-mix(in srgb, currentColor 14%, transparent);
   --baton-pr-merged: var(--color-violet-600);
 
   @variant dark {

@@ -1,5 +1,24 @@
 import { type FileDiffMetadata, parsePatchFiles } from '@pierre/diffs';
 
+export type CodeReviewLineSide = 'LEFT' | 'RIGHT';
+
+export interface CodeReviewLineClickEvent {
+  readonly path: string;
+  readonly lineNumber: number;
+  readonly side: CodeReviewLineSide;
+}
+
+export interface CodeReviewAnnotation<TData = unknown> {
+  readonly lineNumber: number;
+  readonly side: CodeReviewLineSide;
+  readonly metadata: TData;
+}
+
+export interface CodeReviewViewHandle {
+  scrollToFile(path: string): void;
+  scrollToLine(path: string, lineNumber: number, side?: CodeReviewLineSide): void;
+}
+
 export interface CodeReviewFileInput {
   readonly path: string;
   readonly previousPath?: string;

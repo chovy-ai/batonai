@@ -7,31 +7,25 @@ import {
   type CodeViewReactOptions,
   type DiffLineAnnotation,
 } from '@pierre/diffs/react';
-import { memo, type ReactNode, type Ref, useMemo } from 'react';
+import { memo, type ReactNode, type Ref, useImperativeHandle, useMemo, useRef } from 'react';
 import { cn } from '../../lib/cn';
 import { useTheme } from '../../theme/theme';
-import type { ParsedCodeReviewFile } from './diff-patch';
+import type {
+  CodeReviewAnnotation,
+  CodeReviewLineClickEvent,
+  CodeReviewLineSide,
+  CodeReviewViewHandle,
+  ParsedCodeReviewFile,
+} from './diff-patch';
 import { DIFF_VIEW_UNSAFE_CSS, resolveDiffThemeName } from './diff-theme';
 import { DiffWorkerPoolProvider } from './diff-worker-pool-provider';
 
-export type CodeReviewLineSide = 'LEFT' | 'RIGHT';
-
-export interface CodeReviewLineClickEvent {
-  readonly path: string;
-  readonly lineNumber: number;
-  readonly side: CodeReviewLineSide;
-}
-
-export interface CodeReviewAnnotation<TData = unknown> {
-  readonly lineNumber: number;
-  readonly side: CodeReviewLineSide;
-  readonly metadata: TData;
-}
-
-export interface CodeReviewViewHandle {
-  scrollToFile(path: string): void;
-  scrollToLine(path: string, lineNumber: number, side?: CodeReviewLineSide): void;
-}
+export type {
+  CodeReviewAnnotation,
+  CodeReviewLineClickEvent,
+  CodeReviewLineSide,
+  CodeReviewViewHandle,
+};
 
 export interface CodeReviewViewProps<TData = unknown> {
   readonly files: readonly ParsedCodeReviewFile[];
@@ -40,7 +34,7 @@ export interface CodeReviewViewProps<TData = unknown> {
   readonly collapsedPaths?: ReadonlySet<string>;
   readonly annotationsByPath?: ReadonlyMap<string, readonly CodeReviewAnnotation<TData>[]>;
   readonly disableWorkerPool?: boolean;
-  readonly viewerRef?: Ref<CodeViewHandle<TData, undefined>>;
+  readonly viewerRef?: Ref<CodeReviewViewHandle>;
   readonly renderHeaderMetadata?: (path: string) => ReactNode;
   readonly renderAnnotation?: (path: string, annotation: CodeReviewAnnotation<TData>) => ReactNode;
   readonly onLineClick?: (event: CodeReviewLineClickEvent) => void;
@@ -84,6 +78,25 @@ function CodeReviewViewInner<TData = unknown>({
 }: CodeReviewViewProps<TData>) {
   const { resolvedTheme } = useTheme();
   const themeName = resolveDiffThemeName(resolvedTheme);
+  const innerRef = useRef<CodeViewHandle<TData, undefined> | null>(null);
+
+  useImperativeHandle(
+    viewerRef,
+    () => ({
+      scrollToFile(path: string) {
+        innerRef.current?.scrollTo({ type: 'item', id: path });
+      },
+      scrollToLine(path: string, lineNumber: number, side?: CodeReviewLineSide) {
+        innerRef.current?.scrollTo({
+          type: 'line',
+          id: path,
+          lineNumber,
+          side: side ? toPierreSide(side) : 'additions',
+        });
+      },
+    }),
+    [],
+  );
 
   const items = useMemo<CodeViewDiffItem<TData>[]>(() => {
     const result: CodeViewDiffItem<TData>[] = [];
@@ -169,7 +182,7 @@ function CodeReviewViewInner<TData = unknown>({
   return (
     <DiffWorkerPoolProvider>
       <CodeView<TData>
-        ref={viewerRef}
+        ref={innerRef}
         items={items}
         options={options}
         disableWorkerPool={disableWorkerPool}

@@ -176,6 +176,11 @@ export const pullRequestMessages = defineMessages('pullRequest', {
     reviewCommentedState: '已评论',
     descriptionHeading: '描述',
     changeLabels: '编辑标签',
+    toggleFileTree: '切换文件树',
+    viewedProgress: '{viewed} / {total} 已查看',
+    pendingBadge: '待提交',
+    noChangedFiles: '此 PR 没有可展示的变更文件。',
+    diffTruncatedNotice: 'PR diff 过大已截断，部分文件可能仅显示摘要。',
   },
   'en-US': {
     pageTitle: 'Pull requests',
@@ -355,5 +360,10 @@ export const pullRequestMessages = defineMessages('pullRequest', {
     reviewCommentedState: 'Commented',
     descriptionHeading: 'Description',
     changeLabels: 'Edit labels',
+    toggleFileTree: 'Toggle file tree',
+    viewedProgress: '{viewed} / {total} viewed',
+    pendingBadge: 'Pending',
+    noChangedFiles: 'No changed files to display.',
+    diffTruncatedNotice: 'Pull request diff was truncated due to size.',
   },
 });

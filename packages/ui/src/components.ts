@@ -83,6 +83,26 @@ export {
   summarizeChangedFiles,
 } from './components/code-review/changed-file-kind';
 export {
+  CodeReviewFileTree,
+  type CodeReviewFileTreeProps,
+} from './components/code-review/code-review-file-tree';
+export {
+  buildCodeReviewGitStatus,
+  buildCodeReviewTreeEntries,
+  type CodeReviewTreeEntry,
+  collectTreeDirectoryPaths,
+  mapFileStatusToGitStatus,
+} from './components/code-review/code-review-file-tree-logic';
+export {
+  CodeReviewFileViewedToggle,
+  type CodeReviewFileViewedToggleProps,
+} from './components/code-review/code-review-file-viewed-toggle';
+export {
+  CodeReviewToolbar,
+  type CodeReviewToolbarLabels,
+  type CodeReviewToolbarProps,
+} from './components/code-review/code-review-toolbar';
+export {
   type CodeReviewAnnotation,
   type CodeReviewLineClickEvent,
   type CodeReviewLineSide,
@@ -90,6 +110,10 @@ export {
   type CodeReviewViewHandle,
   type CodeReviewViewProps,
 } from './components/code-review/code-review-view';
+export {
+  DiffCommentAnnotation,
+  type DiffCommentAnnotationProps,
+} from './components/code-review/diff-comment-annotation';
 export { sortDiffFiles } from './components/code-review/diff-file-order';
 export {
   type CodeReviewFileInput,
@@ -99,9 +123,17 @@ export {
   parseSingleFilePatch,
 } from './components/code-review/diff-patch';
 export {
+  DiffUnavailableState,
+  type DiffUnavailableStateProps,
+} from './components/code-review/diff-unavailable-state';
+export {
   DiffWorkerPoolProvider,
   type DiffWorkerPoolProviderProps,
 } from './components/code-review/diff-worker-pool-provider';
+export {
+  PendingReviewCommentCard,
+  type PendingReviewCommentCardProps,
+} from './components/code-review/pending-review-comment-card';
 export { Collapsible } from './components/collapsible/collapsible';
 export {
   CollapsiblePanel,

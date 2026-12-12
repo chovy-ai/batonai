@@ -1,4 +1,11 @@
-import { CodeReviewView, parseCodeReviewFiles } from '@batonai/ui/components';
+import {
+  CodeReviewToolbar,
+  CodeReviewView,
+  DiffCommentAnnotation,
+  DiffUnavailableState,
+  PendingReviewCommentCard,
+  parseCodeReviewFiles,
+} from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const sampleFiles = parseCodeReviewFiles([
@@ -48,4 +55,62 @@ export const Split: Story = {
   args: {
     diffStyle: 'split',
   },
+};
+
+export const ToolbarAndAnnotations = {
+  render: () => (
+    <div className="flex flex-col gap-3 p-4">
+      <CodeReviewToolbar
+        diffStyle="unified"
+        wrapLines={false}
+        hideTestFiles={false}
+        showFileTree
+        allCollapsed={false}
+        pendingCommentCount={2}
+        labels={{
+          toggleTree: 'Toggle tree',
+          unified: 'Unified',
+          split: 'Split',
+          wrapLines: 'Wrap lines',
+          expandAll: 'Expand all',
+          collapseAll: 'Collapse all',
+          hideTests: 'Hide tests',
+          viewedProgress: '1 / 2 viewed',
+          pendingComments: '2 pending comments',
+        }}
+        onDiffStyleChange={() => {}}
+        onToggleWrap={() => {}}
+        onToggleExpandAll={() => {}}
+        onToggleHideTests={() => {}}
+        onToggleFileTree={() => {}}
+      />
+      <PendingReviewCommentCard
+        id="draft-1"
+        body="Please add a unit test for this branch."
+        pendingBadgeLabel="Pending"
+        editLabel="Edit"
+        deleteLabel="Delete"
+        saveLabel="Save"
+        cancelLabel="Cancel"
+        onUpdate={() => {}}
+        onRemove={() => {}}
+      />
+      <DiffCommentAnnotation
+        path="apps/desktop/src/renderer/services.ts"
+        lineNumber={48}
+        side="RIGHT"
+        placeholder="Add an inline review comment…"
+        submitLabel="Add to review"
+        cancelLabel="Cancel"
+        onSubmit={() => {}}
+        onCancel={() => {}}
+      />
+      <DiffUnavailableState
+        path="assets/banner.png"
+        statusBadge="added"
+        title="Diff not available"
+        description="GitHub did not provide a patch for this file (binary or too large)."
+      />
+    </div>
+  ),
 };

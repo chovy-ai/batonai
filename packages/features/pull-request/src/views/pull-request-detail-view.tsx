@@ -10,6 +10,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { PullRequestCodeTab } from './pull-request-code-tab';
 import { PullRequestDetailHeader } from './pull-request-detail-header';
 import { pullRequestMessages } from './pull-request-i18n';
 import { PullRequestSummaryTab } from './pull-request-summary-tab';
@@ -82,9 +83,7 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
         ) : detail.activeTab === 'timeline' ? (
           <PullRequestTimelineTab onOpenExternalUrl={onOpenExternalUrl} />
         ) : (
-          <div className="flex-1 overflow-y-auto p-5 text-xs text-muted-foreground">
-            {t('codeFilesHeading')} ({detail.files.length})
-          </div>
+          <PullRequestCodeTab />
         )}
       </div>
     </section>
