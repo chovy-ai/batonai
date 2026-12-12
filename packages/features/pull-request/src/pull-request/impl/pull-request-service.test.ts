@@ -10,6 +10,7 @@ import {
   type PullRequestLayoutPreferences,
   type PullRequestListPreferences,
   type PullRequestPendingReviewState,
+  type PullRequestSavedView,
   type PullRequestViewedFilesState,
 } from '@batonai/data-service';
 import { configure } from 'mobx';
@@ -28,9 +29,7 @@ const defaultListPrefs: PullRequestListPreferences = {
   reviewStatus: 'all',
   checksStatus: 'all',
   draft: 'all',
-  sortField: 'updated',
-  sortDirection: 'desc',
-  groupBy: 'repository',
+  sort: 'ready',
   searchQuery: '',
 };
 
@@ -78,6 +77,7 @@ const samplePr: GitHubPullRequest = {
 
 function createTestHarness(authStatus: GitHubAuthStatus) {
   let savedListPrefs = defaultListPrefs;
+  let savedViews: readonly PullRequestSavedView[] = [];
   let savedLayout = defaultLayout;
   const pendingMap = new Map<string, PullRequestPendingReviewState>();
   const viewedMap = new Map<string, PullRequestViewedFilesState>();
@@ -226,6 +226,10 @@ function createTestHarness(authStatus: GitHubAuthStatus) {
       readListPreferences: () => savedListPrefs,
       saveListPreferences: (next) => {
         savedListPrefs = next;
+      },
+      readSavedViews: () => savedViews,
+      saveSavedViews: (next) => {
+        savedViews = next;
       },
       readPendingReview: (key) =>
         pendingMap.get(key) ?? {

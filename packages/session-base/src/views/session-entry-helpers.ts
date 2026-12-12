@@ -210,7 +210,8 @@ export function mapUserAttachments(
       id: file.fileId,
       name: file.name,
       isImage,
-      url: isImage ? fileUrl(file.fileId) : undefined,
+      url: fileUrl(file.fileId),
+      sizeBytes: file.size,
     };
   });
 }

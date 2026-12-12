@@ -25,7 +25,7 @@ export interface ThreadNowRowProps {
 }
 
 const LINE_CLASS =
-  'mx-auto flex w-full min-w-0 max-w-(--baton-chat-content-max-width) items-baseline gap-1.5 px-1 pb-2 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0';
+  'mx-auto flex w-full min-w-0 max-w-(--baton-chat-content-max-width) items-baseline gap-1.5 px-1 pb-2 text-xs text-muted-foreground transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none [&_svg]:size-3.5 [&_svg]:shrink-0';
 
 export const ThreadNowRow = memo(function ThreadNowRow({
   waitingSubtask,

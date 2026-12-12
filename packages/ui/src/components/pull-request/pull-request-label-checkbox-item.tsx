@@ -6,12 +6,14 @@ import { normalizeLabelHexColor, type PullRequestLabelView } from './pull-reques
 export interface PullRequestLabelCheckboxItemProps {
   readonly label: PullRequestLabelView;
   readonly checked: boolean;
+  readonly count?: number;
   readonly onToggle: (name: string) => void;
 }
 
 export const PullRequestLabelCheckboxItem = memo(function PullRequestLabelCheckboxItem({
   label,
   checked,
+  count,
   onToggle,
 }: PullRequestLabelCheckboxItemProps) {
   const dot = normalizeLabelHexColor(label.color);
@@ -28,6 +30,9 @@ export const PullRequestLabelCheckboxItem = memo(function PullRequestLabelCheckb
           style={dot ? { backgroundColor: dot } : undefined}
         />
         <span className="min-w-0 flex-1 truncate">{label.name}</span>
+        {count !== undefined && count > 0 ? (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{count}</span>
+        ) : null}
       </span>
     </MenuCheckboxItem>
   );

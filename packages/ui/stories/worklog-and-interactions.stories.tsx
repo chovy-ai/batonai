@@ -5,9 +5,11 @@ import {
   QuestionCard,
   SubagentRow,
   SystemEventRow,
+  TurnFoldTimelineRow,
   WorkActivityGroup,
   WorkItemRow,
   type WorkItemView,
+  WorkingTimelineRow,
 } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
@@ -212,8 +214,15 @@ export const ToolIconsAndWorkGroups: Story = {
       />
 
       <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Running Shimmer + Live Timer & Multi-Step Collapsed/Expanded
+        Working Timer, Turn Fold & Multi-Step Collapsed/Expanded
       </h3>
+      <WorkingTimelineRow startedAt={new Date(Date.now() - 12_000).toISOString()} />
+      <TurnFoldTimelineRow
+        label="Worked for 18s · 4 tool calls"
+        expanded={false}
+        createdAt="2026-12-12T10:15:00Z"
+        onToggle={noop}
+      />
       <WorkActivityGroup
         status="in_progress"
         startedAt={new Date(Date.now() - 14_000).toISOString()}
@@ -481,7 +490,12 @@ function ComposerDockedInteractiveDemo() {
                 header: 'Deployment target',
                 text: 'Choose where to publish **v0.9.0-rc1**:',
                 options: [
-                  { label: 'Staging', description: 'Preview cluster with synthetic traffic' },
+                  {
+                    label: 'Staging',
+                    description: 'Preview cluster with synthetic traffic',
+                    preview:
+                      'Deploys `v0.9.0-rc1` to `https://staging.example.com` with smoke checks.',
+                  },
                   { label: 'Production', description: 'Live user-facing cluster' },
                 ],
                 multiSelect: false,

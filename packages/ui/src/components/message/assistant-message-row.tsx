@@ -1,11 +1,8 @@
 import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check, Copy, GitFork, Reply } from '../../icons';
 import { cn } from '../../lib/cn';
-import { Button } from '../button/button';
 import { MarkdownContent } from '../markdown/markdown-content';
-import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
-import { Spinner } from '../spinner/spinner';
+import { AssistantMessageFooter } from './assistant-message-footer';
 
 export type AssistantMessageStatus =
   | 'completed'
@@ -99,7 +96,7 @@ export const AssistantMessageRow = memo(function AssistantMessageRow({
       )}
     >
       {isEmpty ? (
-        <p className="text-sm italic text-muted-foreground">{emptyResponseLabel}</p>
+        <p className="text-sm leading-relaxed text-foreground/90">{emptyResponseLabel}</p>
       ) : (
         <MarkdownContent
           text={text}
@@ -116,70 +113,24 @@ export const AssistantMessageRow = memo(function AssistantMessageRow({
         />
       )}
 
-      <div className="flex items-center gap-1.5 pt-0.5 text-xs tabular-nums">
-        {streaming ? <Spinner className="size-3 text-muted-foreground" /> : null}
-        {showStatusBadge ? (
-          <span
-            data-slot="assistant-status-badge"
-            className="rounded-full border border-border/70 px-1.5 py-0.5 font-mono text-3xs text-muted-foreground"
-          >
-            {resolvedStatusLabel}
-          </span>
-        ) : null}
-
-        <div
-          className={cn(
-            'flex items-center gap-1 transition-opacity duration-200',
-            alwaysShowMeta
-              ? 'opacity-100'
-              : 'opacity-0 focus-within:opacity-100 group-hover/assistant:opacity-100',
-          )}
-        >
-          <SharedTooltipTrigger label={copied ? copiedLabel : copyLabel}>
-            <Button
-              variant="ghost-muted"
-              size="icon-xs"
-              aria-label={copied ? copiedLabel : copyLabel}
-              onClick={handleCopy}
-            >
-              {copied ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
-            </Button>
-          </SharedTooltipTrigger>
-
-          {onFork && !streaming ? (
-            <SharedTooltipTrigger label={forkLabel}>
-              <Button
-                variant="ghost-muted"
-                size="icon-xs"
-                disabled={forkBusy}
-                aria-label={forkLabel}
-                onClick={onFork}
-              >
-                <GitFork className={cn('size-3', forkBusy && 'animate-pulse')} />
-              </Button>
-            </SharedTooltipTrigger>
-          ) : null}
-
-          {onQuote && !streaming ? (
-            <SharedTooltipTrigger label={quoteLabel}>
-              <Button
-                variant="ghost-muted"
-                size="icon-xs"
-                aria-label={quoteLabel}
-                onClick={handleQuote}
-              >
-                <Reply className="size-3" />
-              </Button>
-            </SharedTooltipTrigger>
-          ) : null}
-
-          {timestamp && !streaming ? (
-            <SharedTooltipTrigger label={fullTimestamp ?? timestamp}>
-              <span className="pl-0.5 text-xs text-muted-foreground">{timestamp}</span>
-            </SharedTooltipTrigger>
-          ) : null}
-        </div>
-      </div>
+      {!streaming ? (
+        <AssistantMessageFooter
+          showStatusBadge={showStatusBadge}
+          resolvedStatusLabel={resolvedStatusLabel}
+          alwaysShowMeta={alwaysShowMeta}
+          copied={copied}
+          copyLabel={copyLabel}
+          copiedLabel={copiedLabel}
+          forkLabel={forkLabel}
+          quoteLabel={quoteLabel}
+          forkBusy={forkBusy}
+          timestamp={timestamp}
+          fullTimestamp={fullTimestamp}
+          onCopy={handleCopy}
+          onFork={onFork}
+          onQuote={onQuote ? handleQuote : undefined}
+        />
+      ) : null}
     </article>
   );
 });

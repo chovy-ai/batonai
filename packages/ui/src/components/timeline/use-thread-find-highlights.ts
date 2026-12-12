@@ -128,6 +128,63 @@ function scrollRangeIntoView(range: Range, scrollContainer: HTMLElement): void {
   }
 }
 
+function collectRangesForViewport(
+  scrollElement: HTMLElement,
+  needle: string,
+  activeTarget?: ActiveFindTarget,
+): { allRanges: Range[]; activeRange: Range | null } {
+  const allRanges: Range[] = [];
+  let activeRange: Range | null = null;
+  const entryNodes = scrollElement.querySelectorAll<HTMLElement>('[data-entry-id]');
+  if (entryNodes.length > 0) {
+    for (const node of entryNodes) {
+      const entryId = node.dataset.entryId;
+      for (const [idx, range] of collectMatchRangesInContainer(node, needle).entries()) {
+        if (activeTarget && entryId === activeTarget.entryId && idx === activeTarget.occurrence) {
+          activeRange = range;
+        } else {
+          allRanges.push(range);
+        }
+      }
+    }
+    return { allRanges, activeRange };
+  }
+  for (const [idx, range] of collectMatchRangesInContainer(scrollElement, needle).entries()) {
+    if (activeTarget && idx === activeTarget.occurrence) {
+      activeRange = range;
+    } else {
+      allRanges.push(range);
+    }
+  }
+  return { allRanges, activeRange };
+}
+
+function applyCustomHighlights(
+  scrollElement: HTMLElement,
+  registry: HighlightRegistry | undefined,
+  allRanges: readonly Range[],
+  activeRange: Range | null,
+): void {
+  if (typeof Highlight === 'undefined' || !registry) {
+    return;
+  }
+  if (allRanges.length > 0) {
+    registry.set(FIND_HIGHLIGHT_NAME, new Highlight(...allRanges));
+  } else {
+    registry.delete(FIND_HIGHLIGHT_NAME);
+  }
+  if (activeRange) {
+    registry.set(FIND_ACTIVE_HIGHLIGHT_NAME, new Highlight(activeRange));
+  } else {
+    registry.delete(FIND_ACTIVE_HIGHLIGHT_NAME);
+  }
+  if (allRanges.length > 0 || activeRange) {
+    scrollElement.dataset.threadFindHighlights = 'true';
+  } else {
+    delete scrollElement.dataset.threadFindHighlights;
+  }
+}
+
 /**
  * Paints non-invasive CSS Custom Highlight ranges for thread find queries and scrolls
  * the active occurrence into view (expanding folded user messages / details via beforematch).
@@ -148,6 +205,9 @@ export function useThreadFindHighlights(input: {
     const clear = () => {
       registry?.delete(FIND_HIGHLIGHT_NAME);
       registry?.delete(FIND_ACTIVE_HIGHLIGHT_NAME);
+      if (scrollElement) {
+        delete scrollElement.dataset.threadFindHighlights;
+      }
     };
 
     const needle = query.trim().toLowerCase();
@@ -157,50 +217,12 @@ export function useThreadFindHighlights(input: {
     }
 
     const paint = () => {
-      const allRanges: Range[] = [];
-      let activeRange: Range | null = null;
-      const entryNodes = scrollElement.querySelectorAll<HTMLElement>('[data-entry-id]');
-
-      if (entryNodes.length > 0) {
-        for (const node of entryNodes) {
-          const entryId = node.dataset.entryId;
-          const matches = collectMatchRangesInContainer(node, needle);
-          matches.forEach((range, idx) => {
-            if (
-              activeTarget &&
-              entryId === activeTarget.entryId &&
-              idx === activeTarget.occurrence
-            ) {
-              activeRange = range;
-            } else {
-              allRanges.push(range);
-            }
-          });
-        }
-      } else {
-        const matches = collectMatchRangesInContainer(scrollElement, needle);
-        matches.forEach((range, idx) => {
-          if (activeTarget && idx === activeTarget.occurrence) {
-            activeRange = range;
-          } else {
-            allRanges.push(range);
-          }
-        });
-      }
-
-      if (typeof Highlight !== 'undefined' && registry) {
-        if (allRanges.length > 0) {
-          registry.set(FIND_HIGHLIGHT_NAME, new Highlight(...allRanges));
-        } else {
-          registry.delete(FIND_HIGHLIGHT_NAME);
-        }
-        if (activeRange) {
-          registry.set(FIND_ACTIVE_HIGHLIGHT_NAME, new Highlight(activeRange));
-        } else {
-          registry.delete(FIND_ACTIVE_HIGHLIGHT_NAME);
-        }
-      }
-
+      const { allRanges, activeRange } = collectRangesForViewport(
+        scrollElement,
+        needle,
+        activeTarget,
+      );
+      applyCustomHighlights(scrollElement, registry, allRanges, activeRange);
       if (activeRange) {
         revealHiddenAncestors(activeRange);
         scrollRangeIntoView(activeRange, scrollElement);

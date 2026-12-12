@@ -30,14 +30,14 @@ export const AssistantCitationEmbed = memo(function AssistantCitationEmbed({
   return (
     <span
       data-slot="assistant-citation-embed"
-      className={cn('block', !leading && 'mt-2', !trailing && 'mb-2')}
+      className={cn('block', !leading && 'mt-[0.65rem]', !trailing && 'mb-[0.65rem]')}
     >
       <button
         type="button"
         data-citation-card="true"
         data-thread-find-ignore="true"
         onClick={handleClick}
-        className="block w-full min-w-0 cursor-pointer rounded-lg bg-scrim/6 px-2.5 py-1.5 text-start text-sm text-foreground/85 transition-colors hover:bg-scrim/10 focus-visible:outline-2 focus-visible:outline-ring dark:bg-scrim/35 dark:hover:bg-scrim/50"
+        className="block w-full min-w-0 cursor-pointer rounded-lg bg-scrim/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground transition-colors hover:bg-scrim/14 focus-visible:outline-2 focus-visible:outline-ring dark:bg-scrim/35 dark:hover:bg-scrim/50"
       >
         <span className="line-clamp-2 break-words">
           {wholeResponse ? (

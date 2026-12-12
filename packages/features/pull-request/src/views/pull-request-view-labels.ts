@@ -3,16 +3,41 @@ import type {
   PullRequestActionsMenuLabels,
   PullRequestChangeBreakdownLabels,
   PullRequestChecksKind,
-  PullRequestDisplayMenuLabels,
+  PullRequestCompactOption,
   PullRequestFilterChoice,
   PullRequestFilterMenuLabels,
+  PullRequestListHeaderLabels,
+  PullRequestListRightPanelLabels,
   PullRequestListRowItem,
   PullRequestMergeButtonLabels,
   PullRequestReviewerItem,
   PullRequestReviewKind,
+  PullRequestSavedViewsMenuLabels,
+  PullRequestSpeedActionsLabels,
   PullRequestStatusKind,
   PullRequestTimelineRowItem,
 } from '@batonai/ui/components';
+import {
+  CalendarArrowDown,
+  CalendarArrowUp,
+  CircleCheck,
+  CircleDashed,
+  CircleSlash,
+  CircleX,
+  Clock,
+  Eye,
+  EyeOff,
+  GitMerge,
+  GitPullRequestArrow,
+  GitPullRequestClosed,
+  GitPullRequestDraft,
+  Layers,
+  ListChecks,
+  Maximize2,
+  Minimize2,
+  PenLine,
+  UserLock,
+} from '@batonai/ui/icons';
 import type {
   IPullRequestDetailModel,
   PullRequestAvailability,
@@ -110,78 +135,211 @@ export function buildDetailHeaderLabels(t: PullRequestTranslator): {
 
 export function buildFilterMenuOptions(t: PullRequestTranslator): {
   readonly filterLabels: PullRequestFilterMenuLabels;
-  readonly displayLabels: PullRequestDisplayMenuLabels;
   readonly stateOptions: readonly PullRequestFilterChoice[];
   readonly involvementOptions: readonly PullRequestFilterChoice[];
   readonly draftOptions: readonly PullRequestFilterChoice[];
   readonly reviewOptions: readonly PullRequestFilterChoice[];
   readonly checksOptions: readonly PullRequestFilterChoice[];
-  readonly sortOptions: readonly PullRequestFilterChoice[];
-  readonly groupOptions: readonly PullRequestFilterChoice[];
+  readonly sortOptions: readonly PullRequestCompactOption[];
 } {
   return {
     filterLabels: {
       trigger: t('filtersButton'),
       state: t('filterStateLabel'),
       involvement: t('filterInvolvementLabel'),
-      repository: t('filterRepositoryLabel'),
+      project: t('filterProjectLabel'),
       author: t('filterAuthorLabel'),
       labels: t('labelsHeading'),
       draft: t('filterDraftLabel'),
       review: t('filterReviewLabel'),
       checks: t('filterChecksLabel'),
+      anyone: t('filterAnyone'),
       anyLabel: t('filterAnyLabel'),
+      searchAuthorsPlaceholder: t('searchAuthorsPlaceholder'),
+      noAuthorsFound: t('noAuthorsFound'),
+      formatAuthorMergedCount: (count) => t('authorMergedCount', { count }),
+      searchLabelsPlaceholder: t('searchLabelsPlaceholder'),
+      noLabelsFound: t('noLabelsFound'),
+      formatSelectedLabelsCount: (count) => t('selectedLabelsCount', { count }),
+      unavailableSuffix: t('filterOptionUnavailable'),
       clearFilters: t('clearFilters'),
     },
-    displayLabels: {
-      trigger: t('displayButton'),
-      sortBy: t('sortByLabel'),
-      groupBy: t('groupByLabel'),
-      directionAsc: t('sortAsc'),
-      directionDesc: t('sortDesc'),
-    },
     stateOptions: [
-      { value: 'open', label: t('filterStateOpen') },
-      { value: 'closed', label: t('filterStateClosed') },
-      { value: 'all', label: t('filterStateAll') },
+      { value: 'all', label: t('filterStateAll'), icon: Layers },
+      { value: 'open', label: t('filterStateOpen'), icon: GitPullRequestArrow },
+      { value: 'closed', label: t('filterStateClosed'), icon: GitPullRequestClosed },
+      { value: 'merged', label: t('filterStateMerged'), icon: GitMerge },
     ],
     involvementOptions: [
-      { value: 'all', label: t('filterInvolvementAll') },
-      { value: 'authored', label: t('filterInvolvementAuthored') },
-      { value: 'review_requested', label: t('filterInvolvementReviewRequested') },
-      { value: 'involved', label: t('filterInvolvementInvolved') },
+      { value: 'all', label: t('filterInvolvementAll'), icon: Layers },
+      { value: 'reviewing', label: t('filterInvolvementReviewing'), icon: Eye },
+      { value: 'authored', label: t('filterInvolvementAuthored'), icon: PenLine },
     ],
     draftOptions: [
-      { value: 'all', label: t('filterDraftAll') },
-      { value: 'ready', label: t('filterDraftReady') },
-      { value: 'draft', label: t('filterDraftOnly') },
+      { value: 'all', label: t('filterDraftAll'), icon: Layers },
+      { value: 'only', label: t('filterDraftOnly'), icon: GitPullRequestDraft },
+      { value: 'hide', label: t('filterDraftHide'), icon: EyeOff },
     ],
     reviewOptions: [
-      { value: 'all', label: t('filterReviewAll') },
-      { value: 'approved', label: t('filterReviewApproved') },
-      { value: 'changes_requested', label: t('filterReviewChangesRequested') },
-      { value: 'pending', label: t('filterReviewPending') },
-      { value: 'none', label: t('filterReviewNone') },
+      { value: 'all', label: t('filterReviewAll'), icon: Layers },
+      { value: 'approved', label: t('filterReviewApproved'), icon: CircleCheck },
+      { value: 'changes_requested', label: t('filterReviewChangesRequested'), icon: CircleX },
+      { value: 'pending', label: t('filterReviewPending'), icon: CircleDashed },
+      { value: 'none', label: t('filterReviewNone'), icon: CircleSlash },
     ],
     checksOptions: [
-      { value: 'all', label: t('filterChecksAll') },
-      { value: 'passed', label: t('filterChecksPassed') },
-      { value: 'failed', label: t('filterChecksFailed') },
-      { value: 'running', label: t('filterChecksRunning') },
-      { value: 'pending', label: t('filterChecksPending') },
+      { value: 'all', label: t('filterChecksAll'), icon: Layers },
+      { value: 'passed', label: t('filterChecksPassed'), icon: CircleCheck },
+      { value: 'failed', label: t('filterChecksFailed'), icon: CircleX },
     ],
     sortOptions: [
-      { value: 'updated', label: t('sortUpdated') },
-      { value: 'created', label: t('sortCreated') },
-      { value: 'number', label: t('sortNumber') },
-    ],
-    groupOptions: [
-      { value: 'repository', label: t('groupRepository') },
-      { value: 'status', label: t('groupStatus') },
-      { value: 'author', label: t('groupAuthor') },
-      { value: 'none', label: t('groupNone') },
+      { value: 'ready', label: t('sortReady'), icon: ListChecks },
+      { value: 'blocked', label: t('sortBlocked'), icon: UserLock },
+      { value: 'updated', label: t('sortUpdated'), icon: Clock },
+      { value: 'newest', label: t('sortNewest'), icon: CalendarArrowDown },
+      { value: 'oldest', label: t('sortOldest'), icon: CalendarArrowUp },
+      { value: 'largest', label: t('sortLargest'), icon: Maximize2 },
+      { value: 'smallest', label: t('sortSmallest'), icon: Minimize2 },
     ],
   };
+}
+
+export function buildSavedViewsLabels(t: PullRequestTranslator): PullRequestSavedViewsMenuLabels {
+  return {
+    triggerAriaLabel: t('savedViewsTriggerAria'),
+    defaultTriggerText: t('savedViewsDefault'),
+    modifiedAriaLabel: t('savedViewModifiedAria'),
+    saveCurrentView: t('saveCurrentView'),
+    updateSavedView: t('updateSavedView'),
+    renameView: t('renameView'),
+    deleteView: t('deleteView'),
+    saveTitle: t('saveViewTitle'),
+    renameTitle: t('renameViewTitle'),
+    description: t('saveViewDescription'),
+    nameLabel: t('viewNameLabel'),
+    namePlaceholder: t('viewNamePlaceholder'),
+    cancel: t('cancel'),
+    save: t('save'),
+    duplicateNameError: t('viewNameDuplicateError'),
+    nameTooLongError: t('viewNameTooLongError'),
+  };
+}
+
+export function buildHeaderLabels(t: PullRequestTranslator): PullRequestListHeaderLabels {
+  return {
+    pageTitle: t('pageTitle'),
+    breadcrumbAriaLabel: t('breadcrumbAriaLabel'),
+    filterByState: t('filterByStateAria'),
+    filterByInvolvement: t('filterByInvolvementAria'),
+    searchPullRequests: t('searchPullRequestsAria'),
+    refreshPullRequests: t('refreshPullRequestsAria'),
+    toggleRightPanel: t('toggleRightPanel'),
+    rightPanelUnavailable: t('rightPanelSelectFirst'),
+    maximizePanel: t('maximizeRightPanel'),
+    restorePanel: t('restoreRightPanel'),
+  };
+}
+
+export function buildRightPanelLabels(t: PullRequestTranslator): PullRequestListRightPanelLabels {
+  return {
+    panelTitle: t('prPanelTitle'),
+    resizeLabel: t('resizePanelsLabel'),
+    closeTab: t('closeTab'),
+    closeOthers: t('closeOtherTabs'),
+    closeToRight: t('closeTabsToRight'),
+    closeAll: t('closeAllTabs'),
+    maximize: t('maximizeRightPanel'),
+    restore: t('restoreRightPanel'),
+    closePanel: t('closeRightPanel'),
+  };
+}
+
+export function buildSpeedActionLabels(
+  t: PullRequestTranslator,
+  number: number,
+): PullRequestSpeedActionsLabels {
+  return {
+    groupLabel: t('speedActionGroup', { number }),
+    close: t('speedActionClose'),
+    closeTooltip: t('speedActionCloseTooltip'),
+    merge: t('speedActionMerge'),
+    mergeTooltip: t('speedActionMergeTooltip'),
+    ready: t('speedActionReady'),
+    readyTooltip: t('speedActionReadyTooltip'),
+    reopen: t('speedActionReopen'),
+    reopenTooltip: t('speedActionReopenTooltip'),
+  };
+}
+
+export function translateGroupLabel(t: PullRequestTranslator, id: string): string {
+  if (id === 'authored') {
+    return t('groupAuthored');
+  }
+  if (id === 'reviewRequested') {
+    return t('groupReviewRequested');
+  }
+  if (id === 'others') {
+    return t('groupOthers');
+  }
+  return '';
+}
+
+export function mapRowChecksToViews(
+  rowChecks: Readonly<
+    Record<
+      string,
+      readonly {
+        readonly nativeRef: string;
+        readonly jobId: number;
+        readonly name: string;
+        readonly workflowName: string;
+        readonly status: string;
+        readonly conclusion: string;
+        readonly detailsUrl: string;
+      }[]
+    >
+  >,
+  t?: PullRequestTranslator,
+): Record<
+  string,
+  readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly workflowName?: string;
+    readonly status: PullRequestChecksKind;
+    readonly statusText: string;
+    readonly jobId: number;
+    readonly detailsUrl?: string;
+  }[]
+> {
+  const mapped: Record<
+    string,
+    readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly workflowName?: string;
+      readonly status: PullRequestChecksKind;
+      readonly statusText: string;
+      readonly jobId: number;
+      readonly detailsUrl?: string;
+    }[]
+  > = {};
+  for (const [key, runs] of Object.entries(rowChecks)) {
+    mapped[key] = runs.map((run) => {
+      const status = mapCheckRunStatus(run.status, run.conclusion);
+      return {
+        id: run.nativeRef || `${run.jobId}:${run.name}`,
+        name: run.name,
+        workflowName: run.workflowName || undefined,
+        status,
+        statusText:
+          (t ? translateChecksStatus(t, status) : undefined) ?? run.conclusion ?? run.status,
+        jobId: run.jobId,
+        detailsUrl: run.detailsUrl || undefined,
+      };
+    });
+  }
+  return mapped;
 }
 
 export interface PullRequestUnavailableCopy {
@@ -271,7 +429,7 @@ export function translateReviewStatus(
 }
 
 export function buildPrRowId(host: string, owner: string, repo: string, number: number): string {
-  return `${host.toLowerCase()}:${owner.toLowerCase()}/${repo.toLowerCase()}#${number}`;
+  return `${(host || 'github.com').toLowerCase()}/${owner.toLowerCase()}/${repo.toLowerCase()}#${number}`;
 }
 
 export function toListRowItem(pr: {

@@ -10,6 +10,7 @@ import {
 
 export interface MarkdownContentProps {
   readonly text: string;
+  readonly inline?: boolean;
   readonly streaming?: boolean;
   readonly streamingId?: string;
   readonly allowRawHtml?: boolean;
@@ -29,6 +30,7 @@ export interface MarkdownContentProps {
 
 export const MarkdownContent = memo(function MarkdownContent({
   text,
+  inline = false,
   streaming = false,
   streamingId,
   allowRawHtml = true,
@@ -58,11 +60,31 @@ export const MarkdownContent = memo(function MarkdownContent({
 
   const duplicateBasenames = useMemo(() => collectDuplicateBasenames(text), [text]);
 
+  if (inline) {
+    return (
+      <span
+        data-slot="markdown-content"
+        className={cn('chat-markdown-inline inline min-w-0 [&_p]:inline [&_p]:m-0', className)}
+      >
+        <MarkdownBlock
+          text={text}
+          streaming={false}
+          allowRawHtml={false}
+          headingLevelOffset={headingLevelOffset}
+          cwd={cwd}
+          duplicateBasenames={duplicateBasenames}
+          onOpenLink={onOpenLink}
+          enableGithubEmoji={enableGithubEmoji}
+        />
+      </span>
+    );
+  }
+
   return (
     <div
       data-slot="markdown-content"
       data-streaming={animateStreaming ? 'true' : undefined}
-      className={cn('chat-markdown min-w-0 text-sm leading-relaxed text-foreground', className)}
+      className={cn('chat-markdown min-w-0 text-sm leading-relaxed text-foreground/90', className)}
     >
       {blocks.map((block, index) => (
         <MarkdownBlock

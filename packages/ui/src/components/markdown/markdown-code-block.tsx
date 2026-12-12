@@ -54,7 +54,7 @@ export const MarkdownCodeBlock = memo(function MarkdownCodeBlock({
   renderMarkdownPreview,
 }: MarkdownCodeBlockProps) {
   const [copied, setCopied] = useState(false);
-  const [wrapped, setWrapped] = useState(false);
+  const [wrapped, setWrapped] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
   const copyTimerRef = useRef<number | undefined>(undefined);
 
@@ -97,12 +97,16 @@ export const MarkdownCodeBlock = memo(function MarkdownCodeBlock({
 
   return (
     <div
+      dir="ltr"
       data-slot="markdown-code-block"
       data-language={displayLang}
       data-wrap={wrapped ? 'true' : 'false'}
-      className="chat-markdown-codeblock my-2.5 overflow-hidden rounded-lg border border-border/70 bg-secondary text-start leading-snug dark:border-transparent dark:bg-input/32"
+      className="chat-markdown-codeblock my-[0.65rem] overflow-hidden rounded-lg border border-border/70 bg-secondary text-start leading-snug dark:border-transparent dark:bg-input/32"
     >
-      <div className="chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none">
+      <div
+        data-thread-find-ignore="true"
+        className="chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none"
+      >
         <SharedTooltipTrigger label={displayLang}>
           <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground">
             <LangIcon className="size-3.5 shrink-0 opacity-80" aria-hidden />
@@ -136,14 +140,14 @@ export const MarkdownCodeBlock = memo(function MarkdownCodeBlock({
         </div>
       ) : highlightedProp ? (
         <div
-          className="chat-markdown-shiki overflow-x-auto px-3 pt-1.5 pb-3 font-mono text-xs leading-relaxed"
+          className="chat-markdown-shiki overflow-x-auto font-mono text-xs leading-relaxed"
           // Shiki generates static syntax-highlighted spans from fenced code text.
           dangerouslySetInnerHTML={highlightedProp}
         />
       ) : (
         <pre
           className={cn(
-            'overflow-x-auto px-3 pt-1.5 pb-3 font-mono text-xs leading-relaxed text-foreground',
+            'overflow-x-auto font-mono text-xs leading-relaxed text-foreground',
             wrapped && 'whitespace-pre-wrap break-words',
           )}
         >

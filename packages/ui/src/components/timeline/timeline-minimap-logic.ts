@@ -156,3 +156,38 @@ export function buildTimelineMinimapMarks(
   });
   return grouped;
 }
+
+/**
+ * Directly updates `data-in-view="true|false"` on minimap strip DOM elements without triggering
+ * a React state update on every scroll tick.
+ */
+export function syncTimelineMinimapInView(
+  stripMap: ReadonlyMap<string, HTMLSpanElement>,
+  items: readonly TimelineMinimapItem[],
+  visibleStart: number | null,
+  visibleEnd: number | null,
+): void {
+  const inViewNodes = new Set<HTMLSpanElement>();
+  items.forEach((item, index) => {
+    const node = stripMap.get(item.id);
+    if (!node) {
+      return;
+    }
+    if (
+      isTimelineMinimapTurnVisible(
+        item.rowIndex,
+        items[index + 1]?.rowIndex,
+        visibleStart,
+        visibleEnd,
+      )
+    ) {
+      inViewNodes.add(node);
+    }
+  });
+  for (const node of new Set(stripMap.values())) {
+    const nextValue = inViewNodes.has(node) ? 'true' : 'false';
+    if (node.dataset.inView !== nextValue) {
+      node.dataset.inView = nextValue;
+    }
+  }
+}

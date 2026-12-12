@@ -129,6 +129,12 @@
   white-space: nowrap;
 }
 
+/* Italic ink overhangs the content box; the clip stops at the padding edge. */
+:is(em, i) .chat-markdown-file-link {
+  padding-inline-end: 0.15em;
+  margin-inline-end: -0.15em;
+}
+
 .chat-markdown-file-link > :is(svg, img) {
   display: inline;
   margin-inline-end: 0.2em;
@@ -230,6 +236,7 @@
   background: var(--baton-muted);
   padding: 0.8rem 0.9rem;
   scrollbar-width: thin;
+  scrollbar-color: var(--baton-app-scrollbar-thumb) transparent;
 }
 
 .chat-markdown pre code {
@@ -245,6 +252,10 @@
 .chat-markdown pre::-webkit-scrollbar-thumb {
   border-radius: var(--baton-radius-full);
   background: var(--baton-app-scrollbar-thumb);
+}
+
+.chat-markdown pre::-webkit-scrollbar-thumb:hover {
+  background: var(--baton-app-scrollbar-thumb-hover);
 }
 
 .chat-markdown :not(pre) > code {
@@ -287,7 +298,7 @@
   overflow-wrap: anywhere;
 }
 
-.chat-markdown .chat-markdown-shiki pre.shiki {
+.chat-markdown .chat-markdown-shiki :is(.shiki, pre.shiki) {
   background: transparent;
 }
 
@@ -396,4 +407,12 @@
   .chat-markdown-table-container
   [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   opacity: 1;
+  /* ui-ignore UI-COLOR-01: table scrollbar uses semantic muted foreground tint */
+  --baton-app-scrollbar-thumb: color-mix(in srgb, var(--baton-muted-foreground) 60%, transparent);
+  /* ui-ignore UI-COLOR-01: table scrollbar hover uses semantic muted foreground tint */
+  --baton-app-scrollbar-thumb-hover: color-mix(
+    in srgb,
+    var(--baton-muted-foreground) 80%,
+    transparent
+  );
 }

@@ -1,26 +1,20 @@
 import { useService } from '@batonai/bedrock/di/react';
-import {
-  RIGHT_PANEL_WIDTH_VAR,
-  usePanelInlineSize,
-  usePersistCallback,
-  useTranslator,
-} from '@batonai/ui';
-import { Button, RightPanelResizeHandle } from '@batonai/ui/components';
-import { ArrowLeft } from '@batonai/ui/icons';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { PullRequestListRightPanel } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { type CSSProperties, useMemo } from 'react';
+import { useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { PullRequestDetailView } from './pull-request-detail-view';
 import { pullRequestMessages } from './pull-request-i18n';
 import { PullRequestListColumn } from './pull-request-list-column';
-
-const MIN_DETAIL_WIDTH = 420;
-const MAX_DETAIL_WIDTH = 1200;
+import { buildRightPanelLabels } from './pull-request-view-labels';
+import { useLiveRefresh } from './use-live-refresh';
 
 export interface PullRequestsWorkspaceProps {
   readonly onSelectPullRequestUrl?: (repoFullName: string, number: number) => void;
   readonly onClearSelectionUrl?: () => void;
   readonly onOpenExternalUrl?: (url: string) => void;
+  readonly onAddProject?: () => void;
   readonly isCompact?: boolean;
 }
 
@@ -28,92 +22,110 @@ export const PullRequestsWorkspace = observer(function PullRequestsWorkspace({
   onSelectPullRequestUrl,
   onClearSelectionUrl,
   onOpenExternalUrl,
+  onAddProject,
   isCompact = false,
 }: PullRequestsWorkspaceProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
-  const { selectedRef, layout } = service.model;
+  const { layout, openTabs, rightPanelOpen, rightPanelMaximized, availability, visible } =
+    service.model;
+
+  const handleLiveRefresh = usePersistCallback(() => {
+    if (availability !== 'ready' || service.model.list.refreshing || service.model.list.loading) {
+      return false;
+    }
+    void service.refreshList();
+    return true;
+  });
+
+  useLiveRefresh(handleLiveRefresh, {
+    enabled: visible && availability === 'ready',
+    key: 'pull-requests-list',
+  });
+
+  const rightPanelLabels = useMemo(() => buildRightPanelLabels(t), [t]);
+  const activeTabId = service.model.activeTabId;
+  const panelActive = rightPanelOpen && openTabs.length > 0;
+  const maximizedAway = panelActive && rightPanelMaximized && !isCompact;
 
   const handleWidthCommit = usePersistCallback((width: number) => {
     service.updateLayout({ detailWidth: Math.round(width) });
   });
-
-  const panelSize = usePanelInlineSize({
-    enabled: !isCompact,
-    width: layout.detailWidth,
-    minWidth: MIN_DETAIL_WIDTH,
-    maxWidth: MAX_DETAIL_WIDTH,
-    siblingMinWidth: 320,
-    maxViewportFraction: 0.78,
-    onWidthCommit: handleWidthCommit,
-  });
-
-  const handleDetailNodeRef = usePersistCallback((node: HTMLDivElement | null) => {
-    if (!node || isCompact) {
-      return undefined;
+  const handleActivateTab = usePersistCallback((tabId: string) => {
+    const target = openTabs.find((tab) => tab.id === tabId);
+    void service.activateTab(tabId);
+    if (target) {
+      onSelectPullRequestUrl?.(target.fullName, target.number);
     }
-    return panelSize.observeRow(node);
   });
-
-  const detailStyle = useMemo<CSSProperties | undefined>(
-    () =>
-      isCompact
-        ? undefined
-        : ({
-            [RIGHT_PANEL_WIDTH_VAR]: `${panelSize.width}px`,
-            width: `var(${RIGHT_PANEL_WIDTH_VAR})`,
-          } as CSSProperties),
-    [isCompact, panelSize.width],
-  );
-
-  const handleBackToList = usePersistCallback(() => {
-    service.clearSelection();
+  const handleCloseTab = usePersistCallback((tabId: string) => {
+    service.closeTab(tabId);
+    if (service.model.openTabs.length === 0) {
+      onClearSelectionUrl?.();
+    } else if (service.model.selectedRef) {
+      const next = service.model.selectedRef;
+      onSelectPullRequestUrl?.(`${next.repo.owner}/${next.repo.repo}`, next.number);
+    }
+  });
+  const handleCloseOtherTabs = usePersistCallback((tabId: string) => {
+    service.closeOtherTabs(tabId);
+    if (service.model.selectedRef) {
+      const next = service.model.selectedRef;
+      onSelectPullRequestUrl?.(`${next.repo.owner}/${next.repo.repo}`, next.number);
+    }
+  });
+  const handleCloseTabsToRight = usePersistCallback((tabId: string) => {
+    service.closeTabsToRight(tabId);
+    if (service.model.selectedRef) {
+      const next = service.model.selectedRef;
+      onSelectPullRequestUrl?.(`${next.repo.owner}/${next.repo.repo}`, next.number);
+    }
+  });
+  const handleCloseAllTabs = usePersistCallback(() => {
+    service.closeAllTabs();
     onClearSelectionUrl?.();
   });
-
-  const showingDetailOnly = isCompact && Boolean(selectedRef);
-  const showingListOnly = isCompact && !selectedRef;
+  const handleMoveTab = usePersistCallback(
+    (sourceId: string, targetId: string, edge: 'left' | 'right') => {
+      service.moveTab(sourceId, targetId, edge);
+    },
+  );
+  const handleToggleMaximized = usePersistCallback(() => {
+    service.toggleRightPanelMaximized();
+  });
+  const handleClosePanel = usePersistCallback(() => {
+    service.closeRightPanel();
+  });
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden bg-background">
-      {!showingDetailOnly ? (
-        <div className="flex min-h-0 min-w-80 flex-1 flex-col border-r border-border">
-          <PullRequestListColumn
-            onSelectPullRequestUrl={onSelectPullRequestUrl}
-            onOpenExternalUrl={onOpenExternalUrl}
-          />
-        </div>
-      ) : null}
-      {!showingListOnly ? (
-        <div
-          ref={handleDetailNodeRef}
-          className={
-            isCompact
-              ? 'relative flex min-h-0 min-w-0 flex-1 flex-col'
-              : 'relative flex min-h-0 shrink-0 flex-col'
-          }
-          style={detailStyle}
-        >
-          {!isCompact ? (
-            <RightPanelResizeHandle
-              handlers={panelSize.handlers}
-              label={t('resizePanelsLabel')}
-              valueNow={panelSize.width}
-              valueMin={panelSize.minWidth}
-              valueMax={panelSize.maxWidth}
-              onStepWidth={handleWidthCommit}
-            />
-          ) : (
-            <div className="flex h-11 shrink-0 items-center border-b border-border px-3">
-              <Button variant="ghost" size="sm" onClick={handleBackToList}>
-                <ArrowLeft aria-hidden className="size-3.5" />
-                <span>{t('backToList')}</span>
-              </Button>
-            </div>
-          )}
-          <PullRequestDetailView onOpenExternalUrl={onOpenExternalUrl} />
-        </div>
-      ) : null}
+    <div className="relative flex min-h-0 flex-1 overflow-hidden bg-background">
+      <PullRequestListColumn
+        maximizedAway={maximizedAway}
+        showRightPanelControl={!(panelActive && !isCompact)}
+        onSelectPullRequestUrl={onSelectPullRequestUrl}
+        onOpenExternalUrl={onOpenExternalUrl}
+        onAddProject={onAddProject}
+      />
+      <PullRequestListRightPanel
+        open={panelActive}
+        isCompact={isCompact}
+        width={layout.detailWidth}
+        maximized={rightPanelMaximized}
+        tabs={openTabs}
+        activeTabId={activeTabId}
+        labels={rightPanelLabels}
+        onWidthChange={handleWidthCommit}
+        onActivateTab={handleActivateTab}
+        onCloseTab={handleCloseTab}
+        onCloseOtherTabs={handleCloseOtherTabs}
+        onCloseTabsToRight={handleCloseTabsToRight}
+        onCloseAllTabs={handleCloseAllTabs}
+        onMoveTab={handleMoveTab}
+        onToggleMaximized={handleToggleMaximized}
+        onClosePanel={handleClosePanel}
+      >
+        <PullRequestDetailView onOpenExternalUrl={onOpenExternalUrl} />
+      </PullRequestListRightPanel>
     </div>
   );
 });

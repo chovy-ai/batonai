@@ -413,6 +413,9 @@
   body {
     background-color: var(--baton-app-chrome-background);
   }
+  :root {
+    --live-activity-focus-width: 4.5rem;
+  }
   body {
     @apply text-foreground relative;
     font-family: var(--font-sans);
@@ -465,8 +468,10 @@
   background: var(--baton-app-scrollbar-thumb-hover);
 }
 
-/* Thread find highlights painted via CSS Custom Highlight API without altering DOM. */
-::highlight(baton-thread-find) {
+/* Thread find highlights painted via CSS Custom Highlight API without altering DOM.
+   Scoped under [data-thread-find-highlights] so elements only compute highlight styles while searching. */
+[data-thread-find-highlights]::highlight(baton-thread-find),
+[data-thread-find-highlights] ::highlight(baton-thread-find) {
   /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element requires direct oklch fallback */
   color: oklch(0.216164 0.028283 77.423);
   /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element requires direct oklch fallback */
@@ -480,7 +485,8 @@
   }
 }
 
-::highlight(baton-thread-find-active) {
+[data-thread-find-highlights]::highlight(baton-thread-find-active),
+[data-thread-find-highlights] ::highlight(baton-thread-find-active) {
   /* ui-ignore UI-COLOR-01: CSS active find highlight foreground */
   color: oklch(0.216164 0.028283 77.423);
   /* ui-ignore UI-COLOR-01: CSS active find highlight bright amber background */
@@ -494,7 +500,8 @@
 }
 
 @layer base {
-  ::highlight(baton-assistant-citation) {
+  [data-citation-highlighted]::highlight(baton-assistant-citation),
+  [data-citation-highlighted] ::highlight(baton-assistant-citation) {
     /* ui-ignore UI-COLOR-01: animated primary citation pulse tint */
     background-color: color-mix(
       in oklab,
@@ -502,7 +509,8 @@
       transparent
     );
   }
-  ::highlight(baton-assistant-citation-comment) {
+  [data-citation-highlighted]::highlight(baton-assistant-citation-comment),
+  [data-citation-highlighted] ::highlight(baton-assistant-citation-comment) {
     /* ui-ignore UI-COLOR-01: 45% primary tint while editing a citation comment */
     background-color: color-mix(in oklab, var(--baton-primary) 45%, transparent);
   }

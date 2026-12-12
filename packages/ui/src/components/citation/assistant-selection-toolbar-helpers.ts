@@ -3,7 +3,7 @@ import { captureAssistantTextSelection, isRectVisibleInBounds } from './assistan
 
 export interface PendingSelection {
   readonly citation: AssistantCitation;
-  readonly position: { readonly x: number; readonly y: number };
+  readonly position: { readonly x: number; readonly y: number; readonly anchorLeft: number };
   readonly sourceAnchor: AssistantCitationSourceAnchor;
 }
 
@@ -18,8 +18,8 @@ export function evaluatePendingSelection(viewport: HTMLElement): PendingSelectio
   if (!isRectVisibleInBounds(rect, [viewportRect])) {
     return null;
   }
-  const rects = captured.range.getClientRects();
-  const lastRect = rects.item(rects.length - 1) ?? rect;
+  const sourceLeft = captured.source.getBoundingClientRect().left;
+  const anchorLeft = Math.max(viewportRect.left, sourceLeft);
   return {
     sourceAnchor: { source: captured.source, range: captured.range, viewport },
     citation: {
@@ -28,19 +28,22 @@ export function evaluatePendingSelection(viewport: HTMLElement): PendingSelectio
       ...captured.selector,
     },
     position: {
-      x: Math.min(lastRect.right, viewportRect.right - 12),
-      y: Math.min(lastRect.bottom + 8, viewportRect.bottom - 12),
+      x: anchorLeft,
+      y: Math.min(rect.bottom + 8, viewportRect.bottom - 12),
+      anchorLeft,
     },
   };
 }
 
 export function shouldFocusToolbarOnTab(
   event: globalThis.KeyboardEvent,
-  toolbar: HTMLButtonElement | null,
-): toolbar is HTMLButtonElement {
+  toolbar: HTMLElement | null,
+  action: HTMLButtonElement | null,
+): action is HTMLButtonElement {
   return Boolean(
     toolbar &&
-      !toolbar.disabled &&
+      action &&
+      !action.disabled &&
       event.key === 'Tab' &&
       !event.shiftKey &&
       !event.altKey &&

@@ -24,11 +24,24 @@ it('reads, saves, and validates pull-request presentation preferences', () => {
     const service = getService(container, IPullRequestPresentationDataService);
     const defaults = service.readListPreferences();
     expect(defaults.state).toBe('open');
-    expect(defaults.groupBy).toBe('repository');
+    expect(defaults.sort).toBe('ready');
 
-    const updated = { ...defaults, state: 'closed' as const, author: 'octocat', labels: ['bug'] };
+    const updated = {
+      ...defaults,
+      state: 'merged' as const,
+      involvement: 'reviewing' as const,
+      draft: 'only' as const,
+      sort: 'blocked' as const,
+      author: 'octocat',
+      labels: ['bug'],
+    };
     service.saveListPreferences(updated);
     expect(service.readListPreferences()).toEqual(updated);
+
+    expect(service.readSavedViews()).toEqual([]);
+    const savedViews = [{ id: 'v1', name: 'PRs Requesting My Review', preferences: updated }];
+    service.saveSavedViews(savedViews);
+    expect(service.readSavedViews()).toEqual(savedViews);
 
     const prKey = 'github.com/chovy-ai/batonai#42';
     expect(service.readPendingReview(prKey).pendingComments).toEqual([]);

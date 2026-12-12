@@ -16,6 +16,7 @@ export interface PullRequestStatusIconProps {
   readonly hasConflicts?: boolean;
   readonly label?: string;
   readonly conflictLabel?: string;
+  readonly size?: 'sm' | 'default';
   readonly className?: string;
 }
 
@@ -38,27 +39,59 @@ export const PullRequestStatusIcon = memo(function PullRequestStatusIcon({
   hasConflicts = false,
   label,
   conflictLabel,
+  size = 'default',
   className,
 }: PullRequestStatusIconProps) {
   const { Icon, tone } = resolveVisual(status, isDraft);
-  const iconElement = (
-    <span className={cn('inline-flex shrink-0 items-center gap-1', className)}>
-      <Icon aria-label={label} className={cn('size-4 shrink-0', tone)} />
-      {hasConflicts && status === 'open' && !isDraft ? (
-        <TriangleAlert aria-label={conflictLabel} className="size-3.5 shrink-0 text-destructive" />
-      ) : null}
-    </span>
+  const showConflict = hasConflicts && status === 'open' && !isDraft;
+  const iconSizeClass = size === 'sm' ? 'size-3' : 'size-4';
+
+  const statusGlyph = (
+    <Icon
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={!label}
+      className={cn(iconSizeClass, 'shrink-0', tone)}
+    />
   );
 
-  if (!label) {
-    return iconElement;
-  }
+  const conflictGlyph = showConflict ? (
+    <span className="absolute -right-1 -bottom-1 inline-flex">
+      {conflictLabel ? (
+        <SharedTooltipTrigger label={conflictLabel}>
+          <span className="inline-flex shrink-0">
+            <TriangleAlert
+              role="img"
+              aria-label={conflictLabel}
+              className="size-3 shrink-0 fill-background text-destructive [stroke-width:2.5]"
+            />
+          </span>
+        </SharedTooltipTrigger>
+      ) : (
+        <TriangleAlert
+          aria-hidden
+          className="size-3 shrink-0 fill-background text-destructive [stroke-width:2.5]"
+        />
+      )}
+    </span>
+  ) : null;
 
   return (
-    <SharedTooltipTrigger
-      label={hasConflicts && conflictLabel ? `${label} · ${conflictLabel}` : label}
+    <span
+      className={cn(
+        'relative inline-flex shrink-0 items-center justify-center',
+        size === 'default' && 'w-4',
+        className,
+      )}
     >
-      {iconElement}
-    </SharedTooltipTrigger>
+      {label ? (
+        <SharedTooltipTrigger label={label}>
+          <span className="inline-flex shrink-0">{statusGlyph}</span>
+        </SharedTooltipTrigger>
+      ) : (
+        statusGlyph
+      )}
+      {conflictGlyph}
+    </span>
   );
 });

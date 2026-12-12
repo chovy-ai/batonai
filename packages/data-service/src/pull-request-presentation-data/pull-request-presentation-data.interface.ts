@@ -5,12 +5,17 @@ import type {
   PullRequestReviewStatus,
 } from '../github-pull-request-data/github-pull-request-data.interface';
 
-export type PullRequestListStateFilter = 'open' | 'closed' | 'all';
-export type PullRequestInvolvementFilter = 'all' | 'authored' | 'review_requested' | 'involved';
-export type PullRequestDraftFilter = 'all' | 'ready' | 'draft';
-export type PullRequestSortField = 'updated' | 'created' | 'number';
-export type PullRequestSortDirection = 'desc' | 'asc';
-export type PullRequestGroupBy = 'none' | 'repository' | 'status' | 'author';
+export type PullRequestListStateFilter = 'open' | 'closed' | 'merged' | 'all';
+export type PullRequestInvolvementFilter = 'all' | 'reviewing' | 'authored';
+export type PullRequestDraftFilter = 'all' | 'only' | 'hide';
+export type PullRequestSortMode =
+  | 'ready'
+  | 'blocked'
+  | 'updated'
+  | 'newest'
+  | 'oldest'
+  | 'largest'
+  | 'smallest';
 export type PullRequestCommentFilter = 'all' | 'unresolved' | 'comments' | 'reviews';
 export type PullRequestDiffViewMode = 'unified' | 'split';
 
@@ -23,10 +28,14 @@ export interface PullRequestListPreferences {
   readonly reviewStatus: PullRequestReviewStatus | 'all';
   readonly checksStatus: PullRequestChecksStatus | 'all';
   readonly draft: PullRequestDraftFilter;
-  readonly sortField: PullRequestSortField;
-  readonly sortDirection: PullRequestSortDirection;
-  readonly groupBy: PullRequestGroupBy;
+  readonly sort: PullRequestSortMode;
   readonly searchQuery: string;
+}
+
+export interface PullRequestSavedView {
+  readonly id: string;
+  readonly name: string;
+  readonly preferences: PullRequestListPreferences;
 }
 
 export interface PullRequestPendingCommentDraft {
@@ -67,6 +76,8 @@ export interface PullRequestLayoutPreferences {
 export interface IPullRequestPresentationDataService extends BrandedService {
   readListPreferences(): PullRequestListPreferences;
   saveListPreferences(preferences: PullRequestListPreferences): void;
+  readSavedViews(): readonly PullRequestSavedView[];
+  saveSavedViews(views: readonly PullRequestSavedView[]): void;
   readPendingReview(prKey: string): PullRequestPendingReviewState;
   savePendingReview(prKey: string, state: PullRequestPendingReviewState): void;
   clearPendingReview(prKey: string): void;

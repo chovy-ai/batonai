@@ -65,7 +65,7 @@ export const TimelineFindBar = memo(function TimelineFindBar({
     onQueryChange(event.target.value);
   });
 
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) {
       return;
     }
@@ -73,7 +73,7 @@ export const TimelineFindBar = memo(function TimelineFindBar({
       event.preventDefault();
       event.stopPropagation();
       onClose();
-    } else if (event.key === 'Enter') {
+    } else if (event.key === 'Enter' && event.target === inputRef.current) {
       event.preventDefault();
       event.stopPropagation();
       if (event.shiftKey) {
@@ -102,7 +102,8 @@ export const TimelineFindBar = memo(function TimelineFindBar({
       aria-label={labels.placeholder}
       data-slot="timeline-find-bar"
       data-thread-find-bar="true"
-      className="absolute top-3 right-3 z-40 w-[min(var(--baton-conversation-details-panel-width),calc(100%-1.5rem))] transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
+      onKeyDown={handleKeyDown}
+      className="pointer-events-auto absolute top-3 right-3 z-40 w-[min(22rem,calc(100%-1.5rem))] transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
     >
       <InputGroup
         variant="popover"
@@ -121,7 +122,6 @@ export const TimelineFindBar = memo(function TimelineFindBar({
           spellCheck={false}
           autoComplete="off"
           onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
         />
         <InputGroupAddon align="inline-end" inset="pill">
           <span aria-live="polite" className="sr-only">

@@ -594,6 +594,11 @@ export {
   type PullRequestCommentCardProps,
 } from './components/pull-request/pull-request-comment-card';
 export {
+  PullRequestCompactFilterMenu,
+  type PullRequestCompactFilterMenuProps,
+  type PullRequestCompactOption,
+} from './components/pull-request/pull-request-compact-filter-menu';
+export {
   PullRequestComposerBar,
   type PullRequestComposerBarLabels,
   type PullRequestComposerBarProps,
@@ -623,6 +628,20 @@ export {
   type PullRequestDisplayMenuProps,
 } from './components/pull-request/pull-request-display-menu';
 export {
+  PullRequestExpandableSearch,
+  type PullRequestExpandableSearchProps,
+} from './components/pull-request/pull-request-expandable-search';
+export {
+  type PullRequestAuthorOption,
+  PullRequestFilterAuthorSubmenu,
+  type PullRequestFilterAuthorSubmenuProps,
+} from './components/pull-request/pull-request-filter-author-submenu';
+export {
+  PullRequestFilterLabelsSubmenu,
+  type PullRequestFilterLabelsSubmenuProps,
+  type PullRequestLabelOption,
+} from './components/pull-request/pull-request-filter-labels-submenu';
+export {
   PullRequestFilterMenu,
   type PullRequestFilterMenuLabels,
   type PullRequestFilterMenuProps,
@@ -646,9 +665,21 @@ export {
   type PullRequestLabelPickerProps,
 } from './components/pull-request/pull-request-label-picker';
 export {
+  type PullRequestEmptyVariant,
   PullRequestListEmpty,
   type PullRequestListEmptyProps,
+  truncateQueryGraphemes,
 } from './components/pull-request/pull-request-list-empty';
+export {
+  PullRequestListHeader,
+  type PullRequestListHeaderLabels,
+  type PullRequestListHeaderProps,
+} from './components/pull-request/pull-request-list-header';
+export {
+  PullRequestListRightPanel,
+  type PullRequestListRightPanelLabels,
+  type PullRequestListRightPanelProps,
+} from './components/pull-request/pull-request-list-right-panel';
 export {
   PullRequestListRow,
   type PullRequestListRowItem,
@@ -656,9 +687,33 @@ export {
   type PullRequestListRowProps,
 } from './components/pull-request/pull-request-list-row';
 export {
+  PullRequestListRowChecks,
+  type PullRequestListRowChecksLabels,
+  type PullRequestListRowChecksProps,
+} from './components/pull-request/pull-request-list-row-checks';
+export {
+  PullRequestListRowLabels as PullRequestRowLabels,
+  type PullRequestListRowLabelsProps,
+} from './components/pull-request/pull-request-list-row-labels';
+export {
   PullRequestListSkeleton,
   type PullRequestListSkeletonProps,
 } from './components/pull-request/pull-request-list-skeleton';
+export {
+  PullRequestSpeedModeProvider,
+  type PullRequestSpeedModeProviderProps,
+} from './components/pull-request/pull-request-list-speed-context';
+export { PullRequestSpeedModeContext } from './components/pull-request/pull-request-list-speed-context-value';
+export {
+  PullRequestListTabBar,
+  type PullRequestListTabBarLabels,
+  type PullRequestListTabBarProps,
+} from './components/pull-request/pull-request-list-tab-bar';
+export {
+  PullRequestListTabItem,
+  type PullRequestListTabItemProps,
+  type PullRequestListTabView,
+} from './components/pull-request/pull-request-list-tab-item';
 export {
   type PullRequestListGroupView,
   PullRequestListView,
@@ -710,9 +765,27 @@ export {
   type PullRequestReviewerListProps,
 } from './components/pull-request/pull-request-reviewer-list';
 export {
+  PullRequestSavedViewDialog,
+  type PullRequestSavedViewDialogLabels,
+  type PullRequestSavedViewDialogProps,
+  SAVED_VIEW_NAME_MAX_LENGTH,
+} from './components/pull-request/pull-request-saved-view-dialog';
+export {
+  type PullRequestSavedViewItem,
+  PullRequestSavedViewsMenu,
+  type PullRequestSavedViewsMenuLabels,
+  type PullRequestSavedViewsMenuProps,
+} from './components/pull-request/pull-request-saved-views-menu';
+export {
   PullRequestSearchField,
   type PullRequestSearchFieldProps,
 } from './components/pull-request/pull-request-search-field';
+export {
+  type PullRequestSpeedActionKind,
+  PullRequestSpeedActions,
+  type PullRequestSpeedActionsLabels,
+  type PullRequestSpeedActionsProps,
+} from './components/pull-request/pull-request-speed-actions';
 export {
   PullRequestStatusIcon,
   type PullRequestStatusIconProps,
@@ -798,7 +871,10 @@ export {
   TimelineMinimap,
   type TimelineMinimapProps,
 } from './components/timeline/timeline-minimap';
-export type { TimelineMinimapItem } from './components/timeline/timeline-minimap-logic';
+export {
+  syncTimelineMinimapInView,
+  type TimelineMinimapItem,
+} from './components/timeline/timeline-minimap-logic';
 export {
   TimelineNavigator,
   type TimelineNavigatorItem,
@@ -852,7 +928,11 @@ export {
   ActivityShimmerOverlay,
   type ActivityShimmerOverlayProps,
 } from './components/work-activity/activity-shimmer';
-export { type AnsiSpan, parseAnsiSpans } from './components/work-activity/ansi-spans';
+export {
+  type AnsiSpan,
+  type AnsiTheme,
+  parseAnsiSpans,
+} from './components/work-activity/ansi-spans';
 export {
   formatDurationMs,
   formatElapsedFromIso,
@@ -908,6 +988,10 @@ export {
   type WorkGroupSummaryResult,
 } from './components/work-activity/tool-classification';
 export {
+  TurnFoldTimelineRow,
+  type TurnFoldTimelineRowProps,
+} from './components/work-activity/turn-fold-timeline-row';
+export {
   type ViewedImageEntry,
   ViewedImagesStrip,
   type ViewedImagesStripProps,
@@ -926,6 +1010,10 @@ export {
   WorkLogDetails,
   type WorkLogDetailsProps,
 } from './components/work-activity/work-log-details';
+export {
+  WorkingTimelineRow,
+  type WorkingTimelineRowProps,
+} from './components/work-activity/working-timeline-row';
 export {
   DiffFileCard,
   type DiffFileCardLabels,

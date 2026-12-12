@@ -12,19 +12,27 @@ import type {
   GitHubRepoRef,
   GitHubReview,
   GitHubReviewThread,
+  GitHubUser,
   PullRequestChecksStatus,
   PullRequestCommentFilter,
-  PullRequestGroupBy,
   PullRequestLayoutPreferences,
   PullRequestListPreferences,
   PullRequestMergeMethod,
   PullRequestPendingCommentDraft,
   PullRequestRef,
   PullRequestReviewEvent,
-  PullRequestSortDirection,
-  PullRequestSortField,
+  PullRequestSavedView,
+  PullRequestSortMode,
+  PullRequestStatus,
 } from '@batonai/data-service';
 import type { PullRequestChangeBreakdown } from '@batonai/ui/components';
+
+export type { PullRequestListPreferences, PullRequestSavedView };
+
+export type PullRequestEffectiveMenuValues = Pick<
+  PullRequestListPreferences,
+  'author' | 'checksStatus' | 'draft' | 'reviewStatus'
+>;
 
 export type PullRequestAvailability =
   | 'checking'
@@ -44,10 +52,48 @@ export interface ResolvedGitHubRepository {
   readonly iconDataUrl?: string;
 }
 
+export type PullRequestGroupKey = 'authored' | 'reviewRequested' | 'others';
+
+export type PullRequestQuickAction = 'close' | 'merge' | 'ready' | 'reopen';
+
 export interface PullRequestGroup {
-  readonly id: string;
+  readonly id: PullRequestGroupKey;
   readonly label: string;
   readonly items: readonly GitHubPullRequest[];
+}
+
+export interface PullRequestAuthorFacet {
+  readonly actor: GitHubUser;
+  readonly count: number;
+  readonly mergedCount: number;
+}
+
+export interface PullRequestLabelFacet extends GitHubLabel {
+  readonly count: number;
+}
+
+export interface PullRequestPartialError {
+  readonly repositoryKey: string;
+  readonly fullName: string;
+  readonly message: string;
+}
+
+export interface UnavailableProjectInfo {
+  readonly id: string;
+  readonly title: string;
+  readonly path: string;
+  readonly iconDataUrl?: string;
+  readonly reason: string;
+}
+
+export interface PullRequestPanelTab {
+  readonly id: string;
+  readonly ref: PullRequestRef;
+  readonly title: string;
+  readonly fullName: string;
+  readonly number: number;
+  readonly status: PullRequestStatus;
+  readonly isDraft: boolean;
 }
 
 export type PullRequestConversationItem =
@@ -126,16 +172,27 @@ export interface PullRequestMergeActionState {
 export interface IPullRequestListModel {
   readonly loading: boolean;
   readonly refreshing: boolean;
+  readonly loadingMore: boolean;
+  readonly hasMore: boolean;
   readonly error?: string;
+  readonly partialErrors: readonly PullRequestPartialError[];
   readonly lastLoadedAt?: number;
   readonly preferences: PullRequestListPreferences;
+  readonly savedViews: readonly PullRequestSavedView[];
   readonly items: readonly GitHubPullRequest[];
   readonly repoLabels: Readonly<Record<string, readonly GitHubLabel[]>>;
+  readonly rowChecks: Readonly<Record<string, readonly GitHubCheckRun[]>>;
+  readonly loadingRowChecks: Readonly<Record<string, boolean>>;
+  readonly closingKeys: readonly string[];
   readonly filteredItems: readonly GitHubPullRequest[];
   readonly groups: readonly PullRequestGroup[];
+  readonly authorFacets: readonly PullRequestAuthorFacet[];
+  readonly labelFacets: readonly PullRequestLabelFacet[];
   readonly availableAuthors: readonly string[];
   readonly availableLabels: readonly GitHubLabel[];
   readonly activeFilterCount: number;
+  readonly effectiveMenuValues: PullRequestEffectiveMenuValues;
+  readonly matchedElsewhereKeys: ReadonlySet<string>;
 }
 
 export interface IPullRequestDetailModel {
@@ -179,9 +236,14 @@ export interface IPullRequestModel {
   readonly authStatus?: GitHubAuthStatus;
   readonly activeAccountLogin?: string;
   readonly repositories: readonly ResolvedGitHubRepository[];
+  readonly unavailableProjects: readonly UnavailableProjectInfo[];
   readonly failedProjectPaths: readonly string[];
   readonly list: IPullRequestListModel;
   readonly selectedRef?: PullRequestRef;
+  readonly activeTabId: string | null;
+  readonly openTabs: readonly PullRequestPanelTab[];
+  readonly rightPanelOpen: boolean;
+  readonly rightPanelMaximized: boolean;
   readonly activeDetail?: IPullRequestDetailModel;
   readonly layout: PullRequestLayoutPreferences;
   readonly visible: boolean;
@@ -197,13 +259,30 @@ export interface IPullRequestService extends BrandedService {
   deactivate(): void;
   recheckAvailability(): Promise<void>;
   refreshList(): Promise<void>;
+  loadMore(): Promise<void>;
   setListFilters(patch: Partial<PullRequestListPreferences>): void;
+  applyFiltersFromMenu(patch: Partial<PullRequestListPreferences>): void;
   resetListFilters(): void;
   setSearchQuery(query: string): void;
-  setSort(field: PullRequestSortField, direction: PullRequestSortDirection): void;
-  setGroupBy(groupBy: PullRequestGroupBy): void;
+  setSort(sort: PullRequestSortMode): void;
+  saveSavedViews(views: readonly PullRequestSavedView[]): void;
+  openPullRequestUrl(raw: string): Promise<PullRequestRef | undefined>;
+  prefetchPullRequest(ref: PullRequestRef): void;
+  loadRowChecks(ref: PullRequestRef): Promise<readonly GitHubCheckRun[]>;
+  runQuickAction(ref: PullRequestRef, action: PullRequestQuickAction): Promise<boolean>;
+  closePullRequestsBatch(refs: readonly PullRequestRef[]): Promise<void>;
   selectPullRequest(ref: PullRequestRef): Promise<void>;
   clearSelection(): void;
+  openRightPanel(): void;
+  closeRightPanel(): void;
+  toggleRightPanel(): void;
+  toggleRightPanelMaximized(): void;
+  activateTab(tabId: string): Promise<void>;
+  closeTab(tabId: string): void;
+  closeOtherTabs(tabId: string): void;
+  closeTabsToRight(tabId: string): void;
+  closeAllTabs(): void;
+  moveTab(sourceId: string, targetId: string, edge: 'left' | 'right'): void;
   updateLayout(patch: Partial<PullRequestLayoutPreferences>): void;
   setCommentFilter(filter: PullRequestCommentFilter): void;
   setActiveTab(tab: PullRequestDetailTab): void;

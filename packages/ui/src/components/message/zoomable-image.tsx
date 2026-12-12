@@ -24,11 +24,11 @@ import {
 export type { ZoomableImageHandle, ZoomableImageProps };
 
 const MAX_ZOOM = 8;
-
 export const ZoomableImage = memo(function ZoomableImage({
   src,
   alt,
   onZoomChange,
+  onError,
   ref,
 }: ZoomableImageProps) {
   const viewportRef = useRef<HTMLElement | null>(null);
@@ -187,6 +187,7 @@ export const ZoomableImage = memo(function ZoomableImage({
           alt={alt}
           draggable={false}
           onLoad={handleLoad}
+          onError={onError}
           style={imageStyle}
           className={cn(
             'block select-none object-contain',

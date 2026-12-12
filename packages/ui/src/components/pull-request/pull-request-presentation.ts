@@ -133,3 +133,26 @@ export function formatRelativeTime(iso: string, locale = 'en-US', nowMs = Date.n
   }
   return rtf.format(Math.round(diffDays / 365), 'year');
 }
+
+const queryGraphemes =
+  typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : null;
+
+/** Truncates a search query cleanly along grapheme cluster boundaries. */
+export function truncateQueryGraphemes(query: string, maxLength = 48): string {
+  if (query.length <= maxLength) {
+    return query;
+  }
+  if (!queryGraphemes) {
+    return `${query.slice(0, maxLength).trimEnd()}…`;
+  }
+  let shown = '';
+  for (const { segment } of queryGraphemes.segment(query)) {
+    if (shown.length + segment.length > maxLength) {
+      break;
+    }
+    shown += segment;
+  }
+  return `${shown.trimEnd()}…`;
+}

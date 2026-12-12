@@ -1,8 +1,8 @@
-import { memo, type ReactNode, type Ref } from 'react';
+import { memo, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
-import { Spinner } from '../spinner/spinner';
+import { TimelineViewportHistoryHeader } from './timeline-viewport-history-header';
 import {
   type TimelineViewportHandle,
   type TimelineViewportVisibleRange,
@@ -25,9 +25,16 @@ export interface TimelineViewportProps<T = unknown> {
   readonly alwaysRenderIds?: ReadonlySet<string>;
   readonly sessionKey?: string;
   readonly autoFollowKey?: string | number;
+  readonly anchorEntryId?: string | null;
+  readonly onReleaseAnchor?: () => void;
   readonly hasOlder?: boolean;
   readonly loadingOlder?: boolean;
+  readonly loadOlderError?: string | null;
+  readonly topFadeEnabled?: boolean;
+  readonly findOpen?: boolean;
   readonly bottomSummary?: string;
+  readonly footerSlot?: ReactNode;
+  readonly footerInset?: number;
   readonly labels: TimelineViewportLabels;
   readonly onLoadOlder?: () => void;
   readonly onVisibleRangeChange?: (range: TimelineViewportVisibleRange) => void;
@@ -38,6 +45,10 @@ export interface TimelineViewportProps<T = unknown> {
 
 const EMPTY_ITEMS: readonly unknown[] = [];
 
+function preventPointerDown(event: PointerEvent<HTMLButtonElement>) {
+  event.preventDefault();
+}
+
 export const TimelineViewport = memo(function TimelineViewport<T = unknown>({
   children,
   items = EMPTY_ITEMS as readonly T[],
@@ -46,9 +57,16 @@ export const TimelineViewport = memo(function TimelineViewport<T = unknown>({
   alwaysRenderIds,
   sessionKey,
   autoFollowKey,
+  anchorEntryId,
+  onReleaseAnchor,
   hasOlder = false,
   loadingOlder = false,
+  loadOlderError,
+  topFadeEnabled = false,
+  findOpen = false,
   bottomSummary,
+  footerSlot,
+  footerInset = 0,
   labels,
   onLoadOlder,
   onVisibleRangeChange,
@@ -57,26 +75,21 @@ export const TimelineViewport = memo(function TimelineViewport<T = unknown>({
   ref,
 }: TimelineViewportProps<T>) {
   const isVirtualized = Boolean(renderItem && getItemKey && items.length > 0);
-  const {
-    scrollRef,
-    virtualizer,
-    showJumpButton,
-    emitScrollState,
-    handleLoadOlder,
-    handleJumpToBottom,
-  } = useTimelineViewportController({
+  const controller = useTimelineViewportController({
     items,
     getItemKey,
     isVirtualized,
     alwaysRenderIds,
     sessionKey,
     autoFollowKey,
+    anchorEntryId,
+    onReleaseAnchor,
     onLoadOlder,
     onVisibleRangeChange,
     ref,
   });
-
-  const virtualItems = isVirtualized ? virtualizer.getVirtualItems() : [];
+  const virtualItems = isVirtualized ? controller.virtualizer.getVirtualItems() : [];
+  const showVirtualRows = Boolean(isVirtualized && renderItem && getItemKey);
 
   return (
     <div
@@ -85,42 +98,51 @@ export const TimelineViewport = memo(function TimelineViewport<T = unknown>({
     >
       {overlay}
       <div
-        ref={scrollRef}
+        ref={controller.scrollRef}
+        tabIndex={-1}
         data-assistant-citation-viewport="true"
-        onScroll={emitScrollState}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6"
+        onScroll={controller.emitScrollState}
+        className={cn(
+          'scrollbar-gutter-both flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 [overflow-anchor:none] sm:px-12',
+          topFadeEnabled && 'topbar-scroll-fade',
+        )}
       >
-        <div className="mx-auto flex w-full max-w-(--baton-chat-content-max-width) flex-col gap-4">
-          {hasOlder && onLoadOlder ? (
-            <div className="flex items-center gap-3 py-1 select-none">
-              <span className="h-px flex-1 bg-border/70" aria-hidden />
-              <Button
-                variant="ghost-muted"
-                size="xs"
-                disabled={loadingOlder}
-                onClick={handleLoadOlder}
-              >
-                {loadingOlder ? <Spinner className="size-3" /> : null}
-                <span>{loadingOlder ? labels.loadingOlder : labels.loadOlder}</span>
-              </Button>
-              <span className="h-px flex-1 bg-border/70" aria-hidden />
-            </div>
-          ) : null}
-
-          {isVirtualized && renderItem && getItemKey ? (
-            <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
+        <div
+          aria-hidden
+          className={
+            topFadeEnabled
+              ? 'h-(--baton-workspace-titlebar-scroll-fade-height) shrink-0'
+              : 'h-3 shrink-0 sm:h-4'
+          }
+        />
+        <div
+          data-timeline-content-lane="true"
+          className="mx-auto flex w-full max-w-(--baton-chat-content-max-width) flex-col gap-4"
+        >
+          <TimelineViewportHistoryHeader
+            hasOlder={hasOlder}
+            loadingOlder={loadingOlder}
+            loadOlderError={loadOlderError}
+            labels={labels}
+            onLoadOlder={onLoadOlder}
+            onClick={controller.handleLoadOlder}
+          />
+          {showVirtualRows && renderItem && getItemKey ? (
+            <div
+              className="relative w-full"
+              style={{ height: controller.virtualizer.getTotalSize() }}
+            >
               {virtualItems.map((vItem) => {
                 const item = items[vItem.index];
                 if (item === undefined) {
                   return null;
                 }
-                const entryId = getItemKey(item, vItem.index);
                 return (
                   <div
                     key={vItem.key}
                     data-index={vItem.index}
-                    data-entry-id={entryId}
-                    ref={virtualizer.measureElement}
+                    data-entry-id={getItemKey(item, vItem.index)}
+                    ref={controller.virtualizer.measureElement}
                     className="absolute top-0 left-0 w-full pb-4"
                     style={{ transform: `translateY(${vItem.start}px)` }}
                   >
@@ -132,16 +154,22 @@ export const TimelineViewport = memo(function TimelineViewport<T = unknown>({
           ) : (
             children
           )}
+          {footerSlot}
         </div>
+        {footerInset > 0 ? (
+          <div aria-hidden className="shrink-0" style={{ height: footerInset }} />
+        ) : null}
+        <div aria-hidden className="h-3 shrink-0 sm:h-4" />
       </div>
-
-      {showJumpButton ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center">
+      {controller.showJumpButton && !findOpen ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center py-1.5">
           <Button
             variant="glass"
             size="xs"
+            data-scroll-to-end="true"
             aria-label={labels.jumpToBottom}
-            onClick={handleJumpToBottom}
+            onPointerDown={preventPointerDown}
+            onClick={controller.handleJumpToBottom}
             className="pointer-events-auto"
           >
             <ChevronDown className="size-3.5" aria-hidden />

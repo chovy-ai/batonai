@@ -5,7 +5,6 @@ import { cn } from '../../lib/cn';
 import { observeVisibleAnimation } from '../../lib/visible-animation';
 import { formatDayAwareTime, formatFullTimestamp } from '../message/message-time';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
-import { Spinner } from '../spinner/spinner';
 import { LiveElapsedText } from './live-elapsed-text';
 import { type ParsedTodoItem, parseTodoWriteInput } from './todo-write-parser';
 import { classifyWorkItem, getToolCategoryIcon } from './tool-classification';
@@ -26,14 +25,11 @@ export interface WorkItemRowProps {
 }
 
 function renderItemIcon(item: WorkItemView) {
-  if (item.status === 'in_progress') {
-    return <Spinner className="size-3.5 text-info" />;
-  }
   const Icon = getToolCategoryIcon(classifyWorkItem(item));
   return (
     <Icon
       className={cn(
-        'size-3.5',
+        'size-4',
         item.status === 'failed' ? 'text-tool-error-icon/40' : 'text-icon-muted',
       )}
       aria-hidden
@@ -66,14 +62,9 @@ function resolveDisplayTitle(item: WorkItemView, todos?: readonly ParsedTodoItem
 }
 
 function renderStatusTail(item: WorkItemView) {
-  if (item.exitCode !== undefined) {
+  if (item.exitCode !== undefined && item.exitCode !== 0) {
     return (
-      <span
-        className={cn(
-          'shrink-0 font-mono text-2xs tabular-nums',
-          item.exitCode === 0 ? 'text-muted-foreground' : 'text-error-foreground',
-        )}
-      >
+      <span className="shrink-0 font-mono text-2xs tabular-nums text-error-foreground">
         {`exit ${item.exitCode}`}
       </span>
     );
@@ -92,7 +83,7 @@ function renderTimestamp(createdAt?: string, startedAt?: string) {
   }
   return (
     <SharedTooltipTrigger label={formatFullTimestamp(ts) ?? shortTime} side="top">
-      <span className="shrink-0 text-2xs tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100">
+      <span className="pointer-events-none absolute shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover/row:pointer-events-auto group-hover/row:static group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:static group-focus-within/row:opacity-100">
         {shortTime}
       </span>
     </SharedTooltipTrigger>
@@ -123,7 +114,7 @@ export const WorkItemRow = memo(function WorkItemRow({
 }: WorkItemRowProps) {
   const todos = item.tool === 'TodoWrite' ? parseTodoWriteInput(item.input) : undefined;
   const [expanded, setExpanded] = useState(
-    defaultExpanded ?? (item.status === 'in_progress' || item.kind === 'image' || Boolean(todos)),
+    defaultExpanded ?? (item.kind === 'image' || Boolean(todos)),
   );
   const toggleExpanded = usePersistCallback(() => setExpanded((prev) => !prev));
   const handlePreview = usePersistCallback(() => {
@@ -137,6 +128,7 @@ export const WorkItemRow = memo(function WorkItemRow({
 
   const hasDetail = hasWorkItemDetail(item, todos);
   const isRunning = item.status === 'in_progress';
+  const isExpanded = expanded || highlighted;
 
   return (
     <div
@@ -146,11 +138,11 @@ export const WorkItemRow = memo(function WorkItemRow({
       <button
         type="button"
         disabled={!hasDetail}
-        aria-expanded={hasDetail ? expanded : undefined}
+        aria-expanded={hasDetail ? isExpanded : undefined}
         onClick={hasDetail ? toggleExpanded : undefined}
         className={cn(
-          'group/row flex min-h-6 w-full items-center gap-1.5 rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors',
-          hasDetail && 'cursor-pointer hover:bg-accent/40',
+          'group/row flex min-h-6 w-full items-center gap-1.5 rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70',
+          hasDetail && 'cursor-pointer',
         )}
       >
         <span className="flex size-6 shrink-0 items-center justify-center">
@@ -175,16 +167,24 @@ export const WorkItemRow = memo(function WorkItemRow({
         />
         {renderTimestamp(item.createdAt, item.startedAt)}
         {hasDetail ? (
-          <ChevronRight
+          <span
             aria-hidden
             className={cn(
-              'size-3.5 shrink-0 text-muted-foreground/60 transition-transform',
-              expanded && 'rotate-90',
+              'flex size-4 shrink-0 items-center justify-center',
+              !isExpanded &&
+                'opacity-0 transition-opacity pointer-coarse:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100',
             )}
-          />
+          >
+            <ChevronRight
+              className={cn(
+                'size-3 shrink-0 text-icon-muted opacity-70 transition-transform duration-200',
+                isExpanded && 'rotate-90',
+              )}
+            />
+          </span>
         ) : null}
       </button>
-      {expanded && hasDetail ? (
+      {isExpanded && hasDetail ? (
         <WorkItemDetail
           item={item}
           todos={todos}

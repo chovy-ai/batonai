@@ -1,34 +1,16 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { IConversationListService } from '@batonai/feature-conversation-list';
 import { IPullRequestService } from '@batonai/feature-pull-request';
 import { PullRequestsWorkspace } from '@batonai/feature-pull-request/views';
 import { usePersistCallback } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
-
-function parseRef(repoParam: string | null, numberParam: string | null) {
-  if (!repoParam || !numberParam) {
-    return undefined;
-  }
-  const num = Number.parseInt(numberParam, 10);
-  if (!Number.isFinite(num) || num <= 0) {
-    return undefined;
-  }
-  const parts = repoParam.split('/').filter(Boolean);
-  if (parts.length === 2) {
-    return {
-      repo: { host: 'github.com', owner: parts[0] ?? '', repo: parts[1] ?? '' },
-      number: num,
-    };
-  }
-  if (parts.length === 3) {
-    return {
-      repo: { host: parts[0] ?? 'github.com', owner: parts[1] ?? '', repo: parts[2] ?? '' },
-      number: num,
-    };
-  }
-  return undefined;
-}
+import {
+  parsePullRequestRefFromParams,
+  parsePullRequestSearchPatch,
+  writePullRequestPrefsToParams,
+} from './use-app-shell-state';
 
 export interface PullRequestsRouteProps {
   readonly isCompact: boolean;
@@ -38,21 +20,58 @@ export const PullRequestsRoute = observer(function PullRequestsRoute({
   isCompact,
 }: PullRequestsRouteProps) {
   const service = useService(IPullRequestService);
+  const conversationList = useService(IConversationListService);
   const [searchParams, setSearchParams] = useSearchParams();
-  const repoParam = searchParams.get('repo');
-  const numberParam = searchParams.get('number');
-  const stateParam = searchParams.get('state');
+  const initialSearchRef = useRef(searchParams.toString());
+  const mountedRef = useRef(false);
 
   useEffect(() => {
-    if (stateParam === 'open' || stateParam === 'closed' || stateParam === 'all') {
-      service.setListFilters({ state: stateParam });
+    const initial = new URLSearchParams(initialSearchRef.current);
+    const patch = parsePullRequestSearchPatch(initial);
+    if (Object.keys(patch).length > 0) {
+      service.setListFilters(patch);
     }
-    const initialRef = parseRef(repoParam, numberParam);
+    const initialRef = parsePullRequestRefFromParams(initial.get('repo'), initial.get('number'));
+    mountedRef.current = true;
     void service.activate(initialRef);
     return () => {
+      mountedRef.current = false;
       service.deactivate();
     };
-  }, [numberParam, repoParam, service, stateParam]);
+  }, [service]);
+
+  const repoParam = searchParams.get('repo');
+  const numberParam = searchParams.get('number');
+  useEffect(() => {
+    const targetRef = parsePullRequestRefFromParams(repoParam, numberParam);
+    if (!targetRef) {
+      return;
+    }
+    const current = service.model.selectedRef;
+    const same =
+      current &&
+      current.repo.owner.toLowerCase() === targetRef.repo.owner.toLowerCase() &&
+      current.repo.repo.toLowerCase() === targetRef.repo.repo.toLowerCase() &&
+      current.number === targetRef.number;
+    if (!same) {
+      void service.selectPullRequest(targetRef);
+    }
+  }, [numberParam, repoParam, service]);
+
+  const prefs = service.model.list.preferences;
+  useEffect(() => {
+    if (!mountedRef.current) {
+      return;
+    }
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        writePullRequestPrefsToParams(next, prefs);
+        return next.toString() === prev.toString() ? prev : next;
+      },
+      { replace: true },
+    );
+  }, [prefs, setSearchParams]);
 
   const handleSelectUrl = usePersistCallback((repoFullName: string, number: number) => {
     setSearchParams(
@@ -62,7 +81,7 @@ export const PullRequestsRoute = observer(function PullRequestsRoute({
         next.set('number', String(number));
         return next;
       },
-      { replace: false },
+      { replace: true },
     );
   });
 
@@ -84,12 +103,17 @@ export const PullRequestsRoute = observer(function PullRequestsRoute({
     }
   });
 
+  const handleAddProject = usePersistCallback(() => {
+    void conversationList.addProject();
+  });
+
   return (
     <PullRequestsWorkspace
       isCompact={isCompact}
       onSelectPullRequestUrl={handleSelectUrl}
       onClearSelectionUrl={handleClearSelectionUrl}
       onOpenExternalUrl={handleOpenExternalUrl}
+      onAddProject={handleAddProject}
     />
   );
 });

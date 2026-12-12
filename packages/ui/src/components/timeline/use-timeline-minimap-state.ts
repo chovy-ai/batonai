@@ -20,6 +20,23 @@ export interface UseTimelineMinimapInput {
   readonly onWheel?: (event: WheelEvent) => void;
 }
 
+function onMouseButtonsReleased(onRelease: () => void): () => void {
+  const check = (event: globalThis.MouseEvent) => {
+    if (event.buttons !== 0) {
+      return;
+    }
+    stop();
+    onRelease();
+  };
+  const stop = () => {
+    window.removeEventListener('mouseup', check);
+    window.removeEventListener('mousemove', check);
+  };
+  window.addEventListener('mouseup', check);
+  window.addEventListener('mousemove', check);
+  return stop;
+}
+
 export function useTimelineMinimapState({
   items,
   visibleStart,
@@ -30,9 +47,19 @@ export function useTimelineMinimapState({
 }: UseTimelineMinimapInput) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [railHeight, setRailHeight] = useState(0);
+  const [passThrough, setPassThrough] = useState(false);
+  const pressedOnStripRef = useRef(false);
+  const releaseCleanupRef = useRef<(() => void) | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
   const visible = items.length >= TIMELINE_MINIMAP_MIN_ITEMS;
+
+  useEffect(() => {
+    return () => {
+      releaseCleanupRef.current?.();
+      releaseCleanupRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -97,10 +124,46 @@ export function useTimelineMinimapState({
     });
   });
 
-  const handleMouseMove = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    if (event.buttons === 0) {
-      setActiveIndex(resolveFromPointer(event));
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!visible || !rail) {
+      return;
     }
+    const onDown = () => {
+      if (pressedOnStripRef.current) {
+        return;
+      }
+      pressedOnStripRef.current = true;
+      releaseCleanupRef.current?.();
+      releaseCleanupRef.current = onMouseButtonsReleased(() => {
+        pressedOnStripRef.current = false;
+        releaseCleanupRef.current = null;
+      });
+    };
+    const onMove = (event: globalThis.MouseEvent) => {
+      if (event.buttons === 0 || pressedOnStripRef.current) {
+        return;
+      }
+      setPassThrough(true);
+      releaseCleanupRef.current?.();
+      releaseCleanupRef.current = onMouseButtonsReleased(() => {
+        setPassThrough(false);
+        releaseCleanupRef.current = null;
+      });
+    };
+    rail.addEventListener('mousedown', onDown);
+    rail.addEventListener('mousemove', onMove);
+    return () => {
+      rail.removeEventListener('mousedown', onDown);
+      rail.removeEventListener('mousemove', onMove);
+    };
+  }, [visible]);
+
+  const handleMouseMove = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    if (event.buttons !== 0 && !pressedOnStripRef.current) {
+      return;
+    }
+    setActiveIndex(resolveFromPointer(event));
   });
   const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     const idx = resolveFromPointer(event);
@@ -108,6 +171,17 @@ export function useTimelineMinimapState({
       onSelect(items[idx]);
     }
     event.currentTarget.blur();
+  });
+  const handleKeyDownCapture = usePersistCallback((event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'Escape' || !activeItem || event.defaultPrevented) {
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    setActiveIndex(null);
   });
   const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowDown') {
@@ -147,6 +221,7 @@ export function useTimelineMinimapState({
     rootRef,
     railRef,
     visible,
+    passThrough,
     marks,
     markCount,
     activeMarkIndex,
@@ -159,6 +234,7 @@ export function useTimelineMinimapState({
     handleMouseMove,
     handleMouseDown,
     handleClick,
+    handleKeyDownCapture,
     handleKeyDown,
     handleSelectPrev,
     handleSelectNext,

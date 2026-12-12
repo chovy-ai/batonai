@@ -13,6 +13,8 @@ export interface PullRequestSearchFieldProps {
   readonly label: string;
   readonly placeholder: string;
   readonly onChange: (value: string) => void;
+  /** Returns true when it acted on the value (e.g. opened a PR URL), which empties the field. */
+  readonly onSubmit?: (value: string) => boolean | undefined;
   readonly className?: string;
 }
 
@@ -22,9 +24,16 @@ export const PullRequestSearchField = memo(function PullRequestSearchField({
   label,
   placeholder,
   onChange,
+  onSubmit,
   className,
 }: PullRequestSearchFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
+
+  const submit = usePersistCallback((next: string) => {
+    if (onSubmit?.(next) === true) {
+      setDraft('');
+    }
+  });
 
   const handleFocus = usePersistCallback(() => {
     setDraft(value);
@@ -38,31 +47,41 @@ export const PullRequestSearchField = memo(function PullRequestSearchField({
     const next = event.currentTarget.value;
     setDraft(next);
     onChange(next);
+    if ((event.nativeEvent as InputEvent).inputType === 'insertFromPaste') {
+      submit(next);
+    }
   });
 
   const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
     const composing = event.nativeEvent.isComposing || event.keyCode === 229;
-    if (event.key !== 'Escape' || event.defaultPrevented || composing) {
+    if (event.key === 'Enter' && !composing) {
+      submit(event.currentTarget.value);
+      return;
+    }
+    if (event.key !== 'Escape' || event.defaultPrevented) {
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
-    if (!event.currentTarget.value) {
+    if (!composing && !event.currentTarget.value) {
       return;
     }
     event.stopPropagation();
+    if (composing) {
+      return;
+    }
     setDraft('');
     onChange('');
   });
 
   return (
-    <InputGroup className={cn('min-w-0 flex-1 **:[input]:h-8', className)}>
+    <InputGroup className={cn('min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-8', className)}>
       <InputGroupAddon>
         {busy ? (
-          <Spinner aria-hidden className="size-3.5" />
+          <Spinner aria-hidden className="size-4" />
         ) : (
-          <Search aria-hidden className="size-3.5" />
+          <Search aria-hidden className="size-4" />
         )}
       </InputGroupAddon>
       <InputGroupInput

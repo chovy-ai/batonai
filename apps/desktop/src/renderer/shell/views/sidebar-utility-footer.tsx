@@ -1,5 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { IConversationListService } from '@batonai/feature-conversation-list';
+import { IPullRequestService } from '@batonai/feature-pull-request';
 import { formatShortcut, usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
 import {
   InlineButton,
@@ -10,22 +11,27 @@ import {
   SidebarMenuItem,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
+import { ArrowLeft, Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService } from '../shell.interface';
+import { buildPullRequestsRouteUrl, getLastMainAppHref } from './use-app-shell-state';
 
 export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const shell = useService(IShellService);
   const conversationList = useService(IConversationListService);
+  const pullRequest = useService(IPullRequestService);
   const t = useTranslator(desktopMessages);
   const theme = useTheme();
   const navigate = useNavigate();
   const isPullRequestsActive = Boolean(useMatch('/pulls'));
 
   const handleOpenPullRequests = usePersistCallback(() => {
-    void navigate('/pulls');
+    void navigate(buildPullRequestsRouteUrl(pullRequest.model.list.preferences));
+  });
+  const handleBackToMainApp = usePersistCallback(() => {
+    void navigate(getLastMainAppHref());
   });
   const handleOpenCommandPalette = usePersistCallback(() => shell.setCommandPaletteOpen(true));
   const handleToggleTheme = usePersistCallback(() => {
@@ -47,47 +53,57 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
         <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
       ) : null}
       <SidebarMenu className="flex-row items-center gap-0.5">
-        <SidebarMenuItem className="shrink-0">
-          <SharedTooltipTrigger label={t('openPullRequests')} side="top">
-            <SidebarMenuButton
-              size="icon"
-              isActive={isPullRequestsActive}
-              aria-label={t('openPullRequests')}
-              onClick={handleOpenPullRequests}
-            >
-              <GitPullRequestArrow className="size-4" />
+        {isPullRequestsActive ? (
+          <SidebarMenuItem className="min-w-0 flex-1">
+            <SidebarMenuButton onClick={handleBackToMainApp}>
+              <ArrowLeft className="size-4" aria-hidden />
+              <span>{t('backToWorkspace')}</span>
             </SidebarMenuButton>
-          </SharedTooltipTrigger>
-        </SidebarMenuItem>
-        <SidebarMenuItem className="shrink-0">
-          <SharedTooltipTrigger
-            label={t('openCommandPaletteTooltip', { shortcut: commandShortcut })}
-            side="top"
-          >
-            <SidebarMenuButton
-              size="icon"
-              aria-label={t('openCommandPalette')}
-              onClick={handleOpenCommandPalette}
-            >
-              <Command className="size-4" />
-            </SidebarMenuButton>
-          </SharedTooltipTrigger>
-        </SidebarMenuItem>
-        <SidebarMenuItem className="shrink-0">
-          <SharedTooltipTrigger label={t('toggleTheme')} side="top">
-            <SidebarMenuButton
-              size="icon"
-              aria-label={t('toggleTheme')}
-              onClick={handleToggleTheme}
-            >
-              {theme.resolvedTheme === 'dark' ? (
-                <Sun className="size-4" />
-              ) : (
-                <Moon className="size-4" />
-              )}
-            </SidebarMenuButton>
-          </SharedTooltipTrigger>
-        </SidebarMenuItem>
+          </SidebarMenuItem>
+        ) : (
+          <>
+            <SidebarMenuItem className="shrink-0">
+              <SharedTooltipTrigger label={t('openPullRequests')} side="top">
+                <SidebarMenuButton
+                  size="icon"
+                  aria-label={t('openPullRequests')}
+                  onClick={handleOpenPullRequests}
+                >
+                  <GitPullRequestArrow className="size-4" />
+                </SidebarMenuButton>
+              </SharedTooltipTrigger>
+            </SidebarMenuItem>
+            <SidebarMenuItem className="shrink-0">
+              <SharedTooltipTrigger
+                label={t('openCommandPaletteTooltip', { shortcut: commandShortcut })}
+                side="top"
+              >
+                <SidebarMenuButton
+                  size="icon"
+                  aria-label={t('openCommandPalette')}
+                  onClick={handleOpenCommandPalette}
+                >
+                  <Command className="size-4" />
+                </SidebarMenuButton>
+              </SharedTooltipTrigger>
+            </SidebarMenuItem>
+            <SidebarMenuItem className="shrink-0">
+              <SharedTooltipTrigger label={t('toggleTheme')} side="top">
+                <SidebarMenuButton
+                  size="icon"
+                  aria-label={t('toggleTheme')}
+                  onClick={handleToggleTheme}
+                >
+                  {theme.resolvedTheme === 'dark' ? (
+                    <Sun className="size-4" />
+                  ) : (
+                    <Moon className="size-4" />
+                  )}
+                </SidebarMenuButton>
+              </SharedTooltipTrigger>
+            </SidebarMenuItem>
+          </>
+        )}
         {undoNotice ? (
           <SidebarMenuItem className="flex min-w-0 flex-1 items-center">
             <div

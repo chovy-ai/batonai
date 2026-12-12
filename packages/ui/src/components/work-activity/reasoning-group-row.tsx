@@ -35,6 +35,7 @@ export const ReasoningGroupRow = memo(function ReasoningGroupRow({
     .join('\n\n');
   const thoughtLine =
     extractLiveThoughtLine(combinedThought, isRunning) || (isRunning ? 'Thinking…' : 'Thought');
+  const isExpanded = expanded || highlighted;
 
   return (
     <section
@@ -47,21 +48,31 @@ export const ReasoningGroupRow = memo(function ReasoningGroupRow({
     >
       <button
         type="button"
-        aria-expanded={expanded}
+        aria-expanded={isExpanded}
         onClick={onToggle}
-        className="group/worklog relative flex min-h-6 w-full cursor-pointer items-center gap-1.5 overflow-hidden rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+        className="group/worklog relative flex min-h-6 w-full cursor-pointer items-center gap-1.5 overflow-hidden rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       >
         <span className="flex size-6 shrink-0 items-center justify-center" aria-hidden>
           <Brain
-            className={cn('size-3.5', isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted')}
+            className={cn('size-4', isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted')}
           />
         </span>
         <span className="relative min-w-0 flex-1 overflow-hidden">
           <span className="block truncate text-secondary-label transition-colors group-hover/worklog:text-foreground">
-            {thoughtLine}
+            {isExpanded ? (
+              thoughtLine
+            ) : (
+              <MarkdownContent inline text={thoughtLine} className="text-inherit" />
+            )}
           </span>
           <ActivityShimmerOverlay active={isRunning}>
-            <span className="block truncate">{thoughtLine}</span>
+            <span className="block truncate">
+              {isExpanded ? (
+                thoughtLine
+              ) : (
+                <MarkdownContent inline text={thoughtLine} className="text-inherit" />
+              )}
+            </span>
           </ActivityShimmerOverlay>
         </span>
         <LiveElapsedText
@@ -69,20 +80,28 @@ export const ReasoningGroupRow = memo(function ReasoningGroupRow({
           running={isRunning}
           durationMs={durationMs ?? items[0]?.durationMs}
         />
-        <ChevronRight
+        <span
           aria-hidden
           className={cn(
-            'size-3.5 shrink-0 text-muted-foreground/70 transition-transform',
-            expanded && 'rotate-90',
+            'flex size-4 shrink-0 items-center justify-center',
+            !isExpanded &&
+              'opacity-0 transition-opacity pointer-coarse:opacity-100 group-hover/worklog:opacity-100 group-focus-within/worklog:opacity-100',
           )}
-        />
+        >
+          <ChevronRight
+            className={cn(
+              'size-3 shrink-0 text-icon-muted opacity-70 transition-transform duration-200',
+              isExpanded && 'rotate-90',
+            )}
+          />
+        </span>
       </button>
-      {expanded && combinedThought ? (
+      {isExpanded && combinedThought ? (
         <WorkLogDetails followLive={isRunning}>
           <MarkdownContent
             text={combinedThought}
             streaming={isRunning}
-            className="text-xs leading-relaxed text-secondary-label"
+            className="text-sm leading-relaxed text-foreground"
           />
         </WorkLogDetails>
       ) : null}

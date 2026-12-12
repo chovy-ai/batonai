@@ -17,6 +17,7 @@ export interface TimelineMinimapProps {
   readonly visibleEnd?: number | null;
   readonly atEnd?: boolean;
   readonly sideGutter?: number;
+  readonly stripMap?: Map<string, HTMLSpanElement>;
   readonly previousLabel?: string;
   readonly nextLabel?: string;
   readonly fallbackUserLabel?: string;
@@ -30,6 +31,7 @@ export const TimelineMinimap = memo(function TimelineMinimap({
   visibleEnd = null,
   atEnd = false,
   sideGutter = 64,
+  stripMap,
   previousLabel = 'Previous turn',
   nextLabel = 'Next turn',
   fallbackUserLabel = 'User message',
@@ -51,7 +53,8 @@ export const TimelineMinimap = memo(function TimelineMinimap({
 
   const hasPersistentGutter = resolveTimelineMinimapHasPersistentGutter(sideGutter);
   const hitStrip = resolveTimelineMinimapHitStrip(sideGutter);
-  const navInteractive = resolveTimelineMinimapNavigationInteractive(hitStrip.width);
+  const navInteractive =
+    resolveTimelineMinimapNavigationInteractive(hitStrip.width) && !state.passThrough;
 
   return (
     <div
@@ -59,7 +62,7 @@ export const TimelineMinimap = memo(function TimelineMinimap({
       data-slot="timeline-minimap"
       data-persistent-gutter={hasPersistentGutter ? 'true' : 'false'}
       className={cn(
-        'group/minimap pointer-events-none absolute inset-y-0 left-0 z-30 w-16 select-none',
+        'group/minimap pointer-events-none absolute inset-y-0 left-0 z-40 w-18 select-none',
         hasPersistentGutter
           ? 'opacity-100'
           : 'hidden opacity-0 transition-opacity duration-150 hover:opacity-100 focus-within:opacity-100 [@media(pointer:fine)]:block',
@@ -67,7 +70,10 @@ export const TimelineMinimap = memo(function TimelineMinimap({
     >
       <div
         ref={state.railRef}
-        className="pointer-events-auto absolute top-1/2 -translate-y-1/2"
+        className={cn(
+          'absolute top-1/2 -translate-y-1/2',
+          hitStrip.width > 0 && !state.passThrough ? 'pointer-events-auto' : 'pointer-events-none',
+        )}
         style={{
           height: resolveTimelineMinimapHeightStyle(items.length),
           left: hitStrip.left,
@@ -90,8 +96,9 @@ export const TimelineMinimap = memo(function TimelineMinimap({
           onMouseMove={state.handleMouseMove}
           onMouseDown={state.handleMouseDown}
           onClick={state.handleClick}
+          onKeyDownCapture={state.handleKeyDownCapture}
           onKeyDown={state.handleKeyDown}
-          className="absolute inset-y-0 left-0 w-full cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+          className="absolute inset-y-0 left-0 w-full cursor-pointer bg-transparent before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
         >
           <TimelineMinimapMarks
             marks={state.marks}
@@ -100,6 +107,7 @@ export const TimelineMinimap = memo(function TimelineMinimap({
             activeItem={state.activeItem}
             activeTopPercent={state.activeTopPercent}
             fallbackUserLabel={fallbackUserLabel}
+            stripMap={stripMap}
           />
         </button>
         <TimelineMinimapNavButton

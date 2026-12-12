@@ -103,6 +103,8 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
             sessionKey={sessionKey}
             renderEntry={renderEntry}
             headerSlot={timelineHeaderSlot}
+            footerSlot={<ThreadNowRow {...actions.threadNowProps} />}
+            topFadeEnabled
             jumpToCitationRef={actions.jumpToCitationRef}
             onCiteSelection={actions.handleCiteSelection}
           />
@@ -122,7 +124,6 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
               />
             </div>
           ) : null}
-          {isConversation ? <ThreadNowRow {...actions.threadNowProps} /> : null}
           <div ref={actions.composerAnchorRef}>
             {sessionKey ? (
               <SessionComposer

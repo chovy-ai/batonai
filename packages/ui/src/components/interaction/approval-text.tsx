@@ -1,6 +1,5 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
-import { ScrollArea } from '../scroll-area/scroll-area';
 import { type ApprovalTextPart, splitApprovalText } from './approval-text-parts';
 
 export interface ApprovalTextProps {
@@ -25,46 +24,89 @@ function renderParts(parts: readonly ApprovalTextPart[]) {
   );
 }
 
+function useOverflowMeasure(
+  ref: React.RefObject<HTMLElement | null>,
+  scrollToEnd = false,
+): boolean {
+  const [clipped, setClipped] = useState(false);
+
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) {
+      return;
+    }
+    if (scrollToEnd) {
+      box.scrollTop = box.scrollHeight;
+    }
+    const measure = () => {
+      const next = box.scrollHeight > box.clientHeight + 1;
+      if (next) {
+        box.setAttribute('tabindex', '0');
+      } else {
+        box.removeAttribute('tabindex');
+      }
+      setClipped((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [ref, scrollToEnd]);
+
+  return clipped;
+}
+
 export const ApprovalText = memo(function ApprovalText({
   text,
   label,
   className,
 }: ApprovalTextProps) {
   const { parts, tail, hiddenLength } = useMemo(() => splitApprovalText(text), [text]);
+  const headRef = useRef<HTMLElement | null>(null);
   const tailRef = useRef<HTMLElement | null>(null);
   const isTruncated = hiddenLength > 0;
+  const headClipped = useOverflowMeasure(headRef, false);
+  const tailClipped = useOverflowMeasure(tailRef, isTruncated);
 
-  useEffect(() => {
-    if (isTruncated && tailRef.current) {
-      const viewport = tailRef.current.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
-      if (viewport) {
-        viewport.scrollTop = viewport.scrollHeight;
-      }
-    }
-  }, [isTruncated]);
-
-  const scrollClass = cn('max-h-40 min-w-0 rounded-lg bg-muted/60 dark:bg-input/32', className);
-  const codeClass =
-    'block min-w-0 whitespace-pre-wrap wrap-anywhere px-2.5 py-2 font-mono text-2xs leading-5 text-foreground select-text';
+  const codeClass = cn(
+    'block max-h-40 min-w-0 overflow-auto whitespace-pre-wrap wrap-anywhere font-mono text-xs leading-5 text-foreground select-text [scrollbar-width:thin] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70',
+    className,
+  );
 
   return (
-    <section data-slot="approval-text" aria-label={label} className="flex min-w-0 flex-col gap-1.5">
-      <ScrollArea viewportTabIndex={0} className={scrollClass}>
-        <code data-approval-detail={isTruncated ? 'cut' : 'complete'} className={codeClass}>
-          {renderParts(parts)}
-        </code>
-      </ScrollArea>
+    <section
+      data-slot="approval-text"
+      aria-label={label}
+      className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2"
+    >
+      <code
+        ref={headRef}
+        data-approval-detail={isTruncated ? 'cut' : 'complete'}
+        className={codeClass}
+      >
+        {renderParts(parts)}
+      </code>
       {isTruncated ? (
         <>
-          <span className="block font-sans text-2xs text-warning-foreground">
-            {`… ${hiddenLength.toLocaleString()} characters hidden in the middle. Command ends with:`}
+          <span className="block font-sans text-xs text-warning-foreground">
+            {`… ${hiddenLength.toLocaleString()} characters in the middle are not shown. The text ends with:`}
           </span>
-          <ScrollArea viewportTabIndex={0} className={scrollClass}>
-            <code ref={tailRef} data-approval-detail="end" className={codeClass}>
-              {renderParts(tail)}
-            </code>
-          </ScrollArea>
+          <code ref={tailRef} data-approval-detail="end" className={codeClass}>
+            {renderParts(tail)}
+          </code>
+          {headClipped || tailClipped ? (
+            <span className="block font-sans text-xs text-warning-foreground">
+              Scroll each part to read all of it.
+            </span>
+          ) : null}
         </>
+      ) : headClipped ? (
+        <span className="block font-sans text-xs text-warning-foreground">
+          Scroll to read all of it.
+        </span>
       ) : null}
     </section>
   );

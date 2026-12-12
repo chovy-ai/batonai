@@ -12,9 +12,11 @@ import {
   TimelineMinimap,
   type TimelineMinimapItem,
   TimelineViewport,
+  TurnFoldTimelineRow,
   triggerAssistantCitationPulse,
   UserMessageBubble,
   WorkActivityGroup,
+  WorkingTimelineRow,
 } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
@@ -308,26 +310,47 @@ export const UserAndAssistantStates: Story = {
     return (
       <div className="mx-auto flex max-w-(--baton-chat-content-max-width) flex-col gap-4 bg-background p-6">
         <UserMessageBubble
-          text={LONG_USER_MESSAGE}
-          timestamp="10:15"
-          fullTimestamp="2026-12-12 10:15:00"
+          text=""
+          attachments={[
+            { id: 'only-1', name: 'architecture.svg', isImage: true, url: SAMPLE_SVG_1 },
+            { id: 'only-2', name: 'benchmark.svg', isImage: true, url: SAMPLE_SVG_2 },
+            { id: 'only-3', name: 'visual-diff.svg', isImage: true, url: SAMPLE_SVG_3 },
+          ]}
+          timestamp="10:14"
+          onPreviewImage={(_src, _alt, idx) => setLightboxIdx(idx ?? 0)}
         />
         <UserMessageBubble
-          text="Here are three screenshots for the multi-image collage and gallery lightbox."
+          text="Here are the release notes and design spec files attached above the bubble."
           attachments={[
-            { id: 'img-1', name: 'architecture.svg', isImage: true, url: SAMPLE_SVG_1 },
-            { id: 'img-2', name: 'benchmark.svg', isImage: true, url: SAMPLE_SVG_2 },
-            { id: 'img-3', name: 'visual-diff.svg', isImage: true, url: SAMPLE_SVG_3 },
+            { id: 'f1', name: 'design-spec.pdf', isImage: false, sizeBytes: 248_320, url: '#f1' },
+            { id: 'f2', name: 'benchmarks.csv', isImage: false, sizeBytes: 14_200, url: '#f2' },
           ]}
           groupedWithNext
-          timestamp="10:18"
-          onPreviewImage={(_src, _alt, idx) => setLightboxIdx(idx ?? 0)}
+          timestamp="10:15"
         />
         <UserMessageBubble
           text="Focus on the virtualization scroll anchor first."
           steered
           groupedWithPrevious
-          timestamp="10:19"
+          groupedWithNext
+          timestamp="10:16"
+        />
+        <UserMessageBubble
+          text="Second steer message continues the steer group without repeating the label."
+          steered
+          continuesSteer
+          groupedWithPrevious
+          timestamp="10:17"
+        />
+        <UserMessageBubble
+          text={LONG_USER_MESSAGE}
+          timestamp="10:18"
+          fullTimestamp="2026-12-12 10:18:00"
+        />
+        <AssistantMessageRow
+          itemId="a-streaming"
+          text="Streaming response text renders cleanly without a trailing spinner or empty toolbar placeholder."
+          streaming
         />
         <AssistantMessageRow
           itemId="a-interrupted"
@@ -357,10 +380,13 @@ export const TimelineMinimapAndFindBar: Story = {
   render: () => {
     const [query, setQuery] = useState('virtualized');
     const [activeIdx, setActiveIdx] = useState(1);
+    const [foldExpanded, setFoldExpanded] = useState(false);
     return (
-      <div className="relative flex h-96 flex-col border border-border bg-background">
+      <div className="relative flex h-[32rem] flex-col border border-border bg-background">
         <TimelineViewport
           hasOlder
+          topFadeEnabled
+          loadOlderError="Offline — showing cached turns only."
           bottomSummary="Streaming"
           labels={{
             loadOlder: 'Load earlier turns',
@@ -368,6 +394,9 @@ export const TimelineMinimapAndFindBar: Story = {
             jumpToBottom: 'Scroll to end',
           }}
           onLoadOlder={noop}
+          footerSlot={
+            <WorkingTimelineRow startedAt={new Date(Date.now() - 12_000).toISOString()} />
+          }
           overlay={
             <>
               <TimelineFindBar
@@ -395,6 +424,12 @@ export const TimelineMinimapAndFindBar: Story = {
             </>
           }
         >
+          <TurnFoldTimelineRow
+            label="Worked for 14s · 5 tool calls"
+            expanded={foldExpanded}
+            createdAt="2026-12-12T10:15:00Z"
+            onToggle={() => setFoldExpanded((v) => !v)}
+          />
           {MINIMAP_ITEMS.map((item) => (
             <div key={item.id} className="space-y-2">
               <UserMessageBubble text={item.userText ?? ''} />

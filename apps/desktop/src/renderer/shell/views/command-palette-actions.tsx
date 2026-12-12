@@ -20,6 +20,7 @@ import type { NavigateFunction } from 'react-router';
 import type { desktopMessages } from '../../desktop-i18n';
 import type { IShellService } from '../shell.interface';
 import { buildThemePaletteItems } from './command-palette-theme-items';
+import { buildPullRequestsRouteUrl } from './use-app-shell-state';
 
 export type PaletteGroup = NonNullable<WorkspaceCommandPaletteProps['groups']>[number];
 export type PaletteItem = PaletteGroup['items'][number];
@@ -76,9 +77,9 @@ export function buildActionItems(
       id: 'action:pull-requests',
       kind: 'action',
       title: t('commandOpenPullRequests'),
-      searchTerms: ['pr', 'pull', 'requests', 'github', 'review'],
+      searchTerms: ['pr', 'prs', 'pull', 'requests', 'github', 'review', 'merge', 'branch'],
       icon: <GitPullRequestArrow className="size-4" />,
-      onSelect: () => void navigate('/pulls'),
+      onSelect: () => void navigate(buildPullRequestsRouteUrl()),
     },
     {
       id: 'action:sidebar',
