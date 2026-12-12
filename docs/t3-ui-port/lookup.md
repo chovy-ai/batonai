@@ -99,12 +99,12 @@ UI-RADIUS-01 只允许 `rounded-{none,xs,sm,md,lg,xl,full}` 和 `rounded-(--bato
 
 ```tsx
 // T3
-import { ChevronDownIcon, XIcon } from "lucide-react";
-<ChevronDownIcon className="size-4" />
+import { ChevronDownIcon, XIcon } from 'lucide-react';
+<ChevronDownIcon className="size-4" />;
 
 // BatonAI
 import { ChevronDown, X } from '../../icons';
-<ChevronDown className="size-4" />
+<ChevronDown className="size-4" />;
 ```
 
 - 有的文件写的是不带 `Icon` 的名字（`X`、`Plus`、`ChevronDown`），不用改名，只改 import 的来源。
