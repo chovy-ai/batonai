@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { PopoverCreateHandle } from '../popover/popover-create-handle';
 import type { ParsedTodoItem } from '../work-activity/todo-write-parser';
-import type { ThreadDetailsCardMode } from './thread-details-card';
+import type { ThreadDetailsCardDensity, ThreadDetailsCardMode } from './thread-details-card';
 
 export type DetailsSectionId =
   | 'workspace'
@@ -35,11 +35,17 @@ export interface DetailsUsageWindow {
   readonly label: string;
   readonly usedPercent: number;
   readonly resetsAt?: string;
+  readonly paceRemainingPercent?: number;
+  readonly paceLabel?: string;
 }
 
 export interface DetailsUsageSummary {
   readonly usedTokens: number;
   readonly limitTokens?: number;
+  readonly inputTokens?: number;
+  readonly cachedInputTokens?: number;
+  readonly outputTokens?: number;
+  readonly autoCompactThreshold?: number;
   readonly model?: string;
   readonly plan?: string;
   readonly stale?: boolean;
@@ -58,6 +64,7 @@ export interface DetailsSubtaskItem {
   readonly targetId: string;
   readonly title: string;
   readonly targetName?: string;
+  readonly elapsedLabel?: string;
   readonly status:
     | 'queued'
     | 'running'
@@ -78,19 +85,30 @@ export interface ConversationDetailsPanelLabels {
   readonly copiedPath?: string;
   readonly openInEditor?: string;
   readonly relationships?: string;
+  readonly sideChats?: string;
   readonly parentConversation?: string;
   readonly forkConversation?: string;
   readonly sideConversation?: string;
   readonly subtasks: string;
   readonly previousSubtasks?: string;
   readonly openSubtasks: string;
+  readonly runningCount?: string;
   readonly waitingBadge?: string;
   readonly failedCount?: string;
+  readonly statusRunning?: string;
+  readonly statusQueued?: string;
+  readonly statusWaiting?: string;
+  readonly statusDone?: string;
+  readonly statusFailed?: string;
+  readonly statusStopped?: string;
   readonly tasks?: string;
   readonly tasksAllDone?: string;
   readonly context?: string;
   readonly contextUsedPercent?: string;
   readonly contextTokensDetail?: string;
+  readonly contextInputTokens?: string;
+  readonly contextOutputTokens?: string;
+  readonly contextAutoCompact?: string;
   readonly usage: string;
   readonly usageLimits?: string;
   readonly usageLeft?: string;
@@ -103,12 +121,16 @@ export interface ConversationDetailsPanelLabels {
   readonly noResources: string;
   readonly showMore?: string;
   readonly showLess?: string;
+  readonly loadMore?: string;
   readonly customizeSections?: string;
+  readonly chooseWhatToShow?: string;
+  readonly resetToDefault?: string;
 }
 
 export interface ConversationDetailsPanelProps {
   readonly cwd: string;
   readonly mode?: ThreadDetailsCardMode;
+  readonly density?: ThreadDetailsCardDensity;
   readonly open?: boolean;
   readonly popoverHandle?: ReturnType<typeof PopoverCreateHandle>;
   readonly popoverAnchor?: RefObject<Element | null>;
@@ -132,4 +154,5 @@ export interface ConversationDetailsPanelProps {
   readonly onLoadMoreResources?: () => void;
   readonly onRefreshUsage: () => void;
   readonly onToggleSection?: (section: DetailsSectionId, visible: boolean) => void;
+  readonly onResetSections?: () => void;
 }

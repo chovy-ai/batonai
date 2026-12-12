@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { ChevronDown, ChevronUp } from '../../icons';
 import { ThreadDetailsControl } from './thread-details-control';
+import { THREAD_DETAILS_PANEL_LABEL_CLASS } from './thread-details-styles';
 
 export interface ThreadDetailsMoreButtonProps {
   readonly expanded?: boolean;
@@ -25,7 +26,7 @@ export const ThreadDetailsMoreButton = memo(function ThreadDetailsMoreButton({
       ) : (
         <ChevronDown aria-hidden className="size-4 shrink-0" />
       )}
-      <span>{label}</span>
+      <span className={THREAD_DETAILS_PANEL_LABEL_CLASS}>{label}</span>
     </ThreadDetailsControl>
   );
 });

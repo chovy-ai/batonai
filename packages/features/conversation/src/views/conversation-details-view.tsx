@@ -14,6 +14,7 @@ import { conversationMessages } from './conversation-i18n';
 
 export interface ConversationDetailsViewProps {
   readonly mode?: ConversationDetailsPanelProps['mode'];
+  readonly density?: ConversationDetailsPanelProps['density'];
   readonly open?: boolean;
   readonly popoverHandle?: ConversationDetailsPanelProps['popoverHandle'];
   readonly popoverAnchor?: ConversationDetailsPanelProps['popoverAnchor'];
@@ -28,6 +29,7 @@ export interface ConversationDetailsViewProps {
   readonly onOpenInEditor?: (cwd: string) => void;
   readonly onOpenResource?: (item: DetailsResourceItem) => void;
   readonly onToggleSection?: ConversationDetailsPanelProps['onToggleSection'];
+  readonly onResetSections?: ConversationDetailsPanelProps['onResetSections'];
 }
 
 export const ConversationDetailsView = observer(function ConversationDetailsView(
@@ -45,6 +47,7 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
       copiedPath: t('detailsCopiedPath'),
       openInEditor: t('detailsOpenInEditor'),
       relationships: t('detailsRelationships'),
+      sideChats: t('detailsSideConversation'),
       parentConversation: t('detailsParentConversation'),
       forkConversation: t('detailsForkConversation'),
       sideConversation: t('detailsSideConversation'),
@@ -128,6 +131,7 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
     <ConversationDetailsPanel
       cwd={model.cwd}
       mode={props.mode}
+      density={props.density}
       open={props.open}
       popoverHandle={props.popoverHandle}
       popoverAnchor={props.popoverAnchor}
@@ -151,6 +155,7 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
       onLoadMoreResources={handleLoadMoreResources}
       onRefreshUsage={handleRefreshUsage}
       onToggleSection={props.onToggleSection}
+      onResetSections={props.onResetSections}
     />
   );
 });

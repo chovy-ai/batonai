@@ -11,7 +11,7 @@ import {
   PopoverTrigger,
   SharedTooltipTrigger,
 } from '@batonai/ui/components';
-import { Check, Folder, FolderPlus, Gauge } from '@batonai/ui/icons';
+import { Check, ChevronDown, Folder, FolderPlus, Gauge } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type MouseEvent, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
@@ -24,22 +24,29 @@ export interface ConversationContextStripProps {
 
 const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
+function formatCompactTokens(n: number): string {
+  if (n >= 1_000_000) {
+    return `${(n / 1_000_000).toFixed(1)}M`;
+  }
+  return n >= 1_000 ? `${Math.round(n / 1_000)}k` : String(n);
+}
+
 function formatUsage(used?: number, limit?: number) {
   if (!used || used <= 0) {
     return null;
   }
-  const fmt = (n: number) =>
-    n >= 1_000_000
-      ? `${(n / 1_000_000).toFixed(1)}M`
-      : n >= 1_000
-        ? `${Math.round(n / 1_000)}k`
-        : String(n);
-  const usedStr = fmt(used);
-  if (limit && limit > 0) {
-    const pct = Math.min(100, Math.round((used / limit) * 100));
-    return { compact: `${pct}%`, detail: `${usedStr} / ${fmt(limit)}` };
+  const usedStr = formatCompactTokens(used);
+  if (!limit || limit <= 0) {
+    return { compact: usedStr, detail: usedStr, toneClass: 'text-muted-foreground' };
   }
-  return { compact: usedStr, detail: usedStr };
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+  const toneClass =
+    pct >= 90
+      ? 'text-error-foreground'
+      : pct >= 75
+        ? 'text-warning-foreground'
+        : 'text-muted-foreground';
+  return { compact: `${pct}%`, detail: `${usedStr} / ${formatCompactTokens(limit)}`, toneClass };
 }
 
 export const ConversationContextStrip = observer(function ConversationContextStrip({
@@ -63,11 +70,7 @@ export const ConversationContextStrip = observer(function ConversationContextStr
   );
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q
-      ? projects.filter(
-          (p) => p.title.toLowerCase().includes(q) || p.path.toLowerCase().includes(q),
-        )
-      : projects;
+    return q ? projects.filter((p) => `${p.title} ${p.path}`.toLowerCase().includes(q)) : projects;
   }, [projects, query]);
   const activeProject = projects.find((p) => p.path === model.cwd);
 
@@ -79,11 +82,12 @@ export const ConversationContextStrip = observer(function ConversationContextStr
   });
   const handleSelectPathClick = usePersistCallback((e: MouseEvent<HTMLButtonElement>) => {
     const path = e.currentTarget.dataset.projectPath;
-    if (path) {
-      setDirOpen(false);
-      setQuery('');
-      void conversation.setDirectory(path);
+    if (!path) {
+      return;
     }
+    setDirOpen(false);
+    setQuery('');
+    void conversation.setDirectory(path);
   });
   const handleAddProject = usePersistCallback(() => {
     setDirOpen(false);
@@ -92,6 +96,7 @@ export const ConversationContextStrip = observer(function ConversationContextStr
 
   const usage = formatUsage(model.usage?.context?.usedTokens, model.usage?.context?.limitTokens);
   const dirLabel = activeProject?.title ?? model.cwd;
+  const dirLabelClass = activeProject ? 'truncate text-xs' : 'truncate font-mono text-xs';
 
   return (
     <>
@@ -105,12 +110,11 @@ export const ConversationContextStrip = observer(function ConversationContextStr
                     variant="ghost"
                     size="xs"
                     data-slot="context-directory-trigger"
-                    className="h-6 max-w-64 gap-1.5 rounded-md px-1.5 font-normal text-muted-foreground hover:text-foreground"
+                    className="h-6 max-w-64 gap-1.5 rounded-md px-1.5 font-normal text-foreground/70 hover:text-foreground dark:text-muted-foreground"
                   >
                     <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
-                    <span className="truncate font-mono text-xs">
-                      {dirLabel || t('draftChooseProject')}
-                    </span>
+                    <span className={dirLabelClass}>{dirLabel || t('draftChooseProject')}</span>
+                    <ChevronDown className="size-3 shrink-0 opacity-60" aria-hidden />
                   </Button>
                 }
               />
@@ -178,7 +182,7 @@ export const ConversationContextStrip = observer(function ConversationContextStr
           <SharedTooltipTrigger label={`${t('usage')}: ${usage.detail}`} side="top">
             <span
               data-slot="context-usage-indicator"
-              className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground tabular-nums"
+              className={`inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs tabular-nums ${usage.toneClass}`}
             >
               <Gauge className="size-3 shrink-0 opacity-75" aria-hidden />
               <span>{usage.compact}</span>

@@ -1,8 +1,12 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderUi } from '../../test-support/render-ui';
+import { ContextChip } from '../context-chip/context-chip';
+import { ContextChipLabel } from '../context-chip/context-chip-label';
 import { ComposerAttachButton } from './composer-attach-button';
 import { ComposerAttachments } from './composer-attachments';
+import { ComposerBanner } from './composer-banner';
+import { toComposerEditorHtml } from './composer-editor-helpers';
 import {
   detectComposerTrigger,
   formatAttachmentBytes,
@@ -11,6 +15,7 @@ import {
   shouldCollapsePaste,
   splitMentionDirectoryQuery,
 } from './composer-helpers';
+import { formatMentionDisplayLabel } from './composer-inline-mention';
 import { ComposerPrimaryActions } from './composer-primary-actions';
 import { ComposerShell } from './composer-shell';
 import { ComposerTriggerMenu } from './composer-trigger-menu';
@@ -181,5 +186,63 @@ describe('Composer helpers and components', () => {
     expect(steerBtn?.dataset.dispatchMode).toBe('steer');
     steerBtn?.click();
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders inline @file, @directory, and /skill mention pills and compact display labels', () => {
+    expect(formatMentionDisplayLabel('packages/ui/src/tokens.css', 'file')).toBe('tokens.css');
+    expect(formatMentionDisplayLabel('packages/ui/src/', 'directory')).toBe('src');
+    expect(formatMentionDisplayLabel('review', 'skill')).toBe('review');
+
+    const html = toComposerEditorHtml(
+      'Run /review on @packages/ui/src/tokens.css',
+      [{ path: 'packages/ui/src/tokens.css', kind: 'file' }],
+      ['review'],
+    );
+    expect(html).toContain('data-composer-mention="true" data-path="review" data-kind="skill"');
+    expect(html).toContain(
+      'data-composer-mention="true" data-path="packages/ui/src/tokens.css" data-kind="file"',
+    );
+  });
+
+  it('syncs trigger menu pointer highlight, alert banners, and ContextChip variants', async () => {
+    const onActiveIndexChange = vi.fn();
+    const { container } = await renderUi(
+      <div>
+        <ComposerBanner
+          variant="warning"
+          label="Context window high"
+          description="Run /compact soon"
+        />
+        <ComposerTriggerMenu
+          open={true}
+          listId="test-listbox"
+          activeIndex={0}
+          emptyLabel="No matches"
+          onActiveIndexChange={onActiveIndexChange}
+          onSelect={vi.fn()}
+          items={[
+            {
+              id: '1',
+              label: '/compact',
+              description: 'Compact',
+              badge: 'Command',
+              kind: 'command',
+            },
+            { id: '2', label: '/review', description: 'Review', badge: 'Skill', kind: 'skill' },
+          ]}
+        />
+        <ContextChip kind="pr-merged">
+          <ContextChipLabel>PR 389</ContextChipLabel>
+        </ContextChip>
+      </div>,
+    );
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('Context window high');
+    expect(container.querySelector('#test-listbox-option-1')).not.toBeNull();
+    const secondOption = container.querySelector<HTMLButtonElement>('#test-listbox-option-1');
+    act(() => {
+      secondOption?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    expect(onActiveIndexChange).toHaveBeenCalledWith(1);
   });
 });

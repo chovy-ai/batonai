@@ -11,10 +11,14 @@ const POPOVER_COLLISION_AVOIDANCE = {
   fallbackAxisSide: 'none',
 } as const;
 
+const PREVENT_INITIAL_FOCUS = () => false as const;
+
 export type ThreadDetailsCardMode = 'inline' | 'popover' | 'embedded';
+export type ThreadDetailsCardDensity = 'full' | 'compact';
 
 export interface ThreadDetailsCardProps {
   readonly mode?: ThreadDetailsCardMode;
+  readonly density?: ThreadDetailsCardDensity;
   readonly open?: boolean;
   readonly ariaLabel: string;
   readonly popoverHandle?: ReturnType<typeof PopoverCreateHandle>;
@@ -27,6 +31,7 @@ export interface ThreadDetailsCardProps {
 
 export const ThreadDetailsCard = memo(function ThreadDetailsCard({
   mode = 'embedded',
+  density = 'full',
   open = true,
   ariaLabel,
   popoverHandle,
@@ -44,6 +49,18 @@ export const ThreadDetailsCard = memo(function ThreadDetailsCard({
       return;
     }
     const handleContextMenu = (event: MouseEvent) => {
+      const target = event.target;
+      const selection = element.ownerDocument.getSelection();
+      if (
+        !(target instanceof Element) ||
+        !element.contains(target) ||
+        target.closest('input, textarea, [contenteditable], a[href]') ||
+        (selection &&
+          !selection.isCollapsed &&
+          (element.contains(selection.anchorNode) || element.contains(selection.focusNode)))
+      ) {
+        return;
+      }
       event.preventDefault();
       onContextMenuPoint({ x: event.clientX, y: event.clientY });
     };
@@ -57,7 +74,7 @@ export const ThreadDetailsCard = memo(function ThreadDetailsCard({
       data-slot="thread-details-card"
       data-thread-details-card=""
       className={cn(
-        'dropdown-glass isolate contain-paint grid max-h-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl shadow-lg shadow-scrim/15 dark:shadow-scrim/45',
+        'dropdown-glass isolate contain-paint grid max-h-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl',
         mode === 'popover' &&
           'max-h-[min(calc(100dvh-6.5rem),calc(var(--available-height,100dvh)-1rem))]',
         className,
@@ -76,6 +93,7 @@ export const ThreadDetailsCard = memo(function ThreadDetailsCard({
     return (
       <aside
         aria-label={ariaLabel}
+        data-density={density}
         data-slot="conversation-details-panel"
         data-thread-details-panel="embedded"
         className="w-(--baton-conversation-details-panel-width) shrink-0 max-h-full"
@@ -90,6 +108,7 @@ export const ThreadDetailsCard = memo(function ThreadDetailsCard({
       {mode === 'inline' && open ? (
         <aside
           aria-label={ariaLabel}
+          data-density={density}
           data-slot="conversation-details-panel"
           data-thread-details-panel="inline"
           className="absolute top-3 right-3 z-20 max-h-[calc(100%-1.5rem)] w-(--baton-conversation-details-panel-width)"
@@ -100,6 +119,7 @@ export const ThreadDetailsCard = memo(function ThreadDetailsCard({
       <PopoverPopup
         role="dialog"
         aria-label={ariaLabel}
+        initialFocus={PREVENT_INITIAL_FOCUS}
         anchor={popoverAnchor}
         align="end"
         alignOffset={4}
@@ -110,7 +130,11 @@ export const ThreadDetailsCard = memo(function ThreadDetailsCard({
         padding="none"
       >
         {mode === 'popover' ? (
-          <div data-slot="conversation-details-panel" data-thread-details-panel="popover">
+          <div
+            data-density={density}
+            data-slot="conversation-details-panel"
+            data-thread-details-panel="popover"
+          >
             {card}
           </div>
         ) : null}

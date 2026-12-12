@@ -29,7 +29,9 @@ export const ComposerBannerSurface = memo(function ComposerBannerSurface({
         'before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:border before:border-(--baton-composer-attached-outline)',
         'before:bg-(--baton-composer-attached-surface)/(--baton-glass-opacity) before:bg-linear-to-b before:from-(--baton-composer-attached-tint) before:to-(--baton-composer-attached-tint) before:backdrop-blur-(--baton-glass-blur) before:backdrop-saturate-(--baton-glass-saturation)',
         'before:shadow-composer dark:before:shadow-composer-dark',
-        !detached && 'dark:before:bg-composer-seam-above',
+        !detached &&
+          'dark:supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:before:bg-composer-seam-above',
+        'not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:bg-(--baton-composer-attached-surface)',
         className,
       )}
       {...props}

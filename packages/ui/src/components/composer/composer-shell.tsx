@@ -119,7 +119,6 @@ export const ComposerShell = memo(function ComposerShell({
       data-context-row={hasContextRow || undefined}
       className={drawerClass}
     >
-      {triggerMenu}
       {attachedDrawers}
       {editBanner ? (
         <ComposerBanner
@@ -151,6 +150,7 @@ export const ComposerShell = memo(function ComposerShell({
           </ComposerBannerSurface>
         </ComposerBannerAttachment>
       ) : null}
+      {triggerMenu}
 
       <fieldset
         data-slot="composer-main-surface"
@@ -160,8 +160,9 @@ export const ComposerShell = memo(function ComposerShell({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'relative z-10 m-0 flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border-0 p-0 shadow-composer transition-colors dark:shadow-none',
+          'relative z-10 m-0 flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border-0 p-0 shadow-composer transition-[background-color] duration-200 dark:shadow-none',
           'bg-(--baton-composer-glass-surface)/(--baton-glass-opacity) backdrop-blur-(--baton-glass-blur) backdrop-saturate-(--baton-glass-saturation)',
+          'not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:bg-(--baton-composer-glass-surface)',
           COMPOSER_SURFACE_OUTLINE_CLASS,
           'focus-within:after:border-input',
           isDragHighlighted && 'bg-accent/45 ring-1 ring-inset ring-primary/70',
@@ -169,7 +170,7 @@ export const ComposerShell = memo(function ComposerShell({
       >
         {attachments}
         {editor}
-        <div className="flex items-center justify-between gap-2 px-2.5 pt-1 pb-2">
+        <div className="flex items-center justify-between gap-2 px-2 pt-0.5 pb-2">
           <div className="flex min-w-0 flex-wrap items-center gap-1">{leadingActions}</div>
           <div className="flex shrink-0 items-center gap-1.5">
             {trailingActions}
@@ -181,14 +182,14 @@ export const ComposerShell = memo(function ComposerShell({
       {contextStrip ? (
         <div
           data-slot="composer-context-strip"
-          className="surface-glass relative flex w-full items-center justify-between gap-2 overflow-x-clip px-2 pt-2 text-xs text-muted-foreground"
+          className="group/composer-context surface-glass relative flex w-full items-center justify-between gap-2 overflow-x-clip px-2 pt-2 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
         >
           {contextStrip}
         </div>
       ) : cwd ? (
         <div
           data-slot="composer-context-strip"
-          className="surface-glass relative flex w-full items-center gap-1.5 overflow-x-clip px-2 pt-2 text-xs text-muted-foreground"
+          className="group/composer-context surface-glass relative flex w-full items-center gap-1.5 overflow-x-clip px-2 pt-2 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
         >
           <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
           <span className="truncate font-mono">{cwd}</span>

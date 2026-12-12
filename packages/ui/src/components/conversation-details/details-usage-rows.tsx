@@ -7,6 +7,7 @@ import type {
   DetailsUsageWindow,
 } from './conversation-details-types';
 import {
+  buildContextTooltipLines,
   deriveContextMetrics,
   formatResetCountdown,
   resolveContextTone,
@@ -24,35 +25,6 @@ export interface DetailsUsageRowsProps {
   readonly onRefreshUsage: () => void;
 }
 
-function renderContextTooltip(
-  usage: DetailsUsageSummary,
-  usedPercent: number | null,
-  usedCompact: string,
-  limitTokens: number | null,
-  contextLabel: string,
-  labels: ConversationDetailsPanelLabels,
-) {
-  const headline =
-    usedPercent !== null
-      ? (labels.contextUsedPercent?.replace('{used}', String(usedPercent)) ??
-        `${contextLabel}: ${usedPercent}%`)
-      : `${contextLabel}: ${usedCompact}`;
-  const detail =
-    limitTokens !== null
-      ? (labels.contextTokensDetail
-          ?.replace('{used}', usage.usedTokens.toLocaleString())
-          .replace('{limit}', limitTokens.toLocaleString()) ??
-        `${usage.usedTokens.toLocaleString()} / ${limitTokens.toLocaleString()} tokens`)
-      : null;
-  return (
-    <>
-      <span className="text-foreground">{headline}</span>
-      {detail ? <span className="text-muted-foreground">{detail}</span> : null}
-      {usage.model ? <span className="text-muted-foreground">{usage.model}</span> : null}
-    </>
-  );
-}
-
 function renderWindowRow(
   win: DetailsUsageWindow,
   usage: DetailsUsageSummary,
@@ -68,12 +40,14 @@ function renderWindowRow(
       label={win.label}
       fill={remaining}
       tone={resolveLimitTone(remaining)}
+      tick={win.paceRemainingPercent ?? null}
       value={`${remaining}%`}
       ariaValue={leftText}
       onClick={onRefreshUsage}
       tooltip={
         <>
           <span className="text-foreground">{`${win.label}: ${leftText}`}</span>
+          {win.paceLabel ? <span className="text-muted-foreground">{win.paceLabel}</span> : null}
           {usage.plan ? <span className="text-muted-foreground">{usage.plan}</span> : null}
           {resetInfo ? (
             <span className="text-muted-foreground">
@@ -106,7 +80,15 @@ export const DetailsUsageRows = memo(function DetailsUsageRows({
   const contextLabel = labels.context ?? 'Context';
   const limitsTitle = labels.usageLimits ?? labels.usage;
   const showUnavailable = usage.accountUnavailable && usage.windows.length === 0;
-  const showLimitsHeading = Boolean(usage.plan || usage.stale || usage.accountUnavailable);
+  const showLimitsHeading = Boolean(usage.stale && usage.windows.length > 0);
+  const contextTooltip = buildContextTooltipLines(
+    usage,
+    metrics.usedPercent,
+    metrics.usedCompact,
+    metrics.limitTokens,
+    contextLabel,
+    labels,
+  );
 
   return (
     <>
@@ -115,25 +97,31 @@ export const DetailsUsageRows = memo(function DetailsUsageRows({
           headingId="conversation-details-context"
           title={contextLabel}
           showHeading={false}
+          data-thread-details-compact-rows=""
         >
           <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
             <DetailsUsageRow
               label={contextLabel}
               fill={metrics.usedPercent}
               tone={resolveContextTone(metrics.usedPercent)}
+              tick={metrics.autoCompactTick}
               muted
               value={metrics.contextValue}
               ariaValue={
-                metrics.usedPercent !== null ? `${metrics.usedPercent}%` : metrics.usedCompact
+                metrics.usedPercent !== null
+                  ? `${metrics.usedPercent}% used`
+                  : `${metrics.usedCompact} tokens used`
               }
-              tooltip={renderContextTooltip(
-                usage,
-                metrics.usedPercent,
-                metrics.usedCompact,
-                metrics.limitTokens,
-                contextLabel,
-                labels,
-              )}
+              tooltip={
+                <>
+                  <span className="text-foreground">{contextTooltip.headline}</span>
+                  {contextTooltip.details.map((line) => (
+                    <span key={line} className="text-muted-foreground">
+                      {line}
+                    </span>
+                  ))}
+                </>
+              }
             />
           </div>
         </ThreadDetailsSection>
@@ -144,6 +132,7 @@ export const DetailsUsageRows = memo(function DetailsUsageRows({
           headingId="conversation-details-limits"
           title={limitsTitle}
           showHeading={showLimitsHeading}
+          data-thread-details-compact-rows=""
           actions={
             <SharedTooltipTrigger label={labels.refreshUsage} side="left">
               <ThreadDetailsControl

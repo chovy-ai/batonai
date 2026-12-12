@@ -37,6 +37,7 @@ export function useComposerTriggers(
 ) {
   const [trigger, setTrigger] = useState<ComposerTriggerState | undefined>(undefined);
   const [options, setOptions] = useState<readonly ComposerTriggerOption[]>([]);
+  const [knownSkillNames, setKnownSkillNames] = useState<readonly string[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -57,6 +58,7 @@ export function useComposerTriggers(
           if (cancelled) {
             return;
           }
+          setKnownSkillNames(skills.map((skill) => skill.name));
           const builtins: ComposerTriggerOption[] = [
             {
               id: 'cmd:compact',
@@ -81,8 +83,10 @@ export function useComposerTriggers(
             kind: 'skill',
           }));
           setOptions(
-            [...builtins, ...skillOptions].filter((item) =>
-              item.label.toLowerCase().includes(query),
+            [...builtins, ...skillOptions].filter(
+              (item) =>
+                item.label.toLowerCase().includes(query) ||
+                (item.description?.toLowerCase().includes(query) ?? false),
             ),
           );
           setActiveIndex(0);
@@ -113,12 +117,19 @@ export function useComposerTriggers(
                 );
               })
               .slice(0, 20)
-              .map((entry) => ({
-                id: `path:${entry.path}`,
-                label: entry.path,
-                badge: entry.kind === 'directory' ? labels.folderBadge : undefined,
-                kind: entry.kind,
-              })),
+              .map((entry) => {
+                const slashIdx = entry.path.lastIndexOf('/');
+                const leaf = slashIdx >= 0 ? entry.path.slice(slashIdx + 1) : entry.path;
+                const parentDir = slashIdx > 0 ? entry.path.slice(0, slashIdx) : undefined;
+                return {
+                  id: `path:${entry.path}`,
+                  label: leaf,
+                  value: entry.path,
+                  description: parentDir,
+                  badge: entry.kind === 'directory' ? labels.folderBadge : undefined,
+                  kind: entry.kind,
+                };
+              }),
           );
           setActiveIndex(0);
         })
@@ -159,8 +170,9 @@ export function useComposerTriggers(
       return;
     }
     if (option.kind === 'file' || option.kind === 'directory') {
-      sessionBase.addPath(sessionKey, { path: option.label, kind: option.kind });
-      const nextText = replaceComposerTrigger(model.draftText, trigger, `@${option.label} `);
+      const fullPath = option.value ?? option.label;
+      sessionBase.addPath(sessionKey, { path: fullPath, kind: option.kind });
+      const nextText = replaceComposerTrigger(model.draftText, trigger, `@${fullPath} `);
       sessionBase.setDraftText(sessionKey, nextText);
       setTrigger(undefined);
       return;
@@ -201,8 +213,10 @@ export function useComposerTriggers(
     trigger,
     setTrigger,
     options,
+    knownSkillNames,
     loading,
     activeIndex,
+    setActiveIndex,
     handleSelectOption,
     handleNavigate,
   };

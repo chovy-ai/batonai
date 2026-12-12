@@ -1,6 +1,6 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import StarterKit from '@tiptap/starter-kit';
-import { ComposerInlineMention } from './composer-inline-mention';
+import { ComposerInlineMention, type ComposerMentionKind } from './composer-inline-mention';
 import type { ComposerSendShortcut } from './composer-primary-actions-helpers';
 
 export const COMPOSER_EDITOR_EXTENSIONS = [
@@ -32,15 +32,16 @@ export const COMPOSER_EDITOR_EXTENSIONS = [
 ];
 
 export const COMPOSER_EDITOR_ATTRIBUTES = {
+  'data-testid': 'composer-editor',
   role: 'textbox',
   'aria-multiline': 'true',
   class:
-    'min-h-[52px] max-h-52 overflow-y-auto px-4 pt-3.5 pb-2 text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
+    'composer-tiptap block min-h-12 max-h-52 overflow-y-auto text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
 };
 
 export interface ComposerMentionDescriptor {
   readonly path: string;
-  readonly kind: 'file' | 'directory';
+  readonly kind: ComposerMentionKind;
 }
 
 const TRIGGER_KEY_MAP: Readonly<Record<string, 'up' | 'down' | 'accept' | 'close'>> = {
@@ -61,28 +62,43 @@ function escapeHtml(text: string): string {
 
 function renderInlineWithMentions(
   line: string,
-  mentionMap: ReadonlyMap<string, 'file' | 'directory'>,
+  fileMentionMap: ReadonlyMap<string, 'file' | 'directory'>,
+  skillSet: ReadonlySet<string>,
 ): string {
-  if (mentionMap.size === 0 || !line.includes('@')) {
+  if (
+    (fileMentionMap.size === 0 || !line.includes('@')) &&
+    (skillSet.size === 0 || !line.includes('/'))
+  ) {
     return escapeHtml(line);
   }
   const parts: string[] = [];
   let cursor = 0;
-  const matcher = /@([^\s@]+)/g;
+  const matcher = /(^|\s)(@([^\s@]+)|\/([^\s/]+))/g;
   for (let match = matcher.exec(line); match !== null; match = matcher.exec(line)) {
-    const token = match[1] ?? '';
-    const kind = mentionMap.get(token);
-    if (!kind) {
+    const leading = match[1] ?? '';
+    const fileToken = match[3];
+    const skillToken = match[4];
+    let resolvedKind: ComposerMentionKind | undefined;
+    let resolvedPath = '';
+    if (fileToken !== undefined) {
+      resolvedKind = fileMentionMap.get(fileToken);
+      resolvedPath = fileToken;
+    } else if (skillToken !== undefined && skillSet.has(skillToken)) {
+      resolvedKind = 'skill';
+      resolvedPath = skillToken;
+    }
+    if (!resolvedKind) {
       continue;
     }
-    const start = match.index;
-    if (start > cursor) {
-      parts.push(escapeHtml(line.slice(cursor, start)));
+    const tokenStart = match.index + leading.length;
+    if (tokenStart > cursor) {
+      parts.push(escapeHtml(line.slice(cursor, tokenStart)));
     }
+    const prefix = resolvedKind === 'skill' ? '/' : '@';
     parts.push(
-      `<span data-composer-mention="true" data-path="${escapeHtml(token)}" data-kind="${kind}">@${escapeHtml(token)}</span>`,
+      `<span data-composer-mention="true" data-path="${escapeHtml(resolvedPath)}" data-kind="${resolvedKind}">${prefix}${escapeHtml(resolvedPath)}</span>`,
     );
-    cursor = start + match[0].length;
+    cursor = match.index + match[0].length;
   }
   if (cursor < line.length) {
     parts.push(escapeHtml(line.slice(cursor)));
@@ -90,14 +106,34 @@ function renderInlineWithMentions(
   return parts.join('');
 }
 
+function buildMentionLookup(
+  mentions: readonly ComposerMentionDescriptor[],
+  skillNames: readonly string[],
+): {
+  readonly fileMentionMap: ReadonlyMap<string, 'file' | 'directory'>;
+  readonly skillSet: ReadonlySet<string>;
+} {
+  const fileMentionMap = new Map<string, 'file' | 'directory'>();
+  const skillSet = new Set<string>(skillNames);
+  for (const item of mentions) {
+    if (item.kind === 'skill') {
+      skillSet.add(item.path);
+    } else {
+      fileMentionMap.set(item.path, item.kind);
+    }
+  }
+  return { fileMentionMap, skillSet };
+}
+
 export function toComposerEditorHtml(
   value: string,
   mentions: readonly ComposerMentionDescriptor[] = [],
+  skillNames: readonly string[] = [],
 ): string {
   if (!value) {
     return '';
   }
-  const mentionMap = new Map(mentions.map((item) => [item.path, item.kind] as const));
+  const { fileMentionMap, skillSet } = buildMentionLookup(mentions, skillNames);
   const lines = value.split('\n');
   const htmlBlocks: string[] = [];
   let index = 0;
@@ -119,7 +155,7 @@ export function toComposerEditorHtml(
       htmlBlocks.push(`<pre><code${classAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
       continue;
     }
-    htmlBlocks.push(`<p>${renderInlineWithMentions(line, mentionMap)}</p>`);
+    htmlBlocks.push(`<p>${renderInlineWithMentions(line, fileMentionMap, skillSet)}</p>`);
     index += 1;
   }
   return htmlBlocks.join('');
@@ -127,7 +163,8 @@ export function toComposerEditorHtml(
 
 function serializeInlineNode(node: ProseMirrorNode): string {
   if (node.type.name === 'composerMention') {
-    return `@${String(node.attrs.path ?? '')}`;
+    const path = String(node.attrs.path ?? '');
+    return node.attrs.kind === 'skill' ? `/${path}` : `@${path}`;
   }
   if (node.type.name === 'hardBreak') {
     return '\n';
@@ -196,7 +233,7 @@ export function serializeComposerDoc(doc: ProseMirrorNode): string {
 export function collectMentionPaths(doc: ProseMirrorNode): string[] {
   const paths: string[] = [];
   doc.descendants((node) => {
-    if (node.type.name === 'composerMention') {
+    if (node.type.name === 'composerMention' && node.attrs.kind !== 'skill') {
       const path = String(node.attrs.path ?? '');
       if (path) {
         paths.push(path);
@@ -204,6 +241,89 @@ export function collectMentionPaths(doc: ProseMirrorNode): string[] {
     }
   });
   return paths;
+}
+
+export function collectInlineTokens(doc: ProseMirrorNode): string[] {
+  const tokens: string[] = [];
+  doc.descendants((node) => {
+    if (node.type.name === 'composerMention') {
+      const path = String(node.attrs.path ?? '');
+      if (path) {
+        tokens.push(`${String(node.attrs.kind ?? 'file')}:${path}`);
+      }
+    }
+  });
+  return tokens;
+}
+
+export function syncComposerEditorDomAttributes(
+  dom: HTMLElement,
+  options: {
+    readonly placeholder: string;
+    readonly disabled: boolean;
+    readonly suggestionListId?: string;
+    readonly activeSuggestionId?: string;
+  },
+): void {
+  dom.setAttribute('aria-label', options.placeholder);
+  dom.setAttribute('aria-placeholder', options.placeholder);
+  dom.setAttribute('data-placeholder', options.placeholder);
+  if (options.disabled) {
+    dom.setAttribute('aria-readonly', 'true');
+  } else {
+    dom.removeAttribute('aria-readonly');
+  }
+  if (!options.disabled && options.suggestionListId) {
+    dom.setAttribute('aria-autocomplete', 'list');
+    dom.setAttribute('aria-haspopup', 'listbox');
+    if (options.activeSuggestionId) {
+      dom.setAttribute('aria-controls', options.suggestionListId);
+      dom.setAttribute('aria-activedescendant', options.activeSuggestionId);
+    } else {
+      dom.removeAttribute('aria-controls');
+      dom.removeAttribute('aria-activedescendant');
+    }
+  } else {
+    dom.removeAttribute('aria-autocomplete');
+    dom.removeAttribute('aria-haspopup');
+    dom.removeAttribute('aria-controls');
+    dom.removeAttribute('aria-activedescendant');
+  }
+}
+
+export function isComposerDocSynced(
+  doc: ProseMirrorNode,
+  value: string,
+  mentionPaths: readonly ComposerMentionDescriptor[],
+  skillNames: readonly string[],
+): boolean {
+  if (serializeComposerDoc(doc) !== value) {
+    return false;
+  }
+  const currentTokens = collectInlineTokens(doc);
+  const expectedSet = new Set<string>();
+  for (const item of mentionPaths) {
+    const match =
+      item.kind === 'skill' ? value.includes(`/${item.path}`) : value.includes(`@${item.path}`);
+    if (match) {
+      expectedSet.add(`${item.kind}:${item.path}`);
+    }
+  }
+  for (const name of skillNames) {
+    if (value.includes(`/${name}`)) {
+      expectedSet.add(`skill:${name}`);
+    }
+  }
+  const currentSet = new Set(currentTokens);
+  if (currentSet.size !== expectedSet.size) {
+    return false;
+  }
+  for (const token of expectedSet) {
+    if (!currentSet.has(token)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export interface ComposerKeyDownContext {
@@ -243,6 +363,33 @@ function handleEnterKey(ctx: ComposerKeyDownContext): boolean {
   if (shouldSend) {
     event.preventDefault();
     onSubmit();
+    return true;
+  }
+  return false;
+}
+
+export function handleComposerPasteEvent(
+  event: ClipboardEvent,
+  options: {
+    readonly onPasteFiles?: (files: readonly File[]) => void;
+    readonly onPasteLargeText?: (text: string) => void;
+    readonly shouldCollapse: (text: string) => boolean;
+  },
+): boolean {
+  const clipboard = event.clipboardData;
+  if (!clipboard) {
+    return false;
+  }
+  const files = Array.from(clipboard.files ?? []);
+  if (files.length > 0 && options.onPasteFiles) {
+    event.preventDefault();
+    options.onPasteFiles(files);
+    return true;
+  }
+  const text = clipboard.getData('text/plain');
+  if (text && options.shouldCollapse(text) && options.onPasteLargeText) {
+    event.preventDefault();
+    options.onPasteLargeText(text);
     return true;
   }
   return false;

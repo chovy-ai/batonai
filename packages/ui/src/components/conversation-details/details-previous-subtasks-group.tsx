@@ -1,4 +1,4 @@
-import { type MouseEvent, memo, useState } from 'react';
+import { type MouseEvent, memo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Bot, ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
@@ -7,6 +7,7 @@ import type {
   ConversationDetailsPanelLabels,
   DetailsSubtaskItem,
 } from './conversation-details-types';
+import { DetailsSubtaskRow } from './details-subtask-row';
 import { ThreadDetailsControl } from './thread-details-control';
 import { ThreadDetailsMoreButton } from './thread-details-more-button';
 import {
@@ -15,8 +16,8 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from './thread-details-styles';
 
-const PREVIOUS_INITIAL_COUNT = 5;
-const PREVIOUS_PAGE_COUNT = 10;
+const PREVIOUS_INITIAL_COUNT = 6;
+const PREVIOUS_PAGE_COUNT = 12;
 
 export interface DetailsPreviousSubtasksGroupProps {
   readonly subtasks: readonly DetailsSubtaskItem[];
@@ -31,17 +32,25 @@ export const DetailsPreviousSubtasksGroup = memo(function DetailsPreviousSubtask
 }: DetailsPreviousSubtasksGroupProps) {
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PREVIOUS_INITIAL_COUNT);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const visible = subtasks.slice(0, limit);
+  const hiddenCount = subtasks.length - visible.length;
 
   const handleToggle = usePersistCallback(() => setOpen((prev) => !prev));
-  const handleShowMore = usePersistCallback(() => setLimit((count) => count + PREVIOUS_PAGE_COUNT));
+  const handleShowMore = usePersistCallback(() => {
+    const exhausting = hiddenCount <= PREVIOUS_PAGE_COUNT;
+    setLimit((count) => count + PREVIOUS_PAGE_COUNT);
+    if (exhausting) {
+      listRef.current?.focus({ preventScroll: true });
+    }
+  });
 
   if (subtasks.length === 0) {
     return null;
   }
 
   const failedCount = subtasks.filter((item) => item.status === 'failed').length;
-  const visible = subtasks.slice(0, limit);
-  const hiddenCount = subtasks.length - visible.length;
   const nextPageSize = Math.min(hiddenCount, PREVIOUS_PAGE_COUNT);
 
   return (
@@ -71,18 +80,19 @@ export const DetailsPreviousSubtasksGroup = memo(function DetailsPreviousSubtask
         />
       </ThreadDetailsControl>
       {open ? (
-        <div className="flex flex-col gap-0.5 pl-2">
-          {visible.map((task) => (
-            <ThreadDetailsControl
-              key={task.taskId}
-              data-task-id={task.taskId}
-              onClick={onSubtaskClick}
-              tone={task.status === 'failed' ? 'destructive' : 'muted'}
-            >
-              <Bot aria-hidden className="size-3.5 shrink-0" />
-              <span className="min-w-0 flex-1 truncate text-xs">{task.title}</span>
-            </ThreadDetailsControl>
-          ))}
+        <>
+          <ul
+            ref={listRef}
+            tabIndex={-1}
+            aria-label={labels.previousSubtasks ?? 'Previous subtasks'}
+            className="m-0 list-none p-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+          >
+            {visible.map((task) => (
+              <li key={task.taskId} className="group relative flex h-8 items-center">
+                <DetailsSubtaskRow task={task} labels={labels} onClick={onSubtaskClick} />
+              </li>
+            ))}
+          </ul>
           {hiddenCount > 0 ? (
             <ThreadDetailsMoreButton
               label={
@@ -92,7 +102,7 @@ export const DetailsPreviousSubtasksGroup = memo(function DetailsPreviousSubtask
               onToggle={handleShowMore}
             />
           ) : null}
-        </div>
+        </>
       ) : null}
     </div>
   );

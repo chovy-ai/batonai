@@ -1,7 +1,25 @@
 import { usePersistCallback } from '@batonai/ui';
-import type { ComposerAttachmentItem, ImageLightboxItem } from '@batonai/ui/components';
+import {
+  type ComposerAttachmentItem,
+  type ComposerTriggerOption,
+  formatAttachmentBytes,
+  type ImageLightboxItem,
+} from '@batonai/ui/components';
 import { useMemo } from 'react';
 import type { ISessionBaseService, ISessionModel } from '../session-base/session-base.interface';
+
+function formatPastedAttachmentMeta(
+  text: string | undefined,
+  sizeBytes: number,
+): string | undefined {
+  if (!text) {
+    return undefined;
+  }
+  const lineCount = text.split('\n').length;
+  const linesLabel = `${lineCount}L`;
+  const sizeLabel = formatAttachmentBytes(sizeBytes);
+  return sizeLabel ? `${linesLabel} · ${sizeLabel}` : linesLabel;
+}
 
 export interface SessionComposerSubmitPayload {
   readonly text: string;
@@ -24,6 +42,14 @@ export function buildComposerLabels(t: (key: never) => string) {
       skillBadge: tr('skillBadge'),
       folderBadge: tr('folderBadge'),
     },
+    menu: {
+      filesListboxLabel: tr('filesListboxLabel'),
+      commandsListboxLabel: tr('commandsListboxLabel'),
+      loadingFiles: tr('loadingFiles'),
+      loadingSkills: tr('loadingSkills'),
+      noMatchingFiles: tr('noMatchingFiles'),
+      noMatchingCommands: tr('noMatchingCommands'),
+    },
     primary: {
       send: tr('send'),
       stop: tr('stop'),
@@ -34,6 +60,33 @@ export function buildComposerLabels(t: (key: never) => string) {
       steerTooltip: tr('steerTooltip'),
       queueTooltip: tr('queueTooltip'),
     },
+  };
+}
+
+export function buildComposerTriggerMenuProps(
+  listId: string,
+  triggers: {
+    readonly trigger: { readonly kind: 'mention' | 'command' } | undefined;
+    readonly options: readonly ComposerTriggerOption[];
+    readonly activeIndex: number;
+    readonly loading: boolean;
+    readonly setActiveIndex: (index: number) => void;
+    readonly handleSelectOption: (option: ComposerTriggerOption) => void;
+  },
+  labels: ReturnType<typeof buildComposerLabels>['menu'],
+) {
+  const isCommand = triggers.trigger?.kind === 'command';
+  return {
+    open: triggers.trigger !== undefined,
+    listId,
+    items: triggers.options,
+    activeIndex: triggers.activeIndex,
+    loading: triggers.loading,
+    ariaLabel: isCommand ? labels.commandsListboxLabel : labels.filesListboxLabel,
+    loadingLabel: isCommand ? labels.loadingSkills : labels.loadingFiles,
+    emptyLabel: isCommand ? labels.noMatchingCommands : labels.noMatchingFiles,
+    onActiveIndexChange: triggers.setActiveIndex,
+    onSelect: triggers.handleSelectOption,
   };
 }
 
@@ -137,18 +190,21 @@ export function useSessionComposerActions(
     if (!model) {
       return [];
     }
-    const uploaded: ComposerAttachmentItem[] = model.attachments.map((file) => ({
-      id: file.fileId,
-      name: file.name,
-      kind: model.pastedFileIds.includes(file.fileId)
-        ? 'pasted'
-        : file.mimeType.startsWith('image/')
-          ? 'image'
-          : 'file',
-      previewUrl: file.mimeType.startsWith('image/') ? sessionBase.fileUrl(file.fileId) : undefined,
-      sizeBytes: file.size,
-      pastedText: model.pastedTextByFileId[file.fileId],
-    }));
+    const uploaded: ComposerAttachmentItem[] = model.attachments.map((file) => {
+      const isPasted = model.pastedFileIds.includes(file.fileId);
+      const pastedText = model.pastedTextByFileId[file.fileId];
+      return {
+        id: file.fileId,
+        name: file.name,
+        kind: isPasted ? 'pasted' : file.mimeType.startsWith('image/') ? 'image' : 'file',
+        previewUrl: file.mimeType.startsWith('image/')
+          ? sessionBase.fileUrl(file.fileId)
+          : undefined,
+        meta: isPasted ? formatPastedAttachmentMeta(pastedText, file.size) : undefined,
+        sizeBytes: file.size,
+        pastedText,
+      };
+    });
     const pending: ComposerAttachmentItem[] = model.pendingUploads.map((item) => ({
       id: item.id,
       name: item.name,

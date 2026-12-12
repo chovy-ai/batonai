@@ -11,7 +11,7 @@ import {
   type ImageLightboxItem,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useId, useMemo } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import { SessionComposerCitationChip } from './session-composer-citation-chip';
@@ -21,6 +21,7 @@ import { useComposerTriggers } from './use-composer-triggers';
 import {
   buildComposerLabels,
   buildComposerPrimaryActions,
+  buildComposerTriggerMenuProps,
   type SessionComposerPreferences,
   type SessionComposerSubmitPayload,
   useSessionComposerActions,
@@ -72,8 +73,8 @@ export const SessionComposer = observer(function SessionComposer({
   const model = sessionBase.session(sessionKey);
   const labels = useMemo(() => buildComposerLabels(t as unknown as (key: never) => string), [t]);
 
-  const { trigger, setTrigger, options, loading, activeIndex, handleSelectOption, handleNavigate } =
-    useComposerTriggers(sessionBase, sessionKey, labels.trigger);
+  const suggestionListId = useId();
+  const triggers = useComposerTriggers(sessionBase, sessionKey, labels.trigger);
   const actions = useSessionComposerActions(
     sessionBase,
     sessionKey,
@@ -111,6 +112,11 @@ export const SessionComposer = observer(function SessionComposer({
         onAlternateSubmit: actions.handleAlternateSubmit,
         onInterrupt: actions.handleInterrupt,
       });
+  const activeSuggestionId =
+    triggers.trigger && triggers.options.length > 0 && triggers.activeIndex >= 0
+      ? `${suggestionListId}-option-${triggers.activeIndex}`
+      : undefined;
+  const triggerMenuProps = buildComposerTriggerMenuProps(suggestionListId, triggers, labels.menu);
 
   return (
     <ComposerShell
@@ -121,17 +127,7 @@ export const SessionComposer = observer(function SessionComposer({
       editBanner={editBanner}
       quoteBanner={quoteBanner}
       dockedInteraction={dockedInteraction}
-      triggerMenu={
-        <ComposerTriggerMenu
-          open={trigger !== undefined}
-          items={options}
-          activeIndex={activeIndex}
-          loading={loading}
-          loadingLabel={trigger?.kind === 'command' ? t('loadingSkills') : t('loadingFiles')}
-          emptyLabel={t('noSuggestions')}
-          onSelect={handleSelectOption}
-        />
-      }
+      triggerMenu={<ComposerTriggerMenu {...triggerMenuProps} />}
       attachments={
         <>
           {model.citations.length > 0 ? (
@@ -172,15 +168,20 @@ export const SessionComposer = observer(function SessionComposer({
           sendShortcut={composerPreferences.sendShortcut}
           isEditing={Boolean(model.editingSubmissionId)}
           mentionPaths={actions.mentionPaths}
-          triggerMenuOpen={trigger !== undefined && (options.length > 0 || loading)}
+          skillNames={triggers.knownSkillNames}
+          triggerMenuOpen={
+            triggers.trigger !== undefined && (triggers.options.length > 0 || triggers.loading)
+          }
+          suggestionListId={suggestionListId}
+          activeSuggestionId={activeSuggestionId}
           onChange={actions.handleChange}
           onSubmit={actions.handleSubmit}
           onAlternateSubmit={model.isRunning ? actions.handleAlternateSubmit : undefined}
           onRecallLatest={actions.handleRecallLatest}
           onCancelEdit={actions.handleCancelEdit}
           onMentionPathsChange={actions.handleMentionPathsChange}
-          onTriggerChange={setTrigger}
-          onTriggerNavigate={handleNavigate}
+          onTriggerChange={triggers.setTrigger}
+          onTriggerNavigate={triggers.handleNavigate}
           onPasteLargeText={actions.handlePasteLargeText}
           onPasteFiles={actions.handleSelectFiles}
         />

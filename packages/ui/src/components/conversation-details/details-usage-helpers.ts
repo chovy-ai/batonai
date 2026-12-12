@@ -1,4 +1,7 @@
-import type { DetailsUsageSummary } from './conversation-details-types';
+import type {
+  ConversationDetailsPanelLabels,
+  DetailsUsageSummary,
+} from './conversation-details-types';
 import type { DetailsUsageTone } from './details-usage-row';
 
 export function formatCompactTokens(count: number): string {
@@ -60,8 +63,66 @@ export function deriveContextMetrics(usage: DetailsUsageSummary) {
     limitTokens !== null
       ? Math.max(0, Math.min(100, Math.round((usage.usedTokens / limitTokens) * 100)))
       : null;
+  const threshold = usage.autoCompactThreshold ?? null;
+  const autoCompactTick =
+    limitTokens !== null && threshold !== null && threshold > 0 && threshold < limitTokens
+      ? (threshold / limitTokens) * 100
+      : null;
   const usedCompact = formatCompactTokens(usage.usedTokens);
   const contextValue =
     limitTokens !== null ? `${usedCompact} / ${formatCompactTokens(limitTokens)}` : usedCompact;
-  return { limitTokens, hasContext, usedPercent, usedCompact, contextValue };
+  return {
+    limitTokens,
+    hasContext,
+    usedPercent,
+    autoCompactTick,
+    usedCompact,
+    contextValue,
+  };
+}
+
+export function buildContextTooltipLines(
+  usage: DetailsUsageSummary,
+  usedPercent: number | null,
+  usedCompact: string,
+  limitTokens: number | null,
+  contextLabel: string,
+  labels: ConversationDetailsPanelLabels,
+): { readonly headline: string; readonly details: readonly string[] } {
+  const headline =
+    usedPercent !== null
+      ? (labels.contextUsedPercent?.replace('{used}', String(usedPercent)) ??
+        `${contextLabel}: ${usedPercent}% used`)
+      : `${contextLabel}: ${usedCompact}`;
+  const details: string[] = [];
+  if (limitTokens !== null) {
+    details.push(
+      labels.contextTokensDetail
+        ?.replace('{used}', usage.usedTokens.toLocaleString())
+        .replace('{limit}', limitTokens.toLocaleString()) ??
+        `${usage.usedTokens.toLocaleString()} of ${limitTokens.toLocaleString()} tokens`,
+    );
+  }
+  if (usage.inputTokens != null) {
+    details.push(
+      usage.cachedInputTokens != null && usage.cachedInputTokens > 0
+        ? `Input: ${usage.inputTokens.toLocaleString()}, ${usage.cachedInputTokens.toLocaleString()} cached`
+        : `Input: ${usage.inputTokens.toLocaleString()}`,
+    );
+  }
+  if (usage.outputTokens != null) {
+    details.push(`Output: ${usage.outputTokens.toLocaleString()}`);
+  }
+  if (usage.autoCompactThreshold != null && usage.autoCompactThreshold > 0) {
+    details.push(
+      labels.contextAutoCompact?.replace(
+        '{threshold}',
+        formatCompactTokens(usage.autoCompactThreshold),
+      ) ?? `Auto-compacts near ${formatCompactTokens(usage.autoCompactThreshold)}`,
+    );
+  }
+  if (usage.model) {
+    details.push(usage.model);
+  }
+  return { headline, details };
 }
