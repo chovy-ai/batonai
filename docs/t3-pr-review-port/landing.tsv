@@ -1,0 +1,205 @@
+source_path	module	kind	action	wave	target_path	notes
+LICENSE	meta	license	reference	二-4	-	Upstream MIT license reference; removed in wave 2-4
+apps/web/src/components/AnimatedWidth.tsx	C3	source	drop	二-3a	-	CSS width transitions via Tailwind
+apps/web/src/components/DiffPanelShell.tsx	G6	source	rewrite	二-3d	packages/ui/src/components/code-review/	Integrated into code-review layout
+apps/web/src/components/DiffWorkerPoolProvider.tsx	G6	source	rewrite	二-2	packages/ui/src/components/code-review/diff-worker-pool-provider.tsx	Worker pool provider using @pierre/diffs/worker/worker.js?worker
+apps/web/src/components/RelativeTime.tsx	C3	source	rewrite	二-3a	packages/ui/src/components/pull-request/relative-time.tsx	Relative time display
+apps/web/src/components/diffs/DiffCommentAnnotation.browser.test.tsx	G6	test	rewrite	二-3d	packages/ui/src/components/code-review/diff-comment-annotation.test.tsx	Unit test
+apps/web/src/components/diffs/DiffCommentAnnotation.tsx	G6	source	rewrite	二-3d	packages/ui/src/components/code-review/diff-comment-annotation.tsx	Inline comment form with Mod+Enter
+apps/web/src/components/diffs/DiffFileTree.browser.test.tsx	G6	test	rewrite	二-3d	packages/ui/src/components/code-review/code-review-file-tree.test.tsx	Unit test for CodeReviewFileTree
+apps/web/src/components/diffs/DiffFileTree.tsx	G6	source	rewrite	二-3d	packages/ui/src/components/code-review/code-review-file-tree.tsx	File tree using @pierre/trees
+apps/web/src/components/diffs/StyledDiffCodeView.browser.test.tsx	G6	test	rewrite	二-2	packages/ui/src/components/code-review/code-review-view.test.tsx	Unit test for CodeReviewView
+apps/web/src/components/diffs/StyledDiffCodeView.tsx	G6	source	rewrite	二-2	packages/ui/src/components/code-review/code-review-view.tsx	Virtualized @pierre/diffs wrapper
+apps/web/src/components/diffs/commentSubmitShortcut.ts	G6	source	rewrite	二-3d	packages/ui/src/components/code-review/comment-submit-shortcut.ts	Mod+Enter helper
+apps/web/src/components/diffs/diffFileTree.logic.test.ts	G6	test	rewrite	二-3d	packages/ui/src/components/code-review/code-review-file-tree-logic.test.ts	Unit test
+apps/web/src/components/diffs/diffFileTree.logic.ts	G6	source	rewrite	二-3d	packages/ui/src/components/code-review/code-review-file-tree-logic.ts	File tree grouping & filtering
+apps/web/src/components/diffs/diffHeaderClick.ts	G6	source	rewrite	二-2	packages/ui/src/components/code-review/diff-header-click.ts	Header click detection
+apps/web/src/components/diffs/useCodeViewFileReveal.test.ts	G6	test	rewrite	二-2	packages/ui/src/components/code-review/code-review-view.test.tsx	Covered in code-review tests
+apps/web/src/components/diffs/useCodeViewFileReveal.ts	G6	source	rewrite	二-2	packages/ui/src/components/code-review/use-code-view-file-reveal.ts	File reveal helper
+apps/web/src/components/diffs/useCodeViewScrollRestore.test.ts	G6	test	rewrite	二-2	packages/ui/src/components/code-review/code-review-view.test.tsx	Covered in code-review tests
+apps/web/src/components/diffs/useCodeViewScrollRestore.ts	G6	source	rewrite	二-2	packages/ui/src/components/code-review/use-code-view-scroll-restore.ts	Scroll restoration helper
+apps/web/src/components/diffs/useHideTestFiles.ts	G6	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-service.ts	Persisted via IPullRequestPresentationDataService layout
+apps/web/src/components/pullRequest/ChangeBreakdownGrid.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/change-breakdown-stat.tsx	Code/tests/docs breakdown
+apps/web/src/components/pullRequest/PullRequestActionsMenu.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-actions-menu.tsx	Overflow actions menu
+apps/web/src/components/pullRequest/PullRequestActivityUnavailableState.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-list-empty.tsx	Activity unavailable notice
+apps/web/src/components/pullRequest/PullRequestBaseBranch.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-base-branch.tsx	Manual base branch editor
+apps/web/src/components/pullRequest/PullRequestCandidatePicker.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/candidate-picker.tsx	Reusable searchable picker
+apps/web/src/components/pullRequest/PullRequestChangeBreakdownStat.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/change-breakdown-stat.tsx	Breakdown stat pill
+apps/web/src/components/pullRequest/PullRequestChecksPopover.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/checks-popover.tsx + check-run-row.tsx + check-job-log.tsx	Checks list, rerun, job logs
+apps/web/src/components/pullRequest/PullRequestCodeTab.browser.test.tsx	G3	test	rewrite	二-3d	packages/ui/src/components/code-review/code-review-view.test.tsx	Covered by code-review & manager tests
+apps/web/src/components/pullRequest/PullRequestCodeTab.tsx	G3	source	rewrite	二-3d	packages/features/pull-request/src/views/pull-request-code-tab.tsx	Code tab view with file tree, diff, inline review
+apps/web/src/components/pullRequest/PullRequestCommentBody.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-comment-card.tsx	Comment card body & edit
+apps/web/src/components/pullRequest/PullRequestCommentForm.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-comment-form.tsx	Comment form UI
+apps/web/src/components/pullRequest/PullRequestCompactFilterMenu.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-compact-filter-menu.tsx	Compact filter menu
+apps/web/src/components/pullRequest/PullRequestComposer.tsx	G3	source	rewrite	二-3c	packages/features/pull-request/src/views/pull-request-composer.tsx	Comment / Review mode composer
+apps/web/src/components/pullRequest/PullRequestCopyableCode.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/copyable-code.tsx	Copyable branch/SHA chip
+apps/web/src/components/pullRequest/PullRequestDetailActions.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-merge-button.tsx	Merge split button + delete branch checkbox
+apps/web/src/components/pullRequest/PullRequestDetailCrumbs.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-crumbs.tsx	Detail breadcrumbs
+apps/web/src/components/pullRequest/PullRequestDetailLayout.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-detail-header.tsx + checks-status-line.tsx	Header & checks status line
+apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx	G3	source	rewrite	二-3b	packages/features/pull-request/src/views/pull-request-detail-view.tsx + packages/ui/src/components/pull-request/pull-request-detail-header.tsx	Split into detail shell view + header UI
+apps/web/src/components/pullRequest/PullRequestDiffUnavailableState.tsx	G3	source	rewrite	二-3d	packages/ui/src/components/code-review/diff-unavailable-state.tsx	Missing/oversized patch state
+apps/web/src/components/pullRequest/PullRequestEditButton.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-title-editor.tsx	Inline edit button
+apps/web/src/components/pullRequest/PullRequestGhosts.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-list-skeleton.tsx	List & detail skeletons
+apps/web/src/components/pullRequest/PullRequestLabelPicker.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/label-picker.tsx	Label selector popover
+apps/web/src/components/pullRequest/PullRequestListEmptyState.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-list-empty.tsx	Empty & no-match state
+apps/web/src/components/pullRequest/PullRequestListFilters.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-filter-menu.tsx	Split filter menus & search field
+apps/web/src/components/pullRequest/PullRequestListGroups.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-list-group.tsx	Grouped list rendering
+apps/web/src/components/pullRequest/PullRequestListRow.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-list-row.tsx	List row wrapper
+apps/web/src/components/pullRequest/PullRequestMarkdown.browser.test.tsx	G3	test	rewrite	二-2	packages/ui/src/components/pull-request/pull-request-markdown.test.tsx	Unit test
+apps/web/src/components/pullRequest/PullRequestMarkdown.tsx	G3	source	rewrite	二-2	packages/ui/src/components/pull-request/pull-request-markdown.tsx	PR markdown with alerts, emoji, task toggle
+apps/web/src/components/pullRequest/PullRequestMarkdownEditor.browser.test.tsx	G3	test	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-markdown-editor.test.tsx	Unit test
+apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-markdown-editor.tsx	Write/Preview markdown editor
+apps/web/src/components/pullRequest/PullRequestMarkdownTextarea.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-markdown-editor.tsx	Merged into markdown editor without @/# autocomplete (G17)
+apps/web/src/components/pullRequest/PullRequestMoreReplies.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-more-replies.tsx	Collapsed replies toggle
+apps/web/src/components/pullRequest/PullRequestReactions.browser.test.tsx	G3	test	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-reactions.test.tsx	Unit test
+apps/web/src/components/pullRequest/PullRequestReactions.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-reactions.tsx	Preserved component; hidden when empty (G06)
+apps/web/src/components/pullRequest/PullRequestResolveThreadButton.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/resolve-thread-button.tsx	Resolve/unresolve button
+apps/web/src/components/pullRequest/PullRequestReviewAnnotation.browser.test.tsx	G3	test	rewrite	二-3d	packages/ui/src/components/code-review/review-thread-annotation.test.tsx	Unit test
+apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx	G3	source	rewrite	二-3d	packages/ui/src/components/code-review/review-thread-annotation.tsx	Inline review thread annotation
+apps/web/src/components/pullRequest/PullRequestReviewForm.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/pull-request-review-form.tsx	Review verdict form UI
+apps/web/src/components/pullRequest/PullRequestReviewerPicker.tsx	G3	source	rewrite	二-3c	packages/ui/src/components/pull-request/reviewer-list.tsx	Read-only reviewers display (Q8)
+apps/web/src/components/pullRequest/PullRequestRow.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-list-row.tsx	PR list row display
+apps/web/src/components/pullRequest/PullRequestSpeedActions.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-row-actions.tsx	Row hover quick actions
+apps/web/src/components/pullRequest/PullRequestSummaryTab.browser.test.tsx	G3	test	rewrite	二-3c	packages/ui/src/components/pull-request/review-thread-card.test.tsx	Unit tests
+apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx	G3	source	rewrite	二-3c	packages/features/pull-request/src/views/pull-request-summary-tab.tsx + packages/ui/src/components/pull-request/review-thread-card.tsx	Summary tab view & conversation cards
+apps/web/src/components/pullRequest/PullRequestTimelineTab.browser.test.tsx	G3	test	rewrite	二-3c	packages/ui/src/components/pull-request/timeline-event-row.test.tsx	Unit tests
+apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx	G3	source	rewrite	二-3c	packages/features/pull-request/src/views/pull-request-timeline-tab.tsx + packages/ui/src/components/pull-request/timeline-event-row.tsx	Virtualized timeline via @tanstack/react-virtual
+apps/web/src/components/pullRequest/PullRequestTitleEditor.tsx	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-title-editor.tsx	Inline title editing
+apps/web/src/components/pullRequest/PullRequestsColumn.tsx	G2	source	rewrite	二-3a	packages/features/pull-request/src/views/pull-request-list-column.tsx	PR list column observer view
+apps/web/src/components/pullRequest/PullRequestsPage.tsx	G2	source	rewrite	二-3a	apps/desktop/src/renderer/shell/views/pull-requests-page.tsx + packages/features/pull-request/src/views/pull-request-list-column.tsx	Split into shell layout + list column view
+apps/web/src/components/pullRequest/PullRequestsUnavailableState.tsx	G2	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-unavailable.tsx	gh_missing / unauthenticated / no_repository states
+apps/web/src/components/pullRequest/changeRequestTerm.ts	G3	source	drop	二-3a	-	GitHub only; no MR/CR switching
+apps/web/src/components/pullRequest/cutLineNotes.ts	G3	source	rewrite	二-3d	packages/ui/src/components/code-review/diff-cut-lines.ts	Diff cut line note helpers
+apps/web/src/components/pullRequest/filesViewedStore.test.ts	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-service.test.ts	Viewed file tests
+apps/web/src/components/pullRequest/filesViewedStore.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	Local viewed files per headSha (G11)
+apps/web/src/components/pullRequest/holdLinkedNodeInView.ts	G3	source	rewrite	二-3c	packages/features/pull-request/src/views/pull-request-summary-tab.tsx	Anchor scroll helper
+apps/web/src/components/pullRequest/pullRequestCheckoutToast.ts	G3	source	drop	二-3b	-	Conversation checkout out of scope (R4)
+apps/web/src/components/pullRequest/pullRequestDetail.logic.test.ts	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.test.ts	Unit tests
+apps/web/src/components/pullRequest/pullRequestDetail.logic.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.ts	Timeline, conversation, merge/action derivations (handoffs dropped)
+apps/web/src/components/pullRequest/pullRequestDiff.logic.test.ts	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.test.ts	Unit tests
+apps/web/src/components/pullRequest/pullRequestDiff.logic.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.ts	Diff patch parsing helpers
+apps/web/src/components/pullRequest/pullRequestDiffError.test.ts	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.test.ts	Unit tests
+apps/web/src/components/pullRequest/pullRequestDiffError.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.ts	Diff error formatting
+apps/web/src/components/pullRequest/pullRequestFilesViewed.logic.test.ts	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.test.ts	Unit tests
+apps/web/src/components/pullRequest/pullRequestFilesViewed.logic.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-detail-logic.ts	Viewed progress helpers
+apps/web/src/components/pullRequest/pullRequestIcons.tsx	G3	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-status-icon.tsx	Status icons via @batonai/ui/icons
+apps/web/src/components/pullRequest/pullRequestLinkContextMenu.ts	G3	source	drop	二-3a	-	Context menu actions moved to PullRequestRowActions
+apps/web/src/components/pullRequest/pullRequestList.logic.test.ts	G2	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-list-logic.test.ts	Unit tests
+apps/web/src/components/pullRequest/pullRequestList.logic.ts	G2	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-list-logic.ts	Client-side filter, sort, involvement
+apps/web/src/components/pullRequest/pullRequestListGroups.logic.ts	G2	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-list-groups.ts	Grouping logic
+apps/web/src/components/pullRequest/pullRequestListOptions.ts	G2	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-list-logic.ts	Filter/sort option constants
+apps/web/src/components/pullRequest/pullRequestListPreferences.ts	G2	source	rewrite	二-1	packages/data-service/src/pull-request-presentation-data/impl/pull-request-presentation-data-service.ts	Persisted list preferences
+apps/web/src/components/pullRequest/pullRequestMarkdown.logic.test.ts	G3	test	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.test.ts	Unit tests
+apps/web/src/components/pullRequest/pullRequestMarkdown.logic.ts	G3	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	PR markdown preprocessing
+apps/web/src/components/pullRequest/pullRequestPresentation.tsx	G3	source	rewrite	二-3a	packages/ui/src/components/pull-request/pull-request-presentation.ts	Status/checks/review badge tones & helpers
+apps/web/src/components/pullRequest/pullRequestProjectAssignment.logic.test.ts	G3	test	drop	二-2	-	Covered by PullRequestListManager tests
+apps/web/src/components/pullRequest/pullRequestProjectAssignment.logic.ts	G3	source	drop	二-2	-	Repo resolution from FolderProject via IGitHubRepoDataService
+apps/web/src/components/pullRequest/pullRequestReviewStore.test.ts	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-service.test.ts	Pending review tests
+apps/web/src/components/pullRequest/pullRequestReviewStore.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	Pending review drafts via IPullRequestPresentationDataService
+apps/web/src/components/pullRequest/pullRequestSavedViews.test.ts	G2	test	drop	二-3a	-	Saved views out of scope (R4)
+apps/web/src/components/pullRequest/pullRequestSavedViews.ts	G2	source	drop	二-3a	-	Saved views out of scope (R4)
+apps/web/src/components/pullRequest/pullRequestSummaryScroll.logic.ts	G3	source	rewrite	二-3c	packages/features/pull-request/src/views/pull-request-summary-tab.tsx	Scroll helper
+apps/web/src/components/pullRequest/useInlineActionConfirm.browser.test.tsx	G3	test	rewrite	二-3b	packages/ui/src/components/pull-request/pull-request-actions-menu.test.tsx	Unit test
+apps/web/src/components/pullRequest/useInlineActionConfirm.ts	G3	source	rewrite	二-3b	packages/ui/src/components/pull-request/use-inline-action-confirm.ts	Inline confirm hook
+apps/web/src/components/pullRequest/usePullRequestActions.browser.test.tsx	G3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-service.test.ts	Manager command tests
+apps/web/src/components/pullRequest/usePullRequestActions.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	PullRequestManager commands (handoffs dropped)
+apps/web/src/components/pullRequest/usePullRequestDetail.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	Detail parallel fetch & 15s checks polling
+apps/web/src/components/pullRequest/usePullRequestFilesViewed.ts	G3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	Merged into PullRequestManager
+apps/web/src/components/pullRequest/usePullRequestIntentPrefetch.ts	G2	source	drop	二-3a	-	Intent prefetch replaced by PullRequestManager cache
+apps/web/src/components/pullRequest/usePullRequestListView.ts	G2	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-list-manager.ts	List manager & MobX model
+apps/web/src/hooks/useCopyToClipboard.test.ts	C3	test	rewrite	二-3b	packages/ui/src/components/pull-request/copyable-code.test.tsx	Unit tests
+apps/web/src/hooks/useCopyToClipboard.ts	C3	source	rewrite	二-3b	packages/ui/src/components/pull-request/copyable-code.tsx	Clipboard copy helper
+apps/web/src/hooks/useLiveRefresh.browser.test.tsx	C3	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-service.test.ts	Polling unit tests
+apps/web/src/hooks/useLiveRefresh.ts	C3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	15s checks polling & 60s stale refresh in manager
+apps/web/src/hooks/useLocalStorage.ts	C3	source	drop	二-1	packages/data-service/src/pull-request-presentation-data/	Replaced by IPullRequestPresentationDataService
+apps/web/src/hooks/usePullRequestChecksRefresh.ts	C3	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-manager.ts	Merged into PullRequestManager polling
+apps/web/src/hooks/useRelativeTimeState.ts	C3	source	rewrite	二-3a	packages/ui/src/components/pull-request/relative-time.tsx	Relative time ticker
+apps/web/src/hooks/useStableCallback.ts	C3	source	drop	二-2	packages/ui/src/hooks/use-persist-callback.ts	Reuse BatonAI usePersistCallback
+apps/web/src/i18n/translations/en.json	i18n	text	reference	二-0	docs/t3-pr-review-port/text.tsv	Source English copy reference
+apps/web/src/i18n/translations/zh.json	i18n	text	reference	二-0	docs/t3-pr-review-port/text.tsv	Source Chinese copy reference
+apps/web/src/lib/diffCollapse.ts	G6	source	rewrite	二-2	packages/ui/src/components/code-review/diff-collapse.ts	Collapse/expand helpers
+apps/web/src/lib/diffFileContents.test.ts	G6	test	drop	二-2	-	No context expansion
+apps/web/src/lib/diffFileContents.ts	G6	source	drop	二-2	-	Daemon has no file-at-ref content RPC (G07)
+apps/web/src/lib/diffRendering.test.ts	G6	test	rewrite	二-2	packages/ui/src/components/code-review/diff-theme.test.ts	Unit test
+apps/web/src/lib/diffRendering.ts	G6	source	rewrite	二-2	packages/ui/src/components/code-review/diff-theme.ts	BatonAI semantic diff theme tokens
+apps/web/src/lib/lruCache.test.ts	C3	test	drop	二-2	-	Covered by manager tests
+apps/web/src/lib/lruCache.ts	C3	source	drop	二-2	-	Bounded Map cache inside PullRequestManager
+apps/web/src/lib/observeIntersection.test.ts	C3	test	drop	二-2	-	Not needed
+apps/web/src/lib/observeIntersection.ts	C3	source	drop	二-2	-	Standard IntersectionObserver where needed
+apps/web/src/lib/observeResize.ts	C3	source	rewrite	二-2	packages/ui/src/components/code-review/use-code-view-scroll-restore.ts	ResizeObserver helper
+apps/web/src/lib/ownerWindow.ts	C3	source	drop	二-2	-	Single window desktop app
+apps/web/src/lib/readableSyntaxTheme.test.ts	C3	test	rewrite	二-2	packages/ui/src/components/code-review/diff-theme.test.ts	Merged into diff-theme tests
+apps/web/src/lib/readableSyntaxTheme.ts	C3	source	rewrite	二-2	packages/ui/src/components/code-review/diff-theme.ts	Merged into diff-theme
+apps/web/src/lib/syntaxHighlighting.ts	C3	source	rewrite	二-2	packages/ui/src/components/code-review/diff-theme.ts	Merged into diff-theme
+apps/web/src/lib/utils.ts	C3	source	drop	二-2	packages/ui/src/lib/cn.ts	Reuse BatonAI cn
+apps/web/src/pierre-icons.test.ts	C3	test	rewrite	二-2	packages/ui/src/components/code-review/code-review-icons.test.ts	Unit test
+apps/web/src/pierre-icons.ts	C3	source	rewrite	二-2	packages/ui/src/components/code-review/code-review-icons.ts	Diff-specific icons
+apps/web/src/pierre-tree-theme.ts	C3	source	rewrite	二-3d	packages/ui/src/components/code-review/code-review-tree-theme.ts	Tree CSS token adapter
+apps/web/src/routes/_chat.pull-requests.tsx	G2	source	rewrite	二-2	apps/desktop/src/renderer/shell/views/pull-requests-route.tsx	/pulls route & URL search sync
+apps/web/src/textDirection.test.ts	C3	test	drop	二-3c	-	Not needed
+apps/web/src/textDirection.ts	C3	source	drop	二-3c	-	Standard LTR/dir=auto
+apps/web/src/timestampFormat.test.ts	C3	test	rewrite	二-3a	packages/ui/src/components/pull-request/relative-time.test.tsx	Unit tests
+apps/web/src/timestampFormat.ts	C3	source	rewrite	二-3a	packages/ui/src/components/pull-request/relative-time-format.ts	Relative timestamp formatting
+packages/client-runtime/src/changeRequestLinks.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/changeRequestLinks.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/contractLabels.ts	pkg:client-runtime	source	drop	二-2	-	T3 client-runtime helper replaced by BatonAI equivalents
+packages/client-runtime/src/diffCount.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/code-review/diff-file-order.ts	Diff file ordering & fold logic
+packages/client-runtime/src/diffFileOrder.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/ui/src/components/code-review/diff-file-order.ts	Diff file ordering & fold logic
+packages/client-runtime/src/diffFileOrder.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/code-review/diff-file-order.ts	Diff file ordering & fold logic
+packages/client-runtime/src/githubEmojiAliases.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	PR markdown & GitHub emoji alias support
+packages/client-runtime/src/highlightingExtensions.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/code-review/diff-file-order.ts	Diff file ordering & fold logic
+packages/client-runtime/src/listFormat.ts	pkg:client-runtime	source	drop	二-2	-	T3 client-runtime helper replaced by BatonAI equivalents
+packages/client-runtime/src/markdownImages.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	PR markdown & GitHub emoji alias support
+packages/client-runtime/src/markdownImages.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	PR markdown & GitHub emoji alias support
+packages/client-runtime/src/pullRequestChecks.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestChecks.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestDiffFold.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/ui/src/components/code-review/diff-file-order.ts	Diff file ordering & fold logic
+packages/client-runtime/src/pullRequestDiffFold.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/code-review/diff-file-order.ts	Diff file ordering & fold logic
+packages/client-runtime/src/pullRequestEditing.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestEditing.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestLinkInput.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestLinkInput.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestMarkdown.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	PR markdown & GitHub emoji alias support
+packages/client-runtime/src/pullRequestMarkdown.ts	pkg:client-runtime	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	PR markdown & GitHub emoji alias support
+packages/client-runtime/src/pullRequestProjectFilter.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestQuery.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestQuery.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestReactions.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestReactions.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestReferences.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestReply.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestReviewers.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestReviewers.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestSelection.test.ts	pkg:client-runtime	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/pullRequestSelection.ts	pkg:client-runtime	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/	Pure PR query/editing/checks/selection logic
+packages/client-runtime/src/sourceControlClients.test.ts	pkg:client-runtime	test	drop	二-2	-	T3 client-runtime helper replaced by BatonAI equivalents
+packages/client-runtime/src/sourceControlClients.ts	pkg:client-runtime	source	drop	二-2	-	T3 client-runtime helper replaced by BatonAI equivalents
+packages/contracts/src/pullRequest.ts	contracts	reference	reference	二-1	packages/data-service/src/github-pull-request-data/github-pull-request-data.interface.ts	Domain types derived from daemon github.proto
+packages/shared/src/Array.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/changedFileKind.test.ts	pkg:shared	test	rewrite	二-2	packages/ui/src/components/code-review/changed-file-kind.ts	Code/tests/docs file classifier & cut lines
+packages/shared/src/changedFileKind.ts	pkg:shared	source	rewrite	二-2	packages/ui/src/components/code-review/changed-file-kind.ts	Code/tests/docs file classifier & cut lines
+packages/shared/src/composerTrigger.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/composerTrigger.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/diffCutLines.ts	pkg:shared	source	rewrite	二-2	packages/ui/src/components/code-review/changed-file-kind.ts	Code/tests/docs file classifier & cut lines
+packages/shared/src/fileLinks.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/fileLinks.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/image.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/image.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/markdownGithubAlerts.test.ts	pkg:shared	test	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	GitHub alerts & task-list checkbox edit support
+packages/shared/src/markdownGithubAlerts.ts	pkg:shared	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	GitHub alerts & task-list checkbox edit support
+packages/shared/src/markdownLinks.test.ts	pkg:shared	test	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	GitHub alerts & task-list checkbox edit support
+packages/shared/src/markdownLinks.ts	pkg:shared	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	GitHub alerts & task-list checkbox edit support
+packages/shared/src/markdownTaskEdits.ts	pkg:shared	source	rewrite	二-2	packages/ui/src/components/markdown/markdown-pr-extensions.ts	GitHub alerts & task-list checkbox edit support
+packages/shared/src/mediaPreview.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/model.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/model.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/path.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/path.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/pullRequestAnchor.test.ts	pkg:shared	test	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-anchor.ts	PR anchor parsing & formatting
+packages/shared/src/pullRequestAnchor.ts	pkg:shared	source	rewrite	二-2	packages/features/pull-request/src/pull-request/impl/pull-request-anchor.ts	PR anchor parsing & formatting
+packages/shared/src/pullRequestComposerTrigger.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/pullRequestComposerTrigger.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/textDirection.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/video.test.ts	pkg:shared	test	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+packages/shared/src/video.ts	pkg:shared	source	drop	二-2	-	Shared upstream helper not needed in BatonAI PR pages
+patches/@pierre__diffs@1.7.0-beta.4.patch	deps	reference	drop	二-4	-	Popout shadow DOM patch not needed unless stress test fails

@@ -60,6 +60,7 @@
   --color-diff-deletion: var(--baton-diff-deletion);
   --color-diff-addition-foreground: var(--baton-diff-addition-foreground);
   --color-diff-deletion-foreground: var(--baton-diff-deletion-foreground);
+  --color-pr-merged: var(--baton-pr-merged);
   --color-info-foreground: var(--baton-info-foreground);
   --color-info: var(--baton-info);
   --color-destructive-foreground: var(--baton-destructive-foreground);

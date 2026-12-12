@@ -74,6 +74,66 @@ export {
   ResponseReplyCard,
   type ResponseReplyCardProps,
 } from './components/citation/response-reply-card';
+export {
+  type ChangedFileKind,
+  type ChangedFileLineTotals,
+  classifyChangedFile,
+  isTestChangedFile,
+  type PullRequestChangeBreakdown,
+  summarizeChangedFiles,
+} from './components/code-review/changed-file-kind';
+export {
+  CodeReviewFileTree,
+  type CodeReviewFileTreeProps,
+} from './components/code-review/code-review-file-tree';
+export {
+  buildCodeReviewGitStatus,
+  buildCodeReviewTreeEntries,
+  type CodeReviewTreeEntry,
+  collectTreeDirectoryPaths,
+  mapFileStatusToGitStatus,
+} from './components/code-review/code-review-file-tree-logic';
+export {
+  CodeReviewFileViewedToggle,
+  type CodeReviewFileViewedToggleProps,
+} from './components/code-review/code-review-file-viewed-toggle';
+export {
+  CodeReviewToolbar,
+  type CodeReviewToolbarLabels,
+  type CodeReviewToolbarProps,
+} from './components/code-review/code-review-toolbar';
+export {
+  type CodeReviewAnnotation,
+  type CodeReviewLineClickEvent,
+  type CodeReviewLineSide,
+  CodeReviewView,
+  type CodeReviewViewHandle,
+  type CodeReviewViewProps,
+} from './components/code-review/code-review-view';
+export {
+  DiffCommentAnnotation,
+  type DiffCommentAnnotationProps,
+} from './components/code-review/diff-comment-annotation';
+export { sortDiffFiles } from './components/code-review/diff-file-order';
+export {
+  type CodeReviewFileInput,
+  isLineInFileDiff,
+  type ParsedCodeReviewFile,
+  parseCodeReviewFiles,
+  parseSingleFilePatch,
+} from './components/code-review/diff-patch';
+export {
+  DiffUnavailableState,
+  type DiffUnavailableStateProps,
+} from './components/code-review/diff-unavailable-state';
+export {
+  DiffWorkerPoolProvider,
+  type DiffWorkerPoolProviderProps,
+} from './components/code-review/diff-worker-pool-provider';
+export {
+  PendingReviewCommentCard,
+  type PendingReviewCommentCardProps,
+} from './components/code-review/pending-review-comment-card';
 export { Collapsible } from './components/collapsible/collapsible';
 export {
   CollapsiblePanel,
@@ -375,6 +435,10 @@ export { MarkdownFileLink } from './components/markdown/markdown-file-link';
 export { findRevealRef, MarkdownFindContext } from './components/markdown/markdown-find-context';
 export { MarkdownImage } from './components/markdown/markdown-image';
 export { MarkdownMermaidBlock } from './components/markdown/markdown-mermaid-block';
+export {
+  replaceGithubEmojiShortcodes,
+  toggleMarkdownTaskItem,
+} from './components/markdown/markdown-pr-extensions';
 export { MarkdownTable } from './components/markdown/markdown-table';
 export { Menu, Menu as DropdownMenu } from './components/menu/menu';
 export {
@@ -492,6 +556,184 @@ export { PopoverCreateHandle } from './components/popover/popover-create-handle'
 export { PopoverPopup, PopoverPopup as PopoverContent } from './components/popover/popover-popup';
 export { PopoverTitle } from './components/popover/popover-title';
 export { PopoverTrigger } from './components/popover/popover-trigger';
+export {
+  PullRequestActionsMenu,
+  type PullRequestActionsMenuLabels,
+  type PullRequestActionsMenuProps,
+} from './components/pull-request/pull-request-actions-menu';
+export {
+  PullRequestActorAvatar,
+  type PullRequestActorAvatarProps,
+} from './components/pull-request/pull-request-actor-avatar';
+export {
+  PullRequestBaseBranch,
+  type PullRequestBaseBranchProps,
+} from './components/pull-request/pull-request-base-branch';
+export {
+  type PullRequestChangeBreakdownLabels,
+  type PullRequestChangeBreakdownProps,
+  PullRequestChangeBreakdownStat,
+} from './components/pull-request/pull-request-change-breakdown';
+export {
+  PullRequestCheckRunRow,
+  type PullRequestCheckRunRowProps,
+  type PullRequestCheckRunView,
+} from './components/pull-request/pull-request-check-run-row';
+export {
+  PullRequestChecksBadge,
+  type PullRequestChecksBadgeProps,
+} from './components/pull-request/pull-request-checks-badge';
+export {
+  PullRequestChecksPopover,
+  type PullRequestChecksPopoverLabels,
+  type PullRequestChecksPopoverProps,
+} from './components/pull-request/pull-request-checks-popover';
+export {
+  PullRequestCommentCard,
+  type PullRequestCommentCardLabels,
+  type PullRequestCommentCardProps,
+} from './components/pull-request/pull-request-comment-card';
+export {
+  PullRequestComposerBar,
+  type PullRequestComposerBarLabels,
+  type PullRequestComposerBarProps,
+  type PullRequestReviewEventKind,
+} from './components/pull-request/pull-request-composer-bar';
+export {
+  PullRequestCopyableCode,
+  type PullRequestCopyableCodeProps,
+} from './components/pull-request/pull-request-copyable-code';
+export {
+  PullRequestDetailSkeleton,
+  type PullRequestDetailSkeletonProps,
+} from './components/pull-request/pull-request-detail-skeleton';
+export {
+  type PullRequestDetailTabId,
+  type PullRequestDetailTabItem,
+  PullRequestDetailTabs,
+  type PullRequestDetailTabsProps,
+} from './components/pull-request/pull-request-detail-tabs';
+export {
+  PullRequestDiffStat,
+  type PullRequestDiffStatProps,
+} from './components/pull-request/pull-request-diff-stat';
+export {
+  PullRequestDisplayMenu,
+  type PullRequestDisplayMenuLabels,
+  type PullRequestDisplayMenuProps,
+} from './components/pull-request/pull-request-display-menu';
+export {
+  PullRequestFilterMenu,
+  type PullRequestFilterMenuLabels,
+  type PullRequestFilterMenuProps,
+} from './components/pull-request/pull-request-filter-menu';
+export {
+  type PullRequestFilterChoice,
+  PullRequestFilterSubmenu,
+  type PullRequestFilterSubmenuProps,
+} from './components/pull-request/pull-request-filter-submenu';
+export {
+  PullRequestJobLogDialog,
+  type PullRequestJobLogDialogProps,
+} from './components/pull-request/pull-request-job-log-dialog';
+export {
+  PullRequestLabelChip,
+  type PullRequestLabelChipProps,
+} from './components/pull-request/pull-request-label-chip';
+export {
+  PullRequestLabelPicker,
+  type PullRequestLabelPickerLabels,
+  type PullRequestLabelPickerProps,
+} from './components/pull-request/pull-request-label-picker';
+export {
+  PullRequestListEmpty,
+  type PullRequestListEmptyProps,
+} from './components/pull-request/pull-request-list-empty';
+export {
+  PullRequestListRow,
+  type PullRequestListRowItem,
+  type PullRequestListRowLabels,
+  type PullRequestListRowProps,
+} from './components/pull-request/pull-request-list-row';
+export {
+  PullRequestListSkeleton,
+  type PullRequestListSkeletonProps,
+} from './components/pull-request/pull-request-list-skeleton';
+export {
+  type PullRequestListGroupView,
+  PullRequestListView,
+  type PullRequestListViewProps,
+} from './components/pull-request/pull-request-list-view';
+export {
+  PullRequestMarkdown,
+  type PullRequestMarkdownProps,
+} from './components/pull-request/pull-request-markdown';
+export {
+  PullRequestMarkdownEditor,
+  type PullRequestMarkdownEditorLabels,
+  type PullRequestMarkdownEditorProps,
+} from './components/pull-request/pull-request-markdown-editor';
+export {
+  PullRequestMergeButton,
+  type PullRequestMergeButtonLabels,
+  type PullRequestMergeButtonProps,
+  type PullRequestMergeMethodKind,
+} from './components/pull-request/pull-request-merge-button';
+export {
+  formatDiffCount,
+  formatRelativeTime,
+  normalizeLabelHexColor,
+  type PullRequestActorView,
+  type PullRequestChecksKind,
+  type PullRequestLabelView,
+  type PullRequestReviewKind,
+  type PullRequestStatusKind,
+} from './components/pull-request/pull-request-presentation';
+export {
+  PullRequestReviewBadge,
+  type PullRequestReviewBadgeProps,
+} from './components/pull-request/pull-request-review-badge';
+export {
+  PullRequestReviewCard,
+  type PullRequestReviewCardProps,
+} from './components/pull-request/pull-request-review-card';
+export {
+  PullRequestReviewThreadCard,
+  type PullRequestReviewThreadCardLabels,
+  type PullRequestReviewThreadCardProps,
+  type PullRequestReviewThreadCommentView,
+  type PullRequestReviewThreadView,
+} from './components/pull-request/pull-request-review-thread-card';
+export {
+  type PullRequestReviewerItem,
+  PullRequestReviewerList,
+  type PullRequestReviewerListProps,
+} from './components/pull-request/pull-request-reviewer-list';
+export {
+  PullRequestSearchField,
+  type PullRequestSearchFieldProps,
+} from './components/pull-request/pull-request-search-field';
+export {
+  PullRequestStatusIcon,
+  type PullRequestStatusIconProps,
+} from './components/pull-request/pull-request-status-icon';
+export {
+  PullRequestTimelineList,
+  type PullRequestTimelineListProps,
+} from './components/pull-request/pull-request-timeline-list';
+export {
+  PullRequestTimelineRow,
+  type PullRequestTimelineRowItem,
+  type PullRequestTimelineRowProps,
+} from './components/pull-request/pull-request-timeline-row';
+export {
+  PullRequestTitleEditor,
+  type PullRequestTitleEditorProps,
+} from './components/pull-request/pull-request-title-editor';
+export {
+  PullRequestUnavailable,
+  type PullRequestUnavailableProps,
+} from './components/pull-request/pull-request-unavailable';
 export { Radio, Radio as RadioGroupItem } from './components/radio-group/radio';
 export { RadioGroup } from './components/radio-group/radio-group';
 export { RefreshIcon } from './components/refresh-icon/refresh-icon';

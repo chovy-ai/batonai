@@ -1121,7 +1121,7 @@ export const Example = (
     },
   },
   'UI-IMPORT-01': {
-    badCount: 3,
+    badCount: 4,
     good: {
       'apps/desktop/src/renderer/screen.css': `@import "@batonai/ui/styles.css";`,
       'apps/desktop/src/renderer/screen.ts': `export { Button } from '@batonai/ui/components';`,
@@ -1133,16 +1133,19 @@ export const Example = (
     "./styles.css": "./src/styles.css"
   },
   "dependencies": {
-    "lucide-react": "1.75.0"
+    "lucide-react": "1.75.0",
+    "@pierre/diffs": "1.7.0-beta.4"
   }
 }
 `,
       'packages/ui/src/icons.ts': `export { Search } from 'lucide-react';`,
+      'packages/ui/src/diff.ts': `export { parsePatchFiles } from '@pierre/diffs';`,
     },
     bad: {
       'apps/desktop/src/renderer/screen.css': `@import "shadcn/tailwind.css";`,
       'apps/desktop/src/renderer/screen.ts': `
 export { Search } from 'lucide-react';
+export { parsePatchFiles } from '@pierre/diffs';
 export { Button } from '@batonai/ui/button';
 `,
       'packages/ui/package.json': `

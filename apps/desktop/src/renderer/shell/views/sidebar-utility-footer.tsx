@@ -10,8 +10,9 @@ import {
   SidebarMenuItem,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { Command, Moon, Sun, Undo2 } from '@batonai/ui/icons';
+import { Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
+import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService } from '../shell.interface';
 
@@ -20,7 +21,12 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const conversationList = useService(IConversationListService);
   const t = useTranslator(desktopMessages);
   const theme = useTheme();
+  const navigate = useNavigate();
+  const isPullRequestsActive = Boolean(useMatch('/pulls'));
 
+  const handleOpenPullRequests = usePersistCallback(() => {
+    void navigate('/pulls');
+  });
   const handleOpenCommandPalette = usePersistCallback(() => shell.setCommandPaletteOpen(true));
   const handleToggleTheme = usePersistCallback(() => {
     theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -41,6 +47,18 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
         <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
       ) : null}
       <SidebarMenu className="flex-row items-center gap-0.5">
+        <SidebarMenuItem className="shrink-0">
+          <SharedTooltipTrigger label={t('openPullRequests')} side="top">
+            <SidebarMenuButton
+              size="icon"
+              isActive={isPullRequestsActive}
+              aria-label={t('openPullRequests')}
+              onClick={handleOpenPullRequests}
+            >
+              <GitPullRequestArrow className="size-4" />
+            </SidebarMenuButton>
+          </SharedTooltipTrigger>
+        </SidebarMenuItem>
         <SidebarMenuItem className="shrink-0">
           <SharedTooltipTrigger
             label={t('openCommandPaletteTooltip', { shortcut: commandShortcut })}

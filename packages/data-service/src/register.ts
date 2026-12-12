@@ -9,8 +9,16 @@ import { IDelegationDataService } from './delegation-data/delegation-data.interf
 import { DelegationDataService } from './delegation-data/impl/delegation-data-service';
 import { IFileDataService } from './file-data/file-data.interface';
 import { FileDataService } from './file-data/impl/file-data-service';
+import { IGithubAuthDataService } from './github-auth-data/github-auth-data.interface';
+import { GithubAuthDataService } from './github-auth-data/impl/github-auth-data-service';
+import { IGithubPullRequestDataService } from './github-pull-request-data/github-pull-request-data.interface';
+import { GithubPullRequestDataService } from './github-pull-request-data/impl/github-pull-request-data-service';
+import { IGithubRepoDataService } from './github-repo-data/github-repo-data.interface';
+import { GithubRepoDataService } from './github-repo-data/impl/github-repo-data-service';
 import { ProviderDataService } from './provider-data/impl/provider-data-service';
 import { IProviderDataService } from './provider-data/provider-data.interface';
+import { PullRequestPresentationDataService } from './pull-request-presentation-data/impl/pull-request-presentation-data-service';
+import { IPullRequestPresentationDataService } from './pull-request-presentation-data/pull-request-presentation-data.interface';
 import { SkillDataService } from './skill-data/impl/skill-data-service';
 import { ISkillDataService } from './skill-data/skill-data.interface';
 
@@ -33,6 +41,10 @@ export const configureDataServices: DataRegistration = defineModule(
       .register(IConversationPresentationDataService, ConversationPresentationDataService)
       .register(IConversationDraftDataService, ConversationDraftDataService)
       .register(IFileDataService, FileDataService)
+      .register(IGithubAuthDataService, GithubAuthDataService)
+      .register(IGithubRepoDataService, GithubRepoDataService)
+      .register(IGithubPullRequestDataService, GithubPullRequestDataService)
+      .register(IPullRequestPresentationDataService, PullRequestPresentationDataService)
       .register(IProviderDataService, ProviderDataService)
       .register(IAgentConversationDataService, AgentConversationDataService),
 );
@@ -44,6 +56,10 @@ export const dataServiceIds = [
   IConversationPresentationDataService,
   IConversationDraftDataService,
   IFileDataService,
+  IGithubAuthDataService,
+  IGithubRepoDataService,
+  IGithubPullRequestDataService,
+  IPullRequestPresentationDataService,
   IProviderDataService,
   IAgentConversationDataService,
 ] as const;

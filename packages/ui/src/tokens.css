@@ -258,6 +258,32 @@
     var(--baton-muted-foreground)
   );
   --baton-diff-added-icon: var(--baton-success-foreground);
+  --baton-diff-separator-bg: color-mix(
+    in srgb,
+    var(--baton-code-background) 97%,
+    var(--baton-code-foreground)
+  );
+  --baton-diff-separator-hover-bg: color-mix(
+    in srgb,
+    var(--baton-code-background) 92%,
+    var(--baton-code-foreground)
+  );
+  --baton-diff-separator-fg: color-mix(
+    in srgb,
+    var(--baton-code-foreground) 50%,
+    var(--baton-code-background)
+  );
+  --baton-diff-header-hover-shadow: inset 3px 0
+    color-mix(in srgb, var(--baton-code-foreground) 24%, transparent);
+  --baton-diff-selected-line-bg: color-mix(
+    in srgb,
+    var(--baton-primary) 12%,
+    var(--baton-code-background)
+  );
+  --baton-tree-selected-bg: color-mix(in srgb, currentColor 12%, transparent);
+  --baton-tree-hover-bg: color-mix(in srgb, currentColor 7%, transparent);
+  --baton-tree-border: color-mix(in srgb, currentColor 14%, transparent);
+  --baton-pr-merged: var(--color-violet-600);
 
   @variant dark {
     color-scheme: dark;
@@ -295,6 +321,7 @@
     --baton-sidebar-row-selected: var(--baton-muted);
     --baton-sidebar-stage-fade: var(--baton-card);
     --baton-diff-modified-icon: color-mix(in srgb, var(--baton-info-foreground) 65%, transparent);
+    --baton-pr-merged: var(--color-violet-400);
   }
 }
 

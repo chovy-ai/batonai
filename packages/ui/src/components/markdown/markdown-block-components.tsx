@@ -1,7 +1,12 @@
-import { type ComponentProps, createElement, type MouseEvent, type ReactNode } from 'react';
+import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import { Link } from '../link/link';
-import { computeOrderedListStyle, extractKatexSourceFromNode } from './markdown-block-helpers';
+import {
+  computeOrderedListStyle,
+  createMarkdownInputRenderer,
+  createOffsetHeading,
+  renderMarkdownSpan,
+} from './markdown-block-helpers';
 import { MarkdownBlockquote } from './markdown-blockquote';
 import { MarkdownCodeBlock } from './markdown-code-block';
 import { MarkdownDetails } from './markdown-details';
@@ -24,6 +29,7 @@ export interface CreateMarkdownComponentsInput {
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
   readonly onRunShellCommand?: (command: string) => void;
+  readonly onToggleTask?: (taskIndex: number, checked: boolean) => void;
   readonly resolveWorkspaceImage?: (src: string) => Promise<string | undefined>;
   readonly renderMarkdownPreview: (source: string) => ReactNode;
   readonly handleHashLink: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -41,25 +47,19 @@ export function createMarkdownComponents(input: CreateMarkdownComponentsInput): 
     onOpenLink,
     onPreviewImage,
     onRunShellCommand,
+    onToggleTask,
     resolveWorkspaceImage,
     renderMarkdownPreview,
     handleHashLink,
   } = input;
 
-  const heading =
-    (level: 1 | 2 | 3 | 4 | 5 | 6) =>
-    ({ children, ...rest }: ComponentProps<'h1'>) => {
-      const lvl = headingLevelOffset > 0 ? Math.min(6, level + headingLevelOffset) : undefined;
-      return createElement(`h${level}`, lvl ? { ...rest, 'aria-level': lvl } : rest, children);
-    };
-
   return {
-    h1: heading(1),
-    h2: heading(2),
-    h3: heading(3),
-    h4: heading(4),
-    h5: heading(5),
-    h6: heading(6),
+    h1: createOffsetHeading(1, headingLevelOffset),
+    h2: createOffsetHeading(2, headingLevelOffset),
+    h3: createOffsetHeading(3, headingLevelOffset),
+    h4: createOffsetHeading(4, headingLevelOffset),
+    h5: createOffsetHeading(5, headingLevelOffset),
+    h6: createOffsetHeading(6, headingLevelOffset),
     ol: ({ start, children, style, ...rest }) => (
       <ol start={start} style={computeOrderedListStyle(start, children, style)} {...rest}>
         {children}
@@ -157,39 +157,8 @@ export function createMarkdownComponents(input: CreateMarkdownComponentsInput): 
           onPreviewImage={onPreviewImage}
         />
       ) : null,
-    input: ({ type, checked, 'aria-label': ariaLabel, ...rest }: ComponentProps<'input'>) => {
-      if (type === 'checkbox') {
-        return (
-          <input
-            type="checkbox"
-            checked={checked}
-            aria-label={ariaLabel ?? (checked ? 'Completed task' : 'Incomplete task')}
-            {...rest}
-          />
-        );
-      }
-      return <input type={type} checked={checked} aria-label={ariaLabel} {...rest} />;
-    },
-    span: ({ className: spanClass, children, node, ...rest }) => {
-      if (spanClass?.includes('katex')) {
-        const tex = extractKatexSourceFromNode(node);
-        return (
-          <span
-            className={spanClass}
-            data-markdown-math="true"
-            data-markdown-copy={tex ? `$${tex}$` : undefined}
-            {...rest}
-          >
-            {children}
-          </span>
-        );
-      }
-      return (
-        <span className={spanClass} {...rest}>
-          {children}
-        </span>
-      );
-    },
+    input: createMarkdownInputRenderer(onToggleTask),
+    span: renderMarkdownSpan,
     details: ({ children, open, dir }: ComponentProps<'details'> & { children?: ReactNode }) => (
       <MarkdownDetails open={open} dir={dir}>
         {children}

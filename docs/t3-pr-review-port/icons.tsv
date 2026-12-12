@@ -1,0 +1,82 @@
+export_as	kind	lucide	in_baton_icons	files	modules
+ArrowDownUp	icon	ArrowDownUpIcon	no	3	G2 G3
+ArrowLeft	icon	ArrowLeftIcon	yes	4	G2 G3
+ArrowUpRight	icon	ArrowUpRightIcon	yes	1	G3
+BookOpen	icon	BookOpenIcon	no	1	G3
+CalendarArrowDown	icon	CalendarArrowDownIcon	no	1	G2
+CalendarArrowUp	icon	CalendarArrowUpIcon	no	1	G2
+Check	icon	CheckIcon	yes	4	G3
+ChevronDown	icon	ChevronDownIcon	yes	5	G2 G3
+ChevronRight	icon	ChevronRightIcon	yes	3	G2 G3
+ChevronsDownUp	icon	ChevronsDownUpIcon	no	2	G3 G6
+ChevronsUpDown	icon	ChevronsUpDownIcon	yes	2	G3 G6
+Circle	icon	CircleIcon	yes	1	G3
+CircleCheck	icon	CircleCheckIcon	yes	5	G2 G3
+CircleDashed	icon	CircleDashedIcon	yes	2	G2 G3
+CircleDot	icon	CircleDotIcon	yes	3	G3
+CircleSlash	icon	CircleSlashIcon	no	2	G2 G3
+CircleX	icon	CircleXIcon	yes	2	G2 G3
+Clock	icon	ClockIcon	yes	1	G2
+Columns2	icon	Columns2Icon	no	1	G3
+Copy	icon	CopyIcon	yes	1	G3
+Ellipsis	icon	EllipsisIcon	yes	1	G2
+ExternalLink	icon	ExternalLinkIcon	yes	6	G2 G3
+Eye	icon	EyeIcon	yes	2	G2
+EyeOff	icon	EyeOffIcon	yes	1	G2
+FileCode2	icon	FileCode2Icon	no	1	G3
+FileDiff	icon	FileDiffIcon	yes	2	G3
+FlaskConicalOff	icon	FlaskConicalOffIcon	no	1	G3
+FolderGit2	icon	FolderGit2Icon	yes	2	G2 G3
+FolderTree	icon	FolderTreeIcon	no	1	G3
+GitBranch	icon	GitBranchIcon	yes	1	G3
+GitCommitHorizontal	icon	GitCommitHorizontalIcon	no	2	G3
+GitMerge	icon	GitMergeIcon	no	1	G3
+GitPullRequestArrow	icon	GitPullRequestArrowIcon	no	1	G3
+GitPullRequestClosed	icon	GitPullRequestClosedIcon	no	1	G3
+GitPullRequestDraft	icon	GitPullRequestDraftIcon	no	1	G3
+Hammer	icon	HammerIcon	yes	3	G3
+Info	icon	InfoIcon	yes	1	G3
+Layers	icon	LayersIcon	no	5	G2 G3
+Link	icon	LinkIcon	yes	1	G3
+Link2	icon	Link2Icon	no	1	G3
+ListChecks	icon	ListChecksIcon	yes	1	G2
+ListFilter	icon	ListFilterIcon	no	2	G2 G3
+Lock	icon	LockIcon	yes	1	G3
+Lucide	icon	LucideIcon	no	1	G2
+Maximize2	icon	Maximize2Icon	yes	1	G2
+MessageCircle	icon	MessageCircle	yes	1	G6
+MessageCircleQuestion	icon	MessageCircleQuestionIcon	yes	1	G3
+MessageSquare	icon	MessageSquareIcon	yes	6	G3
+MessageSquareOff	icon	MessageSquareOffIcon	no	1	G3
+MessageSquarePlus	icon	MessageSquarePlusIcon	yes	3	G3
+Minimize2	icon	Minimize2Icon	yes	1	G2
+MoreHorizontal	icon	MoreHorizontalIcon	yes	1	G3
+OctagonX	icon	OctagonXIcon	no	1	G3
+PanelRight	icon	PanelRightIcon	yes	2	G2 G3
+Paperclip	icon	PaperclipIcon	yes	1	G3
+PenLine	icon	PenLineIcon	yes	2	G2
+Pencil	icon	PencilIcon	yes	1	G3
+Pilcrow	icon	PilcrowIcon	no	1	G3
+Play	icon	PlayIcon	yes	1	G3
+Plug2	icon	Plug2Icon	no	2	G2
+Plus	icon	PlusIcon	yes	1	G2
+RotateCcw	icon	RotateCcwIcon	yes	1	G3
+Rows3	icon	Rows3Icon	no	1	G3
+ScrollText	icon	ScrollTextIcon	no	1	G3
+Search	icon	SearchIcon	yes	4	G2
+Send	icon	SendIcon	no	1	G3
+Settings2	icon	Settings2Icon	yes	1	G3
+SmilePlus	icon	SmilePlusIcon	no	1	G3
+Tag	icon	TagIcon	no	4	G2 G3
+TextWrap	icon	TextWrapIcon	no	1	G3
+Trash2	icon	Trash2 Trash2Icon	yes	4	G3 G6
+TriangleAlert	icon	TriangleAlertIcon	yes	5	G3
+Unlink2	icon	Unlink2Icon	no	1	G3
+UserCheck	icon	UserCheckIcon	no	1	G3
+UserLock	icon	UserLockIcon	no	1	G2
+UserPlus	icon	UserPlusIcon	no	2	G2 G3
+UserRound	icon	UserRoundIcon	yes	2	G2 G3
+UserRoundX	icon	UserRoundXIcon	no	1	G3
+Users	icon	UsersIcon	no	3	G2 G3
+X	icon	XIcon	no	1	G3
+XCircle	icon	XCircleIcon	no	1	G3
