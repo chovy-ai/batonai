@@ -1,0 +1,217 @@
+import type { ConversationEvent, IFileDataService, TurnContent } from '@batonai/data-service';
+import { describe, expect, it, vi } from 'vitest';
+import type { SessionSource } from '../session-base.interface';
+import { SessionBaseService } from './session-base-service';
+
+function makeTurn(turnId: string, index: number, text: string): TurnContent {
+  return {
+    turn: {
+      turnId,
+      index,
+      status: 'completed',
+      startedAt: '2026-12-12T00:00:00Z',
+    },
+    messages: [
+      {
+        messageId: `m-${turnId}`,
+        turnId,
+        role: 'user',
+        submissionId: `s-${turnId}`,
+        text,
+        files: [],
+        paths: [],
+        steered: false,
+        createdAt: '2026-12-12T00:00:00Z',
+      },
+    ],
+    events: [
+      {
+        seq: index * 10 + 1,
+        turnId,
+        turnSeq: 1,
+        itemId: `r-${turnId}`,
+        final: true,
+        createdAt: '2026-12-12T00:00:01Z',
+        firstSeq: index * 10 + 1,
+        firstAt: '2026-12-12T00:00:01Z',
+        type: 'item.completed',
+        payload: {
+          itemId: `r-${turnId}`,
+          kind: 'reasoning',
+          status: 'completed',
+          text: 'Thinking...',
+        },
+      },
+      {
+        seq: index * 10 + 2,
+        turnId,
+        turnSeq: 2,
+        itemId: `a-${turnId}`,
+        final: true,
+        createdAt: '2026-12-12T00:00:02Z',
+        firstSeq: index * 10 + 2,
+        firstAt: '2026-12-12T00:00:02Z',
+        type: 'item.completed',
+        payload: {
+          itemId: `a-${turnId}`,
+          kind: 'assistant_text',
+          status: 'completed',
+          text: `Reply to ${text}`,
+        },
+      },
+    ],
+    interactions: [],
+  };
+}
+
+describe('SessionBaseService', () => {
+  it('builds timeline entries, streams deltas, paginates, finds, and edits queue safely', async () => {
+    let pushEvents: ((events: readonly ConversationEvent[], toSeq: number) => void) | undefined;
+
+    const fileData: IFileDataService = {
+      _serviceBrand: undefined,
+      upload: vi.fn().mockResolvedValue({
+        fileId: 'file-1',
+        name: 'pasted.txt',
+        mimeType: 'text/plain',
+        size: 6000,
+      }),
+      importFile: vi.fn(),
+      fileUrl: vi.fn((id) => `/files/${id}`),
+      readFile: vi.fn(),
+      readImage: vi.fn(),
+    };
+
+    const source: SessionSource = {
+      loadSnapshot: vi.fn().mockResolvedValue({
+        turns: [makeTurn('t2', 1, 'Second prompt')],
+        hasOlderTurns: true,
+        queue: { revision: 1, paused: false, submissionIds: ['sub-q1'] },
+        submissions: [
+          {
+            submissionId: 'sub-q1',
+            status: 'queued',
+            item: { text: 'Queued item', files: [], paths: [] },
+            createdAt: '2026-12-12T00:01:00Z',
+          },
+        ],
+        lastSeq: 20,
+        cwd: '/repo',
+      }),
+      loadOlderTurns: vi.fn().mockResolvedValue({
+        turns: [makeTurn('t1', 0, 'First prompt')],
+        hasOlderTurns: false,
+      }),
+      subscribe: vi.fn((receive) => {
+        pushEvents = receive;
+        return { dispose: vi.fn(), ready: Promise.resolve(true) };
+      }),
+      submit: vi.fn().mockResolvedValue({
+        submission: {
+          submissionId: 'sub-new',
+          status: 'attached',
+          item: { text: 'Hello', files: [], paths: [] },
+          createdAt: '2026-12-12T00:02:00Z',
+        },
+        queue: { revision: 2, paused: false, submissionIds: ['sub-q1'] },
+      }),
+      steer: vi.fn().mockResolvedValue({
+        message: {
+          messageId: 'steer-1',
+          turnId: 't3',
+          role: 'user',
+          submissionId: 'sub-steer',
+          text: 'Steer now',
+          files: [],
+          paths: [],
+          steered: true,
+          createdAt: '2026-12-12T00:03:00Z',
+        },
+      }),
+      interruptTurn: vi.fn().mockResolvedValue(undefined),
+      answerInteraction: vi.fn().mockResolvedValue(undefined),
+      updateQueue: vi
+        .fn()
+        .mockResolvedValue({ revision: 3, paused: true, submissionIds: ['sub-q1'] }),
+    };
+
+    const service = new SessionBaseService(fileData);
+    await service.open('c1', source);
+    const model = service.session('c1');
+    expect(model?.timelineEntries.map((entry) => entry.kind)).toEqual([
+      'user_message',
+      'work_group',
+      'assistant_text',
+    ]);
+
+    // Load older turn
+    await service.loadOlder('c1');
+    expect(model?.turns.map((turn) => turn.turn.turnId)).toEqual(['t1', 't2']);
+    expect(model?.hasOlderTurns).toBe(false);
+
+    // Find in conversation
+    service.setFindOpen('c1', true);
+    service.setFindQuery('c1', 'First prompt');
+    expect(model?.findMatchIds.length).toBeGreaterThan(0);
+
+    // Stream live turn & item delta
+    pushEvents?.(
+      [
+        {
+          seq: 21,
+          turnId: 't3',
+          turnSeq: 1,
+          itemId: '',
+          final: false,
+          createdAt: '2026-12-12T00:02:00Z',
+          firstSeq: 21,
+          firstAt: '2026-12-12T00:02:00Z',
+          type: 'turn.started',
+          payload: { turnId: 't3', index: 2, status: 'running', startedAt: '2026-12-12T00:02:00Z' },
+        },
+        {
+          seq: 22,
+          turnId: 't3',
+          turnSeq: 2,
+          itemId: 'a3',
+          final: false,
+          createdAt: '2026-12-12T00:02:01Z',
+          firstSeq: 22,
+          firstAt: '2026-12-12T00:02:01Z',
+          type: 'item.started',
+          payload: { itemId: 'a3', kind: 'assistant_text', status: 'in_progress', text: 'Hel' },
+        },
+        {
+          seq: 23,
+          turnId: 't3',
+          turnSeq: 3,
+          itemId: 'a3',
+          final: false,
+          createdAt: '2026-12-12T00:02:02Z',
+          firstSeq: 22,
+          firstAt: '2026-12-12T00:02:01Z',
+          type: 'item.delta',
+          payload: { field: 'text', text: 'lo!' },
+        },
+      ],
+      23,
+    );
+    expect(model?.isRunning).toBe(true);
+    const lastEntry = model?.timelineEntries.at(-1);
+    expect(lastEntry?.kind === 'assistant_text' ? lastEntry.item.text : '').toBe('Hello!');
+
+    // Queue edit & cancel restores original draft
+    service.setDraftText('c1', 'Original unsent draft');
+    service.startEditSubmission('c1', 'sub-q1');
+    expect(model?.draftText).toBe('Queued item');
+    service.cancelEditSubmission('c1');
+    expect(model?.draftText).toBe('Original unsent draft');
+
+    // Paste collapse uploads text file
+    await service.addPastedText('c1', 'x'.repeat(6000));
+    expect(model?.attachments).toHaveLength(1);
+    expect(model?.pastedFileIds).toEqual(['file-1']);
+
+    service.dispose();
+  });
+});

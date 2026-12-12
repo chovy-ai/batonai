@@ -76,6 +76,46 @@ export { CommandListHeading } from './components/command/command-list-heading';
 export { CommandListVirtualized } from './components/command/command-list-virtualized';
 export { CommandPanel } from './components/command/command-panel';
 export { CommandShortcut } from './components/command/command-shortcut';
+export {
+  ComposerAttachButton,
+  type ComposerAttachButtonProps,
+} from './components/composer/composer-attach-button';
+export {
+  type ComposerAttachmentItem,
+  ComposerAttachments,
+  type ComposerAttachmentsProps,
+} from './components/composer/composer-attachments';
+export { ComposerEditor, type ComposerEditorProps } from './components/composer/composer-editor';
+export {
+  type ComposerTriggerState,
+  detectComposerTrigger,
+  PASTE_COLLAPSE_CHAR_LIMIT,
+  PASTE_COLLAPSE_LINE_LIMIT,
+  replaceComposerTrigger,
+  shouldCollapsePaste,
+} from './components/composer/composer-helpers';
+export { ComposerShell, type ComposerShellProps } from './components/composer/composer-shell';
+export {
+  ComposerTriggerMenu,
+  type ComposerTriggerMenuProps,
+  type ComposerTriggerOption,
+} from './components/composer/composer-trigger-menu';
+export {
+  ConversationSidebarGroup,
+  type ConversationSidebarGroupProps,
+} from './components/conversation-sidebar/conversation-sidebar-group';
+export {
+  type ConversationRowStatus,
+  ConversationSidebarRow,
+  type ConversationSidebarRowLabels,
+  type ConversationSidebarRowProps,
+} from './components/conversation-sidebar/conversation-sidebar-row';
+export {
+  ConversationSidebarShell,
+  type ConversationSidebarShellLabels,
+  type ConversationSidebarShellProps,
+  type SidebarProjectOption,
+} from './components/conversation-sidebar/conversation-sidebar-shell';
 export { ControlledOpenContext } from './components/dialog/controlled-open-context';
 export { Dialog } from './components/dialog/dialog';
 export { DialogAction, DialogAction as AlertDialogAction } from './components/dialog/dialog-action';
@@ -112,7 +152,7 @@ export {
   GroupSeparator as ButtonGroupSeparator,
 } from './components/group/group-separator';
 export { groupVariants } from './components/group/group-variants';
-export { Image } from './components/image/image';
+export { Image, type ImageProps } from './components/image/image';
 export { Input, type InputProps } from './components/input/input';
 export { InputGroup } from './components/input-group/input-group';
 export { InputGroupAddon } from './components/input-group/input-group-addon';
@@ -120,6 +160,7 @@ export { InputGroupInput } from './components/input-group/input-group-input';
 export { Kbd } from './components/kbd/kbd';
 export { KbdGroup } from './components/kbd/kbd-group';
 export { Label } from './components/label/label';
+export { Link, type LinkProps } from './components/link/link';
 export { Menu, Menu as DropdownMenu } from './components/menu/menu';
 export {
   MenuCheckboxItem,
@@ -239,6 +280,21 @@ export { StandalonePage } from './components/standalone-page/standalone-page';
 export { StandalonePageHeader } from './components/standalone-page/standalone-page-header';
 export { Switch } from './components/switch/switch';
 export { Textarea, type TextareaProps } from './components/textarea/textarea';
+export {
+  TimelineFindBar,
+  type TimelineFindBarLabels,
+  type TimelineFindBarProps,
+} from './components/timeline/timeline-find-bar';
+export {
+  TimelineNavigator,
+  type TimelineNavigatorItem,
+  type TimelineNavigatorProps,
+} from './components/timeline/timeline-navigator';
+export {
+  TimelineViewport,
+  type TimelineViewportLabels,
+  type TimelineViewportProps,
+} from './components/timeline/timeline-viewport';
 export {
   ANCHORED_COPY_TOAST_TIMEOUT_MS,
   showAnchoredCopyErrorToast,

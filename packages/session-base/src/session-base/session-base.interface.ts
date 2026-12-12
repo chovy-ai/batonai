@@ -1,0 +1,184 @@
+import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+import type {
+  Answer,
+  ConversationEvent,
+  FileRef,
+  Interaction,
+  Item,
+  ItemStatus,
+  Message,
+  PathRef,
+  Queue,
+  QueueAction,
+  Reason,
+  Submission,
+  SubmitItem,
+  Turn,
+  TurnContent,
+  TurnNavigationEntry,
+  TurnNavigationPage,
+  TurnNavigationQuery,
+  TurnPage,
+  WorkspaceEntry,
+} from '@batonai/data-service';
+import type { IDaemonSubscription } from '@batonai/infra';
+
+export interface SessionSnapshot {
+  readonly turns: readonly TurnContent[];
+  readonly hasOlderTurns: boolean;
+  readonly queue: Queue;
+  readonly submissions: readonly Submission[];
+  readonly lastSeq: number;
+  readonly cwd?: string;
+}
+
+export interface SessionSkillSuggestion {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+}
+
+export interface SessionDraftState {
+  readonly text: string;
+  readonly files: readonly FileRef[];
+  readonly paths: readonly PathRef[];
+  readonly pastedFileIds: readonly string[];
+  readonly quote?: string;
+}
+
+export interface SessionSource {
+  loadSnapshot(signal?: AbortSignal): Promise<SessionSnapshot>;
+  loadOlderTurns(beforeIndex: number, limit: number, signal?: AbortSignal): Promise<TurnPage>;
+  readTurnNavigation?(
+    query: TurnNavigationQuery,
+    signal?: AbortSignal,
+  ): Promise<TurnNavigationPage>;
+  subscribe(
+    receive: (events: readonly ConversationEvent[], toSeq: number) => void,
+  ): IDaemonSubscription;
+  submit(
+    item: SubmitItem,
+    clientRequestId?: string,
+  ): Promise<{ submission: Submission; queue: Queue; turn?: Turn }>;
+  steer(input: { text: string; files: FileRef[]; paths: PathRef[] }): Promise<{ message: Message }>;
+  interruptTurn(turnId: string): Promise<void>;
+  answerInteraction(interactionId: string, answer: Answer): Promise<void>;
+  updateQueue(action: QueueAction, revision: number): Promise<Queue>;
+  listWorkspaceDirectory?(path: string, signal?: AbortSignal): Promise<readonly WorkspaceEntry[]>;
+  listSkills?(signal?: AbortSignal): Promise<readonly SessionSkillSuggestion[]>;
+  runSlashCommand?(command: string): Promise<boolean>;
+  readDraft?(): SessionDraftState | undefined;
+  saveDraft?(draft: SessionDraftState): void;
+  clearDraft?(): void;
+}
+
+export type TimelineEntry =
+  | {
+      readonly kind: 'user_message';
+      readonly id: string;
+      readonly turnId: string;
+      readonly message: Message;
+    }
+  | {
+      readonly kind: 'assistant_text';
+      readonly id: string;
+      readonly turnId: string;
+      readonly item: Item;
+    }
+  | {
+      readonly kind: 'work_group';
+      readonly id: string;
+      readonly turnId: string;
+      readonly items: readonly Item[];
+      readonly status: ItemStatus;
+    }
+  | {
+      readonly kind: 'delegation';
+      readonly id: string;
+      readonly turnId: string;
+      readonly item: Item;
+    }
+  | {
+      readonly kind: 'compaction';
+      readonly id: string;
+      readonly turnId: string;
+      readonly item: Item;
+    }
+  | {
+      readonly kind: 'error';
+      readonly id: string;
+      readonly turnId: string;
+      readonly item?: Item;
+      readonly reason?: Reason;
+    }
+  | {
+      readonly kind: 'interaction';
+      readonly id: string;
+      readonly turnId: string;
+      readonly interaction: Interaction;
+    };
+
+export interface ISessionModel {
+  readonly key: string;
+  readonly loading: boolean;
+  readonly error?: string;
+  readonly cwd: string;
+  readonly turns: readonly TurnContent[];
+  readonly hasOlderTurns: boolean;
+  readonly loadingOlder: boolean;
+  readonly queue: Queue;
+  readonly submissions: readonly Submission[];
+  readonly queuedSubmissions: readonly Submission[];
+  readonly activeTurnId?: string;
+  readonly isRunning: boolean;
+  readonly pendingInteractions: readonly Interaction[];
+  readonly draftText: string;
+  readonly quote?: string;
+  readonly attachments: readonly FileRef[];
+  readonly paths: readonly PathRef[];
+  readonly pastedFileIds: readonly string[];
+  readonly editingSubmissionId?: string;
+  readonly findOpen: boolean;
+  readonly findQuery: string;
+  readonly findMatchIds: readonly string[];
+  readonly activeFindIndex: number;
+  readonly timelineEntries: readonly TimelineEntry[];
+  readonly turnNavigation: readonly TurnNavigationEntry[];
+  readonly canSend: boolean;
+}
+
+/** Manages keyed live conversation sessions, timeline entries, drafts, queue commands, and interactions. */
+export interface ISessionBaseService extends BrandedService {
+  open(key: string, source: SessionSource): Promise<void>;
+  destroy(key: string): void;
+  session(key: string): ISessionModel | undefined;
+  retry(key: string): Promise<void>;
+  loadOlder(key: string): Promise<void>;
+  readTurnNavigation(
+    key: string,
+    query?: TurnNavigationQuery,
+  ): Promise<readonly TurnNavigationEntry[]>;
+  setDraftText(key: string, text: string): void;
+  setQuote(key: string, quote?: string): void;
+  addFile(key: string, file: File): Promise<FileRef | undefined>;
+  addPastedText(key: string, text: string): Promise<FileRef | undefined>;
+  removeAttachment(key: string, fileId: string): void;
+  addPath(key: string, pathRef: PathRef): void;
+  removePath(key: string, path: string): void;
+  fileUrl(fileId: string): string;
+  send(key: string, overrides?: Partial<SubmitItem>): Promise<void>;
+  steer(key: string): Promise<void>;
+  interrupt(key: string): Promise<void>;
+  answer(key: string, interactionId: string, answer: Answer): Promise<void>;
+  updateQueue(key: string, action: QueueAction): Promise<void>;
+  startEditSubmission(key: string, submissionId: string): void;
+  cancelEditSubmission(key: string): void;
+  setFindOpen(key: string, open: boolean): void;
+  setFindQuery(key: string, query: string): void;
+  stepFind(key: string, delta: 1 | -1): void;
+  listWorkspaceDirectory(key: string, path: string): Promise<readonly WorkspaceEntry[]>;
+  listSkills(key: string): Promise<readonly SessionSkillSuggestion[]>;
+  runSlashCommand(key: string, command: string): Promise<boolean>;
+}
+
+export const ISessionBaseService = createServiceId<ISessionBaseService>()('sessionBaseService');

@@ -1,4 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
@@ -50,6 +51,12 @@ const ShellContent = observer(function ShellContent() {
     } else {
       shell.openRightPanel();
     }
+  });
+  const handleOpenConversation = usePersistCallback((conversationId: string) => {
+    void navigate(`/c/${conversationId}`);
+  });
+  const handleOpenDraft = usePersistCallback((draftId: string) => {
+    void navigate(`/draft/${draftId}`);
   });
 
   useEffect(() => {
@@ -107,7 +114,12 @@ const ShellContent = observer(function ShellContent() {
             <SidebarTrigger />
           </div>
         </SidebarHeader>
-        <SidebarContent />
+        <SidebarContent>
+          <ConversationSidebar
+            onOpenConversation={handleOpenConversation}
+            onOpenDraft={handleOpenDraft}
+          />
+        </SidebarContent>
         <SidebarFooter>
           <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
         </SidebarFooter>

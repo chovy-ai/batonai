@@ -1,0 +1,467 @@
+import { Disposable } from '@batonai/bedrock/dispose';
+import {
+  type Answer,
+  type FileRef,
+  IFileDataService,
+  type PathRef,
+  type QueueAction,
+  type SubmitItem,
+  type TurnNavigationEntry,
+  type TurnNavigationQuery,
+  type WorkspaceEntry,
+} from '@batonai/data-service';
+import type { IDaemonSubscription } from '@batonai/infra';
+import { runInAction } from 'mobx';
+import type {
+  ISessionBaseService,
+  ISessionModel,
+  SessionSkillSuggestion,
+  SessionSource,
+} from '../session-base.interface';
+import {
+  applySessionEvent,
+  applySnapshotToModel,
+  clearModelDraft,
+  prependTurnsToModel,
+  restoreModelDraft,
+  setModelQueueState,
+  snapshotModelDraft,
+} from './session-event-reducer';
+import { SessionModel } from './session-model';
+
+interface SessionRecord {
+  readonly model: SessionModel;
+  readonly source: SessionSource;
+  subscription?: IDaemonSubscription;
+  lastSeq: number;
+}
+
+const OLDER_TURN_PAGE_SIZE = 20;
+
+export class SessionBaseService extends Disposable implements ISessionBaseService {
+  static readonly deps = [IFileDataService] as const;
+  declare readonly _serviceBrand: undefined;
+  private readonly sessions = new Map<string, SessionRecord>();
+
+  constructor(private readonly fileData: IFileDataService) {
+    super();
+  }
+
+  override dispose(): void {
+    for (const key of [...this.sessions.keys()]) {
+      this.destroy(key);
+    }
+    super.dispose();
+  }
+
+  async open(key: string, source: SessionSource): Promise<void> {
+    this.destroy(key);
+    const model = new SessionModel(key);
+    const savedDraft = source.readDraft?.();
+    if (savedDraft) {
+      runInAction(() => {
+        restoreModelDraft(model, savedDraft);
+      });
+    }
+
+    const record: SessionRecord = { model, source, lastSeq: 0 };
+    this.sessions.set(key, record);
+
+    record.subscription = source.subscribe((events, toSeq) => {
+      runInAction(() => {
+        for (const event of events) {
+          if (event.seq <= record.lastSeq) {
+            continue;
+          }
+          record.lastSeq = event.seq;
+          applySessionEvent(model, event);
+        }
+        if (toSeq > record.lastSeq) {
+          record.lastSeq = toSeq;
+        }
+      });
+    });
+
+    await this.loadSnapshot(record);
+  }
+
+  destroy(key: string): void {
+    const existing = this.sessions.get(key);
+    if (!existing) {
+      return;
+    }
+    existing.subscription?.dispose();
+    this.sessions.delete(key);
+  }
+
+  session(key: string): ISessionModel | undefined {
+    return this.sessions.get(key)?.model;
+  }
+
+  async retry(key: string): Promise<void> {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    await this.loadSnapshot(record);
+  }
+
+  async loadOlder(key: string): Promise<void> {
+    const record = this.sessions.get(key);
+    if (!record || record.model.loadingOlder || !record.model.hasOlderTurns) {
+      return;
+    }
+    const oldestIndex = record.model.turns[0]?.turn.index;
+    if (oldestIndex === undefined) {
+      return;
+    }
+    runInAction(() => {
+      record.model.loadingOlder = true;
+    });
+    try {
+      const page = await record.source.loadOlderTurns(oldestIndex, OLDER_TURN_PAGE_SIZE);
+      runInAction(() => {
+        prependTurnsToModel(record.model, page.turns, page.hasOlderTurns);
+      });
+    } finally {
+      runInAction(() => {
+        record.model.loadingOlder = false;
+      });
+    }
+  }
+
+  async readTurnNavigation(
+    key: string,
+    query: TurnNavigationQuery = {},
+  ): Promise<readonly TurnNavigationEntry[]> {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return [];
+    }
+    if (!record.source.readTurnNavigation) {
+      return record.model.turnNavigation;
+    }
+    const page = await record.source.readTurnNavigation(query);
+    runInAction(() => {
+      record.model.remoteTurnNavigation = [...page.entries];
+    });
+    return page.entries;
+  }
+
+  setDraftText(key: string, text: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.draftText = text;
+    });
+    this.persistDraft(record);
+  }
+
+  setQuote(key: string, quote?: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.quote = quote;
+    });
+    this.persistDraft(record);
+  }
+
+  async addFile(key: string, file: File): Promise<FileRef | undefined> {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return undefined;
+    }
+    const uploaded = await this.fileData.upload(file, {
+      name: file.name,
+      mimeType: file.type || 'application/octet-stream',
+    });
+    runInAction(() => {
+      if (!record.model.attachments.some((item) => item.fileId === uploaded.fileId)) {
+        record.model.attachments.push(uploaded);
+      }
+    });
+    this.persistDraft(record);
+    return uploaded;
+  }
+
+  async addPastedText(key: string, text: string): Promise<FileRef | undefined> {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return undefined;
+    }
+    const blob = new Blob([text], { type: 'text/plain' });
+    const uploaded = await this.fileData.upload(blob, {
+      name: `pasted-${Date.now()}.txt`,
+      mimeType: 'text/plain',
+    });
+    runInAction(() => {
+      if (!record.model.attachments.some((item) => item.fileId === uploaded.fileId)) {
+        record.model.attachments.push(uploaded);
+      }
+      if (!record.model.pastedFileIds.includes(uploaded.fileId)) {
+        record.model.pastedFileIds.push(uploaded.fileId);
+      }
+    });
+    this.persistDraft(record);
+    return uploaded;
+  }
+
+  removeAttachment(key: string, fileId: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.attachments = record.model.attachments.filter((item) => item.fileId !== fileId);
+      record.model.pastedFileIds = record.model.pastedFileIds.filter((id) => id !== fileId);
+    });
+    this.persistDraft(record);
+  }
+
+  addPath(key: string, pathRef: PathRef): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      if (!record.model.paths.some((item) => item.path === pathRef.path)) {
+        record.model.paths.push(pathRef);
+      }
+    });
+    this.persistDraft(record);
+  }
+
+  removePath(key: string, path: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.paths = record.model.paths.filter((item) => item.path !== path);
+    });
+    this.persistDraft(record);
+  }
+
+  fileUrl(fileId: string): string {
+    return this.fileData.fileUrl(fileId);
+  }
+
+  async send(key: string, overrides?: Partial<SubmitItem>): Promise<void> {
+    const record = this.sessions.get(key);
+    if (!record?.model.canSend) {
+      return;
+    }
+    const item: SubmitItem = {
+      text: record.model.quote
+        ? `> ${record.model.quote}\n\n${record.model.draftText}`
+        : record.model.draftText,
+      files: [...record.model.attachments],
+      paths: [...record.model.paths],
+      ...overrides,
+    };
+
+    if (record.model.editingSubmissionId) {
+      const submissionId = record.model.editingSubmissionId;
+      const nextQueue = await record.source.updateQueue(
+        { type: 'replace', submissionId, item },
+        record.model.queue.revision,
+      );
+      runInAction(() => {
+        setModelQueueState(record.model, nextQueue);
+        record.model.editingSubmissionId = undefined;
+        if (record.model.savedBeforeEdit) {
+          restoreModelDraft(record.model, record.model.savedBeforeEdit);
+          record.model.savedBeforeEdit = undefined;
+        } else {
+          clearModelDraft(record.model);
+        }
+      });
+      this.persistDraft(record);
+      return;
+    }
+
+    const result = await record.source.submit(item, crypto.randomUUID());
+    runInAction(() => {
+      setModelQueueState(record.model, result.queue, result.submission);
+      clearModelDraft(record.model);
+    });
+    record.source.clearDraft?.();
+  }
+
+  async steer(key: string): Promise<void> {
+    const record = this.sessions.get(key);
+    if (!record?.model.canSend) {
+      return;
+    }
+    await record.source.steer({
+      text: record.model.draftText,
+      files: [...record.model.attachments],
+      paths: [...record.model.paths],
+    });
+    runInAction(() => {
+      clearModelDraft(record.model);
+    });
+    record.source.clearDraft?.();
+  }
+
+  async interrupt(key: string): Promise<void> {
+    const record = this.sessions.get(key);
+    const activeTurnId = record?.model.activeTurnId;
+    if (!record || !activeTurnId) {
+      return;
+    }
+    await record.source.interruptTurn(activeTurnId);
+  }
+
+  async answer(key: string, interactionId: string, answer: Answer): Promise<void> {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    await record.source.answerInteraction(interactionId, answer);
+  }
+
+  async updateQueue(key: string, action: QueueAction): Promise<void> {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    const nextQueue = await record.source.updateQueue(action, record.model.queue.revision);
+    runInAction(() => {
+      setModelQueueState(record.model, nextQueue);
+    });
+  }
+
+  startEditSubmission(key: string, submissionId: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    const target = record.model.submissions.find((item) => item.submissionId === submissionId);
+    if (!target) {
+      return;
+    }
+    runInAction(() => {
+      if (!record.model.editingSubmissionId) {
+        record.model.savedBeforeEdit = snapshotModelDraft(record.model);
+      }
+      record.model.editingSubmissionId = submissionId;
+      restoreModelDraft(record.model, {
+        text: target.item.text,
+        files: target.item.files,
+        paths: target.item.paths,
+        pastedFileIds: [],
+      });
+    });
+  }
+
+  cancelEditSubmission(key: string): void {
+    const record = this.sessions.get(key);
+    if (!record?.model.editingSubmissionId) {
+      return;
+    }
+    runInAction(() => {
+      record.model.editingSubmissionId = undefined;
+      if (record.model.savedBeforeEdit) {
+        restoreModelDraft(record.model, record.model.savedBeforeEdit);
+        record.model.savedBeforeEdit = undefined;
+      } else {
+        clearModelDraft(record.model);
+      }
+    });
+    this.persistDraft(record);
+  }
+
+  setFindOpen(key: string, open: boolean): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.findOpen = open;
+      if (!open) {
+        record.model.findQuery = '';
+        record.model.activeFindIndex = 0;
+      }
+    });
+  }
+
+  setFindQuery(key: string, query: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.findQuery = query;
+      record.model.activeFindIndex = 0;
+    });
+  }
+
+  stepFind(key: string, delta: 1 | -1): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      const count = record.model.findMatchIds.length;
+      record.model.activeFindIndex =
+        count === 0 ? 0 : (record.model.activeFindIndex + delta + count) % count;
+    });
+  }
+
+  async listWorkspaceDirectory(key: string, path: string): Promise<readonly WorkspaceEntry[]> {
+    const record = this.sessions.get(key);
+    if (!record?.source.listWorkspaceDirectory) {
+      return [];
+    }
+    return record.source.listWorkspaceDirectory(path);
+  }
+
+  async listSkills(key: string): Promise<readonly SessionSkillSuggestion[]> {
+    const record = this.sessions.get(key);
+    if (!record?.source.listSkills) {
+      return [];
+    }
+    return record.source.listSkills();
+  }
+
+  async runSlashCommand(key: string, command: string): Promise<boolean> {
+    const record = this.sessions.get(key);
+    if (!record?.source.runSlashCommand) {
+      return false;
+    }
+    return record.source.runSlashCommand(command);
+  }
+
+  private async loadSnapshot(record: SessionRecord): Promise<void> {
+    runInAction(() => {
+      record.model.loading = true;
+      record.model.error = undefined;
+    });
+    try {
+      const snapshot = await record.source.loadSnapshot();
+      record.lastSeq = Math.max(record.lastSeq, snapshot.lastSeq);
+      runInAction(() => {
+        applySnapshotToModel(record.model, snapshot);
+      });
+    } catch (error) {
+      runInAction(() => {
+        record.model.error = error instanceof Error ? error.message : String(error);
+      });
+    } finally {
+      runInAction(() => {
+        record.model.loading = false;
+      });
+    }
+  }
+
+  private persistDraft(record: SessionRecord): void {
+    if (!record.model.editingSubmissionId) {
+      record.source.saveDraft?.(snapshotModelDraft(record.model));
+    }
+  }
+}

@@ -1,9 +1,8 @@
-import { type ComponentProps, memo } from 'react';
+import { type ImgHTMLAttributes, memo } from 'react';
+import { cn } from '../../lib/cn';
 
-type ImageProps = Omit<ComponentProps<'img'>, 'alt' | 'children' | 'dangerouslySetInnerHTML'> & {
-  alt: string;
-};
+export type ImageProps = ImgHTMLAttributes<HTMLImageElement>;
 
-export const Image = memo(function Image({ alt, ...props }: ImageProps) {
-  return <img {...props} alt={alt} data-slot="image" />;
+export const Image = memo(function Image({ alt = '', className, ...props }: ImageProps) {
+  return <img alt={alt} className={cn('max-w-full', className)} {...props} />;
 });

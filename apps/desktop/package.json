@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
+    "@batonai/feature-conversation-list": "workspace:*",
     "@batonai/proto": "workspace:*",
+    "@batonai/session-base": "workspace:*",
     "@batonai/ui": "workspace:*",
     "@bufbuild/protobuf": "catalog:",
     "react": "catalog:",
