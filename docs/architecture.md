@@ -4731,6 +4731,8 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 
 **记忆**
 
+> 本节是现状。一期之后的目标设计见 [记忆模块设计](memory-design.md)（2026-12-12）。
+
 存储和行为对齐 multica，只有读写方式改成 MCP 工具。文件的读写、索引、回收站、按智能体串行在 `platform/agentmemory`；分类、路径、长度这些规则，以及快照和提醒的内容，在 `biz/agent`。
 
 - **目录**：`<data>/agents/<agent_id>/memory/`，结构如下：
@@ -5236,22 +5238,29 @@ agent：
 
 智能体（9.3.26）：
 
-| 意思                                | 统一的词                                                  | 不再用的说法                   |
-| ----------------------------------- | --------------------------------------------------------- | ------------------------------ |
-| 用户建的、带指令技能记忆的执行者    | `agent`（智能体）                                         | `worker`                       |
-| 和智能体的一段对话                  | `agent_session`                                           | `chat_session`、`conversation` |
-| 技能                                | `skill`；`SKILL.md` 的正文是 `content`                    |                                |
-| 本机 CLI 自带的全局技能             | `runtime skill`（`disabled_runtime_skills`）              | `global skill`、`local skill`  |
-| 一条记忆                            | `memory entry`；被删除的在 `trash` 里                     | `memory item`、`memory file`   |
-| provider 的配置目录                 | `home`                                                    | `config_dir`、`profile`        |
-| 启动 provider 进程时用的配置        | `launch`                                                  | `runtime config`               |
-| 只发给模型、不存的一段输入          | `context`                                                 | `hidden_text`、`reminder`      |
-| 对话开场建议的一条                  | `conversation starter`：`label`（标题）、`prompt`（内容） | `starter.title`、`text`        |
-| 记忆文件的完整文本（YAML 头加正文） | `document`                                                | `raw`、`content`               |
-| 记忆的索引文件 `MEMORY.md`          | `index`；记忆目录是 `root`                                | `summary`、`dir`               |
-| 给人看的 provider 启动命令          | `command`（`ProviderRuntime.command`）                    | `launch_header`                |
-| 本机的主机名                        | `hostname`                                                | `device_name`、`machine`       |
+| 意思                             | 统一的词                                                                                               | 不再用的说法                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| 用户建的、带指令技能记忆的执行者 | `agent`（智能体）                                                                                      | `worker`                       |
+| 和智能体的一段对话               | `agent_session`                                                                                        | `chat_session`、`conversation` |
+| 技能                             | `skill`；`SKILL.md` 的正文是 `content`                                                                 |                                |
+| 本机 CLI 自带的全局技能          | `runtime skill`（`disabled_runtime_skills`）                                                           | `global skill`、`local skill`  |
+| 一份记忆（一个目录）             | `memory_store`（记忆库），属于 `owner_kind`（`agent`、`repository`、`user`）+ `owner_id`；代码里写全称 | 单写 `store`                   |
+| 一条记忆                         | 记忆库里的普通文件，叫 `file`，按路径区分（不是 filestore 里带 `file_id` 的文件）                      | `memory entry`、`memory item`  |
+| 会话中当场记下的用户建议         | `note`，放在记忆库的 `notes/`                                                                          |                                |
+| 留给 dreaming 的待定信号         | `mark`，放在 `marks/<日期>.md`；工具 `memory_mark`                                                     |                                |
+| 会话挂上记忆库                   | `attach`（挂载）；挂载记录不另起名                                                                     | `mount`、`attachment`          |
+| 会话已经看过的记忆状态           | `seen`（各文件的哈希）                                                                                 | `told`                         |
+| 定时整理记忆                     | `dreaming`                                                                                             |                                |
+| provider 的配置目录              | `home`                                                                                                 | `config_dir`、`profile`        |
+| 启动 provider 进程时用的配置     | `launch`                                                                                               | `runtime config`               |
+| 只发给模型、不存的一段输入       | `context`                                                                                              | `hidden_text`、`reminder`      |
+| 对话开场建议的一条               | `conversation starter`：`label`（标题）、`prompt`（内容）                                              | `starter.title`、`text`        |
+| 记忆文件的完整文本               | `document`                                                                                             | `raw`、`content`               |
+| 记忆库的入口文件                 | 直接写 `MEMORY.md`；记忆库目录是 `root`                                                                | `index`、`summary`、`dir`      |
+| 给人看的 provider 启动命令       | `command`（`ProviderRuntime.command`）                                                                 | `launch_header`                |
+| 本机的主机名                     | `hostname`                                                                                             | `device_name`、`machine`       |
 
+- 记忆相关的各行（记忆库、一条记忆、挂载、笔记、标记、`seen`、dreaming、入口文件）是一期之后的设计（[记忆模块设计](memory-design.md) §2.1，2026-12-12 确认）。一期仍沿用现有存储（业务层设计 §4.6），现状一节和现有代码里的“条目”“索引”“已告知”（`told`）在一期内照旧使用。
 - 新的名字里，`agent` 只用来指智能体；Claude Code、Codex 这一层叫 `provider`。
 - 例外：已有的 `agentrun`、`agentconversation` 等模块名，以及本表“agent：”一节、“子 agent”“agent 输出的文字”里的 agent，指的是 provider 这一层，保留不改。
 
