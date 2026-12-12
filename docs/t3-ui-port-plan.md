@@ -441,18 +441,18 @@ T3 主页面要用的能力，对照 daemon 现有接口。daemon 不改（D17�
 4. 业务组件落到所属包的 `views/`：`observer`，在用到数据的地方 `useService`，不向下传 service、model 和业务数据。
 5. 逐项替换：
 
-   | T3 的写法 | 换成 |
-   | --- | --- |
-   | `useAtomValue`、`use-atom-command`、zustand store | `useService` 加 MobX model；状态写在所属 service 内 |
-   | `@t3tools/contracts` 的类型 | data-service 的领域类型，用 [§6.1](#61-词汇对照) 的词汇 |
-   | `gt-react`、`gt-i18n` 的文案 | `defineMessages` 加 `useTranslator`，补齐 zh-CN 和 en-US |
-   | `lucide-react` | `@batonai/ui/icons` |
-   | `~/components/ui/*` | `@batonai/ui/components` |
-   | 调色板工具类、裸色值、任意值工具类 | 语义 token、允许的刻度、`(--var)` 写法 |
-   | `useCallback` | `usePersistCallback` |
-   | 业务用的 React context | service；纯 UI 的 context 可留在 `packages/ui` |
-   | 裸 `button`、`input`、`a`、`img` 等 | 对应的共享控件 |
-   | 文件名 camelCase、PascalCase | kebab-case |
+   | T3 的写法                                         | 换成                                                     |
+   | ------------------------------------------------- | -------------------------------------------------------- |
+   | `useAtomValue`、`use-atom-command`、zustand store | `useService` 加 MobX model；状态写在所属 service 内      |
+   | `@t3tools/contracts` 的类型                       | data-service 的领域类型，用 [§6.1](#61-词汇对照) 的词汇  |
+   | `gt-react`、`gt-i18n` 的文案                      | `defineMessages` 加 `useTranslator`，补齐 zh-CN 和 en-US |
+   | `lucide-react`                                    | `@batonai/ui/icons`                                      |
+   | `~/components/ui/*`                               | `@batonai/ui/components`                                 |
+   | 调色板工具类、裸色值、任意值工具类                | 语义 token、允许的刻度、`(--var)` 写法                   |
+   | `useCallback`                                     | `usePersistCallback`                                     |
+   | 业务用的 React context                            | service；纯 UI 的 context 可留在 `packages/ui`           |
+   | 裸 `button`、`input`、`a`、`img` 等               | 对应的共享控件                                           |
+   | 文件名 camelCase、PascalCase                      | kebab-case                                               |
 
 6. 该模块用到但后端没有的能力，按 [§6.7](#67-能力对照) 处理，并记入缺口清单。
 7. 删除 `vendor/t3code/` 里该模块的文件，更新 `MANIFEST.tsv` 的状态列。
