@@ -42,7 +42,7 @@ export const CommandPaletteFooterBar = memo(function CommandPaletteFooterBar({
         </KbdGroup>
       </div>
       {!inSubmenu && labels?.commandModeHint ? (
-        <span className="shrink-0 text-xs text-muted-foreground/80">{labels.commandModeHint}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{labels.commandModeHint}</span>
       ) : null}
     </CommandFooter>
   );

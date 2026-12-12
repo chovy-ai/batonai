@@ -78,7 +78,7 @@ export const ModelPickerEffortColumn = memo(function ModelPickerEffortColumn({
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3">
         <span className="shrink-0 text-xs font-medium text-muted-foreground">{reasoningLabel}</span>
         {modelName ? (
-          <span className="min-w-0 truncate text-right text-2xs text-muted-foreground/80">
+          <span className="min-w-0 truncate text-right text-2xs text-muted-foreground">
             {modelName}
           </span>
         ) : null}
@@ -114,9 +114,7 @@ export const ModelPickerEffortColumn = memo(function ModelPickerEffortColumn({
               {active ? (
                 <Check className="size-3.5 shrink-0 text-foreground" aria-hidden />
               ) : option.isDefault ? (
-                <span className="shrink-0 text-2xs text-muted-foreground/75">
-                  {defaultBadgeLabel}
-                </span>
+                <span className="shrink-0 text-2xs text-muted-foreground">{defaultBadgeLabel}</span>
               ) : null}
             </button>
           );

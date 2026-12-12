@@ -82,7 +82,6 @@ export const ConversationHeaderBreadcrumb = memo(function ConversationHeaderBrea
     <SharedTooltipTrigger label={displayTitle} side="bottom">
       <button
         type="button"
-        aria-label={labels.actions}
         aria-haspopup="menu"
         onClick={props.onTitleClick}
         onDoubleClick={props.onTitleDoubleClick}
@@ -116,7 +115,6 @@ export const ConversationHeaderBreadcrumb = memo(function ConversationHeaderBrea
               <button
                 type="button"
                 disabled={!props.onNewInProject}
-                aria-label={projectTooltip}
                 onClick={props.onNewInProject}
                 className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:hover:text-muted-foreground [-webkit-app-region:no-drag]"
               >

@@ -22,6 +22,7 @@ export interface ComposerTriggerMenuProps {
   readonly loading?: boolean;
   readonly loadingLabel?: string;
   readonly emptyLabel: string;
+  readonly ariaLabel?: string;
   readonly onSelect: (item: ComposerTriggerOption) => void;
 }
 
@@ -49,6 +50,7 @@ export const ComposerTriggerMenu = memo(function ComposerTriggerMenu({
   loading = false,
   loadingLabel,
   emptyLabel,
+  ariaLabel,
   onSelect,
 }: ComposerTriggerMenuProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -87,6 +89,7 @@ export const ComposerTriggerMenu = memo(function ComposerTriggerMenu({
         <div
           ref={listRef}
           role="listbox"
+          aria-label={ariaLabel ?? 'Suggestions'}
           tabIndex={-1}
           onMouseDown={preventBlur}
           className="max-h-60 overflow-y-auto overscroll-contain"

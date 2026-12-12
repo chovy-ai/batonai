@@ -129,6 +129,7 @@ export const ModelPicker = memo(function ModelPicker(props: ModelPickerProps) {
         align="start"
         side="top"
         padding="none"
+        aria-label={labels.selectModel}
         initialFocus={state.searchInputRef}
         className={cn(
           'before:hidden',
@@ -157,6 +158,7 @@ export const ModelPicker = memo(function ModelPicker(props: ModelPickerProps) {
               favoriteKeys={state.favoriteKeySet}
               favoriteStarOnHover={isFavoritesView}
               showJumpKeys={state.query.trim().length === 0}
+              listLabel={labels.selectModel}
               searchPlaceholder={labels.searchPlaceholder}
               noModels={emptyListText}
               defaultBadgeLabel={labels.defaultBadge}

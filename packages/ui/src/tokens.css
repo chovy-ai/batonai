@@ -196,7 +196,7 @@
   --baton-secondary: var(--color-zinc-50);
   --baton-secondary-foreground: var(--color-zinc-800);
   --baton-muted: var(--color-zinc-50);
-  --baton-muted-foreground: var(--color-zinc-500);
+  --baton-muted-foreground: oklch(45.5% 0.016 285.938);
   --baton-placeholder: var(--baton-muted-foreground);
   --baton-secondary-label: var(--baton-muted-foreground);
   --baton-icon-muted: var(--baton-muted-foreground);
@@ -215,7 +215,7 @@
   --baton-error-foreground: var(--color-red-700);
   --baton-tool-error-icon: var(--baton-error);
   --baton-error-surface: color-mix(in srgb, var(--baton-error) 8%, transparent);
-  --baton-destructive: var(--baton-error);
+  --baton-destructive: oklch(52% 0.215 25.331);
   --baton-border: var(--color-zinc-200);
   --baton-input: var(--color-zinc-300);
   --baton-ring: var(--baton-primary);
@@ -272,6 +272,7 @@
     --baton-error-foreground: var(--color-red-400);
     --baton-tool-error-icon: #fca5a5;
     --baton-error-surface: color-mix(in srgb, var(--baton-error) 16%, transparent);
+    --baton-destructive: var(--baton-error);
     --baton-border: --alpha(var(--color-white) / 8%);
     --baton-input: --alpha(var(--color-white) / 11%);
     --baton-info-foreground: var(--color-blue-400);
@@ -297,12 +298,12 @@
   --baton-accent: var(--color-zinc-100);
   --baton-accent-foreground: var(--color-zinc-900);
   --baton-muted: var(--color-zinc-50);
-  --baton-muted-foreground: var(--color-zinc-500);
+  --baton-muted-foreground: oklch(45.5% 0.016 285.938);
   --baton-border: var(--color-zinc-200);
   --baton-input: var(--color-zinc-300);
   --baton-sidebar: var(--color-zinc-50);
   --baton-sidebar-foreground: var(--color-zinc-900);
-  --baton-sidebar-muted-foreground: var(--color-zinc-500);
+  --baton-sidebar-muted-foreground: var(--baton-muted-foreground);
   --baton-sidebar-control-surface: var(--color-zinc-100);
   --baton-sidebar-row-hover: var(--baton-color-zinc-25);
   --baton-sidebar-row-active: var(--color-white);

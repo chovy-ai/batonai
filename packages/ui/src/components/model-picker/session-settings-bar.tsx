@@ -79,6 +79,13 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
     return labels.permissionDefault;
   };
 
+  const currentEffortText = reasoningEffort || reasoningOptions[0]?.label || '';
+  const currentTierText =
+    serviceTierOptions.find((item) => item.id === serviceTier)?.label ??
+    serviceTierOptions[0]?.label ??
+    '';
+  const currentPermissionText = permissionLabel(permissionMode);
+
   return (
     <div data-slot="session-settings-bar" className="flex items-center gap-1">
       {reasoningOptions.length > 0 ? (
@@ -88,11 +95,15 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
               <Button
                 variant="ghost"
                 size="xs"
-                aria-label={labels.reasoningEffort}
+                aria-label={
+                  currentEffortText
+                    ? `${labels.reasoningEffort}: ${currentEffortText}`
+                    : labels.reasoningEffort
+                }
                 className="gap-1"
               >
                 <Brain className="size-3.5 text-muted-foreground" aria-hidden />
-                <span>{reasoningEffort || reasoningOptions[0]?.label}</span>
+                <span>{currentEffortText}</span>
               </Button>
             }
           />
@@ -110,12 +121,16 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
         <Menu>
           <MenuTrigger
             render={
-              <Button variant="ghost" size="xs" aria-label={labels.serviceTier} className="gap-1">
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-label={
+                  currentTierText ? `${labels.serviceTier}: ${currentTierText}` : labels.serviceTier
+                }
+                className="gap-1"
+              >
                 <Zap className="size-3.5 text-muted-foreground" aria-hidden />
-                <span>
-                  {serviceTierOptions.find((item) => item.id === serviceTier)?.label ??
-                    serviceTierOptions[0]?.label}
-                </span>
+                <span>{currentTierText}</span>
               </Button>
             }
           />
@@ -132,9 +147,14 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
       <Menu>
         <MenuTrigger
           render={
-            <Button variant="ghost" size="xs" aria-label={labels.permissionMode} className="gap-1">
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-label={`${labels.permissionMode}: ${currentPermissionText}`}
+              className="gap-1"
+            >
               <Shield className="size-3.5 text-muted-foreground" aria-hidden />
-              <span>{permissionLabel(permissionMode)}</span>
+              <span>{currentPermissionText}</span>
             </Button>
           }
         />

@@ -114,10 +114,16 @@ export const FileDiffView = memo(function FileDiffView({
                       line.kind === 'context' && 'text-muted-foreground',
                     )}
                   >
-                    <span className="w-8 shrink-0 pr-1.5 text-right text-muted-foreground/60 tabular-nums select-none">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 shrink-0 pr-1.5 text-right text-muted-foreground tabular-nums select-none"
+                    >
                       {line.oldLine ?? ''}
                     </span>
-                    <span className="w-8 shrink-0 pr-2 text-right text-muted-foreground/60 tabular-nums select-none">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 shrink-0 pr-2 text-right text-muted-foreground tabular-nums select-none"
+                    >
                       {line.newLine ?? ''}
                     </span>
                     <span className="w-3 shrink-0 select-none">

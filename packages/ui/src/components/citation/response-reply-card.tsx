@@ -33,12 +33,11 @@ export const ResponseReplyCard = memo(function ResponseReplyCard({
         type="button"
         data-citation-card="true"
         data-thread-find-ignore="true"
-        aria-label={`Go to the response this replies to: ${record.label}`}
         onClick={handleClick}
-        className="block w-full min-w-0 cursor-pointer rounded-lg bg-scrim/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground transition-colors hover:bg-scrim/15 focus-visible:outline-2 focus-visible:outline-ring dark:bg-scrim/35 dark:hover:bg-scrim/50"
+        className="block w-full min-w-0 cursor-pointer rounded-lg bg-scrim/6 px-2.5 py-1.5 text-start text-sm text-foreground/85 transition-colors hover:bg-scrim/10 focus-visible:outline-2 focus-visible:outline-ring dark:bg-scrim/35 dark:hover:bg-scrim/50"
       >
         {subagentTitle ? (
-          <span className="block truncate text-xs font-medium text-foreground/80">
+          <span className="block truncate text-xs font-medium text-foreground">
             {subagentTitle}
           </span>
         ) : null}

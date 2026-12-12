@@ -77,8 +77,9 @@ export const ConversationSearchResultRow = memo(function ConversationSearchResul
           ? 'bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70'
           : highlighted
             ? 'bg-sidebar-row-hover text-sidebar-foreground'
-            : 'text-sidebar-foreground/85 hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
-        archived && 'opacity-65',
+            : archived
+              ? 'text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground'
+              : 'text-sidebar-foreground/85 hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
       )}
     >
       <div className="flex min-w-0 items-center gap-2">

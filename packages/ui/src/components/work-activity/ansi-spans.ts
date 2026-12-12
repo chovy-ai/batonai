@@ -20,7 +20,7 @@ const ANSI_16_FG: Readonly<Record<number, string>> = {
   35: 'text-primary',
   36: 'text-info-foreground',
   37: 'text-foreground',
-  90: 'text-muted-foreground/80',
+  90: 'text-muted-foreground',
   91: 'text-error-foreground',
   92: 'text-success-foreground',
   93: 'text-warning-foreground',
@@ -76,8 +76,8 @@ function buildClassName(state: AnsiStyleState): string | undefined {
   if (state.bold) {
     parts.push('font-semibold');
   }
-  if (state.dim) {
-    parts.push('opacity-65');
+  if (state.dim && !state.fgClass) {
+    parts.push('text-muted-foreground');
   }
   if (state.italic) {
     parts.push('italic');

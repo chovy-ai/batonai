@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import { RightPanelAddMenu } from './right-panel-add-menu';
 import { RightPanelTabItem } from './right-panel-tab-item';
 import type {
@@ -38,11 +38,18 @@ export const RightPanelTabStrip = memo(function RightPanelTabStrip({
   onContextMenu,
   onMoveSurface,
 }: RightPanelTabStripProps) {
+  const tabIdPrefix = useId();
+  const ownedTabIds = surfaces.map((_, index) => `${tabIdPrefix}-tab-${index}`).join(' ');
+
   return (
-    <div role="tablist" className="flex h-full w-max min-w-full items-center gap-1">
-      {surfaces.map((surface) => (
+    <div className="flex h-full w-max min-w-full items-center gap-1">
+      {surfaces.length > 0 ? (
+        <div role="tablist" aria-owns={ownedTabIds} className="sr-only" />
+      ) : null}
+      {surfaces.map((surface, index) => (
         <RightPanelTabItem
           key={surface.id}
+          tabId={`${tabIdPrefix}-tab-${index}`}
           surface={surface}
           active={surface.id === activeSurfaceId}
           selected={selectedIds.includes(surface.id)}

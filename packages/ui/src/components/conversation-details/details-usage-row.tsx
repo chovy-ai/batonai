@@ -70,7 +70,6 @@ export const DetailsUsageRow = memo(function DetailsUsageRow({
         render={
           <button
             type="button"
-            aria-label={`${label}: ${ariaValue}`}
             onClick={onClick}
             className={cn(ROW_BASE_CLASS, onClick ? 'group cursor-pointer' : 'cursor-default')}
           />
@@ -85,6 +84,9 @@ export const DetailsUsageRow = memo(function DetailsUsageRow({
           </span>
         ) : null}
         <span className={valueClassName}>{value}</span>
+        {ariaValue && ariaValue !== value ? (
+          <span className="sr-only">{` (${ariaValue})`}</span>
+        ) : null}
       </TooltipTrigger>
       <TooltipPopup side="left" sideOffset={16}>
         <div className="flex flex-col gap-0.5">{tooltip}</div>

@@ -157,6 +157,19 @@ export function createMarkdownComponents(input: CreateMarkdownComponentsInput): 
           onPreviewImage={onPreviewImage}
         />
       ) : null,
+    input: ({ type, checked, 'aria-label': ariaLabel, ...rest }: ComponentProps<'input'>) => {
+      if (type === 'checkbox') {
+        return (
+          <input
+            type="checkbox"
+            checked={checked}
+            aria-label={ariaLabel ?? (checked ? 'Completed task' : 'Incomplete task')}
+            {...rest}
+          />
+        );
+      }
+      return <input type={type} checked={checked} aria-label={ariaLabel} {...rest} />;
+    },
     span: ({ className: spanClass, children, node, ...rest }) => {
       if (spanClass?.includes('katex')) {
         const tex = extractKatexSourceFromNode(node);

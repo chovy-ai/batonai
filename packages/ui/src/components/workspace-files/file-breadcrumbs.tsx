@@ -7,6 +7,7 @@ export interface FileBreadcrumbsProps {
   readonly currentPath: string;
   readonly folderTrail?: string;
   readonly rootLabel: string;
+  readonly ariaLabel?: string;
   readonly onNavigate: (path: string) => void;
   readonly className?: string;
 }
@@ -21,6 +22,7 @@ export const FileBreadcrumbs = memo(function FileBreadcrumbs({
   currentPath,
   folderTrail,
   rootLabel,
+  ariaLabel,
   onNavigate,
   className,
 }: FileBreadcrumbsProps) {
@@ -56,7 +58,7 @@ export const FileBreadcrumbs = memo(function FileBreadcrumbs({
 
   return (
     <nav
-      aria-label={rootLabel}
+      aria-label={ariaLabel ?? rootLabel}
       data-slot="file-breadcrumbs"
       className={cn('flex min-w-0 items-center gap-0.5 overflow-x-auto text-xs', className)}
     >
@@ -76,7 +78,7 @@ export const FileBreadcrumbs = memo(function FileBreadcrumbs({
                 'inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-accent hover:text-foreground',
                 isLastActive && 'font-medium text-foreground',
                 !isLastActive && !segment.isTrail && 'text-muted-foreground',
-                segment.isTrail && 'text-muted-foreground/50 italic',
+                segment.isTrail && 'text-muted-foreground italic',
               )}
             >
               {index === 0 ? <Folder className="size-3 shrink-0" aria-hidden /> : null}

@@ -43,7 +43,7 @@ export interface ComposerShellProps {
   readonly className?: string;
 }
 
-function hasFilePayload(event: DragEvent<HTMLDivElement>): boolean {
+function hasFilePayload(event: DragEvent<HTMLElement>): boolean {
   const types = event.dataTransfer?.types;
   return Boolean(types && Array.from(types).includes('Files'));
 }
@@ -69,7 +69,7 @@ export const ComposerShell = memo(function ComposerShell({
   const [draggingOver, setDraggingOver] = useState(false);
   const dragDepthRef = useRef(0);
 
-  const handleDragEnter = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
+  const handleDragEnter = usePersistCallback((event: DragEvent<HTMLElement>) => {
     if (!onDropFiles || !hasFilePayload(event)) {
       return;
     }
@@ -77,14 +77,14 @@ export const ComposerShell = memo(function ComposerShell({
     dragDepthRef.current += 1;
     setDraggingOver(true);
   });
-  const handleDragOver = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
+  const handleDragOver = usePersistCallback((event: DragEvent<HTMLElement>) => {
     if (!onDropFiles || !hasFilePayload(event)) {
       return;
     }
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
   });
-  const handleDragLeave = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = usePersistCallback((event: DragEvent<HTMLElement>) => {
     if (!onDropFiles || !hasFilePayload(event)) {
       return;
     }
@@ -94,7 +94,7 @@ export const ComposerShell = memo(function ComposerShell({
       setDraggingOver(false);
     }
   });
-  const handleDrop = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
+  const handleDrop = usePersistCallback((event: DragEvent<HTMLElement>) => {
     if (!onDropFiles) {
       return;
     }
@@ -152,8 +152,7 @@ export const ComposerShell = memo(function ComposerShell({
         </ComposerBannerAttachment>
       ) : null}
 
-      <section
-        aria-label="Composer"
+      <fieldset
         data-slot="composer-main-surface"
         data-drag-over={isDragHighlighted || undefined}
         onDragEnter={handleDragEnter}
@@ -161,7 +160,7 @@ export const ComposerShell = memo(function ComposerShell({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'relative z-10 flex w-full flex-col overflow-hidden rounded-2xl shadow-composer transition-colors dark:shadow-composer-dark',
+          'relative z-10 m-0 flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border-0 p-0 shadow-composer transition-colors dark:shadow-composer-dark',
           'bg-(--baton-composer-glass-surface)/(--baton-glass-opacity) backdrop-blur-(--baton-glass-blur) backdrop-saturate-(--baton-glass-saturation)',
           COMPOSER_SURFACE_OUTLINE_CLASS,
           'focus-within:after:border-input',
@@ -177,7 +176,7 @@ export const ComposerShell = memo(function ComposerShell({
             {primaryActions ? <ComposerPrimaryActions {...primaryActions} /> : null}
           </div>
         </div>
-      </section>
+      </fieldset>
 
       {contextStrip ? (
         <div

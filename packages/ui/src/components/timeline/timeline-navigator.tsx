@@ -51,7 +51,11 @@ export const TimelineNavigator = memo(function TimelineNavigator({
       />
       <PopoverPopup align="end" className="w-72 p-1.5">
         <div className="px-2 py-1 text-2xs font-medium text-muted-foreground">{label}</div>
-        <div role="listbox" className="flex max-h-64 flex-col gap-0.5 overflow-y-auto">
+        <div
+          role="listbox"
+          aria-label={label}
+          className="flex max-h-64 flex-col gap-0.5 overflow-y-auto"
+        >
           {items.length === 0 ? (
             <div className="px-2 py-3 text-center text-xs text-muted-foreground">{emptyLabel}</div>
           ) : (

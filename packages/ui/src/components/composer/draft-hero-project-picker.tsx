@@ -157,6 +157,7 @@ export const DraftHeroProjectPicker = memo(function DraftHeroProjectPicker(
         <TooltipTrigger
           render={
             <ComboboxTrigger
+              aria-label={displayName}
               render={<InlineButton tone="picker" />}
               data-draft-project-trigger=""
               className="pointer-events-auto min-w-0 max-w-full align-baseline"

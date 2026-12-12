@@ -52,7 +52,7 @@ export const ModelPickerRow = memo(function ModelPickerRow({
   onToggleFavoriteClick,
 }: ModelPickerRowProps) {
   return (
-    <div
+    <li
       data-highlighted={highlighted || undefined}
       className={cn(
         'group relative flex w-full items-center gap-1 rounded-lg transition-colors',
@@ -61,8 +61,7 @@ export const ModelPickerRow = memo(function ModelPickerRow({
     >
       <button
         type="button"
-        role="option"
-        aria-selected={selected}
+        aria-pressed={selected}
         data-model-id={item.id}
         data-provider={itemProvider}
         data-index={index}
@@ -112,6 +111,6 @@ export const ModelPickerRow = memo(function ModelPickerRow({
         ) : null}
         {jumpLabel ? <Kbd>{jumpLabel}</Kbd> : null}
       </div>
-    </div>
+    </li>
   );
 });

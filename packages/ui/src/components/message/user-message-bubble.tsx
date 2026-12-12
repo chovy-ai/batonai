@@ -108,7 +108,7 @@ export const UserMessageBubble = memo(function UserMessageBubble({
         {steered ? (
           <div className="mb-1.5 flex items-center">
             <SharedTooltipTrigger label={steeredTooltip}>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/50 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/50 px-2 py-0.5 text-2xs font-medium text-secondary-foreground">
                 <Redo2 className="size-3" aria-hidden />
                 <span>{steeredLabel}</span>
               </span>
@@ -156,7 +156,7 @@ export const UserMessageBubble = memo(function UserMessageBubble({
 
         {tallEnough ? (
           <div className="mt-1 flex justify-end">
-            <Button variant="ghost-muted" size="xs" onClick={handleToggleExpand}>
+            <Button variant="ghost" size="xs" onClick={handleToggleExpand}>
               {expanded ? (
                 <ChevronUp className="size-3.5" aria-hidden />
               ) : (

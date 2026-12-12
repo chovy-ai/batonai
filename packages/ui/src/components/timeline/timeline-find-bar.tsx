@@ -98,7 +98,8 @@ export const TimelineFindBar = memo(function TimelineFindBar({
     matchCount > 0 ? `${activeMatchIndex + 1} / ${matchCount}` : hasQuery ? '0 / 0' : '';
 
   return (
-    <div
+    <search
+      aria-label={labels.placeholder}
       data-slot="timeline-find-bar"
       data-thread-find-bar="true"
       className="absolute top-3 right-3 z-40 w-[min(var(--baton-conversation-details-panel-width),calc(100%-1.5rem))] transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
@@ -106,8 +107,6 @@ export const TimelineFindBar = memo(function TimelineFindBar({
       <InputGroup
         variant="popover"
         size="lg"
-        role="search"
-        aria-label={labels.placeholder}
         onContextMenu={handleStopContextMenu}
         className="w-full"
       >
@@ -162,6 +161,6 @@ export const TimelineFindBar = memo(function TimelineFindBar({
           </Button>
         </InputGroupAddon>
       </InputGroup>
-    </div>
+    </search>
   );
 });

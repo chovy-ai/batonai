@@ -117,50 +117,48 @@ export const DiffSurface = memo(function DiffSurface({
       ) : (
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {state.treeOpen ? (
-            <div
-              role="listbox"
-              className="w-48 shrink-0 overflow-y-auto border-r border-border/60 p-1.5"
-            >
-              {files.map((file) => (
-                <button
-                  key={file.id}
-                  type="button"
-                  role="option"
-                  aria-selected={state.selectedId === file.id}
-                  data-file-id={file.id}
-                  onClick={handleTreeSelect}
-                  className={cn(
-                    'flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-left text-xs transition-colors',
-                    state.selectedId === file.id
-                      ? 'bg-accent font-medium text-foreground'
-                      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
-                  )}
-                >
-                  <FileDiff className="size-3 shrink-0" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">
-                    {file.path.split('/').pop() ?? file.path}
-                  </span>
-                </button>
-              ))}
+            <div className="w-48 shrink-0 overflow-y-auto border-r border-border/60 p-1.5">
+              <ul aria-label="Changed files" className="flex flex-col gap-0.5">
+                {files.map((file) => (
+                  <li key={file.id}>
+                    <button
+                      type="button"
+                      aria-current={state.selectedId === file.id ? 'true' : undefined}
+                      data-file-id={file.id}
+                      onClick={handleTreeSelect}
+                      className={cn(
+                        'flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-left text-xs transition-colors',
+                        state.selectedId === file.id
+                          ? 'bg-accent font-medium text-foreground'
+                          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                      )}
+                    >
+                      <FileDiff className="size-3 shrink-0" aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">
+                        {file.path.split('/').pop() ?? file.path}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
-          <div
-            role="listbox"
-            className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto p-3"
-          >
-            {files.map((file) => (
-              <DiffFileCard
-                key={file.id}
-                entry={file}
-                mode={state.mode}
-                wordWrap={state.wordWrap}
-                collapsed={Boolean(state.collapsedIds[file.id])}
-                labels={labels}
-                onToggleCollapsed={state.handleToggleCard}
-                onCopyPath={onCopyPath}
-                onOpenFile={onOpenFile}
-              />
-            ))}
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3">
+            <div className="flex flex-col gap-2">
+              {files.map((file) => (
+                <DiffFileCard
+                  key={file.id}
+                  entry={file}
+                  mode={state.mode}
+                  wordWrap={state.wordWrap}
+                  collapsed={Boolean(state.collapsedIds[file.id])}
+                  labels={labels}
+                  onToggleCollapsed={state.handleToggleCard}
+                  onCopyPath={onCopyPath}
+                  onOpenFile={onOpenFile}
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}

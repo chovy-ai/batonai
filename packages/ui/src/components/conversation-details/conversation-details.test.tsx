@@ -85,9 +85,7 @@ describe('ConversationHeader, DraftHeroHeadline, and ConversationDetailsPanel', 
     });
     expect(onNavigateConversation).toHaveBeenCalledWith('parent-1');
 
-    const titleBtn = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Conversation actions"]',
-    );
+    const titleBtn = container.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
     await act(async () => {
       titleBtn?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     });

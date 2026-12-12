@@ -17,6 +17,7 @@ import type { RightPanelSurfaceTab } from './right-panel-types';
 import { useRightPanelTabDrag } from './use-right-panel-tab-drag';
 
 export interface RightPanelTabItemProps {
+  readonly tabId?: string;
   readonly surface: RightPanelSurfaceTab;
   readonly active: boolean;
   readonly selected: boolean;
@@ -54,6 +55,7 @@ function renderSurfaceIcon(surface: RightPanelSurfaceTab) {
 }
 
 export const RightPanelTabItem = memo(function RightPanelTabItem({
+  tabId,
   surface,
   active,
   selected,
@@ -140,6 +142,7 @@ export const RightPanelTabItem = memo(function RightPanelTabItem({
       </PanelTabCloseButton>
       <SharedTooltipTrigger label={surface.tooltip ?? surface.title} side="bottom">
         <button
+          id={tabId}
           type="button"
           role="tab"
           data-tab={surface.id}

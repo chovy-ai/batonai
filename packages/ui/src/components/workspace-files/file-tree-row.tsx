@@ -24,8 +24,7 @@ export const FileTreeRow = memo(function FileTreeRow({
   return (
     <button
       type="button"
-      role="option"
-      aria-selected={active}
+      aria-current={active ? 'page' : undefined}
       data-entry-path={entry.path}
       data-entry-kind={entry.kind}
       onClick={onClick}

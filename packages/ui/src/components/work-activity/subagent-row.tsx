@@ -52,7 +52,7 @@ function renderProviderIcon(provider?: string) {
 
 function renderDetailLine(detail: string | undefined, meta: SubagentStatusMeta) {
   const toneClass = meta.failed
-    ? 'text-destructive'
+    ? 'text-error-foreground'
     : meta.waiting
       ? 'text-warning-foreground'
       : 'text-muted-foreground';
@@ -183,7 +183,7 @@ export const SubagentRow = memo(function SubagentRow({
                 </span>
               ) : null}
               {rounds !== undefined && rounds > 0 ? (
-                <span className="shrink-0 text-2xs tabular-nums text-muted-foreground/80">
+                <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
                   {`${rounds}r`}
                 </span>
               ) : null}

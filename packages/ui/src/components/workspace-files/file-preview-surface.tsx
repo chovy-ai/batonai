@@ -82,6 +82,7 @@ export const FilePreviewSurface = memo(function FilePreviewSurface({
           <FileBreadcrumbs
             currentPath={path}
             rootLabel={rootLabel}
+            ariaLabel={`${rootLabel} file breadcrumb`}
             onNavigate={handleNavigate}
             className="min-w-0 flex-1"
           />

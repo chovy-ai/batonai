@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { cn } from '../../lib/cn';
+import { ScrollArea } from '../scroll-area/scroll-area';
 import { type ApprovalTextPart, splitApprovalText } from './approval-text-parts';
 
 export interface ApprovalTextProps {
@@ -35,28 +36,34 @@ export const ApprovalText = memo(function ApprovalText({
 
   useEffect(() => {
     if (isTruncated && tailRef.current) {
-      tailRef.current.scrollTop = tailRef.current.scrollHeight;
+      const viewport = tailRef.current.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
+      if (viewport) {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
     }
   }, [isTruncated]);
 
-  const boxClass = cn(
-    'block max-h-40 min-w-0 overflow-auto whitespace-pre-wrap wrap-anywhere rounded-lg bg-muted/60 px-2.5 py-2 font-mono text-2xs leading-5 text-foreground select-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 dark:bg-input/32',
-    className,
-  );
+  const scrollClass = cn('max-h-40 min-w-0 rounded-lg bg-muted/60 dark:bg-input/32', className);
+  const codeClass =
+    'block min-w-0 whitespace-pre-wrap wrap-anywhere px-2.5 py-2 font-mono text-2xs leading-5 text-foreground select-text';
 
   return (
     <section data-slot="approval-text" aria-label={label} className="flex min-w-0 flex-col gap-1.5">
-      <code data-approval-detail={isTruncated ? 'cut' : 'complete'} className={boxClass}>
-        {renderParts(parts)}
-      </code>
+      <ScrollArea viewportTabIndex={0} className={scrollClass}>
+        <code data-approval-detail={isTruncated ? 'cut' : 'complete'} className={codeClass}>
+          {renderParts(parts)}
+        </code>
+      </ScrollArea>
       {isTruncated ? (
         <>
           <span className="block font-sans text-2xs text-warning-foreground">
             {`… ${hiddenLength.toLocaleString()} characters hidden in the middle. Command ends with:`}
           </span>
-          <code ref={tailRef} data-approval-detail="end" className={boxClass}>
-            {renderParts(tail)}
-          </code>
+          <ScrollArea viewportTabIndex={0} className={scrollClass}>
+            <code ref={tailRef} data-approval-detail="end" className={codeClass}>
+              {renderParts(tail)}
+            </code>
+          </ScrollArea>
         </>
       ) : null}
     </section>

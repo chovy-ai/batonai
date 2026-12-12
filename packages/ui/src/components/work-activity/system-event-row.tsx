@@ -89,7 +89,7 @@ export const SystemEventRow = memo(function SystemEventRow({
       >
         <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="font-medium text-destructive">{title}</div>
+          <div className="font-medium text-error-foreground">{title}</div>
           {detail ? (
             <p className="whitespace-pre-wrap wrap-anywhere leading-relaxed text-error-foreground select-text">
               {detail}
@@ -120,7 +120,7 @@ export const SystemEventRow = memo(function SystemEventRow({
         {renderDividerIcon(kind, failed, lineageKind)}
         <span>{title}</span>
       </span>
-      {detail ? <span className="max-w-80 truncate opacity-75">{`·\u00a0${detail}`}</span> : null}
+      {detail ? <span className="max-w-80 truncate">{`·\u00a0${detail}`}</span> : null}
     </>
   );
 
@@ -130,7 +130,7 @@ export const SystemEventRow = memo(function SystemEventRow({
       data-event-kind={kind}
       className={cn(
         'flex min-w-0 items-center gap-2 py-2 text-2xs text-muted-foreground',
-        failed && 'text-destructive',
+        failed && 'text-error-foreground',
         highlighted && 'rounded-md bg-accent/40 px-2 ring-1 ring-ring',
       )}
     >
@@ -139,7 +139,6 @@ export const SystemEventRow = memo(function SystemEventRow({
         <SharedTooltipTrigger label={actionLabel ?? title} side="top">
           <button
             type="button"
-            aria-label={actionLabel ?? title}
             onClick={onAction}
             className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/70 bg-background px-2.5 py-1 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
           >

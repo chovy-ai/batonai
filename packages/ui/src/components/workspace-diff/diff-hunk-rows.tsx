@@ -18,7 +18,7 @@ export const DiffHunkRows = memo(function DiffHunkRows({
   const wrapClass = wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre';
 
   return (
-    <div className="overflow-x-auto bg-code-background font-mono text-xs">
+    <div className={cn('bg-code-background font-mono text-xs', wordWrap ? 'min-w-0' : 'min-w-max')}>
       {hunks.map((hunk, hunkIdx) => (
         <div key={`${fileId}-hunk-${hunkIdx}`}>
           <div className="border-y border-border/40 bg-muted/50 px-3 py-0.5 text-2xs text-muted-foreground">
@@ -37,10 +37,16 @@ export const DiffHunkRows = memo(function DiffHunkRows({
                       line.kind === 'deletion' && 'bg-diff-deletion/15',
                     )}
                   >
-                    <span className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground tabular-nums"
+                    >
                       {line.oldLine ?? ''}
                     </span>
-                    <span className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground tabular-nums"
+                    >
                       {line.newLine ?? ''}
                     </span>
                     <span
@@ -69,7 +75,10 @@ export const DiffHunkRows = memo(function DiffHunkRows({
                       row.left?.kind === 'deletion' && 'bg-diff-deletion/15',
                     )}
                   >
-                    <span className="w-8 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 shrink-0 select-none pr-2 text-right text-muted-foreground tabular-nums"
+                    >
                       {row.left?.oldLine ?? ''}
                     </span>
                     <span className={cn('min-w-0 flex-1 text-code-foreground', wrapClass)}>
@@ -82,7 +91,10 @@ export const DiffHunkRows = memo(function DiffHunkRows({
                       row.right?.kind === 'addition' && 'bg-diff-addition/15',
                     )}
                   >
-                    <span className="w-8 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 shrink-0 select-none pr-2 text-right text-muted-foreground tabular-nums"
+                    >
                       {row.right?.newLine ?? ''}
                     </span>
                     <span className={cn('min-w-0 flex-1 text-code-foreground', wrapClass)}>

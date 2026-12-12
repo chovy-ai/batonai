@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { Image } from '../image/image';
 import { MarkdownContent } from '../markdown/markdown-content';
+import { ScrollArea } from '../scroll-area/scroll-area';
 import { Spinner } from '../spinner/spinner';
 import { FileCodeViewer } from './file-code-viewer';
 import type {
@@ -52,7 +53,11 @@ export const FilePreviewBody = memo(function FilePreviewBody({
         </div>
       );
     }
-    return <FileCodeViewer text={content.text} wordWrap={wordWrap} />;
+    return (
+      <ScrollArea radius="none" viewportTabIndex={0} className="min-h-0 flex-1 bg-code-background">
+        <FileCodeViewer text={content.text} wordWrap={wordWrap} />
+      </ScrollArea>
+    );
   }
   if (content?.kind === 'image') {
     return (

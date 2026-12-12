@@ -204,7 +204,8 @@
 }
 
 .chat-markdown a[data-footnote-ref],
-.chat-markdown a[data-footnote-backref] {
+.chat-markdown a[data-footnote-backref],
+.chat-markdown a.data-footnote-backref {
   display: inline-flex;
   min-width: 1rem;
   align-items: center;
@@ -213,6 +214,12 @@
   text-decoration: none;
   font-size: 0.6875rem;
   font-weight: 600;
+}
+
+.chat-markdown a[data-footnote-backref],
+.chat-markdown a.data-footnote-backref {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .chat-markdown pre {

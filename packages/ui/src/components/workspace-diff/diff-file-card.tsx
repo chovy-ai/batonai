@@ -3,6 +3,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Check, ChevronDown, ChevronRight, Copy, ExternalLink } from '../../icons';
 import { Badge } from '../badge/badge';
 import { Button } from '../button/button';
+import { ScrollArea } from '../scroll-area/scroll-area';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { Spinner } from '../spinner/spinner';
 import { DiffHunkRows } from './diff-hunk-rows';
@@ -125,7 +126,14 @@ export const DiffFileCard = memo(function DiffFileCard({
         ) : parsed.hunks.length === 0 ? (
           <p className="px-3 py-3 text-xs text-muted-foreground">{labels.emptyDiff}</p>
         ) : (
-          <DiffHunkRows fileId={entry.id} hunks={parsed.hunks} mode={mode} wordWrap={wordWrap} />
+          <ScrollArea
+            radius="none"
+            chainVerticalScroll
+            viewportTabIndex={0}
+            className="w-full max-w-full"
+          >
+            <DiffHunkRows fileId={entry.id} hunks={parsed.hunks} mode={mode} wordWrap={wordWrap} />
+          </ScrollArea>
         )
       ) : null}
     </section>

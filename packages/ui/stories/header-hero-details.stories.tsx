@@ -13,7 +13,6 @@ import { ConversationHeader } from '../src/components/conversation-details/conve
 import { PopoverCreateHandle } from '../src/components/popover/popover-create-handle';
 import { SharedTooltipProvider } from '../src/components/shared-tooltip/shared-tooltip-provider';
 import { AnchoredToastProvider } from '../src/components/toast/anchored-toast-provider';
-import { ToastProvider } from '../src/components/toast/toast-provider';
 import { useDraftHeroLayoutTransition } from '../src/hooks/use-draft-hero-layout-transition';
 
 const meta = {
@@ -21,11 +20,9 @@ const meta = {
   decorators: [
     (Story) => (
       <SharedTooltipProvider>
-        <ToastProvider>
-          <AnchoredToastProvider>
-            <Story />
-          </AnchoredToastProvider>
-        </ToastProvider>
+        <AnchoredToastProvider>
+          <Story />
+        </AnchoredToastProvider>
       </SharedTooltipProvider>
     ),
   ],
@@ -145,7 +142,7 @@ export const ChatHeaderVariants: Story = {
 
     return (
       <div className="flex flex-col gap-6 bg-background p-4">
-        <div className="overflow-hidden rounded-xl border border-border">
+        <article className="overflow-hidden rounded-xl border border-border">
           <ConversationHeader
             projectTitle="batonai-workspace"
             parentConversation={{ id: 'parent-1', title: 'Initial Architecture Audit' }}
@@ -157,7 +154,7 @@ export const ChatHeaderVariants: Story = {
             detailsOpen={detailsOpen}
             rightPanelOpen={rightOpen}
             rightPanelMaximized={maximized}
-            labels={HEADER_LABELS}
+            labels={{ ...HEADER_LABELS, actions: 'Full conversation breadcrumb' }}
             onNewInProject={noop}
             onNavigateConversation={noop}
             onRename={setTitle}
@@ -170,9 +167,9 @@ export const ChatHeaderVariants: Story = {
             onToggleRightPanel={() => setRightOpen((value) => !value)}
             onToggleRightPanelMaximized={() => setMaximized((value) => !value)}
           />
-        </div>
+        </article>
 
-        <div className="w-[460px] overflow-hidden rounded-xl border border-border">
+        <article className="w-[460px] overflow-hidden rounded-xl border border-border">
           <ConversationHeader
             projectTitle="very-long-monorepo-workspace-name"
             projectIconDataUrl={SAMPLE_ICON_DATA_URL}
@@ -184,7 +181,7 @@ export const ChatHeaderVariants: Story = {
             canMutate
             detailsOpen={false}
             rightPanelOpen={false}
-            labels={HEADER_LABELS}
+            labels={{ ...HEADER_LABELS, actions: 'Narrow conversation breadcrumb' }}
             onNewInProject={noop}
             onNavigateConversation={noop}
             onRename={noop}
@@ -193,16 +190,16 @@ export const ChatHeaderVariants: Story = {
             onToggleDetails={noop}
             onToggleRightPanel={noop}
           />
-        </div>
+        </article>
 
-        <div className="overflow-hidden rounded-xl border border-border">
+        <article className="overflow-hidden rounded-xl border border-border">
           <ConversationHeader
             projectTitle="batonai"
             title=""
             canMutate={false}
             detailsOpen={false}
             rightPanelOpen={false}
-            labels={HEADER_LABELS}
+            labels={{ ...HEADER_LABELS, actions: 'Read-only conversation breadcrumb' }}
             onNewInProject={noop}
             onRename={noop}
             onFork={noop}
@@ -210,7 +207,7 @@ export const ChatHeaderVariants: Story = {
             onToggleDetails={noop}
             onToggleRightPanel={noop}
           />
-        </div>
+        </article>
       </div>
     );
   },
@@ -418,7 +415,7 @@ export const DetailsPanelFloatingAndPopover: Story = {
             ]}
             hasMoreResources
             visibleSections={visibleSections}
-            labels={DETAILS_LABELS}
+            labels={{ ...DETAILS_LABELS, title: 'Floating details' }}
             onOpenSubtasks={noop}
             onOpenSubtask={noop}
             onNavigateConversation={noop}
@@ -439,7 +436,7 @@ export const DetailsPanelFloatingAndPopover: Story = {
             waitingSubtaskCount={0}
             usage={{ usedTokens: 48000, limitTokens: 200000, windows: [] }}
             resources={[]}
-            labels={DETAILS_LABELS}
+            labels={{ ...DETAILS_LABELS, title: 'Healthy usage details' }}
             onOpenSubtasks={noop}
             onRefreshUsage={noop}
           />
@@ -455,7 +452,7 @@ export const DetailsPanelFloatingAndPopover: Story = {
               windows: [{ id: 'w1', label: '5h window', usedPercent: 82 }],
             }}
             resources={[]}
-            labels={DETAILS_LABELS}
+            labels={{ ...DETAILS_LABELS, title: 'Warning usage details' }}
             onOpenSubtasks={noop}
             onRefreshUsage={noop}
           />
@@ -471,7 +468,7 @@ export const DetailsPanelFloatingAndPopover: Story = {
               windows: [],
             }}
             resources={[]}
-            labels={DETAILS_LABELS}
+            labels={{ ...DETAILS_LABELS, title: 'Error usage details' }}
             onOpenSubtasks={noop}
             onRefreshUsage={noop}
           />

@@ -63,7 +63,7 @@ function getHighlighterInstance(): Promise<Highlighter> {
   if (!highlighterPromise) {
     highlighterPromise = import('shiki').then(async ({ createHighlighter }) => {
       const instance = await createHighlighter({
-        themes: ['github-light', 'github-dark-default'],
+        themes: ['github-light-high-contrast', 'github-dark-default'],
         langs: INITIAL_LANGS,
       });
       for (const lang of INITIAL_LANGS) {
@@ -162,7 +162,7 @@ function setCachedHtml(key: string, html: string): void {
 export function useHighlightedCode(code: string, language?: string): string | null {
   const scheme = useResolvedColorScheme();
   const normalized = normalizeCodeLanguage(language);
-  const shikiTheme = scheme === 'dark' ? 'github-dark-default' : 'github-light';
+  const shikiTheme = scheme === 'dark' ? 'github-dark-default' : 'github-light-high-contrast';
   const cacheKey = `${shikiTheme}:${normalized}:${code}`;
 
   const [html, setHtml] = useState<string | null>(() => {

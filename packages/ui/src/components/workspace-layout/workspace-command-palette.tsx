@@ -60,7 +60,7 @@ export const WorkspaceCommandPalette = memo(function WorkspaceCommandPalette({
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandDialogPopup>
+      <CommandDialogPopup aria-label={effectivePlaceholder || 'Command palette'}>
         <div
           data-slot="workspace-command-palette"
           className="flex min-h-0 flex-1 flex-col overflow-hidden"

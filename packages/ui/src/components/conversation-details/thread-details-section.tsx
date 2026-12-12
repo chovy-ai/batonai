@@ -2,7 +2,7 @@ import { type ComponentProps, memo, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface ThreadDetailsSectionProps
-  extends Omit<ComponentProps<'section'>, 'className' | 'style' | 'title' | 'aria-labelledby'> {
+  extends Omit<ComponentProps<'div'>, 'className' | 'style' | 'title' | 'aria-labelledby'> {
   readonly headingId: string;
   readonly title: string;
   readonly actions?: ReactNode;
@@ -21,13 +21,13 @@ export const ThreadDetailsSection = memo(function ThreadDetailsSection({
   ...props
 }: ThreadDetailsSectionProps) {
   return (
-    <section
+    <div
       {...props}
-      aria-labelledby={showHeading ? headingId : undefined}
-      aria-label={showHeading ? undefined : title}
+      data-slot="thread-details-section"
       className={cn(
         'px-2 pt-2 pb-2.5 has-[>div:last-child:empty]:hidden',
-        separated && 'border-border/65 [section:not(:has(>div:last-child:empty))~&]:border-t',
+        separated &&
+          'border-border/65 [[data-slot=thread-details-section]:not(:has(>div:last-child:empty))~&]:border-t',
       )}
     >
       <div
@@ -45,6 +45,6 @@ export const ThreadDetailsSection = memo(function ThreadDetailsSection({
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
       {children}
-    </section>
+    </div>
   );
 });

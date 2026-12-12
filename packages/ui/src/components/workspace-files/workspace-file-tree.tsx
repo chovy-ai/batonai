@@ -97,6 +97,7 @@ export const WorkspaceFileTree = memo(function WorkspaceFileTree({
           currentPath={currentPath}
           folderTrail={folderTrail}
           rootLabel={labels.rootLabel}
+          ariaLabel={`${labels.rootLabel} directory breadcrumb`}
           onNavigate={onNavigateDirectory}
           className="min-w-0 flex-1"
         />
@@ -127,7 +128,7 @@ export const WorkspaceFileTree = memo(function WorkspaceFileTree({
           />
         </InputGroup>
       </div>
-      <div role="listbox" className="min-h-0 flex-1 overflow-y-auto p-1.5">
+      <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
             <Spinner className="size-3.5" />
@@ -140,17 +141,20 @@ export const WorkspaceFileTree = memo(function WorkspaceFileTree({
           </Empty>
         ) : (
           <div className="flex flex-col gap-0.5">
-            {rows.map(({ entry, depth, expanded }) => (
-              <FileTreeRow
-                key={entry.path}
-                entry={entry}
-                depth={depth}
-                expanded={expanded}
-                active={activeFilePath === entry.path}
-                onClick={handleRowClick}
-                onDoubleClick={handleRowDoubleClick}
-              />
-            ))}
+            <ul aria-label={labels.rootLabel} className="flex flex-col gap-0.5">
+              {rows.map(({ entry, depth, expanded }) => (
+                <li key={entry.path}>
+                  <FileTreeRow
+                    entry={entry}
+                    depth={depth}
+                    expanded={expanded}
+                    active={activeFilePath === entry.path}
+                    onClick={handleRowClick}
+                    onDoubleClick={handleRowDoubleClick}
+                  />
+                </li>
+              ))}
+            </ul>
             {truncated ? (
               <p className="px-2 py-1.5 text-2xs text-muted-foreground">{labels.truncatedNotice}</p>
             ) : null}
