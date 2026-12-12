@@ -14,17 +14,19 @@ import {
 } from '@batonai/ui/components';
 import { ChevronsUpDown, FileDiff, PanelLeft, WrapText } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type MouseEvent, useMemo, useState } from 'react';
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 import { useWorkspaceDiffState } from './use-workspace-diff-state';
 import { WorkspaceDiffCard } from './workspace-diff-card';
 
 export interface WorkspaceDiffViewProps {
+  readonly targetPath?: string;
   readonly onOpenFile?: (path: string) => void;
 }
 
 export const WorkspaceDiffView = observer(function WorkspaceDiffView({
+  targetPath,
   onOpenFile,
 }: WorkspaceDiffViewProps) {
   const conversation = useService(IConversationService);
@@ -33,6 +35,24 @@ export const WorkspaceDiffView = observer(function WorkspaceDiffView({
   const [treeOpen, setTreeOpen] = useState(false);
   const [wordWrap, setWordWrap] = useState(false);
   const diff = useWorkspaceDiffState(conversation);
+  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  const scrollCardIntoView = usePersistCallback((id: string) => {
+    cardRefs.current.get(id)?.scrollIntoView?.({ block: 'nearest' });
+  });
+
+  useEffect(() => {
+    if (!targetPath) {
+      return;
+    }
+    const matched = diff.changeFiles.find(
+      (item) => item.path === targetPath || item.movePath === targetPath,
+    );
+    if (matched) {
+      diff.selectFile(matched.id);
+      scrollCardIntoView(matched.id);
+    }
+  }, [diff.changeFiles, diff.selectFile, targetPath]);
 
   const modeValue = useMemo(() => [mode], [mode]);
   const handleModeChange = usePersistCallback((values: readonly string[]) => {
@@ -45,6 +65,7 @@ export const WorkspaceDiffView = observer(function WorkspaceDiffView({
     const id = event.currentTarget.dataset.fileId;
     if (id) {
       diff.selectFile(id);
+      scrollCardIntoView(id);
     }
   });
 
@@ -141,15 +162,26 @@ export const WorkspaceDiffView = observer(function WorkspaceDiffView({
           ) : null}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
             {diff.changeFiles.map((file) => (
-              <WorkspaceDiffCard
+              <div
                 key={file.id}
-                file={file}
-                mode={mode}
-                wordWrap={wordWrap}
-                collapsed={Boolean(diff.collapsedIds[file.id])}
-                onToggle={diff.toggleCard}
-                onOpenFile={onOpenFile}
-              />
+                ref={(node) => {
+                  if (node) {
+                    cardRefs.current.set(file.id, node);
+                  } else {
+                    cardRefs.current.delete(file.id);
+                  }
+                }}
+                data-diff-path={file.path}
+              >
+                <WorkspaceDiffCard
+                  file={file}
+                  mode={mode}
+                  wordWrap={wordWrap}
+                  collapsed={Boolean(diff.collapsedIds[file.id])}
+                  onToggle={diff.toggleCard}
+                  onOpenFile={onOpenFile}
+                />
+              </div>
             ))}
           </div>
         </div>

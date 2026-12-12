@@ -2,6 +2,9 @@ import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type {
   Answer,
   ConversationEvent,
+  ConversationReference,
+  DelegationStatus,
+  DelegationTask,
   FileRef,
   Interaction,
   Item,
@@ -23,6 +26,8 @@ import type {
 } from '@batonai/data-service';
 import type { IDaemonSubscription } from '@batonai/infra';
 import type { AssistantCitation } from '@batonai/ui/components';
+
+export type { DelegationStatus, DelegationTask };
 
 export interface SessionSnapshot {
   readonly turns: readonly TurnContent[];
@@ -46,6 +51,7 @@ export interface SessionDraftState {
   readonly pastedFileIds: readonly string[];
   readonly quote?: string;
   readonly citations?: readonly AssistantCitation[];
+  readonly references?: readonly ConversationReference[];
 }
 
 export interface TimelineFindMatch {
@@ -119,6 +125,12 @@ export type TimelineEntry =
       readonly item: Item;
     }
   | {
+      readonly kind: 'delegation_group';
+      readonly id: string;
+      readonly turnId: string;
+      readonly items: readonly Item[];
+    }
+  | {
       readonly kind: 'compaction';
       readonly id: string;
       readonly turnId: string;
@@ -157,9 +169,12 @@ export interface ISessionModel {
   readonly citations: readonly AssistantCitation[];
   readonly editingCitationId?: string;
   readonly messageCitations: Readonly<Record<string, readonly AssistantCitation[]>>;
+  readonly messageDisplayText: Readonly<Record<string, string>>;
+  readonly loadedChangeDiffs: Readonly<Record<string, string>>;
   readonly attachments: readonly FileRef[];
   readonly pendingUploads: readonly PendingFileUpload[];
   readonly paths: readonly PathRef[];
+  readonly references: readonly ConversationReference[];
   readonly pastedFileIds: readonly string[];
   readonly pastedTextByFileId: Readonly<Record<string, string>>;
   readonly editingSubmissionId?: string;
@@ -200,6 +215,13 @@ export interface ISessionBaseService extends BrandedService {
   removeAttachment(key: string, fileId: string): void;
   addPath(key: string, pathRef: PathRef): void;
   removePath(key: string, path: string): void;
+  addReference(
+    key: string,
+    reference: Omit<ConversationReference, 'offset'> & { readonly offset?: number },
+  ): void;
+  removeReference(key: string, id: string): void;
+  findItemEventSeq(key: string, itemId: string): number | undefined;
+  cacheChangeDiff(key: string, itemId: string, changeIndex: number, diff: string): void;
   syncMentionPaths(key: string, activePaths: readonly string[]): void;
   fileUrl(fileId: string): string;
   send(key: string, overrides?: Partial<SubmitItem>): Promise<void>;

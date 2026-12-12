@@ -1,4 +1,5 @@
 import type {
+  ConversationReference,
   FileRef,
   Interaction,
   PathRef,
@@ -44,9 +45,12 @@ export class SessionModel implements ISessionModel {
   citations: AssistantCitation[] = [];
   editingCitationId?: string = undefined;
   messageCitations: Record<string, readonly AssistantCitation[]> = {};
+  messageDisplayText: Record<string, string> = {};
+  loadedChangeDiffs: Record<string, string> = {};
   attachments: FileRef[] = [];
   pendingUploads: PendingFileUpload[] = [];
   paths: PathRef[] = [];
+  references: ConversationReference[] = [];
   pastedFileIds: string[] = [];
   pastedTextByFileId: Record<string, string> = {};
   editingSubmissionId?: string = undefined;
@@ -104,6 +108,7 @@ export class SessionModel implements ISessionModel {
       this.draftText.trim().length > 0 ||
       this.attachments.length > 0 ||
       this.paths.length > 0 ||
+      this.references.length > 0 ||
       this.citations.length > 0 ||
       Boolean(this.quote)
     );

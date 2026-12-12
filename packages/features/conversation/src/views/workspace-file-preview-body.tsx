@@ -1,13 +1,77 @@
 import { cn } from '@batonai/ui';
-import { Button, Image, MarkdownContent, Spinner } from '@batonai/ui/components';
+import { Button, Image, MarkdownCodeBlock, MarkdownContent, Spinner } from '@batonai/ui/components';
 import { memo, type ReactNode } from 'react';
 import type { LoadedFilePreview } from './use-workspace-file-preview';
 import type { WorkspaceFileWebContent } from './workspace-file-preview-pane';
 
+const EXTENSION_LANGUAGES: Readonly<Record<string, string>> = {
+  ts: 'typescript',
+  mts: 'typescript',
+  cts: 'typescript',
+  tsx: 'tsx',
+  js: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  jsx: 'jsx',
+  json: 'json',
+  jsonc: 'json',
+  css: 'css',
+  scss: 'scss',
+  less: 'less',
+  html: 'html',
+  htm: 'html',
+  md: 'markdown',
+  mdx: 'markdown',
+  markdown: 'markdown',
+  py: 'python',
+  rs: 'rust',
+  go: 'go',
+  sh: 'bash',
+  bash: 'bash',
+  zsh: 'bash',
+  yml: 'yaml',
+  yaml: 'yaml',
+  toml: 'toml',
+  sql: 'sql',
+  xml: 'xml',
+  svg: 'xml',
+  java: 'java',
+  kt: 'kotlin',
+  swift: 'swift',
+  c: 'c',
+  h: 'c',
+  cpp: 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
+  hpp: 'cpp',
+  rb: 'ruby',
+  php: 'php',
+  graphql: 'graphql',
+  gql: 'graphql',
+  proto: 'proto',
+  diff: 'diff',
+  patch: 'diff',
+};
+
+function resolveLanguageFromPath(filePath: string): string {
+  const base = (filePath.split('/').pop() ?? filePath).toLowerCase();
+  if (base === 'dockerfile') {
+    return 'dockerfile';
+  }
+  if (base === 'makefile') {
+    return 'makefile';
+  }
+  const dot = base.lastIndexOf('.');
+  if (dot < 0) {
+    return 'text';
+  }
+  return EXTENSION_LANGUAGES[base.slice(dot + 1)] ?? 'text';
+}
+
 export interface WorkspaceFilePreviewBodyProps {
   readonly filePath: string;
   readonly content?: LoadedFilePreview;
-  readonly lines: readonly string[];
+  readonly lines?: readonly string[];
   readonly loading: boolean;
   readonly error?: string;
   readonly isMarkdown: boolean;
@@ -22,7 +86,6 @@ export interface WorkspaceFilePreviewBodyProps {
 export const WorkspaceFilePreviewBody = memo(function WorkspaceFilePreviewBody({
   filePath,
   content,
-  lines,
   loading,
   error,
   isMarkdown,
@@ -52,22 +115,18 @@ export const WorkspaceFilePreviewBody = memo(function WorkspaceFilePreviewBody({
         </div>
       );
     }
-    const wrapClass = wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre';
     return (
-      <div className="min-h-0 flex-1 overflow-auto bg-code-background font-mono text-xs">
-        <div className="min-w-max py-2">
-          {lines.map((line, index) => (
-            <div
-              key={`${index + 1}-${line.slice(0, 10)}`}
-              className="flex px-3 leading-5 hover:bg-accent/30"
-            >
-              <span className="mr-4 w-10 shrink-0 select-none text-right text-muted-foreground/60 tabular-nums">
-                {index + 1}
-              </span>
-              <span className={cn('flex-1 text-code-foreground', wrapClass)}>{line || ' '}</span>
-            </div>
-          ))}
-        </div>
+      <div
+        className={cn(
+          'chat-markdown min-h-0 flex-1 overflow-auto p-2 [&_.chat-markdown-codeblock]:my-0',
+          wordWrap && '[&_pre]:whitespace-pre-wrap [&_pre]:break-words',
+        )}
+      >
+        <MarkdownCodeBlock
+          code={content.text}
+          language={resolveLanguageFromPath(filePath)}
+          fenceTitle={filePath.split('/').pop() || filePath}
+        />
       </div>
     );
   }

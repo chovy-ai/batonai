@@ -16,7 +16,16 @@ import { observer } from 'mobx-react-lite';
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { ISessionBaseService, type TimelineEntry } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
-import { buildMinimapItems, useSessionTimelineActions } from './session-timeline-helpers';
+import {
+  buildMinimapItems,
+  buildTimelineLabels,
+  computeAutoFollowKey,
+  useSessionTimelineActions,
+  useTimelineSideGutter,
+} from './session-timeline-helpers';
+
+const HEADER_SENTINEL = { kind: '__header__' as const, id: '__timeline-header__' };
+type TimelineViewportRow = TimelineEntry | typeof HEADER_SENTINEL;
 
 export interface SessionTimelineProps {
   readonly sessionKey: string;
@@ -25,7 +34,9 @@ export interface SessionTimelineProps {
     highlighted: boolean,
     isLatest: boolean,
   ) => ReactNode;
+  readonly headerSlot?: ReactNode;
   readonly emptyState?: ReactNode;
+  readonly enableFindShortcut?: boolean;
   readonly jumpToCitationRef?: RefObject<((citation: AssistantCitation) => void) | null>;
   readonly onCiteSelection?: (
     citation: AssistantCitation,
@@ -36,7 +47,9 @@ export interface SessionTimelineProps {
 export const SessionTimeline = observer(function SessionTimeline({
   sessionKey,
   renderEntry,
+  headerSlot,
   emptyState,
+  enableFindShortcut = true,
   jumpToCitationRef,
   onCiteSelection,
 }: SessionTimelineProps) {
@@ -52,29 +65,14 @@ export const SessionTimeline = observer(function SessionTimeline({
   });
   const [pinnedCitationId, setPinnedCitationId] = useState<string | undefined>();
 
-  const viewportLabels = useMemo(
-    () => ({
-      loadOlder: t('loadOlder'),
-      loadingOlder: t('loadingOlder'),
-      jumpToBottom: t('jumpToBottom'),
-    }),
-    [t],
-  );
-  const findLabels = useMemo(
-    () => ({
-      placeholder: t('findPlaceholder'),
-      previous: t('findPrevious'),
-      next: t('findNext'),
-      close: t('findClose'),
-    }),
-    [t],
-  );
+  const labels = useMemo(() => buildTimelineLabels(t as unknown as (key: never) => string), [t]);
 
   const actions = useSessionTimelineActions({
     sessionBase,
     sessionKey,
     viewportRef,
     jumpToCitationRef,
+    enableFindShortcut,
     onCiteSelection,
     onPinCitation: setPinnedCitationId,
   });
@@ -83,10 +81,10 @@ export const SessionTimeline = observer(function SessionTimeline({
   useEffect(() => {
     setScrollEl(hasModel ? (viewportRef.current?.getScrollElement() ?? null) : null);
   }, [hasModel]);
+  const sideGutter = useTimelineSideGutter(scrollEl);
 
   const entries = model?.timelineEntries ?? [];
   const activeMatch = model?.findMatches[model.activeFindIndex];
-  const lastEntry = entries.at(-1);
   const lastAssistantId = [...entries].reverse().find((item) => item.kind === 'assistant_text')?.id;
 
   useEffect(() => {
@@ -103,7 +101,15 @@ export const SessionTimeline = observer(function SessionTimeline({
     revision: `${entries.length}:${model?.activeFindIndex ?? 0}:${visibleRange.start}`,
   });
 
-  const minimapItems = useMemo(() => buildMinimapItems(entries), [entries]);
+  const hasHeader = Boolean(headerSlot);
+  const viewportItems = useMemo<readonly TimelineViewportRow[]>(
+    () => (entries.length === 0 ? [] : hasHeader ? [HEADER_SENTINEL, ...entries] : entries),
+    [entries, hasHeader],
+  );
+  const minimapItems = useMemo(
+    () => buildMinimapItems(entries, hasHeader ? 1 : 0),
+    [entries, hasHeader],
+  );
   const alwaysRenderIds = useMemo(() => {
     const ids = new Set<string>();
     if (activeMatch) {
@@ -115,20 +121,18 @@ export const SessionTimeline = observer(function SessionTimeline({
     return ids;
   }, [activeMatch, pinnedCitationId]);
 
-  const getItemKey = usePersistCallback((entry: TimelineEntry) => entry.id);
+  const getItemKey = usePersistCallback((row: TimelineViewportRow) => row.id);
   const renderVirtualEntry = useMemo(
-    () => (entry: TimelineEntry) =>
-      renderEntry(entry, activeMatch?.entryId === entry.id, entry.id === lastAssistantId),
-    [activeMatch?.entryId, lastAssistantId, renderEntry],
+    () => (row: TimelineViewportRow) =>
+      row.kind === '__header__'
+        ? headerSlot
+        : renderEntry(row, activeMatch?.entryId === row.id, row.id === lastAssistantId),
+    [activeMatch?.entryId, headerSlot, lastAssistantId, renderEntry],
   );
 
   if (!model) {
     return null;
   }
-
-  const autoFollowKey = `${entries.length}:${lastEntry?.id ?? ''}:${
-    lastEntry?.kind === 'assistant_text' ? (lastEntry.item.text?.length ?? 0) : 0
-  }`;
 
   return (
     <MarkdownFindContext.Provider value={model.findOpen}>
@@ -136,15 +140,15 @@ export const SessionTimeline = observer(function SessionTimeline({
         <TimelineViewport
           ref={viewportRef}
           sessionKey={sessionKey}
-          items={entries}
+          items={viewportItems}
           getItemKey={getItemKey}
           renderItem={renderVirtualEntry}
           alwaysRenderIds={alwaysRenderIds}
-          autoFollowKey={autoFollowKey}
+          autoFollowKey={computeAutoFollowKey(entries)}
           hasOlder={model.hasOlderTurns}
           loadingOlder={model.loadingOlder}
           bottomSummary={model.isRunning ? t('streamingSummary') : undefined}
-          labels={viewportLabels}
+          labels={labels.viewport}
           onLoadOlder={actions.handleLoadOlder}
           onVisibleRangeChange={setVisibleRange}
           overlay={
@@ -155,7 +159,7 @@ export const SessionTimeline = observer(function SessionTimeline({
                 matchCount={model.findMatches.length}
                 activeMatchIndex={model.activeFindIndex}
                 focusRequestId={model.findFocusRequestId}
-                labels={findLabels}
+                labels={labels.find}
                 onQueryChange={actions.handleFindQuery}
                 onPrevious={actions.handleFindPrev}
                 onNext={actions.handleFindNext}
@@ -166,6 +170,7 @@ export const SessionTimeline = observer(function SessionTimeline({
                 visibleStart={visibleRange.start}
                 visibleEnd={visibleRange.end}
                 atEnd={visibleRange.atEnd}
+                sideGutter={sideGutter}
                 previousLabel={t('previousTurn')}
                 nextLabel={t('nextTurn')}
                 fallbackUserLabel={t('userMessageFallback')}
@@ -175,7 +180,12 @@ export const SessionTimeline = observer(function SessionTimeline({
             </>
           }
         >
-          {entries.length === 0 ? emptyState : null}
+          {entries.length === 0 ? (
+            <>
+              {headerSlot}
+              {emptyState}
+            </>
+          ) : null}
         </TimelineViewport>
         <AssistantSelectionToolbar
           viewport={scrollEl}

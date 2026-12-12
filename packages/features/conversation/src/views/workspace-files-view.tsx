@@ -80,6 +80,10 @@ export const WorkspaceFilesView = observer(function WorkspaceFilesView({
     tree.setFilter(event.target.value);
   });
   const handleToggleTree = usePersistCallback(() => setTreeOpen((prev) => !prev));
+  const handlePreviewNavigateDirectory = usePersistCallback((nextPath: string) => {
+    tree.navigateDirectory(nextPath);
+    setTreeOpen(true);
+  });
   const handleOpenEditor = usePersistCallback(() => {
     if (conversation.model.cwd) {
       onOpenInEditor?.(conversation.model.cwd);
@@ -180,7 +184,7 @@ export const WorkspaceFilesView = observer(function WorkspaceFilesView({
         treeOpen={treeOpen}
         treeSlot={treePane}
         onToggleTree={handleToggleTree}
-        onNavigateDirectory={tree.navigateDirectory}
+        onNavigateDirectory={handlePreviewNavigateDirectory}
         renderWebPreview={renderWebPreview}
       />
     );

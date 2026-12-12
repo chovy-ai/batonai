@@ -1,5 +1,6 @@
 import type { Locale } from '@batonai/ui';
 import { useEffect, useState } from 'react';
+import type { ConversationDraftItem } from '../conversation-list/conversation-list.interface';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 3_600_000;
@@ -94,4 +95,27 @@ export function buildJumpIndexMap(items: readonly { readonly id: string }[]): Ma
     map.set(entry.id, index + 1);
   });
   return map;
+}
+
+export function buildDraftViews(
+  drafts: readonly ConversationDraftItem[],
+  projectById: ReadonlyMap<string, { readonly title: string; readonly iconDataUrl?: string }>,
+  activeDraftId: string | undefined,
+  jumpIndexById: ReadonlyMap<string, number>,
+  formatAttachments: (count: number) => string,
+) {
+  return drafts.map((draft) => {
+    const project = draft.projectId ? projectById.get(draft.projectId) : undefined;
+    const preview =
+      draft.previewText ||
+      (draft.attachmentCount ? formatAttachments(draft.attachmentCount) : undefined);
+    return {
+      draftId: draft.draftId,
+      projectTitle: project?.title,
+      projectIconDataUrl: project?.iconDataUrl,
+      preview,
+      active: activeDraftId === draft.draftId,
+      jumpIndex: jumpIndexById.get(draft.draftId),
+    };
+  });
 }

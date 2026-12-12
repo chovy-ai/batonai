@@ -115,6 +115,7 @@ export function buildActionItems(
       kind: 'action',
       title: t('toggleRightPanel'),
       searchTerms: ['panel', 'right', 'diff'],
+      shortcut: formatShortcut(['Mod', 'Alt', 'b']),
       icon: <PanelRight className="size-4" />,
       onSelect: () =>
         shell.model.rightPanelOpen ? shell.closeRightPanel() : shell.openRightPanel(),
@@ -124,6 +125,7 @@ export function buildActionItems(
       kind: 'action',
       title: t('toggleDetailsPanel'),
       searchTerms: ['details', 'inspector'],
+      shortcut: formatShortcut(['Mod', 'i']),
       icon: <SquareMenu className="size-4" />,
       onSelect: () => shell.toggleDetailsPanel(),
     },

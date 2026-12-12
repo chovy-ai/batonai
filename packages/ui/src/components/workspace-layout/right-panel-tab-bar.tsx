@@ -50,7 +50,6 @@ export const RightPanelTabBar = memo(function RightPanelTabBar(props: RightPanel
     addMenuOpen,
     isCompact,
     maximized,
-    showTrafficLightInset = false,
     labels,
     onAddMenuOpenChange,
     onActivateSurface,
@@ -100,7 +99,8 @@ export const RightPanelTabBar = memo(function RightPanelTabBar(props: RightPanel
       data-slot="right-panel-tabbar"
       className={cn(
         'baton-drag-region flex h-(--baton-workspace-topbar-height) min-h-(--baton-workspace-topbar-height) shrink-0 items-center gap-1 border-b border-border/60 pr-2.5 pl-2',
-        maximized && showTrafficLightInset && 'pl-20',
+        maximized &&
+          'group-data-[state=collapsed]/sidebar-wrapper:pl-[var(--baton-workspace-titlebar-content-left)]',
       )}
     >
       <ScrollArea

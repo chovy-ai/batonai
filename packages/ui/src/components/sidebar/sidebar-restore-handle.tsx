@@ -21,9 +21,11 @@ export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
     useSidebar();
   const t = useTranslator(uiMessages);
   const reachedThresholdRef = useRef(false);
+  const didDragRef = useRef(false);
 
   const startResize = usePersistCallback((_event: PointerEvent<HTMLButtonElement>) => {
     reachedThresholdRef.current = false;
+    didDragRef.current = false;
     return {
       width: 0,
       edge: side === 'left' ? ('right' as const) : ('left' as const),
@@ -49,7 +51,10 @@ export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
           }
         }
       },
-      finish: (finalWidth: number) => {
+      finish: (finalWidth: number, moved: boolean) => {
+        if (moved) {
+          didDragRef.current = true;
+        }
         if (!reachedThresholdRef.current) {
           return;
         }
@@ -65,6 +70,10 @@ export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
   const drag = useResizeDrag(startResize);
 
   const handleClick = usePersistCallback(() => {
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
     setOpen(true);
   });
 

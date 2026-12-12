@@ -62,16 +62,21 @@ export function useCommandPaletteState(options: {
   const [activeId, setActiveId] = useState<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const groupsRef = useRef(groups);
+  groupsRef.current = groups;
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (open && !wasOpen) {
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
       if (activeEl instanceof HTMLElement) {
         previousFocusRef.current = activeEl;
       }
       setQuery(initialQuery);
       const sub = initialSubmenuId
-        ? groups
+        ? groupsRef.current
             .flatMap((group) => group.items)
             .find((item) => item.id === initialSubmenuId && item.submenuGroups)
         : undefined;
@@ -88,7 +93,7 @@ export function useCommandPaletteState(options: {
           : [],
       );
       queueMicrotask(() => inputRef.current?.focus());
-    } else if (previousFocusRef.current) {
+    } else if (!open && wasOpen && previousFocusRef.current) {
       const target = previousFocusRef.current;
       previousFocusRef.current = null;
       queueMicrotask(() => {
@@ -97,7 +102,7 @@ export function useCommandPaletteState(options: {
         }
       });
     }
-  }, [groups, initialQuery, initialSubmenuId, open]);
+  }, [initialQuery, initialSubmenuId, open]);
 
   const currentView = viewStack.at(-1);
   const isRoot = !currentView;

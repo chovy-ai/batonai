@@ -1,6 +1,6 @@
-import { type KeyboardEvent, type MouseEvent, memo } from 'react';
+import { type MouseEvent, memo, type PointerEvent } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check, Pin, PinOff } from '../../icons';
+import { Check, Folder, Pin, PinOff } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { ComboboxItem } from '../combobox/combobox-item';
@@ -13,12 +13,33 @@ export interface SidebarProjectOption {
   readonly pinned?: boolean;
 }
 
+export function hasShiftKey(event?: Event): boolean {
+  return Boolean(event && 'shiftKey' in event && event.shiftKey);
+}
+
+export function renderProjectTriggerIcon(selected: readonly SidebarProjectOption[]) {
+  if (selected.length === 0) {
+    return <Folder className="size-4" />;
+  }
+  if (selected.length === 1) {
+    return <ConversationProjectIcon iconDataUrl={selected[0]?.iconDataUrl} className="size-4" />;
+  }
+  return (
+    <span className="flex items-center">
+      <ConversationProjectIcon iconDataUrl={selected[0]?.iconDataUrl} className="size-3.5" />
+      <ConversationProjectIcon
+        iconDataUrl={selected[1]?.iconDataUrl}
+        className="-ml-1.5 size-3.5 rounded-xs bg-sidebar ring-1 ring-sidebar"
+      />
+    </span>
+  );
+}
+
 export interface ConversationProjectFilterItemProps {
   readonly project: SidebarProjectOption;
   readonly selected: boolean;
   readonly pinLabel: string;
   readonly unpinLabel: string;
-  readonly onSelect: (projectId: string, multi: boolean) => void;
   readonly onTogglePin?: (projectId: string) => void;
 }
 
@@ -27,18 +48,14 @@ export const ConversationProjectFilterItem = memo(function ConversationProjectFi
   selected,
   pinLabel,
   unpinLabel,
-  onSelect,
   onTogglePin,
 }: ConversationProjectFilterItemProps) {
-  const handleClick = usePersistCallback((event: MouseEvent<HTMLElement>) => {
-    onSelect(project.id, event.shiftKey);
+  const handleStopPointer = usePersistCallback((event: PointerEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
   });
 
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onSelect(project.id, event.shiftKey);
-    }
+  const handleStopMouse = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
   });
 
   const handleTogglePin = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
@@ -52,8 +69,6 @@ export const ConversationProjectFilterItem = memo(function ConversationProjectFi
       value={project.id}
       selectedFill={false}
       data-selected={selected || undefined}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
       className="group/project-item"
     >
       <span className="relative flex shrink-0 items-center justify-center">
@@ -70,6 +85,8 @@ export const ConversationProjectFilterItem = memo(function ConversationProjectFi
           variant="ghost-muted"
           size="icon-micro"
           aria-label={project.pinned ? unpinLabel : pinLabel}
+          onPointerDown={handleStopPointer}
+          onMouseDown={handleStopMouse}
           onClick={handleTogglePin}
           className={cn(
             'shrink-0 transition-opacity',

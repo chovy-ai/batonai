@@ -295,7 +295,7 @@ export class ConversationListService extends Disposable implements IConversation
 
   removeDraft(draftId: string): void {
     try {
-      this.draftData?.remove(draftId);
+      this.draftData?.remove(`draft:${draftId}`);
     } catch {
       // Ignore draft cleanup errors.
     }
@@ -419,7 +419,7 @@ export class ConversationListService extends Disposable implements IConversation
       return { fileCount: 0 };
     }
     try {
-      const record = this.draftData.read(draftId);
+      const record = this.draftData.read(`draft:${draftId}`);
       const rawText = record.editor?.text ?? '';
       const firstLine = rawText
         .split('\n')

@@ -75,7 +75,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView({
   }, [conversation, ownerKind, targetId]);
 
   const handleAddToChat = usePersistCallback(() => {
-    conversation.addSideChatToMainDraft(title);
+    conversation.addSideChatToMainDraft(targetId, title);
   });
 
   const handleDelete = usePersistCallback(() => {
@@ -161,10 +161,18 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView({
         <div className="p-4 text-xs text-destructive-foreground">{error}</div>
       ) : sessionKey ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <SessionTimeline sessionKey={sessionKey} renderEntry={renderEntry} />
+          <SessionTimeline
+            sessionKey={sessionKey}
+            renderEntry={renderEntry}
+            enableFindShortcut={false}
+          />
           <div className="shrink-0 px-3 pb-3">
-            <SessionQueueView sessionKey={sessionKey} />
-            <SessionComposer sessionKey={sessionKey} cwd={conversation.model.cwd} />
+            <SessionComposer
+              sessionKey={sessionKey}
+              cwd={conversation.model.cwd}
+              composerPreferences={conversation.model.composerPreferences}
+              attachedDrawers={<SessionQueueView sessionKey={sessionKey} embedded />}
+            />
           </div>
         </div>
       ) : null}

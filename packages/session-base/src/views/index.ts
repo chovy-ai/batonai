@@ -3,6 +3,7 @@ export {
   type SessionComposerProps,
   type SessionComposerSubmitPayload,
 } from './session-composer';
+export { findItemEventSeq } from './session-entry-helpers';
 export { SessionEntryView, type SessionEntryViewProps } from './session-entry-view';
 export {
   SessionInteractionCard,

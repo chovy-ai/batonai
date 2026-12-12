@@ -101,8 +101,8 @@ export const ConversationSidebarProjectGroups = observer(function ConversationSi
           canShowLess={group.canShowLess}
           addLabel={t('newInProject')}
           folderMenuLabels={folderMenuLabels}
-          dropZone={index === 0 ? 'active' : undefined}
-          dropBoundaryLabel={t('activeSection')}
+          dropZone="active"
+          dropBoundaryLabel={index === 0 ? t('activeSection') : group.project.title}
           dropActionBadgeLabel={t('dropActiveAction')}
           onToggle={handleToggleSection}
           onAdd={onNewInProject}
@@ -112,7 +112,7 @@ export const ConversationSidebarProjectGroups = observer(function ConversationSi
           onTogglePinProject={handleTogglePinProject}
           onOpenInEditor={group.project.path ? handleOpenProjectInEditor : undefined}
           onHideProject={group.project.id !== '__unassigned__' ? handleHideProject : undefined}
-          onDropConversation={index === 0 ? onDropConversation : undefined}
+          onDropConversation={onDropConversation}
         >
           <ConversationSidebarRows
             items={group.conversations}

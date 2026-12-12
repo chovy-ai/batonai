@@ -73,6 +73,7 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
         {undoNotice ? (
           <SidebarMenuItem className="flex min-w-0 flex-1 items-center">
             <div
+              data-slot="sidebar-undo-notice"
               role="status"
               aria-live="polite"
               className="flex h-6 min-w-0 flex-1 items-center justify-end gap-1.5 overflow-hidden text-2xs whitespace-nowrap text-sidebar-muted-foreground"

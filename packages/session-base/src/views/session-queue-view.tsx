@@ -1,6 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { ComposerQueuePanel, type QueuedSubmissionView } from '@batonai/ui/components';
+import {
+  ComposerQueuePanel,
+  type ImageLightboxItem,
+  type QueuedSubmissionView,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
@@ -8,12 +12,16 @@ import { sessionBaseMessages } from './session-base-i18n';
 
 export interface SessionQueueViewProps {
   readonly sessionKey: string;
+  readonly embedded?: boolean;
   readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
+  readonly onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void;
 }
 
 export const SessionQueueView = observer(function SessionQueueView({
   sessionKey,
+  embedded = false,
   onPreviewImage,
+  onPreviewGallery,
 }: SessionQueueViewProps) {
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
@@ -84,6 +92,22 @@ export const SessionQueueView = observer(function SessionQueueView({
   });
 
   const handlePreviewThumb = usePersistCallback((src: string, name: string) => {
+    if (onPreviewGallery && model) {
+      for (const submission of model.queuedSubmissions) {
+        const thumbs = submission.item.files
+          .filter((file) => file.mimeType.startsWith('image/'))
+          .map((file) => ({
+            src: sessionBase.fileUrl(file.fileId),
+            alt: file.name,
+            name: file.name,
+          }));
+        const idx = thumbs.findIndex((item) => item.src === src);
+        if (idx >= 0) {
+          onPreviewGallery(thumbs, idx);
+          return;
+        }
+      }
+    }
     onPreviewImage?.(src, name, 0);
   });
 
@@ -111,6 +135,7 @@ export const SessionQueueView = observer(function SessionQueueView({
       pauseReason={model.queue.reason?.msg}
       isRunning={model.isRunning}
       editingSubmissionId={model.editingSubmissionId}
+      embedded={embedded}
       labels={labels}
       onTogglePaused={handleTogglePaused}
       onEdit={handleEdit}
@@ -118,7 +143,7 @@ export const SessionQueueView = observer(function SessionQueueView({
       onMove={handleMove}
       onSendNow={handleSendNow}
       onRemove={handleRemove}
-      onPreviewImage={onPreviewImage ? handlePreviewThumb : undefined}
+      onPreviewImage={onPreviewGallery || onPreviewImage ? handlePreviewThumb : undefined}
     />
   );
 });

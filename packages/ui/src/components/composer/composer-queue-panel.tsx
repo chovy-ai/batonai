@@ -46,6 +46,7 @@ export interface ComposerQueuePanelProps {
   readonly pauseReason?: string;
   readonly isRunning?: boolean;
   readonly editingSubmissionId?: string;
+  readonly embedded?: boolean;
   readonly labels: ComposerQueuePanelLabels;
   readonly onTogglePaused: (paused: boolean) => void;
   readonly onEdit: (submissionId: string) => void;
@@ -62,6 +63,7 @@ export const ComposerQueuePanel = memo(function ComposerQueuePanel({
   pauseReason,
   isRunning = false,
   editingSubmissionId,
+  embedded = false,
   labels,
   onTogglePaused,
   onEdit,
@@ -94,82 +96,90 @@ export const ComposerQueuePanel = memo(function ComposerQueuePanel({
     </Badge>
   ) : null;
 
+  const attachment = (
+    <ComposerBannerAttachment data-slot={embedded ? 'composer-queue-panel' : undefined}>
+      <ComposerBannerSurface
+        variant={paused ? 'warning' : 'default'}
+        className="px-2.5 pt-2 text-xs after:block after:h-(--baton-composer-attachment-overlap)"
+      >
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="font-medium text-foreground">{labels.title}</span>
+              <Badge variant="secondary" size="sm" className="tabular-nums">
+                {items.length}
+              </Badge>
+              {pausedBadge && pauseReason ? (
+                <SharedTooltipTrigger label={pauseReason} side="top" className="max-w-xs">
+                  <span>{pausedBadge}</span>
+                </SharedTooltipTrigger>
+              ) : (
+                pausedBadge
+              )}
+            </div>
+            <Button variant="ghost" size="xs" onClick={handleTogglePaused}>
+              {paused ? (
+                <Play className="size-3" aria-hidden />
+              ) : (
+                <Pause className="size-3" aria-hidden />
+              )}
+              <span>{paused ? labels.resume : labels.pause}</span>
+            </Button>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            {visibleItems.map((item, index) => (
+              <ComposerQueueRow
+                key={item.submissionId}
+                item={item}
+                index={index}
+                total={items.length}
+                isEditing={editingSubmissionId === item.submissionId}
+                isRunning={isRunning}
+                labels={labels}
+                onEdit={onEdit}
+                onCancelEdit={onCancelEdit}
+                onMove={onMove}
+                onSendNow={onSendNow}
+                onRemove={onRemove}
+                onPreviewImage={onPreviewImage}
+              />
+            ))}
+          </div>
+
+          {hasOverflow ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={handleToggleExpanded}
+              className="h-6 justify-center gap-1 text-2xs text-muted-foreground hover:text-foreground"
+            >
+              <ChevronDown
+                className={cn('size-3 transition-transform', expanded && 'rotate-180')}
+                aria-hidden
+              />
+              <span>
+                {expanded
+                  ? (labels.showLess ?? 'Show less')
+                  : (labels.showAll ?? `Show all ${items.length}`)}
+              </span>
+            </Button>
+          ) : null}
+        </div>
+      </ComposerBannerSurface>
+    </ComposerBannerAttachment>
+  );
+
+  if (embedded) {
+    return attachment;
+  }
+
   return (
     <div
       data-slot="composer-queue-panel"
       className="mx-auto w-full max-w-(--baton-chat-content-max-width)"
     >
-      <ComposerBannerAttachment>
-        <ComposerBannerSurface
-          variant={paused ? 'warning' : 'default'}
-          className="px-2.5 pt-2 text-xs after:block after:h-(--baton-composer-attachment-overlap)"
-        >
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="font-medium text-foreground">{labels.title}</span>
-                <Badge variant="secondary" size="sm" className="tabular-nums">
-                  {items.length}
-                </Badge>
-                {pausedBadge && pauseReason ? (
-                  <SharedTooltipTrigger label={pauseReason} side="top" className="max-w-xs">
-                    <span>{pausedBadge}</span>
-                  </SharedTooltipTrigger>
-                ) : (
-                  pausedBadge
-                )}
-              </div>
-              <Button variant="ghost" size="xs" onClick={handleTogglePaused}>
-                {paused ? (
-                  <Play className="size-3" aria-hidden />
-                ) : (
-                  <Pause className="size-3" aria-hidden />
-                )}
-                <span>{paused ? labels.resume : labels.pause}</span>
-              </Button>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              {visibleItems.map((item, index) => (
-                <ComposerQueueRow
-                  key={item.submissionId}
-                  item={item}
-                  index={index}
-                  total={items.length}
-                  isEditing={editingSubmissionId === item.submissionId}
-                  isRunning={isRunning}
-                  labels={labels}
-                  onEdit={onEdit}
-                  onCancelEdit={onCancelEdit}
-                  onMove={onMove}
-                  onSendNow={onSendNow}
-                  onRemove={onRemove}
-                  onPreviewImage={onPreviewImage}
-                />
-              ))}
-            </div>
-
-            {hasOverflow ? (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={handleToggleExpanded}
-                className="h-6 justify-center gap-1 text-2xs text-muted-foreground hover:text-foreground"
-              >
-                <ChevronDown
-                  className={cn('size-3 transition-transform', expanded && 'rotate-180')}
-                  aria-hidden
-                />
-                <span>
-                  {expanded
-                    ? (labels.showLess ?? 'Show less')
-                    : (labels.showAll ?? `Show all ${items.length}`)}
-                </span>
-              </Button>
-            ) : null}
-          </div>
-        </ComposerBannerSurface>
-      </ComposerBannerAttachment>
+      {attachment}
     </div>
   );
 });
