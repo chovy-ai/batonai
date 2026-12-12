@@ -9,9 +9,9 @@ import {
   type WorkItemView,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import type { ReactNode } from 'react';
 import { ISessionBaseService, type TimelineEntry } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
+import { SessionInteractionCard } from './session-interaction-card';
 
 export interface SessionEntryViewProps {
   readonly sessionKey: string;
@@ -20,9 +20,6 @@ export interface SessionEntryViewProps {
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
   readonly onInspectSubagent?: (id: string) => void;
-  readonly renderInteraction?: (
-    entry: Extract<TimelineEntry, { kind: 'interaction' }>,
-  ) => ReactNode;
 }
 
 function mapWorkItem(
@@ -70,7 +67,6 @@ export const SessionEntryView = observer(function SessionEntryView({
   onOpenLink,
   onPreviewImage,
   onInspectSubagent,
-  renderInteraction,
 }: SessionEntryViewProps) {
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
@@ -165,5 +161,5 @@ export const SessionEntryView = observer(function SessionEntryView({
     );
   }
 
-  return renderInteraction ? renderInteraction(entry) : null;
+  return <SessionInteractionCard sessionKey={sessionKey} entry={entry} />;
 });

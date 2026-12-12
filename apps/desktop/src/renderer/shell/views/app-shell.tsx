@@ -1,12 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { ConversationPage, ConversationSubtasksView } from '@batonai/feature-conversation/views';
 import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyTitle,
   SharedTooltipProvider,
   Sidebar,
   SidebarContent,
@@ -19,10 +17,10 @@ import {
   ToastProvider,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { ArrowLeft, ArrowRight, BatonMark, PanelRight } from '@batonai/ui/icons';
+import { ArrowLeft, ArrowRight, BatonMark } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
+import { MemoryRouter, useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService } from '../shell.interface';
 import { CommandPaletteHost } from './command-palette-host';
@@ -32,6 +30,8 @@ const ShellContent = observer(function ShellContent() {
   const shell = useService(IShellService);
   const t = useTranslator(desktopMessages);
   const navigate = useNavigate();
+  const conversationMatch = useMatch('/c/:conversationId');
+  const draftMatch = useMatch('/draft/:draftId');
 
   const handleSidebarOpenChange = usePersistCallback((open: boolean) => {
     shell.setSidebarOpen(open);
@@ -45,12 +45,18 @@ const ShellContent = observer(function ShellContent() {
   const handleGoForward = usePersistCallback(() => {
     void navigate(1);
   });
+  const handleToggleDetails = usePersistCallback(() => {
+    shell.toggleDetailsPanel();
+  });
   const handleToggleRightPanel = usePersistCallback(() => {
     if (shell.model.rightPanelOpen) {
       shell.closeRightPanel();
     } else {
       shell.openRightPanel();
     }
+  });
+  const handleOpenSubtasksPanel = usePersistCallback(() => {
+    shell.openRightPanel('subtasks');
   });
   const handleOpenConversation = usePersistCallback((conversationId: string) => {
     void navigate(`/c/${conversationId}`);
@@ -128,37 +134,19 @@ const ShellContent = observer(function ShellContent() {
       <SidebarInset>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <header className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between border-b border-border px-3">
-              <div className="flex items-center gap-2">
-                {!shell.model.sidebarOpen ? <SidebarTrigger /> : null}
-                <span className="text-sm font-medium text-foreground">
-                  {t('workspaceReadyTitle')}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('toggleRightPanel')}
-                onClick={handleToggleRightPanel}
-              >
-                <PanelRight className="size-4" />
-              </Button>
-            </header>
-            <div className="flex min-h-0 flex-1 flex-col">
-              <Routes>
-                <Route
-                  path="*"
-                  element={
-                    <Empty className="h-full">
-                      <EmptyTitle>{t('workspaceReadyTitle')}</EmptyTitle>
-                      <EmptyDescription>{t('workspaceReadyDescription')}</EmptyDescription>
-                    </Empty>
-                  }
-                />
-              </Routes>
-            </div>
+            <ConversationPage
+              conversationId={conversationMatch?.params.conversationId}
+              draftId={draftMatch?.params.draftId}
+              detailsOpen={shell.model.detailsPanelOpen}
+              rightPanelOpen={shell.model.rightPanelOpen}
+              headerLeadingSlot={!shell.model.sidebarOpen ? <SidebarTrigger /> : undefined}
+              onToggleDetails={handleToggleDetails}
+              onToggleRightPanel={handleToggleRightPanel}
+              onOpenSubtasksPanel={handleOpenSubtasksPanel}
+              onNavigateConversation={handleOpenConversation}
+            />
           </div>
-          <RightPanelHost />
+          <RightPanelHost subtasksContent={<ConversationSubtasksView />} />
         </div>
       </SidebarInset>
       <CommandPaletteHost />

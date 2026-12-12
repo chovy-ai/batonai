@@ -107,6 +107,18 @@ export {
   type ComposerTriggerOption,
 } from './components/composer/composer-trigger-menu';
 export {
+  ConversationDetailsPanel,
+  type ConversationDetailsPanelLabels,
+  type ConversationDetailsPanelProps,
+  type DetailsResourceItem,
+  type DetailsUsageSummary,
+} from './components/conversation-details/conversation-details-panel';
+export {
+  ConversationHeader,
+  type ConversationHeaderLabels,
+  type ConversationHeaderProps,
+} from './components/conversation-details/conversation-header';
+export {
   ConversationSidebarGroup,
   type ConversationSidebarGroupProps,
 } from './components/conversation-sidebar/conversation-sidebar-group';
@@ -163,6 +175,18 @@ export { Input, type InputProps } from './components/input/input';
 export { InputGroup } from './components/input-group/input-group';
 export { InputGroupAddon } from './components/input-group/input-group-addon';
 export { InputGroupInput } from './components/input-group/input-group-input';
+export {
+  ApprovalCard,
+  type ApprovalCardLabels,
+  type ApprovalCardProps,
+} from './components/interaction/approval-card';
+export {
+  QuestionCard,
+  type QuestionCardLabels,
+  type QuestionCardProps,
+  type QuestionItemView,
+  type QuestionOptionItem,
+} from './components/interaction/question-card';
 export { Kbd } from './components/kbd/kbd';
 export { KbdGroup } from './components/kbd/kbd-group';
 export { Label } from './components/label/label';

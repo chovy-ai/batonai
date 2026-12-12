@@ -16,11 +16,17 @@ import { ISessionBaseService } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import { useComposerTriggers } from './use-composer-triggers';
 
+export interface SessionComposerSubmitPayload {
+  readonly text: string;
+  readonly files: readonly { fileId: string; name: string; mimeType: string; size: number }[];
+  readonly paths: readonly { path: string; kind: 'file' | 'directory' }[];
+}
+
 export interface SessionComposerProps {
   readonly sessionKey: string;
   readonly leadingControls?: ReactNode;
   readonly trailingControls?: ReactNode;
-  readonly onSubmitOverride?: () => void;
+  readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
   readonly placeholder?: string;
   readonly cwd?: string;
 }
@@ -44,8 +50,13 @@ export const SessionComposer = observer(function SessionComposer({
   });
 
   const handleSubmit = usePersistCallback(() => {
-    if (onSubmitOverride) {
-      onSubmitOverride();
+    const current = sessionBase.session(sessionKey);
+    if (onSubmitOverride && current) {
+      onSubmitOverride({
+        text: current.draftText,
+        files: [...current.attachments],
+        paths: [...current.paths],
+      });
       return;
     }
     void sessionBase.send(sessionKey);
