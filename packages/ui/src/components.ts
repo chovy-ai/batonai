@@ -1,485 +1,274 @@
-export { toast } from 'sonner';
-export {
-  ConversationArchivedSection,
-  type ConversationArchivedSectionProps,
-} from './components/agent-conversation/conversation-archived-section';
-export {
-  type ConversationChangeFile,
-  ConversationChangeList,
-  type ConversationChangeListProps,
-} from './components/agent-conversation/conversation-change-list';
-export {
-  ConversationLayout,
-  type ConversationLayoutProps,
-} from './components/agent-conversation/conversation-layout';
-export { ConversationListSelection } from './components/agent-conversation/conversation-list-selection';
-export { ConversationQuestionActions } from './components/agent-conversation/conversation-question-actions';
-export {
-  type ConversationQuestionChoice,
-  ConversationQuestionChoices,
-  type ConversationQuestionChoicesProps,
-} from './components/agent-conversation/conversation-question-choices';
-export {
-  ConversationResourceCard,
-  type ConversationResourceCardHeader,
-  type ConversationResourceCardItem,
-  type ConversationResourceCardProps,
-} from './components/agent-conversation/conversation-resource-card';
-export { ConversationSceneTransition } from './components/agent-conversation/conversation-scene-transition';
-export {
-  ConversationSideStream,
-  type ConversationSideStreamProps,
-} from './components/agent-conversation/conversation-side-stream';
-export {
-  formatConversationDraftPreview,
-  setListArchiveWithFeedback,
-} from './components/agent-conversation/conversation-sidebar-feedback';
-export {
-  ConversationSidebarHeader,
-  type ConversationSidebarHeaderProps,
-} from './components/agent-conversation/conversation-sidebar-header';
-export {
-  ConversationSidebarSearch,
-  type ConversationSidebarSearchProps,
-} from './components/agent-conversation/conversation-sidebar-search';
-export { ConversationWelcome } from './components/agent-conversation/conversation-welcome';
-export { ConversationWelcomeTray } from './components/agent-conversation/conversation-welcome-tray';
-export {
-  AgentMedallion,
-  type AgentMedallionProps,
-} from './components/agent-medallion/agent-medallion';
 export { Alert } from './components/alert/alert';
+export { AlertAction } from './components/alert/alert-action';
+export { AlertDescription } from './components/alert/alert-description';
+export { AlertTitle } from './components/alert/alert-title';
 export { AlertDialog } from './components/alert-dialog/alert-dialog';
-export { AppShell } from './components/app-shell/app-shell';
-export type { TitleBarInset } from './components/app-shell/app-shell-context';
-export { AttentionDot } from './components/attention-dot/attention-dot';
-export { Avatar } from './components/avatar/avatar';
 export {
-  AvatarPicker,
-  type AvatarPickerProps,
-  type AvatarPickerSelection,
-} from './components/avatar-picker/avatar-picker';
+  AlertDialogBackdrop,
+  AlertDialogBackdrop as AlertDialogOverlay,
+} from './components/alert-dialog/alert-dialog-backdrop';
+export { AlertDialogClose } from './components/alert-dialog/alert-dialog-close';
+export { AlertDialogDescription } from './components/alert-dialog/alert-dialog-description';
+export { AlertDialogFooter } from './components/alert-dialog/alert-dialog-footer';
+export { AlertDialogHeader } from './components/alert-dialog/alert-dialog-header';
+export {
+  AlertDialogPopup,
+  AlertDialogPopup as AlertDialogContent,
+} from './components/alert-dialog/alert-dialog-popup';
+export { AlertDialogPortal } from './components/alert-dialog/alert-dialog-portal';
+export { AlertDialogTitle } from './components/alert-dialog/alert-dialog-title';
+export { AlertDialogViewport } from './components/alert-dialog/alert-dialog-viewport';
+export { AnimatedHeight } from './components/animated-height/animated-height';
+export { Autocomplete } from './components/autocomplete/autocomplete';
+export { AutocompleteClear } from './components/autocomplete/autocomplete-clear';
+export { AutocompleteCollection } from './components/autocomplete/autocomplete-collection';
+export { AutocompleteEmpty } from './components/autocomplete/autocomplete-empty';
+export { AutocompleteGroup } from './components/autocomplete/autocomplete-group';
+export { AutocompleteGroupLabel } from './components/autocomplete/autocomplete-group-label';
+export { AutocompleteInput } from './components/autocomplete/autocomplete-input';
+export { AutocompleteItem } from './components/autocomplete/autocomplete-item';
+export { AutocompleteList } from './components/autocomplete/autocomplete-list';
+export { AutocompleteListHeading } from './components/autocomplete/autocomplete-list-heading';
+export { AutocompleteListVirtualized } from './components/autocomplete/autocomplete-list-virtualized';
+export { AutocompletePopup } from './components/autocomplete/autocomplete-popup';
+export { AutocompleteTrigger } from './components/autocomplete/autocomplete-trigger';
 export { Badge } from './components/badge/badge';
-export { Banner, type BannerVariant } from './components/banner/banner';
-export { Breadcrumb, type BreadcrumbItem } from './components/breadcrumb/breadcrumb';
-export { Button } from './components/button/button';
-export { FilePickerButton } from './components/button/file-picker-button';
+export { badgeVariants } from './components/badge/badge-variants';
+export { Button, type ButtonSize, type ButtonVariant } from './components/button/button';
+export { buttonVariants } from './components/button/button-variants';
+export { InlineButton } from './components/button/inline-button';
 export { Calendar } from './components/calendar/calendar';
-export { Card } from './components/card/card';
-export { CardAction } from './components/card/card-action';
-export { CardContent } from './components/card/card-content';
-export { CardHeader } from './components/card/card-header';
-export { CardTitle } from './components/card/card-title';
-export { Carousel, type CarouselProps } from './components/carousel/carousel';
 export { Checkbox } from './components/checkbox/checkbox';
-export { ChoiceList } from './components/choice-list/choice-list';
-export {
-  ClampedContent,
-  type ClampedContentProps,
-} from './components/clamped-content/clamped-content';
-export { CodeBlock } from './components/code-block/code-block';
-export { CodeEditor, type CodeEditorProps } from './components/code-editor/code-editor';
+export { CheckboxMark } from './components/checkbox/checkbox-mark';
 export { Collapsible } from './components/collapsible/collapsible';
-export { CollapsibleRegion } from './components/collapsible-region/collapsible-region';
-export { CollectionList } from './components/collection-list/collection-list';
-export type {
-  CollectionColumn,
-  CollectionListProps,
-  CollectionSort,
-} from './components/collection-list/collection-list-types';
+export {
+  CollapsiblePanel,
+  CollapsiblePanel as CollapsibleContent,
+} from './components/collapsible/collapsible-panel';
+export { CollapsibleTrigger } from './components/collapsible/collapsible-trigger';
+export { CollapsibleSectionHeader } from './components/collapsible-section-header/collapsible-section-header';
+export { SectionHeaderStatus } from './components/collapsible-section-header/section-header-status';
 export { Combobox } from './components/combobox/combobox';
-export { Command, type CommandOption } from './components/command/command';
-export { CommandDialog } from './components/command-dialog/command-dialog';
-export { ContextMenu } from './components/context-menu/context-menu';
-export { ComposerAttachments } from './components/conversation-composer/composer-attachments';
-export {
-  ComposerBranchMenu,
-  type ComposerBranchMenuProps,
-  type ComposerBranchOption,
-} from './components/conversation-composer/composer-branch-menu';
-export {
-  ComposerDirectoryMenu,
-  type ComposerDirectoryMenuProps,
-  type ComposerDirectoryOption,
-} from './components/conversation-composer/composer-directory-menu';
-export type { ComposerEditorHandle } from './components/conversation-composer/composer-editor-types';
-export { ConversationComposer } from './components/conversation-composer/conversation-composer';
-export {
-  conversationPermissionOptions,
-  conversationProviderIcons,
-} from './components/conversation-composer/conversation-composer-presets';
-export type {
-  ComposerAttachment,
-  ComposerModelOption,
-  ComposerModelProvider,
-  ComposerModelSelection,
-  ComposerModelValue,
-  ComposerQuote,
-  ComposerReferenceCategory,
-  ComposerSelection,
-  ComposerSelectionOption,
-  ComposerSlashCommand,
-  ComposerUsageDetails,
-  ConversationComposerProps,
-} from './components/conversation-composer/conversation-composer-types';
-export { ConversationListItem } from './components/conversation-list-item/conversation-list-item';
-export {
-  ConversationSplitLayout,
-  useConversationSplitContext,
-} from './components/conversation-split-layout/conversation-split-layout';
-export {
-  ConversationApproval,
-  type ConversationApprovalProps,
-} from './components/conversation-transcript/conversation-approval';
-export {
-  ConversationCompactionDivider,
-  type ConversationCompactionDividerProps,
-} from './components/conversation-transcript/conversation-compaction-divider';
-export {
-  ConversationDelegationCard,
-  type ConversationDelegationCardProps,
-} from './components/conversation-transcript/conversation-delegation-card';
-export {
-  ConversationFileChangeEntry,
-  type ConversationFileChangeEntryProps,
-  type ConversationFileChangeItem,
-} from './components/conversation-transcript/conversation-file-change-entry';
-export {
-  ConversationMarkdown,
-  type ConversationMarkdownProps,
-} from './components/conversation-transcript/conversation-markdown';
-export {
-  ConversationMessage,
-  type ConversationMessageProps,
-} from './components/conversation-transcript/conversation-message';
-export {
-  ConversationMessageActions,
-  type ConversationMessageActionsProps,
-} from './components/conversation-transcript/conversation-message-actions';
-export { ConversationMessageText } from './components/conversation-transcript/conversation-message-text';
-export type { ConversationLocatorItem } from './components/conversation-transcript/conversation-navigator-list';
-export {
-  ConversationNotice,
-  type ConversationNoticeProps,
-} from './components/conversation-transcript/conversation-notice';
-export { ConversationOrigin } from './components/conversation-transcript/conversation-origin';
-export { ConversationPlanSteps } from './components/conversation-transcript/conversation-plan-steps';
-export { ConversationQueueList } from './components/conversation-transcript/conversation-queue-list';
-export {
-  ConversationQueueStatus,
-  type ConversationQueueStatusProps,
-} from './components/conversation-transcript/conversation-queue-status';
-export {
-  ConversationQueuedMessage,
-  type ConversationQueuedMessageProps,
-} from './components/conversation-transcript/conversation-queued-message';
-export {
-  ConversationQueuedMessageActions,
-  type ConversationQueuedMessageActionsProps,
-} from './components/conversation-transcript/conversation-queued-message-actions';
-export { ConversationReferenceLink } from './components/conversation-transcript/conversation-reference-link';
-export {
-  ConversationRunningTaskBar,
-  type ConversationRunningTaskBarProps,
-} from './components/conversation-transcript/conversation-running-task-bar';
-export { ConversationSelection } from './components/conversation-transcript/conversation-selection';
-export {
-  ConversationSentAttachment,
-  type ConversationSentAttachmentProps,
-} from './components/conversation-transcript/conversation-sent-attachment';
-export { ConversationStreamState } from './components/conversation-transcript/conversation-stream-state';
-export {
-  ConversationSubagentBar,
-  type ConversationSubagentBarProps,
-} from './components/conversation-transcript/conversation-subagent-bar';
-export {
-  ConversationToolDetails,
-  type ConversationToolDetailsProps,
-} from './components/conversation-transcript/conversation-tool-details';
-export {
-  ConversationToolGroup,
-  type ConversationToolGroupProps,
-} from './components/conversation-transcript/conversation-tool-group';
-export { ConversationToolProvider } from './components/conversation-transcript/conversation-tool-provider';
-export { ConversationToolTarget } from './components/conversation-transcript/conversation-tool-target';
-export {
-  ConversationTurnBlock,
-  type ConversationTurnBlockProps,
-  type ConversationTurnFailure,
-} from './components/conversation-transcript/conversation-turn-block';
-export {
-  compactWorkdir,
-  countDiffLines,
-  type DiffLineStats,
-  formatTurnDuration,
-  summarizeTurnWork,
-} from './components/conversation-transcript/conversation-turn-format';
-export {
-  ConversationTurnNavigator,
-  type ConversationTurnNavigatorProps,
-} from './components/conversation-transcript/conversation-turn-navigator';
-export {
-  ConversationViewport,
-  type ConversationViewportHandle,
-  type ConversationViewportPosition,
-  type ConversationViewportProps,
-} from './components/conversation-transcript/conversation-viewport';
-export { ConversationWorkDisclosure } from './components/conversation-transcript/conversation-work-disclosure';
-export {
-  ConversationWorkTimeline,
-  type ConversationWorkTimelineProps,
-} from './components/conversation-transcript/conversation-work-timeline';
-export {
-  ConversationWorkToggle,
-  type ConversationWorkToggleProps,
-} from './components/conversation-transcript/conversation-work-toggle';
-export { CopyButton, type CopyButtonProps } from './components/copy-button/copy-button';
-export { CopyFeedbackIcon } from './components/copy-button/copy-feedback-icon';
-export { DatePicker } from './components/date-picker/date-picker';
-export {
-  type DateRange,
-  DateRangePicker,
-  type DateRangePickerProps,
-  type DateRangePreset,
-} from './components/date-range-picker/date-range-picker';
-export { type DetailHeaderControls, DetailLayout } from './components/detail-layout/detail-layout';
+export { ComboboxClear } from './components/combobox/combobox-clear';
+export { ComboboxEmpty } from './components/combobox/combobox-empty';
+export { ComboboxInput } from './components/combobox/combobox-input';
+export { ComboboxItem } from './components/combobox/combobox-item';
+export { ComboboxList } from './components/combobox/combobox-list';
+export { ComboboxListVirtualized } from './components/combobox/combobox-list-virtualized';
+export { ComboboxPopup } from './components/combobox/combobox-popup';
+export { ComboboxSearchInput } from './components/combobox/combobox-search-input';
+export { ComboboxStatus } from './components/combobox/combobox-status';
+export { ComboboxTrigger } from './components/combobox/combobox-trigger';
+export { useComboboxFilter } from './components/combobox/use-combobox-filter';
+export { Command } from './components/command/command';
+export { CommandCollection } from './components/command/command-collection';
+export { CommandDialog } from './components/command/command-dialog';
+export { CommandDialogPopup } from './components/command/command-dialog-popup';
+export { CommandDialogTrigger } from './components/command/command-dialog-trigger';
+export { CommandFooter } from './components/command/command-footer';
+export { CommandFooterAction } from './components/command/command-footer-action';
+export { CommandGroup } from './components/command/command-group';
+export { CommandGroupLabel } from './components/command/command-group-label';
+export { CommandInput } from './components/command/command-input';
+export { CommandItem } from './components/command/command-item';
+export { CommandList } from './components/command/command-list';
+export { CommandListHeading } from './components/command/command-list-heading';
+export { CommandListVirtualized } from './components/command/command-list-virtualized';
+export { CommandPanel } from './components/command/command-panel';
+export { CommandShortcut } from './components/command/command-shortcut';
+export { ControlledOpenContext } from './components/dialog/controlled-open-context';
 export { Dialog } from './components/dialog/dialog';
-export { DiffViewer } from './components/diff-viewer/diff-viewer';
+export { DialogAction, DialogAction as AlertDialogAction } from './components/dialog/dialog-action';
 export {
-  DocumentStatus,
-  type DocumentStatusProps,
-} from './components/document-status/document-status';
-export { DropdownMenu } from './components/dropdown-menu/dropdown-menu';
-export {
-  Dropzone,
-  type DropzoneProps,
-  type FileRejection,
-  type FileRejectionReason,
-} from './components/dropzone/dropzone';
-export { DurationText, type DurationTextProps } from './components/duration-text/duration-text';
+  DialogBackdrop,
+  DialogBackdrop as DialogOverlay,
+} from './components/dialog/dialog-backdrop';
+export { DIALOG_BACKDROP_CLASS } from './components/dialog/dialog-backdrop-class';
+export { DialogClose } from './components/dialog/dialog-close';
+export { DialogDescription } from './components/dialog/dialog-description';
+export { DialogFooter } from './components/dialog/dialog-footer';
+export { DialogHeader } from './components/dialog/dialog-header';
+export { DIALOG_MEDIA_BACKDROP_CLASS } from './components/dialog/dialog-media-backdrop-class';
+export { DIALOG_MEDIA_POPUP_CLASS } from './components/dialog/dialog-media-popup-class';
+export { DIALOG_MOBILE_SHEET_CLASS } from './components/dialog/dialog-mobile-sheet-class';
+export { DialogPanel } from './components/dialog/dialog-panel';
+export { DialogPopup, DialogPopup as DialogContent } from './components/dialog/dialog-popup';
+export { DIALOG_POPUP_CLASS } from './components/dialog/dialog-popup-class';
+export { DialogPortal } from './components/dialog/dialog-portal';
+export { DialogTitle } from './components/dialog/dialog-title';
+export { DialogTrigger } from './components/dialog/dialog-trigger';
+export { DialogViewport } from './components/dialog/dialog-viewport';
+export { renderRetainedPopup } from './components/dialog/render-retained-popup';
+export { useDialogActionInitialFocus } from './components/dialog/use-dialog-action-initial-focus';
 export { Empty } from './components/empty/empty';
-export { EmptyState } from './components/empty-state/empty-state';
-export { Field } from './components/field/field';
-export { FileTree, type FileTreeProps } from './components/file-tree/file-tree';
-export type { FileTreeNode } from './components/file-tree/file-tree-types';
-export { FilterChip, type FilterChipProps } from './components/filter-chip/filter-chip';
-export { FlowShell, type FlowShellProps } from './components/flow-shell/flow-shell';
+export { EmptyContent } from './components/empty/empty-content';
+export { EmptyDescription } from './components/empty/empty-description';
+export { EmptyHeader } from './components/empty/empty-header';
+export { EmptyMedia } from './components/empty/empty-media';
+export { EmptyTitle } from './components/empty/empty-title';
+export { Group, Group as ButtonGroup } from './components/group/group';
 export {
-  FormattedNumber,
-  type FormattedNumberProps,
-} from './components/formatted-number/formatted-number';
-export {
-  GuideEmptyState,
-  type GuideEmptyStateProps,
-} from './components/guide-empty-state/guide-empty-state';
-export { HoverCard } from './components/hover-card/hover-card';
-export { IconRail, type IconRailProps } from './components/icon-rail/icon-rail';
-export { IconRailItem, type IconRailItemProps } from './components/icon-rail/icon-rail-item';
+  GroupSeparator,
+  GroupSeparator as ButtonGroupSeparator,
+} from './components/group/group-separator';
+export { groupVariants } from './components/group/group-variants';
 export { Image } from './components/image/image';
-export { ImagePreview } from './components/image/image-preview';
-export { Input } from './components/input/input';
-export {
-  CommentTriggerChips,
-  type CommentTriggerChipsProps,
-} from './components/kanban/comment-trigger-chips';
-export { CreateRunHint, type CreateRunHintProps } from './components/kanban/create-run-hint';
-export { DraftDot, type DraftDotProps } from './components/kanban/draft-dot';
-export {
-  ExecutionHistogram,
-  type ExecutionHistogramProps,
-} from './components/kanban/execution-histogram';
-export {
-  ExecutionLogEntry,
-  type ExecutionLogEntryProps,
-} from './components/kanban/execution-log-entry';
-export {
-  ExecutionLogPanel,
-  type ExecutionLogPanelProps,
-} from './components/kanban/execution-log-panel';
-export {
-  IssueAgentHeaderChip,
-  type IssueAgentHeaderChipProps,
-} from './components/kanban/issue-agent-header-chip';
-export { KanbanBoard, type KanbanBoardProps } from './components/kanban/kanban-board';
-export { KanbanCard, type KanbanCardProps } from './components/kanban/kanban-card';
-export {
-  KanbanCardHeader,
-  type KanbanCardHeaderProps,
-} from './components/kanban/kanban-card-header';
-export { KanbanCardMeta, type KanbanCardMetaProps } from './components/kanban/kanban-card-meta';
-export { KanbanColumn, type KanbanColumnProps } from './components/kanban/kanban-column';
-export {
-  KanbanColumnContent,
-  type KanbanColumnContentProps,
-} from './components/kanban/kanban-column-content';
-export {
-  KanbanColumnFeedback,
-  type KanbanColumnFeedbackProps,
-} from './components/kanban/kanban-column-feedback';
-export {
-  KanbanColumnFooter,
-  type KanbanColumnFooterProps,
-} from './components/kanban/kanban-column-footer';
-export {
-  KanbanColumnHeader,
-  type KanbanColumnHeaderProps,
-} from './components/kanban/kanban-column-header';
-export {
-  KanbanColumnSkeleton,
-  type KanbanColumnSkeletonProps,
-} from './components/kanban/kanban-column-skeleton';
-export { reorderKanbanIds } from './components/kanban/kanban-dnd';
-export {
-  KanbanDropIndicator,
-  type KanbanDropIndicatorProps,
-} from './components/kanban/kanban-drop-indicator';
-export {
-  KanbanPreviewPanel,
-  type KanbanPreviewPanelProps,
-} from './components/kanban/kanban-preview-panel';
-export { KanbanQuickAdd, type KanbanQuickAddProps } from './components/kanban/kanban-quick-add';
-export { KanbanSwimlane, type KanbanSwimlaneProps } from './components/kanban/kanban-swimlane';
-export {
-  KanbanSwimlaneCell,
-  type KanbanSwimlaneCellProps,
-} from './components/kanban/kanban-swimlane-cell';
-export {
-  KanbanSwimlaneHeader,
-  type KanbanSwimlaneHeaderProps,
-} from './components/kanban/kanban-swimlane-header';
-export { KanbanTaskCard, type KanbanTaskCardProps } from './components/kanban/kanban-task-card';
-export {
-  KanbanTaskDetail,
-  type KanbanTaskDetailProps,
-} from './components/kanban/kanban-task-detail';
-export type {
-  KanbanCardMoveEvent,
-  KanbanColumnMoveEvent,
-  KanbanEdge,
-  KanbanHorizontalEdge,
-  KanbanLayout,
-  KanbanMoveDirection,
-  KanbanSwimlaneMoveEvent,
-  KanbanVerticalEdge,
-} from './components/kanban/kanban-types';
-export {
-  PriorityCheckbox,
-  type PriorityCheckboxProps,
-} from './components/kanban/priority-checkbox';
-export {
-  PullRequestPanel,
-  type PullRequestPanelProps,
-} from './components/kanban/pull-request-panel';
-export { TaskCommentCard, type TaskCommentCardProps } from './components/kanban/task-comment-card';
-export { TaskPill, type TaskPillProps } from './components/kanban/task-pill';
-export { TaskPropertyLabel } from './components/kanban/task-property-label';
-export { ThreadMinimap, type ThreadMinimapProps } from './components/kanban/thread-minimap';
+export { Input, type InputProps } from './components/input/input';
+export { InputGroup } from './components/input-group/input-group';
+export { InputGroupAddon } from './components/input-group/input-group-addon';
+export { InputGroupInput } from './components/input-group/input-group-input';
 export { Kbd } from './components/kbd/kbd';
-export type { KeyValueRow } from './components/key-value-editor/env-text';
-export {
-  KeyValueEditor,
-  type KeyValueEditorProps,
-} from './components/key-value-editor/key-value-editor';
+export { KbdGroup } from './components/kbd/kbd-group';
 export { Label } from './components/label/label';
-export { LabelBadge, type LabelBadgeProps } from './components/label-badge/label-badge';
-export { Link } from './components/link/link';
-export { ListEditor, type ListEditorProps } from './components/list-editor/list-editor';
+export { Menu, Menu as DropdownMenu } from './components/menu/menu';
 export {
-  MarkdownEditor,
-  type MarkdownEditorProps,
-} from './components/markdown-editor/markdown-editor';
-export type { MenuEntry } from './components/menu-items/menu-items';
+  MenuCheckboxItem,
+  MenuCheckboxItem as DropdownMenuCheckboxItem,
+} from './components/menu/menu-checkbox-item';
+export { MenuGroup, MenuGroup as DropdownMenuGroup } from './components/menu/menu-group';
 export {
-  type ComposerAction,
-  MessageComposer,
-  type MessageComposerProps,
-} from './components/message-composer/message-composer';
-export { MotionPresence } from './components/motion-presence/motion-presence';
-export { MultiSelect, type MultiSelectProps } from './components/multi-select/multi-select';
+  MenuGroupLabel,
+  MenuGroupLabel as DropdownMenuLabel,
+} from './components/menu/menu-group-label';
+export { MenuItem, MenuItem as DropdownMenuItem } from './components/menu/menu-item';
+export { MenuItemDetail } from './components/menu/menu-item-detail';
+export { MenuItemLabel } from './components/menu/menu-item-label';
+export { MenuPopup, MenuPopup as DropdownMenuContent } from './components/menu/menu-popup';
 export {
-  PageHeader,
-  type PageHeaderProps,
-  type PageHeaderScope,
-  type PageHeaderScopeOption,
-} from './components/page-header/page-header';
-export { PathText, type PathTextProps } from './components/path-text/path-text';
+  MenuRadioGroup,
+  MenuRadioGroup as DropdownMenuRadioGroup,
+} from './components/menu/menu-radio-group';
+export {
+  MenuRadioItem,
+  MenuRadioItem as DropdownMenuRadioItem,
+} from './components/menu/menu-radio-item';
+export { MenuRadioItemIndicator } from './components/menu/menu-radio-item-indicator';
+export { MenuSearchInput } from './components/menu/menu-search-input';
+export {
+  MenuSeparator,
+  MenuSeparator as DropdownMenuSeparator,
+} from './components/menu/menu-separator';
+export {
+  MenuShortcut,
+  MenuShortcut as DropdownMenuShortcut,
+} from './components/menu/menu-shortcut';
+export { MenuSub, MenuSub as DropdownMenuSub } from './components/menu/menu-sub';
+export {
+  MenuSubPopup,
+  MenuSubPopup as DropdownMenuSubContent,
+} from './components/menu/menu-sub-popup';
+export {
+  MenuSubTrigger,
+  MenuSubTrigger as DropdownMenuSubTrigger,
+} from './components/menu/menu-sub-trigger';
+export { MenuTrigger, MenuTrigger as DropdownMenuTrigger } from './components/menu/menu-trigger';
+export { MiddleTruncate } from './components/middle-truncate/middle-truncate';
+export { splitForMiddleTruncate } from './components/middle-truncate/split-for-middle-truncate';
+export { NumberField } from './components/number-field/number-field';
+export { NumberFieldDecrement } from './components/number-field/number-field-decrement';
+export { NumberFieldGroup } from './components/number-field/number-field-group';
+export { NumberFieldIncrement } from './components/number-field/number-field-increment';
+export { NumberFieldInput } from './components/number-field/number-field-input';
+export { closeOpenPopups } from './components/overlay-support/close-open-popups';
+export { OpenPopupRegistration } from './components/overlay-support/open-popup-registration';
+export { PopupActionsProvider } from './components/overlay-support/popup-actions-provider';
+export { PortalContainerContext } from './components/overlay-support/portal-container-context';
+export { renderClosingPositioner } from './components/overlay-support/render-closing-positioner';
+export { usePopupActionsRef } from './components/overlay-support/use-popup-actions-ref';
+export { usePortalContainer } from './components/overlay-support/use-portal-container';
+export { PanelTabCloseButton } from './components/panel-tab-close-button/panel-tab-close-button';
+export { PickerRowContent } from './components/picker-row-content/picker-row-content';
 export { Popover } from './components/popover/popover';
-export { Progress } from './components/progress/progress';
-export { ProgressRing, type ProgressRingProps } from './components/progress-ring/progress-ring';
-export { ProjectIcon, type ProjectIconProps } from './components/project-icon/project-icon';
-export { PropertyList } from './components/property-list/property-list';
-export { type PropertyEditorControls, PropertyRow } from './components/property-row/property-row';
-export { RelativeTime, type RelativeTimeProps } from './components/relative-time/relative-time';
-export { RemovableChip, type RemovableChipProps } from './components/removable-chip/removable-chip';
-export { Resizable } from './components/resizable/resizable';
-export { ResizableHandle } from './components/resizable/resizable-handle';
-export { ResizablePanel } from './components/resizable/resizable-panel';
-export { RunStatus, type RunStatusValue } from './components/run-status/run-status';
-export { RunStatusIcon } from './components/run-status/run-status-icon';
+export { PopoverClose } from './components/popover/popover-close';
+export { PopoverCreateHandle } from './components/popover/popover-create-handle';
+export { PopoverPopup, PopoverPopup as PopoverContent } from './components/popover/popover-popup';
+export { PopoverTitle } from './components/popover/popover-title';
+export { PopoverTrigger } from './components/popover/popover-trigger';
+export { Radio, Radio as RadioGroupItem } from './components/radio-group/radio';
+export { RadioGroup } from './components/radio-group/radio-group';
+export { RefreshIcon } from './components/refresh-icon/refresh-icon';
+export { getVirtualizedScrollFadeClassName } from './components/scroll-area/get-virtualized-scroll-fade-class-name';
 export { ScrollArea } from './components/scroll-area/scroll-area';
-export { SearchInput, type SearchInputProps } from './components/search-input/search-input';
-export {
-  SegmentedControl,
-  type SegmentedControlProps,
-  type SegmentOption,
-} from './components/segmented-control/segmented-control';
+export { ScrollBar } from './components/scroll-area/scroll-bar';
 export { Select } from './components/select/select';
-export { SelectionBar } from './components/selection-bar/selection-bar';
-export { SemanticIcon, type SemanticIconProps } from './components/semantic-icon/semantic-icon';
+export { SelectButton } from './components/select/select-button';
+export { SelectGroup } from './components/select/select-group';
+export { SelectGroupLabel } from './components/select/select-group-label';
+export { SelectItem } from './components/select/select-item';
+export { SelectPopup, SelectPopup as SelectContent } from './components/select/select-popup';
+export { SelectSeparator } from './components/select/select-separator';
+export { SelectTrigger } from './components/select/select-trigger';
+export { SelectValue } from './components/select/select-value';
 export { Separator } from './components/separator/separator';
+export { SharedTooltipProvider } from './components/shared-tooltip/shared-tooltip-provider';
 export {
-  SettingsDialog,
-  type SettingsDialogProps,
-  type SettingsSectionLink,
-} from './components/settings-dialog/settings-dialog';
-export { SettingsRow } from './components/settings-row/settings-row';
-export {
-  type SettingsSaveStatus,
-  SettingsSection,
-} from './components/settings-section/settings-section';
-export type { FieldSize } from './components/shared/field-style';
+  SharedTooltipTrigger,
+  type SharedTooltipTriggerProps,
+} from './components/shared-tooltip/shared-tooltip-trigger';
+export { useSharedTooltip } from './components/shared-tooltip/use-shared-tooltip';
 export { Sheet } from './components/sheet/sheet';
+export { SheetBackdrop, SheetBackdrop as SheetOverlay } from './components/sheet/sheet-backdrop';
+export { SheetDescription } from './components/sheet/sheet-description';
+export { SheetHeader } from './components/sheet/sheet-header';
+export { SheetPopup, SheetPopup as SheetContent } from './components/sheet/sheet-popup';
+export { SheetPortal } from './components/sheet/sheet-portal';
+export { SheetTitle } from './components/sheet/sheet-title';
+export { Sidebar, type SidebarProps } from './components/sidebar/sidebar';
+export { SidebarContent } from './components/sidebar/sidebar-content';
+export { type SidebarContextValue, useSidebar } from './components/sidebar/sidebar-context';
+export { SidebarFooter } from './components/sidebar/sidebar-footer';
+export { SidebarGroup } from './components/sidebar/sidebar-group';
+export { SidebarHeader } from './components/sidebar/sidebar-header';
+export { SidebarInput } from './components/sidebar/sidebar-input';
+export { SidebarInset } from './components/sidebar/sidebar-inset';
+export { SidebarMenu } from './components/sidebar/sidebar-menu';
 export {
-  ShellTopBar,
-  type ShellTopBarHistory,
-  type ShellTopBarProps,
-} from './components/shell-top-bar/shell-top-bar';
-export { SidebarTree, type SidebarTreeProps } from './components/sidebar-tree/sidebar-tree';
-export {
-  SidebarTreeItem,
-  type SidebarTreeItemProps,
-} from './components/sidebar-tree/sidebar-tree-item';
-export {
-  SidebarTreeSection,
-  type SidebarTreeSectionProps,
-} from './components/sidebar-tree/sidebar-tree-section';
+  SidebarMenuButton,
+  type SidebarMenuButtonProps,
+} from './components/sidebar/sidebar-menu-button';
+export { SidebarMenuItem } from './components/sidebar/sidebar-menu-item';
+export { SidebarMenuSub } from './components/sidebar/sidebar-menu-sub';
+export { SidebarMenuSubButton } from './components/sidebar/sidebar-menu-sub-button';
+export { SidebarMenuSubItem } from './components/sidebar/sidebar-menu-sub-item';
+export { SidebarProvider, type SidebarProviderProps } from './components/sidebar/sidebar-provider';
+export { SidebarRail, type SidebarRailProps } from './components/sidebar/sidebar-rail';
+export { SidebarTrigger } from './components/sidebar/sidebar-trigger';
 export { Skeleton } from './components/skeleton/skeleton';
 export { Spinner } from './components/spinner/spinner';
-export { Stepper, type StepperProps } from './components/stepper/stepper';
+export { StandalonePage } from './components/standalone-page/standalone-page';
+export { StandalonePageHeader } from './components/standalone-page/standalone-page-header';
 export { Switch } from './components/switch/switch';
+export { Textarea, type TextareaProps } from './components/textarea/textarea';
 export {
-  TabBar,
-  type TabBarHistory,
-  type TabBarProps,
-  type TabBarTab,
-} from './components/tab-bar/tab-bar';
-export { Table } from './components/table/table';
-export { TableCell } from './components/table/table-cell';
-export { TableHead, type TableSortDirection } from './components/table/table-head';
-export { TableRow } from './components/table/table-row';
-export { TableRowActions } from './components/table/table-row-actions';
-export { Tabs } from './components/tabs/tabs';
-export { Textarea } from './components/textarea/textarea';
-export { TimePicker } from './components/time-picker/time-picker';
-export { Toaster } from './components/toaster/toaster';
+  ANCHORED_COPY_TOAST_TIMEOUT_MS,
+  showAnchoredCopyErrorToast,
+} from './components/toast/anchored-copy-toast';
+export { AnchoredToastProvider } from './components/toast/anchored-toast-provider';
+export {
+  type ToastPosition,
+  ToastProvider,
+  type ToastProviderProps,
+} from './components/toast/toast-provider';
+export {
+  anchoredToastManager,
+  type ScopedToastData,
+  shouldHideToastForScope,
+  toastManager,
+} from './components/toast/toast-store';
+export { Toggle } from './components/toggle/toggle';
+export { toggleVariants } from './components/toggle/toggle-variants';
+export { Toggle as ToggleGroupItem } from './components/toggle-group/toggle';
+export { ToggleGroup } from './components/toggle-group/toggle-group';
 export { Tooltip } from './components/tooltip/tooltip';
+export { TooltipPath } from './components/tooltip/tooltip-path';
+export { TooltipPopup, type TooltipVariant } from './components/tooltip/tooltip-popup';
 export { TooltipProvider } from './components/tooltip/tooltip-provider';
-export { TruncatedText, type TruncatedTextProps } from './components/truncated-text/truncated-text';
-export { UnsavedBar, type UnsavedBarProps } from './components/unsaved-bar/unsaved-bar';
-export { VideoPreview } from './components/video/video-preview';
-export {
-  VirtualList,
-  type VirtualListHandle,
-  type VirtualListScrollOptions,
-} from './components/virtual-list/virtual-list';
-export type { ShortcutKey, ShortcutPlatform } from './lib/shortcut';
+export { TooltipScrollDismissArea } from './components/tooltip/tooltip-scroll-dismiss-area';
+export { TooltipTrigger } from './components/tooltip/tooltip-trigger';
+export { useTooltipHoldPositionOnExit } from './components/tooltip/use-tooltip-hold-position-on-exit';
+export { useTooltipScrollTracker } from './components/tooltip/use-tooltip-scroll-tracker';
+export { WizardFooter } from './components/wizard/wizard-footer';
+export { WizardHeader } from './components/wizard/wizard-header';
+export { WizardPanel } from './components/wizard/wizard-panel';
+export { WizardPopup } from './components/wizard/wizard-popup';
+export { WizardSteps } from './components/wizard/wizard-steps';

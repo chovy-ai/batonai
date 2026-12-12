@@ -1,86 +1,59 @@
+import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { type ComponentProps, memo } from 'react';
 import { cn } from '../../lib/cn';
-import type { WithoutStyleOverrides } from '../../lib/component-props';
-import { fieldStyle, plainFieldStyle } from '../shared/field-style';
 
-type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
-  /** A composite editor may paint text in a synchronized, aria-hidden decoration layer. */
-  highlighted?: boolean;
-  /** Embedded fields grow within their composite control and scroll at their height limit. */
-  variant?:
-    | 'default'
-    | 'embedded'
-    | 'dock'
-    | 'dock-compact'
-    | 'comment'
-    | 'task-description'
-    | 'task-prompt'
-    | 'plain'
-    | 'code'
-    | 'markdown'
-    | 'markdown-file'
-    | 'env'
-    | 'description'
-    | 'profile-description';
-};
-
-const embeddedStyle =
-  'baton-scrollbar field-sizing-content block min-h-20 max-h-48 resize-none overflow-y-auto overscroll-contain rounded-md border-0 bg-transparent shadow-none focus:outline-none focus-visible:shadow-none focus-visible:outline-none';
-
-const variantStyle = {
-  default: `${fieldStyle} py-2`,
-  'profile-description': `${fieldStyle} block h-9.5 min-h-9.5 resize-none pt-2.5 pb-1.5 text-label`,
-  description: `${fieldStyle} block min-h-16 py-2`,
-  env: cn(fieldStyle, 'baton-scrollbar block min-h-48 resize-y py-2 font-mono'),
-  markdown: cn(
-    plainFieldStyle,
-    'block resize-none rounded-none px-4 py-3 font-mono text-label/6 focus-visible:outline-none',
-  ),
-  'markdown-file': cn(
-    plainFieldStyle,
-    'baton-scrollbar block h-full resize-none rounded-none px-4 py-3 font-mono text-label/6 focus-visible:-outline-offset-2',
-  ),
-  code: cn(fieldStyle, 'baton-scrollbar block resize-y py-2 font-mono'),
-  embedded: cn(fieldStyle, 'py-2', embeddedStyle, 'leading-relaxed'),
-  dock: cn(
-    fieldStyle,
-    'py-2',
-    embeddedStyle,
-    'baton-scrollbar-slim min-h-13 max-h-[204px] px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
-  ),
-  'dock-compact': cn(
-    fieldStyle,
-    'py-2',
-    embeddedStyle,
-    'baton-scrollbar-slim min-h-7.5 max-h-[204px] px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
-  ),
-  comment: cn(
-    fieldStyle,
-    embeddedStyle,
-    'min-h-6.5 max-h-[204px] px-1 pt-px pb-0 text-body leading-5 placeholder:text-muted-foreground/78 max-sm:text-body',
-  ),
-  'task-description': cn(
-    plainFieldStyle,
-    'block resize-none py-2 leading-5.75 text-subtle-foreground',
-  ),
-  'task-prompt': cn(plainFieldStyle, 'block resize-none py-2 leading-5.75'),
-  plain: cn(plainFieldStyle, 'py-2'),
+export type TextareaProps = ComponentProps<'textarea'> & {
+  size?: 'sm' | 'default' | 'lg' | number;
+  unstyled?: boolean;
 };
 
 export const Textarea = memo(function Textarea({
-  variant = 'default',
-  highlighted = false,
+  className,
+  size = 'default',
+  unstyled = false,
+  rows,
+  style,
   ...props
 }: TextareaProps) {
+  const textareaClassName = cn(
+    'field-sizing-content max-h-64 w-full rounded-(--baton-radius-inherit) px-[calc(--spacing(3)-1px)] py-[calc(--spacing(1.5)-1px)] outline-none wrap-anywhere',
+    rows === undefined && 'min-h-17.5 max-sm:min-h-20.5',
+    size === 'sm' && 'px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)]',
+    size === 'sm' && rows === undefined && 'min-h-16.5 max-sm:min-h-19.5',
+    size === 'lg' && 'py-[calc(--spacing(2)-1px)]',
+    size === 'lg' && rows === undefined && 'min-h-18.5 max-sm:min-h-21.5',
+  );
+  const textareaStyle =
+    rows === undefined
+      ? style
+      : {
+          minHeight: `calc(${rows}lh + 2 * (var(--spacing) * ${size === 'sm' ? 1 : size === 'lg' ? 2 : 1.5} - 1px))`,
+          ...style,
+        };
+
   return (
-    <textarea
-      {...props}
-      data-slot="textarea"
-      className={cn(
-        variantStyle[variant],
-        highlighted &&
-          'relative text-transparent caret-link placeholder:text-muted-foreground/76 selection:text-foreground forced-colors:text-foreground motion-safe:transition-[height] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
-      )}
-    />
+    <span
+      className={
+        cn(
+          !unstyled &&
+            'relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-(--baton-radius-lg-inner) has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-disabled:opacity-64 has-[:disabled,:focus-visible,[aria-invalid=true]]:shadow-none has-focus-visible:ring-[3px] has-focus-visible:ring-inset not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] sm:text-sm dark:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]',
+          className,
+        ) || undefined
+      }
+      data-size={size}
+      data-slot="textarea-control"
+    >
+      <FieldPrimitive.Control
+        render={
+          <textarea
+            className={textareaClassName}
+            style={textareaStyle}
+            data-slot="textarea"
+            rows={rows}
+            {...props}
+          />
+        }
+      />
+    </span>
   );
 });

@@ -13,6 +13,7 @@ const skippedDirectories = new Set([
   'release',
   'packages/proto/src',
   'vendor',
+  'legacy',
 ]);
 
 export function checkLintSuppressions(reject, directory = '.') {

@@ -7,11 +7,7 @@ const outputDirectory = normalizePath(fileURLToPath(new URL('../out', import.met
 
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: [
-    '../stories/**/*.stories.tsx',
-    '../browser/**/*.stories.tsx',
-    '../../features/agent/stories/**/*.stories.tsx',
-  ],
+  stories: ['../stories/**/*.stories.tsx'],
   addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
   core: { disableWhatsNewNotifications: true, disableTelemetry: true },
   features: {
@@ -22,7 +18,6 @@ const config: StorybookConfig = {
   async viteFinal(config) {
     return mergeConfig(config, {
       plugins: [tailwindcss()],
-      // Static builds and test reports can be written while the preview is open.
       server: { watch: { ignored: [outputDirectory, `${outputDirectory}/**`] } },
     });
   },

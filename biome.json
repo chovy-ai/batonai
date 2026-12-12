@@ -122,7 +122,8 @@
       "!**/node_modules",
       "!.tools",
       "!**/.turbo",
-      "!vendor"
+      "!vendor",
+      "!legacy"
     ]
   },
   "formatter": {

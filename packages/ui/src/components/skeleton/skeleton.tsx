@@ -1,27 +1,24 @@
+import { cva, type VariantProps } from 'class-variance-authority';
 import { type ComponentProps, memo } from 'react';
 import { cn } from '../../lib/cn';
 
-const shapes = {
-  line: 'h-4 w-full rounded-md',
-  block: 'h-16 w-full rounded-lg',
-  avatar: 'size-8 shrink-0 rounded-full',
-  row: 'h-(--baton-row-height) w-full rounded-md',
-};
+const skeletonVariants = cva('bg-muted-foreground/15 motion-safe:animate-skeleton', {
+  variants: {
+    shape: {
+      block: 'rounded-sm',
+      card: 'rounded-lg',
+      pill: 'rounded-full',
+    },
+  },
+  defaultVariants: { shape: 'block' },
+});
 
-interface SkeletonProps extends Pick<ComponentProps<'div'>, 'id'> {
-  shape?: keyof typeof shapes;
-}
-
-export const Skeleton = memo(function Skeleton({ shape = 'line', ...props }: SkeletonProps) {
+export const Skeleton = memo(function Skeleton({
+  className,
+  shape,
+  ...props
+}: ComponentProps<'div'> & VariantProps<typeof skeletonVariants>) {
   return (
-    <div
-      {...props}
-      aria-hidden="true"
-      data-slot="skeleton"
-      className={cn(
-        'bg-muted motion-safe:animate-pulse forced-colors:-outline-offset-1 forced-colors:outline-1',
-        shapes[shape],
-      )}
-    />
+    <div className={cn(skeletonVariants({ shape }), className)} data-slot="skeleton" {...props} />
   );
 });

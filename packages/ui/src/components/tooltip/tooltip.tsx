@@ -1,35 +1,32 @@
-import { Tooltip as Primitive } from 'radix-ui';
-import { type ComponentProps, memo, type ReactElement, type ReactNode } from 'react';
+import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
+import { memo, useEffect, useRef } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { TooltipHoverContext } from './tooltip-hover-context';
+import { useTooltipScrollTracker } from './use-tooltip-scroll-tracker';
 
-interface TooltipProps extends Omit<ComponentProps<typeof Primitive.Root>, 'children'> {
-  children: ReactElement;
-  content: ReactNode;
-  side?: ComponentProps<typeof Primitive.Content>['side'];
-  align?: ComponentProps<typeof Primitive.Content>['align'];
+function TooltipRoot<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
+  const tracker = useTooltipScrollTracker();
+  const localActionsRef = useRef<TooltipPrimitive.Root.Actions | null>(null);
+  const actionsRef = props.actionsRef ?? localActionsRef;
+  useEffect(() => () => tracker?.release(actionsRef), [actionsRef, tracker]);
+
+  const handleOpenChange = usePersistCallback(
+    (open: boolean, details: TooltipPrimitive.Root.ChangeEventDetails) => {
+      props.onOpenChange?.(open, details);
+      if (!open && !details.isCanceled) {
+        tracker?.release(actionsRef);
+      }
+    },
+  );
+
+  if (!tracker) {
+    return <TooltipPrimitive.Root {...props} />;
+  }
+  return (
+    <TooltipHoverContext value={actionsRef}>
+      <TooltipPrimitive.Root {...props} actionsRef={actionsRef} onOpenChange={handleOpenChange} />
+    </TooltipHoverContext>
+  );
 }
 
-export const Tooltip = memo(function Tooltip({
-  children,
-  content,
-  side = 'top',
-  align = 'center',
-  ...props
-}: TooltipProps) {
-  return (
-    <Primitive.Root {...props}>
-      <Primitive.Trigger asChild>{children}</Primitive.Trigger>
-      <Primitive.Portal>
-        <Primitive.Content
-          side={side}
-          align={align}
-          sideOffset={6}
-          collisionPadding={8}
-          data-slot="tooltip"
-          className="z-70 max-w-64 rounded-md bg-popover px-2 py-1 text-caption leading-snug text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
-        >
-          {content}
-        </Primitive.Content>
-      </Primitive.Portal>
-    </Primitive.Root>
-  );
-});
+export const Tooltip = memo(TooltipRoot) as typeof TooltipRoot;

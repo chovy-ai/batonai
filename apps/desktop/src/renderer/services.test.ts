@@ -1,11 +1,10 @@
 import {
-  IAgentDataService,
-  IAgentDraftDataService,
-  IAgentMemoryDataService,
-  IAgentPresentationDataService,
+  IAgentConversationDataService,
+  IDelegationDataService,
+  IFileDataService,
+  IProviderDataService,
   ISkillDataService,
 } from '@batonai/data-service';
-import { IAgentService } from '@batonai/feature-agent';
 import { IDaemonEndpointService } from '@batonai/infra';
 import { expect, it } from 'vitest';
 import {
@@ -35,29 +34,22 @@ it('creates every renderer service and job and forwards calls to preload', async
       for (const id of rendererServiceIds) {
         expect(accessor.get<(typeof id)['type']>(id)).toBeDefined();
       }
-      const agent = accessor.get(IAgentService);
-      expect(agent.agents.status).toBe('idle');
-      expect(agent.skills.status).toBe('idle');
-      expect(agent.providers.providerLoad.status).toBe('idle');
       for (const id of [
-        IAgentDataService,
-        IAgentDraftDataService,
-        IAgentMemoryDataService,
-        IAgentPresentationDataService,
+        IAgentConversationDataService,
+        IDelegationDataService,
+        IFileDataService,
+        IProviderDataService,
         ISkillDataService,
       ]) {
         expect(rendererServiceIds).toContain(id);
       }
       return accessor.get(IDesktopBridgeService);
     });
-    const jobNames: string[] = [];
     for (const [, Job] of rendererJobs) {
       const job = container.createInstance(Job);
       expect(job.name).toBeTruthy();
-      jobNames.push(job.name);
       job.dispose();
     }
-    expect(jobNames).toContain('load-agent-catalog');
     await expect(bridge.getDaemonEndpoint()).resolves.toEqual(config);
     const endpoint = container.invokeFunction((accessor) => accessor.get(IDaemonEndpointService));
     await expect(endpoint.resolve()).resolves.toEqual(config);

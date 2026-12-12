@@ -23,7 +23,7 @@ const namedColorException = /^(?:currentcolor|transparent|none|inherit|initial|u
 const radiusProperty = /^(?:border(?:-[a-z]+)*-radius|border(?:[A-Z][a-z]+)*Radius)$/;
 const radiusTierValue = /^(?:0|var\(--baton-radius-[\w-]+\))$/;
 const radiusUtility =
-  /^rounded(?:-(?:s|e|t|r|b|l|ss|se|es|ee|tl|tr|br|bl))?(?:-(none|xs|sm|md|lg|xl|full|\(--baton-radius-[\w-]+\)))?$/;
+  /^rounded(?:-(?:s|e|t|r|b|l|ss|se|es|ee|tl|tr|br|bl))?(?:-(none|xs|sm|md|lg|xl|2xl|3xl|full|\(--baton-radius-[\w-]+\)))?$/;
 
 /** Checks that UI dependencies, imports, colors, radii and theme tokens stay behind packages/ui. */
 export function checkUi(reject) {

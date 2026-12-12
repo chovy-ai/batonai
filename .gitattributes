@@ -5,3 +5,4 @@ docs/ui-acceptance/conversation-stream-v5/verification/** linguist-generated=tru
 
 # T3 Code source staged for the UI port; see vendor/t3code/README.md.
 vendor/t3code/** linguist-vendored=true
+legacy/** linguist-vendored=true
