@@ -1,9 +1,0 @@
-
- RUN  v5.1.0 /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/ui
-
-
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  21:26:08
-   Duration  2.41s (tests 40%, setup 39%, worker 20%)
-
