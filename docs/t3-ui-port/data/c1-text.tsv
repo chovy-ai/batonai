@@ -1,0 +1,27 @@
+module	file	line	form	context	english	upstream_zh
+C1	apps/web/src/components/ui/anchoredCopyToast.ts	16	msg()		Failed to copy	复制失败
+C1	apps/web/src/components/ui/dialog.tsx	150	gt({})`	button, closes the dialog	Close	关闭
+C1	apps/web/src/components/ui/sheet.tsx	121	gt({})`	button, closes the panel	Close	关闭
+C1	apps/web/src/components/ui/sidebar.tsx	372	gt`		Sidebar	侧边栏
+C1	apps/web/src/components/ui/sidebar.tsx	374	<T>		Displays the mobile sidebar.	显示移动端侧边栏。
+C1	apps/web/src/components/ui/sidebar.tsx	470	<T>		Toggle Sidebar	切换侧边栏
+C1	apps/web/src/components/ui/sidebar.tsx	557	gt`		Show sidebar	显示侧边栏
+C1	apps/web/src/components/ui/sidebar.tsx	600	gt`		Resize Sidebar	调整侧边栏宽度
+C1	apps/web/src/components/ui/sidebar.tsx	600	gt`		Toggle Sidebar	切换侧边栏
+C1	apps/web/src/components/ui/sidebar.tsx	601	gt`		Drag to resize sidebar	拖动以调整侧边栏宽度
+C1	apps/web/src/components/ui/sidebar.tsx	601	gt`		Toggle Sidebar	切换侧边栏
+C1	apps/web/src/components/ui/spinner.tsx	33	gt`		Loading	加载中
+C1	apps/web/src/components/ui/toast.tsx	158	msg()		Clipboard API is unavailable while copying error-message.	复制错误信息时剪贴板 API 不可用。
+C1	apps/web/src/components/ui/toast.tsx	159	msg()		Failed to copy error-message to the clipboard.	无法将错误信息复制到剪贴板。
+C1	apps/web/src/components/ui/toast.tsx	163	gt`		Copied error	已复制错误信息
+C1	apps/web/src/components/ui/toast.tsx	163	gt`		Copy error	复制错误信息
+C1	apps/web/src/components/ui/toast.tsx	195	gt`		Show details	显示详情
+C1	apps/web/src/components/ui/toast.tsx	196	gt`		Hide details	隐藏详情
+C1	apps/web/src/components/ui/toast.tsx	250	gt`		Show details	显示详情
+C1	apps/web/src/components/ui/toast.tsx	251	gt`		Hide details	隐藏详情
+C1	apps/web/src/components/ui/toast.tsx	632	gt({})`	screen reader name of the toast area	Notifications	通知
+C1	apps/web/src/components/ui/toast.tsx	722	gt`		Dismiss notification	关闭通知
+C1	apps/web/src/components/ui/toast.tsx	825	gt`		Dismiss notification	关闭通知
+C1	apps/web/src/components/ui/wizard.tsx	85	gt`		Setup progress	设置进度
+C1	apps/web/src/components/ui/wizard.tsx	103	gt`		{step}, step {number}, {summary}	{step}，第 {number} 步，{summary}
+C1	apps/web/src/components/ui/wizard.tsx	104	gt`		{step}, step {number}	{step}，第 {number} 步
