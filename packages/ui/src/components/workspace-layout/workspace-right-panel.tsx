@@ -98,38 +98,43 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel({
 
   const panelBody = (
     <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
-      <div className="flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 border-b border-border px-2">
-        <div role="tablist" className="flex min-w-0 items-center gap-1 overflow-x-auto">
+      <div className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 border-b border-border/60 px-2">
+        <div role="tablist" className="flex min-w-0 items-center gap-0.5 overflow-x-auto">
           {TAB_ITEMS.map(({ id, icon: Icon }) => {
             const selected = activeTab === id;
             return (
-              <Button
+              <button
                 key={id}
+                type="button"
                 role="tab"
                 data-tab={id}
                 aria-selected={selected}
-                variant={selected ? 'secondary' : 'ghost'}
-                size="xs"
                 onClick={handleTabClick}
+                className={cn(
+                  'inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors',
+                  selected
+                    ? 'bg-accent text-foreground'
+                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                )}
               >
-                <Icon className="size-3.5" aria-hidden />
+                <Icon className="size-3.5 shrink-0" aria-hidden />
                 <span>{labels[id]}</span>
-              </Button>
+              </button>
             );
           })}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           {!isCompact ? (
             <Button
-              variant="ghost"
-              size="icon-xs"
+              variant="ghost-muted"
+              size="icon-sm"
               aria-label={maximized ? labels.restore : labels.maximize}
               onClick={onToggleMaximized}
             >
               {maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
             </Button>
           ) : null}
-          <Button variant="ghost" size="icon-xs" aria-label={labels.close} onClick={onClose}>
+          <Button variant="ghost-muted" size="icon-sm" aria-label={labels.close} onClick={onClose}>
             <X className="size-3.5" />
           </Button>
         </div>

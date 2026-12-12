@@ -91,7 +91,7 @@ export const ComposerQueuePanel = memo(function ComposerQueuePanel({
   return (
     <div
       data-slot="composer-queue-panel"
-      className="mx-auto mb-2 flex w-full max-w-(--baton-chat-content-max-width) flex-col gap-1.5 rounded-xl border border-border bg-card/80 p-2 text-xs"
+      className="mx-auto -mb-3 flex w-[calc(100%-2.25rem)] max-w-[calc(var(--baton-chat-content-max-width)-2.25rem)] flex-col gap-1.5 rounded-t-2xl border border-b-0 border-border/80 bg-card/90 px-3 pt-2 pb-4 text-xs dark:bg-surface-raised"
     >
       <div className="flex items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-1.5">

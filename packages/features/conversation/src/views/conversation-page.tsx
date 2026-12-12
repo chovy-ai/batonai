@@ -7,22 +7,33 @@ import {
   SessionTimeline,
 } from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, ConversationHeader, ImageLightbox } from '@batonai/ui/components';
+import {
+  Button,
+  ConversationHeader,
+  type DraftHeroProjectOption,
+  ImageLightbox,
+} from '@batonai/ui/components';
 import { Bot } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { ConversationContextStrip } from './conversation-context-strip';
 import { ConversationDetailsView } from './conversation-details-view';
+import { ConversationDraftHero } from './conversation-draft-hero';
 import { conversationMessages } from './conversation-i18n';
 import { ConversationModelControls } from './conversation-model-controls';
+
+const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
 export interface ConversationPageProps {
   readonly conversationId?: string;
   readonly draftId?: string;
   readonly detailsOpen: boolean;
   readonly rightPanelOpen: boolean;
+  readonly projects?: readonly DraftHeroProjectOption[];
   readonly headerLeadingSlot?: ReactNode;
+  readonly onAddProject?: () => void;
+  readonly onNewInProject?: (projectId?: string) => void;
   readonly onToggleDetails: () => void;
   readonly onToggleRightPanel: () => void;
   readonly onOpenSubtasksPanel: () => void;
@@ -34,7 +45,10 @@ export const ConversationPage = observer(function ConversationPage({
   draftId,
   detailsOpen,
   rightPanelOpen,
+  projects = EMPTY_PROJECTS,
   headerLeadingSlot,
+  onAddProject,
+  onNewInProject,
   onToggleDetails,
   onToggleRightPanel,
   onOpenSubtasksPanel,
@@ -42,11 +56,8 @@ export const ConversationPage = observer(function ConversationPage({
 }: ConversationPageProps) {
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
-  const [previewImage, setPreviewImage] = useState<{ src: string; alt?: string } | undefined>(
-    undefined,
-  );
+  const [previewImage, setPreviewImage] = useState<{ src: string; alt?: string } | undefined>();
   const { model } = conversation;
-
   useEffect(() => {
     if (conversationId) {
       void conversation.openConversation(conversationId);
@@ -54,7 +65,6 @@ export const ConversationPage = observer(function ConversationPage({
       void conversation.openDraft(draftId ?? 'default');
     }
   }, [conversation, conversationId, draftId]);
-
   const headerLabels = useMemo(
     () => ({
       untitled: t('untitled'),
@@ -68,10 +78,11 @@ export const ConversationPage = observer(function ConversationPage({
     [t],
   );
 
-  const handleRename = usePersistCallback((title: string) => {
-    void conversation.rename(title);
-  });
-
+  const activeProject = useMemo(
+    () => projects.find((item) => item.path === model.cwd),
+    [model.cwd, projects],
+  );
+  const handleRename = usePersistCallback((title: string) => void conversation.rename(title));
   const handleFork = usePersistCallback(() => {
     void conversation.fork().then((forked) => {
       if (forked) {
@@ -79,11 +90,9 @@ export const ConversationPage = observer(function ConversationPage({
       }
     });
   });
-
-  const handleCompact = usePersistCallback(() => {
-    void conversation.compact();
-  });
-
+  const handleCompact = usePersistCallback(() => void conversation.compact());
+  const handleNewInProject = usePersistCallback(() => onNewInProject?.(activeProject?.id));
+  const handleAddProject = usePersistCallback(() => onAddProject?.());
   const handleSubmitDraft = usePersistCallback((payload: SessionComposerSubmitPayload) => {
     void conversation.submitDraft(payload).then((created) => {
       if (created) {
@@ -91,14 +100,10 @@ export const ConversationPage = observer(function ConversationPage({
       }
     });
   });
-
-  const handlePreviewImage = usePersistCallback((src: string, alt?: string) => {
-    setPreviewImage({ src, alt });
-  });
-
-  const handleClosePreview = usePersistCallback(() => {
-    setPreviewImage(undefined);
-  });
+  const handlePreviewImage = usePersistCallback((src: string, alt?: string) =>
+    setPreviewImage({ src, alt }),
+  );
+  const handleClosePreview = usePersistCallback(() => setPreviewImage(undefined));
 
   const sessionKey = model.sessionKey;
   const renderEntry = useMemo(
@@ -121,14 +126,14 @@ export const ConversationPage = observer(function ConversationPage({
   );
 
   const isConversation = model.mode === 'conversation' && Boolean(sessionKey);
-  const projectBasename = model.cwd ? model.cwd.split(/[\\/]/).filter(Boolean).pop() : undefined;
-  const heroHeading = projectBasename
-    ? t('welcomeTitleInProject', { project: projectBasename })
-    : t('welcomeTitle');
+  const breadcrumbProject =
+    activeProject?.title ??
+    (model.cwd ? model.cwd.split(/[\\/]/).filter(Boolean).pop() : undefined);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
       <ConversationHeader
+        projectTitle={isConversation ? breadcrumbProject : undefined}
         title={model.summary?.title ?? ''}
         showTitle={isConversation}
         canMutate={isConversation}
@@ -136,6 +141,7 @@ export const ConversationPage = observer(function ConversationPage({
         rightPanelOpen={rightPanelOpen}
         leadingSlot={headerLeadingSlot}
         labels={headerLabels}
+        onNewInProject={onNewInProject ? handleNewInProject : undefined}
         onRename={handleRename}
         onFork={handleFork}
         onCompact={handleCompact}
@@ -171,20 +177,12 @@ export const ConversationPage = observer(function ConversationPage({
               </div>
             </>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-16">
-              <h1 className="mb-5 w-full max-w-(--baton-chat-content-max-width) text-center text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
-                {heroHeading}
-              </h1>
-              {sessionKey ? (
-                <SessionComposer
-                  sessionKey={sessionKey}
-                  cwd={model.cwd}
-                  leadingControls={<ConversationModelControls />}
-                  contextStrip={<ConversationContextStrip />}
-                  onSubmitOverride={handleSubmitDraft}
-                />
-              ) : null}
-            </div>
+            <ConversationDraftHero
+              sessionKey={sessionKey}
+              projects={projects}
+              onAddProject={handleAddProject}
+              onSubmitDraft={handleSubmitDraft}
+            />
           )}
         </div>
 

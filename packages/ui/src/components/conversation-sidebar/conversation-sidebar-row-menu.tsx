@@ -1,6 +1,7 @@
 import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Archive, ArchiveRestore, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
@@ -23,7 +24,9 @@ export interface ConversationSidebarRowMenuProps {
   readonly pinned: boolean;
   readonly archived: boolean;
   readonly isDraft: boolean;
+  readonly open?: boolean;
   readonly labels: ConversationSidebarRowMenuLabels;
+  readonly onOpenChange?: (open: boolean) => void;
   readonly onStartRename?: (id: string) => void;
   readonly onTogglePin?: (id: string, pinned: boolean) => void;
   readonly onToggleArchive?: (id: string, archived: boolean) => void;
@@ -35,7 +38,9 @@ export const ConversationSidebarRowMenu = memo(function ConversationSidebarRowMe
   pinned,
   archived,
   isDraft,
+  open,
   labels,
+  onOpenChange,
   onStartRename,
   onTogglePin,
   onToggleArchive,
@@ -50,12 +55,17 @@ export const ConversationSidebarRowMenu = memo(function ConversationSidebarRowMe
   const handleRemove = usePersistCallback(() => onRemove?.(id));
 
   return (
-    <div className="hidden shrink-0 items-center group-hover:flex group-focus-within:flex">
-      <Menu>
+    <div
+      className={cn(
+        'shrink-0 items-center transition-opacity',
+        open ? 'flex opacity-100' : 'hidden opacity-0 group-hover:flex group-hover:opacity-100',
+      )}
+    >
+      <Menu open={open} onOpenChange={onOpenChange}>
         <MenuTrigger
           render={
             <Button
-              variant="ghost"
+              variant="ghost-muted"
               size="icon-xs"
               aria-label={labels.actions}
               onClick={stopPropagation}

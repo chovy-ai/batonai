@@ -58,7 +58,7 @@ export function filterConversations(
   );
 }
 
-function resolveProjectTitle(project: FolderProject): string {
+export function resolveProjectTitle(project: FolderProject): string {
   const trimmed = project.title.trim();
   if (trimmed) {
     return trimmed;
@@ -66,6 +66,10 @@ function resolveProjectTitle(project: FolderProject): string {
   const normalized = project.path.replace(/\/+$/, '');
   const base = normalized.split('/').pop();
   return base || 'Workspace';
+}
+
+export function normalizeFolderProject(project: FolderProject): FolderProject {
+  return { ...project, title: resolveProjectTitle(project) };
 }
 
 export function buildProjectGroups(

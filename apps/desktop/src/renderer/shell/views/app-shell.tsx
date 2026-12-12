@@ -1,54 +1,54 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { ConversationPage, ConversationSubtasksView } from '@batonai/feature-conversation/views';
+import { IConversationListService } from '@batonai/feature-conversation-list';
 import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
-import { usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
   Button,
   SharedTooltipProvider,
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
   ToastProvider,
-  WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { ArrowLeft, ArrowRight, BatonMark, Moon, Sun } from '@batonai/ui/icons';
+import { ArrowLeft, ArrowRight, BatonMark } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MemoryRouter, useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService } from '../shell.interface';
 import { CommandPaletteHost } from './command-palette-host';
 import { RightPanelHost } from './right-panel-host';
+import { SidebarUtilityFooter } from './sidebar-utility-footer';
 
 const ShellContent = observer(function ShellContent() {
   const shell = useService(IShellService);
+  const conversationList = useService(IConversationListService);
   const t = useTranslator(desktopMessages);
-  const theme = useTheme();
   const navigate = useNavigate();
   const conversationMatch = useMatch('/c/:conversationId');
   const draftMatch = useMatch('/draft/:draftId');
 
-  const handleSidebarOpenChange = usePersistCallback((open: boolean) => {
-    shell.setSidebarOpen(open);
-  });
-  const handleSidebarWidthChange = usePersistCallback((width: number) => {
-    shell.setSidebarWidth(width);
-  });
-  const handleGoBack = usePersistCallback(() => {
-    void navigate(-1);
-  });
-  const handleGoForward = usePersistCallback(() => {
-    void navigate(1);
-  });
-  const handleToggleDetails = usePersistCallback(() => {
-    shell.toggleDetailsPanel();
-  });
+  const projects = useMemo(
+    () =>
+      conversationList.model.projects.map((item) => ({
+        id: item.id,
+        title: item.title,
+        path: item.path,
+      })),
+    [conversationList.model.projects],
+  );
+
+  const handleSidebarOpenChange = usePersistCallback((open: boolean) => shell.setSidebarOpen(open));
+  const handleSidebarWidthChange = usePersistCallback((w: number) => shell.setSidebarWidth(w));
+  const handleGoBack = usePersistCallback(() => void navigate(-1));
+  const handleGoForward = usePersistCallback(() => void navigate(1));
+  const handleToggleDetails = usePersistCallback(() => shell.toggleDetailsPanel());
   const handleToggleRightPanel = usePersistCallback(() => {
     if (shell.model.rightPanelOpen) {
       shell.closeRightPanel();
@@ -56,17 +56,15 @@ const ShellContent = observer(function ShellContent() {
       shell.openRightPanel();
     }
   });
-  const handleOpenSubtasksPanel = usePersistCallback(() => {
-    shell.openRightPanel('subtasks');
-  });
-  const handleOpenConversation = usePersistCallback((conversationId: string) => {
-    void navigate(`/c/${conversationId}`);
-  });
-  const handleOpenDraft = usePersistCallback((draftId: string) => {
-    void navigate(`/draft/${draftId}`);
-  });
-  const handleToggleTheme = usePersistCallback(() => {
-    theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
+  const handleOpenSubtasksPanel = usePersistCallback(() => shell.openRightPanel('subtasks'));
+  const handleOpenConversation = usePersistCallback((id: string) => void navigate(`/c/${id}`));
+  const handleOpenDraft = usePersistCallback(
+    (draftId: string) => void navigate(`/draft/${draftId}`),
+  );
+  const handleAddProject = usePersistCallback(() => void conversationList.addProject());
+  const handleNewInProject = usePersistCallback((projectId?: string) => {
+    const draft = conversationList.createDraft(projectId);
+    void navigate(`/draft/${draft.draftId}`);
   });
 
   useEffect(() => {
@@ -84,17 +82,8 @@ const ShellContent = observer(function ShellContent() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [shell]);
-
-  const daemonLabel =
-    shell.model.daemonStatus === 'connected'
-      ? t('daemonConnected')
-      : shell.model.daemonStatus === 'disconnected'
-        ? t('daemonDisconnected')
-        : t('daemonConnecting');
 
   return (
     <SidebarProvider
@@ -105,9 +94,11 @@ const ShellContent = observer(function ShellContent() {
     >
       <Sidebar>
         <SidebarHeader className="baton-drag-region h-(--baton-workspace-topbar-height) flex-row items-center justify-between pl-20 pr-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <BatonMark className="size-4 shrink-0 text-foreground" aria-hidden />
-            <span className="text-sm font-medium text-sidebar-foreground">{t('brandName')}</span>
+            <span className="text-sm font-medium tracking-tight text-sidebar-foreground">
+              {t('brandName')}
+            </span>
           </div>
           <div className="flex items-center gap-0.5">
             <Button variant="ghost" size="icon-xs" aria-label={t('navBack')} onClick={handleGoBack}>
@@ -130,22 +121,7 @@ const ShellContent = observer(function ShellContent() {
             onOpenDraft={handleOpenDraft}
           />
         </SidebarContent>
-        <SidebarFooter className="flex-row items-center justify-between px-3 py-2">
-          <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={t('toggleTheme')}
-            onClick={handleToggleTheme}
-            className="text-sidebar-muted-foreground hover:text-sidebar-foreground"
-          >
-            {theme.resolvedTheme === 'dark' ? (
-              <Sun className="size-3.5" />
-            ) : (
-              <Moon className="size-3.5" />
-            )}
-          </Button>
-        </SidebarFooter>
+        <SidebarUtilityFooter />
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
@@ -156,7 +132,10 @@ const ShellContent = observer(function ShellContent() {
               draftId={draftMatch?.params.draftId}
               detailsOpen={shell.model.detailsPanelOpen}
               rightPanelOpen={shell.model.rightPanelOpen}
+              projects={projects}
               headerLeadingSlot={!shell.model.sidebarOpen ? <SidebarTrigger /> : undefined}
+              onAddProject={handleAddProject}
+              onNewInProject={handleNewInProject}
               onToggleDetails={handleToggleDetails}
               onToggleRightPanel={handleToggleRightPanel}
               onOpenSubtasksPanel={handleOpenSubtasksPanel}

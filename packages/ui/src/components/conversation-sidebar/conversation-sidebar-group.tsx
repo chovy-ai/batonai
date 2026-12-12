@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronDown, ChevronRight, Folder, Plus } from '../../icons';
+import { ChevronDown, Folder, SquarePen } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
@@ -47,54 +47,71 @@ export const ConversationSidebarGroup = memo(function ConversationSidebarGroup({
     onShowMore?.(id);
   });
 
+  const showCount = showFolderIcon
+    ? !expanded && count !== undefined && count > 0
+    : count !== undefined && count > 0;
+
   return (
     <section
       data-slot="conversation-sidebar-group"
       className={cn('flex flex-col gap-0.5', className)}
     >
-      <div className="group flex h-8 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-sidebar-row-hover">
+      <div className="group/folder relative flex h-8 items-center rounded-lg transition-colors hover:bg-sidebar-row-hover">
         <button
           type="button"
           onClick={handleToggle}
           aria-expanded={expanded}
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-medium text-sidebar-muted-foreground transition-colors hover:text-sidebar-foreground"
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 px-(--baton-sidebar-row-content-inset) text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          {expanded ? (
-            <ChevronDown className="size-3.5 shrink-0 opacity-75" aria-hidden />
-          ) : (
-            <ChevronRight className="size-3.5 shrink-0 opacity-75" aria-hidden />
-          )}
           {showFolderIcon ? (
-            <Folder className="size-3.5 shrink-0 text-(--baton-sidebar-icon-color)" aria-hidden />
+            <Folder className="size-4 shrink-0 text-(--baton-sidebar-icon-color)" aria-hidden />
           ) : null}
-          <span className="truncate">{label}</span>
-          {count !== undefined ? (
-            <span className="ml-auto shrink-0 text-xs font-normal tabular-nums text-sidebar-muted-foreground/75">
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate font-medium',
+              showFolderIcon
+                ? 'text-sm text-sidebar-foreground/90'
+                : 'text-xs text-sidebar-muted-foreground',
+            )}
+          >
+            {label}
+          </span>
+          {showCount ? (
+            <span
+              className={cn(
+                'shrink-0 text-xs font-normal tabular-nums text-sidebar-muted-foreground',
+                onAdd && 'group-hover/folder:invisible group-focus-within/folder:invisible',
+              )}
+            >
               {count}
             </span>
           ) : null}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              'size-3 shrink-0 text-sidebar-muted-foreground transition-transform',
+              !expanded && '-rotate-90',
+            )}
+          />
         </button>
+
         {onAdd && addLabel ? (
-          <Button
-            variant="ghost-muted"
-            size="icon-xs"
-            aria-label={addLabel}
-            onClick={handleAdd}
-            className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-          >
-            <Plus className="size-3" />
-          </Button>
+          <span className="absolute inset-y-0 right-6 flex items-center opacity-0 transition-opacity group-hover/folder:opacity-100 focus-within:opacity-100">
+            <Button variant="ghost-muted" size="icon-xs" aria-label={addLabel} onClick={handleAdd}>
+              <SquarePen className="size-3.5" />
+            </Button>
+          </span>
         ) : null}
       </div>
 
       {expanded ? (
-        <div className="flex flex-col gap-px pl-1">
+        <div className="flex flex-col gap-px">
           {children}
           {hiddenCount > 0 && showMoreLabel && onShowMore ? (
             <button
               type="button"
               onClick={handleShowMore}
-              className="flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+              className="flex h-7 items-center gap-1.5 rounded-lg px-(--baton-sidebar-row-content-inset) text-left text-xs text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
             >
               <ChevronDown className="size-3.5 shrink-0" aria-hidden />
               <span>{showMoreLabel}</span>

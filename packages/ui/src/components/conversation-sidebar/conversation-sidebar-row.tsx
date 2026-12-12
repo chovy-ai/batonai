@@ -1,4 +1,4 @@
-import { type ChangeEvent, type KeyboardEvent, memo } from 'react';
+import { type ChangeEvent, type KeyboardEvent, type MouseEvent, memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Pin } from '../../icons';
 import { cn } from '../../lib/cn';
@@ -60,7 +60,18 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow({
   onToggleArchive,
   onRemove,
 }: ConversationSidebarRowProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const handleSelect = usePersistCallback(() => onSelect(id));
+  const handleDoubleClick = usePersistCallback(() => {
+    if (!isDraft) {
+      onStartRename?.(id);
+    }
+  });
+  const handleContextMenu = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    setMenuOpen(true);
+  });
 
   const handleRenameInput = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
     onChangeRename?.(event.target.value);
@@ -84,23 +95,23 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow({
       data-slot="conversation-sidebar-row"
       data-active={active || undefined}
       className={cn(
-        'group relative flex min-h-8 items-center gap-2 rounded-md px-2 py-1 text-left transition-colors',
+        'group relative flex min-h-8 items-center gap-2 rounded-lg px-(--baton-sidebar-row-content-inset) py-1.5 text-left transition-colors',
         active
-          ? 'bg-sidebar-row-active text-sidebar-foreground'
+          ? 'bg-sidebar-row-active text-sidebar-foreground shadow-2xs dark:shadow-none'
           : 'text-sidebar-foreground/85 hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
       )}
     >
-      <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden>
-        {status === 'running' ? (
-          <Spinner className="size-3 text-primary" />
-        ) : status === 'waiting' ? (
-          <span className="size-2 rounded-full bg-warning" />
-        ) : status === 'unread' ? (
-          <span className="size-2 rounded-full bg-primary" />
-        ) : (
-          <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-        )}
-      </span>
+      {status !== 'ready' ? (
+        <span className="flex size-3.5 shrink-0 items-center justify-center" aria-hidden>
+          {status === 'running' ? (
+            <Spinner className="size-3 text-info" />
+          ) : status === 'waiting' ? (
+            <span className="size-1.5 rounded-full bg-warning" />
+          ) : (
+            <span className="size-1.5 rounded-full bg-success" />
+          )}
+        </span>
+      ) : null}
 
       {editing ? (
         <Input
@@ -116,22 +127,24 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow({
         <button
           type="button"
           onClick={handleSelect}
-          className="flex min-w-0 flex-1 flex-col text-left outline-none"
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+          className="flex min-w-0 flex-1 cursor-pointer flex-col text-left outline-none"
         >
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-xs font-medium">{displayTitle}</span>
+            <span className="truncate text-[13px] font-normal leading-snug">{displayTitle}</span>
             {pinned ? (
-              <Pin className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
+              <Pin className="size-2.5 shrink-0 text-sidebar-muted-foreground" aria-hidden />
             ) : null}
           </span>
           {preview ? (
-            <span className="truncate text-2xs text-muted-foreground">{preview}</span>
+            <span className="truncate text-xs text-sidebar-muted-foreground">{preview}</span>
           ) : null}
         </button>
       )}
 
-      {timestamp && !editing ? (
-        <span className="shrink-0 text-2xs text-muted-foreground group-hover:hidden">
+      {timestamp && !editing && !menuOpen ? (
+        <span className="shrink-0 text-2xs tabular-nums text-sidebar-muted-foreground group-hover:hidden">
           {timestamp}
         </span>
       ) : null}
@@ -142,7 +155,9 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow({
           pinned={pinned}
           archived={archived}
           isDraft={isDraft}
+          open={menuOpen}
           labels={labels}
+          onOpenChange={setMenuOpen}
           onStartRename={onStartRename}
           onTogglePin={onTogglePin}
           onToggleArchive={onToggleArchive}

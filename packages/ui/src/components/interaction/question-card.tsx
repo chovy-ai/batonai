@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn';
 import { Badge } from '../badge/badge';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
+import { Kbd } from '../kbd/kbd';
 
 export interface QuestionOptionItem {
   readonly label: string;
@@ -113,11 +114,11 @@ export const QuestionCard = memo(function QuestionCard({
   return (
     <section
       data-slot="question-card"
-      className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-card p-3.5 text-xs shadow-xs"
+      className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-3.5 text-xs shadow-composer dark:bg-surface-raised dark:shadow-composer-dark"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MessageCircleQuestion className="size-4 shrink-0 text-primary" aria-hidden />
+          <MessageCircleQuestion className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="font-medium text-foreground">{current.header || labels.title}</span>
         </div>
         {questions.length > 1 ? (
@@ -130,8 +131,8 @@ export const QuestionCard = memo(function QuestionCard({
       <p className="text-sm text-foreground">{current.text}</p>
 
       {current.options.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          {current.options.map((option) => {
+        <div className="flex flex-col gap-1">
+          {current.options.map((option, index) => {
             const active = chosen.includes(option.label);
             return (
               <button
@@ -140,16 +141,17 @@ export const QuestionCard = memo(function QuestionCard({
                 data-option-label={option.label}
                 onClick={handleOptionClick}
                 className={cn(
-                  'flex flex-col rounded-lg border px-3 py-2 text-left transition-colors',
-                  active
-                    ? 'border-primary bg-accent text-accent-foreground'
-                    : 'border-border bg-background hover:bg-muted/60',
+                  'flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors',
+                  active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted/70',
                 )}
               >
-                <span className="font-medium">{option.label}</span>
-                {option.description ? (
-                  <span className="text-2xs text-muted-foreground">{option.description}</span>
-                ) : null}
+                <Kbd className="mt-0.5 shrink-0">{index + 1}</Kbd>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-medium">{option.label}</span>
+                  {option.description ? (
+                    <span className="text-2xs text-muted-foreground">{option.description}</span>
+                  ) : null}
+                </span>
               </button>
             );
           })}

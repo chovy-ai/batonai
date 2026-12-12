@@ -107,6 +107,12 @@ export {
   type ComposerTriggerOption,
 } from './components/composer/composer-trigger-menu';
 export {
+  DraftHeroHeadline,
+  type DraftHeroHeadlineLabels,
+  type DraftHeroHeadlineProps,
+  type DraftHeroProjectOption,
+} from './components/composer/draft-hero-headline';
+export {
   ConversationDetailsPanel,
   type ConversationDetailsPanelLabels,
   type ConversationDetailsPanelProps,

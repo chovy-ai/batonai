@@ -68,26 +68,26 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel({
   return (
     <aside
       data-slot="conversation-details-panel"
-      className="flex h-full w-[17.5rem] shrink-0 flex-col gap-3 overflow-y-auto border-l border-border bg-card/40 p-3 text-xs"
+      className="flex h-full w-(--baton-conversation-details-panel-width) shrink-0 flex-col gap-4 overflow-y-auto border-l border-border/70 bg-background px-3 py-3 text-xs"
     >
-      <div className="font-medium text-foreground">{labels.title}</div>
+      <div className="px-1 text-xs font-medium text-foreground">{labels.title}</div>
 
       <section className="flex flex-col gap-1">
-        <div className="flex items-center gap-1.5 text-2xs font-medium text-muted-foreground">
-          <Folder className="size-3" aria-hidden />
+        <div className="flex items-center gap-1.5 px-1 text-2xs font-medium text-muted-foreground">
+          <Folder className="size-3.5" aria-hidden />
           <span>{labels.workingDirectory}</span>
         </div>
-        <div className="break-all rounded-lg border border-border/70 bg-background px-2 py-1.5 font-mono text-2xs text-foreground">
+        <div className="break-all rounded-md px-1.5 py-1 font-mono text-2xs text-foreground/90">
           {cwd || '—'}
         </div>
       </section>
 
-      <Separator />
+      <Separator className="opacity-60" />
 
-      <section className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
+      <section className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2 px-1">
           <span className="flex items-center gap-1.5 text-2xs font-medium text-muted-foreground">
-            <Bot className="size-3" aria-hidden />
+            <Bot className="size-3.5" aria-hidden />
             <span>{labels.subtasks}</span>
           </span>
           <div className="flex items-center gap-1">
@@ -101,12 +101,17 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel({
             ) : null}
           </div>
         </div>
-        <Button variant="outline" size="xs" onClick={onOpenSubtasks}>
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={onOpenSubtasks}
+          className="justify-start px-1.5 text-muted-foreground hover:text-foreground"
+        >
           {labels.openSubtasks}
         </Button>
       </section>
 
-      <Separator />
+      <Separator className="opacity-60" />
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
@@ -158,27 +163,27 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel({
         )}
       </section>
 
-      <Separator />
+      <Separator className="opacity-60" />
 
-      <section className="flex flex-col gap-1.5">
-        <span className="text-2xs font-medium text-muted-foreground">{labels.resources}</span>
+      <section className="flex flex-col gap-1">
+        <span className="px-1 text-2xs font-medium text-muted-foreground">{labels.resources}</span>
         {resources.length === 0 ? (
-          <span className="text-2xs text-muted-foreground">{labels.noResources}</span>
+          <span className="px-1 text-2xs text-muted-foreground">{labels.noResources}</span>
         ) : (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-0.5">
             {resources.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center gap-1.5 rounded-md border border-border/60 bg-background px-2 py-1"
+                className="flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-accent"
               >
                 {item.kind === 'change' ? (
-                  <FileDiff className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+                  <FileDiff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 ) : (
-                  <File className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+                  <File className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 )}
                 <span className="min-w-0 flex-1 truncate font-mono text-2xs">{item.label}</span>
                 {item.badge ? (
-                  <Badge variant="outline" size="sm">
+                  <Badge variant="secondary" size="sm">
                     {item.badge}
                   </Badge>
                 ) : null}

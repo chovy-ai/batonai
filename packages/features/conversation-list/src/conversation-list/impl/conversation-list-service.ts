@@ -17,6 +17,7 @@ import type {
 import {
   DEFAULT_PROJECT_VISIBLE_LIMIT,
   deriveConversationStatus,
+  normalizeFolderProject,
 } from './conversation-list-helpers';
 import { ConversationListModel } from './conversation-list-model';
 
@@ -69,7 +70,7 @@ export class ConversationListService extends Disposable implements IConversation
       const snapshot = await this.conversationData.listConversations();
       this.lastListSeq = snapshot.listSeq;
       runInAction(() => {
-        this.state.projects = [...snapshot.projects];
+        this.state.projects = snapshot.projects.map(normalizeFolderProject);
         this.state.conversations = [...snapshot.conversations];
         for (const project of snapshot.projects) {
           if (this.state.expandedSections[`project:${project.id}`] === undefined) {
@@ -133,7 +134,8 @@ export class ConversationListService extends Disposable implements IConversation
     if (!picked) {
       return undefined;
     }
-    const project = await this.conversationData.addFolderProject(picked);
+    const rawProject = await this.conversationData.addFolderProject(picked);
+    const project = normalizeFolderProject(rawProject);
     runInAction(() => {
       if (!this.state.projects.some((existing) => existing.id === project.id)) {
         this.state.projects = [...this.state.projects, project];
