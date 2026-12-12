@@ -11,7 +11,11 @@ export * from './conversation-presentation-data/conversation-presentation-data.i
 export * from './daemon-info-data/daemon-info-data.interface';
 export * from './delegation-data/delegation-data.interface';
 export * from './file-data/file-data.interface';
+export * from './github-auth-data/github-auth-data.interface';
+export * from './github-pull-request-data/github-pull-request-data.interface';
+export * from './github-repo-data/github-repo-data.interface';
 export * from './provider-data/provider-data.interface';
+export * from './pull-request-presentation-data/pull-request-presentation-data.interface';
 export * from './session-draft-data/session-draft-data.interface';
 export * from './skill-data/skill-data.interface';
 export * from './task-board-data/task-board-data.interface';

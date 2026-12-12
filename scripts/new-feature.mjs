@@ -11,7 +11,7 @@ import {
 } from './new-service.mjs';
 
 const usage = 'pnpm new:feature <name> [--dry-run]';
-const example = 'packages/features/daemon-status';
+const example = 'packages/features/conversation';
 const desktop = 'apps/desktop/package.json';
 const composition = 'apps/desktop/src/renderer/services.ts';
 const lockfile = 'pnpm-lock.yaml';

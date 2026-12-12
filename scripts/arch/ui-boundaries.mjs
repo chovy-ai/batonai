@@ -8,7 +8,7 @@ import { uiExceptions } from './ui-exceptions.mjs';
 
 const uiPackage = 'packages/ui';
 const uiLibraries =
-  /^(?:lucide-react|@phosphor-icons\/react|shadcn(?:-ui)?|@shadcn\/[^/]+|radix-ui|@radix-ui\/[^/]+|@base-ui\/[^/]+)(?:\/|$)/;
+  /^(?:lucide-react|@phosphor-icons\/react|shadcn(?:-ui)?|@shadcn\/[^/]+|radix-ui|@radix-ui\/[^/]+|@base-ui\/[^/]+|@pierre\/[^/]+)(?:\/|$)/;
 const excludedUiLibrary = /^@nextop-os\//;
 const uiApplicationSource =
   /^(?:apps\/(?:[^/]+\/src\/renderer\/|web\/src\/)|packages\/(?:features\/[^/]+|session-base|delegation-base)\/src\/views\/)/;
