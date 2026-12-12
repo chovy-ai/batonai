@@ -2,6 +2,7 @@ import { type MouseEvent, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { ChevronRight, Folder } from '../../icons';
 import { cn } from '../../lib/cn';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 
 export interface FileBreadcrumbsProps {
   readonly currentPath: string;
@@ -60,33 +61,56 @@ export const FileBreadcrumbs = memo(function FileBreadcrumbs({
     <nav
       aria-label={ariaLabel ?? rootLabel}
       data-slot="file-breadcrumbs"
-      className={cn('flex min-w-0 items-center gap-0.5 overflow-x-auto text-xs', className)}
+      className={cn('flex min-w-0 items-center overflow-x-auto text-xs', className)}
     >
-      {segments.map((segment, index) => {
-        const isLastActive =
-          !segment.isTrail && (index === segments.length - 1 || segments[index + 1]?.isTrail);
-        return (
-          <div key={segment.path || 'root'} className="flex shrink-0 items-center gap-0.5">
-            {index > 0 ? (
-              <ChevronRight className="size-3 shrink-0 text-muted-foreground/60" aria-hidden />
-            ) : null}
-            <button
-              type="button"
-              data-breadcrumb-path={segment.path}
-              onClick={handleClick}
-              className={cn(
-                'inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-accent hover:text-foreground',
-                isLastActive && 'font-medium text-foreground',
-                !isLastActive && !segment.isTrail && 'text-muted-foreground',
-                segment.isTrail && 'text-muted-foreground italic',
-              )}
+      <ol className="flex items-center">
+        {segments.map((segment, index) => {
+          const isCurrent =
+            !segment.isTrail && (index === segments.length - 1 || segments[index + 1]?.isTrail);
+          const tooltipPath = segment.path || rootLabel;
+          return (
+            <li
+              key={segment.path || 'root'}
+              data-file-crumb
+              data-current-file-crumb={isCurrent}
+              className="flex min-w-0 shrink-0 items-center"
             >
-              {index === 0 ? <Folder className="size-3 shrink-0" aria-hidden /> : null}
-              <span className="max-w-32 truncate">{segment.label}</span>
-            </button>
-          </div>
-        );
-      })}
+              {index > 0 ? (
+                <ChevronRight
+                  className="mx-0.5 size-3.5 shrink-0 text-muted-foreground/60"
+                  aria-hidden
+                />
+              ) : null}
+              <SharedTooltipTrigger label={tooltipPath} side="bottom">
+                {isCurrent ? (
+                  <span
+                    aria-current="page"
+                    className="inline-flex h-6 max-w-40 items-center gap-1 rounded-sm px-1 font-medium text-foreground"
+                  >
+                    {index === 0 ? (
+                      <Folder className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+                    ) : null}
+                    <span className="truncate">{segment.label}</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    data-breadcrumb-path={segment.path}
+                    onClick={handleClick}
+                    className={cn(
+                      'inline-flex h-6 max-w-36 cursor-pointer items-center gap-1 rounded-sm px-1 text-left outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                      segment.isTrail ? 'text-muted-foreground italic' : 'text-muted-foreground',
+                    )}
+                  >
+                    {index === 0 ? <Folder className="size-3 shrink-0" aria-hidden /> : null}
+                    <span className="truncate">{segment.label}</span>
+                  </button>
+                )}
+              </SharedTooltipTrigger>
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 });

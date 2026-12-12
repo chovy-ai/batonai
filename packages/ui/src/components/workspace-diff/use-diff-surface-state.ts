@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { type DiffFileEntryView, type DiffViewMode, parseUnifiedDiff } from './parse-unified-diff';
+import {
+  type DiffFileEntryView,
+  type DiffViewMode,
+  isDiffTestFile,
+  parseUnifiedDiff,
+} from './parse-unified-diff';
 
 export function useDiffSurfaceState(
   files: readonly DiffFileEntryView[],
@@ -10,21 +15,34 @@ export function useDiffSurfaceState(
   const [mode, setMode] = useState<DiffViewMode>(initialMode);
   const [treeOpen, setTreeOpen] = useState(initialTreeOpen);
   const [wordWrap, setWordWrap] = useState(false);
+  const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
+  const [hideTestFiles, setHideTestFiles] = useState(false);
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const testFileCount = useMemo(
+    () => files.filter((file) => isDiffTestFile(file.path)).length,
+    [files],
+  );
+
+  const visibleFiles = useMemo(
+    () => (hideTestFiles ? files.filter((file) => !isDiffTestFile(file.path)) : files),
+    [files, hideTestFiles],
+  );
 
   const totals = useMemo(() => {
     let additions = 0;
     let deletions = 0;
-    for (const file of files) {
-      const parsed = parseUnifiedDiff(file.diff ?? '');
+    for (const file of visibleFiles) {
+      const parsed = parseUnifiedDiff(file.diff ?? '', ignoreWhitespace);
       additions += parsed.additions;
       deletions += parsed.deletions;
     }
     return { additions, deletions };
-  }, [files]);
+  }, [ignoreWhitespace, visibleFiles]);
 
-  const allCollapsed = files.length > 0 && files.every((file) => collapsedIds[file.id]);
+  const allCollapsed =
+    visibleFiles.length > 0 && visibleFiles.every((file) => collapsedIds[file.id]);
   const modeValue = useMemo(() => [mode], [mode]);
 
   const handleModeChange = usePersistCallback((values: readonly string[]) => {
@@ -39,7 +57,7 @@ export function useDiffSurfaceState(
   const handleToggleCollapseAll = usePersistCallback(() => {
     const nextState = !allCollapsed;
     const next: Record<string, boolean> = {};
-    for (const file of files) {
+    for (const file of visibleFiles) {
       next[file.id] = nextState;
     }
     setCollapsedIds(next);
@@ -47,6 +65,9 @@ export function useDiffSurfaceState(
   const selectFile = usePersistCallback((id: string) => {
     setSelectedId(id);
     setCollapsedIds((prev) => ({ ...prev, [id]: false }));
+  });
+  const showTestFiles = usePersistCallback(() => {
+    setHideTestFiles(false);
   });
 
   return {
@@ -56,6 +77,13 @@ export function useDiffSurfaceState(
     setTreeOpen,
     wordWrap,
     setWordWrap,
+    ignoreWhitespace,
+    setIgnoreWhitespace,
+    hideTestFiles,
+    setHideTestFiles,
+    showTestFiles,
+    testFileCount,
+    visibleFiles,
     collapsedIds,
     selectedId,
     totals,

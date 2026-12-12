@@ -1,10 +1,14 @@
-import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Button, SharedTooltipTrigger, Spinner } from '@batonai/ui/components';
+import { cn, usePersistCallback, useTranslator } from '@batonai/ui';
+import { Button, SharedTooltipTrigger, Skeleton } from '@batonai/ui/components';
 import { Check, ChevronDown, ChevronRight, Copy, ExternalLink } from '@batonai/ui/icons';
 import { memo, useMemo, useState } from 'react';
 import { conversationMessages } from './conversation-i18n';
 import { WorkspaceDiffHunk } from './workspace-diff-hunk';
-import { parseSessionUnifiedDiff } from './workspace-diff-parser';
+import {
+  parseSessionUnifiedDiff,
+  resolveSessionDiffKind,
+  splitSessionDiffPath,
+} from './workspace-diff-parser';
 
 export interface SessionDiffFileRecord {
   readonly id: string;
@@ -38,6 +42,8 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
   const t = useTranslator(conversationMessages);
   const [copied, setCopied] = useState(false);
   const parsed = useMemo(() => parseSessionUnifiedDiff(file.diff ?? ''), [file.diff]);
+  const badge = resolveSessionDiffKind(file.kind);
+  const pathParts = useMemo(() => splitSessionDiffPath(file.path), [file.path]);
 
   const handleToggle = usePersistCallback(() => onToggle(file.id));
   const handleCopy = usePersistCallback(() => {
@@ -50,26 +56,43 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
   return (
     <section
       data-slot="session-diff-card"
-      className="overflow-hidden rounded-lg border border-border bg-card"
+      className="overflow-hidden rounded-lg border border-border/70 bg-card"
     >
-      <div className="flex h-8 items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-2 text-xs">
+      <div className="sticky top-0 z-10 flex h-8 min-h-8 items-center justify-between gap-2 border-b border-border/60 bg-card px-2 text-xs transition-colors hover:bg-accent/30">
         <Button
           variant="ghost"
           size="xs"
+          aria-expanded={!collapsed}
           onClick={handleToggle}
           className="h-6 min-w-0 flex-1 justify-start gap-1.5 px-1"
         >
           {collapsed ? (
-            <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
           ) : (
-            <ChevronDown className="size-3.5 shrink-0" aria-hidden />
+            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
           )}
-          <span className="min-w-0 truncate font-mono font-medium text-foreground">
-            {file.movePath ? `${file.path} → ${file.movePath}` : file.path}
+          <span
+            className={cn(
+              'w-3.5 shrink-0 text-center font-mono text-2xs font-semibold',
+              badge.textClass,
+            )}
+          >
+            {badge.letter}
           </span>
-          <Badge variant="outline" size="sm">
-            {file.kind}
-          </Badge>
+          <span className="min-w-0 truncate text-left font-sans">
+            {file.movePath ? (
+              <span className="font-medium text-foreground">
+                {`${file.path} → ${file.movePath}`}
+              </span>
+            ) : (
+              <>
+                {pathParts.dir ? (
+                  <span className="text-muted-foreground">{pathParts.dir}</span>
+                ) : null}
+                <span className="font-medium text-foreground">{pathParts.name}</span>
+              </>
+            )}
+          </span>
         </Button>
         <div className="flex shrink-0 items-center gap-1.5">
           {parsed.additions > 0 ? (
@@ -87,8 +110,8 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
             side="bottom"
           >
             <Button
-              variant="ghost"
-              size="icon-xs"
+              variant="ghost-muted"
+              size="icon-micro"
               aria-label={t('fileCopyPath')}
               onClick={handleCopy}
             >
@@ -102,8 +125,8 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
           {onOpenFile ? (
             <SharedTooltipTrigger label={t('diffOpenFile')} side="bottom">
               <Button
-                variant="ghost"
-                size="icon-xs"
+                variant="ghost-muted"
+                size="icon-micro"
                 aria-label={t('diffOpenFile')}
                 onClick={handleOpenFile}
               >
@@ -116,12 +139,13 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
 
       {!collapsed ? (
         file.loading ? (
-          <div className="flex items-center gap-2 px-3 py-4 text-xs text-muted-foreground">
-            <Spinner className="size-3.5" />
-            <span>{t('diffLoading')}</span>
+          <div role="status" aria-label={t('diffLoading')} className="space-y-2 bg-code px-3 py-3">
+            <Skeleton shape="pill" className="h-2.5 w-3/5" />
+            <Skeleton shape="pill" className="h-2.5 w-4/5" />
+            <Skeleton shape="pill" className="h-2.5 w-2/5" />
           </div>
         ) : parsed.hunks.length === 0 ? (
-          <p className="px-3 py-3 text-xs text-muted-foreground">{t('diffEmptyContent')}</p>
+          <p className="bg-code px-3 py-3 text-xs text-muted-foreground">{t('diffEmptyContent')}</p>
         ) : (
           <WorkspaceDiffHunk
             fileId={file.id}

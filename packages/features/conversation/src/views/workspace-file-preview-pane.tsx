@@ -1,18 +1,15 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, ImageLightbox, SharedTooltipTrigger, Toggle } from '@batonai/ui/components';
 import {
-  Check,
-  ChevronRight,
-  Code2,
-  Copy,
-  Eye,
-  Folder,
-  PanelLeft,
-  WrapText,
-} from '@batonai/ui/icons';
+  Button,
+  FileBreadcrumbs,
+  ImageLightbox,
+  SharedTooltipTrigger,
+  Toggle,
+} from '@batonai/ui/components';
+import { Check, Code2, Copy, Eye, FolderTree, TextWrap } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type MouseEvent, type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 import { useWorkspaceFilePreview } from './use-workspace-file-preview';
@@ -43,7 +40,7 @@ export const WorkspaceFilePreviewPane = observer(function WorkspaceFilePreviewPa
 }: WorkspaceFilePreviewPaneProps) {
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
-  const { content, loading, error, segments, lines } = useWorkspaceFilePreview(
+  const { content, loading, error, lines } = useWorkspaceFilePreview(
     conversation,
     filePath,
     grantId,
@@ -66,61 +63,39 @@ export const WorkspaceFilePreviewPane = observer(function WorkspaceFilePreviewPa
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
   });
-  const handleCrumbClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const target = event.currentTarget.dataset.crumbPath;
-    if (target !== undefined) {
-      onNavigateDirectory(target);
-    }
-  });
   const handleOpenLightbox = usePersistCallback(() => setLightboxOpen(true));
   const handleCloseLightbox = usePersistCallback(() => setLightboxOpen(false));
   const mdLabel = markdownSource ? t('filePreviewMode') : t('fileSourceMode');
 
   return (
     <div data-slot="workspace-file-preview" className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 px-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-          <SharedTooltipTrigger label={t('fileToggleTree')} side="bottom">
-            <Toggle
-              variant="ghost"
-              size="xs"
-              pressed={treeOpen}
-              aria-label={t('fileToggleTree')}
-              onPressedChange={onToggleTree}
-            >
-              <PanelLeft className="size-3.5" aria-hidden />
-            </Toggle>
-          </SharedTooltipTrigger>
-          {segments.map((seg, idx) => (
-            <div key={seg.path || 'root'} className="flex shrink-0 items-center gap-0.5 text-xs">
-              {idx > 0 ? (
-                <ChevronRight className="size-3 text-muted-foreground/60" aria-hidden />
-              ) : null}
-              {seg.isFile ? (
-                <span className="max-w-40 truncate px-1 font-medium text-foreground">
-                  {seg.label}
-                </span>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  data-crumb-path={seg.path}
-                  onClick={handleCrumbClick}
-                  className="h-6 px-1.5 text-muted-foreground"
-                >
-                  {idx === 0 ? <Folder className="size-3" aria-hidden /> : null}
-                  <span className="max-w-28 truncate">{seg.label}</span>
-                </Button>
-              )}
-            </div>
-          ))}
-        </div>
+      <div className="flex h-10 min-h-10 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 bg-background px-3">
+        <FileBreadcrumbs
+          currentPath={filePath}
+          rootLabel={t('filesRoot')}
+          ariaLabel={t('filesRoot')}
+          onNavigate={onNavigateDirectory}
+          className="min-w-0 flex-1"
+        />
         <div className="flex shrink-0 items-center gap-0.5">
+          {showWrap ? (
+            <SharedTooltipTrigger label={t('fileWordWrap')} side="bottom">
+              <Toggle
+                variant="ghost"
+                size="sm"
+                pressed={wordWrap}
+                aria-label={t('fileWordWrap')}
+                onPressedChange={setWordWrap}
+              >
+                <TextWrap className="size-3.5" aria-hidden />
+              </Toggle>
+            </SharedTooltipTrigger>
+          ) : null}
           {isMarkdown && content?.kind === 'text' ? (
             <SharedTooltipTrigger label={mdLabel} side="bottom">
               <Toggle
                 variant="ghost"
-                size="xs"
+                size="sm"
                 pressed={markdownSource}
                 aria-label={mdLabel}
                 onPressedChange={setMarkdownSource}
@@ -133,26 +108,13 @@ export const WorkspaceFilePreviewPane = observer(function WorkspaceFilePreviewPa
               </Toggle>
             </SharedTooltipTrigger>
           ) : null}
-          {showWrap ? (
-            <SharedTooltipTrigger label={t('fileWordWrap')} side="bottom">
-              <Toggle
-                variant="ghost"
-                size="xs"
-                pressed={wordWrap}
-                aria-label={t('fileWordWrap')}
-                onPressedChange={setWordWrap}
-              >
-                <WrapText className="size-3.5" aria-hidden />
-              </Toggle>
-            </SharedTooltipTrigger>
-          ) : null}
           <SharedTooltipTrigger
             label={copied ? t('fileCopiedPath') : t('fileCopyPath')}
             side="bottom"
           >
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-sm"
               aria-label={t('fileCopyPath')}
               onClick={handleCopyPath}
             >
@@ -163,19 +125,31 @@ export const WorkspaceFilePreviewPane = observer(function WorkspaceFilePreviewPa
               )}
             </Button>
           </SharedTooltipTrigger>
+          <SharedTooltipTrigger label={t('fileToggleTree')} side="bottom">
+            <Toggle
+              variant="ghost"
+              size="sm"
+              pressed={treeOpen}
+              aria-label={t('fileToggleTree')}
+              onPressedChange={onToggleTree}
+            >
+              <FolderTree className="size-3.5" aria-hidden />
+            </Toggle>
+          </SharedTooltipTrigger>
         </div>
       </div>
 
+      {content?.kind === 'text' && content.truncated ? (
+        <div
+          role="status"
+          className="shrink-0 border-b border-warning/20 bg-warning-surface px-3 py-1.5 text-2xs text-warning-foreground"
+        >
+          {t('fileTruncatedBanner')}
+        </div>
+      ) : null}
+
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {treeOpen && treeSlot ? (
-          <div className="w-56 shrink-0 border-r border-border/60">{treeSlot}</div>
-        ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          {content?.kind === 'text' && content.truncated ? (
-            <div className="shrink-0 border-b border-warning/30 bg-warning/10 px-3 py-1 text-2xs text-warning-foreground">
-              {t('fileTruncatedBanner')}
-            </div>
-          ) : null}
           <WorkspaceFilePreviewBody
             filePath={filePath}
             content={content}
@@ -191,6 +165,11 @@ export const WorkspaceFilePreviewPane = observer(function WorkspaceFilePreviewPa
             renderWebPreview={renderWebPreview}
           />
         </div>
+        {treeOpen && treeSlot ? (
+          <aside className="w-60 shrink-0 border-l border-border/60 bg-background">
+            {treeSlot}
+          </aside>
+        ) : null}
       </div>
       <ImageLightbox images={lightboxImages} initialIndex={0} onClose={handleCloseLightbox} />
     </div>

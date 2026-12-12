@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type MouseEvent, memo } from 'react';
+import { type KeyboardEvent, type MouseEvent, memo, type RefObject } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import {
   FileDiff,
@@ -20,9 +20,11 @@ import type { RightPanelCreateAction, RightPanelCreateKind } from './right-panel
 
 export interface RightPanelAddMenuProps {
   readonly open: boolean;
+  readonly triggerRef?: RefObject<HTMLButtonElement | null>;
   readonly onOpenChange: (open: boolean) => void;
   readonly actions: readonly RightPanelCreateAction[];
   readonly triggerLabel: string;
+  readonly triggerTooltip?: string;
   readonly onSelectAction: (kind: RightPanelCreateKind) => void;
 }
 
@@ -37,9 +39,11 @@ const ACTION_ICONS: Readonly<Record<RightPanelCreateKind, typeof Files>> = {
 
 export const RightPanelAddMenu = memo(function RightPanelAddMenu({
   open,
+  triggerRef,
   onOpenChange,
   actions,
   triggerLabel,
+  triggerTooltip,
   onSelectAction,
 }: RightPanelAddMenuProps) {
   const handleItemClick = usePersistCallback((event: MouseEvent<HTMLElement>) => {
@@ -75,18 +79,21 @@ export const RightPanelAddMenu = memo(function RightPanelAddMenu({
 
   return (
     <Menu open={open} onOpenChange={onOpenChange}>
-      <MenuTrigger
-        render={
-          <Button
-            aria-label={triggerLabel}
-            className="shrink-0 [-webkit-app-region:no-drag]"
-            size="icon-xs"
-            variant="ghost-muted"
-          />
-        }
-      >
-        <Plus className="size-3.5" aria-hidden />
-      </MenuTrigger>
+      <SharedTooltipTrigger label={triggerTooltip ?? triggerLabel} side="bottom" disabled={open}>
+        <MenuTrigger
+          ref={triggerRef}
+          render={
+            <Button
+              aria-label={triggerLabel}
+              className="shrink-0 [-webkit-app-region:no-drag]"
+              size="icon-xs"
+              variant="ghost-muted"
+            />
+          }
+        >
+          <Plus className="size-3.5" aria-hidden />
+        </MenuTrigger>
+      </SharedTooltipTrigger>
       <MenuPopup
         align="start"
         side="bottom"
@@ -102,19 +109,26 @@ export const RightPanelAddMenu = memo(function RightPanelAddMenu({
                 label={action.disabledReason ?? action.label}
                 side="right"
               >
-                <span className="block">
-                  <MenuItem disabled aria-disabled>
-                    <Icon className="size-3.5" aria-hidden />
-                    <span className="flex-1 truncate">{action.label}</span>
-                    <MenuShortcut>{action.shortcut}</MenuShortcut>
-                  </MenuItem>
-                </span>
+                <MenuItem
+                  disabled
+                  className="data-disabled:pointer-events-auto"
+                  aria-keyshortcuts={action.shortcut}
+                >
+                  <Icon aria-hidden />
+                  <span className="flex-1 truncate">{action.label}</span>
+                  <MenuShortcut>{action.shortcut}</MenuShortcut>
+                </MenuItem>
               </SharedTooltipTrigger>
             );
           }
           return (
-            <MenuItem key={action.kind} data-surface-kind={action.kind} onClick={handleItemClick}>
-              <Icon className="size-3.5" aria-hidden />
+            <MenuItem
+              key={action.kind}
+              data-surface-kind={action.kind}
+              aria-keyshortcuts={action.shortcut}
+              onClick={handleItemClick}
+            >
+              <Icon aria-hidden />
               <span className="flex-1 truncate">{action.label}</span>
               <MenuShortcut>{action.shortcut}</MenuShortcut>
             </MenuItem>

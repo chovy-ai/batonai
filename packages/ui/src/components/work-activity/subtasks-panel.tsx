@@ -1,178 +1,199 @@
-import { type MouseEvent, memo, useMemo } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Bot, Check, ChevronRight, ShieldCheck, X } from '../../icons';
-import { Badge } from '../badge/badge';
+import { memo, type ReactNode } from 'react';
+import {
+  AntigravityLogo,
+  Bot,
+  Check,
+  ChevronRight,
+  ClaudeLogo,
+  OpenAIBlossom,
+  ShieldCheck,
+  X,
+} from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
-import { Empty } from '../empty/empty';
-import { EmptyDescription } from '../empty/empty-description';
-import { EmptyTitle } from '../empty/empty-title';
 import { QuestionCard } from '../interaction/question-card';
 import { Spinner } from '../spinner/spinner';
-import {
-  buildSubtaskApprovalScopes,
-  DEFAULT_SUBTASK_QUESTION_LABELS,
-  type SubtaskApprovalScope,
-  type SubtaskItemView,
-  type SubtasksPanelLabels,
-  type SubtasksPanelProps,
+import * as st from './subtasks-panel-types';
+
+export type {
+  SubtaskApprovalScope,
+  SubtaskItemView,
+  SubtasksPanelLabels,
+  SubtasksPanelProps,
 } from './subtasks-panel-types';
 
-export type { SubtaskApprovalScope, SubtaskItemView, SubtasksPanelLabels, SubtasksPanelProps };
+const BRANDS = {
+  claude: ClaudeLogo,
+  openai: OpenAIBlossom,
+  antigravity: AntigravityLogo,
+  generic: Bot,
+} as const;
 
-export const SubtasksPanel = memo(function SubtasksPanel({
-  tasks,
-  labels,
-  onSelectTask,
-  onApproveTask,
-  onDeclineTask,
-  onAnswerQuestion,
-  onCancelQuestion,
-}: SubtasksPanelProps) {
-  const questionLabels = useMemo(
-    () => labels.question ?? DEFAULT_SUBTASK_QUESTION_LABELS,
-    [labels.question],
+function renderRow(task: st.SubtaskItemView, selectable: boolean): ReactNode {
+  const status = st.resolveSubtaskStatusDisplay(task.status);
+  const Brand = BRANDS[st.resolveSubtaskProviderBrand(task.targetName)];
+  const { title, detail } = st.formatSubtaskRowMeta(task);
+  return (
+    <>
+      <span className={st.SUBTASK_UI_CLASSES.avatar}>
+        {status.running ? (
+          <Spinner className="size-3.5 text-info-foreground" />
+        ) : (
+          <Brand className="size-3.5" aria-hidden />
+        )}
+        <span aria-hidden="true" className={cn(st.SUBTASK_UI_CLASSES.dot, status.dotClass)} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 truncate text-xs font-medium text-foreground">{title}</span>
+          {task.isOpenInPanel ? (
+            <span className="size-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
+          ) : null}
+          <span className="ml-auto shrink-0 text-2xs tabular-nums">
+            <span className={status.textClass}>{status.label}</span>
+            {task.elapsedLabel ? (
+              <span className="text-muted-foreground">{` · ${task.elapsedLabel}`}</span>
+            ) : null}
+          </span>
+        </span>
+        {detail || task.updatedAtLabel ? (
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
+            {detail ? (
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate',
+                  status.failed && 'text-destructive-foreground',
+                )}
+              >
+                {detail}
+              </span>
+            ) : null}
+            {task.updatedAtLabel ? (
+              <span className="ml-auto shrink-0 tabular-nums">{task.updatedAtLabel}</span>
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+      {selectable ? (
+        <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
+      ) : null}
+    </>
   );
-  const scopes = useMemo(() => buildSubtaskApprovalScopes(labels), [labels]);
+}
 
-  const handleSelectClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const taskId = event.currentTarget.dataset.taskId;
-    if (taskId) {
-      onSelectTask?.(taskId);
-    }
-  });
-  const handleDecision = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    const { taskId, interactionId, decision, scope } = event.currentTarget.dataset;
-    if (!taskId || !interactionId) {
-      return;
-    }
-    if (decision === 'decline') {
-      onDeclineTask?.(taskId, interactionId);
-    } else if (scope === 'session' || scope === 'parent_session') {
-      onApproveTask?.(taskId, interactionId, scope);
-    } else {
-      onApproveTask?.(taskId, interactionId);
-    }
-  });
-  const handleSubmitQuestion = usePersistCallback(
-    (interactionId: string, answers: Record<string, string[]>) => {
-      const owner = tasks.find((task) => task.pendingInteractionId === interactionId);
-      if (owner) {
-        onAnswerQuestion?.(owner.taskId, interactionId, answers);
-      }
-    },
-  );
-  const handleCancelQuestion = usePersistCallback((interactionId: string) => {
-    const owner = tasks.find((task) => task.pendingInteractionId === interactionId);
-    if (owner) {
-      onCancelQuestion?.(owner.taskId, interactionId);
-    }
-  });
+export const SubtasksPanel = memo(function SubtasksPanel(props: st.SubtasksPanelProps) {
+  const { tasks, loading = false, error, labels, onRetry, onSelectTask } = props;
+  const h = st.useSubtasksPanelHandlers(props);
 
   if (tasks.length === 0) {
     return (
-      <Empty className="h-full">
-        <EmptyTitle>{labels.emptyTitle}</EmptyTitle>
-        <EmptyDescription>{labels.emptyDescription}</EmptyDescription>
-      </Empty>
+      <div
+        data-slot="subtasks-panel"
+        className="flex h-full flex-col items-center justify-center gap-2 bg-background p-6 text-center"
+      >
+        {loading ? (
+          <Spinner className="size-4 text-muted-foreground" />
+        ) : (
+          <Bot className="size-6 text-muted-foreground/60" aria-hidden />
+        )}
+        <p className="text-sm font-medium text-foreground">
+          {loading ? (labels.loading ?? 'Loading…') : (error ?? labels.emptyTitle)}
+        </p>
+        {!loading && !error ? (
+          <p className="max-w-xs text-xs text-muted-foreground">{labels.emptyDescription}</p>
+        ) : null}
+        {!loading && error && onRetry ? (
+          <Button size="xs" variant="outline" onClick={onRetry}>
+            {labels.retry ?? 'Retry'}
+          </Button>
+        ) : null}
+      </div>
     );
   }
 
   return (
-    <div data-slot="subtasks-panel" className="h-full overflow-y-auto p-3">
-      <ul className="flex flex-col gap-2">
-        {tasks.map((task) => {
-          const isRunning = task.status === 'running' || task.status === 'queued';
-          const interactionId = task.pendingInteractionId;
-          const headerContent = (
-            <>
-              {isRunning ? (
-                <Spinner className="size-3.5 shrink-0 text-primary" />
-              ) : (
-                <Bot className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              )}
-              <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-                {task.title || task.targetName}
-              </span>
-              <Badge variant="outline" size="sm">
-                {task.status}
-              </Badge>
-              {onSelectTask ? (
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              ) : null}
-            </>
-          );
-          return (
-            <li
-              key={task.taskId}
-              data-task-id={task.taskId}
-              className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3 text-xs transition-colors"
-            >
-              {onSelectTask ? (
-                <button
-                  type="button"
-                  data-task-id={task.taskId}
-                  onClick={handleSelectClick}
-                  className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
-                >
-                  {headerContent}
-                </button>
-              ) : (
-                <div className="flex items-center gap-2">{headerContent}</div>
-              )}
-              {task.preview ? (
-                <p className="line-clamp-3 text-2xs text-muted-foreground">{task.preview}</p>
-              ) : null}
-              {task.grantUsesCount ? (
-                <div className="flex items-center gap-1 text-2xs text-muted-foreground">
-                  <ShieldCheck className="size-3 shrink-0" aria-hidden />
-                  <span>{`${labels.grantUsesLabel ?? 'Granted'}: ${task.grantUsesCount}`}</span>
-                </div>
-              ) : null}
-              {interactionId && task.pendingKind === 'approval' ? (
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  {scopes.map(([scope, text]) => (
+    <div data-slot="subtasks-panel" className="flex h-full min-h-0 flex-col bg-background">
+      <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        <ul aria-label="Subtasks" className="flex flex-col gap-0.5">
+          {tasks.map((task) => {
+            const pending = st.hasPendingSubtaskInteraction(task);
+            const id = task.pendingInteractionId;
+            const rowCls = cn(st.SUBTASK_UI_CLASSES.rowBase, pending ? 'p-1' : 'p-2');
+            return (
+              <li
+                key={task.taskId}
+                data-task-id={task.taskId}
+                className={cn(
+                  'rounded-md flex flex-col',
+                  pending && st.SUBTASK_UI_CLASSES.itemPending,
+                )}
+              >
+                {onSelectTask ? (
+                  <button
+                    type="button"
+                    data-task-id={task.taskId}
+                    onClick={h.onSelect}
+                    className={cn(rowCls, st.SUBTASK_UI_CLASSES.rowInteractive)}
+                  >
+                    {renderRow(task, true)}
+                  </button>
+                ) : (
+                  <div className={rowCls}>{renderRow(task, false)}</div>
+                )}
+                {task.grantUsesCount ? (
+                  <div className="mt-1 ml-9 flex items-center gap-1 text-2xs text-muted-foreground">
+                    <ShieldCheck className="size-3 shrink-0" aria-hidden />
+                    <span>{`${labels.grantUsesLabel ?? 'Granted'}: ${task.grantUsesCount}`}</span>
+                  </div>
+                ) : null}
+                {id && task.pendingKind === 'approval' ? (
+                  <div className="mt-2 ml-9 flex flex-wrap items-center gap-1.5">
+                    {h.scopes.map(([scope, text]) => (
+                      <Button
+                        key={scope}
+                        variant={scope === 'once' ? 'default' : 'secondary'}
+                        size="xs"
+                        data-task-id={task.taskId}
+                        data-interaction-id={id}
+                        data-scope={scope}
+                        onClick={h.onDecision}
+                      >
+                        {scope === 'once' ? <Check className="size-3" aria-hidden /> : null}
+                        {text}
+                      </Button>
+                    ))}
                     <Button
-                      key={scope}
-                      variant={scope === 'once' ? 'default' : 'secondary'}
+                      variant="outline"
                       size="xs"
                       data-task-id={task.taskId}
-                      data-interaction-id={interactionId}
-                      data-scope={scope}
-                      onClick={handleDecision}
+                      data-interaction-id={id}
+                      data-decision="decline"
+                      onClick={h.onDecision}
                     >
-                      {scope === 'once' ? <Check className="size-3" aria-hidden /> : null}
-                      <span>{text}</span>
+                      <X className="size-3" aria-hidden />
+                      {labels.decline}
                     </Button>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    data-task-id={task.taskId}
-                    data-interaction-id={interactionId}
-                    data-decision="decline"
-                    onClick={handleDecision}
-                  >
-                    <X className="size-3" aria-hidden />
-                    <span>{labels.decline}</span>
-                  </Button>
-                </div>
-              ) : null}
-              {interactionId && task.pendingKind === 'question' && task.pendingQuestions?.length ? (
-                <div className="mt-1">
-                  <QuestionCard
-                    interactionId={interactionId}
-                    questions={task.pendingQuestions}
-                    labels={questionLabels}
-                    onSubmit={handleSubmitQuestion}
-                    onCancel={handleCancelQuestion}
-                  />
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                  </div>
+                ) : null}
+                {id && task.pendingKind === 'question' && task.pendingQuestions?.length ? (
+                  <div className="mt-2 ml-9">
+                    <QuestionCard
+                      interactionId={id}
+                      questions={task.pendingQuestions}
+                      labels={h.questionLabels}
+                      onSubmit={h.onAnswer}
+                      onCancel={h.onCancelQ}
+                    />
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <footer className="flex shrink-0 items-center justify-between border-t border-border/60 bg-background px-2.5 py-1.5 text-2xs text-muted-foreground">
+        <span className="min-w-0 truncate tabular-nums">{h.footerSummary}</span>
+      </footer>
     </div>
   );
 });

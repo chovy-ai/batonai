@@ -1,16 +1,21 @@
-import { type ChangeEvent, type MouseEvent, memo, useMemo, useState } from 'react';
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  memo,
+  useMemo,
+  useState,
+} from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ExternalLink, Search } from '../../icons';
+import { FolderClosed } from '../../icons';
 import { Button } from '../button/button';
 import { Empty } from '../empty/empty';
 import { EmptyDescription } from '../empty/empty-description';
+import { EmptyMedia } from '../empty/empty-media';
 import { EmptyTitle } from '../empty/empty-title';
-import { InputGroup } from '../input-group/input-group';
-import { InputGroupAddon } from '../input-group/input-group-addon';
-import { InputGroupInput } from '../input-group/input-group-input';
-import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { Spinner } from '../spinner/spinner';
 import { FileBreadcrumbs } from './file-breadcrumbs';
+import { FileTreeHeader } from './file-tree-header';
 import { FileTreeRow } from './file-tree-row';
 import {
   flattenWorkspaceTree,
@@ -27,9 +32,13 @@ export interface WorkspaceFileTreeProps {
   readonly activeFilePath?: string;
   readonly truncated?: boolean;
   readonly loading?: boolean;
+  readonly error?: string;
+  readonly allExpanded?: boolean;
   readonly labels: WorkspaceFileTreeLabels;
   readonly onNavigateDirectory: (path: string) => void;
   readonly onToggleDirectory?: (path: string) => void;
+  readonly onToggleAllDirectories?: () => void;
+  readonly onRefresh?: () => void;
   readonly onOpenFile: (path: string) => void;
   readonly onOpenInEditor?: () => void;
 }
@@ -46,99 +55,120 @@ export const WorkspaceFileTree = memo(function WorkspaceFileTree({
   activeFilePath,
   truncated = false,
   loading = false,
+  error,
+  allExpanded = false,
   labels,
   onNavigateDirectory,
   onToggleDirectory,
+  onToggleAllDirectories,
+  onRefresh,
   onOpenFile,
   onOpenInEditor,
 }: WorkspaceFileTreeProps) {
   const [filter, setFilter] = useState('');
-
+  const query = filter.trim().toLowerCase();
   const rows = useMemo(
-    () =>
-      flattenWorkspaceTree(
-        entries,
-        childrenByPath,
-        new Set(expandedPaths),
-        filter.trim().toLowerCase(),
-      ),
-    [childrenByPath, entries, expandedPaths, filter],
+    () => flattenWorkspaceTree(entries, childrenByPath, new Set(expandedPaths), query),
+    [childrenByPath, entries, expandedPaths, query],
+  );
+  const hasDirectories = useMemo(
+    () => entries.some((entry) => entry.kind === 'directory'),
+    [entries],
   );
 
-  const handleFilterChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setFilter(event.target.value);
+  const handleFilterChange = usePersistCallback((e: ChangeEvent<HTMLInputElement>) =>
+    setFilter(e.target.value),
+  );
+  const handleClearFilter = usePersistCallback(() => setFilter(''));
+  const handleFilterKeyDown = usePersistCallback((e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Escape' || e.nativeEvent.isComposing) {
+      return;
+    }
+    if (filter) {
+      e.preventDefault();
+      setFilter('');
+    } else {
+      e.currentTarget.blur();
+    }
   });
-  const handleRowClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const path = event.currentTarget.dataset.entryPath;
+  const handleRowClick = usePersistCallback((e: MouseEvent<HTMLButtonElement>) => {
+    const path = e.currentTarget.dataset.entryPath;
     if (!path) {
       return;
     }
-    if (event.currentTarget.dataset.entryKind === 'directory') {
-      if (onToggleDirectory) {
-        onToggleDirectory(path);
-      } else {
-        onNavigateDirectory(path);
-      }
+    if (e.currentTarget.dataset.entryKind === 'directory') {
+      (onToggleDirectory ?? onNavigateDirectory)(path);
     } else {
       onOpenFile(path);
     }
   });
-  const handleRowDoubleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const path = event.currentTarget.dataset.entryPath;
-    if (path && event.currentTarget.dataset.entryKind === 'directory') {
+  const handleRowDoubleClick = usePersistCallback((e: MouseEvent<HTMLButtonElement>) => {
+    const path = e.currentTarget.dataset.entryPath;
+    if (path && e.currentTarget.dataset.entryKind === 'directory') {
       onNavigateDirectory(path);
     }
   });
 
   return (
     <div data-slot="workspace-file-tree" className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 px-2">
-        <FileBreadcrumbs
-          currentPath={currentPath}
-          folderTrail={folderTrail}
-          rootLabel={labels.rootLabel}
-          ariaLabel={`${labels.rootLabel} directory breadcrumb`}
-          onNavigate={onNavigateDirectory}
-          className="min-w-0 flex-1"
-        />
-        {onOpenInEditor ? (
-          <SharedTooltipTrigger label={labels.openInEditor} side="bottom">
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={labels.openInEditor}
-              onClick={onOpenInEditor}
-            >
-              <ExternalLink className="size-3.5" aria-hidden />
-            </Button>
-          </SharedTooltipTrigger>
-        ) : null}
-      </div>
-      <div className="shrink-0 border-b border-border/60 px-2 py-1.5">
-        <InputGroup variant="ghost">
-          <InputGroupAddon align="inline-start">
-            <Search className="size-3.5 text-muted-foreground" aria-hidden />
-          </InputGroupAddon>
-          <InputGroupInput
-            size="sm"
-            value={filter}
-            onChange={handleFilterChange}
-            placeholder={labels.filterPlaceholder}
-            aria-label={labels.filterPlaceholder}
+      <FileTreeHeader
+        filter={filter}
+        loading={loading}
+        hasDirectories={hasDirectories}
+        allExpanded={allExpanded}
+        labels={labels}
+        onFilterChange={handleFilterChange}
+        onFilterKeyDown={handleFilterKeyDown}
+        onClearFilter={handleClearFilter}
+        onRefresh={onRefresh}
+        onToggleAllDirectories={onToggleAllDirectories}
+        onOpenInEditor={onOpenInEditor}
+      />
+      {currentPath || folderTrail ? (
+        <div className="flex h-8 shrink-0 items-center border-b border-border/60 bg-background px-2">
+          <FileBreadcrumbs
+            currentPath={currentPath}
+            folderTrail={folderTrail}
+            rootLabel={labels.rootLabel}
+            ariaLabel={`${labels.rootLabel} directory breadcrumb`}
+            onNavigate={onNavigateDirectory}
+            className="min-w-0 flex-1"
           />
-        </InputGroup>
-      </div>
+        </div>
+      ) : null}
+      {error ? (
+        <div
+          role="alert"
+          className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-error-surface px-3 py-2 text-xs text-destructive-foreground"
+        >
+          <span className="min-w-0 truncate">{error}</span>
+          {onRefresh ? (
+            <Button variant="outline" size="xs" onClick={onRefresh}>
+              {labels.retry ?? 'Retry'}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
-        {loading ? (
+        {loading && entries.length === 0 ? (
           <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
             <Spinner className="size-3.5" />
             <span>{labels.loading}</span>
           </div>
         ) : rows.length === 0 ? (
-          <Empty className="h-full">
-            <EmptyTitle>{labels.emptyTitle}</EmptyTitle>
-            <EmptyDescription>{labels.emptyDescription}</EmptyDescription>
-          </Empty>
+          query ? (
+            <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
+              {labels.noMatches ?? 'No matching files.'}
+            </div>
+          ) : (
+            <Empty className="h-full">
+              <EmptyMedia variant="icon">
+                <FolderClosed className="size-4.5 text-muted-foreground" aria-hidden />
+              </EmptyMedia>
+              <EmptyTitle>{labels.emptyTitle}</EmptyTitle>
+              <EmptyDescription>{labels.emptyDescription}</EmptyDescription>
+            </Empty>
+          )
         ) : (
           <div className="flex flex-col gap-0.5">
             <ul aria-label={labels.rootLabel} className="flex flex-col gap-0.5">

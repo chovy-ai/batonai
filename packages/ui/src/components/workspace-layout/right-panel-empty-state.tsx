@@ -99,7 +99,7 @@ export const RightPanelEmptyState = memo(function RightPanelEmptyState({
       setHighlight(highlightIndex <= 0 ? availableActions.length - 1 : highlightIndex - 1);
       return;
     }
-    if (event.key === 'Enter' && highlightIndex >= 0) {
+    if (event.key === 'Enter' && event.target === event.currentTarget && highlightIndex >= 0) {
       const target = availableActions[highlightIndex];
       if (target) {
         event.preventDefault();
@@ -115,63 +115,81 @@ export const RightPanelEmptyState = memo(function RightPanelEmptyState({
     }
   });
 
+  const handleRowEnter = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const idx = Number(event.currentTarget.dataset.availableIndex);
+    if (!Number.isNaN(idx)) {
+      setHighlight(idx);
+    }
+  });
+
+  const handleRowLeave = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const idx = Number(event.currentTarget.dataset.availableIndex);
+    setHighlight((current) => (current === idx ? -1 : current));
+  });
+
   return (
     <div
       data-slot="right-panel-empty-state"
-      className="flex h-full min-h-0 flex-1 items-center justify-center p-6"
+      data-workspace-focus-default=""
+      className="scrollbar-gutter-both flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 pb-(--baton-workspace-topbar-height) outline-none"
     >
-      <div className="flex w-full max-w-64 flex-col gap-2">
-        <p className="px-2 text-xs font-medium text-muted-foreground">{title}</p>
+      <div className="w-full max-w-xs py-6">
+        <h3 className="mb-3 text-center text-sm font-medium text-foreground">{title}</h3>
         <div
-          className="flex flex-col gap-0.5 outline-none"
-          role="menu"
-          tabIndex={0}
+          role="toolbar"
+          aria-orientation="vertical"
           aria-label={title}
           onKeyDown={handleKeyDown}
+          className="flex flex-col gap-0.5 outline-none"
         >
           {actions.map((action) => {
             const Icon = ACTION_ICONS[action.kind];
-            const availIdx = availableActions.findIndex((item) => item.kind === action.kind);
-            const highlighted = action.available && availIdx >= 0 && availIdx === highlightIndex;
+            if (!action.available) {
+              const disabledRow = (
+                <button
+                  type="button"
+                  data-surface-kind={action.kind}
+                  disabled
+                  aria-disabled="true"
+                  className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-lg px-2.5 text-left text-sm text-foreground opacity-50"
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{action.label}</span>
+                  <Kbd>{action.shortcut}</Kbd>
+                </button>
+              );
+              if (action.disabledReason) {
+                return (
+                  <SharedTooltipTrigger key={action.kind} label={action.disabledReason} side="top">
+                    <span className="block">{disabledRow}</span>
+                  </SharedTooltipTrigger>
+                );
+              }
+              return <span key={action.kind}>{disabledRow}</span>;
+            }
 
-            const row = (
+            const availIdx = availableActions.findIndex((item) => item.kind === action.kind);
+            const highlighted = availIdx >= 0 && availIdx === highlightIndex;
+
+            return (
               <button
                 key={action.kind}
                 type="button"
-                role="menuitem"
                 data-surface-kind={action.kind}
-                disabled={!action.available}
-                aria-disabled={!action.available || undefined}
-                onClick={action.available ? handleButtonClick : undefined}
+                data-available-index={availIdx}
+                onClick={handleButtonClick}
+                onMouseEnter={handleRowEnter}
+                onMouseLeave={handleRowLeave}
                 className={cn(
-                  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors outline-none',
-                  action.available
-                    ? 'cursor-pointer text-foreground hover:bg-accent focus-visible:bg-accent'
-                    : 'cursor-not-allowed text-muted-foreground/60 opacity-64',
-                  highlighted && 'bg-accent text-accent-foreground',
+                  'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm text-foreground transition-colors outline-none hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  highlighted && 'bg-accent/60',
                 )}
               >
-                <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">{action.label}</span>
-                  {action.description ? (
-                    <span className="truncate text-2xs text-muted-foreground">
-                      {action.description}
-                    </span>
-                  ) : null}
-                </span>
-                <Kbd className="shrink-0">{action.shortcut}</Kbd>
+                <Icon className="size-4 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{action.label}</span>
+                <Kbd>{action.shortcut}</Kbd>
               </button>
             );
-
-            if (!action.available && action.disabledReason) {
-              return (
-                <SharedTooltipTrigger key={action.kind} label={action.disabledReason} side="left">
-                  <span className="block">{row}</span>
-                </SharedTooltipTrigger>
-              );
-            }
-            return row;
           })}
         </div>
       </div>

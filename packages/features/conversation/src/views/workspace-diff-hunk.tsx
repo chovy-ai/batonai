@@ -1,12 +1,49 @@
 import { cn } from '@batonai/ui';
-import { memo } from 'react';
-import { buildSessionSplitRows, type DiffHunk } from './workspace-diff-parser';
+import { memo, type ReactNode } from 'react';
+import { buildSessionSplitRows, type DiffHunk, type DiffLine } from './workspace-diff-parser';
 
 export interface WorkspaceDiffHunkProps {
   readonly fileId: string;
   readonly hunks: readonly DiffHunk[];
   readonly mode: 'unified' | 'split';
   readonly wordWrap: boolean;
+}
+
+function renderSplitCell(
+  line: DiffLine | undefined,
+  side: 'left' | 'right',
+  wrapClass: string,
+): ReactNode {
+  const isDel = side === 'left' && line?.kind === 'deletion';
+  const isAdd = side === 'right' && line?.kind === 'addition';
+  const lineNumber = side === 'left' ? line?.oldLine : line?.newLine;
+  const marker = isDel ? '-' : isAdd ? '+' : ' ';
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 overflow-hidden border-l-2 px-2',
+        isDel && 'border-diff-deletion bg-diff-deletion/12',
+        isAdd && 'border-diff-addition bg-diff-addition/12',
+        !isDel && !isAdd && 'border-transparent',
+      )}
+    >
+      <span className="w-7 shrink-0 select-none pr-1.5 text-right text-muted-foreground tabular-nums">
+        {lineNumber ?? ''}
+      </span>
+      <span
+        className={cn(
+          'w-3.5 shrink-0 select-none text-center',
+          isDel && 'text-diff-deletion-foreground',
+          isAdd && 'text-diff-addition-foreground',
+        )}
+      >
+        {marker}
+      </span>
+      <span className={cn('min-w-0 flex-1 overflow-hidden text-foreground', wrapClass)}>
+        {line?.content ?? ''}
+      </span>
+    </div>
+  );
 }
 
 export const WorkspaceDiffHunk = memo(function WorkspaceDiffHunk({
@@ -18,11 +55,11 @@ export const WorkspaceDiffHunk = memo(function WorkspaceDiffHunk({
   const wrapClass = wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre';
 
   return (
-    <div className="overflow-x-auto bg-code-background font-mono text-xs">
+    <div className="overflow-x-auto bg-code font-mono text-xs">
       {hunks.map((hunk, hIdx) => (
         <div key={`${fileId}-${hIdx}`}>
-          <div className="border-y border-border/40 bg-muted/50 px-3 py-0.5 text-2xs text-muted-foreground">
-            {hunk.header}
+          <div className="flex h-6 items-center border-y border-border/40 bg-muted/40 px-3 text-2xs text-muted-foreground">
+            <span className="truncate">{hunk.header}</span>
           </div>
           {mode === 'unified'
             ? hunk.lines.map((line, lIdx) => {
@@ -32,15 +69,16 @@ export const WorkspaceDiffHunk = memo(function WorkspaceDiffHunk({
                   <div
                     key={`${hIdx}-${lIdx}`}
                     className={cn(
-                      'flex px-2 leading-5',
-                      line.kind === 'addition' && 'bg-diff-addition/15',
-                      line.kind === 'deletion' && 'bg-diff-deletion/15',
+                      'flex border-l-2 px-2 leading-5',
+                      line.kind === 'addition' && 'border-diff-addition bg-diff-addition/12',
+                      line.kind === 'deletion' && 'border-diff-deletion bg-diff-deletion/12',
+                      line.kind === 'context' && 'border-transparent',
                     )}
                   >
-                    <span className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
+                    <span className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground tabular-nums">
                       {line.oldLine ?? ''}
                     </span>
-                    <span className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
+                    <span className="w-9 shrink-0 select-none pr-2 text-right text-muted-foreground tabular-nums">
                       {line.newLine ?? ''}
                     </span>
                     <span
@@ -52,7 +90,7 @@ export const WorkspaceDiffHunk = memo(function WorkspaceDiffHunk({
                     >
                       {marker}
                     </span>
-                    <span className={cn('min-w-0 flex-1 text-code-foreground', wrapClass)}>
+                    <span className={cn('min-w-0 flex-1 text-foreground', wrapClass)}>
                       {line.content || ' '}
                     </span>
                   </div>
@@ -61,34 +99,10 @@ export const WorkspaceDiffHunk = memo(function WorkspaceDiffHunk({
             : buildSessionSplitRows(hunk.lines).map((row, rIdx) => (
                 <div
                   key={`${hIdx}-s-${rIdx}`}
-                  className="grid grid-cols-2 divide-x divide-border/40 leading-5"
+                  className="grid w-full grid-cols-2 divide-x divide-border/50 leading-5"
                 >
-                  <div
-                    className={cn(
-                      'flex min-w-0 px-2',
-                      row.left?.kind === 'deletion' && 'bg-diff-deletion/15',
-                    )}
-                  >
-                    <span className="w-8 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
-                      {row.left?.oldLine ?? ''}
-                    </span>
-                    <span className={cn('min-w-0 flex-1 text-code-foreground', wrapClass)}>
-                      {row.left?.content ?? ''}
-                    </span>
-                  </div>
-                  <div
-                    className={cn(
-                      'flex min-w-0 px-2',
-                      row.right?.kind === 'addition' && 'bg-diff-addition/15',
-                    )}
-                  >
-                    <span className="w-8 shrink-0 select-none pr-2 text-right text-muted-foreground/60 tabular-nums">
-                      {row.right?.newLine ?? ''}
-                    </span>
-                    <span className={cn('min-w-0 flex-1 text-code-foreground', wrapClass)}>
-                      {row.right?.content ?? ''}
-                    </span>
-                  </div>
+                  {renderSplitCell(row.left, 'left', wrapClass)}
+                  {renderSplitCell(row.right, 'right', wrapClass)}
                 </div>
               ))}
         </div>

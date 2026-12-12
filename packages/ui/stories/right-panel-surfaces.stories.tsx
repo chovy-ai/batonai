@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SharedTooltipProvider } from '../src/components/shared-tooltip/shared-tooltip-provider';
 import { SubtasksPanel } from '../src/components/work-activity/subtasks-panel';
 import { DiffSurface } from '../src/components/workspace-diff/diff-surface';
@@ -42,13 +42,16 @@ const PANEL_LABELS: WorkspaceRightPanelLabels = {
   placeholderDescription: 'No surface selected.',
   panelTitle: 'Workspace panel',
   addSurface: 'Add panel surface',
+  addSurfaceTooltip: 'Add panel surface (⌘T)',
   emptyStateTitle: 'Open a surface',
   closeTab: 'Close tab',
+  scrollTabsGroup: 'Scroll panel tabs',
   scrollTabsLeft: 'Scroll tabs left',
   scrollTabsRight: 'Scroll tabs right',
-  maximizeTooltip: 'Maximize (⌘⌥E)',
-  restoreTooltip: 'Restore (⌘⌥E)',
-  closeTooltip: 'Close (⌘⌥B)',
+  maximizeTooltip: 'Maximize panel (⌘⌥E)',
+  restoreTooltip: 'Restore panel size (⌘⌥E)',
+  closeTooltip: 'Toggle right panel (⌘⌥B)',
+  contextKeepOpen: 'Keep open',
 };
 
 const CREATE_ACTIONS: readonly RightPanelCreateAction[] = [
@@ -143,6 +146,7 @@ export const MultiTabBarAndOverflow: Story = {
         title: 'right-panel.tsx',
         path: 'src/right-panel.tsx',
         status: 'dirty',
+        preview: true,
       },
       {
         id: 'thread:sub-1',
@@ -198,6 +202,207 @@ export const MultiTabBarAndOverflow: Story = {
           }}
         >
           <div className="p-4 text-xs text-muted-foreground">{`Viewing tab: ${activeId}`}</div>
+        </WorkspaceRightPanel>
+      </div>
+    );
+  },
+};
+
+export const AddTabMenuOpen: Story = {
+  render: function RenderAddTabMenuOpen() {
+    const [surfaces, setSurfaces] = useState<RightPanelSurfaceTab[]>([
+      { id: 'subtasks', kind: 'subtasks', title: 'Subtasks', status: 'waiting' },
+      { id: 'diff', kind: 'diff', title: 'Diff' },
+      { id: 'files', kind: 'files', title: 'Files' },
+    ]);
+    const [activeId, setActiveId] = useState<string | null>('diff');
+
+    return (
+      <div className="flex h-120 border border-border">
+        <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+          Main chat column
+        </div>
+        <WorkspaceRightPanel
+          open
+          width={520}
+          labels={PANEL_LABELS}
+          surfaces={surfaces}
+          activeSurfaceId={activeId}
+          createActions={CREATE_ACTIONS}
+          addMenuRequestId={1}
+          onClose={() => {}}
+          onWidthChange={() => {}}
+          onToggleMaximized={() => {}}
+          onActivateSurface={setActiveId}
+          onCloseSurface={(id) => setSurfaces((prev) => prev.filter((item) => item.id !== id))}
+          onCreateSurface={() => {}}
+        >
+          <div className="p-4 text-xs text-muted-foreground">{`Viewing tab: ${activeId}`}</div>
+        </WorkspaceRightPanel>
+      </div>
+    );
+  },
+};
+
+export const TabContextMenuOpen: Story = {
+  render: function RenderTabContextMenuOpen() {
+    const hostRef = useRef<HTMLDivElement | null>(null);
+    const [surfaces] = useState<RightPanelSurfaceTab[]>([
+      { id: 'subtasks', kind: 'subtasks', title: 'Subtasks', status: 'waiting' },
+      {
+        id: 'file:src/right-panel.tsx',
+        kind: 'file',
+        title: 'right-panel.tsx',
+        path: 'src/right-panel.tsx',
+        status: 'dirty',
+        preview: true,
+      },
+      { id: 'diff', kind: 'diff', title: 'Diff' },
+      { id: 'preview:1', kind: 'preview', title: 'localhost:5173' },
+    ]);
+    const [activeId, setActiveId] = useState<string | null>('file:src/right-panel.tsx');
+
+    useEffect(() => {
+      const frame = window.requestAnimationFrame(() => {
+        const target = hostRef.current?.querySelector<HTMLElement>(
+          '[data-tab="file:src/right-panel.tsx"]',
+        );
+        if (!target) {
+          return;
+        }
+        const rect = target.getBoundingClientRect();
+        target.dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            clientX: Math.round(rect.left + 28),
+            clientY: Math.round(rect.bottom + 4),
+          }),
+        );
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }, []);
+
+    return (
+      <div ref={hostRef} className="flex h-120 border border-border">
+        <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+          Main chat column
+        </div>
+        <WorkspaceRightPanel
+          open
+          width={520}
+          labels={PANEL_LABELS}
+          surfaces={surfaces}
+          activeSurfaceId={activeId}
+          createActions={CREATE_ACTIONS}
+          onClose={() => {}}
+          onWidthChange={() => {}}
+          onToggleMaximized={() => {}}
+          onActivateSurface={setActiveId}
+          onCloseSurface={() => {}}
+          onContextAction={() => {}}
+        >
+          <div className="p-4 text-xs text-muted-foreground">{`Viewing tab: ${activeId}`}</div>
+        </WorkspaceRightPanel>
+      </div>
+    );
+  },
+};
+
+export const MaximizedPanel: Story = {
+  render: function RenderMaximizedPanel() {
+    const [activeId, setActiveId] = useState<string | null>('diff');
+    const [maximized, setMaximized] = useState(true);
+    const surfaces: readonly RightPanelSurfaceTab[] = [
+      { id: 'subtasks', kind: 'subtasks', title: 'Subtasks', status: 'running' },
+      { id: 'diff', kind: 'diff', title: 'Diff' },
+      { id: 'files', kind: 'files', title: 'Files' },
+      {
+        id: 'file:src/right-panel.tsx',
+        kind: 'file',
+        title: 'right-panel.tsx',
+        path: 'src/right-panel.tsx',
+        status: 'dirty',
+        preview: true,
+      },
+      { id: 'preview:1', kind: 'preview', title: 'localhost:5173' },
+    ];
+
+    return (
+      <div className="flex h-120 border border-border">
+        <div
+          className={
+            maximized
+              ? 'hidden'
+              : 'flex flex-1 items-center justify-center text-sm text-muted-foreground'
+          }
+        >
+          Main chat column
+        </div>
+        <WorkspaceRightPanel
+          open
+          width={540}
+          maximized={maximized}
+          showTrafficLightInset
+          labels={PANEL_LABELS}
+          surfaces={surfaces}
+          activeSurfaceId={activeId}
+          createActions={CREATE_ACTIONS}
+          onClose={() => {}}
+          onWidthChange={() => {}}
+          onToggleMaximized={() => setMaximized((prev) => !prev)}
+          onActivateSurface={setActiveId}
+          onCloseSurface={() => {}}
+        >
+          <div className="flex flex-1 flex-col items-center justify-center gap-1 p-6 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">Maximized workspace panel</span>
+            <span>No left border, full width, traffic-light inset applied when maximized.</span>
+          </div>
+        </WorkspaceRightPanel>
+      </div>
+    );
+  },
+};
+
+export const NarrowMobileDrawer: Story = {
+  render: function RenderNarrowDrawer() {
+    const [open, setOpen] = useState(true);
+    const [activeId, setActiveId] = useState<string | null>('subtasks');
+    const surfaces: readonly RightPanelSurfaceTab[] = [
+      { id: 'subtasks', kind: 'subtasks', title: 'Subtasks', status: 'waiting' },
+      { id: 'diff', kind: 'diff', title: 'Diff' },
+      { id: 'files', kind: 'files', title: 'Files' },
+      { id: 'preview:1', kind: 'preview', title: 'localhost:5173' },
+    ];
+
+    return (
+      <div className="flex h-136 w-full border border-border bg-background">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-sm text-muted-foreground">
+          <span>Main chat column (viewport &lt;= 980px uses right sheet drawer)</span>
+          {!open ? (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground"
+            >
+              Reopen drawer
+            </button>
+          ) : null}
+        </div>
+        <WorkspaceRightPanel
+          open={open}
+          width={520}
+          labels={PANEL_LABELS}
+          surfaces={surfaces}
+          activeSurfaceId={activeId}
+          createActions={CREATE_ACTIONS}
+          onClose={() => setOpen(false)}
+          onWidthChange={() => {}}
+          onToggleMaximized={() => {}}
+          onActivateSurface={setActiveId}
+          onCloseSurface={() => {}}
+        >
+          <div className="p-4 text-xs text-muted-foreground">{`Drawer surface: ${activeId}`}</div>
         </WorkspaceRightPanel>
       </div>
     );

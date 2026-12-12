@@ -1,6 +1,6 @@
 import { type MouseEvent, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Copy, ExternalLink, Plus, X } from '../../icons';
+import { Copy, ExternalLink, Pin, Plus, X } from '../../icons';
 import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
 import { MenuPopup } from '../menu/menu-popup';
@@ -21,6 +21,7 @@ export interface RightPanelTabContextMenuProps {
   readonly target: RightPanelContextTarget | null;
   readonly surfaceCount: number;
   readonly hasRightNeighbors: boolean;
+  readonly isTargetSelected: boolean;
   readonly selectedCount: number;
   readonly labels: WorkspaceRightPanelLabels;
   readonly onCloseMenu: () => void;
@@ -31,6 +32,7 @@ export const RightPanelTabContextMenu = memo(function RightPanelTabContextMenu({
   target,
   surfaceCount,
   hasRightNeighbors,
+  isTargetSelected,
   selectedCount,
   labels,
   onCloseMenu,
@@ -71,42 +73,56 @@ export const RightPanelTabContextMenu = memo(function RightPanelTabContextMenu({
   });
 
   const kind = target?.surface.kind;
-  const hasSpecific = kind === 'thread' || kind === 'file' || kind === 'preview';
+  const isPreviewFile = Boolean(target?.surface.preview);
+  const hasSpecific = kind === 'thread' || kind === 'file' || kind === 'preview' || isPreviewFile;
 
   return (
     <Menu open={Boolean(target)} onOpenChange={handleOpenChange}>
-      <MenuPopup anchor={virtualAnchor} align="start" side="bottom" sideOffset={2}>
+      <MenuPopup
+        anchor={virtualAnchor}
+        align="start"
+        side="bottom"
+        sideOffset={2}
+        data-context-menu="true"
+      >
         {kind === 'thread' ? (
           <MenuItem data-context-action="open-in-main" onClick={handleActionClick}>
-            <ExternalLink className="size-3.5" aria-hidden />
+            <ExternalLink aria-hidden />
             <span>{labels.contextOpenInMain ?? 'Open in main view'}</span>
+          </MenuItem>
+        ) : null}
+        {isPreviewFile ? (
+          <MenuItem data-context-action="keep-open" onClick={handleActionClick}>
+            <Pin aria-hidden />
+            <span>{labels.contextKeepOpen ?? 'Keep open'}</span>
           </MenuItem>
         ) : null}
         {kind === 'file' ? (
           <MenuItem data-context-action="copy-path" onClick={handleActionClick}>
-            <Copy className="size-3.5" aria-hidden />
+            <Copy aria-hidden />
             <span>{labels.contextCopyPath ?? 'Copy path'}</span>
           </MenuItem>
         ) : null}
         {kind === 'preview' ? (
           <MenuItem data-context-action="duplicate" onClick={handleActionClick}>
-            <Plus className="size-3.5" aria-hidden />
-            <span>{labels.contextDuplicate ?? 'Duplicate tab'}</span>
+            <Plus aria-hidden />
+            <span>{labels.contextDuplicate ?? 'Duplicate'}</span>
           </MenuItem>
         ) : null}
         {hasSpecific ? <MenuSeparator /> : null}
-        {selectedCount > 1 ? (
+        {isTargetSelected && selectedCount > 1 ? (
           <MenuItem data-context-action="close-selected" onClick={handleActionClick}>
-            <X className="size-3.5" aria-hidden />
-            <span>{labels.contextCloseSelected ?? `Close selected (${selectedCount})`}</span>
+            <X aria-hidden />
+            <span>{labels.contextCloseSelected ?? 'Close selected tabs'}</span>
           </MenuItem>
         ) : (
           <MenuItem data-context-action="close" onClick={handleActionClick}>
-            <X className="size-3.5" aria-hidden />
+            <X aria-hidden />
             <span>{labels.contextClose ?? 'Close'}</span>
           </MenuItem>
         )}
         <MenuItem
+          inset
           data-context-action="close-others"
           disabled={surfaceCount <= 1}
           onClick={handleActionClick}
@@ -114,13 +130,15 @@ export const RightPanelTabContextMenu = memo(function RightPanelTabContextMenu({
           <span>{labels.contextCloseOthers ?? 'Close others'}</span>
         </MenuItem>
         <MenuItem
+          inset
           data-context-action="close-right"
           disabled={!hasRightNeighbors}
           onClick={handleActionClick}
         >
-          <span>{labels.contextCloseRight ?? 'Close to right'}</span>
+          <span>{labels.contextCloseRight ?? 'Close to the right'}</span>
         </MenuItem>
         <MenuItem
+          inset
           data-context-action="close-all"
           disabled={surfaceCount === 0}
           onClick={handleActionClick}

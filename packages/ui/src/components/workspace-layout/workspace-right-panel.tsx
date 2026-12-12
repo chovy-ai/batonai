@@ -84,6 +84,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
         selectedIds={state.selectedIds}
         createActions={createActions}
         addMenuOpen={state.addMenuOpen}
+        addTriggerRef={state.addTriggerRef}
         isCompact={isCompact}
         maximized={maximized}
         showTrafficLightInset={showTrafficLightInset}
@@ -91,6 +92,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
         onAddMenuOpenChange={state.setAddMenuOpen}
         onActivateSurface={state.handleActivate}
         onCloseSurface={state.handleCloseSurface}
+        onKeepOpenSurface={state.handleKeepOpen}
         onCreateSurface={state.handleCreateSurface}
         onContextAction={state.handleContextAction}
         onMoveSurface={onMoveSurface}
@@ -128,10 +130,11 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
         <SheetPopup
           side="right"
           data-workspace-area="panel"
+          data-preview-panel-mode="sheet"
           showCloseButton={false}
           keepMounted
           transitionDurationMs={200}
-          className="w-[min(42vw,28rem)] min-w-80 max-w-[28rem] p-0 max-[760px]:w-[min(88vw,24rem)] max-[760px]:min-w-0"
+          className="w-[min(42vw,28rem)] min-w-80 max-w-[28rem] p-0 max-[760px]:w-[min(88vw,24rem)] max-[760px]:min-w-0 wco:mt-(--baton-workspace-topbar-height) wco:h-[calc(100%-var(--baton-workspace-topbar-height))] wco:max-h-[calc(100%-var(--baton-workspace-topbar-height))]"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>{labels.panelTitle ?? 'Workspace panel'}</SheetTitle>
@@ -147,13 +150,14 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
       ref={state.attachHost}
       data-slot="workspace-right-panel"
       data-workspace-area="panel"
+      data-preview-panel-mode="inline"
       data-open={open ? 'true' : 'false'}
       data-maximized={maximized ? 'true' : 'false'}
       onFocus={state.handleHostFocus}
       onBlur={state.handleHostBlur}
       style={state.inlineStyle}
       className={cn(
-        'surface-grain relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background transition-[width] duration-200 ease-out',
+        'surface-grain relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
         maximized ? 'flex-1' : open ? 'shrink-0 border-l border-border' : 'shrink-0',
         open && 'starting:w-0!',
         !open && 'pointer-events-none',

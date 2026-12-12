@@ -13,7 +13,13 @@ export type WorkspaceFilePreviewContent =
     }
   | { readonly kind: 'html'; readonly path: string; readonly text: string }
   | { readonly kind: 'image'; readonly path: string; readonly url: string }
-  | { readonly kind: 'pdf'; readonly path: string; readonly name: string };
+  | { readonly kind: 'pdf'; readonly path: string; readonly name: string }
+  | {
+      readonly kind: 'binary';
+      readonly path: string;
+      readonly name?: string;
+      readonly sizeLabel?: string;
+    };
 
 export interface WorkspaceFileTreeLabels {
   readonly rootLabel: string;
@@ -23,6 +29,12 @@ export interface WorkspaceFileTreeLabels {
   readonly emptyDescription: string;
   readonly truncatedNotice: string;
   readonly loading: string;
+  readonly refresh?: string;
+  readonly expandAll?: string;
+  readonly collapseAll?: string;
+  readonly noMatches?: string;
+  readonly retry?: string;
+  readonly clearFilter?: string;
 }
 
 export interface FilePreviewSurfaceLabels {
@@ -35,12 +47,43 @@ export interface FilePreviewSurfaceLabels {
   readonly truncatedBanner: string;
   readonly loading: string;
   readonly openLightbox: string;
+  readonly retry?: string;
+  readonly zoomIn?: string;
+  readonly zoomOut?: string;
+  readonly fitImage?: string;
+  readonly actualSize?: string;
+  readonly imageLoading?: string;
+  readonly imageError?: string;
+  readonly binaryTitle?: string;
+  readonly binaryDescription?: string;
 }
 
 export interface FlatFileTreeRow {
   readonly entry: WorkspaceFileEntry;
   readonly depth: number;
   readonly expanded: boolean;
+}
+
+export type WorkspaceFileIconKind = 'code' | 'image' | 'spreadsheet' | 'text' | 'file';
+
+export function classifyWorkspaceFileIcon(name: string): WorkspaceFileIconKind {
+  if (
+    /\.(?:tsx?|jsx?|mjs|cjs|py|go|rs|json|jsonc|css|scss|html|htm|sh|bash|zsh|yml|yaml|toml|sql|proto|xml|c|cpp|h|java|kt|swift|rb|php)$/i.test(
+      name,
+    )
+  ) {
+    return 'code';
+  }
+  if (/\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif)$/i.test(name)) {
+    return 'image';
+  }
+  if (/\.(?:csv|tsv|xlsx?|ods)$/i.test(name)) {
+    return 'spreadsheet';
+  }
+  if (/\.(?:md|mdx|markdown|txt|log|rst|env|gitignore|lock)$/i.test(name)) {
+    return 'text';
+  }
+  return 'file';
 }
 
 export function sortWorkspaceEntries(entries: readonly WorkspaceFileEntry[]): WorkspaceFileEntry[] {

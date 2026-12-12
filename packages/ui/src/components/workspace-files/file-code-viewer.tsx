@@ -15,10 +15,7 @@ export const FileCodeViewer = memo(function FileCodeViewer({
   return (
     <div
       data-slot="file-code-viewer"
-      className={cn(
-        'bg-code-background py-2 font-mono text-xs',
-        wordWrap ? 'min-w-0' : 'min-w-max',
-      )}
+      className={cn('bg-code py-2 font-mono text-xs', wordWrap ? 'min-w-0' : 'min-w-max')}
     >
       {lines.map((line, index) => (
         <div
@@ -27,13 +24,13 @@ export const FileCodeViewer = memo(function FileCodeViewer({
         >
           <span
             aria-hidden="true"
-            className="mr-4 w-10 shrink-0 select-none text-right text-muted-foreground tabular-nums"
+            className="mr-3 w-11 shrink-0 select-none border-r border-border/30 pr-3 text-right text-muted-foreground tabular-nums"
           >
             {index + 1}
           </span>
           <span
             className={cn(
-              'flex-1 text-code-foreground',
+              'flex-1 text-foreground',
               wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre',
             )}
           >

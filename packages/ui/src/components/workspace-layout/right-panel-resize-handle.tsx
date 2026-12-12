@@ -47,7 +47,7 @@ export const RightPanelResizeHandle = memo(function RightPanelResizeHandle({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group absolute inset-y-0 left-0 z-40 m-0 h-full w-1 cursor-col-resize touch-none select-none border-0 bg-transparent outline-none any-pointer-coarse:w-2 after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:-translate-x-1/2 after:bg-transparent after:transition-colors after:duration-150 hover:after:bg-border focus-visible:after:bg-primary/60 active:after:bg-primary/60',
+        'group absolute inset-y-0 left-0 z-40 m-0 h-full w-1 cursor-col-resize touch-none select-none border-0 bg-transparent outline-none [-webkit-app-region:no-drag] any-pointer-coarse:w-2 after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:-translate-x-1/2 after:bg-transparent after:transition-colors after:duration-150 hover:after:bg-border focus-visible:after:bg-primary/60 active:after:bg-primary/60',
         className,
       )}
       {...handlers}

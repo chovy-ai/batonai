@@ -129,6 +129,77 @@ it('renders dynamic WorkspaceRightPanel surfaces, empty launcher, and maximized 
   );
 });
 
+it('supports preview italic tab double-click keep-open, shift-selection clearing, and context menu target selection', async () => {
+  const onContextAction = vi.fn();
+  const onSelectedIdsChange = vi.fn();
+  const labels = {
+    subtasks: 'Subtasks',
+    diff: 'Diff',
+    files: 'Files',
+    preview: 'Browser',
+    terminal: 'Terminal',
+    close: 'Close',
+    maximize: 'Maximize',
+    restore: 'Restore',
+    resize: 'Resize',
+    placeholderTitle: 'Empty',
+    placeholderDescription: 'Empty',
+  };
+
+  const { container } = await renderUi(
+    <WorkspaceRightPanel
+      open
+      width={540}
+      labels={labels}
+      surfaces={[
+        { id: 'files', kind: 'files', title: 'Files' },
+        {
+          id: 'file:a.ts',
+          kind: 'file',
+          title: 'a.ts',
+          path: 'src/a.ts',
+          preview: true,
+        },
+        { id: 'diff', kind: 'diff', title: 'Diff' },
+      ]}
+      activeSurfaceId="files"
+      createActions={[{ kind: 'files', label: 'Files', shortcut: 'F', available: true }]}
+      onClose={vi.fn()}
+      onWidthChange={vi.fn()}
+      onToggleMaximized={vi.fn()}
+      onActivateSurface={vi.fn()}
+      onCloseSurface={vi.fn()}
+      onContextAction={onContextAction}
+      onSelectedIdsChange={onSelectedIdsChange}
+    >
+      <div>Body</div>
+    </WorkspaceRightPanel>,
+  );
+
+  const previewTab = container.querySelector<HTMLButtonElement>('[data-tab="file:a.ts"]');
+  assert(previewTab);
+  expect(previewTab.querySelector('span')?.className).toContain('italic');
+
+  await act(async () => {
+    previewTab.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  });
+  expect(onContextAction).toHaveBeenCalledWith('file:a.ts', 'keep-open', []);
+
+  // Shift-click second tab to select [files, file:a.ts]
+  await act(async () => {
+    previewTab.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+  });
+  expect(onSelectedIdsChange).toHaveBeenLastCalledWith(['files', 'file:a.ts']);
+
+  // Shift-click active anchor tab clears selection
+  const filesTab = container.querySelector<HTMLButtonElement>('[data-tab="files"]');
+  assert(filesTab);
+  await act(async () => {
+    filesTab.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+  });
+  expect(onSelectedIdsChange).toHaveBeenLastCalledWith([]);
+});
+
 it('renders WorkspaceConnectionBadge for all semantic states including tooltip and ping ring', async () => {
   const states = [
     { status: 'connected' as const, label: 'Connected', ping: false },
