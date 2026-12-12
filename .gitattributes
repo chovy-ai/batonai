@@ -3,6 +3,5 @@ docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/** linguist-generated=t
 docs/ui-acceptance/conversation-stream-v5/reference/** linguist-generated=true
 docs/ui-acceptance/conversation-stream-v5/verification/** linguist-generated=true
 
-# T3 Code source staged for the UI port; see vendor/t3code/README.md.
-vendor/t3code/** linguist-vendored=true
+# Parked legacy UI modules retained for reference during migration.
 legacy/** linguist-vendored=true

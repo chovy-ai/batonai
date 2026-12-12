@@ -10,14 +10,14 @@
 
 ## 整体观感
 
-界面采用克制、高密度的桌面工作区风格，系统性参考 Devin Desktop 的灰阶表面层级、尺寸比例、蚀刻细线与零阴影静态容器，同时保留高密度的工程操作节奏。外框（40px 顶栏与左侧 48px 固定窄图标栏）构成退后的一体式外壳，右下内嵌一张 10px 圆角、1px 细边、无阴影的抬升工作台画布。浮层用短投影标记层级。主操作使用高对比中性色，选中项使用灰底和正文色，蓝色用于链接、键盘焦点、勾选、进度和状态标记。
+界面采用克制、高密度的桌面工作区风格，外框由可折叠可调宽的左侧对话侧栏（默认 `256px`，最小 `208px`，收起态由顶栏图标恢复）与主工作画布组成，右侧按需展开可调宽/最大化的右侧面板（默认 `540px`，最小 `360px`，`< 980px` 自动转为侧边抽屉 `Sheet`）。边线使用 Tailwind 实体 `border` 搭配 `packages/ui/src/tokens.css` 中的语义边框 token（`border-border` / `border-input`），浮层使用层次投影标记层级。主操作使用高对比中性色，选中项使用语义强调底色，键盘焦点使用共享 `outline-ring/50` 焦点环。
 
 ## 页面结构
 
-- 应用外框由顶部 40px 控制与标签拖拽栏、左侧 48px 固定纯图标栏和右下内嵌的 10px 圆角工作台画布组成。外框内部不画多余分割线，通过壳体底色与工作台画布的明度差和 1px 细边划出层级。规则见「图标栏与顶栏导航」。
-- 页头高度统一为 44px，底部一条分隔线，与对话侧栏头部及右侧面板标签栏保持像素级齐平。对话侧栏默认宽 276px（任务工作面板 256px），顶部为 44px 标题与操作栏，底部固定收起态「归档」抽屉（点击向上平滑展开）。
-- 页面左右边距、页头高度和内容最大宽度由共享常量或 token 提供，页面不单独设置。
-- 内容宽度按页面类型选择：列表和表格铺满可用宽度；详情页正文居中，阅读列不超过 760px；对话正文与撰写区容器宽不超过 724px（含两侧各 20px 安全留白，正文与输入框宽 684px；右侧展示资源检查器时，在剩余对话列中居中，窄宽度下铺满容器）；设置页使用居中的单列。
+- 应用外框由左侧可折叠/可调宽对话侧栏、主对话画布以及右侧可调宽面板组成；顶部不再设独立全局多标签栏或固定左侧窄图标栏，macOS 隐藏标题栏（`hiddenInset`）左侧为系统交通灯预留空间（`pl-20`），拖拽区由侧栏头部与对话页头承担。
+- 顶栏与页头高度统一为 `52px`（`--baton-workspace-topbar-height`），底部使用 `border-b border-border` 分隔，与右侧面板标签栏保持像素级齐平。
+- 对话正文与撰写区在主画布内居中，最大阅读列宽 `44rem`（`704px`）；详情面板宽 `17.5rem`（`280px`），按需内嵌在对话列右侧。
+- 页面左右边距、页头高度和内容最大宽度由共享 token 提供，页面不单独硬编码。
 - 窄宽度下的布局变化按「断点与响应式」执行。
 
 ## 图标栏与顶栏导航
@@ -311,7 +311,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 - 单字母快捷键在输入框、编辑器聚焦时不生效。不覆盖系统和输入法的常用快捷键。
 - 有快捷键的操作，在 Tooltip 和菜单项右侧显示快捷键。
 - 所有操作都能用键盘完成，焦点顺序与视觉顺序一致，按钮与交互控件的键盘焦点环清晰可见。
-- **输入框聚焦永不出现 `outline`**：所有文本输入框（单行输入、搜索框、多行文本域、消息编辑器等）在获得焦点时必须禁用原生和自定义的 `outline`（`outline-none` / 不渲染聚焦外轮廓线），仅通过插入光标及克制的表面或极细 ring shadow 变化指示编辑状态；底栏按钮等非输入控件各自保留键盘焦点环。
+- **输入框与交互控件焦点样式**：所有可聚焦控件统一使用共享焦点环（`outline-ring/50`，输入框采用 `border-ring` 与 `ring-[3px]` 轻柔聚焦环），不再使用手写 ring-shadow 边框或抑制键盘焦点可见性。
 
 ## 状态记忆
 
@@ -330,127 +330,51 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 ## 颜色与表面
 
-| 层级       | 设计规则                                                                                                                                                                                                                                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 外框       | 顶栏与左侧 44px 图标栏使用退后的一体式外框底色 `--baton-surface-shell`；内嵌圆角工作台画布使用 `--baton-surface-panel` 与外轮廓细边 `--baton-border-shell`，无静态投影                                                                                                                                                                                                          |
-| 内容面     | 卡片和普通面板使用 `--baton-surface-panel`、`--baton-text-panel` 和通用 `ring-shadow` 描边。对话撰写区使用 `--baton-surface-composer`，外框不写硬 `1px` 实线 `border`：外层上下文托盘使用 `shadow-composer-tray`（`inset` 极细 ring shadow + 轻柔抬升阴影），内层输入卡片使用 `ring-shadow-composer`（聚焦/激活切换为 `ring-shadow-composer-active`），无投影、无聚焦 `outline` |
-| 浮层       | 菜单、Popover、选择器、划词浮条、预览浮卡、弹窗与命令面板统一使用 `--baton-surface-elevated`，配多层立体投影（漫射环境影 + 近景接触影）与极细外轮廓，形成明确的悬浮立体感                                                                                                                                                                                                       |
-| 悬停和选中 | 列表行、导航项和筛选控件选中时使用 `--baton-selection-fill` 和正文色，选中后悬停使用 `--baton-selection-hover-fill`。勾选标记和导航字重辅助识别                                                                                                                                                                                                                                 |
-| 主操作     | 主按钮使用 `--baton-action-fill` 搭配 `--baton-action-text`，即高对比的中性色                                                                                                                                                                                                                                                                                                   |
-| 强调色     | 蓝色用于链接（`--baton-link`）、焦点轮廓（`--baton-focus-ring`）、勾选和进度（`--baton-accent-fill`）                                                                                                                                                                                                                                                                           |
-| 状态色     | 危险使用浅色底配危险文字（`--baton-danger-fill` 搭配 `--baton-danger-text`），不使用实心红底。成功使用 `--baton-success-fill` 和 `--baton-success-text`。状态用可读的文字或有名称的图标表达                                                                                                                                                                                     |
+| 层级       | 设计规则                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 侧栏与外框 | 左侧对话侧栏使用 `--baton-sidebar` 与 `--baton-sidebar-border`，主工作画布使用 `--baton-background` 与 `--baton-foreground`          |
+| 内容面     | 卡片、工作活动组、审批问答卡片和撰写区容器使用 `--baton-card` 与实体 `border-border` / `border-input` 描边，聚焦时切换 `border-ring` |
+| 浮层       | 菜单、Popover、命令面板、弹窗与抽屉使用 `--baton-popover` 配共享边框与浮层阴影                                                       |
+| 悬停和选中 | 列表行、导航项与触发器菜单选中时使用 `--baton-accent` / `--baton-accent-foreground`，次要表面使用 `--baton-muted`                    |
+| 主操作     | 主按钮使用 `--baton-primary` 搭配 `--baton-primary-foreground`                                                                       |
+| 状态色     | 警告、成功与危险分别使用 `--baton-warning`、`--baton-success`、`--baton-destructive` 语义 token，并配以可读文字或图标                |
 
-- 分隔优先用边框、间距和表面明度。浮层外轮廓使用 `--baton-border-subtle`，轻量示例分组与浮层内部辅助区使用更淡的 `--baton-border-divider`。
-- 可调整的分栏默认用 1px 共享边框线。悬停或拖拽时加深线色，键盘聚焦时显示焦点环，并可用对应方向键调整。拖拽命中范围比可见线更宽。 [桌面布局示例](packages/ui/stories/desktop-layout.stories.tsx)
-- 卡片只用一层，内部用分隔线区分行，不在卡片里嵌套卡片。只是为了分组时，用带边框的普通容器或标题加间距即可。空区域和拖放区使用虚线边框。
-- 组件变体负责成对的前景、背景及交互色。新增颜色角色时，在共享主题里为同一语义补齐亮暗取值并检查实际配对。[主题变量](packages/ui/src/tokens.css)
-
-### 任务 v2 的局部表面
-
-任务页面以 `docs/布局/batonai-task-board-v2-2624x3920.svg` 为视觉基准。页面根使用共享 `task-board-surface`，将卡片、属性和撰写区的 ring shadow 映射到 `tokens.css` 的任务表面 token（0.8px，Peek 当前卡片为 1.6px；由内外各半的 shadow 复现 SVG 跨轮廓描边）；选中卡片在不透明画布底色上叠加选中色，避免泳道底色透过。应用其他页面继续使用默认极细描边。描边仍用 inset box-shadow，不增加布局尺寸，不使用硬 border。
-
-任务工具栏搜索使用 `SearchInput size="compact"`（28px 高、11.5px 文字、8px 水平内边距）；聚焦时只改变 ring shadow。子任务编号和正文使用 `task-code-baseline` / `task-text-baseline` 语义工具类（偏移集中在 tokens.css），避免未生成的八分之一 spacing 类。
-
-任务紧凑页头与工具栏的分隔线使用绝对定位，不占 40px 控件行的盒模型高度；避免底边框将内部控件推高 0.5px。
-
-任务紧凑页头使用 13.5px 标题、15px 图标，列表页右边距 12px、详情页右边距 6px；紧凑标签页使用 11.5px 标题和 13px 图标。项目侧栏缩写使用 `ProjectIcon size="compact"`（18px 方块、8.2px 无衬线粗体）；普通项目图标尺寸不变。看板紧凑列头的操作区使用 20px 按钮，保留 sticky 行为。执行流输出上方分隔线仅调整视觉位置，不挤动工具行和正文；运行历史的标题与时间基线分别按选中状态对齐。
-
-任务看板采用单行 44px 页头（左侧视图切换下拉 + `ListFilter` 筛选浮层；右侧运行中智能体胶囊 + `Columns3` 显示设置 + `SquarePen` 新建任务，项目看板额外带 `PanelRight` 检查器开关），不设第二行筛选工具栏。看板列头仅保留 `⋯`（隐藏列）与 `+`（打开居中无框创建弹窗），不放列折叠图标，也不在列尾做行内快速创建。任务详情采用纯左右结构（`headerPlacement="content"`、右侧 320px 无横分隔线检查器），正文内的智能体执行流直接以无框对话流内嵌；Peek 预览浮层宽 520px，悬停于 44px 页头下方，支持 `J/K` 切换与 `Esc` 关闭。
-
-任务评论使用 `MessageComposer appearance="comment"`：采用简洁单层输入卡，工具栏置于卡片底部并支持 `@智能体` 快捷触发胶囊；空文本保持禁用发送，键盘提交规则不变。任务工作树的“Open in Editor”打开 Cursor；路径或启动失败时在该区域显示错误。执行记录加载失败时保留已加载内容，并提供重试；历史页失败在加载历史入口旁反馈。验收覆盖任务看板、Peek、详情、项目目录与居中创建弹窗的明暗主题，悬停树节点时计数和操作共享固定占位，不挤动标题。
+- 所有颜色和边框均通过 `packages/ui/src/tokens.css` 的 `--baton-*` 语义 token 与 `@theme inline` 映射输出；禁止在组件或业务代码中硬编码色值或 Tailwind 原始色板。
+- 卡片只用一层，内部用 `Separator` 或细边框区分区块，不在卡片里嵌套卡片。空区域使用 `Empty` / `EmptyTitle` / `EmptyDescription`。
+- 组件变体负责成对的前景、背景及交互色。新增颜色角色时，在 `packages/ui/src/tokens.css` 同步补齐亮暗取值。
 
 ## 滚动条
 
-- 页面滚动条沿用平台尺寸，内部滚动容器使用共享 `baton-scrollbar` 细滚动条。默认静止时隐藏，用户滚动时显示半透明的中性灰滑块，停止后短暂延时收起。高对比模式使用系统颜色。
-- 分栏和日志需要共享的可拖拽滚动条时使用 `ScrollArea`，只绘制 15% 不透明度的滑块，悬停时加深到 30%，保留 8px 宽的拖拽区域。默认使用 `behavior="scroll"`，在内容溢出时持续显示滑块可用 `auto` 或 `always`。原生滚动容器的常显入口是 `data-scrollbar-visibility="always"`。
-- 宽屏侧栏只滚目录，顶部控制和底部主题入口保持可达。窄屏由页面滚动。表格和代码等横向溢出在各自区域内处理。
-- 数据量随使用增长的滚动区按视口渲染。集合表和文件树超过 40 行、代码和差异区超过 80 行时使用虚拟滚动。保留固定表头、树节点的键盘定位、代码高亮跳转和完整文本复制。
-- 浮层选项列表在可用高度内滚动，滚到末端时背景保持原位。弹窗、抽屉和确认框正文独立滚动，标题和底部操作保持可达。
+- 内部滚动容器统一使用 `packages/ui/src/styles.css` 定义的 `6px` 常显细滚动条，滑块使用低对比度语义色并在悬停时略微加深，不额外依赖外部滚动条可见性管理器。
+- 宽屏侧栏只滚对话列表区，顶部操作与底部本地服务状态徽章保持固定可达。
+- 数据量随使用增长的长滚动区按视口需要采用 `@tanstack/react-virtual` 虚拟滚动。
+- 浮层选项列表在可用高度内独立滚动，滚到末端时背景保持原位。
 
-[滚动条工作台](packages/ui/stories/scrollbars.stories.tsx)提供显示模式、滚动方向和实际场景的可操作样例。
+## 圆角与边框
 
-## 圆角与阴影
+圆角采用语义档位（`4px` / `6px` / `8px` / `12px` / `16px` / `20px` 及 `full`，对应 `rounded-xs` 至 `rounded-3xl` 与 `rounded-full`），从 `--baton-radius` 派生。
 
-圆角从 8px 基础值派生。紧凑操作和数据区域用较小圆角，较大圆角留给独立浮层和对话撰写区。
+| 圆角          | 适用位置                                        |
+| ------------- | ----------------------------------------------- |
+| `4px`–`6px`   | 行内代码、快捷键标签、复选框、紧凑徽章          |
+| `8px`         | 常规按钮、输入框、菜单项、导航行、代码块容器    |
+| `12px`        | 卡片、工作活动组、审批/问答卡片、Popover 与菜单 |
+| `16px`–`20px` | 对话撰写区（`rounded-2xl`）、用户消息气泡、弹窗 |
+| 全圆          | 状态圆点、回到最新按钮、开关与头像              |
 
-| 圆角  | 适用位置                                                 |
-| ----- | -------------------------------------------------------- |
-| 0     | 列表行、表格单元格、侧栏、铺满区域的编辑器、下划线式标签 |
-| 2–4px | 行内代码、快捷键、复选框等微型元素                       |
-| 6px   | 常规按钮、表单、菜单项、导航项、标签页和 Tooltip         |
-| 8px   | 大号控件、卡片、设置分区、方形头像                       |
-| 10px  | 内嵌工作台画布外框、菜单外框、Popover 和消息气泡         |
-| 14px  | 居中弹窗、确认框和命令面板                               |
-| 18px  | 对话撰写区                                               |
-| 全圆  | 圆形头像、状态点、计数、开关和对话发送按钮               |
-
-- 按钮和筛选标签使用相邻控件的圆角。对话发送按钮和分段控件属于独立的交互形状。
-- 圆角从共享档位取值。看板卡片、列和泳道单元使用 8px 档。
-
-阴影用于表达元素的悬浮立体层级，以及以更纤细的发丝环替代生硬的实线边框。常驻静态内容区继续靠细边、底色和间距完成分组。
-
-| 阴影               | 适用位置                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 控件阴影（微弱）   | 分段控件的当前项                                                                                                                                  |
-| 输入框外层托盘阴影 | 对话撰写区外层上下文托盘（`shadow-composer-tray`），以 `box-shadow` 叠加 `inset` 极细 ring shadow 与克制的轻浮柔影（弱于浮层 Panel）              |
-| 通用 Ring Shadow   | 所有需要描边的表面、卡片、控件、输入框内卡与浮层外轮廓，统一使用 `ring-shadow` / `ring-shadow-*` 通用 class（基于 `--baton-ring-shadow-*` token） |
-| 菜单 / 面板阴影    | 下拉菜单、选择器、Popover、模型 / 权限 / 目录 / 分支 / `/` / `@` 面板、划词浮条、回合预览浮卡、Tooltip                                            |
-| 浮层阴影           | 弹窗、侧边抽屉、批量操作条、拖拽中的元素                                                                                                          |
-| 命令面板阴影       | 全局搜索与命令面板（`⌘ K`）                                                                                                                       |
-| 无阴影             | 列表、表格、标签、普通卡片、常规按钮与普通表单字段（描边走 `ring-shadow*`，无投影）                                                               |
-
-- **所有描边统一使用 Ring Shadow（`box-shadow`）通用 class 与仓库 token**：凡需要描边（面板外轮廓、卡片、输入框内外层、按钮/控件描边、标签/快捷键框、缩略图内描边、浮层外轮廓等）的场景，一律通过 `box-shadow` 的 **ring shadow** 写法 `inset 0 0 0 var(--baton-ring-shadow-width) <color>`（宽度 token `--baton-ring-shadow-width: calc(1px * 0.125)`，颜色 token `--baton-ring-shadow-color-*` 与组合 token `--baton-shadow-ring*` 全部集中定义在 `packages/ui/src/tokens.css`）实现，统一调用 `packages/ui/src/styles.css` 暴露的通用 class（`ring-shadow`、`ring-shadow-shell`、`ring-shadow-divider`、`ring-shadow-control`、`ring-shadow-kbd`、`ring-shadow-composer`、`ring-shadow-composer-active`、`ring-shadow-accent`、`ring-shadow-danger`，以及内嵌 ring shadow 的 `shadow-panel-sm` / `shadow-menu` / `shadow-floating` / `shadow-command` / `shadow-composer-tray`），不再手写硬 `border` 或临时阴影（仅保留 `forced-colors:border` 作为高对比模式兜底）：既避免不同 DPI 下 `border` 舍入为 `1px` 粗硬边框或溢出 `overflow: hidden` 容器，又不占盒模型尺寸、不会引发交互抖动，且可与多层立体投影无缝叠加贴合大圆角。
-- **浮层立体感规范**：所有浮层 Panel 必须自带多层立体投影（远景漫射影 + 近景接触影）叠加 `inset` 极细 ring shadow，让面板相对底层画布有清晰抬升感；暗色主题同步保留高透明暗影与细轮廓保证层次清晰。设计稿（Affinity SVG）与代码实现共用同一套层级语义。
-- **输入框阴影边框与表面层级规范**：对话撰写区不使用硬 `1px` `border`，且聚焦输入框时永远不出现 `outline`。新建草稿（发前）采用 **2 层结构**并与欢迎标、欢迎语组成一个整体在画布中**垂直居中展示**（`max-w-[760px]`，短视口自然滚动不裁顶）：外层上下文托盘（工作区/分支栏）使用 `shadow-composer-tray` + 内层输入卡 `ring-shadow-composer`；进入活跃对话（发后）自动收敛为**底部停靠的 1 层单卡**（去掉外托盘，保留 `ring-shadow-composer` / 激活态 `ring-shadow-composer-active`），无投影、聚焦永无 `outline`。表面色阶：亮色采用「浅 `#ffffff` 画布 → 柔灰 `#f5f7fa` 外托盘 → 纯白 `#ffffff` 内卡」，暗色采用自然抬升阶梯「深 `#151821` 画布 → 中浅 `#1b202b` 外托盘 → 亮卡 `#232937` 内卡」。
-- **输入框字符长度自适应拉高与最大高度约束**：活跃对话中的撰写区底边锚定画布底部、向上平滑生长（新建对话空态随欢迎区整体居中展开）；编辑区默认最小高度 `48px`（空态与 1–2 行不跳动），随实际换行行数拉高，触达最大上限 `204px`（约 9 行）后立即锁定外框总高并在编辑区内部纵向滚动（`overscroll-contain`，配合上沿轻柔渐隐与细滚动条，底部工具栏与顶部上下文栏始终固定不随内容滚走）；引用胶囊与附件预览条独立占位不压缩文本区上限。
-- **对话流引用规范（胶囊收起态 + Hover 浮层面板）**：在输入框内引用对话流内容时，**不在输入卡片内直接展开引用正文**，而是统一收敛为一个轻量胶囊按钮（高度 `28px`、全圆角 `rounded-full`、极细描边、左侧对话气泡图标 + `N 条引用` 文案）；当鼠标 hover（或键盘聚焦）到该胶囊上时，在胶囊上方 `8px` 处弹出带多层立体投影的浮层面板（`shadow-menu`、`max-h-60` 可滚动），展示「已引用 N 条对话内容」与「清空全部」，逐条列出引用来源与 2 行预览，并支持单条定位原消息（`↗`）或单独移除（`×`）。
-- **输入框附件渲染规范（告别纯文件名芯片）**：附件预览条内所有卡片统一 `74px` 高度（`rx: 10px`）横向排布，右上角内置圆形关闭按钮：
-  - **粘贴文本（ChatGPT 风格预览卡）**：单次粘贴 ≥ `5,000` 字符或 `> 1,000` 行时，自动折叠为 `188×74` 文本预览卡片，直接展示真实文本前 3 行 + 底部柔淡渐隐、左下角 `PASTED` 标签 + 字符数、右下角展开按钮（点击可弹窗查看全文或回填到输入框），不再退化为丑陋的 `pasted-text.txt` 文件芯片。
-  - **图片直接渲染缩略图**：图片附件直接渲染为 `74×74` 真实内容缩略图（`object-cover`、`10px` 圆角、`0.5px` 极细内描边），点击可大图预览，绝不以文件名芯片占位。
-  - **视频直接渲染首帧缩略图**：视频附件直接渲染为 `106×74` 首帧缩略图，叠加居中半透明毛玻璃播放按钮、底部微暗渐变与左下角等宽时长角标（如 `0:18`），点击可直接弹窗播放预览。
-  - **非媒体文件（代码 / 文档 / 压缩包等）**：仅非媒体文件采用同高（`74px`）结构化文件卡（语义类型徽标 + 主文件名 + 副格式/大小），与图片、视频、粘贴卡片视觉对齐。
-- 按钮的交互反馈使用底色变化、焦点环和轻微按压动效。
-- 阴影与描边取值统一在共享主题 `packages/ui/src/tokens.css` 中定义并经 `styles.css` 暴露语义类（`ring-shadow` / `ring-shadow-*`、`shadow-panel-sm`、`shadow-menu`、`shadow-floating`、`shadow-command`、`shadow-composer-tray`），禁止业务层手写硬 `border`、阴影或绕开 token。
+- 所有边框使用标准实体 `border` 搭配 `border-border` / `border-input` / `border-sidebar-border` 等语义 token；不再使用历史 `ring-shadow*` 工具类。
+- 浮层与命令面板使用语义阴影工具类（`shadow-xs`、`shadow-sm`、`shadow-lg`），静态内容区保持无阴影。
 
 ## 文字与密度
 
-| 角色     | 目标字号 / 行高 | 适用位置                             |
-| -------- | --------------- | ------------------------------------ |
-| 页面标题 | 24 / 32 px      | 页面级标题和独立入口                 |
-| 卡片标题 | 20 / 28 px      | 卡片标题                             |
-| 弹窗标题 | 20 / 27.5 px    | 普通弹窗与确认框                     |
-| 分区标题 | 16 / 24 px      | 设置分区和工作台标题                 |
-| 小标题   | 16 / 24 px      | 紧凑区块标题                         |
-| 正文     | 14 / 20 px      | 正文、列表内容、默认界面文字         |
-| 密集标签 | 13 / 18 px      | 表头、属性标签、元数据               |
-| 辅助信息 | 12 / 17 px      | 帮助文字、标签、Tooltip、编号        |
-| 元信息   | 11 / 15 px      | 代码块标题、短状态、微标（界面下限） |
-| 会话正文 | 14.5 / 23.5 px  | 正式回复（Mac 14" 阅读档位）         |
-| 撰写正文 | 14 / 22.5 px    | 桌面撰写区（输入框专项 v6）          |
-| 会话日志 | 12 / 16 px      | 思考、工具和用时的折叠标题           |
-| 思考正文 | 13 / 21.125 px  | 展开后的思考说明                     |
-| 工具输出 | 13 / 21.125 px  | 展开后的命令与输出，等宽字体         |
-
-- 正文和辅助信息是主要字号，界面常规字号下限 11px（仅 18–20px 项目缩写图标内可用 10px）。标题使用中等字重，避免粗体。字号与行高作为同一排版角色，从共享主题读取。
-- 按钮和纯图标按钮共用 24、28、32、36px 高度档。输入框 32px，列表行和表头 36px。常规按钮的水平内边距和图文间距分别为 10px 和 6px。
-- 间距以 4px 为基准，常用 8、12、16、24、32px。页面左右边距 16px。
-- 图标尺寸按「图标」执行。
-
-任务面板的密集档位复用 `Button` 的 `compact`（24px / 12px）、`compact-wide`（至少 96px）、`inline-compact`（14px / 11px）、`segment`（22px / 12px）、`toolbar`（28px / 13px）和 `list`（至少 46px）；评论头像用 `Avatar micro`（18px），评论编辑器用 `Textarea comment`（13px / 20px）。这些档位在 [任务密度工作台](packages/ui/stories/task-density.stories.tsx) 验收；不改变常规按钮、正文输入框与独立智能体对话的密度。
+- 正文与辅助信息作为主要字号体系，界面常规微标与紧凑元信息下限支持到 `text-3xs`（`10px`）与 `text-2xs`（`11px`）。
+- 按钮与纯图标按钮覆盖 `xs`、`sm`、`default`、`lg`、`xl` 及对应 `icon-*` 档位；间距以 `4px` 为基准。
 
 ## 图标
 
-- 图标只从 `@batonai/ui/icons` 引入。缺少通用图标时先在 `packages/ui/src/icons.ts` 中从同一图标库补充导出，不在页面中写内联 SVG，也不使用 emoji 代替图标。
-- 会话和服务的品牌标识使用官方素材，从同一入口导出。保留官方图形和配色，有官方亮暗版本时随主题切换。
-- 通用图标由 `@batonai/ui/icons` 自有 SVG 组件统一导出（不依赖第三方运行时图标包）：以 Lucide 2.0 描边风格为主，精选 8 枚图标采用 Phosphor Bold 几何（`Folder`、`FolderOpen`、`FolderPlus`、`GitPullRequest`、`Link`、`ListChecks`、`SlidersHorizontal`、`Lightning`），默认使用 `regular` 字重；左侧图标栏与顶栏标签的当前激活项切换为 `duotone` 字重。
-- **Mac 14" 图标尺寸规范**：左侧主图标栏 `20px`（底部设置 `18px`）；顶栏、页头、主导航与工具栏按钮（`PanelLeft`、`PanelRight`、`ListFilter`、`Columns3`、`SquarePen`、`Plus` 等）`16px`；标签图标 `15px`；列表行、卡片与行内元数据 `14px`；箭头、关闭 `×` 与复选框严格下限 `12px`（不再使用 `<12px` 图标或 `8px CaretDown`，统一改为 `12px ChevronDown`）。
-- 侧栏与右侧检查器切换统一使用无箭头 `PanelLeft` / `PanelRight`；对话归档统一使用 `Archive`；任务视图显示设置用 `Columns3`，新建任务入口用 `SquarePen`，筛选用 `ListFilter`。
-- 任务 14px 状态符号使用 `TaskCircle`、`TaskCircleCheck`、`TaskEye` 的紧凑几何（24 单位画布中圆半径 9），置顶使用 `TaskPin`。装饰性置顶图标用 `text-faint-foreground`；计数和“查看更多”保持 `text-muted-foreground`。
-- 工具栏 `Select` 显示下拉箭头时使用 12px 图标、6px 文图间距，箭头贴齐控件右边界；不显示箭头的工具栏选择器保持原有内边距。
-- 固定入口与品牌语义图标保持一致：任务用 `SquareKanban`，技能用 `BookOpen`，新对话欢迎区主标使用单色 `BatonMark`。
-- 图标颜色默认跟随文字颜色。状态图标使用对应的状态色，装饰图标使用次要文字色。
-- 和文字一起出现的图标是装饰，设置 `aria-hidden`。纯图标按钮提供可访问名称和 Tooltip。
-- 同一个含义在全站使用同一个图标，例如创建任务入口用 `SquarePen` / 列内添加用 `+`，更多操作统一用 `⋯`。不让同一个图标表示不同含义。
+- 所有通用图标统一由 `lucide-react` 经 `@batonai/ui/icons` 集中导出，页面与组件禁止直接从 `lucide-react` 引入或手写通用内联 SVG。
+- 品牌标识（`BatonMark`、`ClaudeLogo`、`OpenAIBlossom`、`AntigravityLogo`）保留自有官方素材并从 `@batonai/ui/icons` 同一入口导出。
+- 与文字并排出现的装饰图标设置 `aria-hidden`，纯图标按钮提供可访问名称（`aria-label`）或 `Tooltip`。
 
 ## 动效
 
@@ -481,52 +405,19 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 ## 共享组合
 
-场景匹配时，从共享 UI 的公开入口复用已有组合。
+主页面 P0 共享组合统一由 `packages/ui/src/components.ts` 导出，各 feature 与 `session-base` 通过 props 传入数据与回调接入：
 
-- **组合职责**。固定内容结构、操作位置和窄屏布局，沿用共享控件与 token。
-- **页面职责**。判断加载、筛选和权限等业务状态，提供文案、操作和跳转。与具体业务绑定的包装留在所属模块。
-- **变体条件**。需要不同的布局或交互时才加变体。首次为空和筛选无结果可以共用同一个 `EmptyState`，分别传入适用的文案和操作。
-
-| 组合                                                                                                                                                      | 什么时候用                                                    | 页面怎么选                                                                                                                                        | 验收                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `AppShell` / `IconRail` / `ShellTopBar`                                                                                                                   | 一体式桌面外框、44px 纯图标栏、无标签顶栏和内嵌圆角工作台画布 | 由应用层传入 `titleBarInset`（macOS 隐藏标题栏）、`rail` 与 `topBar` 插槽；对话路由通过 `splitWidth` 将顶栏历史按钮对齐分栏竖线                   | 顶栏与图标栏无多余分隔线；工作台画布 10px 圆角配 1px 细边无阴影；macOS 交通灯与顶栏控件各有空间；后台运行跨路由保留 |
-| `PageHeader`                                                                                                                                              | 列表页或详情页顶部呈现范围/面包屑、筛选和页面级操作           | 列表页支持范围切换下拉、筛选与工具栏插槽，详情页使用 `variant="detail"` 传 `breadcrumbs`；置于 `AppShell` 内时不处理窗口拖拽，由顶栏负责          | 高度 44px，单行。窄屏下筛选收起，标题/面包屑和主入口保持可见可点                                                    |
-| `Banner`                                                                                                                                                  | 受影响区域顶部展示断线重连、整页只读、已归档等持续状态        | 无圆角通栏贴顶，与卡片内 `Alert` 区分；断线/只读默认不提供关闭按钮，重连中传 `loading`                                                            | 持续状态不阻塞无关区域；破坏性状态使用 `role="alert"`，状态变化可被辅助技术播报                                     |
-| `SelectionBar`                                                                                                                                            | 对象列表多选后在内容区底部浮出批量操作                        | 选中数大于 0 时显示，提供取消选择与批量动作；批量选择由页面维护并在离开页面时清空                                                                 | 使用 `shadow-floating` 居中浮出，支持 `Esc` 清空与数量播报                                                          |
-| `DetailLayout` / `PropertyList` / `PropertyRow`                                                                                                           | 详情页居中正文 + 右侧 260–420px 属性面板                      | `≥ 1200px` 并排可调宽，`768–1199px` 浮盖，`< 768px` 转 `Sheet`；属性行空值统一显示「—」，行内点击 `Popover` 选择后立即保存，整页只读传 `readOnly` | 260–420px 拖拽与方向键可调；`Popover` 向面板内侧展开；只读时不显示禁用态                                            |
-| `SettingsSection` / `SettingsRow`                                                                                                                         | 居中的设置分区与有分隔线的设置行                              | 标题旁通过 `saveStatus` 显示保存中…/已保存/保存失败与重试；防抖与提交由业务层控制                                                                 | 分区有细边和轻投影；窄容器下标签与控件纵向排列                                                                      |
-| `CommandDialog`                                                                                                                                           | 全局或页面级命令面板（`⌘ K` / `Ctrl K`）                      | 默认绑定 `⌘ K` / `Ctrl K` 且忽略输入法组合态；需要远程搜索时传入受控 `searchValue` 与 `loading`                                                   | 在视口上部打开并聚焦搜索框；底部提示方向键、Enter 和 Esc；关闭时归还焦点                                            |
-| `VirtualList`                                                                                                                                             | 长对象列表、消息流或日志需要虚拟滚动                          | 默认 36px 行高对齐 `--baton-row-height`，变高行开启 `dynamicHeight`；通过 `ref` 恢复滚动位置或跳转到目标项                                        | 万级数据只渲染视口附近节点，滚动条复用 `baton-scrollbar`，列表项提供位置与总数语义                                  |
-| `ConversationSplitLayout` / `ConversationListItem`                                                                                                        | 本机会话列表与详情                                            | 传入列表、详情和选中状态。列表行提供双行摘要、主操作与独立行操作入口                                                                              | 宽容器可调列表宽度，窄容器切换列表和详情。列表行与行操作均可通过键盘选择                                            |
-| `ConversationWelcome`                                                                                                                                     | 新建对话空态欢迎页（品牌标 + 欢迎语 + 2 层撰写区）            | 调用方传入欢迎标题、可选智能体选择器与撰写区插槽                                                                                                  | 欢迎区与撰写区整体垂直居中展示（`max-w-[760px]`），短视口下纵向滚动且顶部不被裁切                                   |
-| `ConversationLayout`                                                                                                                                      | 同一面板布局活跃对话流与底栏输入区                            | 调用方提供两个插槽和外层可用高度                                                                                                                  | 对话流独立滚动，输入区固定在底部。宽容器内正文与输入区对齐到同一列                                                  |
-| `ConversationViewport`、`ConversationTurnNavigator`                                                                                                       | 对话滚动、虚拟化与回合定位                                    | 视口接收稳定行 ID 和行渲染函数，由调用方选择何时虚拟化。导航器接收 ID 和摘要                                                                      | 动态行高、定位、跟随底部与悬停预览可组合                                                                            |
-| `ConversationMessage`、`ConversationMessageActions`、`ConversationMarkdown`、`ConversationWorkToggle`、`ConversationToolGroup`、`ConversationToolDetails` | 对话消息与工作过程的展示                                      | 调用方传正文、操作插槽和展开状态，决定工具分组及其内容                                                                                            | 可单独使用，也可放入虚拟行                                                                                          |
-| `EmptyState`                                                                                                                                              | 数据加载成功，当前内容区没有可展示的记录                      | 首次为空时提供「创建任务」等创建入口，筛选无结果时使用紧凑形态，只提供「清除筛选」。加载中和加载失败按「状态与反馈」选择对应反馈                  | 两种场景的文案能说明当前状态，触发操作后分别进入创建流程或清除筛选并更新结果                                        |
-| `KanbanBoard` / `KanbanTaskCard`                                                                                                                          | 任务列表的看板布局和可折叠泳道                                | 列、泳道和卡片数据由页面传入。卡片拖放回调带来源、目标和相邻卡片。页面负责校验、更新和失败反馈                                                    | 横向滚动时列头与泳道单元对齐；卡片标题、操作和运行状态可独立访问；只读仍可打开任务和预览                            |
-| `KanbanTaskDetail`                                                                                                                                        | 看板卡片打开的完整任务详情                                    | 复用详情页骨架，正文依次展开任务信息、子任务和动态，编辑属性收在属性面板                                                                          | 同一任务复用已打开的标签页；字段保存后同步回看板；加载中、失败和任务不存在时保留返回入口                            |
-
-`PageHeader` 同时支持列表页（默认变体，支持范围切换下拉、筛选与下方工具栏插槽）与详情页面包屑变体（`variant="detail"`）。
-
-对话视图由 feature 把自身 model 映射成消息内容、行 ID 和操作回调。工作过程的分组、展开状态、虚拟化启用条件和历史分页由调用方组织。可以通过 `ConversationViewport` 的行渲染函数组合消息，用 `renderNavigation` 接入导航器，或通过 `ref` 发起外部定位。 [对话组合示例](packages/ui/stories/conversation/preview-transcript.tsx)
-
-本机会话侧栏使用共享页头与侧栏表面。历史导入使用虚拟列表，已导入及失败状态保留在所属条目。侧栏按「已完成」「进行中」「归档」分区，各区显示会话数。运行、排队、等待确认或还有后台工作的会话归入「进行中」，处理完后移到「已完成」的前面。默认展开「已完成」和有待确认会话的「进行中」。分区折叠时保留当前会话，展开偏好随桌面配置保存。有名称的项目保留在分区内。归档会话从普通搜索移出，可以在「归档」里打开或恢复。归档和恢复后提供「撤销」。 [本机会话布局](packages/ui/stories/local-conversation.stories.tsx)
-
-委派卡片使用 `ConversationDelegationCard`，完整卡片展示标题、目标、状态和最近消息；同一子任务后续入口用 `compact` 省略摘要。等待授权、等待回答、等待主会话分别显示对应文案，不能只靠颜色区分。窄屏保留状态与进入操作，长标题截断后可查看全文。授权和提问失败保留操作及输入，重试不丢失选择。共享 `SessionComposer` 用于普通对话、智能体对话和子任务，输入附件、粘贴、队列编辑与草稿恢复一致；系统唤醒消息不出现在队列，但暂停提示和恢复操作仍可见。[委派状态](packages/ui/stories/conversation-delegation.stories.tsx)
-
-每个组合接入共享 UI 时，用真实组件添加可独立查看的 Storybook 场景。页头覆盖有筛选、无筛选和窄屏。空状态分别展示首次为空和筛选无结果，并演示创建入口和清除筛选后的结果。将示例链接到本节。组件可用性以公开入口为准。[公共组件入口](packages/ui/src/components.ts)
-
-[页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [智能体对话工作台](packages/ui/stories/message-composer.stories.tsx) · [本机会话布局](packages/ui/stories/local-conversation.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)
-
-| 组合                                     | 用法与验收                                                                                                                               | Storybook 示例                                                                                                                 |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `CollectionList`                         | 页面传入列、可见列、排序、选中项和行菜单。验证 36px 行高、滚动时表头固定、行尾与右键菜单操作一致、加载时显示同形骨架。                   | [对象列表](packages/ui/stories/agent-ui/layout.stories.tsx)                                                                    |
-| `GuideEmptyState` / `Carousel`           | 首次为空时使用简短说明和创建操作，可搭配一张可切换的示例卡。验证方向键、前后按钮与窄屏纵向排布。                                         | [首次为空](packages/ui/stories/agent-ui/layout.stories.tsx)                                                                    |
-| `FlowShell` / `Stepper`                  | 整页流程传入当前步骤、正文、取消和提交操作。验证完成、当前和未开始的状态，以及正文滚动时底栏位置。                                       | [多步流程](packages/ui/stories/agent-ui/layout.stories.tsx)                                                                    |
-| `SettingsDialog` / `AvatarPicker`        | 设置弹窗按分区定位并确认丢弃改动。头像支持 Emoji 和上传后裁剪。验证导航、弹窗焦点和修改的结果。                                          | [设置与头像](packages/ui/stories/agent-ui/settings.stories.tsx)                                                                |
-| `KeyValueEditor` / `ListEditor`          | 环境变量可切换隐藏值或用 `.env` 批量编辑。有序参数可在原位添加、编辑和删除。验证无效批量输入得到提示并保留内容。                         | [环境变量与参数](packages/ui/stories/agent-ui/settings.stories.tsx)                                                            |
-| `MarkdownEditor` / `ClampedContent`      | 文本可编辑、预览和计数，操作由调用方传入。较长的只读正文限高 96px，溢出时可展开。                                                        | [编辑和预览](packages/ui/stories/agent-ui/documents.stories.tsx) · [限高正文](packages/ui/stories/agent-ui/layout.stories.tsx) |
-| `FileTree` / `CodeEditor` / `UnsavedBar` | 文件树支持键盘导航、计数，以及头部、搜索和底部插槽。编辑器显示 Markdown、YAML 头、诊断、位置和字节数。文件有改动时可在悬浮条保存或丢弃。 | [文件与编辑器](packages/ui/stories/agent-ui/documents.stories.tsx)                                                             |
+| 组合                                                                                                      | 用途                                                  | Storybook 示例                                                              |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| `Sidebar` / `WorkspaceRightPanel` / `WorkspaceCommandPalette` / `WorkspaceConnectionBadge`                | 桌面主外框、可调宽右侧面板、`⌘K` 命令面板壳与连接徽章 | [WorkspaceLayout](packages/ui/stories/workspace-layout.stories.tsx)         |
+| `ConversationSidebarShell` / `ConversationSidebarGroup` / `ConversationSidebarRow`                        | 侧栏项目筛选、搜索、分区折叠、置顶/重命名/归档/删除   | [ConversationSidebar](packages/ui/stories/conversation-sidebar.stories.tsx) |
+| `TimelineViewport` / `TimelineNavigator` / `TimelineFindBar`                                              | 跟随滚动时间线视口、历史分页、回合定位与会话内查找    | [Timeline](packages/ui/stories/timeline.stories.tsx)                        |
+| `ComposerShell` / `ComposerEditor` / `ComposerAttachments` / `ComposerTriggerMenu` / `ComposerQueuePanel` | Tiptap 撰写区、大粘贴折叠、`@`/`/` 菜单与待发送队列   | [Composer](packages/ui/stories/composer.stories.tsx)                        |
+| `MarkdownContent` / `MarkdownCodeBlock` / `UserMessageBubble` / `AssistantMessageRow` / `ImageLightbox`   | Markdown 渲染、用户/助手消息与图片放大预览            | [Message](packages/ui/stories/message.stories.tsx)                          |
+| `WorkActivityGroup` / `WorkItemRow` / `SubagentRow` / `SubtasksPanel` / `SystemEventRow`                  | 工具活动分组、推理/命令/改动/TodoWrite 与子任务面板   | [WorkActivity](packages/ui/stories/work-activity.stories.tsx)               |
+| `ModelPicker` / `SessionSettingsBar`                                                                      | Provider 与模型搜索选择、推理强度、服务层级、权限模式 | [ModelPicker](packages/ui/stories/model-picker.stories.tsx)                 |
+| `ApprovalCard` / `QuestionCard`                                                                           | 审批卡片与多题问答卡片                                | [Interaction](packages/ui/stories/interaction.stories.tsx)                  |
+| `ConversationHeader` / `ConversationDetailsPanel`                                                         | 对话页头（面包屑/改名/分叉/压缩）与详情面板           | [ConversationDetails](packages/ui/stories/conversation-details.stories.tsx) |
 
 ## 智能体页面
 

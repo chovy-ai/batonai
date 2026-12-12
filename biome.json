@@ -122,7 +122,6 @@
       "!**/node_modules",
       "!.tools",
       "!**/.turbo",
-      "!vendor",
       "!legacy"
     ]
   },
