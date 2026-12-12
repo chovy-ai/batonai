@@ -23,7 +23,7 @@ const sampleFiles = parseCodeReviewFiles([
     additions: 2,
     deletions: 1,
     patch:
-      '@@ -46,3 +46,4 @@\n   const withConversation = configureConversationFeature(withConversationList);\n-  const withShell = withConversation.register(IShellService, ShellService);\n+  const withPullRequest = configurePullRequestFeature(withConversation);\n+  const withShell = withPullRequest.register(IShellService, ShellService);',
+      '@@ -46,2 +46,3 @@\n   const withConversation = configureConversationFeature(withConversationList);\n-  const withShell = withConversation.register(IShellService, ShellService);\n+  const withPullRequest = configurePullRequestFeature(withConversation);\n+  const withShell = withPullRequest.register(IShellService, ShellService);',
   },
 ]);
 

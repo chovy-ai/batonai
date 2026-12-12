@@ -1,6 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useMemo, useRef } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { ChevronDown, RotateCcw } from '../../icons';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
@@ -64,14 +63,11 @@ export const PullRequestChecksPopover = memo(function PullRequestChecksPopover({
     [checks],
   );
 
-  const estimateSize = usePersistCallback(() => 34);
-  const getItemKey = usePersistCallback((index: number) => sortedChecks[index]?.id ?? index);
-
   const virtualizer = useVirtualizer({
     count: sortedChecks.length,
     getScrollElement: () => listRef.current,
-    estimateSize,
-    getItemKey,
+    estimateSize: () => 34,
+    getItemKey: (index) => sortedChecks[index]?.id ?? index,
     overscan: 6,
   });
 

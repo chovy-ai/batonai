@@ -1,6 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useRef } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
 import {
   PullRequestTimelineRow,
   type PullRequestTimelineRowItem,
@@ -27,24 +26,20 @@ export const PullRequestTimelineList = memo(function PullRequestTimelineList({
 }: PullRequestTimelineListProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const estimateSize = usePersistCallback((index: number) => {
-    const item = items[index];
-    if (!item) {
-      return 48;
-    }
-    if (item.kind === 'comment_group' || item.kind === 'review') {
-      return 96;
-    }
-    return 40;
-  });
-
-  const getItemKey = usePersistCallback((index: number) => items[index]?.id ?? index);
-
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize,
-    getItemKey,
+    estimateSize: (index) => {
+      const item = items[index];
+      if (!item) {
+        return 48;
+      }
+      if (item.kind === 'comment_group' || item.kind === 'review') {
+        return 96;
+      }
+      return 40;
+    },
+    getItemKey: (index) => items[index]?.id ?? index,
     overscan: 8,
   });
 

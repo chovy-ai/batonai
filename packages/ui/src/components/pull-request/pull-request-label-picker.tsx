@@ -77,13 +77,11 @@ export const PullRequestLabelPicker = memo(function PullRequestLabelPicker({
   }, [availableLabels, query]);
 
   const draftSet = useMemo(() => new Set(draft.map((item) => item.toLowerCase())), [draft]);
-  const estimateSize = usePersistCallback(() => 30);
-  const getItemKey = usePersistCallback((index: number) => filtered[index]?.name ?? index);
   const virtualizer = useVirtualizer({
     count: filtered.length,
     getScrollElement: () => listRef.current,
-    estimateSize,
-    getItemKey,
+    estimateSize: () => 30,
+    getItemKey: (index) => filtered[index]?.name ?? index,
     overscan: 6,
   });
 

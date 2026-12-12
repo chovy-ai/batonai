@@ -1,6 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useMemo, useRef } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
 import {
   PullRequestListRow,
   type PullRequestListRowItem,
@@ -60,23 +59,17 @@ export const PullRequestListView = memo(function PullRequestListView({
     return rows;
   }, [groups, showGroupHeaders]);
 
-  const estimateSize = usePersistCallback((index: number) =>
-    flatRows[index]?.kind === 'header' ? 30 : 58,
-  );
-
-  const getItemKey = usePersistCallback((index: number) => {
-    const row = flatRows[index];
-    if (!row) {
-      return index;
-    }
-    return row.kind === 'header' ? row.id : row.item.id;
-  });
-
   const virtualizer = useVirtualizer({
     count: flatRows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize,
-    getItemKey,
+    estimateSize: (index) => (flatRows[index]?.kind === 'header' ? 30 : 58),
+    getItemKey: (index) => {
+      const row = flatRows[index];
+      if (!row) {
+        return index;
+      }
+      return row.kind === 'header' ? row.id : row.item.id;
+    },
     overscan: 8,
   });
 

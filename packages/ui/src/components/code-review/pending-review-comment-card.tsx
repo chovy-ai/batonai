@@ -70,9 +70,9 @@ export const PendingReviewCommentCard = memo(function PendingReviewCommentCard({
   });
 
   return (
-    <div className="my-1.5 flex flex-col gap-2 rounded-lg border border-border bg-warning-surface p-3 font-sans text-foreground">
+    <div className="my-1.5 flex flex-col gap-2 rounded-lg border border-warning/40 bg-card p-3 font-sans text-foreground">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <Badge size="sm" variant="warning">
+        <Badge size="sm" variant="outline">
           {pendingBadgeLabel}
         </Badge>
         {!editing ? (
