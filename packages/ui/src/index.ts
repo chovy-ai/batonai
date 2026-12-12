@@ -12,6 +12,7 @@ export {
 export { formatQuestionChoice } from './format';
 /** Stable callback for props passed to memo and observer children. */
 export { usePersistCallback } from './hooks/use-persist-callback';
+export { useTallEnoughToFold } from './hooks/use-tall-enough-to-fold';
 export { useI18n, useLocale, useTranslator } from './i18n/use-i18n';
 export { cn } from './lib/cn';
 export {

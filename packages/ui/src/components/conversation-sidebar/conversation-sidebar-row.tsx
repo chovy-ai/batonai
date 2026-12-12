@@ -1,169 +1,165 @@
-import { type ChangeEvent, type KeyboardEvent, type MouseEvent, memo, useState } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Pin } from '../../icons';
+import { memo, useMemo, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { Input } from '../input/input';
-import { Spinner } from '../spinner/spinner';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { ConversationHoverCard } from './conversation-hover-card';
+import { ConversationSidebarRowBody } from './conversation-sidebar-row-body';
+import { ConversationSidebarRowMenu } from './conversation-sidebar-row-menu';
+import { ConversationSidebarRowTrailing } from './conversation-sidebar-row-trailing';
 import {
-  ConversationSidebarRowMenu,
-  type ConversationSidebarRowMenuLabels,
-} from './conversation-sidebar-row-menu';
+  type ConversationSidebarRowProps,
+  normalizeRowFlags,
+} from './conversation-sidebar-row-types';
+import { useSidebarRowDrag } from './use-sidebar-row-drag';
+import { useSidebarRowHandlers } from './use-sidebar-row-handlers';
 
-export type ConversationRowStatus = 'running' | 'waiting' | 'unread' | 'ready';
+export type {
+  ConversationRowStatus,
+  ConversationSidebarRowLabels,
+  ConversationSidebarRowProps,
+} from './conversation-sidebar-row-types';
 
-export interface ConversationSidebarRowLabels extends ConversationSidebarRowMenuLabels {
-  readonly untitled: string;
-}
+const HOVER_CARD_POPUP_CLASS =
+  'dropdown-glass max-w-80 text-left whitespace-normal shadow-xl shadow-scrim/25 before:hidden';
 
-export interface ConversationSidebarRowProps {
-  readonly id: string;
-  readonly title: string;
-  readonly preview?: string;
-  readonly timestamp?: string;
-  readonly status: ConversationRowStatus;
-  readonly active: boolean;
-  readonly pinned?: boolean;
-  readonly archived?: boolean;
-  readonly isDraft?: boolean;
-  readonly editing?: boolean;
-  readonly editingValue?: string;
-  readonly labels: ConversationSidebarRowLabels;
-  readonly onSelect: (id: string) => void;
-  readonly onStartRename?: (id: string) => void;
-  readonly onChangeRename?: (value: string) => void;
-  readonly onCommitRename?: (id: string) => void;
-  readonly onCancelRename?: () => void;
-  readonly onTogglePin?: (id: string, pinned: boolean) => void;
-  readonly onToggleArchive?: (id: string, archived: boolean) => void;
-  readonly onRemove?: (id: string) => void;
-}
+export const ConversationSidebarRow = memo(function ConversationSidebarRow(
+  props: ConversationSidebarRowProps,
+) {
+  const { id, title, preview, labels } = props;
+  const { pinned, archived, isDraft, editing, editingValue, showJumpHints, draggableEnabled } =
+    normalizeRowFlags(props);
 
-export const ConversationSidebarRow = memo(function ConversationSidebarRow({
-  id,
-  title,
-  preview,
-  timestamp,
-  status,
-  active,
-  pinned = false,
-  archived = false,
-  isDraft = false,
-  editing = false,
-  editingValue = '',
-  labels,
-  onSelect,
-  onStartRename,
-  onChangeRename,
-  onCommitRename,
-  onCancelRename,
-  onTogglePin,
-  onToggleArchive,
-  onRemove,
-}: ConversationSidebarRowProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const handleSelect = usePersistCallback(() => onSelect(id));
-  const handleDoubleClick = usePersistCallback(() => {
-    if (!isDraft) {
-      onStartRename?.(id);
-    }
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const dragging = useSidebarRowDrag(rowRef, {
+    id,
+    pinned,
+    archived,
+    enabled: draggableEnabled && !isDraft && !editing,
   });
-  const handleContextMenu = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    setMenuOpen(true);
-  });
+  const {
+    menuOpen,
+    menuPos,
+    handleSelect,
+    handleDoubleClick,
+    handleContextMenu,
+    handleMenuOpenChange,
+    handleQuickArchive,
+    handleQuickUnpin,
+    handleRenameInput,
+    handleRenameKeyDown,
+    handleRenameBlur,
+  } = useSidebarRowHandlers(props, { archived, isDraft });
 
-  const handleRenameInput = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    onChangeRename?.(event.target.value);
-  });
-
-  const handleRenameKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      onCommitRename?.(id);
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      onCancelRename?.();
-    }
-  });
-
-  const handleRenameBlur = usePersistCallback(() => onCommitRename?.(id));
   const displayTitle = title.trim() || labels.untitled;
+  const shouldRecede = props.status === 'ready' && !props.active;
+  const { backgroundTasks, cwd, projectTitle, provider } = props;
+  const hoverCard = useMemo(
+    () => (
+      <ConversationHoverCard
+        title={displayTitle}
+        projectTitle={projectTitle}
+        cwd={cwd}
+        provider={provider}
+        backgroundTasks={backgroundTasks}
+        backgroundTasksLabel={labels.backgroundTasksCount}
+        preview={preview}
+      />
+    ),
+    [
+      backgroundTasks,
+      cwd,
+      displayTitle,
+      labels.backgroundTasksCount,
+      preview,
+      projectTitle,
+      provider,
+    ],
+  );
 
-  return (
+  const rowContent = (
     <div
+      ref={rowRef}
       data-slot="conversation-sidebar-row"
-      data-active={active || undefined}
+      data-active={props.active || undefined}
+      data-status={props.status}
+      data-dragging={dragging || undefined}
       className={cn(
         'group relative flex min-h-8 items-center gap-2 rounded-lg px-(--baton-sidebar-row-content-inset) py-1.5 text-left transition-colors',
-        active
-          ? 'bg-sidebar-row-active text-sidebar-foreground shadow-2xs dark:shadow-none'
-          : 'text-sidebar-foreground/85 hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
+        props.active
+          ? 'bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70'
+          : 'hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
+        shouldRecede ? 'text-foreground/75' : 'text-sidebar-foreground',
+        dragging && 'opacity-45',
       )}
     >
-      {status !== 'ready' ? (
-        <span className="flex size-3.5 shrink-0 items-center justify-center" aria-hidden>
-          {status === 'running' ? (
-            <Spinner className="size-3 text-info" />
-          ) : status === 'waiting' ? (
-            <span className="size-1.5 rounded-full bg-warning" />
-          ) : (
-            <span className="size-1.5 rounded-full bg-success" />
-          )}
-        </span>
-      ) : null}
-
-      {editing ? (
-        <Input
-          autoFocus
-          size="sm"
-          value={editingValue}
-          onChange={handleRenameInput}
-          onKeyDown={handleRenameKeyDown}
-          onBlur={handleRenameBlur}
-          className="h-6 min-w-0 flex-1"
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={handleSelect}
-          onDoubleClick={handleDoubleClick}
-          onContextMenu={handleContextMenu}
-          className="flex min-w-0 flex-1 cursor-pointer flex-col text-left outline-none"
-        >
-          <span className="flex items-center gap-1.5">
-            <span className="truncate text-[13px] font-normal leading-snug">{displayTitle}</span>
-            {pinned ? (
-              <Pin className="size-2.5 shrink-0 text-sidebar-muted-foreground" aria-hidden />
-            ) : null}
-          </span>
-          {preview ? (
-            <span className="truncate text-xs text-sidebar-muted-foreground">{preview}</span>
-          ) : null}
-        </button>
-      )}
-
-      {timestamp && !editing && !menuOpen ? (
-        <span className="shrink-0 text-2xs tabular-nums text-sidebar-muted-foreground group-hover:hidden">
-          {timestamp}
-        </span>
-      ) : null}
-
+      <ConversationSidebarRowBody
+        displayTitle={displayTitle}
+        preview={preview}
+        provider={props.provider}
+        backgroundTasks={props.backgroundTasks}
+        status={props.status}
+        active={props.active}
+        editing={editing}
+        editingValue={editingValue}
+        onSelect={handleSelect}
+        onDoubleClick={handleDoubleClick}
+        onContextMenu={handleContextMenu}
+        onRenameInput={handleRenameInput}
+        onRenameKeyDown={handleRenameKeyDown}
+        onRenameBlur={handleRenameBlur}
+      />
       {!editing ? (
-        <ConversationSidebarRowMenu
-          id={id}
-          pinned={pinned}
-          archived={archived}
-          isDraft={isDraft}
-          open={menuOpen}
-          labels={labels}
-          onOpenChange={setMenuOpen}
-          onStartRename={onStartRename}
-          onTogglePin={onTogglePin}
-          onToggleArchive={onToggleArchive}
-          onRemove={onRemove}
-        />
+        <>
+          <ConversationSidebarRowTrailing
+            status={props.status}
+            pinned={pinned}
+            archived={archived}
+            isDraft={isDraft}
+            menuOpen={menuOpen}
+            timestamp={props.timestamp}
+            runningDuration={props.runningDuration}
+            jumpIndex={props.jumpIndex}
+            showJumpHints={showJumpHints}
+            unpinLabel={labels.unpin}
+            archiveLabel={labels.archive}
+            restoreLabel={labels.restore}
+            onQuickUnpin={props.onTogglePin ? handleQuickUnpin : undefined}
+            onQuickArchive={props.onToggleArchive ? handleQuickArchive : undefined}
+          />
+          <ConversationSidebarRowMenu
+            id={id}
+            pinned={pinned}
+            archived={archived}
+            isDraft={isDraft}
+            open={menuOpen}
+            anchorPosition={menuPos}
+            labels={labels}
+            onOpenChange={handleMenuOpenChange}
+            onStartRename={props.onStartRename}
+            onTogglePin={props.onTogglePin}
+            onToggleArchive={props.onToggleArchive}
+            onFilterProject={props.onFilterProject}
+            onCopyPath={props.onCopyPath}
+            onOpenInEditor={props.onOpenInEditor}
+            onCopyId={props.onCopyId}
+            onFork={props.onFork}
+            onRemove={props.onRemove}
+          />
+        </>
       ) : null}
     </div>
+  );
+
+  return (
+    <SharedTooltipTrigger
+      content={hoverCard}
+      side="right"
+      align="start"
+      sideOffset={8}
+      delay={450}
+      disabled={editing || menuOpen || dragging || isDraft}
+      className={HOVER_CARD_POPUP_CLASS}
+    >
+      {rowContent}
+    </SharedTooltipTrigger>
   );
 });

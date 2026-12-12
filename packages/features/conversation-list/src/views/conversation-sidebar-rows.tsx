@@ -1,30 +1,66 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationSidebarRow, type ConversationSidebarRowLabels } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { IConversationListService } from '../conversation-list/conversation-list.interface';
+import { conversationListMessages } from './conversation-list-i18n';
+import {
+  formatCompactRelativeTime,
+  formatCompactRunningDuration,
+} from './conversation-sidebar-format';
 
 export interface ConversationSidebarRowsProps {
   readonly items: IConversationListService['model']['conversations'];
   readonly rowLabels: ConversationSidebarRowLabels;
+  readonly minuteNow: number;
+  readonly secondNow: number;
+  readonly jumpIndexById: ReadonlyMap<string, number>;
+  readonly showJumpHints: boolean;
+  readonly renameRequestId?: string;
+  readonly onRenameRequestHandled?: () => void;
   readonly onSelectConversation: (conversationId: string) => void;
+  readonly onRequestDelete: (conversationId: string) => void;
 }
 
 export const ConversationSidebarRows = observer(function ConversationSidebarRows({
   items,
   rowLabels,
+  minuteNow,
+  secondNow,
+  jumpIndexById,
+  showJumpHints,
+  renameRequestId,
+  onRenameRequestHandled,
   onSelectConversation,
+  onRequestDelete,
 }: ConversationSidebarRowsProps) {
   const list = useService(IConversationListService);
+  const locale = useLocale();
+  const t = useTranslator(conversationListMessages);
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
   const [editingValue, setEditingValue] = useState('');
+
+  const projectTitleById = useMemo(
+    () => new Map(list.model.projects.map((project) => [project.id, project.title])),
+    [list.model.projects],
+  );
 
   const handleStartRename = usePersistCallback((conversationId: string) => {
     const target = list.model.conversations.find((item) => item.conversationId === conversationId);
     setEditingId(conversationId);
     setEditingValue(target?.title ?? '');
   });
+
+  useEffect(() => {
+    if (!renameRequestId) {
+      return;
+    }
+    if (items.some((item) => item.conversationId === renameRequestId)) {
+      handleStartRename(renameRequestId);
+      onRenameRequestHandled?.();
+    }
+  }, [items, onRenameRequestHandled, renameRequestId]);
 
   const handleCommitRename = usePersistCallback((conversationId: string) => {
     const next = editingValue.trim();
@@ -41,35 +77,95 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
   const handleToggleArchive = usePersistCallback((id: string, archived: boolean) => {
     void (archived ? list.archive(id) : list.restore(id));
   });
-  const handleRemove = usePersistCallback((id: string) => {
-    void list.remove(id);
+  const handleFilterProject = usePersistCallback((id: string) => {
+    const target = list.model.conversations.find((item) => item.conversationId === id);
+    if (target?.projectId) {
+      list.selectProjectFilter(target.projectId, false);
+    }
+  });
+  const handleCopyPath = usePersistCallback((id: string) => {
+    const target = list.model.conversations.find((item) => item.conversationId === id);
+    if (target?.cwd && typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(target.cwd);
+    }
+  });
+  const handleOpenInEditor = usePersistCallback((id: string) => {
+    const target = list.model.conversations.find((item) => item.conversationId === id);
+    if (target?.cwd) {
+      void list.openProjectInEditor(target.cwd);
+    }
+  });
+  const handleCopyId = usePersistCallback((id: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(id);
+    }
+  });
+  const handleFork = usePersistCallback((id: string) => {
+    void list.fork(id).then((forked) => {
+      onSelectConversation(forked.conversationId);
+    });
   });
 
   return (
     <>
-      {items.map((item) => (
-        <ConversationSidebarRow
-          key={item.conversationId}
-          id={item.conversationId}
-          title={item.title}
-          preview={item.lastMessagePreview}
-          status={list.statusOf(item)}
-          active={list.model.activeConversationId === item.conversationId}
-          pinned={item.pinned}
-          archived={item.archived}
-          editing={editingId === item.conversationId}
-          editingValue={editingValue}
-          labels={rowLabels}
-          onSelect={onSelectConversation}
-          onStartRename={handleStartRename}
-          onChangeRename={setEditingValue}
-          onCommitRename={handleCommitRename}
-          onCancelRename={handleCancelRename}
-          onTogglePin={handleTogglePin}
-          onToggleArchive={handleToggleArchive}
-          onRemove={handleRemove}
-        />
-      ))}
+      {items.map((item) => {
+        const status = list.statusOf(item);
+        const timestamp = formatCompactRelativeTime(
+          item.lastTurnSentAt ?? item.updatedAt,
+          minuteNow,
+          locale,
+        );
+        const runningDuration =
+          status === 'running'
+            ? formatCompactRunningDuration(item.lastTurnSentAt ?? item.updatedAt, secondNow, locale)
+            : undefined;
+        const backgroundTasksLabel =
+          item.backgroundTasks && item.backgroundTasks > 0
+            ? t('backgroundTasksCount', { count: item.backgroundTasks })
+            : undefined;
+
+        return (
+          <ConversationSidebarRow
+            key={item.conversationId}
+            id={item.conversationId}
+            title={item.title}
+            preview={item.lastMessagePreview}
+            timestamp={timestamp}
+            runningDuration={runningDuration}
+            projectTitle={item.projectId ? projectTitleById.get(item.projectId) : undefined}
+            cwd={item.cwd}
+            provider={item.provider}
+            backgroundTasks={item.backgroundTasks}
+            status={status}
+            active={list.model.activeConversationId === item.conversationId}
+            pinned={item.pinned}
+            archived={item.archived}
+            editing={editingId === item.conversationId}
+            editingValue={editingValue}
+            jumpIndex={jumpIndexById.get(item.conversationId)}
+            showJumpHints={showJumpHints}
+            draggableEnabled
+            labels={
+              backgroundTasksLabel
+                ? { ...rowLabels, backgroundTasksCount: backgroundTasksLabel }
+                : rowLabels
+            }
+            onSelect={onSelectConversation}
+            onStartRename={handleStartRename}
+            onChangeRename={setEditingValue}
+            onCommitRename={handleCommitRename}
+            onCancelRename={handleCancelRename}
+            onTogglePin={handleTogglePin}
+            onToggleArchive={handleToggleArchive}
+            onFilterProject={item.projectId ? handleFilterProject : undefined}
+            onCopyPath={item.cwd ? handleCopyPath : undefined}
+            onOpenInEditor={item.cwd ? handleOpenInEditor : undefined}
+            onCopyId={handleCopyId}
+            onFork={handleFork}
+            onRemove={onRequestDelete}
+          />
+        );
+      })}
     </>
   );
 });

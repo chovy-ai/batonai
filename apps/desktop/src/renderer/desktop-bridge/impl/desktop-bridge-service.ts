@@ -37,4 +37,16 @@ export class DesktopBridgeService extends Disposable implements IDesktopBridgeSe
   onNativeNavigation(listener: (destination: string) => void) {
     return this.api.onNativeNavigation(listener);
   }
+
+  getPlatform(): string {
+    return this.api.getPlatform?.() ?? 'unknown';
+  }
+
+  getWindowFullscreenState(): Promise<boolean> {
+    return this.api.getWindowFullscreenState?.() ?? Promise.resolve(false);
+  }
+
+  onWindowFullscreenStateChange(listener: (fullscreen: boolean) => void): () => void {
+    return this.api.onWindowFullscreenStateChange?.(listener) ?? (() => {});
+  }
 }

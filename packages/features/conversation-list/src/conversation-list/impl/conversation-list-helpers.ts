@@ -2,9 +2,13 @@ import type { ConversationSummary, FolderProject } from '@batonai/data-service';
 import type {
   ConversationItemStatus,
   ConversationProjectGroup,
+  ConversationSearchResult,
+  ProjectFolderStatusDot,
 } from '../conversation-list.interface';
 
-export const DEFAULT_PROJECT_VISIBLE_LIMIT = 8;
+export const DEFAULT_PROJECT_VISIBLE_LIMIT = 6;
+export const ARCHIVED_INITIAL_LIMIT = 10;
+export const ARCHIVED_PAGE_SIZE = 25;
 
 export function deriveConversationStatus(summary: ConversationSummary): ConversationItemStatus {
   if (summary.pendingInteractionCount > 0) {
@@ -17,6 +21,31 @@ export function deriveConversationStatus(summary: ConversationSummary): Conversa
     return 'unread';
   }
   return 'ready';
+}
+
+export function deriveFolderStatusDot(
+  items: readonly ConversationSummary[],
+): ProjectFolderStatusDot | undefined {
+  let hasUnread = false;
+  let hasRunning = false;
+  for (const item of items) {
+    const status = deriveConversationStatus(item);
+    if (status === 'waiting') {
+      return 'waiting';
+    }
+    if (status === 'unread') {
+      hasUnread = true;
+    } else if (status === 'running') {
+      hasRunning = true;
+    }
+  }
+  if (hasUnread) {
+    return 'unread';
+  }
+  if (hasRunning) {
+    return 'running';
+  }
+  return undefined;
 }
 
 export function sortConversations(
@@ -35,15 +64,16 @@ export function sortConversations(
 export function filterConversations(
   items: readonly ConversationSummary[],
   query: string,
-  projectId?: string,
+  selectedProjectIds: readonly string[],
 ): readonly ConversationSummary[] {
   const normalized = query.trim().toLowerCase();
+  const projectSet = selectedProjectIds.length > 0 ? new Set(selectedProjectIds) : null;
   return sortConversations(
     items.filter((item) => {
       if (item.parentSessionId) {
         return false;
       }
-      if (projectId && item.projectId !== projectId) {
+      if (projectSet && (!item.projectId || !projectSet.has(item.projectId))) {
         return false;
       }
       if (!normalized) {
@@ -56,6 +86,52 @@ export function filterConversations(
       );
     }),
   );
+}
+
+export function buildSearchResults(
+  items: readonly ConversationSummary[],
+  projects: readonly FolderProject[],
+  query: string,
+  selectedProjectIds: readonly string[],
+): readonly ConversationSearchResult[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return [];
+  }
+  const projectMap = new Map(projects.map((project) => [project.id, project]));
+  const matched = filterConversations(items, query, selectedProjectIds);
+  const activeResults: ConversationSearchResult[] = [];
+  const archivedResults: ConversationSearchResult[] = [];
+
+  for (const conversation of matched) {
+    const project = conversation.projectId ? projectMap.get(conversation.projectId) : undefined;
+    const titleHit = conversation.title.toLowerCase().includes(normalized);
+    const previewHit = conversation.lastMessagePreview.toLowerCase().includes(normalized);
+    const matchField: 'title' | 'preview' | 'cwd' = titleHit
+      ? 'title'
+      : previewHit
+        ? 'preview'
+        : 'cwd';
+    const matchSnippet =
+      matchField === 'preview'
+        ? conversation.lastMessagePreview
+        : matchField === 'cwd'
+          ? conversation.cwd
+          : conversation.lastMessagePreview || undefined;
+    const entry: ConversationSearchResult = {
+      conversation,
+      projectTitle: project?.title,
+      projectIconDataUrl: project?.iconDataUrl,
+      matchField,
+      matchSnippet,
+    };
+    if (conversation.archived) {
+      archivedResults.push(entry);
+    } else {
+      activeResults.push(entry);
+    }
+  }
+  return [...activeResults, ...archivedResults];
 }
 
 export function resolveProjectTitle(project: FolderProject): string {
@@ -72,11 +148,38 @@ export function normalizeFolderProject(project: FolderProject): FolderProject {
   return { ...project, title: resolveProjectTitle(project) };
 }
 
+export function sortVisibleProjects(
+  projects: readonly FolderProject[],
+  pinnedProjectIds: readonly string[],
+  hiddenProjectIds: readonly string[],
+): readonly FolderProject[] {
+  const hiddenSet = new Set(hiddenProjectIds);
+  const pinnedOrder = new Map(pinnedProjectIds.map((id, index) => [id, index]));
+  return projects
+    .filter((project) => !hiddenSet.has(project.id))
+    .sort((left, right) => {
+      const leftPin = pinnedOrder.get(left.id);
+      const rightPin = pinnedOrder.get(right.id);
+      if (leftPin !== undefined && rightPin !== undefined) {
+        return leftPin - rightPin;
+      }
+      if (leftPin !== undefined) {
+        return -1;
+      }
+      if (rightPin !== undefined) {
+        return 1;
+      }
+      return 0;
+    });
+}
+
 export function buildProjectGroups(
   projects: readonly FolderProject[],
   conversations: readonly ConversationSummary[],
   limits: Readonly<Record<string, number>>,
+  pinnedProjectIds: readonly string[],
 ): readonly ConversationProjectGroup[] {
+  const pinnedSet = new Set(pinnedProjectIds);
   const byProject = new Map<string, ConversationSummary[]>();
   const unassigned: ConversationSummary[] = [];
 
@@ -105,6 +208,10 @@ export function buildProjectGroups(
       conversations: items.slice(0, limit),
       totalCount: items.length,
       hiddenCount: Math.max(0, items.length - limit),
+      canShowLess:
+        limit > DEFAULT_PROJECT_VISIBLE_LIMIT && items.length > DEFAULT_PROJECT_VISIBLE_LIMIT,
+      statusDot: deriveFolderStatusDot(items),
+      pinned: pinnedSet.has(project.id),
     });
   }
 
@@ -122,6 +229,10 @@ export function buildProjectGroups(
       conversations: items.slice(0, limit),
       totalCount: items.length,
       hiddenCount: Math.max(0, items.length - limit),
+      canShowLess:
+        limit > DEFAULT_PROJECT_VISIBLE_LIMIT && items.length > DEFAULT_PROJECT_VISIBLE_LIMIT,
+      statusDot: deriveFolderStatusDot(items),
+      pinned: false,
     });
   }
 

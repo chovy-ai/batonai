@@ -96,7 +96,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   return (
     <header
       data-slot="conversation-header"
-      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 bg-background px-3"
+      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 bg-background px-3 group-data-[state=collapsed]/sidebar-wrapper:pl-[var(--baton-workspace-titlebar-content-left)]"
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         {leadingSlot}

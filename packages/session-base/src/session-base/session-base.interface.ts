@@ -22,6 +22,7 @@ import type {
   WorkspaceEntry,
 } from '@batonai/data-service';
 import type { IDaemonSubscription } from '@batonai/infra';
+import type { AssistantCitation } from '@batonai/ui/components';
 
 export interface SessionSnapshot {
   readonly turns: readonly TurnContent[];
@@ -44,6 +45,12 @@ export interface SessionDraftState {
   readonly paths: readonly PathRef[];
   readonly pastedFileIds: readonly string[];
   readonly quote?: string;
+  readonly citations?: readonly AssistantCitation[];
+}
+
+export interface TimelineFindMatch {
+  readonly entryId: string;
+  readonly occurrence: number;
 }
 
 export interface SessionSource {
@@ -78,6 +85,9 @@ export type TimelineEntry =
       readonly id: string;
       readonly turnId: string;
       readonly message: Message;
+      readonly groupedWithPrevious?: boolean;
+      readonly groupedWithNext?: boolean;
+      readonly continuesSteer?: boolean;
     }
   | {
       readonly kind: 'assistant_text';
@@ -134,14 +144,19 @@ export interface ISessionModel {
   readonly pendingInteractions: readonly Interaction[];
   readonly draftText: string;
   readonly quote?: string;
+  readonly citations: readonly AssistantCitation[];
+  readonly editingCitationId?: string;
+  readonly messageCitations: Readonly<Record<string, readonly AssistantCitation[]>>;
   readonly attachments: readonly FileRef[];
   readonly paths: readonly PathRef[];
   readonly pastedFileIds: readonly string[];
   readonly editingSubmissionId?: string;
   readonly findOpen: boolean;
   readonly findQuery: string;
+  readonly findMatches: readonly TimelineFindMatch[];
   readonly findMatchIds: readonly string[];
   readonly activeFindIndex: number;
+  readonly findFocusRequestId: number;
   readonly timelineEntries: readonly TimelineEntry[];
   readonly turnNavigation: readonly TurnNavigationEntry[];
   readonly canSend: boolean;
@@ -160,6 +175,11 @@ export interface ISessionBaseService extends BrandedService {
   ): Promise<readonly TurnNavigationEntry[]>;
   setDraftText(key: string, text: string): void;
   setQuote(key: string, quote?: string): void;
+  addCitation(key: string, citation: AssistantCitation, openEditor?: boolean): void;
+  updateCitationComment(key: string, citationId: string, comment: string): void;
+  removeCitation(key: string, citationId: string): void;
+  setEditingCitationId(key: string, citationId?: string): void;
+  clearCitations(key: string): void;
   addFile(key: string, file: File): Promise<FileRef | undefined>;
   addPastedText(key: string, text: string): Promise<FileRef | undefined>;
   removeAttachment(key: string, fileId: string): void;

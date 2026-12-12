@@ -130,6 +130,21 @@ export class ShellService extends Disposable implements IShellService {
     });
   }
 
+  setJumpHintsVisible(visible: boolean): void {
+    if (this.state.jumpHintsVisible === visible) {
+      return;
+    }
+    runInAction(() => {
+      this.state.jumpHintsVisible = visible;
+    });
+  }
+
+  requestRenameConversation(conversationId?: string): void {
+    runInAction(() => {
+      this.state.renamingConversationId = conversationId;
+    });
+  }
+
   private restoreLayout(): void {
     try {
       const raw = this.storage.read(STORAGE_KEY);

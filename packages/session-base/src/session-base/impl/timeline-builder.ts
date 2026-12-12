@@ -6,7 +6,7 @@ import type {
   TurnContent,
   TurnNavigationEntry,
 } from '@batonai/data-service';
-import type { TimelineEntry } from '../session-base.interface';
+import type { TimelineEntry, TimelineFindMatch } from '../session-base.interface';
 
 const WORK_ITEM_KINDS = new Set([
   'reasoning',
@@ -152,7 +152,26 @@ export function buildTimelineEntries(turns: readonly TurnContent[]): readonly Ti
   for (const turnContent of turns) {
     appendTurnEntries(turnContent, entries);
   }
-  return entries;
+  return entries.map((entry, index) => {
+    if (entry.kind !== 'user_message') {
+      return entry;
+    }
+    const prev = entries[index - 1];
+    const next = entries[index + 1];
+    const groupedWithPrevious = prev?.kind === 'user_message';
+    const groupedWithNext = next?.kind === 'user_message';
+    const continuesSteer =
+      groupedWithPrevious && Boolean(entry.message.steered) && Boolean(prev.message.steered);
+    if (!groupedWithPrevious && !groupedWithNext) {
+      return entry;
+    }
+    return {
+      ...entry,
+      groupedWithPrevious,
+      groupedWithNext,
+      continuesSteer,
+    };
+  });
 }
 
 export function deriveTurnNavigation(
@@ -180,38 +199,65 @@ export function extractPendingInteractions(turns: readonly TurnContent[]): reado
   return pending;
 }
 
-export function computeFindMatchIds(
+function countOccurrences(haystack: string, needle: string): number {
+  const lower = haystack.toLowerCase();
+  let count = 0;
+  let pos = 0;
+  while (pos <= lower.length) {
+    const idx = lower.indexOf(needle, pos);
+    if (idx < 0) {
+      break;
+    }
+    count += 1;
+    pos = idx + needle.length;
+  }
+  return count;
+}
+
+function entrySearchableText(entry: TimelineEntry): string {
+  switch (entry.kind) {
+    case 'user_message':
+      return entry.message.text;
+    case 'assistant_text':
+      return entry.item.text ?? '';
+    case 'work_group':
+      return entry.items
+        .map((item) =>
+          [item.text ?? '', item.command ?? '', item.output ?? '', item.tool ?? ''].join('\n'),
+        )
+        .join('\n');
+    case 'delegation':
+      return entry.item.text ?? entry.item.provider ?? '';
+    case 'compaction':
+      return entry.item.text ?? '';
+    case 'error':
+      return entry.reason?.msg ?? entry.item?.text ?? '';
+    case 'interaction':
+      return JSON.stringify(entry.interaction.request);
+  }
+}
+
+export function computeFindMatches(
   entries: readonly TimelineEntry[],
   query: string,
-): readonly string[] {
+): readonly TimelineFindMatch[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) {
     return [];
   }
-  return entries.filter((entry) => entryMatchesQuery(entry, normalized)).map((entry) => entry.id);
+  const matches: TimelineFindMatch[] = [];
+  for (const entry of entries) {
+    const count = countOccurrences(entrySearchableText(entry), normalized);
+    for (let occurrence = 0; occurrence < count; occurrence += 1) {
+      matches.push({ entryId: entry.id, occurrence });
+    }
+  }
+  return matches;
 }
 
-function entryMatchesQuery(entry: TimelineEntry, query: string): boolean {
-  switch (entry.kind) {
-    case 'user_message':
-      return entry.message.text.toLowerCase().includes(query);
-    case 'assistant_text':
-      return (entry.item.text ?? '').toLowerCase().includes(query);
-    case 'work_group':
-      return entry.items.some(
-        (item) =>
-          (item.text ?? '').toLowerCase().includes(query) ||
-          (item.command ?? '').toLowerCase().includes(query) ||
-          (item.output ?? '').toLowerCase().includes(query) ||
-          (item.tool ?? '').toLowerCase().includes(query),
-      );
-    case 'delegation':
-      return (entry.item.text ?? entry.item.provider ?? '').toLowerCase().includes(query);
-    case 'compaction':
-      return (entry.item.text ?? '').toLowerCase().includes(query);
-    case 'error':
-      return (entry.reason?.msg ?? entry.item?.text ?? '').toLowerCase().includes(query);
-    case 'interaction':
-      return JSON.stringify(entry.interaction.request).toLowerCase().includes(query);
-  }
+export function computeFindMatchIds(
+  entries: readonly TimelineEntry[],
+  query: string,
+): readonly string[] {
+  return computeFindMatches(entries, query).map((match) => match.entryId);
 }

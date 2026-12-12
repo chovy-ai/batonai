@@ -7,11 +7,17 @@ import type {
   TurnContent,
   TurnNavigationEntry,
 } from '@batonai/data-service';
+import type { AssistantCitation } from '@batonai/ui/components';
 import { makeAutoObservable } from 'mobx';
-import type { ISessionModel, SessionDraftState, TimelineEntry } from '../session-base.interface';
+import type {
+  ISessionModel,
+  SessionDraftState,
+  TimelineEntry,
+  TimelineFindMatch,
+} from '../session-base.interface';
 import {
   buildTimelineEntries,
-  computeFindMatchIds,
+  computeFindMatches,
   deriveTurnNavigation,
   extractPendingInteractions,
 } from './timeline-builder';
@@ -34,6 +40,9 @@ export class SessionModel implements ISessionModel {
   submissions: Submission[] = [];
   draftText = '';
   quote?: string = undefined;
+  citations: AssistantCitation[] = [];
+  editingCitationId?: string = undefined;
+  messageCitations: Record<string, readonly AssistantCitation[]> = {};
   attachments: FileRef[] = [];
   paths: PathRef[] = [];
   pastedFileIds: string[] = [];
@@ -42,6 +51,7 @@ export class SessionModel implements ISessionModel {
   findOpen = false;
   findQuery = '';
   activeFindIndex = 0;
+  findFocusRequestId = 0;
   remoteTurnNavigation?: readonly TurnNavigationEntry[] = undefined;
 
   constructor(key: string) {
@@ -77,11 +87,21 @@ export class SessionModel implements ISessionModel {
     return this.remoteTurnNavigation ?? deriveTurnNavigation(this.turns);
   }
 
+  get findMatches(): readonly TimelineFindMatch[] {
+    return computeFindMatches(this.timelineEntries, this.findQuery);
+  }
+
   get findMatchIds(): readonly string[] {
-    return computeFindMatchIds(this.timelineEntries, this.findQuery);
+    return this.findMatches.map((match) => match.entryId);
   }
 
   get canSend(): boolean {
-    return this.draftText.trim().length > 0 || this.attachments.length > 0 || this.paths.length > 0;
+    return (
+      this.draftText.trim().length > 0 ||
+      this.attachments.length > 0 ||
+      this.paths.length > 0 ||
+      this.citations.length > 0 ||
+      Boolean(this.quote)
+    );
   }
 }

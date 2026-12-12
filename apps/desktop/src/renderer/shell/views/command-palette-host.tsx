@@ -1,25 +1,69 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { IConversationListService } from '@batonai/feature-conversation-list';
+import { usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
 import { WorkspaceCommandPalette } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
+import { useMemo } from 'react';
+import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService } from '../shell.interface';
+import { buildCommandPaletteGroups } from './command-palette-groups';
 
 export const CommandPaletteHost = observer(function CommandPaletteHost() {
   const shell = useService(IShellService);
+  const list = useService(IConversationListService);
   const t = useTranslator(desktopMessages);
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const activeConversationId = useMatch('/c/:conversationId')?.params.conversationId;
 
-  const handleOpenChange = usePersistCallback((open: boolean) => {
-    shell.setCommandPaletteOpen(open);
-  });
+  const handleOpenChange = usePersistCallback((open: boolean) => shell.setCommandPaletteOpen(open));
+
+  const labels = useMemo(
+    () => ({
+      placeholder: t('commandPlaceholder'),
+      commandModePlaceholder: t('commandModePlaceholder'),
+      emptyTitle: t('commandEmptyTitle'),
+      emptyDescription: t('commandEmptyDescription'),
+      back: t('commandFooterBack'),
+      navigate: t('commandFooterNavigate'),
+      select: t('commandFooterSelect'),
+      close: t('commandFooterClose'),
+      commandModeHint: t('commandModeHint'),
+    }),
+    [t],
+  );
+
+  const { groups, searchGroups } = useMemo(
+    () =>
+      buildCommandPaletteGroups({
+        list,
+        shell,
+        theme,
+        navigate,
+        activeConversationId,
+        t,
+      }),
+    [
+      activeConversationId,
+      list,
+      list.model.conversations,
+      list.model.projects,
+      list.model.visibleProjects,
+      navigate,
+      shell,
+      t,
+      theme,
+    ],
+  );
 
   return (
     <WorkspaceCommandPalette
       open={shell.model.commandPaletteOpen}
       onOpenChange={handleOpenChange}
-      placeholder={t('commandPlaceholder')}
-      emptyTitle={t('commandEmptyTitle')}
-      emptyDescription={t('commandEmptyDescription')}
+      groups={groups}
+      searchGroups={searchGroups}
+      labels={labels}
     />
   );
 });

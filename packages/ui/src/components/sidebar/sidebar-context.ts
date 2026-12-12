@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, type RefObject, useContext } from 'react';
 
 export interface SidebarContextValue {
   readonly open: boolean;
@@ -8,9 +8,14 @@ export interface SidebarContextValue {
   readonly isMobile: boolean;
   readonly toggleSidebar: () => void;
   readonly width: number;
+  readonly defaultWidth: number;
   readonly minWidth: number;
   readonly maxWidth: number;
   readonly setWidth: (width: number) => void;
+  readonly resetWidth: () => void;
+  readonly collapseOnResize: boolean;
+  readonly sidebarRef: RefObject<HTMLElement | null>;
+  readonly innerRef: RefObject<HTMLDivElement | null>;
   readonly state: 'expanded' | 'collapsed';
 }
 

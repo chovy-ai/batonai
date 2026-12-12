@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./fonts/inter/inter.css";
 @import "./tokens.css";
+@import "katex/dist/katex.min.css";
+@import "./chat-markdown.css";
 @source "./components";
 @source "./icons";
 
@@ -420,4 +422,47 @@
 
 :where(:not(iframe))::-webkit-scrollbar-thumb:hover {
   background: var(--baton-app-scrollbar-thumb-hover);
+}
+
+/* Thread find highlights painted via CSS Custom Highlight API without altering DOM. */
+::highlight(baton-thread-find) {
+  /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element requires direct oklch fallback */
+  color: oklch(0.216164 0.028283 77.423);
+  /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element requires direct oklch fallback */
+  background-color: oklch(0.915 0.11 85);
+
+  @variant dark {
+    /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element dark foreground */
+    color: oklch(0.970151 0 0);
+    /* ui-ignore UI-COLOR-01: CSS highlight pseudo-element dark amber background */
+    background-color: oklch(0.55 0.1 85);
+  }
+}
+
+::highlight(baton-thread-find-active) {
+  /* ui-ignore UI-COLOR-01: CSS active find highlight foreground */
+  color: oklch(0.216164 0.028283 77.423);
+  /* ui-ignore UI-COLOR-01: CSS active find highlight bright amber background */
+  background-color: oklch(0.774202 0.151946 74.331);
+}
+
+@property --assistant-citation-highlight-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer base {
+  ::highlight(baton-assistant-citation) {
+    /* ui-ignore UI-COLOR-01: animated primary citation pulse tint */
+    background-color: color-mix(
+      in oklab,
+      var(--baton-primary) calc(var(--assistant-citation-highlight-opacity) * 100%),
+      transparent
+    );
+  }
+  ::highlight(baton-assistant-citation-comment) {
+    /* ui-ignore UI-COLOR-01: 45% primary tint while editing a citation comment */
+    background-color: color-mix(in oklab, var(--baton-primary) 45%, transparent);
+  }
 }

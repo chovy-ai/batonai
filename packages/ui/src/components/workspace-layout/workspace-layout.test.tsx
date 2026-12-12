@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { expect, it, vi } from 'vitest';
 import { renderUi } from '../../test-support/render-ui';
+import { WorkspaceCommandPalette } from './workspace-command-palette';
 import { WorkspaceConnectionBadge } from './workspace-connection-badge';
 import { WorkspaceRightPanel } from './workspace-right-panel';
 
@@ -46,4 +47,72 @@ it('renders WorkspaceConnectionBadge with semantic status attribute', async () =
   const badge = container.querySelector('[data-slot="workspace-connection-badge"]');
   assert(badge);
   expect(badge.getAttribute('data-status')).toBe('connected');
+});
+
+it('filters WorkspaceCommandPalette with > command mode and opens submenus', async () => {
+  const onSelectTheme = vi.fn();
+  const onOpenChange = vi.fn();
+  const { container } = await renderUi(
+    <WorkspaceCommandPalette
+      open
+      onOpenChange={onOpenChange}
+      initialQuery="> theme"
+      groups={[
+        {
+          id: 'actions',
+          label: 'Actions',
+          items: [
+            {
+              id: 'action:theme',
+              kind: 'submenu',
+              title: 'Change theme',
+              submenuTitle: 'Theme',
+              submenuGroups: [
+                {
+                  id: 'themes',
+                  label: 'Theme',
+                  items: [
+                    {
+                      id: 'theme:dark',
+                      kind: 'action',
+                      title: 'Dark',
+                      onSelect: onSelectTheme,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'recent',
+          label: 'Recent',
+          items: [
+            {
+              id: 'conv:1',
+              kind: 'conversation',
+              title: 'Theme conversation should be hidden in > mode',
+            },
+          ],
+        },
+      ]}
+      labels={{
+        placeholder: 'Search…',
+        emptyTitle: 'Empty',
+        emptyDescription: 'No results',
+        back: 'Back',
+        navigate: 'Navigate',
+        select: 'Select',
+        close: 'Close',
+      }}
+    />,
+  );
+
+  const root = container.ownerDocument;
+  const items = Array.from(
+    root.querySelectorAll<HTMLButtonElement>('[data-slot="command-palette-item"]'),
+  );
+  expect(items).toHaveLength(1);
+  expect(items[0]?.textContent).toContain('Change theme');
+  items[0]?.click();
 });

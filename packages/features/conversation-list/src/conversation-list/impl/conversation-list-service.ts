@@ -3,6 +3,7 @@ import {
   type ConversationSummary,
   type FolderProject,
   IAgentConversationDataService,
+  IConversationDraftDataService,
   IConversationPresentationDataService,
   type ListPush,
 } from '@batonai/data-service';
@@ -15,11 +16,14 @@ import type {
   IConversationListService,
 } from '../conversation-list.interface';
 import {
+  ARCHIVED_PAGE_SIZE,
   DEFAULT_PROJECT_VISIBLE_LIMIT,
   deriveConversationStatus,
   normalizeFolderProject,
 } from './conversation-list-helpers';
 import { ConversationListModel } from './conversation-list-model';
+
+const UNDO_ARCHIVE_TIMEOUT_MS = 5_000;
 
 export class ConversationListService extends Disposable implements IConversationListService {
   static readonly deps = [
@@ -27,20 +31,23 @@ export class ConversationListService extends Disposable implements IConversation
     IHostFileService,
     IConversationPresentationDataService,
     IDaemonStreamService,
+    IConversationDraftDataService,
   ] as const;
   declare readonly _serviceBrand: undefined;
   private readonly state = new ConversationListModel();
   readonly model: IConversationListModel = this.state;
   private lastListSeq = 0;
+  private undoTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly conversationData: IAgentConversationDataService,
     private readonly hostFile: IHostFileService,
     private readonly presentation: IConversationPresentationDataService,
     private readonly daemonStream: IDaemonStreamService,
+    private readonly draftData?: IConversationDraftDataService,
   ) {
     super();
-    this.restoreSectionState();
+    this.restorePresentationState();
   }
 
   start(): void {
@@ -78,6 +85,7 @@ export class ConversationListService extends Disposable implements IConversation
           }
         }
       });
+      this.refreshDraftPreviews();
     } catch (error) {
       runInAction(() => {
         this.state.error = error instanceof Error ? error.message : String(error);
@@ -89,10 +97,63 @@ export class ConversationListService extends Disposable implements IConversation
     }
   }
 
-  selectProjectFilter(projectId?: string): void {
+  selectProjectFilter(projectId?: string, multi = false): void {
     runInAction(() => {
-      this.state.selectedProjectId = projectId;
+      if (!projectId) {
+        this.state.selectedProjectIds = [];
+        return;
+      }
+      if (!multi) {
+        this.state.selectedProjectIds = [projectId];
+        return;
+      }
+      if (this.state.selectedProjectIds.includes(projectId)) {
+        this.state.selectedProjectIds = this.state.selectedProjectIds.filter(
+          (id) => id !== projectId,
+        );
+      } else {
+        this.state.selectedProjectIds = [...this.state.selectedProjectIds, projectId];
+      }
     });
+  }
+
+  clearProjectFilter(): void {
+    runInAction(() => {
+      this.state.selectedProjectIds = [];
+    });
+  }
+
+  togglePinProject(projectId: string): void {
+    const exists = this.state.pinnedProjectIds.includes(projectId);
+    const next = exists
+      ? this.state.pinnedProjectIds.filter((id) => id !== projectId)
+      : [...this.state.pinnedProjectIds, projectId];
+    runInAction(() => {
+      this.state.pinnedProjectIds = next;
+    });
+    try {
+      this.presentation.savePinnedProjects(next);
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  hideProject(projectId: string): void {
+    if (this.state.hiddenProjectIds.includes(projectId)) {
+      return;
+    }
+    const next = [...this.state.hiddenProjectIds, projectId];
+    runInAction(() => {
+      this.state.hiddenProjectIds = next;
+      this.state.selectedProjectIds = this.state.selectedProjectIds.filter(
+        (id) => id !== projectId,
+      );
+    });
+    try {
+      this.presentation.saveHiddenProjects(next);
+    } catch {
+      // Ignore storage errors.
+    }
   }
 
   setSearchQuery(query: string): void {
@@ -106,6 +167,7 @@ export class ConversationListService extends Disposable implements IConversation
       this.state.activeConversationId = selection.conversationId;
       this.state.activeDraftId = selection.draftId;
     });
+    this.refreshDraftPreviews();
   }
 
   toggleSection(sectionId: string): void {
@@ -129,16 +191,47 @@ export class ConversationListService extends Disposable implements IConversation
     });
   }
 
+  showLessInProject(projectId: string): void {
+    runInAction(() => {
+      this.state.projectLimits = {
+        ...this.state.projectLimits,
+        [projectId]: DEFAULT_PROJECT_VISIBLE_LIMIT,
+      };
+    });
+  }
+
+  showMoreArchived(): void {
+    runInAction(() => {
+      this.state.archivedVisibleLimit += ARCHIVED_PAGE_SIZE;
+    });
+  }
+
   async addProject(): Promise<FolderProject | undefined> {
     const picked = await this.hostFile.chooseDirectory();
     if (!picked) {
       return undefined;
     }
-    const rawProject = await this.conversationData.addFolderProject(picked);
+    return this.addProjectByPath(picked);
+  }
+
+  async addProjectByPath(path: string): Promise<FolderProject | undefined> {
+    const trimmed = path.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+    const rawProject = await this.conversationData.addFolderProject(trimmed);
     const project = normalizeFolderProject(rawProject);
     runInAction(() => {
       if (!this.state.projects.some((existing) => existing.id === project.id)) {
         this.state.projects = [...this.state.projects, project];
+      }
+      if (this.state.hiddenProjectIds.includes(project.id)) {
+        this.state.hiddenProjectIds = this.state.hiddenProjectIds.filter((id) => id !== project.id);
+        try {
+          this.presentation.saveHiddenProjects(this.state.hiddenProjectIds);
+        } catch {
+          // Ignore storage errors.
+        }
       }
       this.state.expandedSections = {
         ...this.state.expandedSections,
@@ -148,16 +241,30 @@ export class ConversationListService extends Disposable implements IConversation
     return project;
   }
 
+  resolveDroppedFilePath(file: File): string | undefined {
+    return this.hostFile.getPathForFile(file);
+  }
+
+  openProjectInEditor(path: string): Promise<void> {
+    return this.hostFile.openDirectoryInEditor(path);
+  }
+
   createDraft(projectId?: string): ConversationDraftItem {
-    const project = projectId
-      ? this.state.projects.find((item) => item.id === projectId)
-      : (this.state.projects.find((item) => item.isDefault) ?? this.state.projects[0]);
+    const targetProjectId = projectId ?? this.state.selectedProjectIds[0];
+    const project = targetProjectId
+      ? this.state.projects.find((item) => item.id === targetProjectId)
+      : (this.state.visibleProjects.find((item) => item.isDefault) ??
+        this.state.visibleProjects[0]);
+    const draftId = crypto.randomUUID();
+    const preview = this.readDraftPreview(draftId);
     const draft: ConversationDraftItem = {
-      draftId: crypto.randomUUID(),
+      draftId,
       projectId: project?.id,
       title: '',
       cwd: project?.path ?? '',
       createdAt: new Date().toISOString(),
+      previewText: preview.text,
+      attachmentCount: preview.fileCount,
     };
     runInAction(() => {
       this.state.drafts = [draft, ...this.state.drafts];
@@ -167,7 +274,31 @@ export class ConversationListService extends Disposable implements IConversation
     return draft;
   }
 
+  refreshDraftPreviews(): void {
+    if (!this.draftData || this.state.drafts.length === 0) {
+      return;
+    }
+    runInAction(() => {
+      this.state.drafts = this.state.drafts.map((draft) => {
+        const preview = this.readDraftPreview(draft.draftId);
+        if (preview.text === draft.previewText && preview.fileCount === draft.attachmentCount) {
+          return draft;
+        }
+        return {
+          ...draft,
+          previewText: preview.text,
+          attachmentCount: preview.fileCount,
+        };
+      });
+    });
+  }
+
   removeDraft(draftId: string): void {
+    try {
+      this.draftData?.remove(draftId);
+    } catch {
+      // Ignore draft cleanup errors.
+    }
     runInAction(() => {
       this.state.drafts = this.state.drafts.filter((draft) => draft.draftId !== draftId);
       if (this.state.activeDraftId === draftId) {
@@ -186,18 +317,55 @@ export class ConversationListService extends Disposable implements IConversation
   }
 
   async archive(conversationId: string): Promise<void> {
+    const target = this.state.conversations.find((item) => item.conversationId === conversationId);
     this.patchLocal(conversationId, { archived: true });
+    this.showUndoNotice(conversationId, target?.title ?? '');
     await this.conversationData.updateConversation(conversationId, { archived: true });
   }
 
   async restore(conversationId: string): Promise<void> {
     this.patchLocal(conversationId, { archived: false });
+    if (this.state.undoNotice?.conversationId === conversationId) {
+      this.dismissUndoNotice();
+    }
     await this.conversationData.updateConversation(conversationId, { archived: false });
+  }
+
+  async undoLastArchive(): Promise<void> {
+    const notice = this.state.undoNotice;
+    if (!notice) {
+      return;
+    }
+    this.dismissUndoNotice();
+    await this.restore(notice.conversationId);
+  }
+
+  dismissUndoNotice(): void {
+    if (this.undoTimer !== null) {
+      clearTimeout(this.undoTimer);
+      this.undoTimer = null;
+    }
+    runInAction(() => {
+      this.state.undoNotice = undefined;
+    });
   }
 
   async pin(conversationId: string, pinned: boolean): Promise<void> {
     this.patchLocal(conversationId, { pinned });
     await this.conversationData.updateConversation(conversationId, { pinned });
+  }
+
+  async fork(conversationId: string): Promise<ConversationSummary> {
+    const forked = await this.conversationData.forkConversation({
+      sourceConversationId: conversationId,
+      clientRequestId: crypto.randomUUID(),
+    });
+    runInAction(() => {
+      if (!this.state.conversations.some((item) => item.conversationId === forked.conversationId)) {
+        this.state.conversations = [forked, ...this.state.conversations];
+      }
+    });
+    return forked;
   }
 
   async remove(conversationId: string): Promise<void> {
@@ -222,6 +390,48 @@ export class ConversationListService extends Disposable implements IConversation
     return deriveConversationStatus(summary);
   }
 
+  override dispose(): void {
+    this.dismissUndoNotice();
+    super.dispose();
+  }
+
+  private showUndoNotice(conversationId: string, title: string): void {
+    if (this.undoTimer !== null) {
+      clearTimeout(this.undoTimer);
+    }
+    runInAction(() => {
+      this.state.undoNotice = {
+        id: crypto.randomUUID(),
+        conversationId,
+        title,
+      };
+    });
+    this.undoTimer = setTimeout(() => {
+      this.undoTimer = null;
+      runInAction(() => {
+        this.state.undoNotice = undefined;
+      });
+    }, UNDO_ARCHIVE_TIMEOUT_MS);
+  }
+
+  private readDraftPreview(draftId: string): { text?: string; fileCount: number } {
+    if (!this.draftData) {
+      return { fileCount: 0 };
+    }
+    try {
+      const record = this.draftData.read(draftId);
+      const rawText = record.editor?.text ?? '';
+      const firstLine = rawText
+        .split('\n')
+        .map((line) => line.trim())
+        .find((line) => line.length > 0);
+      const fileCount = (record.editor?.files.length ?? 0) + (record.editor?.paths.length ?? 0);
+      return { text: firstLine, fileCount };
+    } catch {
+      return { fileCount: 0 };
+    }
+  }
+
   private patchLocal(
     conversationId: string,
     patch: Partial<
@@ -235,9 +445,11 @@ export class ConversationListService extends Disposable implements IConversation
     });
   }
 
-  private restoreSectionState(): void {
+  private restorePresentationState(): void {
     try {
       const saved = this.presentation.readSidebarSections();
+      const pinnedProjects = this.presentation.readPinnedProjects?.() ?? [];
+      const hiddenProjects = this.presentation.readHiddenProjects?.() ?? [];
       runInAction(() => {
         if (saved.working !== undefined) {
           this.state.expandedSections.working = saved.working;
@@ -245,6 +457,8 @@ export class ConversationListService extends Disposable implements IConversation
         if (saved.archived !== undefined) {
           this.state.expandedSections.archived = saved.archived;
         }
+        this.state.pinnedProjectIds = [...pinnedProjects];
+        this.state.hiddenProjectIds = [...hiddenProjects];
       });
     } catch {
       // Ignore storage read errors and use defaults.

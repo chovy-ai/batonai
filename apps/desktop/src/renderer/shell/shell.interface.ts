@@ -13,6 +13,8 @@ export interface IShellModel {
   readonly rightPanelMaximized: boolean;
   readonly detailsPanelOpen: boolean;
   readonly commandPaletteOpen: boolean;
+  readonly jumpHintsVisible: boolean;
+  readonly renamingConversationId?: string;
   readonly daemonStatus: DaemonStreamStatus;
 }
 
@@ -36,6 +38,8 @@ export interface IShellService extends BrandedService {
   setDetailsPanelOpen(open: boolean): void;
   toggleDetailsPanel(): void;
   setCommandPaletteOpen(open: boolean): void;
+  setJumpHintsVisible(visible: boolean): void;
+  requestRenameConversation(conversationId?: string): void;
 }
 
 export const IShellService = createServiceId<IShellService>()('shellService');

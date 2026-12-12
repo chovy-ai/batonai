@@ -1,65 +1,76 @@
-import { type MouseEvent, memo, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check, ChevronDown, ChevronUp, Copy, File, Folder } from '../../icons';
+import { useTallEnoughToFold } from '../../hooks/use-tall-enough-to-fold';
+import { ChevronDown, ChevronUp, Redo2 } from '../../icons';
 import { cn } from '../../lib/cn';
-import { Badge } from '../badge/badge';
 import { Button } from '../button/button';
-import { Image } from '../image/image';
+import { AssistantCitationEmbed } from '../citation/assistant-citation-embed';
+import type { AssistantCitation } from '../citation/assistant-citation-types';
+import { ResponseReplyCard } from '../citation/response-reply-card';
+import { MarkdownContent } from '../markdown/markdown-content';
+import { findRevealRef } from '../markdown/markdown-find-context';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import {
+  type UserMessageAttachment,
+  UserMessageAttachments,
+  type UserMessageBubbleProps,
+  type UserMessagePathRef,
+} from './user-message-attachments';
+import { UserMessageFooter } from './user-message-footer';
+import { UserMessageMedia } from './user-message-media';
 
-export interface UserMessageAttachment {
-  readonly id: string;
-  readonly name: string;
-  readonly isImage: boolean;
-  readonly url?: string;
-}
+export type { UserMessageAttachment, UserMessageBubbleProps, UserMessagePathRef };
 
-export interface UserMessagePathRef {
-  readonly path: string;
-  readonly kind: 'file' | 'directory';
-}
-
-export interface UserMessageBubbleProps {
-  readonly text: string;
-  readonly attachments?: readonly UserMessageAttachment[];
-  readonly paths?: readonly UserMessagePathRef[];
-  readonly steered?: boolean;
-  readonly steeredLabel?: string;
-  readonly copyLabel?: string;
-  readonly copiedLabel?: string;
-  readonly expandLabel?: string;
-  readonly collapseLabel?: string;
-  readonly timestamp?: string;
-  readonly highlighted?: boolean;
-  readonly onPreviewImage?: (src: string, alt?: string) => void;
-  readonly onCopy?: (text: string) => void;
-}
-
-const FOLD_CHAR_LIMIT = 650;
-const FOLD_LINE_LIMIT = 10;
 const EMPTY_ATTACHMENTS: readonly UserMessageAttachment[] = [];
 const EMPTY_PATHS: readonly UserMessagePathRef[] = [];
+const EMPTY_CITATIONS: readonly AssistantCitation[] = [];
+
+const FOLD_MASK_STYLE = {
+  maskImage: 'linear-gradient(to bottom, black calc(100% - 1.75rem), transparent)',
+  WebkitMaskImage: 'linear-gradient(to bottom, black calc(100% - 1.75rem), transparent)',
+} as const;
 
 export const UserMessageBubble = memo(function UserMessageBubble({
   text,
   attachments = EMPTY_ATTACHMENTS,
   paths = EMPTY_PATHS,
+  citations = EMPTY_CITATIONS,
+  replyRecord,
+  cwd,
   steered = false,
-  steeredLabel = 'Steered',
+  steeredLabel = 'Steer',
+  steeredTooltip = 'Sent while the assistant was running to steer the current turn',
+  groupedWithPrevious = false,
+  groupedWithNext = false,
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
-  expandLabel = 'Show more',
+  expandLabel = 'Show full message',
   collapseLabel = 'Show less',
   timestamp,
+  fullTimestamp,
   highlighted = false,
+  onOpenLink,
   onPreviewImage,
+  onJumpToCitation,
   onCopy,
 }: UserMessageBubbleProps) {
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const tallEnough = useTallEnoughToFold(contentRef);
 
   const trimmed = text.trim();
-  const lineCount = trimmed ? trimmed.split('\n').length : 0;
-  const foldable = trimmed.length > FOLD_CHAR_LIMIT || lineCount > FOLD_LINE_LIMIT;
+  const imageItems = useMemo(
+    () =>
+      attachments
+        .filter((f): f is UserMessageAttachment & { url: string } => Boolean(f.isImage && f.url))
+        .map((f) => ({ id: f.id, name: f.name, url: f.url })),
+    [attachments],
+  );
+  const nonImageFiles = useMemo(
+    () => attachments.filter((f) => !(f.isImage && f.url)),
+    [attachments],
+  );
 
   const handleCopy = usePersistCallback(() => {
     if (onCopy) {
@@ -68,118 +79,103 @@ export const UserMessageBubble = memo(function UserMessageBubble({
       void navigator.clipboard?.writeText(trimmed);
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    window.setTimeout(() => setCopied(false), 1200);
   });
 
   const handleToggleExpand = usePersistCallback(() => setExpanded((prev) => !prev));
-
-  const handleImageClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const src = event.currentTarget.dataset.src;
-    const alt = event.currentTarget.dataset.alt;
-    if (src && onPreviewImage) {
-      onPreviewImage(src, alt);
-    }
-  });
+  const handleRevealForFind = usePersistCallback(() => setExpanded(true));
+  const foldRevealRef = useMemo(() => findRevealRef(handleRevealForFind), []);
+  const isFolded = tallEnough && !expanded;
 
   return (
-    <div data-slot="user-message-bubble" className="group/user flex flex-col items-end gap-1">
+    <div
+      data-slot="user-message-bubble"
+      data-thread-find-text="true"
+      className={cn('group/user flex flex-col items-end gap-1', groupedWithNext && 'pb-0.5')}
+    >
+      <UserMessageMedia images={imageItems} onPreviewImage={onPreviewImage} />
+
       <div
+        ref={foldRevealRef}
+        data-thread-find-fold={isFolded ? 'true' : undefined}
         className={cn(
           'max-w-[85%] rounded-2xl bg-message px-3.5 py-2.5 text-sm leading-relaxed text-message-foreground',
+          groupedWithPrevious && 'rounded-tr-md',
+          groupedWithNext && 'rounded-br-md',
           highlighted && 'ring-2 ring-ring',
         )}
       >
         {steered ? (
-          <div className="mb-1">
-            <Badge variant="outline" size="sm">
-              {steeredLabel}
-            </Badge>
-          </div>
-        ) : null}
-
-        {attachments.length > 0 ? (
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {attachments.map((file) =>
-              file.isImage && file.url ? (
-                <button
-                  key={file.id}
-                  type="button"
-                  data-src={file.url}
-                  data-alt={file.name}
-                  onClick={handleImageClick}
-                  className="cursor-zoom-in overflow-hidden rounded-lg border border-border/70"
-                >
-                  <Image src={file.url} alt={file.name} className="size-16 object-cover" />
-                </button>
-              ) : (
-                <span
-                  key={file.id}
-                  className="inline-flex items-center gap-1 rounded-md bg-background/70 px-2 py-0.5 text-2xs"
-                >
-                  <File className="size-3 text-muted-foreground" aria-hidden />
-                  <span className="max-w-40 truncate">{file.name}</span>
-                </span>
-              ),
-            )}
-          </div>
-        ) : null}
-
-        {paths.length > 0 ? (
-          <div className="mb-2 flex flex-wrap gap-1">
-            {paths.map((item) => (
-              <span
-                key={item.path}
-                className="inline-flex items-center gap-1 rounded-md bg-background/70 px-1.5 py-0.5 font-mono text-2xs text-muted-foreground"
-              >
-                {item.kind === 'directory' ? (
-                  <Folder className="size-3" aria-hidden />
-                ) : (
-                  <File className="size-3" aria-hidden />
-                )}
-                <span className="max-w-48 truncate">{item.path}</span>
+          <div className="mb-1.5 flex items-center">
+            <SharedTooltipTrigger label={steeredTooltip}>
+              <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/50 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+                <Redo2 className="size-3" aria-hidden />
+                <span>{steeredLabel}</span>
               </span>
-            ))}
+            </SharedTooltipTrigger>
           </div>
         ) : null}
+
+        {replyRecord ? (
+          <ResponseReplyCard
+            record={replyRecord}
+            leading
+            trailing={!trimmed && citations.length === 0}
+            onJumpToSource={onJumpToCitation}
+          />
+        ) : null}
+
+        {citations.map((citation, idx) => (
+          <AssistantCitationEmbed
+            key={citation.id}
+            citation={citation}
+            leading={idx === 0 && !replyRecord}
+            trailing={idx === citations.length - 1 && !trimmed}
+            onJumpToSource={onJumpToCitation}
+          />
+        ))}
+
+        <UserMessageAttachments files={nonImageFiles} paths={paths} />
 
         {trimmed ? (
           <div
-            className={cn(
-              'whitespace-pre-wrap break-words',
-              foldable && !expanded && 'line-clamp-8',
-            )}
+            ref={contentRef}
+            style={isFolded ? FOLD_MASK_STYLE : undefined}
+            className={cn(isFolded && 'max-h-44 overflow-hidden')}
           >
-            {trimmed}
+            <MarkdownContent
+              text={trimmed}
+              allowRawHtml={false}
+              cwd={cwd}
+              onOpenLink={onOpenLink}
+              onPreviewImage={onPreviewImage}
+              className="user-message-markdown text-message-foreground"
+            />
           </div>
         ) : null}
 
-        {foldable ? (
-          <button
-            type="button"
-            onClick={handleToggleExpand}
-            className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {expanded ? (
-              <ChevronUp className="size-3.5" aria-hidden />
-            ) : (
-              <ChevronDown className="size-3.5" aria-hidden />
-            )}
-            <span>{expanded ? collapseLabel : expandLabel}</span>
-          </button>
+        {tallEnough ? (
+          <div className="mt-1 flex justify-end">
+            <Button variant="ghost-muted" size="xs" onClick={handleToggleExpand}>
+              {expanded ? (
+                <ChevronUp className="size-3.5" aria-hidden />
+              ) : (
+                <ChevronDown className="size-3.5" aria-hidden />
+              )}
+              <span>{expanded ? collapseLabel : expandLabel}</span>
+            </Button>
+          </div>
         ) : null}
       </div>
 
-      <div className="flex items-center gap-1.5 text-xs tabular-nums opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover/user:opacity-100">
-        {timestamp ? <span className="text-muted-foreground">{timestamp}</span> : null}
-        <Button
-          variant="ghost-muted"
-          size="icon-xs"
-          aria-label={copied ? copiedLabel : copyLabel}
-          onClick={handleCopy}
-        >
-          {copied ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
-        </Button>
-      </div>
+      <UserMessageFooter
+        timestamp={timestamp}
+        fullTimestamp={fullTimestamp}
+        copied={copied}
+        copyLabel={copyLabel}
+        copiedLabel={copiedLabel}
+        onCopy={handleCopy}
+      />
     </div>
   );
 });

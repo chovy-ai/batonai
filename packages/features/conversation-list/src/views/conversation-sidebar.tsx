@@ -1,56 +1,105 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  ConversationSidebarGroup,
-  ConversationSidebarRow,
-  ConversationSidebarShell,
-} from '@batonai/ui/components';
+import { useLocale, usePersistCallback } from '@batonai/ui';
+import { ConversationSidebarShell } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { IConversationListService } from '../conversation-list/conversation-list.interface';
-import { conversationListMessages } from './conversation-list-i18n';
-import { ConversationSidebarRows } from './conversation-sidebar-rows';
+import {
+  buildJumpIndexMap,
+  formatCompactRelativeTime,
+  useSharedMinuteTick,
+  useSharedSecondTick,
+} from './conversation-sidebar-format';
+import { useConversationSidebarLabels } from './conversation-sidebar-labels';
+import { ConversationSidebarSections } from './conversation-sidebar-sections';
 
 export interface ConversationSidebarProps {
+  readonly showJumpHints?: boolean;
+  readonly renameRequestId?: string;
+  readonly onRenameRequestHandled?: () => void;
   readonly onOpenConversation: (conversationId: string) => void;
   readonly onOpenDraft: (draftId: string) => void;
 }
 
 export const ConversationSidebar = observer(function ConversationSidebar({
+  showJumpHints = false,
+  renameRequestId,
+  onRenameRequestHandled,
   onOpenConversation,
   onOpenDraft,
 }: ConversationSidebarProps) {
   const list = useService(IConversationListService);
-  const t = useTranslator(conversationListMessages);
+  const locale = useLocale();
+  const { t, shellLabels, rowLabels } = useConversationSidebarLabels();
   const { model } = list;
 
-  const shellLabels = useMemo(
-    () => ({
-      newConversation: t('newConversation'),
-      addProject: t('addProject'),
-      searchPlaceholder: t('searchPlaceholder'),
-      clearSearch: t('clearSearch'),
-      filterProjects: t('filterProjects'),
-      allProjects: t('allProjects'),
-    }),
-    [t],
+  const [deleteTargetId, setDeleteTargetId] = useState<string | undefined>(undefined);
+  const hasRunning = model.conversations.some(
+    (item) => item.status === 'running' && !item.archived,
   );
-  const rowLabels = useMemo(
-    () => ({
-      actions: t('actions'),
-      pin: t('pin'),
-      unpin: t('unpin'),
-      rename: t('rename'),
-      archive: t('archive'),
-      restore: t('restore'),
-      remove: t('remove'),
-      untitled: t('untitled'),
-    }),
-    [t],
-  );
-  const projectOptions = useMemo(
-    () => model.projects.map((p) => ({ id: p.id, title: p.title })),
+  const minuteNow = useSharedMinuteTick();
+  const secondNow = useSharedSecondTick(hasRunning);
+
+  const projectById = useMemo(
+    () => new Map(model.projects.map((project) => [project.id, project])),
     [model.projects],
+  );
+  const projectOptions = useMemo(() => {
+    const pinnedSet = new Set(model.pinnedProjectIds);
+    return model.visibleProjects.map((project) => ({
+      id: project.id,
+      title: project.title,
+      iconDataUrl: project.iconDataUrl,
+      pinned: pinnedSet.has(project.id),
+    }));
+  }, [model.pinnedProjectIds, model.visibleProjects]);
+  const jumpIndexById = useMemo(
+    () => buildJumpIndexMap(model.visibleNavigationItems),
+    [model.visibleNavigationItems],
+  );
+  const draftViews = useMemo(
+    () =>
+      model.drafts.map((draft) => {
+        const project = draft.projectId ? projectById.get(draft.projectId) : undefined;
+        const preview =
+          draft.previewText ||
+          (draft.attachmentCount
+            ? t('draftAttachments', { count: draft.attachmentCount })
+            : undefined);
+        return {
+          draftId: draft.draftId,
+          projectTitle: project?.title,
+          projectIconDataUrl: project?.iconDataUrl,
+          preview,
+          active: model.activeDraftId === draft.draftId,
+          jumpIndex: jumpIndexById.get(draft.draftId),
+        };
+      }),
+    [jumpIndexById, model.activeDraftId, model.drafts, projectById, t],
+  );
+  const searchResultItems = useMemo(
+    () =>
+      model.searchResults.map((result) => ({
+        id: result.conversation.conversationId,
+        title: result.conversation.title,
+        projectTitle: result.projectTitle,
+        projectIconDataUrl: result.projectIconDataUrl,
+        matchLabel:
+          result.matchField === 'preview'
+            ? t('matchPreview')
+            : result.matchField === 'cwd'
+              ? t('matchCwd')
+              : undefined,
+        matchSnippet: result.matchSnippet,
+        timestamp: formatCompactRelativeTime(
+          result.conversation.lastTurnSentAt ?? result.conversation.updatedAt,
+          minuteNow,
+          locale,
+        ),
+        archived: result.conversation.archived,
+        active: model.activeConversationId === result.conversation.conversationId,
+      })),
+    [locale, minuteNow, model.activeConversationId, model.searchResults, t],
   );
 
   const handleSelectConversation = usePersistCallback((conversationId: string) => {
@@ -62,136 +111,89 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     list.setActiveSelection({ draftId });
     onOpenDraft(draftId);
   });
-  const handleNewConversation = usePersistCallback(() => {
-    onOpenDraft(list.createDraft(model.selectedProjectId).draftId);
-  });
+  const handleDiscardDraft = usePersistCallback((draftId: string) => list.removeDraft(draftId));
+  const handleNewConversation = usePersistCallback(() =>
+    onOpenDraft(list.createDraft(model.selectedProjectIds[0]).draftId),
+  );
   const handleNewInProject = usePersistCallback((sectionId: string) => {
     const projectId = sectionId.replace(/^project:/, '');
     onOpenDraft(list.createDraft(projectId === '__unassigned__' ? undefined : projectId).draftId);
   });
   const handleAddProject = usePersistCallback(() => void list.addProject());
-  const handleSearchChange = usePersistCallback((q: string) => list.setSearchQuery(q));
-  const handleSelectProjectFilter = usePersistCallback((id?: string) =>
-    list.selectProjectFilter(id),
+  const handleSearchChange = usePersistCallback((query: string) => list.setSearchQuery(query));
+  const handleSelectProjectFilter = usePersistCallback((id?: string, multi?: boolean) =>
+    list.selectProjectFilter(id, Boolean(multi)),
   );
-  const handleToggleSection = usePersistCallback((id: string) => list.toggleSection(id));
-  const handleShowMore = usePersistCallback((id: string) =>
-    list.showMoreInProject(id.replace(/^project:/, '')),
+  const handleTogglePinProject = usePersistCallback((id: string) => list.togglePinProject(id));
+  const handleDropFolderFiles = usePersistCallback((files: readonly File[]) => {
+    for (const file of files) {
+      const path = list.resolveDroppedFilePath(file);
+      if (path) {
+        void list.addProjectByPath(path);
+      }
+    }
+  });
+  const handleDeleteOpenChange = usePersistCallback((open: boolean) => {
+    if (!open) {
+      setDeleteTargetId(undefined);
+    }
+  });
+  const handleConfirmDelete = usePersistCallback(() => {
+    if (deleteTargetId) {
+      const id = deleteTargetId;
+      setDeleteTargetId(undefined);
+      void list.remove(id);
+    }
+  });
+
+  const deleteTarget = deleteTargetId
+    ? model.conversations.find((item) => item.conversationId === deleteTargetId)
+    : undefined;
+  const deleteDialog = useMemo(
+    () => ({
+      open: deleteTargetId !== undefined,
+      title: t('deleteTitle'),
+      description: t('deleteDescription', { title: deleteTarget?.title.trim() || t('untitled') }),
+      cancelLabel: t('cancel'),
+      confirmLabel: t('confirmDelete'),
+      onOpenChange: handleDeleteOpenChange,
+      onConfirm: handleConfirmDelete,
+    }),
+    [deleteTarget?.title, deleteTargetId, t],
   );
-  const handleRemoveDraft = usePersistCallback((draftId: string) => list.removeDraft(draftId));
-  const isEmpty =
-    model.drafts.length === 0 &&
-    model.pinnedConversations.length === 0 &&
-    model.runningConversations.length === 0 &&
-    model.projectGroups.length === 0;
 
   return (
     <ConversationSidebarShell
       searchQuery={model.searchQuery}
       projects={projectOptions}
-      selectedProjectId={model.selectedProjectId}
+      selectedProjectIds={model.selectedProjectIds}
+      searchResults={searchResultItems}
+      drafts={draftViews}
+      showJumpHints={showJumpHints}
+      deleteDialog={deleteDialog}
       labels={shellLabels}
       onSearchChange={handleSearchChange}
+      onSelectSearchResult={handleSelectConversation}
       onSelectProjectFilter={handleSelectProjectFilter}
+      onTogglePinProject={handleTogglePinProject}
       onAddProject={handleAddProject}
       onNewConversation={handleNewConversation}
+      onSelectDraft={handleSelectDraft}
+      onDiscardDraft={handleDiscardDraft}
+      onDropFolderFiles={handleDropFolderFiles}
     >
-      {model.drafts.length > 0 ? (
-        <ConversationSidebarGroup
-          id="drafts"
-          label={t('draftsSection')}
-          count={model.drafts.length}
-          expanded={model.expandedSections.drafts ?? true}
-          onToggle={handleToggleSection}
-        >
-          {model.drafts.map((draft) => (
-            <ConversationSidebarRow
-              key={draft.draftId}
-              id={draft.draftId}
-              title={draft.title}
-              status="ready"
-              active={model.activeDraftId === draft.draftId}
-              isDraft
-              labels={rowLabels}
-              onSelect={handleSelectDraft}
-              onRemove={handleRemoveDraft}
-            />
-          ))}
-        </ConversationSidebarGroup>
-      ) : null}
-      {model.pinnedConversations.length > 0 ? (
-        <ConversationSidebarGroup
-          id="pinned"
-          label={t('pinnedSection')}
-          count={model.pinnedConversations.length}
-          expanded={model.expandedSections.pinned ?? true}
-          onToggle={handleToggleSection}
-        >
-          <ConversationSidebarRows
-            items={model.pinnedConversations}
-            rowLabels={rowLabels}
-            onSelectConversation={handleSelectConversation}
-          />
-        </ConversationSidebarGroup>
-      ) : null}
-      {model.runningConversations.length > 0 ? (
-        <ConversationSidebarGroup
-          id="working"
-          label={t('runningSection')}
-          count={model.runningConversations.length}
-          expanded={model.expandedSections.working ?? true}
-          onToggle={handleToggleSection}
-        >
-          <ConversationSidebarRows
-            items={model.runningConversations}
-            rowLabels={rowLabels}
-            onSelectConversation={handleSelectConversation}
-          />
-        </ConversationSidebarGroup>
-      ) : null}
-      {model.projectGroups.map((group) => (
-        <ConversationSidebarGroup
-          key={group.project.id}
-          id={`project:${group.project.id}`}
-          label={group.project.title}
-          count={group.totalCount}
-          expanded={model.expandedSections[`project:${group.project.id}`] ?? true}
-          showFolderIcon
-          hiddenCount={group.hiddenCount}
-          showMoreLabel={t('showMore', { count: group.hiddenCount })}
-          addLabel={t('newInProject')}
-          onToggle={handleToggleSection}
-          onAdd={handleNewInProject}
-          onShowMore={handleShowMore}
-        >
-          <ConversationSidebarRows
-            items={group.conversations}
-            rowLabels={rowLabels}
-            onSelectConversation={handleSelectConversation}
-          />
-        </ConversationSidebarGroup>
-      ))}
-      {isEmpty ? (
-        <div className="px-3 py-6 text-center text-xs text-sidebar-muted-foreground/80">
-          {t('empty')}
-        </div>
-      ) : null}
-      {model.archivedConversations.length > 0 ? (
-        <ConversationSidebarGroup
-          id="archived"
-          label={t('archivedSection')}
-          count={model.archivedConversations.length}
-          expanded={model.expandedSections.archived ?? false}
-          onToggle={handleToggleSection}
-          className="mt-auto pt-2"
-        >
-          <ConversationSidebarRows
-            items={model.archivedConversations}
-            rowLabels={rowLabels}
-            onSelectConversation={handleSelectConversation}
-          />
-        </ConversationSidebarGroup>
-      ) : null}
+      <ConversationSidebarSections
+        rowLabels={rowLabels}
+        minuteNow={minuteNow}
+        secondNow={secondNow}
+        jumpIndexById={jumpIndexById}
+        showJumpHints={showJumpHints}
+        renameRequestId={renameRequestId}
+        onRenameRequestHandled={onRenameRequestHandled}
+        onSelectConversation={handleSelectConversation}
+        onNewInProject={handleNewInProject}
+        onRequestDelete={setDeleteTargetId}
+      />
     </ConversationSidebarShell>
   );
 });

@@ -40,6 +40,40 @@ export { InlineButton } from './components/button/inline-button';
 export { Calendar } from './components/calendar/calendar';
 export { Checkbox } from './components/checkbox/checkbox';
 export { CheckboxMark } from './components/checkbox/checkbox-mark';
+export {
+  AssistantCitationChip,
+  type AssistantCitationChipProps,
+} from './components/citation/assistant-citation-chip';
+export {
+  AssistantCitationCommentEditor,
+  type AssistantCitationCommentEditorProps,
+} from './components/citation/assistant-citation-comment-editor';
+export {
+  AssistantCitationEmbed,
+  type AssistantCitationEmbedProps,
+} from './components/citation/assistant-citation-embed';
+export {
+  observeAssistantCitationCommentSource,
+  triggerAssistantCitationPulse,
+} from './components/citation/assistant-citation-source';
+export {
+  ASSISTANT_CITATION_CONTEXT_LENGTH,
+  ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
+  ASSISTANT_CITATION_MAX_TEXT_LENGTH,
+  type AssistantCitation,
+  type AssistantCitationSourceAnchor,
+  assistantCitationLabel,
+  formatCitationsForPrompt,
+  type ResponseContextRecord,
+} from './components/citation/assistant-citation-types';
+export {
+  AssistantSelectionToolbar,
+  type AssistantSelectionToolbarProps,
+} from './components/citation/assistant-selection-toolbar';
+export {
+  ResponseReplyCard,
+  type ResponseReplyCardProps,
+} from './components/citation/response-reply-card';
 export { Collapsible } from './components/collapsible/collapsible';
 export {
   CollapsiblePanel,
@@ -112,6 +146,24 @@ export {
   type DraftHeroHeadlineProps,
   type DraftHeroProjectOption,
 } from './components/composer/draft-hero-headline';
+export {
+  ContextChip,
+  type ContextChipProps,
+} from './components/context-chip/context-chip';
+export {
+  ContextChipAction,
+  type ContextChipActionProps,
+} from './components/context-chip/context-chip-action';
+export {
+  ContextChipLabel,
+  type ContextChipLabelProps,
+} from './components/context-chip/context-chip-label';
+export {
+  type ContextChipKind,
+  type ContextChipShape,
+  type ContextChipState,
+  contextChipVariants,
+} from './components/context-chip/context-chip-variants';
 export {
   ConversationDetailsPanel,
   type ConversationDetailsPanelLabels,
@@ -197,6 +249,7 @@ export { Kbd } from './components/kbd/kbd';
 export { KbdGroup } from './components/kbd/kbd-group';
 export { Label } from './components/label/label';
 export { Link, type LinkProps } from './components/link/link';
+export { MarkdownBlockquote } from './components/markdown/markdown-blockquote';
 export {
   MarkdownCodeBlock,
   type MarkdownCodeBlockProps,
@@ -205,6 +258,13 @@ export {
   MarkdownContent,
   type MarkdownContentProps,
 } from './components/markdown/markdown-content';
+export { MarkdownDetails } from './components/markdown/markdown-details';
+export { MarkdownExternalLink } from './components/markdown/markdown-external-link';
+export { MarkdownFileLink } from './components/markdown/markdown-file-link';
+export { findRevealRef, MarkdownFindContext } from './components/markdown/markdown-find-context';
+export { MarkdownImage } from './components/markdown/markdown-image';
+export { MarkdownMermaidBlock } from './components/markdown/markdown-mermaid-block';
+export { MarkdownTable } from './components/markdown/markdown-table';
 export { Menu, Menu as DropdownMenu } from './components/menu/menu';
 export {
   MenuCheckboxItem,
@@ -250,14 +310,25 @@ export { MenuTrigger, MenuTrigger as DropdownMenuTrigger } from './components/me
 export {
   AssistantMessageRow,
   type AssistantMessageRowProps,
+  type AssistantMessageStatus,
 } from './components/message/assistant-message-row';
-export { ImageLightbox, type ImageLightboxProps } from './components/message/image-lightbox';
+export {
+  ImageLightbox,
+  type ImageLightboxItem,
+  type ImageLightboxProps,
+} from './components/message/image-lightbox';
+export { formatDayAwareTime, formatFullTimestamp } from './components/message/message-time';
 export {
   type UserMessageAttachment,
   UserMessageBubble,
   type UserMessageBubbleProps,
   type UserMessagePathRef,
 } from './components/message/user-message-bubble';
+export {
+  ZoomableImage,
+  type ZoomableImageHandle,
+  type ZoomableImageProps,
+} from './components/message/zoomable-image';
 export { MiddleTruncate } from './components/middle-truncate/middle-truncate';
 export { splitForMiddleTruncate } from './components/middle-truncate/split-for-middle-truncate';
 export {
@@ -361,15 +432,26 @@ export {
   type TimelineFindBarProps,
 } from './components/timeline/timeline-find-bar';
 export {
+  TimelineMinimap,
+  type TimelineMinimapProps,
+} from './components/timeline/timeline-minimap';
+export type { TimelineMinimapItem } from './components/timeline/timeline-minimap-logic';
+export {
   TimelineNavigator,
   type TimelineNavigatorItem,
   type TimelineNavigatorProps,
 } from './components/timeline/timeline-navigator';
 export {
   TimelineViewport,
+  type TimelineViewportHandle,
   type TimelineViewportLabels,
   type TimelineViewportProps,
+  type TimelineViewportVisibleRange,
 } from './components/timeline/timeline-viewport';
+export {
+  type ActiveFindTarget,
+  useThreadFindHighlights,
+} from './components/timeline/use-thread-find-highlights';
 export {
   ANCHORED_COPY_TOAST_TIMEOUT_MS,
   showAnchoredCopyErrorToast,

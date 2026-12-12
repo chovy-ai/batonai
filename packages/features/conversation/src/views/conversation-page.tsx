@@ -1,12 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
 import {
   SessionComposer,
-  type SessionComposerSubmitPayload,
   SessionEntryView,
   SessionQueueView,
   SessionTimeline,
 } from '@batonai/session-base/views';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useTranslator } from '@batonai/ui';
 import {
   Button,
   ConversationHeader,
@@ -15,13 +14,14 @@ import {
 } from '@batonai/ui/components';
 import { Bot } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { ConversationContextStrip } from './conversation-context-strip';
 import { ConversationDetailsView } from './conversation-details-view';
 import { ConversationDraftHero } from './conversation-draft-hero';
 import { conversationMessages } from './conversation-i18n';
 import { ConversationModelControls } from './conversation-model-controls';
+import { useConversationPageActions } from './use-conversation-page-actions';
 
 const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
@@ -56,15 +56,8 @@ export const ConversationPage = observer(function ConversationPage({
 }: ConversationPageProps) {
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
-  const [previewImage, setPreviewImage] = useState<{ src: string; alt?: string } | undefined>();
   const { model } = conversation;
-  useEffect(() => {
-    if (conversationId) {
-      void conversation.openConversation(conversationId);
-    } else {
-      void conversation.openDraft(draftId ?? 'default');
-    }
-  }, [conversation, conversationId, draftId]);
+
   const headerLabels = useMemo(
     () => ({
       untitled: t('untitled'),
@@ -77,33 +70,22 @@ export const ConversationPage = observer(function ConversationPage({
     }),
     [t],
   );
-
   const activeProject = useMemo(
     () => projects.find((item) => item.path === model.cwd),
     [model.cwd, projects],
   );
-  const handleRename = usePersistCallback((title: string) => void conversation.rename(title));
-  const handleFork = usePersistCallback((turnId?: string) => {
-    void conversation.fork(turnId).then((forked) => {
-      if (forked) {
-        onNavigateConversation(forked.conversationId);
-      }
-    });
+
+  const actions = useConversationPageActions({
+    conversation,
+    conversationId,
+    draftId,
+    activeProject,
+    rightPanelOpen,
+    onAddProject,
+    onNewInProject,
+    onToggleRightPanel,
+    onNavigateConversation,
   });
-  const handleCompact = usePersistCallback(() => void conversation.compact());
-  const handleNewInProject = usePersistCallback(() => onNewInProject?.(activeProject?.id));
-  const handleAddProject = usePersistCallback(() => onAddProject?.());
-  const handleSubmitDraft = usePersistCallback((payload: SessionComposerSubmitPayload) => {
-    void conversation.submitDraft(payload).then((created) => {
-      if (created) {
-        onNavigateConversation(created.conversationId);
-      }
-    });
-  });
-  const handlePreviewImage = usePersistCallback((src: string, alt?: string) =>
-    setPreviewImage({ src, alt }),
-  );
-  const handleClosePreview = usePersistCallback(() => setPreviewImage(undefined));
 
   const sessionKey = model.sessionKey;
   const renderEntry = useMemo(
@@ -120,13 +102,23 @@ export const ConversationPage = observer(function ConversationPage({
             entry={entry}
             highlighted={highlighted}
             isLatest={isLatest}
-            onPreviewImage={handlePreviewImage}
+            onOpenLink={actions.handleOpenLink}
+            onPreviewImage={actions.handlePreviewImage}
             onInspectSubagent={onOpenSubtasksPanel}
-            onForkTurn={handleFork}
+            onForkTurn={actions.handleFork}
+            onJumpToCitation={actions.handleJumpToCitation}
           />
         ) : null,
-    [onOpenSubtasksPanel, sessionKey],
+    [
+      actions.handleFork,
+      actions.handleJumpToCitation,
+      actions.handleOpenLink,
+      actions.handlePreviewImage,
+      onOpenSubtasksPanel,
+      sessionKey,
+    ],
   );
+
   const isConversation = model.mode === 'conversation' && Boolean(sessionKey);
   const breadcrumbProject = activeProject?.title ?? model.cwd?.split(/[\\/]/).filter(Boolean).pop();
 
@@ -141,10 +133,10 @@ export const ConversationPage = observer(function ConversationPage({
         rightPanelOpen={rightPanelOpen}
         leadingSlot={headerLeadingSlot}
         labels={headerLabels}
-        onNewInProject={onNewInProject ? handleNewInProject : undefined}
-        onRename={handleRename}
-        onFork={handleFork}
-        onCompact={handleCompact}
+        onNewInProject={onNewInProject ? actions.handleNewInProject : undefined}
+        onRename={actions.handleRename}
+        onFork={actions.handleFork}
+        onCompact={actions.handleCompact}
         onToggleDetails={onToggleDetails}
         onToggleRightPanel={onToggleRightPanel}
       />
@@ -165,12 +157,19 @@ export const ConversationPage = observer(function ConversationPage({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {isConversation && sessionKey ? (
             <>
-              <SessionTimeline sessionKey={sessionKey} renderEntry={renderEntry} />
+              <SessionTimeline
+                sessionKey={sessionKey}
+                renderEntry={renderEntry}
+                jumpToCitationRef={actions.jumpToCitationRef}
+                onCiteSelection={actions.handleCiteSelection}
+              />
               <div className="shrink-0 px-4 pb-3">
                 <SessionQueueView sessionKey={sessionKey} />
                 <SessionComposer
                   sessionKey={sessionKey}
                   cwd={model.cwd}
+                  citationAnchor={actions.citationAnchor}
+                  onJumpToCitation={actions.handleJumpToCitation}
                   leadingControls={<ConversationModelControls />}
                   contextStrip={<ConversationContextStrip />}
                 />
@@ -180,18 +179,21 @@ export const ConversationPage = observer(function ConversationPage({
             <ConversationDraftHero
               sessionKey={sessionKey}
               projects={projects}
-              onAddProject={handleAddProject}
-              onSubmitDraft={handleSubmitDraft}
+              onAddProject={actions.handleAddProject}
+              onSubmitDraft={actions.handleSubmitDraft}
             />
           )}
         </div>
-
         {detailsOpen && isConversation ? (
           <ConversationDetailsView onOpenSubtasks={onOpenSubtasksPanel} />
         ) : null}
       </div>
 
-      <ImageLightbox src={previewImage?.src} alt={previewImage?.alt} onClose={handleClosePreview} />
+      <ImageLightbox
+        images={actions.lightbox?.images}
+        initialIndex={actions.lightbox?.index ?? 0}
+        onClose={actions.handleClosePreview}
+      />
     </div>
   );
 });

@@ -1,0 +1,127 @@
+import { usePersistCallback } from '@batonai/ui';
+import {
+  type AssistantCitation,
+  type AssistantCitationSourceAnchor,
+  type TimelineMinimapItem,
+  type TimelineViewportHandle,
+  triggerAssistantCitationPulse,
+} from '@batonai/ui/components';
+import { type RefObject, useEffect } from 'react';
+import type { ISessionBaseService, TimelineEntry } from '../session-base/session-base.interface';
+
+export function buildMinimapItems(
+  entries: readonly TimelineEntry[],
+): readonly TimelineMinimapItem[] {
+  const result: TimelineMinimapItem[] = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i];
+    if (entry?.kind !== 'user_message') {
+      continue;
+    }
+    let assistantText: string | undefined;
+    for (let j = i + 1; j < entries.length; j += 1) {
+      const next = entries[j];
+      if (next?.kind === 'user_message') {
+        break;
+      }
+      if (next?.kind === 'assistant_text' && next.item.text?.trim()) {
+        assistantText = next.item.text.trim();
+      }
+    }
+    result.push({ id: entry.id, rowIndex: i, userText: entry.message.text.trim(), assistantText });
+  }
+  return result;
+}
+
+export interface UseSessionTimelineActionsInput {
+  readonly sessionBase: ISessionBaseService;
+  readonly sessionKey: string;
+  readonly viewportRef: RefObject<TimelineViewportHandle | null>;
+  readonly jumpToCitationRef?: RefObject<((citation: AssistantCitation) => void) | null>;
+  readonly onCiteSelection?: (
+    citation: AssistantCitation,
+    anchor: AssistantCitationSourceAnchor,
+  ) => void;
+  readonly onPinCitation: (id: string) => void;
+}
+
+export function useSessionTimelineActions({
+  sessionBase,
+  sessionKey,
+  viewportRef,
+  jumpToCitationRef,
+  onCiteSelection,
+  onPinCitation,
+}: UseSessionTimelineActionsInput) {
+  const handleLoadOlder = usePersistCallback(() => void sessionBase.loadOlder(sessionKey));
+  const handleFindQuery = usePersistCallback((q: string) =>
+    sessionBase.setFindQuery(sessionKey, q),
+  );
+  const handleFindPrev = usePersistCallback(() => sessionBase.stepFind(sessionKey, -1));
+  const handleFindNext = usePersistCallback(() => sessionBase.stepFind(sessionKey, 1));
+  const handleFindClose = usePersistCallback(() => sessionBase.setFindOpen(sessionKey, false));
+  const handleSelectMinimap = usePersistCallback((item: TimelineMinimapItem) =>
+    viewportRef.current?.scrollToEntryId(item.id, 'start'),
+  );
+  const handleMinimapWheel = usePersistCallback((event: WheelEvent) => {
+    const el = viewportRef.current?.getScrollElement();
+    if (!el) {
+      return;
+    }
+    event.preventDefault();
+    el.scrollTop += event.deltaY;
+  });
+  const handleCite = usePersistCallback(
+    (citation: AssistantCitation, anchor: AssistantCitationSourceAnchor) => {
+      sessionBase.addCitation(sessionKey, citation, true);
+      onCiteSelection?.(citation, anchor);
+      return true;
+    },
+  );
+  const jumpToCitation = usePersistCallback((citation: AssistantCitation) => {
+    const targetId = `item:${citation.messageId}`;
+    onPinCitation(targetId);
+    viewportRef.current?.scrollToEntryId(targetId, 'center');
+    window.requestAnimationFrame(() => {
+      const el = viewportRef.current?.getScrollElement();
+      const src = el?.querySelector<HTMLElement>(
+        `[data-assistant-citation-source="${citation.messageId}"]`,
+      );
+      if (src) {
+        triggerAssistantCitationPulse(src, citation, el);
+      }
+    });
+  });
+
+  useEffect(() => {
+    if (!jumpToCitationRef) {
+      return;
+    }
+    jumpToCitationRef.current = jumpToCitation;
+    return () => {
+      jumpToCitationRef.current = null;
+    };
+  }, [jumpToCitationRef]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f') {
+        event.preventDefault();
+        sessionBase.setFindOpen(sessionKey, true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sessionBase, sessionKey]);
+
+  return {
+    handleLoadOlder,
+    handleFindQuery,
+    handleFindPrev,
+    handleFindNext,
+    handleFindClose,
+    handleSelectMinimap,
+    handleMinimapWheel,
+    handleCite,
+  };
+}

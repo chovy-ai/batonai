@@ -8,7 +8,8 @@ type RequiredServices =
   | 'agentConversationDataService'
   | 'hostFileService'
   | 'conversationPresentationDataService'
-  | 'daemonStreamService';
+  | 'daemonStreamService'
+  | 'conversationDraftDataService';
 
 type ProvidedServices = (typeof conversationListServiceIds)[number]['name'];
 type Registration = ReturnType<

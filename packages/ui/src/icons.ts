@@ -134,6 +134,7 @@ export {
   Settings,
   Settings2,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   ShieldOff,
   ShieldQuestion,
@@ -165,6 +166,8 @@ export {
   Wrench,
   X,
   Zap,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 export { AntigravityLogo } from './icons/antigravity-logo';
 export { BatonMark } from './icons/baton-mark';

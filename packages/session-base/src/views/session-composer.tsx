@@ -1,32 +1,39 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useTranslator } from '@batonai/ui';
 import {
+  type AssistantCitation,
+  type AssistantCitationSourceAnchor,
   Button,
   ComposerAttachButton,
-  type ComposerAttachmentItem,
   ComposerAttachments,
   ComposerEditor,
   ComposerShell,
   ComposerTriggerMenu,
 } from '@batonai/ui/components';
-import { ArrowUp, Square } from '@batonai/ui/icons';
+import { ArrowUp, Square, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
+import { SessionComposerCitationChip } from './session-composer-citation-chip';
 import { useComposerTriggers } from './use-composer-triggers';
+import {
+  type SessionComposerSubmitPayload,
+  useSessionComposerActions,
+} from './use-session-composer-actions';
 
-export interface SessionComposerSubmitPayload {
-  readonly text: string;
-  readonly files: readonly { fileId: string; name: string; mimeType: string; size: number }[];
-  readonly paths: readonly { path: string; kind: 'file' | 'directory' }[];
-}
+export type { SessionComposerSubmitPayload };
 
 export interface SessionComposerProps {
   readonly sessionKey: string;
   readonly leadingControls?: ReactNode;
   readonly trailingControls?: ReactNode;
   readonly contextStrip?: ReactNode;
+  readonly citationAnchor?: {
+    readonly citationId: string;
+    readonly anchor: AssistantCitationSourceAnchor;
+  };
+  readonly onJumpToCitation?: (citation: AssistantCitation) => void;
   readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
   readonly placeholder?: string;
   readonly cwd?: string;
@@ -37,6 +44,8 @@ export const SessionComposer = observer(function SessionComposer({
   leadingControls,
   trailingControls,
   contextStrip,
+  citationAnchor,
+  onJumpToCitation,
   onSubmitOverride,
   placeholder,
   cwd,
@@ -46,66 +55,7 @@ export const SessionComposer = observer(function SessionComposer({
   const model = sessionBase.session(sessionKey);
   const { trigger, setTrigger, options, activeIndex, handleSelectOption, handleNavigate } =
     useComposerTriggers(sessionBase, sessionKey, t('compactCommandDesc'), t('clearCommandDesc'));
-
-  const handleChange = usePersistCallback((text: string) =>
-    sessionBase.setDraftText(sessionKey, text),
-  );
-
-  const handleSubmit = usePersistCallback(() => {
-    const current = sessionBase.session(sessionKey);
-    if (onSubmitOverride && current) {
-      onSubmitOverride({
-        text: current.draftText,
-        files: [...current.attachments],
-        paths: [...current.paths],
-      });
-      return;
-    }
-    void sessionBase.send(sessionKey);
-  });
-
-  const handlePasteLargeText = usePersistCallback((text: string) => {
-    void sessionBase.addPastedText(sessionKey, text);
-  });
-  const handleSelectFiles = usePersistCallback((files: readonly File[]) => {
-    for (const file of files) {
-      void sessionBase.addFile(sessionKey, file);
-    }
-  });
-  const handleInterrupt = usePersistCallback(() => void sessionBase.interrupt(sessionKey));
-  const handleCancelEdit = usePersistCallback(() => sessionBase.cancelEditSubmission(sessionKey));
-
-  const handleRemoveAttachment = usePersistCallback(
-    (id: string, kind: ComposerAttachmentItem['kind']) => {
-      if (kind === 'path' || kind === 'directory') {
-        sessionBase.removePath(sessionKey, id);
-      } else {
-        sessionBase.removeAttachment(sessionKey, id);
-      }
-    },
-  );
-
-  const attachmentItems = useMemo<readonly ComposerAttachmentItem[]>(() => {
-    if (!model) {
-      return [];
-    }
-    const files: ComposerAttachmentItem[] = model.attachments.map((file) => ({
-      id: file.fileId,
-      name: file.name,
-      kind: model.pastedFileIds.includes(file.fileId)
-        ? 'pasted'
-        : file.mimeType.startsWith('image/')
-          ? 'image'
-          : 'file',
-      previewUrl: file.mimeType.startsWith('image/') ? sessionBase.fileUrl(file.fileId) : undefined,
-    }));
-    const paths: ComposerAttachmentItem[] = model.paths.map((item) => ({
-      id: item.path,
-      name: item.path,
-      kind: item.kind === 'directory' ? 'directory' : 'path',
-    }));
-    return [...files, ...paths];
-  }, [model, model?.attachments, model?.paths, model?.pastedFileIds, sessionBase]);
+  const actions = useSessionComposerActions(sessionBase, sessionKey, model, onSubmitOverride);
 
   if (!model) {
     return null;
@@ -119,7 +69,7 @@ export const SessionComposer = observer(function SessionComposer({
         model.editingSubmissionId ? (
           <div className="flex items-center justify-between gap-2">
             <span>{t('editingQueueBanner')}</span>
-            <Button variant="ghost" size="xs" onClick={handleCancelEdit}>
+            <Button variant="ghost" size="xs" onClick={actions.handleCancelEdit}>
               {t('cancelEdit')}
             </Button>
           </div>
@@ -135,27 +85,63 @@ export const SessionComposer = observer(function SessionComposer({
         />
       }
       attachments={
-        <ComposerAttachments
-          items={attachmentItems}
-          removeLabel={t('removeAttachment')}
-          onRemove={handleRemoveAttachment}
-        />
+        <>
+          {model.citations.length > 0 || model.quote ? (
+            <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
+              {model.citations.map((citation) => (
+                <SessionComposerCitationChip
+                  key={citation.id}
+                  sessionKey={sessionKey}
+                  citation={citation}
+                  commentOpen={model.editingCitationId === citation.id}
+                  sourceAnchor={
+                    citationAnchor && citationAnchor.citationId === citation.id
+                      ? citationAnchor.anchor
+                      : undefined
+                  }
+                  editLabel={citation.comment ? t('editCitationComment') : t('addCitationComment')}
+                  removeLabel={t('removeCitation')}
+                  onJumpToSource={onJumpToCitation}
+                  onSubmit={actions.handleSubmit}
+                />
+              ))}
+              {model.quote && model.citations.length === 0 ? (
+                <span className="inline-flex max-w-xs items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
+                  <span className="truncate">{model.quote}</span>
+                  <Button
+                    variant="ghost-muted"
+                    size="icon-tiny"
+                    aria-label={t('clearQuote')}
+                    onClick={actions.handleClearQuote}
+                  >
+                    <X className="size-3" />
+                  </Button>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          <ComposerAttachments
+            items={actions.attachmentItems}
+            removeLabel={t('removeAttachment')}
+            onRemove={actions.handleRemoveAttachment}
+          />
+        </>
       }
       editor={
         <ComposerEditor
           value={model.draftText}
           placeholder={placeholder ?? t('composerPlaceholder')}
           triggerMenuOpen={trigger !== undefined && options.length > 0}
-          onChange={handleChange}
-          onSubmit={handleSubmit}
+          onChange={actions.handleChange}
+          onSubmit={actions.handleSubmit}
           onTriggerChange={setTrigger}
           onTriggerNavigate={handleNavigate}
-          onPasteLargeText={handlePasteLargeText}
-          onPasteFiles={handleSelectFiles}
+          onPasteLargeText={actions.handlePasteLargeText}
+          onPasteFiles={actions.handleSelectFiles}
         />
       }
       leadingActions={
-        <ComposerAttachButton label={t('attachFile')} onSelectFiles={handleSelectFiles} />
+        <ComposerAttachButton label={t('attachFile')} onSelectFiles={actions.handleSelectFiles} />
       }
       trailingActions={
         trailingControls ?? (
@@ -166,7 +152,7 @@ export const SessionComposer = observer(function SessionComposer({
                 variant="destructive"
                 size="icon-sm"
                 aria-label={t('stop')}
-                onClick={handleInterrupt}
+                onClick={actions.handleInterrupt}
                 className="size-8 rounded-full"
               >
                 <Square className="size-3 fill-current" />
@@ -178,7 +164,7 @@ export const SessionComposer = observer(function SessionComposer({
                 size="icon-sm"
                 disabled={!model.canSend}
                 aria-label={t('send')}
-                onClick={handleSubmit}
+                onClick={actions.handleSubmit}
                 className={
                   model.canSend
                     ? 'size-8 rounded-full border-transparent bg-message-action text-message-action-foreground shadow-xs hover:bg-message-action-hover'

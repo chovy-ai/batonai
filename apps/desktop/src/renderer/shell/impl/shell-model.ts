@@ -4,7 +4,7 @@ import type { IShellModel, RightPanelTab } from '../shell.interface';
 
 export const DEFAULT_SIDEBAR_WIDTH = 256;
 export const MIN_SIDEBAR_WIDTH = 208;
-export const MAX_SIDEBAR_WIDTH = 420;
+export const MAX_SIDEBAR_WIDTH = 480;
 export const DEFAULT_RIGHT_PANEL_WIDTH = 540;
 export const MIN_RIGHT_PANEL_WIDTH = 360;
 export const MAX_RIGHT_PANEL_WIDTH = 960;
@@ -18,6 +18,8 @@ export class ShellModel implements IShellModel {
   rightPanelMaximized = false;
   detailsPanelOpen = false;
   commandPaletteOpen = false;
+  jumpHintsVisible = false;
+  renamingConversationId?: string = undefined;
   daemonStatus: DaemonStreamStatus = 'connecting';
 
   constructor() {

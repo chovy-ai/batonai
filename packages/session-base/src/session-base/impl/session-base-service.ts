@@ -11,6 +11,7 @@ import {
   type WorkspaceEntry,
 } from '@batonai/data-service';
 import type { IDaemonSubscription } from '@batonai/infra';
+import { type AssistantCitation, formatCitationsForPrompt } from '@batonai/ui/components';
 import { runInAction } from 'mobx';
 import type {
   ISessionBaseService,
@@ -170,6 +171,80 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     this.persistDraft(record);
   }
 
+  addCitation(key: string, citation: AssistantCitation, openEditor = false): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      const existingIdx = record.model.citations.findIndex((item) => item.id === citation.id);
+      if (existingIdx >= 0) {
+        record.model.citations[existingIdx] = citation;
+      } else {
+        record.model.citations.push(citation);
+      }
+      if (openEditor) {
+        record.model.editingCitationId = citation.id;
+      }
+    });
+    this.persistDraft(record);
+  }
+
+  updateCitationComment(key: string, citationId: string, comment: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      const idx = record.model.citations.findIndex((item) => item.id === citationId);
+      const current = idx >= 0 ? record.model.citations[idx] : undefined;
+      if (current) {
+        const trimmed = comment.trim();
+        record.model.citations[idx] = {
+          ...current,
+          comment: trimmed ? comment : undefined,
+        };
+      }
+    });
+    this.persistDraft(record);
+  }
+
+  removeCitation(key: string, citationId: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.citations = record.model.citations.filter((item) => item.id !== citationId);
+      if (record.model.editingCitationId === citationId) {
+        record.model.editingCitationId = undefined;
+      }
+    });
+    this.persistDraft(record);
+  }
+
+  setEditingCitationId(key: string, citationId?: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.editingCitationId = citationId;
+    });
+  }
+
+  clearCitations(key: string): void {
+    const record = this.sessions.get(key);
+    if (!record) {
+      return;
+    }
+    runInAction(() => {
+      record.model.citations = [];
+      record.model.editingCitationId = undefined;
+    });
+    this.persistDraft(record);
+  }
+
   async addFile(key: string, file: File): Promise<FileRef | undefined> {
     const record = this.sessions.get(key);
     if (!record) {
@@ -255,10 +330,15 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     if (!record?.model.canSend) {
       return;
     }
+    const citationsSnapshot = [...record.model.citations];
+    const formattedText =
+      citationsSnapshot.length > 0
+        ? formatCitationsForPrompt(citationsSnapshot, record.model.draftText)
+        : record.model.quote
+          ? `> ${record.model.quote}\n\n${record.model.draftText}`
+          : record.model.draftText;
     const item: SubmitItem = {
-      text: record.model.quote
-        ? `> ${record.model.quote}\n\n${record.model.draftText}`
-        : record.model.draftText,
+      text: formattedText,
       files: [...record.model.attachments],
       paths: [...record.model.paths],
       ...overrides,
@@ -278,6 +358,8 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
           record.model.savedBeforeEdit = undefined;
         } else {
           clearModelDraft(record.model);
+          record.model.citations = [];
+          record.model.editingCitationId = undefined;
         }
       });
       this.persistDraft(record);
@@ -286,8 +368,16 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
 
     const result = await record.source.submit(item, crypto.randomUUID());
     runInAction(() => {
+      if (citationsSnapshot.length > 0) {
+        record.model.messageCitations = {
+          ...record.model.messageCitations,
+          [result.submission.submissionId]: citationsSnapshot,
+        };
+      }
       setModelQueueState(record.model, result.queue, result.submission);
       clearModelDraft(record.model);
+      record.model.citations = [];
+      record.model.editingCitationId = undefined;
     });
     record.source.clearDraft?.();
   }
@@ -383,7 +473,9 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     }
     runInAction(() => {
       record.model.findOpen = open;
-      if (!open) {
+      if (open) {
+        record.model.findFocusRequestId += 1;
+      } else {
         record.model.findQuery = '';
         record.model.activeFindIndex = 0;
       }
@@ -407,7 +499,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       return;
     }
     runInAction(() => {
-      const count = record.model.findMatchIds.length;
+      const count = record.model.findMatches.length;
       record.model.activeFindIndex =
         count === 0 ? 0 : (record.model.activeFindIndex + delta + count) % count;
     });
