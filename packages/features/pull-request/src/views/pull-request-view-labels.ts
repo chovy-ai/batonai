@@ -8,10 +8,13 @@ import type {
   PullRequestFilterMenuLabels,
   PullRequestListRowItem,
   PullRequestMergeButtonLabels,
+  PullRequestReviewerItem,
   PullRequestReviewKind,
   PullRequestStatusKind,
+  PullRequestTimelineRowItem,
 } from '@batonai/ui/components';
 import type {
+  IPullRequestDetailModel,
   PullRequestAvailability,
   PullRequestChecksSummary,
 } from '../pull-request/pull-request.interface';
@@ -318,4 +321,113 @@ export function toListRowItem(pr: {
     labels: pr.labels,
     updatedAt: pr.updatedAt ?? '',
   };
+}
+
+export function translateReviewState(t: PullRequestTranslator, state: string): string {
+  const upper = state.toUpperCase();
+  if (upper === 'APPROVED') {
+    return t('filterReviewApproved');
+  }
+  if (upper === 'CHANGES_REQUESTED') {
+    return t('filterReviewChangesRequested');
+  }
+  return t('reviewCommentedState');
+}
+
+export function buildReviewerItems(
+  detail: IPullRequestDetailModel,
+  t: PullRequestTranslator,
+): PullRequestReviewerItem[] {
+  const byLogin = new Map<string, PullRequestReviewerItem>();
+  for (const reviewer of detail.pullRequest?.requestedReviewers ?? []) {
+    byLogin.set(reviewer.login.toLowerCase(), {
+      actor: reviewer,
+      verdict: 'pending',
+      verdictLabel: t('filterReviewPending'),
+    });
+  }
+  for (const review of detail.reviews) {
+    const login = review.author?.login;
+    if (!login || !review.author) {
+      continue;
+    }
+    const upper = review.decision.toUpperCase();
+    const verdict: PullRequestReviewKind =
+      upper === 'APPROVED'
+        ? 'approved'
+        : upper === 'CHANGES_REQUESTED'
+          ? 'changes_requested'
+          : 'none';
+    byLogin.set(login.toLowerCase(), {
+      actor: review.author,
+      verdict,
+      verdictLabel: translateReviewState(t, review.decision),
+    });
+  }
+  return [...byLogin.values()];
+}
+
+export function mapTimelineRowItems(
+  detail: IPullRequestDetailModel,
+  t: PullRequestTranslator,
+): PullRequestTimelineRowItem[] {
+  return detail.timelineItems.map((entry): PullRequestTimelineRowItem => {
+    switch (entry.kind) {
+      case 'opened':
+        return {
+          kind: 'opened',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          actor: { login: entry.authorLogin, avatarUrl: entry.authorAvatarUrl },
+          label: t('timelineOpened'),
+        };
+      case 'commit':
+        return {
+          kind: 'commit',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          sha: entry.commit.sha,
+          message: entry.commit.message,
+          authorLabel: entry.commit.authorLogin || entry.commit.authorName,
+          htmlUrl: entry.commit.htmlUrl || undefined,
+        };
+      case 'comment_group':
+        return {
+          kind: 'comment_group',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          groupLabel: t('timelineCommentsGrouped', { count: entry.comments.length }),
+          comments: entry.comments.map((comment) => ({
+            id: comment.id,
+            actor: comment.author,
+            body: comment.body,
+            timestamp: comment.createdAt ?? '',
+          })),
+        };
+      case 'review':
+        return {
+          kind: 'review',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          actor: entry.review.author,
+          state: entry.review.decision,
+          verdictLabel: translateReviewState(t, entry.review.decision),
+          body: entry.review.body,
+        };
+      case 'merged':
+        return {
+          kind: 'merged',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          label: t('timelineMerged'),
+        };
+      default:
+        return {
+          kind: 'closed',
+          id: entry.id,
+          timestamp: entry.timestamp,
+          label: t('timelineClosed'),
+        };
+    }
+  });
 }

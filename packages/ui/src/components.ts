@@ -557,6 +557,17 @@ export {
   type PullRequestChecksPopoverProps,
 } from './components/pull-request/pull-request-checks-popover';
 export {
+  PullRequestCommentCard,
+  type PullRequestCommentCardLabels,
+  type PullRequestCommentCardProps,
+} from './components/pull-request/pull-request-comment-card';
+export {
+  PullRequestComposerBar,
+  type PullRequestComposerBarLabels,
+  type PullRequestComposerBarProps,
+  type PullRequestReviewEventKind,
+} from './components/pull-request/pull-request-composer-bar';
+export {
   PullRequestCopyableCode,
   type PullRequestCopyableCodeProps,
 } from './components/pull-request/pull-request-copyable-code';
@@ -598,6 +609,11 @@ export {
   type PullRequestLabelChipProps,
 } from './components/pull-request/pull-request-label-chip';
 export {
+  PullRequestLabelPicker,
+  type PullRequestLabelPickerLabels,
+  type PullRequestLabelPickerProps,
+} from './components/pull-request/pull-request-label-picker';
+export {
   PullRequestListEmpty,
   type PullRequestListEmptyProps,
 } from './components/pull-request/pull-request-list-empty';
@@ -621,6 +637,11 @@ export {
   type PullRequestMarkdownProps,
 } from './components/pull-request/pull-request-markdown';
 export {
+  PullRequestMarkdownEditor,
+  type PullRequestMarkdownEditorLabels,
+  type PullRequestMarkdownEditorProps,
+} from './components/pull-request/pull-request-markdown-editor';
+export {
   PullRequestMergeButton,
   type PullRequestMergeButtonLabels,
   type PullRequestMergeButtonProps,
@@ -641,6 +662,22 @@ export {
   type PullRequestReviewBadgeProps,
 } from './components/pull-request/pull-request-review-badge';
 export {
+  PullRequestReviewCard,
+  type PullRequestReviewCardProps,
+} from './components/pull-request/pull-request-review-card';
+export {
+  PullRequestReviewThreadCard,
+  type PullRequestReviewThreadCardLabels,
+  type PullRequestReviewThreadCardProps,
+  type PullRequestReviewThreadCommentView,
+  type PullRequestReviewThreadView,
+} from './components/pull-request/pull-request-review-thread-card';
+export {
+  type PullRequestReviewerItem,
+  PullRequestReviewerList,
+  type PullRequestReviewerListProps,
+} from './components/pull-request/pull-request-reviewer-list';
+export {
   PullRequestSearchField,
   type PullRequestSearchFieldProps,
 } from './components/pull-request/pull-request-search-field';
@@ -648,6 +685,15 @@ export {
   PullRequestStatusIcon,
   type PullRequestStatusIconProps,
 } from './components/pull-request/pull-request-status-icon';
+export {
+  PullRequestTimelineList,
+  type PullRequestTimelineListProps,
+} from './components/pull-request/pull-request-timeline-list';
+export {
+  PullRequestTimelineRow,
+  type PullRequestTimelineRowItem,
+  type PullRequestTimelineRowProps,
+} from './components/pull-request/pull-request-timeline-row';
 export {
   PullRequestTitleEditor,
   type PullRequestTitleEditorProps,

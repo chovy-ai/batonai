@@ -12,6 +12,8 @@ import { useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { PullRequestDetailHeader } from './pull-request-detail-header';
 import { pullRequestMessages } from './pull-request-i18n';
+import { PullRequestSummaryTab } from './pull-request-summary-tab';
+import { PullRequestTimelineTab } from './pull-request-timeline-tab';
 
 export interface PullRequestDetailViewProps {
   readonly onOpenExternalUrl?: (url: string) => void;
@@ -76,13 +78,9 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
       <PullRequestDetailTabs tabs={tabs} activeTab={detail.activeTab} onChange={handleTabChange} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {detail.activeTab === 'summary' ? (
-          <div className="flex-1 overflow-y-auto p-5 text-xs text-muted-foreground">
-            {detail.pullRequest?.body || t('noDescription')}
-          </div>
+          <PullRequestSummaryTab />
         ) : detail.activeTab === 'timeline' ? (
-          <div className="flex-1 overflow-y-auto p-5 text-xs text-muted-foreground">
-            {t('tabTimeline')} ({detail.timelineItems.length})
-          </div>
+          <PullRequestTimelineTab onOpenExternalUrl={onOpenExternalUrl} />
         ) : (
           <div className="flex-1 overflow-y-auto p-5 text-xs text-muted-foreground">
             {t('codeFilesHeading')} ({detail.files.length})
