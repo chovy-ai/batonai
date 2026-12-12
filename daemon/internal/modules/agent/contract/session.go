@@ -127,6 +127,7 @@ type SessionEventObserver func(ctx context.Context, agentID, sessionID, runtimeS
 // check ownership and archival and publish only after the transaction commits.
 type SessionService interface {
 	CreateSession(context.Context, string, string) (Session, error)
+	CreateIMSession(context.Context, string, string, bool) (Session, error)
 	ListSessions(context.Context, string, bool, int64) (SessionPage, error)
 	GetSession(context.Context, SessionKey) (Session, error)
 	GetSnapshot(context.Context, SessionKey, int32) (SessionSnapshot, error)
@@ -155,6 +156,7 @@ const (
 	SourceChat       = "chat"
 	SourceDelegation = "delegation"
 	SourceIM         = "im"
+	SourceIMGroup    = "im_group"
 )
 
 type (

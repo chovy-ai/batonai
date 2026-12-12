@@ -2,6 +2,7 @@ import {
   IAgentConversationDataService,
   IDelegationDataService,
   IFileDataService,
+  IMemoryDataService,
   IProviderDataService,
   ISkillDataService,
 } from '@batonai/data-service';
@@ -38,6 +39,7 @@ it('creates every renderer service and job and forwards calls to preload', async
         IAgentConversationDataService,
         IDelegationDataService,
         IFileDataService,
+        IMemoryDataService,
         IProviderDataService,
         ISkillDataService,
       ]) {

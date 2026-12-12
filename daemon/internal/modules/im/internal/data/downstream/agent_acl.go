@@ -46,9 +46,9 @@ func (a *AgentACL) EnsureActiveAgent(ctx context.Context, agentID string) error 
 	return nil
 }
 
-// CreateSession creates a new lazy managed session for an agent.
-func (a *AgentACL) CreateSession(ctx context.Context, agentID, cwd string) (bizbridge.SessionInfo, error) {
-	sess, err := a.sessions.CreateSession(ctx, agentID, cwd)
+// CreateSession creates a new lazy managed session for an agent, tagging group vs DM IM chats.
+func (a *AgentACL) CreateSession(ctx context.Context, agentID, cwd string, group bool) (bizbridge.SessionInfo, error) {
+	sess, err := a.sessions.CreateIMSession(ctx, agentID, cwd, group)
 	if err != nil {
 		return bizbridge.SessionInfo{}, fmt.Errorf("create agent session: %w", err)
 	}

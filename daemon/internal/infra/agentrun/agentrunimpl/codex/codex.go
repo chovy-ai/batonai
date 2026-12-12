@@ -245,6 +245,11 @@ func codexApplySettings(params map[string]any, spec *agentrun.Spec) {
 		params["developerInstructions"] = spec.Instructions
 	}
 	perm := codexPermission(spec.PermissionMode)
+	if spec.Launch != nil && spec.Launch.DisableNetwork && spec.PermissionMode == agentrun.PermissionModeAuto {
+		perm.sandbox = "workspace-write"
+		perm.approval = "never"
+		perm.reviewer = ""
+	}
 	if perm.sandbox != "" {
 		params["sandbox"] = perm.sandbox
 	}

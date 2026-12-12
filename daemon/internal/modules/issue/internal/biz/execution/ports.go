@@ -102,12 +102,23 @@ type RuntimeSession struct {
 	PendingInteractions int
 }
 
-// RuntimeLaunch bundles agent settings, skills, and Issue MCP credentials for one turn.
+// MemoryTurn holds prepared memory instructions, reminder, and writable dirs for one issue turn.
+type MemoryTurn struct {
+	Attached     bool
+	Instructions string
+	Reminder     string
+	WritableDirs []string
+	Commit       func(context.Context)
+}
+
+// RuntimeLaunch bundles agent settings, skills, memory dirs, and Issue MCP credentials for one turn.
 type RuntimeLaunch struct {
 	IssueID               string
 	SessionID             string
 	Provider              string
 	Instructions          string
+	MemoryAttached        bool
+	MemoryDirs            []string
 	Env                   map[string]string
 	Args                  []string
 	MCPServers            map[string]AgentMCPServer
@@ -188,11 +199,12 @@ type TaskRepository interface {
 	CancelQueuedOrPreparingTasksByIssue(ctx context.Context, issueID string, endedAt time.Time) error
 }
 
-// AgentProvider reads agent definitions, skills, and memory index via modules/agent/contract.
+// AgentProvider reads agent definitions, skills, and prepares memory turns via downstream contracts.
 type AgentProvider interface {
 	GetAgent(ctx context.Context, agentID string) (AgentConfig, error)
 	SkillsForLaunch(ctx context.Context, agentID string) ([]AgentSkill, error)
-	GetMemoryIndex(ctx context.Context, agentID string) (string, error)
+	PrepareMemoryTurn(ctx context.Context, sessionID, agentID, cwd string, first bool) MemoryTurn
+	DeleteMemorySession(ctx context.Context, sessionID string)
 }
 
 // ProjectProvider reads project resources from the embedded project sub-domain.

@@ -10,7 +10,7 @@ import {
   SidebarMenuItem,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
+import { Brain, Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
@@ -23,11 +23,15 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const theme = useTheme();
   const navigate = useNavigate();
   const isPullRequestsActive = Boolean(useMatch('/pulls'));
+  const isMemoryRoute = Boolean(useMatch('/memory'));
 
   const handleOpenPullRequests = usePersistCallback(() => {
     void navigate('/pulls');
   });
   const handleOpenCommandPalette = usePersistCallback(() => shell.setCommandPaletteOpen(true));
+  const handleToggleMemory = usePersistCallback(() => {
+    void navigate(isMemoryRoute ? '/' : '/memory');
+  });
   const handleToggleTheme = usePersistCallback(() => {
     theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
   });
@@ -70,6 +74,18 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
               onClick={handleOpenCommandPalette}
             >
               <Command className="size-4" />
+            </SidebarMenuButton>
+          </SharedTooltipTrigger>
+        </SidebarMenuItem>
+        <SidebarMenuItem className="shrink-0">
+          <SharedTooltipTrigger label={t('openMemoryTooltip')} side="top">
+            <SidebarMenuButton
+              size="icon"
+              isActive={isMemoryRoute}
+              aria-label={t('openMemory')}
+              onClick={handleToggleMemory}
+            >
+              <Brain className="size-4" />
             </SidebarMenuButton>
           </SharedTooltipTrigger>
         </SidebarMenuItem>

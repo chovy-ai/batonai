@@ -277,7 +277,30 @@ func (g *Gateway) buildLaunch(in *execution.RuntimeLaunch, sessionProvider agent
 	if in == nil {
 		return nil
 	}
-	servers := make([]agentrun.MCPServer, 0, len(in.MCPServers)+1)
+	servers, allowedTools := g.buildLaunchMCP(in)
+	skills := buildLaunchSkills(in.Skills)
+
+	// Pass CustomArgs only when the session's provider matches the agent's current provider.
+	var args []string
+	if sessionProvider == "" || string(sessionProvider) == in.Provider {
+		args = slices.Clone(in.Args)
+	}
+
+	return &agentrun.Launch{
+		Instructions:          in.Instructions,
+		WritableDirs:          slices.Clone(in.MemoryDirs),
+		DisableNativeMemory:   in.MemoryAttached,
+		Env:                   maps.Clone(in.Env),
+		Args:                  args,
+		MCPServers:            servers,
+		AllowedTools:          allowedTools,
+		Skills:                skills,
+		DisabledRuntimeSkills: slices.Clone(in.DisabledRuntimeSkills),
+	}
+}
+
+func (g *Gateway) buildLaunchMCP(in *execution.RuntimeLaunch) ([]agentrun.MCPServer, []string) {
+	servers := make([]agentrun.MCPServer, 0, len(in.MCPServers)+2)
 	for _, name := range slices.Sorted(maps.Keys(in.MCPServers)) {
 		// Prevent user MCPConfig from overriding the built-in batonai_issue MCP server.
 		if name == issueMCPServer {
@@ -292,36 +315,51 @@ func (g *Gateway) buildLaunch(in *execution.RuntimeLaunch, sessionProvider agent
 			URL:     srv.URL,
 		})
 	}
-
-	var allowedTools []string
-	if g.listener != nil && g.listener.Addr().IsValid() && g.credentials != nil && g.executable != "" && in.IssueID != "" && in.SessionID != "" {
-		addr := g.listener.Addr()
-		fingerprint, _ := g.listener.Certificate()
+	if g.listener == nil || !g.listener.Addr().IsValid() || g.credentials == nil || g.executable == "" || in.IssueID == "" || in.SessionID == "" {
+		return servers, nil
+	}
+	addr := g.listener.Addr()
+	fingerprint, _ := g.listener.Certificate()
+	servers = append(servers, agentrun.MCPServer{
+		Name:    issueMCPServer,
+		Command: g.executable,
+		Args:    []string{"mcp", "issue"},
+		Env: map[string]string{
+			"BATONAI_ENDPOINT":      "https://" + addr.String(),
+			"BATONAI_CERT_SHA256":   fingerprint,
+			"BATONAI_ISSUE_ID":      in.IssueID,
+			"BATONAI_ISSUE_SESSION": in.SessionID,
+			"BATONAI_ISSUE_TOKEN":   g.credentials.Sign(issueToolSubject(in.IssueID, in.SessionID)),
+		},
+	})
+	allowedTools := []string{
+		"mcp__batonai_issue__get_issue",
+		"mcp__batonai_issue__list_issue_files",
+		"mcp__batonai_issue__update_issue_status",
+		"mcp__batonai_issue__add_comment",
+		"mcp__batonai_issue__list_sub_issues",
+		"mcp__batonai_issue__create_sub_issue",
+	}
+	if in.MemoryAttached {
 		servers = append(servers, agentrun.MCPServer{
-			Name:    issueMCPServer,
+			Name:    "batonai_memory",
 			Command: g.executable,
-			Args:    []string{"mcp", "issue"},
+			Args:    []string{"mcp", "memory"},
 			Env: map[string]string{
-				"BATONAI_ENDPOINT":      "https://" + addr.String(),
-				"BATONAI_CERT_SHA256":   fingerprint,
-				"BATONAI_ISSUE_ID":      in.IssueID,
-				"BATONAI_ISSUE_SESSION": in.SessionID,
-				"BATONAI_ISSUE_TOKEN":   g.credentials.Sign(issueToolSubject(in.IssueID, in.SessionID)),
+				"BATONAI_ENDPOINT":       "https://" + addr.String(),
+				"BATONAI_CERT_SHA256":    fingerprint,
+				"BATONAI_MEMORY_SESSION": in.SessionID,
 			},
 		})
-		allowedTools = []string{
-			"mcp__batonai_issue__get_issue",
-			"mcp__batonai_issue__list_issue_files",
-			"mcp__batonai_issue__update_issue_status",
-			"mcp__batonai_issue__add_comment",
-			"mcp__batonai_issue__list_sub_issues",
-			"mcp__batonai_issue__create_sub_issue",
-		}
+		allowedTools = append(allowedTools, "mcp__batonai_memory__memory_mark")
 	}
+	return servers, allowedTools
+}
 
-	skills := make([]agentrun.Skill, 0, len(in.Skills))
-	for i := range in.Skills {
-		sk := &in.Skills[i]
+func buildLaunchSkills(in []execution.AgentSkill) []agentrun.Skill {
+	skills := make([]agentrun.Skill, 0, len(in))
+	for i := range in {
+		sk := &in[i]
 		files := make([]agentrun.SkillFile, 0, len(sk.Files))
 		for _, f := range sk.Files {
 			files = append(files, agentrun.SkillFile{Path: f.Path, Content: f.Content})
@@ -333,22 +371,7 @@ func (g *Gateway) buildLaunch(in *execution.RuntimeLaunch, sessionProvider agent
 			Files:       files,
 		})
 	}
-
-	// Pass CustomArgs only when the session's provider matches the agent's current provider.
-	var args []string
-	if sessionProvider == "" || string(sessionProvider) == in.Provider {
-		args = slices.Clone(in.Args)
-	}
-
-	return &agentrun.Launch{
-		Instructions:          in.Instructions,
-		Env:                   maps.Clone(in.Env),
-		Args:                  args,
-		MCPServers:            servers,
-		AllowedTools:          allowedTools,
-		Skills:                skills,
-		DisabledRuntimeSkills: slices.Clone(in.DisabledRuntimeSkills),
-	}
+	return skills
 }
 
 func fromAgentRun(rt *agentrun.Session) execution.RuntimeSession {

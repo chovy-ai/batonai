@@ -12,7 +12,6 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentruntest"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
@@ -20,6 +19,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	agentcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
+	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -132,12 +132,16 @@ func newAgentDefinitions(t *testing.T) (*modagent.Module, filestore.Service, *st
 	}
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
 	runtime := agentruntest.NewMockService(gomock.NewController(t))
+	runtime.EXPECT().Observe("memory_dreaming", gomock.Any())
+	runtime.EXPECT().ObserveCommitted(gomock.Any())
 	runtime.EXPECT().Observe("agent", gomock.Any())
 	runtime.EXPECT().Prepare("agent", gomock.Any())
 	runtime.EXPECT().ValidateLaunch(agentrun.ProviderCodex, gomock.Any()).Return(nil).AnyTimes()
-	memory := agentmemoryimpl.New(paths, clk, logger)
+	memories := modmemory.New(&modmemory.Deps{
+		Paths: paths, Runtime: runtime, Clock: clk, IDs: ids, Logger: logger,
+	})
 	mod := modagent.New(&modagent.Deps{
-		Store: storage, Clock: clk, IDs: ids, Files: files, Runtime: runtime, Memory: memory, Paths: paths, Logger: logger,
+		Store: storage, Clock: clk, IDs: ids, Files: files, Runtime: runtime, Memory: memories.Sessions, Paths: paths, Logger: logger,
 	})
 	return mod, files, storage
 }

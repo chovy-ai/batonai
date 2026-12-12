@@ -59,6 +59,7 @@ type RuntimeAnswerResult struct {
 // Runtime adapts provider turn dispatch, steering, interruption, interaction answers, and recovery.
 type Runtime interface {
 	Get(ctx context.Context, sessionID string) (conversation.RuntimeSession, error)
+	ListTurns(ctx context.Context, sessionID string, before int64, limit int32) (contract.TurnPage, error)
 	Submit(context.Context, string, *contract.RuntimeSubmitInput) (contract.RuntimeSubmitResult, error)
 	GetQueue(context.Context, string) (contract.QueueContent, error)
 	UpdateQueue(context.Context, string, *contract.QueueAction) (contract.QueueResult, error)
@@ -72,11 +73,28 @@ type Runtime interface {
 	Recover(ctx context.Context, sessionID string) ([]contract.Event, error)
 }
 
+// MemoryTurn holds prepared memory instructions, reminder, and writable dirs for one turn.
+type MemoryTurn struct {
+	Attached     bool
+	Instructions string
+	Reminder     string
+	WritableDirs []string
+	Commit       func(context.Context)
+}
+
+// MemoryContext prepares memory stores for generic workers (repository) and assistants (user) (§5.2).
+type MemoryContext interface {
+	PrepareWorkerTurn(ctx context.Context, sessionID, cwd string, first bool) MemoryTurn
+	PrepareAssistantTurn(ctx context.Context, sessionID, cwd string, first bool) MemoryTurn
+	DeleteSession(ctx context.Context, sessionID string)
+}
+
 // SubmissionQueue manages durable submissions, queue mutations, steering, interrupts, interactions, and event folding.
 type SubmissionQueue struct {
 	conv    *conversation.Manager
 	runtime Runtime
 	tx      conversation.Tx
+	memory  MemoryContext
 }
 
 var (
@@ -87,6 +105,11 @@ var (
 // New constructs a SubmissionQueue domain service.
 func New(conv *conversation.Manager, runtime Runtime, tx conversation.Tx) *SubmissionQueue {
 	return &SubmissionQueue{conv: conv, runtime: runtime, tx: tx}
+}
+
+// SetMemory installs optional memory turn preparation for worker and assistant conversations.
+func (q *SubmissionQueue) SetMemory(memory MemoryContext) {
+	q.memory = memory
 }
 
 // GetQueue reads the current queue and its queued submissions.

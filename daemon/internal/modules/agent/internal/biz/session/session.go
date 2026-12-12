@@ -70,6 +70,8 @@ type RuntimeLaunch struct {
 	Delegation            bool
 	AgentSessionID        string
 	Instructions          string
+	MemoryAttached        bool
+	MemoryDirs            []string
 	Env                   map[string]string
 	Args                  []string
 	MCPServers            map[string]contract.MCPServer
@@ -117,10 +119,19 @@ type SkillLoader interface {
 	SkillsForLaunch(ctx context.Context, agentID string) ([]contract.Skill, error)
 }
 
-// MemoryContext freezes and updates per-session memory context snapshots.
+// MemoryTurn holds prepared memory instructions, incremental reminder, and writable dirs for one turn.
+type MemoryTurn struct {
+	Attached     bool
+	Instructions string
+	Reminder     string
+	WritableDirs []string
+	Commit       func(context.Context)
+}
+
+// MemoryContext prepares per-session memory mounts, frozen instructions, and change reminders.
 type MemoryContext interface {
-	PrepareContext(ctx context.Context, agentID, sessionID string, first bool) (instructions, reminder string, commit func(context.Context))
-	DeleteSnapshot(ctx context.Context, agentID, sessionID string)
+	PrepareTurn(ctx context.Context, runtimeSessionID, agentID, source, cwd string, first bool) MemoryTurn
+	DeleteSession(ctx context.Context, runtimeSessionID string)
 }
 
 // RuntimeGateway abstracts the underlying agent runtime for managed sessions.
@@ -203,39 +214,16 @@ func New(
 
 // CreateSession persists a lazy managed session and copies the agent's initial settings.
 func (s *AgentSession) CreateSession(ctx context.Context, agentID, cwd string) (contract.Session, error) {
-	if !validDirectory(cwd) {
-		return contract.Session{}, errs.ErrInvalidArgument
+	return s.createSessionWithSource(ctx, agentID, cwd, contract.SourceChat)
+}
+
+// CreateIMSession persists a lazy managed session owned by an IM DM or group chat binding.
+func (s *AgentSession) CreateIMSession(ctx context.Context, agentID, cwd string, group bool) (contract.Session, error) {
+	source := contract.SourceIM
+	if group {
+		source = contract.SourceIMGroup
 	}
-	sessionID, err := s.newID()
-	if err != nil {
-		return contract.Session{}, err
-	}
-	var out contract.Session
-	err = s.tx.InTx(ctx, func(ctx context.Context) error {
-		def, err := s.activeAgent(ctx, agentID)
-		if err != nil {
-			return err
-		}
-		rt, err := s.runtime.Create(ctx, &CreateRuntimeInput{
-			AgentID: agentID, SessionID: sessionID, Provider: def.Config.Provider, Cwd: cwd, Settings: def.Config.Settings,
-		})
-		if err != nil {
-			return fmt.Errorf("create agent runtime session: %w", err)
-		}
-		now := s.clock.Now()
-		rec, err := s.repo.Create(ctx, &Record{
-			ID: sessionID, AgentID: agentID, RuntimeSessionID: rt.ID, Source: contract.SourceChat, CreatedAt: now, UpdatedAt: now,
-		})
-		if err != nil {
-			return fmt.Errorf("insert agent session: %w", err)
-		}
-		out, err = s.saveSession(ctx, &rec, &rt)
-		return err
-	})
-	if err != nil {
-		return contract.Session{}, fmt.Errorf("create agent session: %w", err)
-	}
-	return out, nil
+	return s.createSessionWithSource(ctx, agentID, cwd, source)
 }
 
 // ListSessions reads summaries and their list sequence from a consistent database snapshot.
@@ -399,7 +387,7 @@ func (s *AgentSession) deleteSession(ctx context.Context, key contract.SessionKe
 		}
 		s.tx.AfterCommit(ctx, func(post context.Context) {
 			s.publisher.PublishSessionDeleted(post, rec.AgentID, rec.ID, seq)
-			s.memory.DeleteSnapshot(post, rec.AgentID, rec.ID)
+			s.memory.DeleteSession(post, rec.RuntimeSessionID)
 			s.runFollowup(post, rec.ID, followup)
 		})
 		return nil
@@ -456,6 +444,42 @@ func (s *AgentSession) changeAvailableSession(ctx context.Context, key contract.
 		return fmt.Errorf("change agent session: %w", err)
 	}
 	return nil
+}
+
+func (s *AgentSession) createSessionWithSource(ctx context.Context, agentID, cwd, source string) (contract.Session, error) {
+	if !validDirectory(cwd) {
+		return contract.Session{}, errs.ErrInvalidArgument
+	}
+	sessionID, err := s.newID()
+	if err != nil {
+		return contract.Session{}, err
+	}
+	var out contract.Session
+	err = s.tx.InTx(ctx, func(ctx context.Context) error {
+		def, err := s.activeAgent(ctx, agentID)
+		if err != nil {
+			return err
+		}
+		rt, err := s.runtime.Create(ctx, &CreateRuntimeInput{
+			AgentID: agentID, SessionID: sessionID, Provider: def.Config.Provider, Cwd: cwd, Settings: def.Config.Settings,
+		})
+		if err != nil {
+			return fmt.Errorf("create agent runtime session: %w", err)
+		}
+		now := s.clock.Now()
+		rec, err := s.repo.Create(ctx, &Record{
+			ID: sessionID, AgentID: agentID, RuntimeSessionID: rt.ID, Source: source, CreatedAt: now, UpdatedAt: now,
+		})
+		if err != nil {
+			return fmt.Errorf("insert agent session: %w", err)
+		}
+		out, err = s.saveSession(ctx, &rec, &rt)
+		return err
+	})
+	if err != nil {
+		return contract.Session{}, fmt.Errorf("create agent session: %w", err)
+	}
+	return out, nil
 }
 
 func (s *AgentSession) updateSession(

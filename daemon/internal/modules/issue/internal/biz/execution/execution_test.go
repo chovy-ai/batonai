@@ -257,9 +257,11 @@ func (a *fakeAgentProvider) SkillsForLaunch(_ context.Context, _ string) ([]exec
 	return nil, nil
 }
 
-func (a *fakeAgentProvider) GetMemoryIndex(_ context.Context, _ string) (string, error) {
-	return "", nil
+func (a *fakeAgentProvider) PrepareMemoryTurn(_ context.Context, _, _, _ string, _ bool) execution.MemoryTurn {
+	return execution.MemoryTurn{}
 }
+
+func (a *fakeAgentProvider) DeleteMemorySession(_ context.Context, _ string) {}
 
 type fakeProjectProvider struct {
 	projects map[string]execution.ProjectInfo

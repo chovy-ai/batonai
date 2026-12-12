@@ -184,6 +184,9 @@ func (a *Adapter) openSession(ctx context.Context, s *acpServer, spec *adapter.O
 		"cwd":        acpCwd(spec.Cwd),
 		"mcpServers": acpMCPServers(spec.MCPServers),
 	}
+	if dirs := acpAdditionalDirs(spec.Launch); len(dirs) > 0 {
+		params["additionalDirectories"] = dirs
+	}
 	if spec.Instructions != "" {
 		params["_meta"] = map[string]any{
 			"antigravity": map[string]any{

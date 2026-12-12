@@ -6,8 +6,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory"
-	platformagentmemoryimpl "github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
@@ -21,6 +19,8 @@ import (
 	infraim "github.com/chovy-ai/batonai/daemon/internal/infra/im"
 	platformimimpl "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler"
+	platformschedulerimpl "github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
@@ -37,6 +37,7 @@ import (
 	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
 	modim "github.com/chovy-ai/batonai/daemon/internal/modules/im"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
+	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -54,13 +55,33 @@ func provideFileModule(files filestore.Service, logger *slog.Logger) *modfile.Mo
 	return modfile.New(modfile.Deps{Files: files, Logger: logger})
 }
 
+func provideMemoryModule(
+	paths home.Paths,
+	runtime agentrun.Service,
+	jobs asyncjobqueue.Service,
+	sched scheduler.Service,
+	clk clock.Clock,
+	ids idgen.Generator,
+	logger *slog.Logger,
+) *modmemory.Module {
+	return modmemory.New(&modmemory.Deps{
+		Paths:     paths,
+		Runtime:   runtime,
+		Jobs:      jobs,
+		Scheduler: sched,
+		Clock:     clk,
+		IDs:       ids,
+		Logger:    logger,
+	})
+}
+
 func provideAgentModule(
 	storage store.Store,
 	clk clock.Clock,
 	ids idgen.Generator,
 	files filestore.Service,
 	runtime agentrun.Service,
-	memory agentmemory.Service,
+	memories *modmemory.Module,
 	credentials credential.Service,
 	listener httpserver.Server,
 	paths home.Paths,
@@ -75,7 +96,7 @@ func provideAgentModule(
 		IDs:         ids,
 		Files:       files,
 		Runtime:     runtime,
-		Memory:      memory,
+		Memory:      memories.Sessions,
 		Credentials: credentials,
 		Listener:    listener,
 		Paths:       paths,
@@ -90,6 +111,7 @@ func provideAgentConversationModule(
 	clk clock.Clock,
 	ids idgen.Generator,
 	runtime agentrun.Service,
+	memories *modmemory.Module,
 	hub stream.Hub,
 	logger *slog.Logger,
 	paths home.Paths,
@@ -103,6 +125,7 @@ func provideAgentConversationModule(
 		Clock:       clk,
 		IDs:         ids,
 		Runtime:     runtime,
+		Memory:      memories.Sessions,
 		Stream:      hub,
 		Logger:      logger,
 		Paths:       paths,
@@ -127,6 +150,7 @@ func provideIssueModule(
 	logger *slog.Logger,
 	executable string,
 	agents *modagent.Module,
+	memories *modmemory.Module,
 ) *modissue.Module {
 	return modissue.New(&modissue.Deps{
 		Store:       storage,
@@ -144,7 +168,7 @@ func provideIssueModule(
 		Executable:  executable,
 		AgentDefs:   agents.Definitions,
 		AgentSkills: agents.Skills,
-		AgentMemory: agents.Memory,
+		Memory:      memories.Sessions,
 	})
 }
 
@@ -191,9 +215,10 @@ func provideIMModule(
 	})
 }
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module, imMod *modim.Module, delegations *moddelegation.Module) *server.Routes {
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, memories *modmemory.Module, agents *modagent.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module, imMod *modim.Module, delegations *moddelegation.Module) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, memories.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, issues.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, githubMod.ConnectRoutes...)
@@ -202,8 +227,8 @@ func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modpro
 	connectRoutes = append(connectRoutes, imMod.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, delegations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
-	toolRoutes := make([]route.Connect, 0, len(agents.ToolRoutes)+len(issues.ToolRoutes)+len(delegations.ToolRoutes))
-	toolRoutes = append(toolRoutes, agents.ToolRoutes...)
+	toolRoutes := make([]route.Connect, 0, len(memories.ToolRoutes)+len(issues.ToolRoutes)+len(delegations.ToolRoutes))
+	toolRoutes = append(toolRoutes, memories.ToolRoutes...)
 	toolRoutes = append(toolRoutes, issues.ToolRoutes...)
 	toolRoutes = append(toolRoutes, delegations.ToolRoutes...)
 	return &server.Routes{
@@ -226,7 +251,7 @@ func provideUnits(
 	issueMod *modissue.Module,
 	imMod *modim.Module,
 	platformim *platformimimpl.Manager,
-	platformagentmemory *platformagentmemoryimpl.Service,
+	platformscheduler *platformschedulerimpl.Service,
 	platformcredential *platformcredentialimpl.Service,
 	delegations *moddelegation.Module,
 	// new-module:parameters
@@ -238,7 +263,6 @@ func provideUnits(
 		{Name: "agentrun", Service: agents},
 		{Name: "infra/asyncjobqueue", Service: platformasyncjobqueue},
 		agentConvMod.Unit,
-		{Name: "infra/agentmemory", Service: platformagentmemory},
 		{Name: "infra/credential", Service: platformcredential},
 		agentMod.Unit,
 		issueMod.RecoverUnit,
@@ -250,6 +274,7 @@ func provideUnits(
 		delegations.Unit,
 		issueMod.DispatchUnit,
 		lifecycle.Unit{Name: "infra/im", Service: platformim},
+		lifecycle.Unit{Name: "infra/scheduler", Service: platformscheduler},
 	)
 }
 

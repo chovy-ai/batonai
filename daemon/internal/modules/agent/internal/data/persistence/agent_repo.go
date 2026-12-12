@@ -11,7 +11,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/definition"
-	bizmemory "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/memory"
 	bizsession "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/session"
 )
 
@@ -22,7 +21,6 @@ type AgentRepo struct {
 
 var (
 	_ definition.AgentRepo   = (*AgentRepo)(nil)
-	_ bizmemory.AgentLookup  = (*AgentRepo)(nil)
 	_ bizsession.AgentLookup = (*AgentRepo)(nil)
 )
 

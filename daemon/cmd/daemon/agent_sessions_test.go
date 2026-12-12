@@ -16,12 +16,13 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	agentcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
+	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
+	memorycontract "github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -32,7 +33,7 @@ import (
 
 const managedScenario = `{"version":1,"runtime":{"available":true,"version":"fixture"},"start":{"native_ref":"fixture-ref"},"turns":[
  {"steps":[{"emit":"turn.completed","status":"completed"}]},
- {"match":{"text_contains":"+ reference/guide.md"},"steps":[{"emit":"turn.completed","status":"completed"}]}
+ {"match":{"text_contains":"Always answer concisely."},"steps":[{"emit":"turn.completed","status":"completed"}]}
 ]}`
 
 type launchCapture struct {
@@ -81,6 +82,8 @@ func (fixtureEndpoint) Certificate() (string, string) { return "fixture-fingerpr
 
 type managedFixture struct {
 	mod          *modagent.Module
+	memories     *modmemory.Module
+	paths        home.Paths
 	conversation *conversationFixture
 	capture      *launchCapture
 	key          agentcontract.SessionKey
@@ -98,15 +101,18 @@ func newManagedFixtureWithTurns(t *testing.T, scenario string, maxTurns int) *ma
 	if err := os.MkdirAll(paths.Data(), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	logger, clk := slog.New(slog.DiscardHandler), clock.System{}
+	logger, clk, ids := slog.New(slog.DiscardHandler), clock.System{}, idgen.UUIDv7{}
 	keys := credentialimpl.New(paths)
 	if err := keys.Starting(f.ctx); err != nil {
 		t.Fatal(err)
 	}
 	capture := &launchCapture{Service: f.sessions}
+	memories := modmemory.New(&modmemory.Deps{
+		Paths: paths, Runtime: capture, Clock: clk, IDs: ids, Logger: logger,
+	})
 	mod := modagent.New(&modagent.Deps{
-		Store: f.storage, Clock: clk, IDs: idgen.UUIDv7{}, Files: f.files, Runtime: capture,
-		Memory: agentmemoryimpl.New(paths, clk, logger), Credentials: keys, Listener: fixtureEndpoint{},
+		Store: f.storage, Clock: clk, IDs: ids, Files: f.files, Runtime: capture,
+		Memory: memories.Sessions, Credentials: keys, Listener: fixtureEndpoint{},
 		Paths: paths, Stream: f.hub, Logger: logger, Executable: "/test/daemon",
 	})
 	model, err := mod.Definitions.CreateAgent(f.ctx, &agentcontract.Input{
@@ -125,7 +131,8 @@ func newManagedFixtureWithTurns(t *testing.T, scenario string, maxTurns int) *ma
 		t.Fatalf("lazy managed session: %+v, %v", session, err)
 	}
 	return &managedFixture{
-		mod: mod, conversation: f, capture: capture, key: agentcontract.SessionKey{AgentID: model.ID, SessionID: session.ID},
+		mod: mod, memories: memories, paths: paths, conversation: f, capture: capture,
+		key: agentcontract.SessionKey{AgentID: model.ID, SessionID: session.ID},
 	}
 }
 
@@ -139,13 +146,24 @@ func TestDevBuildAgentSessionRetriesReminderAfterRejectedSend(t *testing.T) {
 	}
 	launch := f.capture.sent.Launch
 	if !strings.Contains(launch.Instructions, "First instructions") || !strings.Contains(launch.Instructions, "## Memory") ||
-		len(launch.Args) != 1 || launch.Env["FIXTURE"] != "enabled" || len(launch.AllowedTools) != 5 ||
+		len(launch.Args) != 1 || launch.Env["FIXTURE"] != "enabled" ||
+		len(launch.AllowedTools) != 1 || launch.AllowedTools[0] != memorycontract.MCPAllowed ||
+		!launch.DisableNativeMemory || len(launch.WritableDirs) < 2 ||
 		len(launch.Skills) != 1 || launch.Skills[0].Name != "managed-skill" {
-		t.Fatal("first send did not capture the agent definition and skills")
+		t.Fatalf("first send did not capture the agent definition, memory dirs, and skills: %+v", launch)
 	}
 	f.waitIdle(t, client)
 	tool := launch.MCPServers[len(launch.MCPServers)-1]
-	checkSessionMemoryToken(t, f, tool.Env["BATONAI_TOKEN"])
+	memSessionID := tool.Env[memorycontract.SessionEnvVar]
+	if memSessionID == "" || tool.Env["BATONAI_TOKEN"] != "" {
+		t.Fatalf("unexpected batonai_memory MCP env: %+v", tool.Env)
+	}
+	// Write a note directly to the mounted agent memory directory (simulating agent Write tool).
+	writeAgentNote(t, f.paths, f.key.AgentID, "notes/concise.md", "Always answer concisely.\n")
+	if _, err := f.memories.Tools.Mark(ctx, memSessionID, memorycontract.OwnerAgent, "Possible preference"); err != nil {
+		t.Fatalf("Mark: %v", err)
+	}
+
 	before := launch.Instructions
 	rejected := &agentcontract.SessionInput{Text: "invalid file", Files: []agentcontract.FileRef{{ID: "missing"}}}
 	if _, err := f.submit(ctx, rejected); err == nil {
@@ -154,8 +172,8 @@ func TestDevBuildAgentSessionRetriesReminderAfterRejectedSend(t *testing.T) {
 	if _, err := f.submit(ctx, &agentcontract.SessionInput{Text: "Retry"}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(f.capture.sent.Context, "+ reference/guide.md") || f.capture.sent.Launch.Instructions != before {
-		t.Fatal("failed submission advanced memory or changed frozen instructions")
+	if !strings.Contains(f.capture.sent.Context, "Always answer concisely.") || f.capture.sent.Launch.Instructions != before {
+		t.Fatalf("failed submission advanced memory or changed frozen instructions; context=%q", f.capture.sent.Context)
 	}
 	f.waitIdle(t, client)
 }
@@ -184,22 +202,18 @@ func (f *managedFixture) waitSession(t *testing.T, client stream.Client, ready f
 	}
 }
 
-func checkSessionMemoryToken(t *testing.T, f *managedFixture, token string) {
+func writeAgentNote(t *testing.T, paths home.Paths, agentID, relPath, content string) {
 	t.Helper()
-	ctx := f.conversation.ctx
-	input := &agentcontract.MemoryWrite{Path: "reference/guide", Title: "Guide", Description: "Fixture memory", Body: "Content."}
-	tool := agentcontract.MemoryAccess{Tool: true, Token: token, SessionID: f.key.SessionID}
-	entry, err := f.mod.Memory.WriteMemory(ctx, tool, input)
-	if err != nil || entry.Source != f.key.SessionID {
-		t.Fatalf("memory source = %s, %v", entry.Source, err)
+	target := filepath.Join(paths.Data(), "agents", agentID, "memory", relPath)
+	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+		t.Fatal(err)
 	}
-	tool.SessionID = "other-session"
-	if _, err := f.mod.Memory.ListMemory(ctx, tool); !errors.Is(err, agentcontract.ErrInvalidMemoryToken) {
-		t.Fatalf("token accepted for the wrong session: %v", err)
+	if err := os.WriteFile(target, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
 	}
 }
 
-func TestDevBuildAgentSessionOwnershipAndTokenRevocation(t *testing.T) {
+func TestDevBuildAgentSessionOwnershipAndDeletion(t *testing.T) {
 	t.Parallel()
 	f := newManagedFixture(t, managedScenario)
 	ctx := f.conversation.ctx
@@ -216,19 +230,22 @@ func TestDevBuildAgentSessionOwnershipAndTokenRevocation(t *testing.T) {
 	}
 	f.waitIdle(t, client)
 	tool := f.capture.sent.Launch.MCPServers[0]
-	token := tool.Env["BATONAI_TOKEN"]
-	checkSessionMemoryToken(t, f, token)
+	memSessionID := tool.Env[memorycontract.SessionEnvVar]
+	writeAgentNote(t, f.paths, f.key.AgentID, "notes/keep.md", "Keep this note.\n")
+	if _, err := f.memories.Tools.Mark(ctx, memSessionID, memorycontract.OwnerAgent, "Check later"); err != nil {
+		t.Fatalf("Mark before delete: %v", err)
+	}
 	if err := f.mod.Sessions.DeleteSession(ctx, f.key); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.mod.Memory.ListMemory(ctx, agentcontract.MemoryAccess{Tool: true, Token: token, SessionID: f.key.SessionID}); !errors.Is(err, agentcontract.ErrInvalidMemoryToken) {
-		t.Fatalf("deleted session's token was accepted: %v", err)
+	if _, err := f.memories.Tools.Mark(ctx, memSessionID, memorycontract.OwnerAgent, "After delete"); !errors.Is(err, memorycontract.ErrSessionNotAttached) {
+		t.Fatalf("deleted session mark error = %v, want ErrSessionNotAttached", err)
 	}
 	var rows int
 	if err := f.conversation.storage.DB(ctx).QueryRowContext(ctx, "SELECT count(*) FROM session WHERE owner_kind = 'agent'").Scan(&rows); err != nil || rows != 0 {
 		t.Fatalf("runtime session rows after deletion: %d, %v", rows, err)
 	}
-	if _, err := f.mod.Memory.ReadMemory(ctx, agentcontract.MemoryAccess{AgentID: f.key.AgentID}, "reference/guide"); err != nil {
+	if _, err := f.memories.Browse.ReadFile(ctx, memorycontract.StoreRef{OwnerKind: memorycontract.OwnerAgent, OwnerID: f.key.AgentID}, "notes/keep.md"); err != nil {
 		t.Fatalf("deleting a session removed the agent's memory: %v", err)
 	}
 }
@@ -261,8 +278,7 @@ func TestDevBuildAgentSessionRecoversDetachedInteraction(t *testing.T) {
 func assertRecoverAndResume(t *testing.T, f *managedFixture, firstID string) {
 	t.Helper()
 	ctx := f.conversation.ctx
-	tool := f.capture.sent.Launch.MCPServers[0]
-	checkSessionMemoryToken(t, f, tool.Env["BATONAI_TOKEN"])
+	writeAgentNote(t, f.paths, f.key.AgentID, "notes/after-restart.md", "Remember after restart.\n")
 	starter, ok := f.mod.Unit.Service.(lifecycle.Starter)
 	if !ok {
 		t.Fatalf("agent module unit does not implement lifecycle.Starter")
@@ -287,49 +303,35 @@ func assertRecoverAndResume(t *testing.T, f *managedFixture, firstID string) {
 	input := &f.capture.sent
 	if len(input.ResumesInteractions) != 1 || input.ResumesInteractions[0] != turn.Interactions[0].ID ||
 		input.Launch == nil || len(input.Launch.Args) != 0 ||
-		!strings.Contains(input.Launch.Instructions, "Revised instructions") || !strings.Contains(input.Context, "+ reference/guide.md") {
-		t.Fatal("detached send lacked the remembered context or used the wrong provider's launch configuration")
+		!strings.Contains(input.Launch.Instructions, "Revised instructions") || !strings.Contains(input.Context, "Remember after restart.") {
+		t.Fatalf("detached send lacked the remembered context or used the wrong provider's launch configuration; context=%q", input.Context)
 	}
 }
 
-func TestDevBuildMemoryIndexMatchesAgentView(t *testing.T) {
+func TestDevBuildMemoryBrowseMatchesAgentView(t *testing.T) {
 	t.Parallel()
 	f := newManagedFixture(t, managedScenario)
 	ctx := f.conversation.ctx
-	srv := mountConnectRoutes(t, f.mod.ConnectRoutes)
-	client := daemonv1connect.NewAgentMemoryServiceClient(srv.Client(), srv.URL)
-	request := connect.NewRequest(&v1.GetMemoryIndexRequest{AgentId: f.key.AgentID})
-	empty, err := client.GetMemoryIndex(ctx, request)
-	if err != nil || empty.Msg.GetCode() != 0 || empty.Msg.GetData().GetIndex() != "# Memory\n\n" {
-		t.Fatalf("GetMemoryIndex before writes = %v, %v", empty, err)
+	writeAgentNote(t, f.paths, f.key.AgentID, "MEMORY.md", "# Agent Notes\nUse short commits.\n")
+	srv := mountConnectRoutes(t, f.memories.ConnectRoutes)
+	client := daemonv1connect.NewMemoryServiceClient(srv.Client(), srv.URL)
+
+	storesRes, err := client.ListMemoryStores(ctx, connect.NewRequest(&v1.ListMemoryStoresRequest{}))
+	if err != nil || storesRes.Msg.GetCode() != 0 || len(storesRes.Msg.GetData().GetStores()) == 0 {
+		t.Fatalf("ListMemoryStores = %v, %v", storesRes, err)
 	}
-	if _, err := f.mod.Memory.WriteMemory(ctx, agentcontract.MemoryAccess{AgentID: f.key.AgentID}, &agentcontract.MemoryWrite{
-		Path: "reference/guide", Title: "Guide", Description: "Fixture memory", Body: "Content.",
-	}); err != nil {
-		t.Fatal(err)
-	}
-	response, err := client.GetMemoryIndex(ctx, request)
-	if err != nil || response.Msg.GetCode() != 0 {
-		t.Fatalf("GetMemoryIndex = %v, %v", response, err)
-	}
-	data := response.Msg.GetData()
-	root, index := data.GetRoot(), data.GetIndex()
-	if !filepath.IsAbs(root) || !strings.Contains(index, "[Guide](reference/guide.md)") {
-		t.Fatalf("GetMemoryIndex = %v", data)
-	}
-	dir, err := os.OpenRoot(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	disk, err := dir.ReadFile("MEMORY.md")
-	if err := errors.Join(err, dir.Close()); err != nil || string(disk) != index {
-		t.Fatalf("MEMORY.md = %q, %v, want %q", disk, err, index)
+	fileRes, err := client.ReadMemoryFile(ctx, connect.NewRequest(&v1.ReadMemoryFileRequest{
+		OwnerKind: string(memorycontract.OwnerAgent),
+		OwnerId:   f.key.AgentID,
+		Path:      "MEMORY.md",
+	}))
+	if err != nil || fileRes.Msg.GetCode() != 0 || !strings.Contains(fileRes.Msg.GetData().GetFile().GetContent(), "Use short commits.") {
+		t.Fatalf("ReadMemoryFile = %v, %v", fileRes, err)
 	}
 	if _, err := f.submit(ctx, &agentcontract.SessionInput{Text: "First"}); err != nil {
 		t.Fatal(err)
 	}
-	instructions := f.capture.sent.Launch.Instructions
-	if !strings.Contains(instructions, fmt.Sprintf("lives at %q", root)) || !strings.HasSuffix(instructions, index) {
-		t.Fatalf("agent memory instructions do not match GetMemoryIndex: %q", instructions)
+	if !strings.Contains(f.capture.sent.Launch.Instructions, "Use short commits.") {
+		t.Fatalf("agent memory instructions did not include MEMORY.md: %q", f.capture.sent.Launch.Instructions)
 	}
 }

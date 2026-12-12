@@ -11,7 +11,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
-	platformagentmemoryimpl "github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
@@ -21,6 +20,7 @@ import (
 	platformimimpl "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	platformschedulerimpl "github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext/sessioncontextimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
@@ -37,12 +37,13 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	wire.Build(
 		platformasyncjobqueueimpl.ProviderSet,
 		platformfilestoreimpl.ProviderSet,
-		platformagentmemoryimpl.ProviderSet,
+		platformschedulerimpl.ProviderSet,
 		platformcredentialimpl.ProviderSet,
 		worktreeimpl.ProviderSet,
 		githubimpl.ProviderSet,
 		provideProviderModule,
 		provideFileModule,
+		provideMemoryModule,
 		provideAgentModule,
 		provideIssueModule,
 		provideGitHubModule,

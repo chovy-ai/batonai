@@ -13,7 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
@@ -25,6 +24,7 @@ import (
 	agentcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
 	issuecontract "github.com/chovy-ai/batonai/daemon/internal/modules/issue/contract"
+	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -141,16 +141,19 @@ func newTaskBoardFixture(t *testing.T, scenario string) *taskBoardFixture {
 	keys, procs, jobs := startTestTaskBoardInfra(conv.ctx, t, paths, ids, logger)
 	wt := worktreeimpl.New(procs, paths)
 
+	memoryMod := modmemory.New(&modmemory.Deps{
+		Paths: paths, Runtime: conv.sessions, Jobs: jobs, Clock: clk, IDs: ids, Logger: logger,
+	})
 	agentMod := modagent.New(&modagent.Deps{
 		Store: conv.storage, Clock: clk, IDs: ids, Files: conv.files, Runtime: conv.sessions,
-		Memory: agentmemoryimpl.New(paths, clk, logger), Credentials: keys, Listener: fixtureEndpoint{},
+		Memory: memoryMod.Sessions, Credentials: keys, Listener: fixtureEndpoint{},
 		Paths: paths, Stream: conv.hub, Logger: logger, Executable: exe,
 	})
 	issueMod := modissue.New(&modissue.Deps{
 		Store: conv.storage, Clock: clk, IDs: ids, Files: conv.files, Runtime: conv.sessions,
 		Credentials: keys, Listener: fixtureEndpoint{}, Worktrees: wt, Jobs: jobs, Paths: paths,
 		Stream: conv.hub, Logger: logger, Executable: exe,
-		AgentDefs: agentMod.Definitions, AgentSkills: agentMod.Skills, AgentMemory: agentMod.Memory,
+		AgentDefs: agentMod.Definitions, AgentSkills: agentMod.Skills, Memory: memoryMod.Sessions,
 	})
 	startUnitIfStarter(conv.ctx, t, issueMod.RecoverUnit.Service)
 	startUnitIfStarter(conv.ctx, t, issueMod.DispatchUnit.Service)

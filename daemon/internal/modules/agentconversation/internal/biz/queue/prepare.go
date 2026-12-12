@@ -16,6 +16,7 @@ func (q *SubmissionQueue) prepareTurn(ctx context.Context, row *conversation.Rec
 		Text: item.Text, Files: item.Files, Paths: item.Paths, Kind: item.Kind,
 		ObserveWorkspace: true, Launch: conversation.LaunchFor(row, session),
 	}
+	q.applyMemoryTurn(ctx, row, session, &input)
 	var err error
 	input.ReferencePrefix, err = conversation.SideReferencePrefix(row)
 	if err != nil {
@@ -26,6 +27,39 @@ func (q *SubmissionQueue) prepareTurn(ctx context.Context, row *conversation.Rec
 		return RuntimeSendInput{}, fmt.Errorf("build conversation reference prefix: %w", err)
 	}
 	return input, nil
+}
+
+func (q *SubmissionQueue) applyMemoryTurn(
+	ctx context.Context,
+	row *conversation.Record,
+	session *conversation.RuntimeSession,
+	input *RuntimeSendInput,
+) {
+	if q.memory == nil || (session.ParentSessionID == "" && row.Kind != "assistant") {
+		return
+	}
+	page, err := q.runtime.ListTurns(ctx, session.ID, 0, 1)
+	first := err == nil && len(page.Turns) == 0
+	var mem MemoryTurn
+	if session.ParentSessionID != "" {
+		mem = q.memory.PrepareWorkerTurn(ctx, session.ID, session.Cwd, first)
+	} else {
+		mem = q.memory.PrepareAssistantTurn(ctx, session.ID, session.Cwd, first)
+	}
+	if mem.Attached {
+		input.Launch.MemoryAttached = true
+		input.Launch.MemoryDirs = mem.WritableDirs
+		if mem.Instructions != "" {
+			if input.Launch.BaseInstructions != "" {
+				input.Launch.BaseInstructions += "\n\n"
+			}
+			input.Launch.BaseInstructions += mem.Instructions
+		}
+		input.Context = mem.Reminder
+	}
+	if mem.Commit != nil {
+		q.tx.AfterCommit(ctx, mem.Commit)
+	}
 }
 
 // TurnPreparation describes read-only owner preparation for the runtime adapter.

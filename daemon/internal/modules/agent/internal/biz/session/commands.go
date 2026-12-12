@@ -75,21 +75,27 @@ func (s *AgentSession) buildLaunch(
 	rec *Record,
 	def *contract.Agent,
 	provider contract.Provider,
-	memoryInstructions string,
+	mem MemoryTurn,
 ) (*RuntimeLaunch, error) {
 	skills, err := s.skills.SkillsForLaunch(ctx, rec.AgentID)
 	if err != nil {
 		return nil, fmt.Errorf("load launch skills: %w", err)
 	}
-	instructions := memoryInstructions
+	instructions := mem.Instructions
 	if def.Config.Instructions != "" {
-		instructions = def.Config.Instructions + "\n\n" + instructions
+		if instructions != "" {
+			instructions = def.Config.Instructions + "\n\n" + instructions
+		} else {
+			instructions = def.Config.Instructions
+		}
 	}
 	launch := &RuntimeLaunch{
 		AgentSessionID:        rec.ID,
 		RuntimeSessionID:      rec.RuntimeSessionID,
 		Delegation:            rec.Source == contract.SourceChat,
 		Instructions:          instructions,
+		MemoryAttached:        mem.Attached,
+		MemoryDirs:            mem.WritableDirs,
 		Env:                   def.Config.CustomEnv,
 		MCPServers:            def.Config.MCPConfig.Servers,
 		Skills:                skills,

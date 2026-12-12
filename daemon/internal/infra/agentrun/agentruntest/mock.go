@@ -381,6 +381,18 @@ func (mr *MockServiceMockRecorder) Observe(ownerKind, observer any) *gomock.Call
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Observe", reflect.TypeOf((*MockService)(nil).Observe), ownerKind, observer)
 }
 
+// ObserveCommitted mocks base method.
+func (m *MockService) ObserveCommitted(listener func(context.Context, *agentrun.Session, []agentrun.SessionEvent)) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "ObserveCommitted", listener)
+}
+
+// ObserveCommitted indicates an expected call of ObserveCommitted.
+func (mr *MockServiceMockRecorder) ObserveCommitted(listener any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ObserveCommitted", reflect.TypeOf((*MockService)(nil).ObserveCommitted), listener)
+}
+
 // Prepare mocks base method.
 func (m *MockService) Prepare(ownerKind string, preparer agentrun.TurnPreparer) {
 	m.ctrl.T.Helper()

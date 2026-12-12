@@ -12,13 +12,14 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/board"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/execution"
 	bizproject "github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/project"
+	memorycontract "github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
 )
 
-// AgentACL adapts modules/agent/contract services to issue project, board, and execution ports.
+// AgentACL adapts modules/agent/contract and modules/memory/contract services to issue ports.
 type AgentACL struct {
 	definitions agentcontract.DefinitionService
 	skills      agentcontract.SkillService
-	memory      agentcontract.MemoryService
+	memory      memorycontract.SessionService
 }
 
 var (
@@ -27,11 +28,11 @@ var (
 	_ execution.AgentProvider = (*AgentACL)(nil)
 )
 
-// NewAgentACL constructs an AgentACL backed by agent contract services.
+// NewAgentACL constructs an AgentACL backed by agent and memory contract services.
 func NewAgentACL(
 	definitions agentcontract.DefinitionService,
 	skills agentcontract.SkillService,
-	memory agentcontract.MemoryService,
+	memory memorycontract.SessionService,
 ) *AgentACL {
 	return &AgentACL{
 		definitions: definitions,
@@ -115,16 +116,44 @@ func (a *AgentACL) SkillsForLaunch(ctx context.Context, agentID string) ([]execu
 	return out, nil
 }
 
-// GetMemoryIndex loads the agent's current MEMORY.md index text.
-func (a *AgentACL) GetMemoryIndex(ctx context.Context, agentID string) (string, error) {
+// PrepareMemoryTurn attaches preset-agent, repository, and user memory stores for an issue session (§5.2, §11).
+func (a *AgentACL) PrepareMemoryTurn(
+	ctx context.Context,
+	sessionID, agentID, cwd string,
+	first bool,
+) execution.MemoryTurn {
 	if a.memory == nil {
-		return "", nil
+		return execution.MemoryTurn{}
 	}
-	idx, err := a.memory.GetMemoryIndex(ctx, agentID)
+	out, err := a.memory.PrepareTurn(ctx, &memorycontract.PrepareTurnInput{
+		SessionID: sessionID,
+		Source:    "agent_issue",
+		Cwd:       cwd,
+		Mounts: []memorycontract.MountRequest{
+			{OwnerKind: memorycontract.OwnerAgent, OwnerID: agentID},
+			{OwnerKind: memorycontract.OwnerRepository},
+			{OwnerKind: memorycontract.OwnerUser},
+		},
+		FirstTurn: first,
+	})
 	if err != nil {
-		return "", fmt.Errorf("load memory index for agent %s: %w", agentID, err)
+		return execution.MemoryTurn{}
 	}
-	return idx.Index, nil
+	return execution.MemoryTurn{
+		Attached:     out.Attached,
+		Instructions: out.Instructions,
+		Reminder:     out.Reminder,
+		WritableDirs: out.WritableDirs,
+		Commit:       out.Commit,
+	}
+}
+
+// DeleteMemorySession removes per-session memory state when an issue session is deleted.
+func (a *AgentACL) DeleteMemorySession(ctx context.Context, sessionID string) {
+	if a.memory == nil {
+		return
+	}
+	a.memory.DeleteSession(ctx, sessionID)
 }
 
 func (a *AgentACL) verifyActiveAgent(ctx context.Context, agentID string, unavailableErr error) error {

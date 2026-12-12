@@ -1,4 +1,4 @@
-import { MessageSquare } from '@batonai/ui/icons';
+import { Brain, MessageSquare } from '@batonai/ui/icons';
 import {
   type BuildCommandPaletteGroupsInput,
   buildActionItems,
@@ -23,7 +23,17 @@ export function buildCommandPaletteGroups(input: BuildCommandPaletteGroupsInput)
     projectIconDataUrl: project.iconDataUrl ?? '',
     onSelect: () => void navigate(`/draft/${list.createDraft(project.id).draftId}`),
   }));
-  const actionItems = buildActionItems(input, newInProjects);
+  const actionItems: PaletteItem[] = [
+    ...buildActionItems(input, newInProjects),
+    {
+      id: 'action:memory',
+      kind: 'action',
+      title: t('commandOpenMemory'),
+      searchTerms: ['memory', 'dreaming', 'notes'],
+      icon: <Brain className="size-4" />,
+      onSelect: () => void navigate('/memory'),
+    },
+  ];
   const currentItems = buildCurrentItems(input);
   const allConvs: PaletteItem[] = list.model.conversations
     .filter((item) => !item.parentSessionId)

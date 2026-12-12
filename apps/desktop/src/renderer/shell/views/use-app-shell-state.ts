@@ -186,6 +186,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   const navigationType = useNavigationType();
   const activeConversationId = useMatch('/c/:conversationId')?.params.conversationId;
   const activeDraftId = useMatch('/draft/:draftId')?.params.draftId;
+  const isMemoryRoute = Boolean(useMatch('/memory'));
 
   useEffect(() => {
     const scope = activeConversationId
@@ -487,6 +488,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
 
   return {
     shell,
+    isMemoryRoute,
     activeConversationId,
     activeDraftId,
     activeDraftCwd: activeDraft?.cwd,
