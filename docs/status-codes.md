@@ -65,15 +65,8 @@
 | `206009` | `invalid_agent_name`                       | `daemon/internal/modules/agent/contract`             | invalid agent name                                                   |
 | `206010` | `invalid_agent_avatar`                     | `daemon/internal/modules/agent/contract`             | invalid agent avatar                                                 |
 | `206011` | `agent_skill_not_found`                    | `daemon/internal/modules/agent/contract`             | skill is not attached to the agent                                   |
-| `206012` | `memory_not_found`                         | `daemon/internal/modules/agent/contract`             | memory entry not found                                               |
-| `206013` | `memory_exists`                            | `daemon/internal/modules/agent/contract`             | memory entry already exists                                          |
-| `206014` | `memory_conflict`                          | `daemon/internal/modules/agent/contract`             | memory entry conflict                                                |
-| `206015` | `memory_too_large`                         | `daemon/internal/modules/agent/contract`             | memory body exceeds 8KB                                              |
-| `206016` | `invalid_memory_path`                      | `daemon/internal/modules/agent/contract`             | invalid memory path                                                  |
-| `206017` | `invalid_memory`                           | `daemon/internal/modules/agent/contract`             | invalid memory entry                                                 |
 | `206018` | `agent_session_not_found`                  | `daemon/internal/modules/agent/contract`             | agent session not found                                              |
 | `206019` | `agent_session_directory_locked`           | `daemon/internal/modules/agent/contract`             | agent session directory is locked                                    |
-| `206020` | `invalid_memory_token`                     | `daemon/internal/modules/agent/contract`             | invalid memory token                                                 |
 | `206021` | `agent_session_interaction_not_pending`    | `daemon/internal/modules/agent/contract`             | interaction is no longer pending                                     |
 | `206022` | `agent_session_invalid_interaction_answer` | `daemon/internal/modules/agent/contract`             | interaction answer is invalid                                        |
 | `206023` | `invalid_conversation_starter`             | `daemon/internal/modules/agent/contract`             | invalid conversation starter                                         |
@@ -166,4 +159,10 @@
 | `214005` | `delegation_interaction_closed`            | `daemon/internal/modules/delegation/contract`        | question or approval is already closed                               |
 | `215001` | `session_turn_not_found`                   | `daemon/internal/infra/sessioncontext`               | session turn was not found                                           |
 | `215002` | `session_step_not_found`                   | `daemon/internal/infra/sessioncontext`               | session step was not found                                           |
+| `216001` | `memory_store_not_found`                   | `daemon/internal/modules/memory/contract`            | memory store not found                                               |
+| `216002` | `memory_file_not_found`                    | `daemon/internal/modules/memory/contract`            | memory file not found                                                |
+| `216003` | `memory_path_invalid`                      | `daemon/internal/modules/memory/contract`            | memory file path is invalid                                          |
+| `216004` | `memory_owner_invalid`                     | `daemon/internal/modules/memory/contract`            | memory store owner is invalid                                        |
+| `216005` | `memory_session_not_attached`              | `daemon/internal/modules/memory/contract`            | session has no attached memory store for that owner kind             |
+| `216006` | `memory_dreaming_unavailable`              | `daemon/internal/modules/memory/contract`            | no provider is available to run memory dreaming                      |
 | `299001` | `example_not_found`                        | `daemon/internal/modules/example/contract`           | example record not found                                             |

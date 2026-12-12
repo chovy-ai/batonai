@@ -209,18 +209,34 @@ func claudeArgs(spec *agentrun.Spec, ref claudeRef, snapshotOff bool) ([]string,
 		}
 		args = append(args, "--mcp-config", cfg)
 	}
-	if spec.Home != "" {
+	if spec.Home != "" || (spec.Launch != nil && spec.Launch.IsolateMCP) {
 		args = append(args, "--strict-mcp-config")
 	}
-	if launch := spec.Launch; launch != nil {
-		if len(launch.AllowedTools) > 0 {
-			args = append(args, "--allowedTools", strings.Join(launch.AllowedTools, ","))
-		}
-		if launch.DisableNativeSubagents {
-			args = append(args, "--disallowedTools", "Agent,Task")
-		}
-		args = append(args, launch.Args...)
+	args = appendClaudeLaunchArgs(args, spec)
+	return appendClaudeRefArgs(args, ref), nil
+}
+
+func appendClaudeLaunchArgs(args []string, spec *agentrun.Spec) []string {
+	launch := spec.Launch
+	if launch == nil {
+		return args
 	}
+	if spec.Home == "" && launch.DisableNativeMemory {
+		args = append(args, "--settings", `{"autoMemoryEnabled":false}`)
+	}
+	for _, dir := range claudeAddDirs(launch) {
+		args = append(args, "--add-dir", dir)
+	}
+	if len(launch.AllowedTools) > 0 {
+		args = append(args, "--allowedTools", strings.Join(launch.AllowedTools, ","))
+	}
+	if disallowed := claudeDisallowedTools(launch); len(disallowed) > 0 {
+		args = append(args, "--disallowedTools", strings.Join(disallowed, ","))
+	}
+	return append(args, launch.Args...)
+}
+
+func appendClaudeRefArgs(args []string, ref claudeRef) []string {
 	switch {
 	case ref.ForkFrom != "":
 		args = append(args, "--resume", ref.ForkFrom, "--fork-session", "--session-id", ref.Session)
@@ -232,7 +248,33 @@ func claudeArgs(spec *agentrun.Spec, ref claudeRef, snapshotOff bool) ([]string,
 	default:
 		args = append(args, "--resume", ref.Session)
 	}
-	return args, nil
+	return args
+}
+
+func claudeAddDirs(launch *agentrun.Launch) []string {
+	seen := make(map[string]bool, len(launch.WritableDirs)+len(launch.ReadOnlyDirs))
+	dirs := make([]string, 0, len(launch.WritableDirs)+len(launch.ReadOnlyDirs))
+	for _, list := range [][]string{launch.WritableDirs, launch.ReadOnlyDirs} {
+		for _, dir := range list {
+			if dir == "" || seen[dir] {
+				continue
+			}
+			seen[dir] = true
+			dirs = append(dirs, dir)
+		}
+	}
+	return dirs
+}
+
+func claudeDisallowedTools(launch *agentrun.Launch) []string {
+	var tools []string
+	if launch.DisableNativeSubagents {
+		tools = append(tools, "Agent", "Task")
+	}
+	if launch.DisableNetwork {
+		tools = append(tools, "WebFetch", "WebSearch")
+	}
+	return tools
 }
 
 func claudeMode(p agentrun.PermissionMode) string {

@@ -54,7 +54,7 @@ func (m *Manager) RuntimeMCPServers(ctx context.Context, provider agentrun.Provi
 // inheritMCPServers runs outside the durable write transaction, before fingerprinting.
 // Only managed homes opt in; ordinary conversations retain their provider's discovery.
 func (m *Manager) inheritMCPServers(ctx context.Context, spec *agentrun.Spec, launch *agentrun.Launch) (*agentrun.Launch, error) {
-	if spec.Home == "" || launch == nil {
+	if spec.Home == "" || launch == nil || launch.IsolateMCP {
 		return launch, nil
 	}
 	inherited, err := m.RuntimeMCPServers(ctx, spec.Provider)

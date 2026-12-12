@@ -2,6 +2,7 @@
 package agentconversation
 
 import (
+	"context"
 	"log/slog"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
@@ -15,10 +16,12 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/importer"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/workspace"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/downstream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/workspacefs"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/service"
+	memorycontract "github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -32,6 +35,7 @@ type Deps struct {
 	Clock       clock.Clock
 	IDs         idgen.Generator
 	Runtime     agentrun.Service
+	Memory      memorycontract.SessionService
 	Stream      stream.Hub
 	Logger      *slog.Logger
 	Paths       home.Paths
@@ -67,6 +71,16 @@ func New(deps *Deps) *Module {
 
 	conversations := conversation.New(convRepo, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
 	submissionQueue := queue.New(conversations, rtGateway, tx)
+	if deps.Memory != nil {
+		memACL := downstream.NewMemoryACL(deps.Memory, deps.Logger)
+		submissionQueue.SetMemory(memACL)
+		conversations.BeforeDelete(func(ctx context.Context, sessionID string) error {
+			tx.AfterCommit(ctx, func(post context.Context) {
+				memACL.DeleteSession(post, sessionID)
+			})
+			return nil
+		})
+	}
 	branches := branch.New(conversations, convRepo, submissionQueue, histRepo, rtGateway, tx, deps.Clock)
 	explorer := workspace.NewExplorer(conversations, wsRepo, localFS, tx, deps.IDs)
 	projects := workspace.NewProjectCatalog(wsRepo, localFS, localFS, conversations, explorer, tx, deps.Clock, deps.IDs)

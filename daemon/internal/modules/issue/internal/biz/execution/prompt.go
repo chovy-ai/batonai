@@ -21,13 +21,15 @@ func buildRuntimeLaunch(
 	issueID, sessionID string,
 	agent *AgentConfig,
 	skills []AgentSkill,
-	memoryIndex string,
+	mem MemoryTurn,
 ) *RuntimeLaunch {
 	return &RuntimeLaunch{
 		IssueID:               issueID,
 		SessionID:             sessionID,
 		Provider:              agent.Provider,
-		Instructions:          buildAgentInstructions(agent, memoryIndex),
+		Instructions:          buildAgentInstructions(agent, mem.Instructions),
+		MemoryAttached:        mem.Attached,
+		MemoryDirs:            slices.Clone(mem.WritableDirs),
 		Env:                   maps.Clone(agent.CustomEnv),
 		Args:                  slices.Clone(agent.CustomArgs),
 		MCPServers:            maps.Clone(agent.MCPServers),
@@ -36,13 +38,13 @@ func buildRuntimeLaunch(
 	}
 }
 
-func buildAgentInstructions(agent *AgentConfig, memoryIndex string) string {
+func buildAgentInstructions(agent *AgentConfig, memoryInstructions string) string {
 	var parts []string
 	if text := strings.TrimSpace(agent.Instructions); text != "" {
 		parts = append(parts, text)
 	}
-	if mem := strings.TrimSpace(memoryIndex); mem != "" {
-		parts = append(parts, "# Agent Memory\n"+mem)
+	if mem := strings.TrimSpace(memoryInstructions); mem != "" {
+		parts = append(parts, mem)
 	}
 	parts = append(parts, issueMCPInstructions)
 	return strings.Join(parts, "\n\n")

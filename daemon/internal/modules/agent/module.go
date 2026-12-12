@@ -1,10 +1,9 @@
-// Package agent self-assembles the agent definitions, skills, memory, and managed sessions module.
+// Package agent self-assembles the agent definitions, skills, and managed sessions module.
 package agent
 
 import (
 	"log/slog"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
@@ -13,14 +12,14 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/definition"
-	bizmemory "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/memory"
 	bizsession "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/session"
 	bizskill "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/skill"
-	datamemory "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/data/memory"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/data/downstream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/data/persistence"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/data/storage"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/service"
+	memorycontract "github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -35,7 +34,7 @@ type Deps struct {
 	IDs         idgen.Generator
 	Files       filestore.Service
 	Runtime     agentrun.Service
-	Memory      agentmemory.Service
+	Memory      memorycontract.SessionService
 	Credentials credential.Service
 	Listener    httpserver.Server
 	Paths       home.Paths
@@ -49,10 +48,8 @@ type Deps struct {
 type Module struct {
 	Definitions   contract.DefinitionService
 	Skills        contract.SkillService
-	Memory        contract.MemoryService
 	Sessions      contract.SessionService
 	ConnectRoutes []route.Connect
-	ToolRoutes    []route.Connect
 	Unit          lifecycle.Unit
 }
 
@@ -62,7 +59,7 @@ func New(deps *Deps) *Module {
 	agentRepo := persistence.NewAgentRepo(deps.Store)
 	skillRepo := persistence.NewSkillRepo(deps.Store)
 	sessionRepo := persistence.NewSessionRepo(deps.Store)
-	memStore := datamemory.NewStore(deps.Memory)
+	memACL := downstream.NewMemoryACL(deps.Memory, deps.Logger)
 	avatars := storage.NewAvatarStore(deps.Files)
 	rtGateway := runtime.NewGateway(deps.Runtime, deps.Credentials, deps.Listener, deps.Paths, deps.Executable)
 	rtGateway.ConfigureTools(&deps.Tools)
@@ -70,31 +67,23 @@ func New(deps *Deps) *Module {
 
 	definitions := definition.New(agentRepo, skillRepo, avatars, rtGateway, tx, deps.Clock, deps.IDs)
 	skills := bizskill.New(skillRepo, rtGateway, tx, deps.Clock, deps.IDs)
-	mem := bizmemory.New(memStore, deps.Credentials, sessionRepo, agentRepo, deps.Logger)
-	sessions := bizsession.New(sessionRepo, agentRepo, skills, mem, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
+	sessions := bizsession.New(sessionRepo, agentRepo, skills, memACL, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
 
 	deps.Runtime.Observe("agent", runtime.NewObserver(sessions))
 	deps.Runtime.Prepare("agent", runtime.NewPreparer(rtGateway, sessions))
 
 	agentSvc := service.NewAgentService(definitions)
 	skillSvc := service.NewSkillService(skills, definitions)
-	memSvc := service.NewMemoryService(mem)
-	memToolSvc := service.NewMemoryToolService(mem)
 	sessionSvc := service.NewSessionService(sessions)
 
 	return &Module{
 		Definitions: definitions,
 		Skills:      skills,
-		Memory:      mem,
 		Sessions:    sessions,
 		ConnectRoutes: []route.Connect{
 			agentSvc.Route,
 			skillSvc.Route,
-			memSvc.Route,
 			sessionSvc.Route,
-		},
-		ToolRoutes: []route.Connect{
-			memToolSvc.Route,
 		},
 		Unit: lifecycle.Unit{
 			Name:    "modules/agent",

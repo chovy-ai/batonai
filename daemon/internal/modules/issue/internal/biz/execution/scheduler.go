@@ -20,7 +20,6 @@ type preparedWorkspace struct {
 type preparedRun struct {
 	agent      AgentConfig
 	skills     []AgentSkill
-	memIndex   string
 	workspace  preparedWorkspace
 	promptText string
 	files      []contract.FileRef
@@ -191,10 +190,6 @@ func (e *Engine) prepareOffTx(
 	if err != nil {
 		return nil, false, fmt.Errorf("load launch skills for agent %s: %w", agentCfg.ID, err)
 	}
-	memIndex, err := e.agents.GetMemoryIndex(ctx, agentCfg.ID)
-	if err != nil {
-		return nil, false, fmt.Errorf("load memory index for agent %s: %w", agentCfg.ID, err)
-	}
 
 	proj := e.loadOptionalProject(ctx, promptCtx.issue.ProjectID)
 	ws, deferred, err := e.prepareWorkspaceOffTx(ctx, task, &promptCtx.issue, proj)
@@ -206,7 +201,6 @@ func (e *Engine) prepareOffTx(
 	return &preparedRun{
 		agent:      *agentCfg,
 		skills:     skills,
-		memIndex:   memIndex,
 		workspace:  ws,
 		promptText: promptText,
 		files:      files,
@@ -390,16 +384,21 @@ func (e *Engine) executeLaunchInTx(ctx context.Context, task *contract.IssueTask
 		return contract.ErrIssueArchived
 	}
 
-	sessionID, err := e.resolveOrCreateSessionInTx(ctx, &issue, &currentTask, prep)
+	sessionID, created, err := e.resolveOrCreateSessionInTx(ctx, &issue, &currentTask, prep)
 	if err != nil {
 		return err
 	}
-	launch := buildRuntimeLaunch(issue.ID, sessionID, &prep.agent, prep.skills, prep.memIndex)
+	mem := e.agents.PrepareMemoryTurn(ctx, sessionID, prep.agent.ID, prep.workspace.cwd, created)
+	if mem.Commit != nil {
+		e.tx.AfterCommit(ctx, mem.Commit)
+	}
+	launch := buildRuntimeLaunch(issue.ID, sessionID, &prep.agent, prep.skills, mem)
 	sendRes, err := e.runtime.Send(ctx, sessionID, &RuntimeSendInput{
-		Text:   prep.promptText,
-		Files:  prep.files,
-		Paths:  prep.paths,
-		Launch: launch,
+		Text:    prep.promptText,
+		Context: mem.Reminder,
+		Files:   prep.files,
+		Paths:   prep.paths,
+		Launch:  launch,
 	})
 	if err != nil {
 		return fmt.Errorf("send runtime turn for issue %s: %w", issue.ID, err)
@@ -413,23 +412,23 @@ func (e *Engine) resolveOrCreateSessionInTx(
 	issue *contract.Issue,
 	currentTask *contract.IssueTask,
 	prep *preparedRun,
-) (string, error) {
+) (string, bool, error) {
 	if !currentTask.ForceFreshSession {
 		prev, ok, err := e.repo.FindReusableSessionTask(ctx, issue.ID, currentTask.AgentID, prep.workspace.cwd)
 		if err != nil {
-			return "", fmt.Errorf("find reusable session for issue %s: %w", issue.ID, err)
+			return "", false, fmt.Errorf("find reusable session for issue %s: %w", issue.ID, err)
 		}
 		if ok && prev.SessionID != "" {
 			if _, getErr := e.runtime.Get(ctx, prev.SessionID); getErr == nil {
-				return prev.SessionID, nil
+				return prev.SessionID, false, nil
 			}
 		}
 	}
 	rt, err := e.runtime.Create(ctx, issue.ID, prep.agent.ID, prep.agent.Provider, prep.workspace.cwd, &prep.agent)
 	if err != nil {
-		return "", fmt.Errorf("create runtime session for issue %s: %w", issue.ID, err)
+		return "", false, fmt.Errorf("create runtime session for issue %s: %w", issue.ID, err)
 	}
-	return rt.ID, nil
+	return rt.ID, true, nil
 }
 
 func (e *Engine) commitLaunchedTaskInTx(

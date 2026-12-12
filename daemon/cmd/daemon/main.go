@@ -17,9 +17,9 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
-	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	moddelegation "github.com/chovy-ai/batonai/daemon/internal/modules/delegation"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
+	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -271,11 +271,12 @@ func writeFatal(reason handshake.Reason, cause error) int {
 func runMemoryMCP() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	cfg := modagent.MemoryMCPConfig{
-		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
-		SessionID: os.Getenv("BATONAI_AGENT_SESSION"), Token: os.Getenv("BATONAI_TOKEN"),
+	cfg := modmemory.MCPConfig{
+		Endpoint:    os.Getenv("BATONAI_ENDPOINT"),
+		Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
+		SessionID:   os.Getenv("BATONAI_MEMORY_SESSION"),
 	}
-	if err := modagent.RunMemoryMCP(ctx, cfg); err != nil && ctx.Err() == nil {
+	if err := modmemory.RunMemoryMCP(ctx, cfg); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
