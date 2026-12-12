@@ -66,7 +66,6 @@ export interface IShellService extends BrandedService {
   openRightPanel(tab?: RightPanelTab): void;
   closeRightPanel(): void;
   toggleRightPanel(): void;
-  setRightPanelTab(tab: RightPanelTab): void;
   setRightPanelWidth(width: number): void;
   toggleRightPanelMaximized(): void;
   openSurface(surface: RightPanelSurface): void;

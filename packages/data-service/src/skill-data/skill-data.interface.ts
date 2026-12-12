@@ -1,5 +1,7 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
-import type { Agent, AgentProvider } from '../agent-data/agent-data.interface';
+import type { Provider } from '../agent-conversation-data/agent-conversation-data.interface';
+
+export type SkillProvider = Provider | 'scripted';
 
 export interface SkillFile {
   readonly path: string;
@@ -20,7 +22,7 @@ export type SkillPatch = Partial<Pick<Skill, 'name' | 'description' | 'content' 
 
 export interface ListedSkill {
   readonly skill: Skill;
-  readonly agents: readonly Pick<Agent, 'agentId' | 'name'>[];
+  readonly agents: readonly { readonly agentId: string; readonly name: string }[];
 }
 
 export interface RuntimeSkill {
@@ -36,16 +38,13 @@ export class SkillDataError extends Error {
   }
 }
 
-/** Reads and changes skills and agent assignments through independent daemon requests. Invalid payloads reject with SkillDataError. Request failures propagate unchanged. */
+/** Reads and changes skills through independent daemon requests. Invalid payloads reject with SkillDataError. Request failures propagate unchanged. */
 export interface ISkillDataService extends BrandedService {
   listSkills(signal?: AbortSignal): Promise<ListedSkill[]>;
   getSkill(skillId: string, signal?: AbortSignal): Promise<Skill>;
   createSkill(name: string, description: string): Promise<Skill>;
   updateSkill(skillId: string, patch: SkillPatch): Promise<Skill>;
   deleteSkill(skillId: string): Promise<void>;
-  setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<Agent>;
-  setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<Agent>;
-  setDisabledRuntimeSkills(agentId: string, names: readonly string[]): Promise<Agent>;
-  listRuntimeSkills(provider: AgentProvider, signal?: AbortSignal): Promise<RuntimeSkill[]>;
+  listRuntimeSkills(provider: SkillProvider, signal?: AbortSignal): Promise<RuntimeSkill[]>;
 }
 export const ISkillDataService = createServiceId<ISkillDataService>()('skillDataService');

@@ -2,7 +2,7 @@ import type { DaemonStreamStatus } from '@batonai/infra';
 import { makeAutoObservable } from 'mobx';
 import type { IShellModel, RightPanelSurface, RightPanelTab } from '../shell.interface';
 
-export const DEFAULT_SIDEBAR_WIDTH = 256;
+const DEFAULT_SIDEBAR_WIDTH = 256;
 export const MIN_SIDEBAR_WIDTH = 208;
 export const MAX_SIDEBAR_WIDTH = 480;
 export const DEFAULT_RIGHT_PANEL_WIDTH = 540;

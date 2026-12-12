@@ -25,8 +25,6 @@ var (
 
 // Service reads provider-neutral results and steps and sends owner-neutral input.
 // Failures preserve their underlying cause. Context is never returned by queue resources.
-//
-//go:generate go tool mockgen -destination=sessioncontexttest/mock.go -package=sessioncontexttest github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext Service
 type Service interface {
 	ReadResult(context.Context, string, string) (Result, error)
 	ListSteps(context.Context, string, string, string, int32) (StepPage, error)

@@ -39,18 +39,6 @@ func IsTerminalOrParked(statusKey string, category contract.StatusCategory) bool
 	return category == contract.CategoryDone || category == contract.CategoryClosed
 }
 
-// IsExecutableForTrigger reports whether an issue in (statusKey, category) can execute a task of kind.
-func IsExecutableForTrigger(statusKey string, category contract.StatusCategory, kind contract.TriggerKind) bool {
-	switch kind {
-	case contract.TriggerKindComment, contract.TriggerKindManual, contract.TriggerKindRerun:
-		return true
-	case contract.TriggerKindAssign, contract.TriggerKindStatus:
-		return !IsTerminalOrParked(statusKey, category)
-	default:
-		return false
-	}
-}
-
 // EvaluateCreate decides whether creating an issue should auto-enqueue an agent task.
 func EvaluateCreate(
 	statusKey string,

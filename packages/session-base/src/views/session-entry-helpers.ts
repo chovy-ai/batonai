@@ -215,10 +215,7 @@ export function mapUserAttachments(
   });
 }
 
-export function resolveAssistantStatus(
-  itemStatus: string,
-  turnStatus?: string,
-): AssistantMessageStatus {
+function resolveAssistantStatus(itemStatus: string, turnStatus?: string): AssistantMessageStatus {
   if (itemStatus === 'in_progress') {
     return 'in_progress';
   }
@@ -398,7 +395,7 @@ export function resolveAssistantMeta(
   };
 }
 
-export const ASSISTANT_STATUS_LABEL_KEY = {
+const ASSISTANT_STATUS_LABEL_KEY = {
   interrupted: 'statusInterrupted',
   failed: 'statusFailed',
   cancelled: 'statusCancelled',

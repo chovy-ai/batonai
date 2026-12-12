@@ -51,7 +51,6 @@ export interface IConversationListModel {
   readonly visibleProjects: readonly FolderProject[];
   readonly conversations: readonly ConversationSummary[];
   readonly drafts: readonly ConversationDraftItem[];
-  readonly selectedProjectId?: string;
   readonly selectedProjectIds: readonly string[];
   readonly pinnedProjectIds: readonly string[];
   readonly hiddenProjectIds: readonly string[];
@@ -62,7 +61,6 @@ export interface IConversationListModel {
   readonly archivedVisibleLimit: number;
   readonly undoNotice?: SidebarUndoArchiveNotice;
   readonly pinnedConversations: readonly ConversationSummary[];
-  readonly runningConversations: readonly ConversationSummary[];
   readonly archivedConversations: readonly ConversationSummary[];
   readonly visibleArchivedConversations: readonly ConversationSummary[];
   readonly archivedHiddenCount: number;

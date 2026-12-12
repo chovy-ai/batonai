@@ -24,7 +24,7 @@ import {
   extractPendingInteractions,
 } from './timeline-builder';
 
-export const EMPTY_QUEUE: Queue = {
+const EMPTY_QUEUE: Queue = {
   revision: 0,
   paused: false,
   submissionIds: [],

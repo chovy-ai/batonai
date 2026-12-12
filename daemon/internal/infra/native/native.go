@@ -38,8 +38,6 @@ type Result struct {
 }
 
 // Requester queues native operations and records asynchronous replies. Calls are concurrency-safe.
-//
-//go:generate go tool mockgen -destination=nativetest/mock.go -package=nativetest github.com/chovy-ai/batonai/daemon/internal/infra/native Requester
 type Requester interface {
 	// Request returns before Electron executes the operation. It fails if invalid or shutting down.
 	Request(context.Context, Request) error

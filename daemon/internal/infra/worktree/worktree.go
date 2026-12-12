@@ -65,8 +65,6 @@ type Status struct {
 
 // Service probes repositories and manages isolated local Git worktrees.
 // All methods reject invocation inside an active SQLite write transaction.
-//
-//go:generate go tool mockgen -destination=worktreetest/mock.go -package=worktreetest github.com/chovy-ai/batonai/daemon/internal/infra/worktree Service
 type Service interface {
 	Probe(ctx context.Context, dir string) (RepoProbe, error)
 	Ensure(ctx context.Context, spec EnsureSpec) (Workspace, error)

@@ -32,7 +32,7 @@ export function prependTurnsToModel(
   model.hasOlderTurns = hasOlderTurns;
 }
 
-export function upsertSubmission(model: SessionModel, submission: Submission): void {
+function upsertSubmission(model: SessionModel, submission: Submission): void {
   const index = model.submissions.findIndex(
     (item) => item.submissionId === submission.submissionId,
   );

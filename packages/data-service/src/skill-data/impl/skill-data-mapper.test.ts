@@ -3,12 +3,7 @@ import { ListSkillsResponseSchema } from '@batonai/proto/daemon/v1/skill';
 import { fromJsonString } from '@bufbuild/protobuf';
 import { expect, it } from 'vitest';
 import { SkillDataError } from '../skill-data.interface';
-import {
-  mapRuntimeSkills,
-  mapSkillAssignment,
-  mapSkillData,
-  mapSkillsData,
-} from './skill-data-mapper';
+import { mapRuntimeSkills, mapSkillData, mapSkillsData } from './skill-data-mapper';
 
 it('parses listed skills, their files and agent references', () => {
   const json = readFileSync(
@@ -31,5 +26,5 @@ it('parses listed skills, their files and agent references', () => {
   expect(
     mapRuntimeSkills({ skills: [{ name: 'review', description: '', path: '/tmp/review' }] }),
   ).toHaveLength(1);
-  expect(() => mapSkillAssignment({})).toThrow(SkillDataError);
+  expect(() => mapSkillData({})).toThrow(SkillDataError);
 });

@@ -42,7 +42,7 @@ function applyItemEvent(event: ConversationEvent, order: string[], items: Map<st
   }
 }
 
-export function rebuildTurnItems(events: readonly ConversationEvent[]): readonly Item[] {
+function rebuildTurnItems(events: readonly ConversationEvent[]): readonly Item[] {
   const order: string[] = [];
   const items = new Map<string, Item>();
   for (const event of events) {
@@ -383,11 +383,4 @@ export function computeFindMatches(
     }
   }
   return matches;
-}
-
-export function computeFindMatchIds(
-  entries: readonly TimelineEntry[],
-  query: string,
-): readonly string[] {
-  return computeFindMatches(entries, query).map((match) => match.entryId);
 }

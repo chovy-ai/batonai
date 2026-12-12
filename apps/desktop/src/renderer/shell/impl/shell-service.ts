@@ -145,11 +145,6 @@ export class ShellService extends Disposable implements IShellService {
     }
   }
 
-  setRightPanelTab(tab: RightPanelTab): void {
-    this.syncRightPanelState(this.rightPanelStore.openSurface(tabToSurface(tab)));
-    this.persistLayout();
-  }
-
   setRightPanelWidth(width: number): void {
     this.syncRightPanelState(this.rightPanelStore.setWidth(width));
     this.persistLayout();
