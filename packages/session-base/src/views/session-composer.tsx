@@ -9,7 +9,7 @@ import {
   ComposerShell,
   ComposerTriggerMenu,
 } from '@batonai/ui/components';
-import { SendHorizontal, Square } from '@batonai/ui/icons';
+import { ArrowUp, Square } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useMemo } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
@@ -26,6 +26,7 @@ export interface SessionComposerProps {
   readonly sessionKey: string;
   readonly leadingControls?: ReactNode;
   readonly trailingControls?: ReactNode;
+  readonly contextStrip?: ReactNode;
   readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
   readonly placeholder?: string;
   readonly cwd?: string;
@@ -35,6 +36,7 @@ export const SessionComposer = observer(function SessionComposer({
   sessionKey,
   leadingControls,
   trailingControls,
+  contextStrip,
   onSubmitOverride,
   placeholder,
   cwd,
@@ -45,9 +47,9 @@ export const SessionComposer = observer(function SessionComposer({
   const { trigger, setTrigger, options, activeIndex, handleSelectOption, handleNavigate } =
     useComposerTriggers(sessionBase, sessionKey, t('compactCommandDesc'), t('clearCommandDesc'));
 
-  const handleChange = usePersistCallback((text: string) => {
-    sessionBase.setDraftText(sessionKey, text);
-  });
+  const handleChange = usePersistCallback((text: string) =>
+    sessionBase.setDraftText(sessionKey, text),
+  );
 
   const handleSubmit = usePersistCallback(() => {
     const current = sessionBase.session(sessionKey);
@@ -65,20 +67,13 @@ export const SessionComposer = observer(function SessionComposer({
   const handlePasteLargeText = usePersistCallback((text: string) => {
     void sessionBase.addPastedText(sessionKey, text);
   });
-
   const handleSelectFiles = usePersistCallback((files: readonly File[]) => {
     for (const file of files) {
       void sessionBase.addFile(sessionKey, file);
     }
   });
-
-  const handleInterrupt = usePersistCallback(() => {
-    void sessionBase.interrupt(sessionKey);
-  });
-
-  const handleCancelEdit = usePersistCallback(() => {
-    sessionBase.cancelEditSubmission(sessionKey);
-  });
+  const handleInterrupt = usePersistCallback(() => void sessionBase.interrupt(sessionKey));
+  const handleCancelEdit = usePersistCallback(() => sessionBase.cancelEditSubmission(sessionKey));
 
   const handleRemoveAttachment = usePersistCallback(
     (id: string, kind: ComposerAttachmentItem['kind']) => {
@@ -119,6 +114,7 @@ export const SessionComposer = observer(function SessionComposer({
   return (
     <ComposerShell
       cwd={cwd ?? model.cwd}
+      contextStrip={contextStrip}
       banner={
         model.editingSubmissionId ? (
           <div className="flex items-center justify-between gap-2">
@@ -159,32 +155,39 @@ export const SessionComposer = observer(function SessionComposer({
         />
       }
       leadingActions={
-        <>
-          <ComposerAttachButton label={t('attachFile')} onSelectFiles={handleSelectFiles} />
-          {leadingControls}
-        </>
+        <ComposerAttachButton label={t('attachFile')} onSelectFiles={handleSelectFiles} />
       }
       trailingActions={
         trailingControls ?? (
           <>
+            {leadingControls}
             {model.isRunning ? (
               <Button
                 variant="destructive"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={t('stop')}
                 onClick={handleInterrupt}
+                className="size-8 rounded-full"
               >
-                <Square className="size-3" />
+                <Square className="size-3 fill-current" />
               </Button>
             ) : null}
-            <Button
-              size="icon-xs"
-              disabled={!model.canSend}
-              aria-label={t('send')}
-              onClick={handleSubmit}
-            >
-              <SendHorizontal className="size-3.5" />
-            </Button>
+            {!model.isRunning || model.canSend ? (
+              <Button
+                variant={model.canSend ? 'default' : 'secondary'}
+                size="icon-sm"
+                disabled={!model.canSend}
+                aria-label={t('send')}
+                onClick={handleSubmit}
+                className={
+                  model.canSend
+                    ? 'size-8 rounded-full border-transparent bg-message-action text-message-action-foreground shadow-xs hover:bg-message-action-hover'
+                    : 'size-8 rounded-full border-transparent bg-foreground/10 text-muted-foreground/60 shadow-none'
+                }
+              >
+                <ArrowUp className="size-4" />
+              </Button>
+            ) : null}
           </>
         )
       }

@@ -1,6 +1,6 @@
 import { type ChangeEvent, type MouseEvent, memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { FolderPlus, MessageSquarePlus, Search, SlidersHorizontal, X } from '../../icons';
+import { Folder, FolderPlus, Search, SquarePen, X } from '../../icons';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { Menu } from '../menu/menu';
@@ -70,85 +70,87 @@ export const ConversationSidebarShell = memo(function ConversationSidebarShell({
   return (
     <div
       data-slot="conversation-sidebar-shell"
-      className="flex h-full min-h-0 flex-col gap-2 px-2 pb-2"
+      className="flex min-h-0 flex-1 flex-col gap-1.5 pb-1"
     >
-      <div className="flex items-center gap-1.5">
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1 justify-start"
-          onClick={onNewConversation}
-        >
-          <MessageSquarePlus className="size-3.5" aria-hidden />
-          <span className="truncate">{labels.newConversation}</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={labels.addProject}
-          onClick={onAddProject}
-        >
-          <FolderPlus className="size-4" />
-        </Button>
-      </div>
-
       <div className="flex items-center gap-1">
-        <div className="relative min-w-0 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
+        <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
+          <Search className="size-4 shrink-0 text-(--baton-sidebar-icon-color)" aria-hidden />
           <Input
-            size="sm"
+            unstyled
+            nativeInput
+            type="search"
             value={searchQuery}
             onChange={handleSearchInput}
             placeholder={labels.searchPlaceholder}
-            className="w-full pl-7 pr-6"
+            aria-label={labels.searchPlaceholder}
+            className="min-w-0 flex-1 bg-transparent text-sm text-sidebar-foreground placeholder:text-sidebar-muted-foreground focus:outline-none"
           />
           {searchQuery ? (
             <Button
-              variant="ghost"
-              size="icon-xs"
+              variant="ghost-muted"
+              size="icon-micro"
               aria-label={labels.clearSearch}
               onClick={handleClearSearch}
-              className="absolute top-1/2 right-1 z-10 -translate-y-1/2"
+              className="shrink-0"
             >
               <X className="size-3" />
             </Button>
           ) : null}
         </div>
 
-        <Menu>
-          <MenuTrigger
-            render={
-              <Button
-                variant={selectedProjectId ? 'secondary' : 'ghost'}
-                size="icon-sm"
-                aria-label={labels.filterProjects}
-              >
-                <SlidersHorizontal className="size-3.5" />
-              </Button>
-            }
-          />
-          <MenuPopup align="end">
-            <MenuItem onClick={handleSelectAllProjects}>{labels.allProjects}</MenuItem>
-            {projects.length > 0 ? <MenuSeparator /> : null}
-            {projects.map((project) => (
-              <MenuItem
-                key={project.id}
-                data-project-id={project.id}
-                onClick={handleProjectMenuClick}
-              >
-                <span className="truncate">{project.title}</span>
+        <div className="flex shrink-0 items-center">
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  variant={selectedProjectId ? 'secondary' : 'ghost-muted'}
+                  size="icon-sm"
+                  aria-label={labels.filterProjects}
+                  className="size-7"
+                >
+                  <Folder className="size-4" />
+                </Button>
+              }
+            />
+            <MenuPopup align="start">
+              <MenuItem onClick={handleSelectAllProjects}>
+                <Folder className="size-3.5" />
+                <span>{labels.allProjects}</span>
               </MenuItem>
-            ))}
-          </MenuPopup>
-        </Menu>
+              {projects.length > 0 ? <MenuSeparator /> : null}
+              {projects.map((project) => (
+                <MenuItem
+                  key={project.id}
+                  data-project-id={project.id}
+                  onClick={handleProjectMenuClick}
+                >
+                  <Folder className="size-3.5 text-muted-foreground" />
+                  <span className="truncate">{project.title}</span>
+                </MenuItem>
+              ))}
+              <MenuSeparator />
+              <MenuItem onClick={onAddProject}>
+                <FolderPlus className="size-3.5" />
+                <span>{labels.addProject}</span>
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
+
+          <Button
+            variant="ghost-muted"
+            size="icon-sm"
+            aria-label={labels.newConversation}
+            onClick={onNewConversation}
+            className="size-7"
+          >
+            <SquarePen className="size-4" />
+          </Button>
+        </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pr-0.5">{children}</div>
 
-      {footer ? <div className="shrink-0 border-t border-sidebar-border pt-2">{footer}</div> : null}
+      {footer ? <div className="shrink-0 pt-1">{footer}</div> : null}
     </div>
   );
 });

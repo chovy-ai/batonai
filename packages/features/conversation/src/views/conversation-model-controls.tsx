@@ -1,11 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  ModelPicker,
-  type ModelProviderId,
-  type PermissionModeChoice,
-  SessionSettingsBar,
-} from '@batonai/ui/components';
+import { ModelPicker, type ModelProviderId } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
@@ -69,18 +64,8 @@ export const ConversationModelControls = observer(function ConversationModelCont
       searchPlaceholder: t('searchModels'),
       noModels: t('noModels'),
       selectModel: t('selectModel'),
-    }),
-    [t],
-  );
-
-  const settingsLabels = useMemo(
-    () => ({
       reasoningEffort: t('reasoningEffort'),
       serviceTier: t('serviceTier'),
-      permissionMode: t('permissionMode'),
-      permissionDefault: t('permissionDefault'),
-      permissionAuto: t('permissionAuto'),
-      permissionFullAccess: t('permissionFullAccess'),
     }),
     [t],
   );
@@ -101,32 +86,21 @@ export const ConversationModelControls = observer(function ConversationModelCont
     void conversation.setServiceTier(tier);
   });
 
-  const handlePermission = usePersistCallback((mode: PermissionModeChoice) => {
-    void conversation.setPermissionMode(mode);
-  });
-
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <ModelPicker
-        provider={model.provider}
-        modelId={model.settings.model}
-        providers={providerOptions}
-        models={modelOptions}
-        labels={pickerLabels}
-        onSelectProvider={handleSelectProvider}
-        onSelectModel={handleSelectModel}
-      />
-      <SessionSettingsBar
-        reasoningEffort={model.settings.reasoningEffort}
-        reasoningOptions={reasoningOptions}
-        serviceTier={model.settings.serviceTier}
-        serviceTierOptions={serviceTierOptions}
-        permissionMode={model.settings.permissionMode}
-        labels={settingsLabels}
-        onChangeReasoningEffort={handleEffort}
-        onChangeServiceTier={handleTier}
-        onChangePermissionMode={handlePermission}
-      />
-    </div>
+    <ModelPicker
+      provider={model.provider}
+      modelId={model.settings.model}
+      providers={providerOptions}
+      models={modelOptions}
+      reasoningEffort={model.settings.reasoningEffort}
+      reasoningOptions={reasoningOptions}
+      serviceTier={model.settings.serviceTier}
+      serviceTierOptions={serviceTierOptions}
+      labels={pickerLabels}
+      onSelectProvider={handleSelectProvider}
+      onSelectModel={handleSelectModel}
+      onChangeReasoningEffort={handleEffort}
+      onChangeServiceTier={handleTier}
+    />
   );
 });

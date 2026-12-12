@@ -1,19 +1,14 @@
 import { type ChangeEvent, type MouseEvent, memo, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import {
-  AntigravityLogo,
-  Check,
-  ChevronsUpDown,
-  ClaudeLogo,
-  OpenAIBlossom,
-  Search,
-} from '../../icons';
+import { AntigravityLogo, ChevronDown, ClaudeLogo, OpenAIBlossom } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
-import { Input } from '../input/input';
 import { Popover } from '../popover/popover';
 import { PopoverPopup } from '../popover/popover-popup';
 import { PopoverTrigger } from '../popover/popover-trigger';
+import { ModelPickerEffortColumn } from './model-picker-effort-column';
+import { ModelPickerList } from './model-picker-list';
+import type { SettingsChoiceOption } from './session-settings-bar';
 
 export type ModelProviderId = 'claude' | 'codex' | 'antigravity';
 
@@ -33,6 +28,8 @@ export interface ModelPickerLabels {
   readonly searchPlaceholder: string;
   readonly noModels: string;
   readonly selectModel: string;
+  readonly reasoningEffort?: string;
+  readonly serviceTier?: string;
 }
 
 export interface ModelPickerProps {
@@ -40,10 +37,16 @@ export interface ModelPickerProps {
   readonly modelId: string;
   readonly providers: readonly ModelProviderOption[];
   readonly models: readonly ModelChoiceOption[];
+  readonly reasoningEffort?: string;
+  readonly reasoningOptions?: readonly SettingsChoiceOption[];
+  readonly serviceTier?: string;
+  readonly serviceTierOptions?: readonly SettingsChoiceOption[];
   readonly disabled?: boolean;
   readonly labels: ModelPickerLabels;
   readonly onSelectProvider: (provider: ModelProviderId) => void;
   readonly onSelectModel: (modelId: string) => void;
+  readonly onChangeReasoningEffort?: (effort: string) => void;
+  readonly onChangeServiceTier?: (tier: string) => void;
 }
 
 function renderProviderIcon(provider: ModelProviderId) {
@@ -56,15 +59,23 @@ function renderProviderIcon(provider: ModelProviderId) {
   return <AntigravityLogo size={14} aria-hidden />;
 }
 
+const EMPTY_OPTIONS: readonly SettingsChoiceOption[] = [];
+
 export const ModelPicker = memo(function ModelPicker({
   provider,
   modelId,
   providers,
   models,
+  reasoningEffort,
+  reasoningOptions = EMPTY_OPTIONS,
+  serviceTier,
+  serviceTierOptions = EMPTY_OPTIONS,
   disabled = false,
   labels,
   onSelectProvider,
   onSelectModel,
+  onChangeReasoningEffort,
+  onChangeServiceTier,
 }: ModelPickerProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -102,91 +113,83 @@ export const ModelPicker = memo(function ModelPicker({
   }, [models, query]);
 
   const currentModel = models.find((item) => item.id === modelId);
+  const effortBadge = reasoningOptions.find((item) => item.id === reasoningEffort)?.label;
+  const hasEffortColumn = reasoningOptions.length > 0 || serviceTierOptions.length > 0;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button variant="ghost" size="xs" disabled={disabled} className="max-w-52 gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={disabled}
+            className="h-8 max-w-72 gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
             {renderProviderIcon(provider)}
-            <span className="truncate">
+            <span className="truncate text-foreground">
               {currentModel?.name ?? (modelId || labels.selectModel)}
             </span>
-            <ChevronsUpDown className="size-3 shrink-0 opacity-60" aria-hidden />
+            {effortBadge ? (
+              <span className="shrink-0 text-2xs font-normal text-muted-foreground">
+                {effortBadge}
+              </span>
+            ) : null}
+            <ChevronDown className="size-3 shrink-0 opacity-60" aria-hidden />
           </Button>
         }
       />
-      <PopoverPopup align="start" className="w-80 p-2">
-        <div className="mb-2 flex items-center gap-1 rounded-lg bg-muted/60 p-1">
-          {providers.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              disabled={!item.available}
-              data-provider={item.id}
-              onClick={handleProviderClick}
-              className={cn(
-                'flex flex-1 items-center justify-center gap-1 rounded-md px-2 py-1 text-2xs font-medium transition-colors',
-                provider === item.id
-                  ? 'bg-background text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground',
-                !item.available && 'opacity-40',
-              )}
-            >
-              {renderProviderIcon(item.id)}
-              <span className="truncate">{item.label}</span>
-            </button>
-          ))}
-        </div>
+      <PopoverPopup
+        align="end"
+        side="top"
+        className={cn(
+          'p-0',
+          hasEffortColumn ? 'w-[min(34rem,calc(100vw-2rem))]' : 'w-[min(24rem,calc(100vw-2rem))]',
+        )}
+      >
+        <div className="flex min-h-56">
+          <div className="flex w-28 shrink-0 flex-col gap-0.5 border-r border-border/70 p-1.5">
+            {providers.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                disabled={!item.available}
+                data-provider={item.id}
+                onClick={handleProviderClick}
+                className={cn(
+                  'flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors',
+                  provider === item.id
+                    ? 'bg-accent font-medium text-accent-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  !item.available && 'opacity-40',
+                )}
+              >
+                {renderProviderIcon(item.id)}
+                <span className="truncate">{item.label}</span>
+              </button>
+            ))}
+          </div>
 
-        <div className="relative mb-2">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
+          <ModelPickerList
+            query={query}
+            modelId={modelId}
+            models={filteredModels}
+            searchPlaceholder={labels.searchPlaceholder}
+            noModels={labels.noModels}
+            onSearchChange={handleSearchChange}
+            onModelClick={handleModelClick}
           />
-          <Input
-            size="sm"
-            value={query}
-            onChange={handleSearchChange}
-            placeholder={labels.searchPlaceholder}
-            className="w-full pl-7"
-          />
-        </div>
 
-        <div role="listbox" className="flex max-h-60 flex-col gap-0.5 overflow-y-auto">
-          {filteredModels.length === 0 ? (
-            <div className="px-2 py-4 text-center text-xs text-muted-foreground">
-              {labels.noModels}
-            </div>
-          ) : (
-            filteredModels.map((item) => {
-              const selected = item.id === modelId;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  data-model-id={item.id}
-                  onClick={handleModelClick}
-                  className={cn(
-                    'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors',
-                    selected ? 'bg-accent text-accent-foreground' : 'hover:bg-muted',
-                  )}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{item.name}</div>
-                    {item.description ? (
-                      <div className="truncate text-2xs text-muted-foreground">
-                        {item.description}
-                      </div>
-                    ) : null}
-                  </div>
-                  {selected ? <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden /> : null}
-                </button>
-              );
-            })
-          )}
+          <ModelPickerEffortColumn
+            reasoningEffort={reasoningEffort}
+            reasoningOptions={reasoningOptions}
+            serviceTier={serviceTier}
+            serviceTierOptions={serviceTierOptions}
+            reasoningLabel={labels.reasoningEffort}
+            serviceTierLabel={labels.serviceTier}
+            onChangeReasoningEffort={onChangeReasoningEffort}
+            onChangeServiceTier={onChangeServiceTier}
+          />
         </div>
       </PopoverPopup>
     </Popover>

@@ -9,6 +9,7 @@ export interface ComposerShellProps {
   readonly editor: ReactNode;
   readonly leadingActions?: ReactNode;
   readonly trailingActions?: ReactNode;
+  readonly contextStrip?: ReactNode;
   readonly cwd?: string;
   readonly className?: string;
 }
@@ -20,18 +21,21 @@ export const ComposerShell = memo(function ComposerShell({
   editor,
   leadingActions,
   trailingActions,
+  contextStrip,
   cwd,
   className,
 }: ComposerShellProps) {
   return (
     <div
       data-slot="composer-shell"
-      className={cn('relative mx-auto w-full max-w-[44rem]', className)}
+      className={cn('relative mx-auto w-full max-w-(--baton-chat-content-max-width)', className)}
     >
       {triggerMenu}
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-input bg-card shadow-xs transition-colors focus-within:border-ring">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-composer transition-colors focus-within:border-input dark:bg-surface-raised dark:shadow-composer-dark">
         {banner ? (
-          <div className="border-b border-border bg-muted/40 px-3 py-1.5 text-xs">{banner}</div>
+          <div className="border-b border-border/70 bg-muted/40 px-3.5 py-1.5 text-xs">
+            {banner}
+          </div>
         ) : null}
         {attachments}
         {editor}
@@ -40,9 +44,19 @@ export const ComposerShell = memo(function ComposerShell({
           <div className="flex shrink-0 items-center gap-1.5">{trailingActions}</div>
         </div>
       </div>
-      {cwd ? (
-        <div className="mt-1.5 flex items-center gap-1.5 px-1 text-2xs text-muted-foreground">
-          <Folder className="size-3 shrink-0" aria-hidden />
+      {contextStrip ? (
+        <div
+          data-slot="composer-context-strip"
+          className="flex w-full items-center justify-between gap-2 px-2 pt-2 text-xs text-muted-foreground"
+        >
+          {contextStrip}
+        </div>
+      ) : cwd ? (
+        <div
+          data-slot="composer-context-strip"
+          className="flex w-full items-center gap-1.5 px-2 pt-2 text-xs text-muted-foreground"
+        >
+          <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
           <span className="truncate font-mono">{cwd}</span>
         </div>
       ) : null}

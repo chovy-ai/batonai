@@ -7,18 +7,12 @@ import {
   SessionTimeline,
 } from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  Button,
-  ConversationHeader,
-  Empty,
-  EmptyDescription,
-  EmptyTitle,
-  ImageLightbox,
-} from '@batonai/ui/components';
+import { Button, ConversationHeader, ImageLightbox } from '@batonai/ui/components';
 import { Bot } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
+import { ConversationContextStrip } from './conversation-context-strip';
 import { ConversationDetailsView } from './conversation-details-view';
 import { conversationMessages } from './conversation-i18n';
 import { ConversationModelControls } from './conversation-model-controls';
@@ -127,11 +121,16 @@ export const ConversationPage = observer(function ConversationPage({
   );
 
   const isConversation = model.mode === 'conversation' && Boolean(sessionKey);
+  const projectBasename = model.cwd ? model.cwd.split(/[\\/]/).filter(Boolean).pop() : undefined;
+  const heroHeading = projectBasename
+    ? t('welcomeTitleInProject', { project: projectBasename })
+    : t('welcomeTitle');
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col bg-background">
       <ConversationHeader
         title={model.summary?.title ?? ''}
+        showTitle={isConversation}
         canMutate={isConversation}
         detailsOpen={detailsOpen}
         rightPanelOpen={rightPanelOpen}
@@ -167,20 +166,21 @@ export const ConversationPage = observer(function ConversationPage({
                   sessionKey={sessionKey}
                   cwd={model.cwd}
                   leadingControls={<ConversationModelControls />}
+                  contextStrip={<ConversationContextStrip />}
                 />
               </div>
             </>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-4 py-8">
-              <Empty>
-                <EmptyTitle>{t('welcomeTitle')}</EmptyTitle>
-                <EmptyDescription>{t('welcomeDescription')}</EmptyDescription>
-              </Empty>
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-16">
+              <h1 className="mb-5 w-full max-w-(--baton-chat-content-max-width) text-center text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
+                {heroHeading}
+              </h1>
               {sessionKey ? (
                 <SessionComposer
                   sessionKey={sessionKey}
                   cwd={model.cwd}
                   leadingControls={<ConversationModelControls />}
+                  contextStrip={<ConversationContextStrip />}
                   onSubmitOverride={handleSubmitDraft}
                 />
               ) : null}

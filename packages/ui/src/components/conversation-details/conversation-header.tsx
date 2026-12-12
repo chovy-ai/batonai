@@ -1,12 +1,13 @@
 import { type ChangeEvent, type KeyboardEvent, memo, type ReactNode, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { GitFork, Info, MoreHorizontal, PanelRight, Pencil, Sparkles } from '../../icons';
+import { GitFork, MoreHorizontal, PanelRight, Pencil, Sparkles, SquareMenu } from '../../icons';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
 import { MenuPopup } from '../menu/menu-popup';
 import { MenuTrigger } from '../menu/menu-trigger';
+import { Toggle } from '../toggle/toggle';
 
 export interface ConversationHeaderLabels {
   readonly untitled: string;
@@ -21,6 +22,7 @@ export interface ConversationHeaderLabels {
 export interface ConversationHeaderProps {
   readonly projectTitle?: string;
   readonly title: string;
+  readonly showTitle?: boolean;
   readonly canMutate: boolean;
   readonly detailsOpen: boolean;
   readonly rightPanelOpen: boolean;
@@ -37,6 +39,7 @@ export interface ConversationHeaderProps {
 export const ConversationHeader = memo(function ConversationHeader({
   projectTitle,
   title,
+  showTitle = true,
   canMutate,
   detailsOpen,
   rightPanelOpen,
@@ -82,36 +85,40 @@ export const ConversationHeader = memo(function ConversationHeader({
   return (
     <header
       data-slot="conversation-header"
-      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 border-b border-border px-3"
+      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 bg-background px-3"
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {leadingSlot}
-        {projectTitle ? (
+        {showTitle ? (
           <>
-            <span className="shrink-0 text-xs text-muted-foreground">{projectTitle}</span>
-            <span className="text-xs text-muted-foreground/50">/</span>
+            {projectTitle ? (
+              <>
+                <span className="shrink-0 text-xs text-muted-foreground">{projectTitle}</span>
+                <span className="text-xs text-muted-foreground/50">/</span>
+              </>
+            ) : null}
+            {editing ? (
+              <Input
+                autoFocus
+                size="sm"
+                value={draftTitle}
+                onChange={handleInputChange}
+                onBlur={handleCommit}
+                onKeyDown={handleKeyDown}
+                className="h-7 max-w-xs"
+              />
+            ) : (
+              <button
+                type="button"
+                disabled={!canMutate}
+                onClick={canMutate ? handleStartEdit : undefined}
+                className="truncate text-left text-sm font-medium text-foreground transition-colors hover:text-primary disabled:hover:text-foreground"
+              >
+                {title.trim() || labels.untitled}
+              </button>
+            )}
           </>
         ) : null}
-        {editing ? (
-          <Input
-            autoFocus
-            size="sm"
-            value={draftTitle}
-            onChange={handleInputChange}
-            onBlur={handleCommit}
-            onKeyDown={handleKeyDown}
-            className="h-7 max-w-xs"
-          />
-        ) : (
-          <button
-            type="button"
-            disabled={!canMutate}
-            onClick={canMutate ? handleStartEdit : undefined}
-            className="truncate text-left text-sm font-medium text-foreground transition-colors hover:text-primary disabled:hover:text-foreground"
-          >
-            {title.trim() || labels.untitled}
-          </button>
-        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
@@ -141,22 +148,24 @@ export const ConversationHeader = memo(function ConversationHeader({
             </MenuPopup>
           </Menu>
         ) : null}
-        <Button
-          variant={detailsOpen ? 'secondary' : 'ghost'}
-          size="icon-sm"
+        <Toggle
+          variant="ghost"
+          size="sm"
+          pressed={detailsOpen}
           aria-label={labels.toggleDetails}
-          onClick={onToggleDetails}
+          onPressedChange={onToggleDetails}
         >
-          <Info className="size-4" />
-        </Button>
-        <Button
-          variant={rightPanelOpen ? 'secondary' : 'ghost'}
-          size="icon-sm"
+          <SquareMenu className="size-4" />
+        </Toggle>
+        <Toggle
+          variant="ghost"
+          size="sm"
+          pressed={rightPanelOpen}
           aria-label={labels.toggleRightPanel}
-          onClick={onToggleRightPanel}
+          onPressedChange={onToggleRightPanel}
         >
           <PanelRight className="size-4" />
-        </Button>
+        </Toggle>
       </div>
     </header>
   );

@@ -80,6 +80,7 @@
   --color-popover: var(--baton-popover);
   --color-card-foreground: var(--baton-card-foreground);
   --color-card: var(--baton-card);
+  --color-surface-raised: var(--baton-surface-raised);
   --color-code: var(--baton-code-background);
   --color-foreground: var(--baton-foreground);
   --color-background: var(--baton-background);

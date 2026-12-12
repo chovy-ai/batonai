@@ -35,7 +35,6 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     }),
     [t],
   );
-
   const rowLabels = useMemo(
     () => ({
       actions: t('actions'),
@@ -49,9 +48,8 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     }),
     [t],
   );
-
   const projectOptions = useMemo(
-    () => model.projects.map((project) => ({ id: project.id, title: project.title })),
+    () => model.projects.map((p) => ({ id: p.id, title: p.title })),
     [model.projects],
   );
 
@@ -60,33 +58,32 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     void list.markCompletionRead(conversationId);
     onOpenConversation(conversationId);
   });
-
   const handleSelectDraft = usePersistCallback((draftId: string) => {
     list.setActiveSelection({ draftId });
     onOpenDraft(draftId);
   });
-
   const handleNewConversation = usePersistCallback(() => {
-    const draft = list.createDraft(model.selectedProjectId);
-    onOpenDraft(draft.draftId);
+    onOpenDraft(list.createDraft(model.selectedProjectId).draftId);
   });
-
   const handleNewInProject = usePersistCallback((sectionId: string) => {
     const projectId = sectionId.replace(/^project:/, '');
-    const draft = list.createDraft(projectId === '__unassigned__' ? undefined : projectId);
-    onOpenDraft(draft.draftId);
+    onOpenDraft(list.createDraft(projectId === '__unassigned__' ? undefined : projectId).draftId);
   });
-
   const handleAddProject = usePersistCallback(() => void list.addProject());
-  const handleSearchChange = usePersistCallback((query: string) => list.setSearchQuery(query));
-  const handleSelectProjectFilter = usePersistCallback((projectId?: string) =>
-    list.selectProjectFilter(projectId),
+  const handleSearchChange = usePersistCallback((q: string) => list.setSearchQuery(q));
+  const handleSelectProjectFilter = usePersistCallback((id?: string) =>
+    list.selectProjectFilter(id),
   );
   const handleToggleSection = usePersistCallback((id: string) => list.toggleSection(id));
   const handleShowMore = usePersistCallback((id: string) =>
     list.showMoreInProject(id.replace(/^project:/, '')),
   );
   const handleRemoveDraft = usePersistCallback((draftId: string) => list.removeDraft(draftId));
+  const isEmpty =
+    model.drafts.length === 0 &&
+    model.pinnedConversations.length === 0 &&
+    model.runningConversations.length === 0 &&
+    model.projectGroups.length === 0;
 
   return (
     <ConversationSidebarShell
@@ -122,7 +119,6 @@ export const ConversationSidebar = observer(function ConversationSidebar({
           ))}
         </ConversationSidebarGroup>
       ) : null}
-
       {model.pinnedConversations.length > 0 ? (
         <ConversationSidebarGroup
           id="pinned"
@@ -138,7 +134,6 @@ export const ConversationSidebar = observer(function ConversationSidebar({
           />
         </ConversationSidebarGroup>
       ) : null}
-
       {model.runningConversations.length > 0 ? (
         <ConversationSidebarGroup
           id="working"
@@ -154,7 +149,6 @@ export const ConversationSidebar = observer(function ConversationSidebar({
           />
         </ConversationSidebarGroup>
       ) : null}
-
       {model.projectGroups.map((group) => (
         <ConversationSidebarGroup
           key={group.project.id}
@@ -177,7 +171,11 @@ export const ConversationSidebar = observer(function ConversationSidebar({
           />
         </ConversationSidebarGroup>
       ))}
-
+      {isEmpty ? (
+        <div className="px-3 py-6 text-center text-xs text-sidebar-muted-foreground/80">
+          {t('empty')}
+        </div>
+      ) : null}
       {model.archivedConversations.length > 0 ? (
         <ConversationSidebarGroup
           id="archived"
@@ -185,6 +183,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
           count={model.archivedConversations.length}
           expanded={model.expandedSections.archived ?? false}
           onToggle={handleToggleSection}
+          className="mt-auto pt-2"
         >
           <ConversationSidebarRows
             items={model.archivedConversations}

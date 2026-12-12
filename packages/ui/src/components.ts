@@ -263,6 +263,11 @@ export {
   type ModelProviderOption,
 } from './components/model-picker/model-picker';
 export {
+  PermissionModePicker,
+  type PermissionModePickerLabels,
+  type PermissionModePickerProps,
+} from './components/model-picker/permission-mode-picker';
+export {
   type PermissionModeChoice,
   SessionSettingsBar,
   type SessionSettingsBarLabels,

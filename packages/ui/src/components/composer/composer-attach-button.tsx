@@ -1,6 +1,6 @@
 import { type ChangeEvent, memo, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Paperclip } from '../../icons';
+import { Plus } from '../../icons';
 import { Button } from '../button/button';
 
 export interface ComposerAttachButtonProps {
@@ -40,12 +40,13 @@ export const ComposerAttachButton = memo(function ComposerAttachButton({
       />
       <Button
         variant="ghost"
-        size="icon-xs"
+        size="icon-sm"
         disabled={disabled}
         aria-label={label}
         onClick={handleOpen}
+        className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
       >
-        <Paperclip className="size-3.5" />
+        <Plus className="size-4" />
       </Button>
     </>
   );

@@ -61,7 +61,7 @@ export const UserMessageBubble = memo(function UserMessageBubble({
     <div data-slot="user-message-bubble" className="group flex flex-col items-end gap-1">
       <div
         className={cn(
-          'max-w-[85%] rounded-2xl border border-border bg-secondary/70 px-3.5 py-2.5 text-sm leading-relaxed text-foreground shadow-2xs',
+          'max-w-[85%] rounded-2xl bg-message px-3.5 py-2.5 text-sm leading-relaxed text-message-foreground',
           highlighted && 'ring-2 ring-ring',
         )}
       >
@@ -118,7 +118,7 @@ export const UserMessageBubble = memo(function UserMessageBubble({
           </div>
         ) : null}
 
-        {text ? <div className="whitespace-pre-wrap break-words">{text}</div> : null}
+        {text.trim() ? <div className="whitespace-pre-wrap break-words">{text.trim()}</div> : null}
       </div>
 
       <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">

@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { ConversationPage, ConversationSubtasksView } from '@batonai/feature-conversation/views';
 import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
   Button,
@@ -17,7 +17,7 @@ import {
   ToastProvider,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { ArrowLeft, ArrowRight, BatonMark } from '@batonai/ui/icons';
+import { ArrowLeft, ArrowRight, BatonMark, Moon, Sun } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { MemoryRouter, useMatch, useNavigate } from 'react-router';
@@ -29,6 +29,7 @@ import { RightPanelHost } from './right-panel-host';
 const ShellContent = observer(function ShellContent() {
   const shell = useService(IShellService);
   const t = useTranslator(desktopMessages);
+  const theme = useTheme();
   const navigate = useNavigate();
   const conversationMatch = useMatch('/c/:conversationId');
   const draftMatch = useMatch('/draft/:draftId');
@@ -63,6 +64,9 @@ const ShellContent = observer(function ShellContent() {
   });
   const handleOpenDraft = usePersistCallback((draftId: string) => {
     void navigate(`/draft/${draftId}`);
+  });
+  const handleToggleTheme = usePersistCallback(() => {
+    theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
   });
 
   useEffect(() => {
@@ -100,7 +104,7 @@ const ShellContent = observer(function ShellContent() {
       onWidthChange={handleSidebarWidthChange}
     >
       <Sidebar>
-        <SidebarHeader className="baton-drag-region h-(--baton-workspace-topbar-height) flex-row items-center justify-between border-b border-sidebar-border pl-20 pr-2">
+        <SidebarHeader className="baton-drag-region h-(--baton-workspace-topbar-height) flex-row items-center justify-between pl-20 pr-2">
           <div className="flex items-center gap-2">
             <BatonMark className="size-4 shrink-0 text-foreground" aria-hidden />
             <span className="text-sm font-medium text-sidebar-foreground">{t('brandName')}</span>
@@ -126,8 +130,21 @@ const ShellContent = observer(function ShellContent() {
             onOpenDraft={handleOpenDraft}
           />
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="flex-row items-center justify-between px-3 py-2">
           <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t('toggleTheme')}
+            onClick={handleToggleTheme}
+            className="text-sidebar-muted-foreground hover:text-sidebar-foreground"
+          >
+            {theme.resolvedTheme === 'dark' ? (
+              <Sun className="size-3.5" />
+            ) : (
+              <Moon className="size-3.5" />
+            )}
+          </Button>
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>

@@ -119,7 +119,7 @@ export const ComposerEditor = memo(function ComposerEditor({
         'aria-label': placeholder,
         'data-placeholder': placeholder,
         class:
-          'min-h-[44px] max-h-52 overflow-y-auto px-3 pt-2.5 pb-1.5 text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
+          'min-h-[52px] max-h-52 overflow-y-auto px-4 pt-3.5 pb-2 text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
       },
       handleKeyDown: (_view, event) =>
         handlePromptKeyDown(
@@ -176,7 +176,7 @@ export const ComposerEditor = memo(function ComposerEditor({
   return (
     <div data-slot="composer-editor" className={cn('relative w-full', className)}>
       {!value ? (
-        <div className="pointer-events-none absolute top-2.5 left-3 text-sm text-muted-foreground/70 select-none">
+        <div className="pointer-events-none absolute top-3.5 left-4 text-sm text-placeholder select-none">
           {placeholder}
         </div>
       ) : null}

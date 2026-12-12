@@ -58,6 +58,16 @@ export function filterConversations(
   );
 }
 
+function resolveProjectTitle(project: FolderProject): string {
+  const trimmed = project.title.trim();
+  if (trimmed) {
+    return trimmed;
+  }
+  const normalized = project.path.replace(/\/+$/, '');
+  const base = normalized.split('/').pop();
+  return base || 'Workspace';
+}
+
 export function buildProjectGroups(
   projects: readonly FolderProject[],
   conversations: readonly ConversationSummary[],
@@ -82,9 +92,12 @@ export function buildProjectGroups(
   const groups: ConversationProjectGroup[] = [];
   for (const project of projects) {
     const items = sortConversations(byProject.get(project.id) ?? []);
+    if (items.length === 0 && !project.title.trim() && !project.path.trim()) {
+      continue;
+    }
     const limit = limits[project.id] ?? DEFAULT_PROJECT_VISIBLE_LIMIT;
     groups.push({
-      project,
+      project: { ...project, title: resolveProjectTitle(project) },
       conversations: items.slice(0, limit),
       totalCount: items.length,
       hiddenCount: Math.max(0, items.length - limit),

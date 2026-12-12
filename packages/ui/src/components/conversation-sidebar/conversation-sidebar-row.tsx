@@ -84,10 +84,10 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow({
       data-slot="conversation-sidebar-row"
       data-active={active || undefined}
       className={cn(
-        'group relative flex min-h-8 items-center gap-1.5 rounded-lg px-2 py-1 text-left transition-colors',
+        'group relative flex min-h-8 items-center gap-2 rounded-md px-2 py-1 text-left transition-colors',
         active
-          ? 'bg-accent text-accent-foreground'
-          : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          ? 'bg-sidebar-row-active text-sidebar-foreground'
+          : 'text-sidebar-foreground/85 hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
       )}
     >
       <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden>

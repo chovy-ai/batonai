@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { ChevronDown, ChevronRight, Folder, Plus } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
 export interface ConversationSidebarGroupProps {
@@ -12,6 +13,7 @@ export interface ConversationSidebarGroupProps {
   readonly hiddenCount?: number;
   readonly showMoreLabel?: string;
   readonly addLabel?: string;
+  readonly className?: string;
   readonly onToggle: (id: string) => void;
   readonly onAdd?: (id: string) => void;
   readonly onShowMore?: (id: string) => void;
@@ -27,6 +29,7 @@ export const ConversationSidebarGroup = memo(function ConversationSidebarGroup({
   hiddenCount = 0,
   showMoreLabel,
   addLabel,
+  className,
   onToggle,
   onAdd,
   onShowMore,
@@ -45,28 +48,35 @@ export const ConversationSidebarGroup = memo(function ConversationSidebarGroup({
   });
 
   return (
-    <section data-slot="conversation-sidebar-group" className="flex flex-col gap-0.5">
-      <div className="group flex h-7 items-center gap-1 px-1.5">
+    <section
+      data-slot="conversation-sidebar-group"
+      className={cn('flex flex-col gap-0.5', className)}
+    >
+      <div className="group flex h-8 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-sidebar-row-hover">
         <button
           type="button"
           onClick={handleToggle}
           aria-expanded={expanded}
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-2xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-medium text-sidebar-muted-foreground transition-colors hover:text-sidebar-foreground"
         >
           {expanded ? (
-            <ChevronDown className="size-3 shrink-0" aria-hidden />
+            <ChevronDown className="size-3.5 shrink-0 opacity-75" aria-hidden />
           ) : (
-            <ChevronRight className="size-3 shrink-0" aria-hidden />
+            <ChevronRight className="size-3.5 shrink-0 opacity-75" aria-hidden />
           )}
-          {showFolderIcon ? <Folder className="size-3 shrink-0" aria-hidden /> : null}
+          {showFolderIcon ? (
+            <Folder className="size-3.5 shrink-0 text-(--baton-sidebar-icon-color)" aria-hidden />
+          ) : null}
           <span className="truncate">{label}</span>
           {count !== undefined ? (
-            <span className="shrink-0 text-2xs text-muted-foreground/70">{count}</span>
+            <span className="ml-auto shrink-0 text-xs font-normal tabular-nums text-sidebar-muted-foreground/75">
+              {count}
+            </span>
           ) : null}
         </button>
         {onAdd && addLabel ? (
           <Button
-            variant="ghost"
+            variant="ghost-muted"
             size="icon-xs"
             aria-label={addLabel}
             onClick={handleAdd}
@@ -78,15 +88,16 @@ export const ConversationSidebarGroup = memo(function ConversationSidebarGroup({
       </div>
 
       {expanded ? (
-        <div className="flex flex-col gap-0.5 pl-1">
+        <div className="flex flex-col gap-px pl-1">
           {children}
           {hiddenCount > 0 && showMoreLabel && onShowMore ? (
             <button
               type="button"
               onClick={handleShowMore}
-              className="px-2 py-1 text-left text-2xs text-muted-foreground transition-colors hover:text-foreground"
+              className="flex h-7 items-center gap-1.5 rounded-md px-2 text-left text-xs text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
             >
-              {showMoreLabel}
+              <ChevronDown className="size-3.5 shrink-0" aria-hidden />
+              <span>{showMoreLabel}</span>
             </button>
           ) : null}
         </div>

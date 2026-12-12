@@ -78,7 +78,7 @@ export const TimelineViewport = memo(function TimelineViewport({
         onScroll={handleScroll}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4"
       >
-        <div className="mx-auto flex w-full max-w-[44rem] flex-col gap-4">
+        <div className="mx-auto flex w-full max-w-(--baton-chat-content-max-width) flex-col gap-4">
           {hasOlder && onLoadOlder ? (
             <div className="flex justify-center">
               <Button variant="outline" size="xs" disabled={loadingOlder} onClick={onLoadOlder}>

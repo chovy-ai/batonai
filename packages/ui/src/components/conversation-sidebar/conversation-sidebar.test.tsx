@@ -68,7 +68,7 @@ describe('ConversationSidebar components', () => {
     buttons.find((btn) => btn.textContent?.includes('BatonAI'))?.click();
     expect(onToggle).toHaveBeenCalledWith('p1');
 
-    buttons.find((btn) => btn.textContent?.includes('New conversation'))?.click();
+    container.querySelector<HTMLButtonElement>('button[aria-label="New conversation"]')?.click();
     expect(onNewConversation).toHaveBeenCalledTimes(1);
   });
 });
