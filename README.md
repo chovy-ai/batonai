@@ -67,7 +67,9 @@ pnpm dev:attach
 
 ## 代码入口
 
-- [产品形态说明](docs/product-shape.md)：单入口助理、worker 层级、独立验收与会话管理的产品约束。
+- [产品形态说明](docs/product-shape.md)：单入口助理、worker 层级、调用模型与会话管理的产品约束。
+- [业务层设计](docs/business-layer-design.md)：daemon 业务层从零重做的模块划分：会话、智能体定义、记忆、调用树。
+- [委派调用树（方案三）](docs/delegation-tree-plan.md)：把委派扩展成最多两层的调用树，含交回、提问逐级转交和按整棵树处理。
 - [架构方案](docs/architecture.md)：能力边界、协议、模块与依赖注入约定。
 - [搭建计划](docs/build-plan.md)：各阶段的任务、验收和完成记录。
 - [实施与验收记录](docs/bootstrap-validation.md)：实际工具验证、迁移映射、测试结果与限制。
