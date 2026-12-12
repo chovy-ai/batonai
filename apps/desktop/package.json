@@ -18,6 +18,7 @@
     "@batonai/bedrock": "workspace:*",
     "@batonai/feature-conversation": "workspace:*",
     "@batonai/feature-conversation-list": "workspace:*",
+    "@batonai/feature-pull-request": "workspace:*",
     "@batonai/proto": "workspace:*",
     "@batonai/session-base": "workspace:*",
     "@batonai/ui": "workspace:*",

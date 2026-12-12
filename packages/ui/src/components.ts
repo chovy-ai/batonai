@@ -74,6 +74,34 @@ export {
   ResponseReplyCard,
   type ResponseReplyCardProps,
 } from './components/citation/response-reply-card';
+export {
+  type ChangedFileKind,
+  type ChangedFileLineTotals,
+  classifyChangedFile,
+  isTestChangedFile,
+  type PullRequestChangeBreakdown,
+  summarizeChangedFiles,
+} from './components/code-review/changed-file-kind';
+export {
+  type CodeReviewAnnotation,
+  type CodeReviewLineClickEvent,
+  type CodeReviewLineSide,
+  CodeReviewView,
+  type CodeReviewViewHandle,
+  type CodeReviewViewProps,
+} from './components/code-review/code-review-view';
+export { sortDiffFiles } from './components/code-review/diff-file-order';
+export {
+  type CodeReviewFileInput,
+  isLineInFileDiff,
+  type ParsedCodeReviewFile,
+  parseCodeReviewFiles,
+  parseSingleFilePatch,
+} from './components/code-review/diff-patch';
+export {
+  DiffWorkerPoolProvider,
+  type DiffWorkerPoolProviderProps,
+} from './components/code-review/diff-worker-pool-provider';
 export { Collapsible } from './components/collapsible/collapsible';
 export {
   CollapsiblePanel,
@@ -375,6 +403,10 @@ export { MarkdownFileLink } from './components/markdown/markdown-file-link';
 export { findRevealRef, MarkdownFindContext } from './components/markdown/markdown-find-context';
 export { MarkdownImage } from './components/markdown/markdown-image';
 export { MarkdownMermaidBlock } from './components/markdown/markdown-mermaid-block';
+export {
+  replaceGithubEmojiShortcodes,
+  toggleMarkdownTaskItem,
+} from './components/markdown/markdown-pr-extensions';
 export { MarkdownTable } from './components/markdown/markdown-table';
 export { Menu, Menu as DropdownMenu } from './components/menu/menu';
 export {
@@ -492,6 +524,10 @@ export { PopoverCreateHandle } from './components/popover/popover-create-handle'
 export { PopoverPopup, PopoverPopup as PopoverContent } from './components/popover/popover-popup';
 export { PopoverTitle } from './components/popover/popover-title';
 export { PopoverTrigger } from './components/popover/popover-trigger';
+export {
+  PullRequestMarkdown,
+  type PullRequestMarkdownProps,
+} from './components/pull-request/pull-request-markdown';
 export { Radio, Radio as RadioGroupItem } from './components/radio-group/radio';
 export { RadioGroup } from './components/radio-group/radio-group';
 export { RefreshIcon } from './components/refresh-icon/refresh-icon';

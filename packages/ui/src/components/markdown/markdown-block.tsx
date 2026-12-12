@@ -8,6 +8,7 @@ import {
   REHYPE_PLUGINS_SAFE,
   REMARK_PLUGINS,
 } from './markdown-block-helpers';
+import { replaceGithubEmojiShortcodes } from './markdown-pr-extensions';
 
 export interface MarkdownBlockProps {
   readonly text: string;
@@ -22,6 +23,8 @@ export interface MarkdownBlockProps {
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
   readonly onRunShellCommand?: (command: string) => void;
+  readonly onToggleTask?: (taskIndex: number, checked: boolean) => void;
+  readonly enableGithubEmoji?: boolean;
   readonly resolveWorkspaceImage?: (src: string) => Promise<string | undefined>;
 }
 
@@ -39,6 +42,8 @@ export const MarkdownBlock = memo(function MarkdownBlockView(props: MarkdownBloc
     onOpenLink,
     onPreviewImage,
     onRunShellCommand,
+    onToggleTask,
+    enableGithubEmoji = false,
     resolveWorkspaceImage,
   } = props;
 
@@ -65,6 +70,11 @@ export const MarkdownBlock = memo(function MarkdownBlockView(props: MarkdownBloc
     }
   });
 
+  const renderedText = useMemo(
+    () => (enableGithubEmoji ? replaceGithubEmojiShortcodes(text) : text),
+    [enableGithubEmoji, text],
+  );
+
   const components = useMemo(
     () =>
       createMarkdownComponents({
@@ -78,6 +88,7 @@ export const MarkdownBlock = memo(function MarkdownBlockView(props: MarkdownBloc
         onOpenLink,
         onPreviewImage,
         onRunShellCommand,
+        onToggleTask,
         resolveWorkspaceImage,
         renderMarkdownPreview,
         handleHashLink,
@@ -91,6 +102,7 @@ export const MarkdownBlock = memo(function MarkdownBlockView(props: MarkdownBloc
       onOpenLink,
       onPreviewImage,
       onRunShellCommand,
+      onToggleTask,
       renderMarkdownPreview,
       resolveWorkspaceImage,
       streaming,
@@ -104,7 +116,7 @@ export const MarkdownBlock = memo(function MarkdownBlockView(props: MarkdownBloc
       rehypePlugins={allowRawHtml ? REHYPE_PLUGINS_RAW : REHYPE_PLUGINS_SAFE}
       components={components}
     >
-      {text}
+      {renderedText}
     </ReactMarkdown>
   );
 });

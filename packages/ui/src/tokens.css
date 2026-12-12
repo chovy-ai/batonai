@@ -250,6 +250,28 @@
     var(--baton-muted-foreground)
   );
   --baton-diff-added-icon: var(--baton-success-foreground);
+  --baton-diff-separator-bg: color-mix(
+    in srgb,
+    var(--baton-code-background) 97%,
+    var(--baton-code-foreground)
+  );
+  --baton-diff-separator-hover-bg: color-mix(
+    in srgb,
+    var(--baton-code-background) 92%,
+    var(--baton-code-foreground)
+  );
+  --baton-diff-separator-fg: color-mix(
+    in srgb,
+    var(--baton-code-foreground) 50%,
+    var(--baton-code-background)
+  );
+  --baton-diff-header-hover-shadow: inset 3px 0
+    color-mix(in srgb, var(--baton-code-foreground) 24%, transparent);
+  --baton-diff-selected-line-bg: color-mix(
+    in srgb,
+    var(--baton-primary) 12%,
+    var(--baton-code-background)
+  );
 
   @variant dark {
     color-scheme: dark;

@@ -21,6 +21,8 @@ export interface MarkdownContentProps {
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
   readonly onRunShellCommand?: (command: string) => void;
+  readonly onToggleTask?: (taskIndex: number, checked: boolean) => void;
+  readonly enableGithubEmoji?: boolean;
   readonly resolveWorkspaceImage?: (src: string) => Promise<string | undefined>;
   readonly className?: string;
 }
@@ -38,6 +40,8 @@ export const MarkdownContent = memo(function MarkdownContent({
   onOpenLink,
   onPreviewImage,
   onRunShellCommand,
+  onToggleTask,
+  enableGithubEmoji = false,
   resolveWorkspaceImage,
   className,
 }: MarkdownContentProps) {
@@ -75,6 +79,8 @@ export const MarkdownContent = memo(function MarkdownContent({
           onOpenLink={onOpenLink}
           onPreviewImage={onPreviewImage}
           onRunShellCommand={onRunShellCommand}
+          onToggleTask={onToggleTask}
+          enableGithubEmoji={enableGithubEmoji}
           resolveWorkspaceImage={resolveWorkspaceImage}
         />
       ))}

@@ -26,6 +26,8 @@
     "@batonai/bedrock": "workspace:*",
     "@daypicker/react": "10.0.1",
     "@fontsource-variable/lexend": "5.2.11",
+    "@pierre/diffs": "1.7.0-beta.4",
+    "@pierre/trees": "1.0.0",
     "@tanstack/react-virtual": "3.14.26",
     "@tiptap/core": "3.31.3",
     "@tiptap/pm": "3.31.3",

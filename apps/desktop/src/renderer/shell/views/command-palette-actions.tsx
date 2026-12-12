@@ -7,8 +7,7 @@ import {
   ExternalLink,
   FolderPlus,
   GitFork,
-  Monitor,
-  Moon,
+  GitPullRequestArrow,
   Paintbrush,
   PanelLeft,
   PanelRight,
@@ -16,11 +15,11 @@ import {
   PinOff,
   SquareMenu,
   SquarePen,
-  Sun,
 } from '@batonai/ui/icons';
 import type { NavigateFunction } from 'react-router';
 import type { desktopMessages } from '../../desktop-i18n';
 import type { IShellService } from '../shell.interface';
+import { buildThemePaletteItems } from './command-palette-theme-items';
 
 export type PaletteGroup = NonNullable<WorkspaceCommandPaletteProps['groups']>[number];
 export type PaletteItem = PaletteGroup['items'][number];
@@ -39,35 +38,7 @@ export function buildActionItems(
   newInProjects: PaletteItem[],
 ): PaletteItem[] {
   const { list, shell, theme, navigate, t } = input;
-  const themeItems: PaletteItem[] = [
-    {
-      id: 'theme:system',
-      kind: 'action',
-      title: t('commandThemeSystem'),
-      searchTerms: ['system', 'theme'],
-      icon: <Monitor className="size-4" />,
-      selected: theme.mode === 'system',
-      onSelect: () => theme.setMode('system'),
-    },
-    {
-      id: 'theme:light',
-      kind: 'action',
-      title: t('commandThemeLight'),
-      searchTerms: ['light', 'theme'],
-      icon: <Sun className="size-4" />,
-      selected: theme.mode === 'light',
-      onSelect: () => theme.setMode('light'),
-    },
-    {
-      id: 'theme:dark',
-      kind: 'action',
-      title: t('commandThemeDark'),
-      searchTerms: ['dark', 'theme'],
-      icon: <Moon className="size-4" />,
-      selected: theme.mode === 'dark',
-      onSelect: () => theme.setMode('dark'),
-    },
-  ];
+  const themeItems = buildThemePaletteItems(theme, t);
   return [
     {
       id: 'action:new',
@@ -100,6 +71,14 @@ export function buildActionItems(
       searchTerms: ['add', 'folder', 'project'],
       icon: <FolderPlus className="size-4" />,
       onSelect: () => void list.addProject(),
+    },
+    {
+      id: 'action:pull-requests',
+      kind: 'action',
+      title: t('commandOpenPullRequests'),
+      searchTerms: ['pr', 'pull', 'requests', 'github', 'review'],
+      icon: <GitPullRequestArrow className="size-4" />,
+      onSelect: () => void navigate('/pulls'),
     },
     {
       id: 'action:sidebar',
