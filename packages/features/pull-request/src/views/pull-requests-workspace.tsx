@@ -10,6 +10,7 @@ import { ArrowLeft } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type CSSProperties, useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { PullRequestDetailView } from './pull-request-detail-view';
 import { pullRequestMessages } from './pull-request-i18n';
 import { PullRequestListColumn } from './pull-request-list-column';
 
@@ -31,7 +32,7 @@ export const PullRequestsWorkspace = observer(function PullRequestsWorkspace({
 }: PullRequestsWorkspaceProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
-  const { activeDetail, selectedRef, layout } = service.model;
+  const { selectedRef, layout } = service.model;
 
   const handleWidthCommit = usePersistCallback((width: number) => {
     service.updateLayout({ detailWidth: Math.round(width) });
@@ -110,18 +111,7 @@ export const PullRequestsWorkspace = observer(function PullRequestsWorkspace({
               </Button>
             </div>
           )}
-          <section className="flex min-h-0 min-w-0 flex-1 flex-col p-6">
-            {activeDetail?.pullRequest ? (
-              <h2 className="text-base font-semibold text-foreground">
-                {`#${activeDetail.pullRequest.number} ${activeDetail.pullRequest.title}`}
-              </h2>
-            ) : (
-              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <p className="text-sm font-medium text-foreground">{t('selectPromptTitle')}</p>
-                <p className="text-xs text-muted-foreground">{t('selectPromptDescription')}</p>
-              </div>
-            )}
-          </section>
+          <PullRequestDetailView onOpenExternalUrl={onOpenExternalUrl} />
         </div>
       ) : null}
     </div>

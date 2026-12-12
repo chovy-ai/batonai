@@ -1,20 +1,109 @@
 import type { MessageParams, ScopedTranslator } from '@batonai/ui';
 import type {
+  PullRequestActionsMenuLabels,
+  PullRequestChangeBreakdownLabels,
   PullRequestChecksKind,
   PullRequestDisplayMenuLabels,
   PullRequestFilterChoice,
   PullRequestFilterMenuLabels,
   PullRequestListRowItem,
+  PullRequestMergeButtonLabels,
   PullRequestReviewKind,
   PullRequestStatusKind,
 } from '@batonai/ui/components';
-import type { PullRequestAvailability } from '../pull-request/pull-request.interface';
+import type {
+  PullRequestAvailability,
+  PullRequestChecksSummary,
+} from '../pull-request/pull-request.interface';
 import type { pullRequestMessages } from './pull-request-i18n';
 
 export type PullRequestTranslator =
   typeof pullRequestMessages extends ScopedTranslator<infer K>
     ? (key: K, params?: MessageParams) => string
     : never;
+
+export function mapCheckRunStatus(status: string, conclusion: string): PullRequestChecksKind {
+  const normalizedStatus = status.toLowerCase();
+  const normalizedConclusion = conclusion.toLowerCase();
+  if (normalizedStatus === 'in_progress') {
+    return 'running';
+  }
+  if (
+    normalizedStatus === 'queued' ||
+    normalizedStatus === 'pending' ||
+    normalizedStatus === 'waiting'
+  ) {
+    return 'pending';
+  }
+  if (normalizedConclusion === 'success') {
+    return 'passed';
+  }
+  if (
+    normalizedConclusion === 'failure' ||
+    normalizedConclusion === 'timed_out' ||
+    normalizedConclusion === 'action_required' ||
+    normalizedConclusion === 'startup_failure'
+  ) {
+    return 'failed';
+  }
+  if (normalizedConclusion === 'cancelled' || normalizedConclusion === 'stale') {
+    return 'cancelled';
+  }
+  return 'none';
+}
+
+export function formatChecksSummaryText(
+  t: PullRequestTranslator,
+  summary: PullRequestChecksSummary,
+): string {
+  if (summary.total === 0) {
+    return t('checksNone');
+  }
+  if (summary.failed > 0) {
+    return t('checksFailed', { failed: summary.failed });
+  }
+  if (summary.running + summary.pending > 0) {
+    return t('checksRunning', { running: summary.running + summary.pending });
+  }
+  return t('checksPassed', { passed: summary.passed, total: summary.total });
+}
+
+export function buildDetailHeaderLabels(t: PullRequestTranslator): {
+  readonly merge: PullRequestMergeButtonLabels;
+  readonly actions: PullRequestActionsMenuLabels;
+  readonly breakdown: PullRequestChangeBreakdownLabels;
+} {
+  return {
+    merge: {
+      merge: t('mergePullRequest'),
+      confirm: t('confirm'),
+      methodMerge: t('mergeMethodMerge'),
+      methodSquash: t('mergeMethodSquash'),
+      methodRebase: t('mergeMethodRebase'),
+      deleteBranchAfterMerge: t('deleteBranchAfterMerge'),
+      optionsAriaLabel: t('mergeOptions'),
+    },
+    actions: {
+      moreActions: t('moreActions'),
+      closePr: t('closePullRequest'),
+      reopenPr: t('reopenPullRequest'),
+      convertToDraft: t('convertToDraft'),
+      markReady: t('markReadyForReview'),
+      updateBranch: t('updateBranch'),
+      enableAutoMerge: t('enableAutoMerge'),
+      disableAutoMerge: t('disableAutoMerge'),
+      copyLink: t('copyLink'),
+      openOnGithub: t('openOnGithub'),
+      refresh: t('refresh'),
+    },
+    breakdown: {
+      code: t('changeBreakdownCode'),
+      tests: t('changeBreakdownTests'),
+      docs: t('changeBreakdownDocs'),
+      generated: t('changeBreakdownGenerated'),
+    },
+  };
+}
 
 export function buildFilterMenuOptions(t: PullRequestTranslator): {
   readonly filterLabels: PullRequestFilterMenuLabels;

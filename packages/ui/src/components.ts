@@ -525,13 +525,51 @@ export { PopoverPopup, PopoverPopup as PopoverContent } from './components/popov
 export { PopoverTitle } from './components/popover/popover-title';
 export { PopoverTrigger } from './components/popover/popover-trigger';
 export {
+  PullRequestActionsMenu,
+  type PullRequestActionsMenuLabels,
+  type PullRequestActionsMenuProps,
+} from './components/pull-request/pull-request-actions-menu';
+export {
   PullRequestActorAvatar,
   type PullRequestActorAvatarProps,
 } from './components/pull-request/pull-request-actor-avatar';
 export {
+  PullRequestBaseBranch,
+  type PullRequestBaseBranchProps,
+} from './components/pull-request/pull-request-base-branch';
+export {
+  type PullRequestChangeBreakdownLabels,
+  type PullRequestChangeBreakdownProps,
+  PullRequestChangeBreakdownStat,
+} from './components/pull-request/pull-request-change-breakdown';
+export {
+  PullRequestCheckRunRow,
+  type PullRequestCheckRunRowProps,
+  type PullRequestCheckRunView,
+} from './components/pull-request/pull-request-check-run-row';
+export {
   PullRequestChecksBadge,
   type PullRequestChecksBadgeProps,
 } from './components/pull-request/pull-request-checks-badge';
+export {
+  PullRequestChecksPopover,
+  type PullRequestChecksPopoverLabels,
+  type PullRequestChecksPopoverProps,
+} from './components/pull-request/pull-request-checks-popover';
+export {
+  PullRequestCopyableCode,
+  type PullRequestCopyableCodeProps,
+} from './components/pull-request/pull-request-copyable-code';
+export {
+  PullRequestDetailSkeleton,
+  type PullRequestDetailSkeletonProps,
+} from './components/pull-request/pull-request-detail-skeleton';
+export {
+  type PullRequestDetailTabId,
+  type PullRequestDetailTabItem,
+  PullRequestDetailTabs,
+  type PullRequestDetailTabsProps,
+} from './components/pull-request/pull-request-detail-tabs';
 export {
   PullRequestDiffStat,
   type PullRequestDiffStatProps,
@@ -551,6 +589,10 @@ export {
   PullRequestFilterSubmenu,
   type PullRequestFilterSubmenuProps,
 } from './components/pull-request/pull-request-filter-submenu';
+export {
+  PullRequestJobLogDialog,
+  type PullRequestJobLogDialogProps,
+} from './components/pull-request/pull-request-job-log-dialog';
 export {
   PullRequestLabelChip,
   type PullRequestLabelChipProps,
@@ -579,6 +621,12 @@ export {
   type PullRequestMarkdownProps,
 } from './components/pull-request/pull-request-markdown';
 export {
+  PullRequestMergeButton,
+  type PullRequestMergeButtonLabels,
+  type PullRequestMergeButtonProps,
+  type PullRequestMergeMethodKind,
+} from './components/pull-request/pull-request-merge-button';
+export {
   formatDiffCount,
   formatRelativeTime,
   normalizeLabelHexColor,
@@ -600,6 +648,10 @@ export {
   PullRequestStatusIcon,
   type PullRequestStatusIconProps,
 } from './components/pull-request/pull-request-status-icon';
+export {
+  PullRequestTitleEditor,
+  type PullRequestTitleEditorProps,
+} from './components/pull-request/pull-request-title-editor';
 export {
   PullRequestUnavailable,
   type PullRequestUnavailableProps,
