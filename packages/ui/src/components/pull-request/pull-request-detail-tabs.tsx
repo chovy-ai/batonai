@@ -1,61 +1,41 @@
-import { type MouseEvent, memo } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { cn } from '../../lib/cn';
+import { memo, type ReactNode } from 'react';
+import {
+  PullRequestDetailTabBar,
+  type PullRequestDetailTabId,
+  type PullRequestDetailTabItem,
+} from './pull-request-detail-tab-bar';
 
-export type PullRequestDetailTabId = 'summary' | 'timeline' | 'code';
-
-export interface PullRequestDetailTabItem {
-  readonly id: PullRequestDetailTabId;
-  readonly label: string;
-  readonly count?: number;
-}
+export type { PullRequestDetailTabId, PullRequestDetailTabItem };
 
 export interface PullRequestDetailTabsProps {
   readonly tabs: readonly PullRequestDetailTabItem[];
   readonly activeTab: PullRequestDetailTabId;
+  readonly ariaLabel?: string;
+  readonly rightSlot?: ReactNode;
+  readonly children?: ReactNode;
   readonly onChange: (tab: PullRequestDetailTabId) => void;
+  readonly onTabIntent?: (tab: PullRequestDetailTabId) => void;
 }
 
 export const PullRequestDetailTabs = memo(function PullRequestDetailTabs({
   tabs,
   activeTab,
+  ariaLabel,
+  rightSlot,
+  children,
   onChange,
+  onTabIntent,
 }: PullRequestDetailTabsProps) {
-  const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const id = event.currentTarget.dataset.tab as PullRequestDetailTabId | undefined;
-    if (id && id !== activeTab) {
-      onChange(id);
-    }
-  });
-
   return (
-    <div role="tablist" className="flex shrink-0 items-center gap-1 border-b border-border px-5">
-      {tabs.map((tab) => {
-        const selected = tab.id === activeTab;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            data-tab={tab.id}
-            aria-selected={selected}
-            onClick={handleClick}
-            className={cn(
-              'relative inline-flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-              selected
-                ? 'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <span>{tab.label}</span>
-            {tab.count !== undefined && tab.count > 0 ? (
-              <span className="rounded-full bg-muted px-1.5 text-2xs text-muted-foreground tabular-nums">
-                {tab.count}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
+    <PullRequestDetailTabBar
+      tabs={tabs}
+      value={activeTab}
+      ariaLabel={ariaLabel}
+      rightSlot={rightSlot}
+      onValueChange={onChange}
+      onTabIntent={onTabIntent}
+    >
+      {children}
+    </PullRequestDetailTabBar>
   );
 });

@@ -1,22 +1,16 @@
-import { useVirtualizer } from '@tanstack/react-virtual';
-import { memo, useMemo, useRef } from 'react';
-import { ChevronDown, RotateCcw } from '../../icons';
+import { type MouseEvent, memo, useMemo, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { CircleCheck, CircleDot, CircleX, RotateCcw } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
 import { PopoverPopup } from '../popover/popover-popup';
 import { PopoverTrigger } from '../popover/popover-trigger';
-import { PullRequestCheckRunRow, type PullRequestCheckRunView } from './pull-request-check-run-row';
-import { PullRequestChecksBadge } from './pull-request-checks-badge';
+import { ScrollArea } from '../scroll-area/scroll-area';
+import type { PullRequestCheckRunView } from './pull-request-check-run-row';
+import { PullRequestChecksList } from './pull-request-checks-list';
+import { PullRequestChecksStatusLine } from './pull-request-checks-status-line';
 import type { PullRequestChecksKind } from './pull-request-presentation';
-
-const STATUS_PRIORITY: Record<PullRequestChecksKind, number> = {
-  failed: 0,
-  running: 1,
-  pending: 2,
-  cancelled: 3,
-  passed: 4,
-  none: 5,
-};
 
 export interface PullRequestChecksPopoverLabels {
   readonly heading: string;
@@ -26,6 +20,9 @@ export interface PullRequestChecksPopoverLabels {
   readonly rerunAll: string;
   readonly viewLog: string;
   readonly details: string;
+  readonly showAll?: string;
+  readonly showLess?: string;
+  readonly openAriaLabel?: string;
 }
 
 export interface PullRequestChecksPopoverProps {
@@ -33,6 +30,9 @@ export interface PullRequestChecksPopoverProps {
   readonly checks: readonly PullRequestCheckRunView[];
   readonly hasFailed: boolean;
   readonly busy?: boolean;
+  readonly align?: 'start' | 'end';
+  readonly defaultOpen?: boolean;
+  readonly defaultShowAll?: boolean;
   readonly labels: PullRequestChecksPopoverLabels;
   readonly onRerunFailed?: () => void;
   readonly onRerunAll?: () => void;
@@ -40,100 +40,144 @@ export interface PullRequestChecksPopoverProps {
   readonly onOpenDetails?: (url: string) => void;
 }
 
+function renderSummaryIcon(status: PullRequestChecksKind) {
+  switch (status) {
+    case 'passed':
+      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-success-foreground" />;
+    case 'failed':
+    case 'cancelled':
+      return <CircleX aria-hidden className="size-3.5 shrink-0 text-destructive" />;
+    case 'running':
+    case 'pending':
+      return <CircleDot aria-hidden className="size-3.5 shrink-0 text-warning-foreground" />;
+    default:
+      return <CircleDot aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />;
+  }
+}
+
 export const PullRequestChecksPopover = memo(function PullRequestChecksPopover({
   status,
   checks,
   hasFailed,
   busy = false,
+  align = 'end',
+  defaultOpen = false,
+  defaultShowAll = false,
   labels,
   onRerunFailed,
   onRerunAll,
   onViewLog,
   onOpenDetails,
 }: PullRequestChecksPopoverProps) {
-  const listRef = useRef<HTMLDivElement | null>(null);
+  const [showAll, setShowAll] = useState(defaultShowAll);
 
-  const sortedChecks = useMemo(
-    () =>
-      [...checks].sort(
-        (left, right) =>
-          STATUS_PRIORITY[left.status] - STATUS_PRIORITY[right.status] ||
-          left.name.localeCompare(right.name),
-      ),
-    [checks],
-  );
+  const { visibleChecks, canCollapse } = useMemo(() => {
+    const attention: PullRequestCheckRunView[] = [];
+    const running: PullRequestCheckRunView[] = [];
+    const completed: PullRequestCheckRunView[] = [];
+    for (const check of checks) {
+      if (
+        check.status === 'failed' ||
+        check.status === 'cancelled' ||
+        check.status === 'action-required'
+      ) {
+        attention.push(check);
+      } else if (check.status === 'running' || check.status === 'pending') {
+        running.push(check);
+      } else {
+        completed.push(check);
+      }
+    }
+    const collapsible = attention.length + running.length > 0 && completed.length > 0;
+    const list = [...attention, ...running, ...(showAll || !collapsible ? completed : [])];
+    return { visibleChecks: list, canCollapse: collapsible };
+  }, [checks, showAll]);
 
-  const virtualizer = useVirtualizer({
-    count: sortedChecks.length,
-    getScrollElement: () => listRef.current,
-    estimateSize: () => 34,
-    getItemKey: (index) => sortedChecks[index]?.id ?? index,
-    overscan: 6,
+  const handleToggleShowAll = usePersistCallback(() => {
+    setShowAll((prev) => !prev);
   });
 
+  const handleStopPropagation = usePersistCallback((event: MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+  });
+
+  const triggerIcon = (
+    <PopoverTrigger
+      aria-label={labels.openAriaLabel ?? `${labels.heading}: ${labels.summaryText}`}
+      onClick={handleStopPropagation}
+      render={
+        <button
+          type="button"
+          className={cn(
+            'inline-flex shrink-0 cursor-pointer items-center gap-x-1.5 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          )}
+        />
+      }
+    >
+      {renderSummaryIcon(status)}
+      <span className="whitespace-nowrap">{labels.summaryText}</span>
+    </PopoverTrigger>
+  );
+
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button size="xs" variant="outline" className="max-w-full gap-1.5">
-            <PullRequestChecksBadge status={status} />
-            <span className="truncate text-xs">{labels.summaryText}</span>
-            <ChevronDown aria-hidden className="size-3 shrink-0 text-muted-foreground" />
-          </Button>
-        }
+    <Popover defaultOpen={defaultOpen}>
+      <PullRequestChecksStatusLine
+        className="text-muted-foreground"
+        icon={triggerIcon}
+        label={null}
       />
-      <PopoverPopup align="start" side="bottom" className="w-96 max-w-[90vw] p-3">
+      <PopoverPopup
+        align={align}
+        width="md"
+        side="bottom"
+        aria-label={labels.heading}
+        onClick={handleStopPropagation}
+      >
+        <p className="mb-1 text-sm font-medium text-foreground">{labels.heading}</p>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div>
-            <p className="text-sm font-medium text-foreground">{labels.heading}</p>
-            <p className="text-xs text-muted-foreground">{labels.summaryText}</p>
-          </div>
+          <p className="min-w-0 truncate text-xs text-muted-foreground">{labels.summaryText}</p>
           {checks.length > 0 && (onRerunFailed || onRerunAll) ? (
             <div className="flex shrink-0 items-center gap-1">
               {hasFailed && onRerunFailed ? (
-                <Button size="xs" variant="outline" disabled={busy} onClick={onRerunFailed}>
+                <Button size="micro" variant="outline" disabled={busy} onClick={onRerunFailed}>
                   <RotateCcw aria-hidden className="size-3" />
                   <span>{labels.rerunFailed}</span>
                 </Button>
               ) : null}
               {onRerunAll ? (
-                <Button size="xs" variant="ghost" disabled={busy} onClick={onRerunAll}>
+                <Button size="micro" variant="ghost-muted" disabled={busy} onClick={onRerunAll}>
                   <span>{labels.rerunAll}</span>
                 </Button>
               ) : null}
             </div>
           ) : null}
         </div>
-        {sortedChecks.length === 0 ? (
-          <p className="py-2 text-xs text-muted-foreground">{labels.emptyText}</p>
+        {checks.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{labels.emptyText}</p>
         ) : (
-          <div ref={listRef} className="max-h-64 overflow-y-auto">
-            <div className="relative w-full" style={{ height: `${virtualizer.getTotalSize()}px` }}>
-              {virtualizer.getVirtualItems().map((row) => {
-                const check = sortedChecks[row.index];
-                if (!check) {
-                  return null;
-                }
-                return (
-                  <div
-                    key={row.key}
-                    data-index={row.index}
-                    ref={virtualizer.measureElement}
-                    className="absolute top-0 left-0 w-full"
-                    style={{ transform: `translateY(${row.start}px)` }}
-                  >
-                    <PullRequestCheckRunRow
-                      check={check}
-                      viewLogLabel={labels.viewLog}
-                      detailsLabel={labels.details}
-                      onViewLog={onViewLog}
-                      onOpenDetails={onOpenDetails}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <>
+            <ScrollArea className="-me-3 max-h-64 w-auto">
+              <PullRequestChecksList
+                checks={visibleChecks}
+                viewLogLabel={labels.viewLog}
+                detailsLabel={labels.details}
+                onViewLog={onViewLog}
+                onOpenDetails={onOpenDetails}
+              />
+            </ScrollArea>
+            {canCollapse ? (
+              <div className="mt-1.5 -ml-2">
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-expanded={showAll}
+                  onClick={handleToggleShowAll}
+                >
+                  {showAll ? (labels.showLess ?? 'Show less') : (labels.showAll ?? 'Show all')}
+                </Button>
+              </div>
+            ) : null}
+          </>
         )}
       </PopoverPopup>
     </Popover>

@@ -1,48 +1,75 @@
-import { type MouseEvent, memo } from 'react';
+import { memo, type ReactNode, use, useId } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check } from '../../icons';
-import { cn } from '../../lib/cn';
+import { Checkbox } from '../checkbox/checkbox';
+import { PullRequestDiffStat } from '../pull-request/pull-request-diff-stat';
+import { CodeReviewFileViewedContext } from './code-review-file-viewed-context';
 
 export interface CodeReviewFileViewedToggleProps {
   readonly path: string;
-  readonly viewed: boolean;
-  readonly label: string;
-  readonly onToggle: (path: string, viewed: boolean) => void;
+  readonly additions?: number;
+  readonly deletions?: number;
+  readonly stat?: ReactNode;
+  readonly viewed?: boolean;
+  readonly label?: string;
+  readonly onToggle?: (path: string, viewed: boolean, extendRange: boolean) => void;
 }
 
 export const CodeReviewFileViewedToggle = memo(function CodeReviewFileViewedToggle({
   path,
-  viewed,
-  label,
+  additions = 0,
+  deletions = 0,
+  stat,
+  viewed: viewedProp,
+  label: labelProp,
   onToggle,
 }: CodeReviewFileViewedToggleProps) {
-  const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    onToggle(path, !viewed);
-  });
+  const checkboxId = useId();
+  const ctx = use(CodeReviewFileViewedContext);
+  const viewed = ctx ? ctx.isViewed(path) : Boolean(viewedProp);
+  const label = ctx ? ctx.label : (labelProp ?? 'Viewed');
+  const enabled = ctx ? ctx.enabled : true;
+
+  const handleCheckedChange = usePersistCallback(
+    (checked: boolean, details: { readonly event: Event }) => {
+      const extendRange = 'shiftKey' in details.event && details.event.shiftKey === true;
+      if (ctx) {
+        ctx.onToggleViewed(path, checked === true, extendRange);
+      } else {
+        onToggle?.(path, checked === true, extendRange);
+      }
+    },
+  );
+
+  const statNode =
+    stat ??
+    (additions > 0 || deletions > 0 ? (
+      <PullRequestDiffStat
+        additions={additions}
+        deletions={deletions}
+        className="font-mono text-2xs"
+      />
+    ) : null);
+
+  if (!enabled) {
+    return <>{statNode}</>;
+  }
 
   return (
-    <button
-      type="button"
-      aria-pressed={viewed}
-      onClick={handleClick}
-      className={cn(
-        'inline-flex cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-2xs select-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        viewed ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn(
-          'flex size-3.5 items-center justify-center rounded-xs border',
-          viewed
-            ? 'border-primary bg-primary text-primary-foreground'
-            : 'border-input bg-background',
-        )}
+    <span className="flex items-center gap-3">
+      {statNode}
+      <label
+        htmlFor={checkboxId}
+        data-viewed-toggle=""
+        className="flex h-8 w-18 shrink-0 cursor-pointer select-none items-center gap-1.5 text-2xs text-muted-foreground"
       >
-        {viewed ? <Check className="size-2.5" /> : null}
-      </span>
-      <span>{label}</span>
-    </button>
+        <Checkbox
+          id={checkboxId}
+          aria-label={label}
+          checked={viewed}
+          onCheckedChange={handleCheckedChange}
+        />
+        <span className="@max-xs:hidden">{label}</span>
+      </label>
+    </span>
   );
 });

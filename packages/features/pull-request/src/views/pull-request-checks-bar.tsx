@@ -12,9 +12,10 @@ import { useMemo, useState } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 import {
+  formatChecksHeading,
   formatChecksSummaryText,
-  mapCheckRunStatus,
-  translateChecksStatus,
+  mapDetailedCheckStatus,
+  translateDetailedCheckStatus,
 } from './pull-request-view-labels';
 
 export interface PullRequestChecksBarProps {
@@ -31,18 +32,21 @@ export const PullRequestChecksBar = observer(function PullRequestChecksBar({
     undefined,
   );
 
+  const heading = detail ? formatChecksHeading(t, detail.checksSummary) : t('checksHeading');
   const summaryText = detail ? formatChecksSummaryText(t, detail.checksSummary) : t('checksNone');
   const checksLabels = useMemo<PullRequestChecksPopoverLabels>(
     () => ({
-      heading: t('checksHeading'),
+      heading,
       summaryText,
       emptyText: t('checksNone'),
       rerunFailed: t('rerunFailedChecks'),
       rerunAll: t('rerunAllChecks'),
       viewLog: t('viewLog'),
       details: t('checkDetails'),
+      showAll: t('checksShowAll'),
+      showLess: t('checksShowLess'),
     }),
-    [summaryText, t],
+    [heading, summaryText, t],
   );
 
   const handleRerunFailed = usePersistCallback(() => void service.rerunChecks(true));
@@ -67,12 +71,13 @@ export const PullRequestChecksBar = observer(function PullRequestChecksBar({
   }
 
   const checkViews: PullRequestCheckRunView[] = detail.checks.map((run) => {
-    const mappedStatus = mapCheckRunStatus(run.status, run.conclusion);
+    const mappedStatus = mapDetailedCheckStatus(run.status, run.conclusion);
     return {
-      id: `${run.name}:${run.jobId}`,
+      id: run.nativeRef || `${run.name}:${run.jobId}`,
       name: run.name,
+      description: run.workflowName ? `${run.workflowName} / ${run.name}` : run.name,
       status: mappedStatus,
-      statusText: run.conclusion || translateChecksStatus(t, mappedStatus) || run.status,
+      statusText: translateDetailedCheckStatus(t, mappedStatus),
       detailsUrl: run.detailsUrl || undefined,
       jobId: run.jobId > 0 ? run.jobId : undefined,
     };
@@ -84,7 +89,7 @@ export const PullRequestChecksBar = observer(function PullRequestChecksBar({
       <PullRequestChecksPopover
         status={detail.checksSummary.status}
         checks={checkViews}
-        hasFailed={detail.checksSummary.failed > 0}
+        hasFailed={detail.checksSummary.failed + detail.checksSummary.cancelled > 0}
         busy={Boolean(detail.busyAction)}
         labels={checksLabels}
         onRerunFailed={handleRerunFailed}

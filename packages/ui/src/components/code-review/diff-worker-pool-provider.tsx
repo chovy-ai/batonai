@@ -1,8 +1,8 @@
-import { WorkerPoolContext } from '@pierre/diffs/react';
+import { useWorkerPool, WorkerPoolContext } from '@pierre/diffs/react';
 import { WorkerPoolManager as DiffWorkerPool } from '@pierre/diffs/worker';
-import { type ReactNode, useSyncExternalStore } from 'react';
+import { memo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { themeManager } from '../../theme/theme';
-import { resolveDiffThemeName } from './diff-theme';
+import { PREFERRED_HIGHLIGHTER, resolveDiffThemeName } from './diff-theme';
 
 const DIFF_WORKER_IDLE_TTL_MS = 120_000;
 
@@ -18,6 +18,7 @@ interface SharedPoolEntry {
 let sharedWorkerPool: SharedPoolEntry | undefined;
 let cachedWorkerCtor: DiffWorkerConstructor | undefined;
 let workerLoadPromise: Promise<void> | undefined;
+let workerLoadFailed = false;
 const pendingListeners = new Set<() => void>();
 
 function resolveWorkerPoolSize(): number {
@@ -41,21 +42,27 @@ function applyPoolTheme(pool: DiffWorkerPool): void {
   })();
 }
 
+function flushPendingListeners(): void {
+  const listeners = [...pendingListeners];
+  pendingListeners.clear();
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 function ensureWorkerCtorLoaded(): void {
-  if (cachedWorkerCtor || workerLoadPromise) {
+  if (cachedWorkerCtor || workerLoadPromise || workerLoadFailed) {
     return;
   }
   workerLoadPromise = import('@pierre/diffs/worker/worker.js?worker')
     .then((mod) => {
       cachedWorkerCtor = mod.default;
-      const listeners = [...pendingListeners];
-      pendingListeners.clear();
-      for (const listener of listeners) {
-        listener();
-      }
+      flushPendingListeners();
     })
     .catch(() => {
+      workerLoadFailed = true;
       workerLoadPromise = undefined;
+      flushPendingListeners();
     });
 }
 
@@ -69,6 +76,7 @@ function createSharedWorkerPool(WorkerCtor: DiffWorkerConstructor): SharedPoolEn
     },
     {
       theme: themeName,
+      preferredHighlighter: PREFERRED_HIGHLIGHTER,
       tokenizeMaxLineLength: 1_000,
       useTokenTransformer: true,
     },
@@ -83,14 +91,18 @@ function createSharedWorkerPool(WorkerCtor: DiffWorkerConstructor): SharedPoolEn
 }
 
 function subscribeSharedWorkerPool(onStoreChange: () => void): () => void {
-  if (typeof window === 'undefined' || typeof Worker === 'undefined') {
+  if (typeof window === 'undefined' || typeof Worker === 'undefined' || workerLoadFailed) {
     return () => {};
   }
   let entry: SharedPoolEntry | undefined;
   let active = true;
 
   const attachPool = () => {
-    if (!active || entry || !cachedWorkerCtor) {
+    if (!active || entry) {
+      return;
+    }
+    if (!cachedWorkerCtor) {
+      onStoreChange();
       return;
     }
     sharedWorkerPool ??= createSharedWorkerPool(cachedWorkerCtor);
@@ -138,15 +150,47 @@ function getServerPoolSnapshot(): DiffWorkerPool | undefined {
   return undefined;
 }
 
+export function useDiffWorkerPoolReady(): boolean {
+  const workerPool = useWorkerPool();
+  const [readyPool, setReadyPool] = useState<DiffWorkerPool>();
+  const unavailable =
+    typeof window === 'undefined' || typeof Worker === 'undefined' || workerLoadFailed;
+  const ready = unavailable
+    ? true
+    : workerPool
+      ? readyPool === workerPool || workerPool.isInitialized() || !workerPool.isWorkingPool()
+      : false;
+
+  useEffect(() => {
+    if (ready || !workerPool) {
+      return;
+    }
+    let mounted = true;
+    const finish = () => {
+      if (mounted) {
+        setReadyPool(workerPool);
+      }
+    };
+    void workerPool.initialize().then(finish, finish);
+    return () => {
+      mounted = false;
+    };
+  }, [ready, workerPool]);
+
+  return ready;
+}
+
 export interface DiffWorkerPoolProviderProps {
   readonly children?: ReactNode;
 }
 
-export function DiffWorkerPoolProvider({ children }: DiffWorkerPoolProviderProps) {
+export const DiffWorkerPoolProvider = memo(function DiffWorkerPoolProvider({
+  children,
+}: DiffWorkerPoolProviderProps) {
   const workerPool = useSyncExternalStore(
     subscribeSharedWorkerPool,
     getPoolSnapshot,
     getServerPoolSnapshot,
   );
   return <WorkerPoolContext value={workerPool}>{children}</WorkerPoolContext>;
-}
+});

@@ -1,10 +1,10 @@
-import { type ChangeEvent, type KeyboardEvent, memo, useState } from 'react';
+import { type ChangeEvent, type KeyboardEvent, memo, type PointerEvent, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Pencil, Trash2 } from '../../icons';
-import { Badge } from '../badge/badge';
+import { MessageSquare, Pencil, Trash2 } from '../../icons';
 import { Button } from '../button/button';
 import { PullRequestMarkdown } from '../pull-request/pull-request-markdown';
 import { Textarea } from '../textarea/textarea';
+import { isCommentSubmitShortcut } from './comment-submit-shortcut';
 
 export interface PendingReviewCommentCardProps {
   readonly id: string;
@@ -32,6 +32,10 @@ export const PendingReviewCommentCard = memo(function PendingReviewCommentCard({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(body);
 
+  const handlePointerDown = usePersistCallback((event: PointerEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+  });
+
   const handleStartEdit = usePersistCallback(() => {
     setDraft(body);
     setEditing(true);
@@ -56,11 +60,16 @@ export const PendingReviewCommentCard = memo(function PendingReviewCommentCard({
   });
 
   const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      event.stopPropagation();
+      return;
+    }
+    if (isCommentSubmitShortcut(event, draft, false)) {
       event.preventDefault();
       handleSave();
     } else if (event.key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation();
       handleCancel();
     }
   });
@@ -70,27 +79,31 @@ export const PendingReviewCommentCard = memo(function PendingReviewCommentCard({
   });
 
   return (
-    <div className="my-1.5 flex flex-col gap-2 rounded-lg border border-warning/40 bg-card p-3 font-sans text-foreground">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <Badge size="sm" variant="outline">
-          {pendingBadgeLabel}
-        </Badge>
+    <div
+      contentEditable={false}
+      onPointerDown={handlePointerDown}
+      className="mx-3 my-2 rounded-xl border border-dashed border-border/70 bg-background p-3 font-sans text-sm text-foreground shadow-sm"
+    >
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <MessageSquare aria-hidden className="size-3.5 shrink-0" />
+        <span className="truncate">{pendingBadgeLabel}</span>
         {!editing ? (
-          <div className="flex items-center gap-1">
+          <div className="ms-auto flex shrink-0 items-center gap-0.5">
             <Button size="icon-xs" variant="ghost" aria-label={editLabel} onClick={handleStartEdit}>
-              <Pencil aria-hidden className="size-3" />
+              <Pencil aria-hidden className="size-3.5" />
             </Button>
             <Button size="icon-xs" variant="ghost" aria-label={deleteLabel} onClick={handleRemove}>
-              <Trash2 aria-hidden className="size-3" />
+              <Trash2 aria-hidden className="size-3.5" />
             </Button>
           </div>
         ) : null}
       </div>
       {editing ? (
-        <div className="flex flex-col gap-2">
+        <div className="mt-2 flex flex-col gap-2 caret-foreground">
           <Textarea
             value={draft}
             rows={2}
+            size="sm"
             autoFocus
             aria-label={editLabel}
             onChange={handleChange}
@@ -112,7 +125,9 @@ export const PendingReviewCommentCard = memo(function PendingReviewCommentCard({
           </div>
         </div>
       ) : (
-        <PullRequestMarkdown text={body} />
+        <div className="mt-2 text-sm leading-relaxed">
+          <PullRequestMarkdown text={body} />
+        </div>
       )}
     </div>
   );

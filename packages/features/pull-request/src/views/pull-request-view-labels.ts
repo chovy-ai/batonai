@@ -1,15 +1,22 @@
 import type { MessageParams, ScopedTranslator } from '@batonai/ui';
 import type {
   PullRequestActionsMenuLabels,
+  PullRequestApproveActionLabels,
+  PullRequestBaseBranchDialogLabels,
+  PullRequestBaseBranchLabels,
   PullRequestChangeBreakdownLabels,
+  PullRequestCheckStatus,
   PullRequestChecksKind,
   PullRequestCompactOption,
+  PullRequestDetailSkeletonLabels,
   PullRequestFilterChoice,
   PullRequestFilterMenuLabels,
   PullRequestListHeaderLabels,
   PullRequestListRightPanelLabels,
   PullRequestListRowItem,
   PullRequestMergeButtonLabels,
+  PullRequestMergeMethodKind,
+  PullRequestPrimaryActionLabels,
   PullRequestReviewerItem,
   PullRequestReviewKind,
   PullRequestSavedViewsMenuLabels,
@@ -80,6 +87,85 @@ export function mapCheckRunStatus(status: string, conclusion: string): PullReque
   return 'none';
 }
 
+export function mapDetailedCheckStatus(status: string, conclusion: string): PullRequestCheckStatus {
+  const normalizedStatus = status.toLowerCase();
+  const normalizedConclusion = conclusion.toLowerCase();
+  if (normalizedStatus === 'in_progress' || normalizedStatus === 'running') {
+    return 'running';
+  }
+  if (
+    normalizedStatus === 'queued' ||
+    normalizedStatus === 'pending' ||
+    normalizedStatus === 'waiting' ||
+    normalizedStatus === 'requested'
+  ) {
+    return 'pending';
+  }
+  if (normalizedConclusion === 'action_required') {
+    return 'action-required';
+  }
+  if (normalizedConclusion === 'success') {
+    return 'passed';
+  }
+  if (normalizedConclusion === 'cancelled' || normalizedConclusion === 'stale') {
+    return 'cancelled';
+  }
+  if (normalizedConclusion === 'skipped') {
+    return 'skipped';
+  }
+  if (normalizedConclusion === 'neutral') {
+    return 'neutral';
+  }
+  if (
+    normalizedConclusion === 'failure' ||
+    normalizedConclusion === 'timed_out' ||
+    normalizedConclusion === 'startup_failure' ||
+    normalizedConclusion === 'error'
+  ) {
+    return 'failed';
+  }
+  return 'neutral';
+}
+
+export function translateDetailedCheckStatus(
+  t: PullRequestTranslator,
+  status: PullRequestCheckStatus,
+): string {
+  switch (status) {
+    case 'passed':
+      return t('filterChecksPassed');
+    case 'failed':
+      return t('filterChecksFailed');
+    case 'running':
+    case 'pending':
+      return t('filterChecksRunning');
+    case 'action-required':
+      return t('checksAwaitingAction');
+    case 'cancelled':
+      return t('checksCancelledLabel');
+    case 'skipped':
+      return t('checksSkippedLabel');
+    default:
+      return t('checksNeutralLabel');
+  }
+}
+
+export function formatChecksHeading(
+  t: PullRequestTranslator,
+  summary: PullRequestChecksSummary,
+): string {
+  if (summary.total === 0) {
+    return t('checksHeading');
+  }
+  if (summary.failed + summary.cancelled > 0) {
+    return t('checksFailingHeading');
+  }
+  if (summary.running + summary.pending + summary.actionRequired > 0) {
+    return t('checksPendingHeading');
+  }
+  return t('checksAllPassedHeading');
+}
+
 export function formatChecksSummaryText(
   t: PullRequestTranslator,
   summary: PullRequestChecksSummary,
@@ -87,19 +173,49 @@ export function formatChecksSummaryText(
   if (summary.total === 0) {
     return t('checksNone');
   }
-  if (summary.failed > 0) {
-    return t('checksFailed', { failed: summary.failed });
+  const failedTotal = summary.failed + summary.cancelled;
+  if (failedTotal > 0) {
+    return t('checksSummaryFailing', { failed: failedTotal, total: summary.total });
   }
-  if (summary.running + summary.pending > 0) {
-    return t('checksRunning', { running: summary.running + summary.pending });
+  if (summary.actionRequired > 0) {
+    return t('checksSummaryAwaitingAction', { count: summary.actionRequired });
   }
-  return t('checksPassed', { passed: summary.passed, total: summary.total });
+  const activeTotal = summary.running + summary.pending;
+  if (activeTotal > 0) {
+    return t('checksSummaryRunning', { pending: activeTotal, total: summary.total });
+  }
+  if (summary.passed === summary.total) {
+    return t('checksSummaryAllPassed');
+  }
+  return t('checksSummaryPassing', { passed: summary.passed, total: summary.total });
 }
 
-export function buildDetailHeaderLabels(t: PullRequestTranslator): {
+export function translateMergeMethodLabel(
+  t: PullRequestTranslator,
+  method: PullRequestMergeMethodKind,
+): string {
+  if (method === 'merge') {
+    return t('mergeMethodMerge');
+  }
+  if (method === 'rebase') {
+    return t('mergeMethodRebase');
+  }
+  return t('mergeMethodSquash');
+}
+
+export function buildDetailHeaderLabels(
+  t: PullRequestTranslator,
+  selectedMethod: PullRequestMergeMethodKind = 'squash',
+  baseBranch = 'main',
+): {
   readonly merge: PullRequestMergeButtonLabels;
+  readonly primary: PullRequestPrimaryActionLabels;
+  readonly approve: PullRequestApproveActionLabels;
   readonly actions: PullRequestActionsMenuLabels;
+  readonly baseBranch: PullRequestBaseBranchLabels;
+  readonly baseBranchDialog: PullRequestBaseBranchDialogLabels;
   readonly breakdown: PullRequestChangeBreakdownLabels;
+  readonly skeleton: PullRequestDetailSkeletonLabels;
 } {
   return {
     merge: {
@@ -111,24 +227,86 @@ export function buildDetailHeaderLabels(t: PullRequestTranslator): {
       deleteBranchAfterMerge: t('deleteBranchAfterMerge'),
       optionsAriaLabel: t('mergeOptions'),
     },
+    primary: {
+      readyForReview: t('markReadyForReview'),
+      resolveConflicts: t('resolveConflicts'),
+      mergeLabel: translateMergeMethodLabel(t, selectedMethod),
+      mergingLabel: t('merging'),
+      confirmMerge: t('confirmMerge'),
+      enableAutoMerge: t('enableAutoMerge'),
+      enablingAutoMerge: t('enablingAutoMerge'),
+      confirmAutoMerge: t('confirmAutoMerge'),
+      autoMergeArmed: t('autoMergeActiveBadge'),
+      autoMergeArmedTooltip: t('autoMergeArmedTooltip'),
+      mergedLabel: t('statusMerged'),
+      closedLabel: t('statusClosed'),
+    },
+    approve: {
+      approve: t('approve'),
+      approving: t('approving'),
+      confirmApprove: t('confirmApprove'),
+      approved: t('filterReviewApproved'),
+      finishReview: t('finishReview'),
+      approvedToastTitle: t('approvedToastTitle'),
+      approveFailedTitle: t('approveFailedTitle'),
+    },
     actions: {
       moreActions: t('moreActions'),
+      refreshing: t('refreshingDetail'),
       closePr: t('closePullRequest'),
+      confirmClose: t('confirmClose'),
       reopenPr: t('reopenPullRequest'),
       convertToDraft: t('convertToDraft'),
       markReady: t('markReadyForReview'),
+      mergeNow: t('mergeNow'),
+      confirmMerge: t('confirmMerge'),
       updateBranch: t('updateBranch'),
+      changeBaseBranch: t('baseBranchEdit'),
       enableAutoMerge: t('enableAutoMerge'),
+      confirmAutoMerge: t('confirmAutoMerge'),
       disableAutoMerge: t('disableAutoMerge'),
+      methodSquash: t('mergeMethodSquash'),
+      methodMerge: t('mergeMethodMerge'),
+      methodRebase: t('mergeMethodRebase'),
+      deleteBranchAfterMerge: t('deleteBranchAfterMerge'),
       copyLink: t('copyLink'),
+      copyNumber: t('copyPrNumber'),
       openOnGithub: t('openOnGithub'),
       refresh: t('refresh'),
+    },
+    baseBranch: {
+      behindSummary: t('baseBranchBehindSummary', { baseBranch }),
+      cleanMergeHint: t('baseBranchCleanMergeHint'),
+      updateBranch: t('updateBranch'),
+    },
+    baseBranchDialog: {
+      title: t('changeBaseBranchTitle'),
+      description: t('changeBaseBranchDescription'),
+      inputLabel: t('changeBaseBranchInputLabel'),
+      save: t('save'),
+      cancel: t('cancel'),
     },
     breakdown: {
       code: t('changeBreakdownCode'),
       tests: t('changeBreakdownTests'),
+      mocks: t('changeBreakdownMocks'),
       docs: t('changeBreakdownDocs'),
       generated: t('changeBreakdownGenerated'),
+      total: t('changeBreakdownTotal'),
+    },
+    skeleton: {
+      loading: t('loadingDetail'),
+      updatedPrefix: t('updatedRelativePrefix'),
+      copyCheckout: t('copyCheckoutCommand'),
+      copiedCheckout: t('checkoutCommandCopied'),
+      copyBranch: t('copyBranch'),
+      copiedBranch: t('copied'),
+      reviewersHeading: t('reviewersHeading'),
+      labelsHeading: t('labelsHeading'),
+      noLabels: t('noLabels'),
+      descriptionHeading: t('descriptionHeading'),
+      checksPending: t('checksPendingHeading'),
+      checksFailing: t('checksFailingHeading'),
     },
   };
 }

@@ -10,6 +10,9 @@ import { CodeReviewToolbar } from './code-review-toolbar';
 import { DiffCommentAnnotation } from './diff-comment-annotation';
 import { parseCodeReviewFiles } from './diff-patch';
 import { DiffUnavailableState } from './diff-unavailable-state';
+import { InlineReviewThreadCard } from './inline-review-thread-card';
+import { InlineReviewThreads } from './inline-review-threads';
+import { OrphanReviewThreads } from './orphan-review-threads';
 import { PendingReviewCommentCard } from './pending-review-comment-card';
 
 describe('code-review-file-tree-logic', () => {
@@ -36,19 +39,42 @@ describe('code-review-file-tree-logic', () => {
 });
 
 describe('CodeReviewToolbar & Inline Annotations', () => {
-  it('toggles diff style and renders inline comment annotation and pending draft', async () => {
+  it('toggles diff style and renders inline comment annotation, threads, and pending draft', async () => {
     const onDiffStyleChange = vi.fn();
     const onRemove = vi.fn();
+    const resolvedThread = {
+      nativeRef: 'th-resolved',
+      path: 'src/app.ts',
+      line: 14,
+      isResolved: true,
+      isOutdated: false,
+      comments: [{ id: 1, author: { login: 'alice' }, body: 'Resolved feedback' }],
+    };
+    const cardLabels = {
+      open: 'Open',
+      resolved: 'Resolved',
+      outdated: 'Outdated',
+      commentCount: (count: number) => `${count} comments`,
+      resolve: 'Resolve',
+      unresolve: 'Unresolve',
+      replyAction: 'Reply',
+      replyPlaceholder: 'Reply…',
+      cancel: 'Cancel',
+    };
     const { container } = await renderUi(
       <div>
         <CodeReviewToolbar
           diffStyle="unified"
           wrapLines={false}
+          ignoreWhitespace={false}
           hideTestFiles={false}
           showFileTree
           allCollapsed={false}
-          pendingCommentCount={1}
+          fileCount={2}
+          testFileCount={1}
+          diffTruncated
           labels={{
+            fileCount: '2 files',
             toggleTree: 'Toggle tree',
             unified: 'Unified',
             split: 'Split',
@@ -57,13 +83,37 @@ describe('CodeReviewToolbar & Inline Annotations', () => {
             collapseAll: 'Collapse all',
             hideTests: 'Hide tests',
             viewedProgress: '1 / 2 viewed',
-            pendingComments: '1 pending',
+            diffTruncatedWarning: 'Diff truncated',
           }}
           onDiffStyleChange={onDiffStyleChange}
           onToggleWrap={() => {}}
+          onToggleIgnoreWhitespace={() => {}}
           onToggleExpandAll={() => {}}
           onToggleHideTests={() => {}}
           onToggleFileTree={() => {}}
+        />
+        <OrphanReviewThreads
+          threads={[resolvedThread]}
+          headingLabel="Conversations not on the current diff"
+          countAriaLabel={(c) => `${c} conversations`}
+          lineLabel={(l) => `Line ${l}`}
+          cardLabels={cardLabels}
+          onReply={() => true}
+          onToggleResolved={() => true}
+        />
+        <InlineReviewThreads
+          threads={[resolvedThread]}
+          resolvedLabel={(c) => `${c} resolved`}
+          renderThread={(thread, hidden) => (
+            <InlineReviewThreadCard
+              key={thread.nativeRef}
+              reviewThread={thread}
+              hidden={hidden}
+              labels={cardLabels}
+              onReply={() => true}
+              onToggleResolved={() => true}
+            />
+          )}
         />
         <DiffCommentAnnotation
           path="src/app.ts"
@@ -78,7 +128,7 @@ describe('CodeReviewToolbar & Inline Annotations', () => {
         <PendingReviewCommentCard
           id="draft-1"
           body="Consider extracting helper"
-          pendingBadgeLabel="Pending"
+          pendingBadgeLabel="Pending. Sent when you submit the review"
           editLabel="Edit"
           deleteLabel="Delete"
           saveLabel="Save"
@@ -87,23 +137,31 @@ describe('CodeReviewToolbar & Inline Annotations', () => {
           onRemove={onRemove}
         />
         <DiffUnavailableState
-          path="assets/logo.png"
-          title="Diff not available"
-          description="Binary file"
-          statusBadge="added"
+          title="Could not load pull request diff"
+          description="Something went wrong."
+          retryLabel="Try again"
+          onRetry={() => {}}
         />
       </div>,
     );
+    expect(container.textContent).toContain('2 files');
     expect(container.textContent).toContain('1 / 2 viewed');
-    expect(container.textContent).toContain('src/app.ts:14');
     expect(container.textContent).toContain('Consider extracting helper');
-    expect(container.textContent).toContain('assets/logo.png');
-
-    const splitBtn = [...container.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Split'),
-    );
+    expect(container.textContent).toContain('Conversations not on the current diff');
+    expect(container.textContent).toContain('Could not load pull request diff');
+    // Resolved inline thread collapses to trailing avatar pill by default
+    const pill = container.querySelector('button[data-resolved-threads]') as HTMLButtonElement;
+    expect(pill).not.toBeNull();
+    expect(pill.getAttribute('aria-expanded')).toBe('false');
     await act(async () => {
-      splitBtn?.click();
+      pill.click();
+    });
+    expect(pill.getAttribute('aria-expanded')).toBe('true');
+    expect(container.textContent).toContain('Resolved feedback');
+
+    const splitBtn = container.querySelector('button[aria-label="Split"]') as HTMLButtonElement;
+    await act(async () => {
+      splitBtn.click();
     });
     expect(onDiffStyleChange).toHaveBeenCalledWith('split');
 

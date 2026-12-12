@@ -41,6 +41,9 @@ catalogs:
       version: 4.6.7
 
 patchedDependencies:
+  '@pierre/diffs@1.7.0-beta.4':
+    hash: 37ee53ad71afa96ba615c18c3ddc19b0f2d1300ff7ebe273eb19410bdd3cc412
+    path: patches/@pierre__diffs@1.7.0-beta.4.patch
   storybook@10.6.7:
     hash: 66d14b727276d6b603edd20ab170ac7f6fd22fed5d2e9d14db139d7a9c612f87
     path: patches/storybook@10.6.7.patch
@@ -472,7 +475,7 @@ importers:
         version: 10.0.1(@types/react@19.3.0)(react@19.3.1)
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
-        version: 1.7.0-beta.4(@shikijs/themes@4.6.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.7.0-beta.4(patch_hash=37ee53ad71afa96ba615c18c3ddc19b0f2d1300ff7ebe273eb19410bdd3cc412)(@shikijs/themes@4.6.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@pierre/trees':
         specifier: 1.0.0
         version: 1.0.0(@pierre/theme@2.0.0)(@shikijs/themes@4.6.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)
@@ -5654,7 +5657,7 @@ snapshots:
       tslib: 2.9.1
       webcrypto-core: 1.9.2
 
-  '@pierre/diffs@1.7.0-beta.4(@shikijs/themes@4.6.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@pierre/diffs@1.7.0-beta.4(patch_hash=37ee53ad71afa96ba615c18c3ddc19b0f2d1300ff7ebe273eb19410bdd3cc412)(@shikijs/themes@4.6.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@pierre/highlights': 0.5.1
       '@pierre/patches': 0.0.1

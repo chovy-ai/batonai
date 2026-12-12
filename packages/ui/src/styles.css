@@ -515,3 +515,22 @@
     background-color: color-mix(in oklab, var(--baton-primary) 45%, transparent);
   }
 }
+
+.diff-render-surface diffs-container {
+  --diffs-bg: var(--baton-code-background);
+  --diffs-light-bg: var(--baton-code-background);
+  --diffs-dark-bg: var(--baton-code-background);
+  border: 0;
+  border-radius: 0;
+  overflow: clip;
+  background-color: var(--baton-code-background);
+  color: var(--baton-code-foreground);
+}
+
+.diff-render-surface > [data-search-panel] {
+  --diffs-search-panel-bg: var(--baton-popover);
+  --diffs-search-panel-fg: var(--baton-popover-foreground);
+  --diffs-search-panel-modified: var(--baton-primary);
+  --diffs-header-font-fallback: var(--font-sans);
+  --diffs-search-panel-inset-top: 40px;
+}

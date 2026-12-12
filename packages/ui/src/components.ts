@@ -83,6 +83,10 @@ export {
   summarizeChangedFiles,
 } from './components/code-review/changed-file-kind';
 export {
+  CodeReviewAnnotationContainer,
+  type CodeReviewAnnotationContainerProps,
+} from './components/code-review/code-review-annotation-container';
+export {
   CodeReviewFileTree,
   type CodeReviewFileTreeProps,
 } from './components/code-review/code-review-file-tree';
@@ -94,9 +98,21 @@ export {
   mapFileStatusToGitStatus,
 } from './components/code-review/code-review-file-tree-logic';
 export {
+  CodeReviewFileTreePane,
+  type CodeReviewFileTreePaneProps,
+} from './components/code-review/code-review-file-tree-pane';
+export {
+  CodeReviewFileViewedContext,
+  type CodeReviewFileViewedContextValue,
+} from './components/code-review/code-review-file-viewed-context';
+export {
   CodeReviewFileViewedToggle,
   type CodeReviewFileViewedToggleProps,
 } from './components/code-review/code-review-file-viewed-toggle';
+export {
+  CodeReviewHeaderPrefix,
+  type CodeReviewHeaderPrefixProps,
+} from './components/code-review/code-review-header-prefix';
 export {
   CodeReviewToolbar,
   type CodeReviewToolbarLabels,
@@ -106,6 +122,8 @@ export {
   type CodeReviewAnnotation,
   type CodeReviewLineClickEvent,
   type CodeReviewLineSide,
+  type CodeReviewSelectedLineRange,
+  type CodeReviewSelectedLines,
   CodeReviewView,
   type CodeReviewViewHandle,
   type CodeReviewViewProps,
@@ -114,10 +132,19 @@ export {
   DiffCommentAnnotation,
   type DiffCommentAnnotationProps,
 } from './components/code-review/diff-comment-annotation';
-export { sortDiffFiles } from './components/code-review/diff-file-order';
+export {
+  diffFileTreePositions,
+  orderDiffFilesForReview,
+  sortDiffFiles,
+} from './components/code-review/diff-file-order';
 export {
   type CodeReviewFileInput,
+  fileDiffContextNewLines,
+  fnv1a32,
+  getFileViewedRange,
+  hideWhitespaceChanges,
   isLineInFileDiff,
+  type ParseCodeReviewFilesOptions,
   type ParsedCodeReviewFile,
   parseCodeReviewFiles,
   parseSingleFilePatch,
@@ -127,9 +154,27 @@ export {
   type DiffUnavailableStateProps,
 } from './components/code-review/diff-unavailable-state';
 export {
+  DiffWithheldNotice,
+  type DiffWithheldNoticeProps,
+} from './components/code-review/diff-withheld-notice';
+export {
   DiffWorkerPoolProvider,
   type DiffWorkerPoolProviderProps,
+  useDiffWorkerPoolReady,
 } from './components/code-review/diff-worker-pool-provider';
+export {
+  InlineReviewThreadCard,
+  type InlineReviewThreadCardLabels,
+  type InlineReviewThreadCardProps,
+} from './components/code-review/inline-review-thread-card';
+export {
+  InlineReviewThreads,
+  type InlineReviewThreadsProps,
+} from './components/code-review/inline-review-threads';
+export {
+  OrphanReviewThreads,
+  type OrphanReviewThreadsProps,
+} from './components/code-review/orphan-review-threads';
 export {
   PendingReviewCommentCard,
   type PendingReviewCommentCardProps,
@@ -566,9 +611,25 @@ export {
   type PullRequestActorAvatarProps,
 } from './components/pull-request/pull-request-actor-avatar';
 export {
+  PullRequestActorLabel,
+  type PullRequestActorLabelProps,
+} from './components/pull-request/pull-request-actor-label';
+export {
+  PullRequestApproveAction,
+  type PullRequestApproveActionLabels,
+  type PullRequestApproveActionProps,
+} from './components/pull-request/pull-request-approve-action';
+export {
   PullRequestBaseBranch,
+  type PullRequestBaseBranchFreshness,
+  type PullRequestBaseBranchLabels,
   type PullRequestBaseBranchProps,
 } from './components/pull-request/pull-request-base-branch';
+export {
+  PullRequestBaseBranchDialog,
+  type PullRequestBaseBranchDialogLabels,
+  type PullRequestBaseBranchDialogProps,
+} from './components/pull-request/pull-request-base-branch-dialog';
 export {
   type PullRequestChangeBreakdownLabels,
   type PullRequestChangeBreakdownProps,
@@ -578,6 +639,7 @@ export {
   PullRequestCheckRunRow,
   type PullRequestCheckRunRowProps,
   type PullRequestCheckRunView,
+  type PullRequestCheckStatus,
 } from './components/pull-request/pull-request-check-run-row';
 export {
   PullRequestChecksBadge,
@@ -588,6 +650,10 @@ export {
   type PullRequestChecksPopoverLabels,
   type PullRequestChecksPopoverProps,
 } from './components/pull-request/pull-request-checks-popover';
+export {
+  PullRequestChecksStatusLine,
+  type PullRequestChecksStatusLineProps,
+} from './components/pull-request/pull-request-checks-status-line';
 export {
   PullRequestCommentCard,
   type PullRequestCommentCardLabels,
@@ -609,15 +675,49 @@ export {
   type PullRequestCopyableCodeProps,
 } from './components/pull-request/pull-request-copyable-code';
 export {
+  PullRequestDetailCondensedRow,
+  type PullRequestDetailCondensedRowProps,
+} from './components/pull-request/pull-request-detail-condensed-row';
+export {
+  PullRequestDetailCrumbs,
+  type PullRequestDetailCrumbsProps,
+} from './components/pull-request/pull-request-detail-crumbs';
+export {
+  PullRequestDetailHeaderBody,
+  type PullRequestDetailHeaderBodyProps,
+} from './components/pull-request/pull-request-detail-header-body';
+export {
+  PullRequestDetailHeaderFrame,
+  type PullRequestDetailHeaderFrameProps,
+} from './components/pull-request/pull-request-detail-header-frame';
+export {
+  PullRequestPrivateBadge,
+  type PullRequestPrivateBadgeProps,
+} from './components/pull-request/pull-request-detail-private-badge';
+export {
+  type PullRequestDetailGhostSeed,
   PullRequestDetailSkeleton,
+  type PullRequestDetailSkeletonLabels,
   type PullRequestDetailSkeletonProps,
 } from './components/pull-request/pull-request-detail-skeleton';
 export {
+  PullRequestDetailTabBar,
+  type PullRequestDetailTabBarProps,
   type PullRequestDetailTabId,
   type PullRequestDetailTabItem,
+} from './components/pull-request/pull-request-detail-tab-bar';
+export {
   PullRequestDetailTabs,
   type PullRequestDetailTabsProps,
 } from './components/pull-request/pull-request-detail-tabs';
+export {
+  PullRequestDetailTimelineControls,
+  type PullRequestDetailTimelineControlsProps,
+} from './components/pull-request/pull-request-detail-timeline-controls';
+export {
+  PullRequestUnseenCommitsAlert,
+  type PullRequestUnseenCommitsAlertProps,
+} from './components/pull-request/pull-request-detail-unseen-commits-alert';
 export {
   PullRequestDiffStat,
   type PullRequestDiffStatProps,
@@ -627,6 +727,10 @@ export {
   type PullRequestDisplayMenuLabels,
   type PullRequestDisplayMenuProps,
 } from './components/pull-request/pull-request-display-menu';
+export {
+  PullRequestEditButton,
+  type PullRequestEditButtonProps,
+} from './components/pull-request/pull-request-edit-button';
 export {
   PullRequestExpandableSearch,
   type PullRequestExpandableSearchProps,
@@ -735,6 +839,10 @@ export {
   type PullRequestMergeMethodKind,
 } from './components/pull-request/pull-request-merge-button';
 export {
+  PullRequestMetaLine,
+  type PullRequestMetaLineProps,
+} from './components/pull-request/pull-request-meta-line';
+export {
   formatDiffCount,
   formatRelativeTime,
   normalizeLabelHexColor,
@@ -744,6 +852,12 @@ export {
   type PullRequestReviewKind,
   type PullRequestStatusKind,
 } from './components/pull-request/pull-request-presentation';
+export {
+  PullRequestPrimaryAction,
+  type PullRequestPrimaryActionKind,
+  type PullRequestPrimaryActionLabels,
+  type PullRequestPrimaryActionProps,
+} from './components/pull-request/pull-request-primary-action';
 export {
   PullRequestReviewBadge,
   type PullRequestReviewBadgeProps,
@@ -807,6 +921,11 @@ export {
   PullRequestUnavailable,
   type PullRequestUnavailableProps,
 } from './components/pull-request/pull-request-unavailable';
+export {
+  type InlineActionConfirmController,
+  type InlineConfirmHandlers,
+  useInlineActionConfirm,
+} from './components/pull-request/use-inline-action-confirm';
 export { Radio, Radio as RadioGroupItem } from './components/radio-group/radio';
 export { RadioGroup } from './components/radio-group/radio-group';
 export { RefreshIcon } from './components/refresh-icon/refresh-icon';

@@ -99,6 +99,8 @@ function createTestHarness(authStatus: GitHubAuthStatus) {
       },
     ],
   }));
+  const getPr = vi.fn(async () => samplePr);
+  const mergePr = vi.fn(async () => ({ merged: true, sha: 'merged-sha', message: 'Merged' }));
   const submitReview = vi.fn(async () => ({
     nativeRef: 'PRR_1',
     id: 1,
@@ -150,7 +152,7 @@ function createTestHarness(authStatus: GitHubAuthStatus) {
         pullRequests: [samplePr],
         pageInfo: { nextPage: 0, endCursor: '', hasNextPage: false, totalCount: 1 },
       })),
-      get: vi.fn(async () => samplePr),
+      get: getPr,
       listCommits: vi.fn(async () => ({
         commits: [],
         pageInfo: { nextPage: 0, endCursor: '', hasNextPage: false, totalCount: 0 },
@@ -190,7 +192,7 @@ function createTestHarness(authStatus: GitHubAuthStatus) {
       setDraft: vi.fn(async () => ({ ...samplePr, isDraft: true })),
       close: vi.fn(async () => ({ ...samplePr, status: 'closed' as const })),
       reopen: vi.fn(async () => ({ ...samplePr, status: 'open' as const })),
-      merge: vi.fn(async () => ({ merged: true, sha: 'merged-sha', message: 'Merged' })),
+      merge: mergePr,
       setAutoMerge: vi.fn(async () => ({ ...samplePr, autoMergeMethod: 'squash' })),
       updateBranch: vi.fn(async () => {}),
       submitReview,
@@ -257,7 +259,7 @@ function createTestHarness(authStatus: GitHubAuthStatus) {
 
   const container = new InstantiationService(registry);
   const service = getService(container, IPullRequestService);
-  return { container, service, listChecks, submitReview, updatePr };
+  return { container, service, listChecks, submitReview, updatePr, getPr, mergePr };
 }
 
 describe('PullRequestService', () => {
@@ -325,6 +327,56 @@ describe('PullRequestService', () => {
 
       await service.toggleDescriptionTask(0, true);
       expect(updatePr).toHaveBeenCalledWith(expect.anything(), { body: '- [x] Add tests' });
+    } finally {
+      container.dispose();
+    }
+  });
+
+  it('tracks unseenHeadSha on background refresh, pins merge expectedHeadSha, and advances on acknowledgeNewCommits', async () => {
+    const { container, service, getPr, mergePr } = createTestHarness({
+      installed: true,
+      ghVersion: '2.67.0',
+      accounts: [
+        {
+          host: 'github.com',
+          login: 'reviewer-bob',
+          active: true,
+          status: 'logged_in',
+          gitProtocol: 'https',
+          scopes: ['repo'],
+          tokenSource: 'keyring',
+        },
+      ],
+    });
+    try {
+      await service.activate({
+        repo: { host: 'github.com', owner: 'chovy-ai', repo: 'batonai' },
+        number: 42,
+      });
+      expect(service.model.activeDetail?.seenHeadSha).toBe('sha-42');
+      expect(service.model.activeDetail?.unseenHeadSha).toBeUndefined();
+      expect(service.model.activeDetail?.viewerReview).toBe('approve');
+
+      getPr.mockResolvedValueOnce({ ...samplePr, headSha: 'sha-99' });
+      await service.refreshDetail();
+      expect(service.model.activeDetail?.seenHeadSha).toBe('sha-42');
+      expect(service.model.activeDetail?.unseenHeadSha).toBe('sha-99');
+
+      await service.merge('squash', false);
+      expect(mergePr).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ expectedHeadSha: 'sha-42' }),
+      );
+
+      getPr.mockResolvedValueOnce({ ...samplePr, headSha: 'sha-100' });
+      await service.refreshDetail();
+      getPr.mockResolvedValueOnce({ ...samplePr, headSha: 'sha-100' });
+      await service.acknowledgeNewCommits();
+      expect(service.model.activeDetail?.seenHeadSha).toBe('sha-100');
+      expect(service.model.activeDetail?.unseenHeadSha).toBeUndefined();
+
+      service.setTimelineOrder('oldest');
+      expect(service.model.activeDetail?.timelineOrder).toBe('oldest');
     } finally {
       container.dispose();
     }

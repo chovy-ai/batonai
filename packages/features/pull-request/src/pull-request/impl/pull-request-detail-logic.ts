@@ -3,16 +3,20 @@ import type {
   GitHubComment,
   GitHubPullRequest,
   GitHubPullRequestCommit,
+  GitHubRepo,
   GitHubReview,
   GitHubReviewThread,
   PullRequestChecksStatus,
   PullRequestCommentFilter,
 } from '@batonai/data-service';
 import type {
+  PullRequestBaseFreshness,
   PullRequestChecksSummary,
   PullRequestConversationItem,
   PullRequestMergeActionState,
+  PullRequestPrimaryControl,
   PullRequestTimelineItem,
+  PullRequestViewerReviewState,
 } from '../pull-request.interface';
 
 function ts(value: string | undefined): number {
@@ -174,6 +178,51 @@ export function buildTimelineItems(
   return grouped;
 }
 
+export type DetailedCheckStatus =
+  | 'pending'
+  | 'action-required'
+  | 'success'
+  | 'failure'
+  | 'cancelled'
+  | 'skipped'
+  | 'neutral';
+
+export function classifyCheckStatus(check: GitHubCheckRun): DetailedCheckStatus {
+  const status = check.status.toLowerCase();
+  const conclusion = check.conclusion.toLowerCase();
+  if (
+    status === 'in_progress' ||
+    status === 'running' ||
+    status === 'queued' ||
+    status === 'pending' ||
+    status === 'waiting' ||
+    status === 'requested'
+  ) {
+    return 'pending';
+  }
+  if (conclusion === 'action_required') {
+    return 'action-required';
+  }
+  if (conclusion === 'cancelled' || conclusion === 'stale') {
+    return 'cancelled';
+  }
+  if (conclusion === 'skipped') {
+    return 'skipped';
+  }
+  if (conclusion === 'neutral') {
+    return 'neutral';
+  }
+  if (
+    conclusion === 'failure' ||
+    conclusion === 'timed_out' ||
+    conclusion === 'startup_failure' ||
+    conclusion === 'error'
+  ) {
+    return 'failure';
+  }
+  return 'success';
+}
+
 export function classifyCheckOutcome(
   check: GitHubCheckRun,
 ): 'passed' | 'failed' | 'running' | 'pending' | 'cancelled' {
@@ -205,6 +254,29 @@ export function classifyCheckOutcome(
   return 'passed';
 }
 
+export function groupPullRequestChecks<T extends GitHubCheckRun>(
+  checks: readonly T[],
+): {
+  readonly attention: readonly T[];
+  readonly running: readonly T[];
+  readonly completed: readonly T[];
+} {
+  const attention: T[] = [];
+  const running: T[] = [];
+  const completed: T[] = [];
+  for (const check of checks) {
+    const detailed = classifyCheckStatus(check);
+    if (detailed === 'failure' || detailed === 'cancelled' || detailed === 'action-required') {
+      attention.push(check);
+    } else if (detailed === 'pending') {
+      running.push(check);
+    } else {
+      completed.push(check);
+    }
+  }
+  return { attention, running, completed };
+}
+
 export function summarizeChecks(
   checksStatus: PullRequestChecksStatus,
   checks: readonly GitHubCheckRun[],
@@ -213,19 +285,31 @@ export function summarizeChecks(
   let failed = 0;
   let running = 0;
   let pending = 0;
+  let actionRequired = 0;
   let cancelled = 0;
+  let skipped = 0;
+  let neutral = 0;
   for (const check of checks) {
-    const outcome = classifyCheckOutcome(check);
-    if (outcome === 'passed') {
-      passed += 1;
-    } else if (outcome === 'failed') {
+    const status = check.status.toLowerCase();
+    const detailed = classifyCheckStatus(check);
+    if (detailed === 'pending') {
+      if (status === 'in_progress' || status === 'running') {
+        running += 1;
+      } else {
+        pending += 1;
+      }
+    } else if (detailed === 'action-required') {
+      actionRequired += 1;
+    } else if (detailed === 'failure') {
       failed += 1;
-    } else if (outcome === 'running') {
-      running += 1;
-    } else if (outcome === 'pending') {
-      pending += 1;
-    } else {
+    } else if (detailed === 'cancelled') {
       cancelled += 1;
+    } else if (detailed === 'skipped') {
+      skipped += 1;
+    } else if (detailed === 'neutral') {
+      neutral += 1;
+    } else {
+      passed += 1;
     }
   }
   return {
@@ -235,7 +319,10 @@ export function summarizeChecks(
     failed,
     running,
     pending,
+    actionRequired,
     cancelled,
+    skipped,
+    neutral,
   };
 }
 
@@ -262,4 +349,192 @@ export function deriveMergeActionState(
     return { canMerge: false, defaultMethod, reason: 'blocked' };
   }
   return { canMerge: true, defaultMethod };
+}
+
+export function resolvePullRequestPrimaryControl(input: {
+  readonly pr: GitHubPullRequest | undefined;
+  readonly repoInfo?: GitHubRepo;
+  readonly checksSummary: PullRequestChecksSummary;
+  readonly viewerLogin?: string;
+}): PullRequestPrimaryControl {
+  const { pr, repoInfo, checksSummary, viewerLogin } = input;
+  if (!pr) {
+    return null;
+  }
+  if (pr.status === 'merged') {
+    return 'merged';
+  }
+  if (pr.status === 'closed') {
+    return 'closed';
+  }
+  if (pr.mergeability === 'conflicting') {
+    return 'resolve';
+  }
+  const canWrite = repoInfo
+    ? repoInfo.permissions.push || repoInfo.permissions.maintain || repoInfo.permissions.admin
+    : true;
+  const isAuthor = Boolean(
+    viewerLogin && pr.author?.login && viewerLogin.toLowerCase() === pr.author.login.toLowerCase(),
+  );
+  if (pr.isDraft) {
+    return canWrite || isAuthor ? 'ready' : null;
+  }
+  if (pr.autoMergeMethod) {
+    return 'auto-merge-armed';
+  }
+  if (!canWrite) {
+    return null;
+  }
+  const checksNotPassing =
+    checksSummary.total > 0 &&
+    (checksSummary.failed > 0 ||
+      checksSummary.cancelled > 0 ||
+      checksSummary.running > 0 ||
+      checksSummary.pending > 0 ||
+      checksSummary.actionRequired > 0);
+  if (checksNotPassing) {
+    return 'enable-auto-merge';
+  }
+  return 'merge';
+}
+
+export function canEditPullRequestTitle(
+  pr: GitHubPullRequest | undefined,
+  repoInfo: GitHubRepo | undefined,
+  viewerLogin: string | undefined,
+): boolean {
+  if (!pr) {
+    return false;
+  }
+  if (
+    viewerLogin &&
+    pr.author?.login &&
+    viewerLogin.toLowerCase() === pr.author.login.toLowerCase()
+  ) {
+    return true;
+  }
+  if (!repoInfo) {
+    return true;
+  }
+  return repoInfo.permissions.push || repoInfo.permissions.maintain || repoInfo.permissions.admin;
+}
+
+type NormalizedReviewOutcome = 'approved' | 'changes-requested' | 'dismissed';
+
+function normalizeReviewOutcome(decision: string | undefined): NormalizedReviewOutcome | null {
+  switch (decision?.trim().toLowerCase().replaceAll('_', '-')) {
+    case 'approved':
+      return 'approved';
+    case 'changes-requested':
+      return 'changes-requested';
+    case 'dismissed':
+      return 'dismissed';
+    default:
+      return null;
+  }
+}
+
+function newestCommitTimestamp(commits: readonly GitHubPullRequestCommit[]): number | null {
+  let newest = Number.NEGATIVE_INFINITY;
+  for (const commit of commits) {
+    const value = ts(commit.committedAt);
+    if (value > 0 && value > newest) {
+      newest = value;
+    }
+  }
+  return Number.isFinite(newest) ? newest : null;
+}
+
+interface LatestReviewOutcome {
+  readonly login: string;
+  readonly outcome: NormalizedReviewOutcome;
+  readonly timestamp: number;
+  readonly stale: boolean;
+}
+
+export function latestReviewOutcomes(
+  reviews: readonly GitHubReview[],
+  commits: readonly GitHubPullRequestCommit[],
+): readonly LatestReviewOutcome[] {
+  const newestCommit = newestCommitTimestamp(commits);
+  const latest = new Map<string, LatestReviewOutcome>();
+  for (const review of reviews) {
+    const outcome = normalizeReviewOutcome(review.decision);
+    if (outcome === null) {
+      continue;
+    }
+    const login = (review.author?.login ?? `ghost:${review.id}`).toLowerCase();
+    const submitted = ts(review.submittedAt);
+    const existing = latest.get(login);
+    if (existing !== undefined && existing.timestamp > submitted) {
+      continue;
+    }
+    const stale = newestCommit !== null && submitted > 0 && submitted < newestCommit;
+    latest.set(login, { login, outcome, timestamp: submitted, stale });
+  }
+  return [...latest.values()].filter((entry) => entry.outcome !== 'dismissed');
+}
+
+export function resolvePullRequestViewerReview(input: {
+  readonly pr: GitHubPullRequest | undefined;
+  readonly viewerLogin: string | undefined;
+  readonly reviews: readonly GitHubReview[];
+  readonly commits: readonly GitHubPullRequestCommit[];
+}): PullRequestViewerReviewState {
+  const { pr, viewerLogin, reviews, commits } = input;
+  if (pr?.status !== 'open' || pr.isDraft || !viewerLogin) {
+    return null;
+  }
+  const normalizedViewer = viewerLogin.toLowerCase();
+  if (pr.author?.login.toLowerCase() === normalizedViewer) {
+    return null;
+  }
+  const outcomes = latestReviewOutcomes(reviews, commits);
+  const own = outcomes.find((entry) => entry.login === normalizedViewer);
+  return own?.outcome === 'approved' && !own.stale ? 'approved' : 'approve';
+}
+
+export function countLatestApprovals(
+  reviews: readonly GitHubReview[],
+  commits: readonly GitHubPullRequestCommit[],
+): number {
+  return latestReviewOutcomes(reviews, commits).filter((entry) => entry.outcome === 'approved')
+    .length;
+}
+
+export function deriveBaseFreshness(
+  pr: GitHubPullRequest | undefined,
+  repoInfo: GitHubRepo | undefined,
+): PullRequestBaseFreshness | null {
+  if (pr?.status !== 'open') {
+    return null;
+  }
+  const isBehind = pr.mergeStateStatus.toUpperCase() === 'BEHIND' || pr.mergeability === 'behind';
+  if (!isBehind || pr.mergeability === 'conflicting') {
+    return null;
+  }
+  const canUpdate = repoInfo
+    ? repoInfo.permissions.push || repoInfo.permissions.maintain || repoInfo.permissions.admin
+    : true;
+  return { behindBy: null, canUpdate };
+}
+
+export function seenPullRequestHead(
+  currentSeen: string | undefined,
+  latestHead: string | undefined,
+): string | undefined {
+  if (currentSeen) {
+    return currentSeen;
+  }
+  return latestHead || undefined;
+}
+
+export function resolveUnseenHeadSha(
+  seenHeadSha: string | undefined,
+  latestHeadSha: string | undefined,
+): string | undefined {
+  if (!seenHeadSha || !latestHeadSha || seenHeadSha === latestHeadSha) {
+    return undefined;
+  }
+  return latestHeadSha;
 }

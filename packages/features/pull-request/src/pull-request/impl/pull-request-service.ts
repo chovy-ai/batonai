@@ -18,6 +18,7 @@ import type {
   IPullRequestModel,
   IPullRequestService,
   PullRequestDetailTab,
+  PullRequestDetailTimelineOrder,
   PullRequestPanelTab,
   PullRequestQuickAction,
 } from '../pull-request.interface';
@@ -402,6 +403,14 @@ export class PullRequestService extends Disposable implements IPullRequestServic
 
   setActiveTab(tab: PullRequestDetailTab): void {
     this.detailManager.setActiveTab(tab);
+  }
+
+  setTimelineOrder(order: PullRequestDetailTimelineOrder): void {
+    this.detailManager.setTimelineOrder(order);
+  }
+
+  async acknowledgeNewCommits(): Promise<void> {
+    await this.detailManager.acknowledgeNewCommits();
   }
 
   async refreshDetail(): Promise<void> {

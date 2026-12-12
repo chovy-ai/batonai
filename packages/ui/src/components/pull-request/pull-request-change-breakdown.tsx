@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { cn } from '../../lib/cn';
 import type { PullRequestChangeBreakdown } from '../code-review/changed-file-kind';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipPopup } from '../tooltip/tooltip-popup';
@@ -9,8 +10,10 @@ import { formatDiffCount } from './pull-request-presentation';
 export interface PullRequestChangeBreakdownLabels {
   readonly code: string;
   readonly tests: string;
-  readonly docs: string;
+  readonly mocks?: string;
   readonly generated: string;
+  readonly docs: string;
+  readonly total?: string;
 }
 
 export interface PullRequestChangeBreakdownProps {
@@ -18,63 +21,93 @@ export interface PullRequestChangeBreakdownProps {
   readonly deletions: number;
   readonly breakdown?: PullRequestChangeBreakdown;
   readonly labels: PullRequestChangeBreakdownLabels;
+  readonly defaultOpen?: boolean;
   readonly className?: string;
 }
+
+interface BreakdownEntry {
+  readonly key: string;
+  readonly label: string;
+  readonly additions: number;
+  readonly deletions: number;
+}
+
+const BreakdownRow = memo(function BreakdownRow({
+  label,
+  additions,
+  deletions,
+}: Omit<BreakdownEntry, 'key'>) {
+  return (
+    <>
+      <span className="font-sans">
+        {label} <span className="sr-only">{`${additions} additions, ${deletions} deletions`}</span>
+      </span>
+      <span aria-hidden="true" className="text-right text-diff-addition-foreground">
+        +{formatDiffCount(additions)}
+      </span>
+      <span aria-hidden="true" className="text-right text-diff-deletion-foreground">
+        -{formatDiffCount(deletions)}
+      </span>
+    </>
+  );
+});
 
 export const PullRequestChangeBreakdownStat = memo(function PullRequestChangeBreakdownStat({
   additions,
   deletions,
   breakdown,
   labels,
+  defaultOpen = false,
   className,
 }: PullRequestChangeBreakdownProps) {
   if (additions === 0 && deletions === 0) {
     return null;
   }
 
-  const rows = breakdown
+  const rows: BreakdownEntry[] = breakdown
     ? (
         [
-          { key: 'code', label: labels.code, stat: breakdown.code },
-          { key: 'tests', label: labels.tests, stat: breakdown.tests },
-          { key: 'docs', label: labels.docs, stat: breakdown.docs },
-          { key: 'generated', label: labels.generated, stat: breakdown.generated },
+          { key: 'code', label: labels.code, ...breakdown.code },
+          { key: 'tests', label: labels.tests, ...breakdown.tests },
+          { key: 'mocks', label: labels.mocks ?? 'Mocks', ...breakdown.mocks },
+          { key: 'generated', label: labels.generated, ...breakdown.generated },
+          { key: 'docs', label: labels.docs, ...breakdown.docs },
         ] as const
-      ).filter((row) => row.stat.additions > 0 || row.stat.deletions > 0)
+      ).filter((row) => row.additions > 0 || row.deletions > 0)
     : [];
 
+  const diffStatNode = (
+    <PullRequestDiffStat
+      additions={additions}
+      deletions={deletions}
+      ariaLabel={`${additions} additions, ${deletions} deletions`}
+      className={cn('text-xs', className)}
+    />
+  );
+
   if (rows.length === 0) {
-    return (
-      <PullRequestDiffStat additions={additions} deletions={deletions} className={className} />
-    );
+    return diffStatNode;
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <span className="inline-flex cursor-default">
-            <PullRequestDiffStat
-              additions={additions}
-              deletions={deletions}
-              className={className}
-            />
-          </span>
-        }
-      />
+    <Tooltip defaultOpen={defaultOpen}>
+      <TooltipTrigger render={<span className="inline-flex cursor-default">{diffStatNode}</span>} />
       <TooltipPopup side="bottom">
-        <div className="grid grid-cols-[auto_auto_auto] gap-x-3 gap-y-1 font-mono text-2xs tabular-nums">
+        <div className="grid grid-cols-[auto_auto_auto] justify-start gap-x-4 gap-y-1 py-0.5 font-mono text-xs tabular-nums">
           {rows.map((row) => (
-            <div key={row.key} className="col-span-3 grid grid-cols-subgrid items-center">
-              <span className="font-sans text-muted-foreground">{row.label}</span>
-              <span className="text-right text-diff-addition-foreground">
-                +{formatDiffCount(row.stat.additions)}
-              </span>
-              <span className="text-right text-diff-deletion-foreground">
-                -{formatDiffCount(row.stat.deletions)}
-              </span>
-            </div>
+            <BreakdownRow
+              key={row.key}
+              label={row.label}
+              additions={row.additions}
+              deletions={row.deletions}
+            />
           ))}
+          <div className="col-span-3 border-t border-border" />
+          <BreakdownRow
+            label={labels.total ?? 'Total'}
+            additions={additions}
+            deletions={deletions}
+          />
         </div>
       </TooltipPopup>
     </Tooltip>

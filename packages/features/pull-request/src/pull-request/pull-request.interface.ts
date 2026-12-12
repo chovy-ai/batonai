@@ -43,6 +43,25 @@ export type PullRequestAvailability =
 
 export type PullRequestDetailTab = 'summary' | 'timeline' | 'code';
 
+export type PullRequestDetailTimelineOrder = 'newest' | 'oldest';
+
+export type PullRequestPrimaryControl =
+  | 'resolve'
+  | 'ready'
+  | 'merge'
+  | 'enable-auto-merge'
+  | 'auto-merge-armed'
+  | 'merged'
+  | 'closed'
+  | null;
+
+export type PullRequestViewerReviewState = 'approve' | 'approved' | null;
+
+export interface PullRequestBaseFreshness {
+  readonly behindBy: number | null;
+  readonly canUpdate: boolean;
+}
+
 export interface ResolvedGitHubRepository {
   readonly key: string;
   readonly repo: GitHubRepoRef;
@@ -160,7 +179,10 @@ export interface PullRequestChecksSummary {
   readonly failed: number;
   readonly running: number;
   readonly pending: number;
+  readonly actionRequired: number;
   readonly cancelled: number;
+  readonly skipped: number;
+  readonly neutral: number;
 }
 
 export interface PullRequestMergeActionState {
@@ -216,6 +238,9 @@ export interface IPullRequestDetailModel {
   readonly jobLogs: Readonly<Record<number, GitHubCheckJobLog>>;
   readonly loadingJobLogId?: number;
   readonly activeTab: PullRequestDetailTab;
+  readonly timelineOrder: PullRequestDetailTimelineOrder;
+  readonly seenHeadSha?: string;
+  readonly unseenHeadSha?: string;
   readonly pendingEvent: PullRequestReviewEvent;
   readonly reviewDraftBody: string;
   readonly commentDraftBody: string;
@@ -227,6 +252,12 @@ export interface IPullRequestDetailModel {
   readonly timelineItems: readonly PullRequestTimelineItem[];
   readonly checksSummary: PullRequestChecksSummary;
   readonly mergeActionState: PullRequestMergeActionState;
+  readonly primaryControl: PullRequestPrimaryControl;
+  readonly viewerReview: PullRequestViewerReviewState;
+  readonly canEditTitle: boolean;
+  readonly baseFreshness: PullRequestBaseFreshness | null;
+  readonly approvalCount: number;
+  readonly hasPendingReviewDraft: boolean;
   readonly changeBreakdown: PullRequestChangeBreakdown;
   readonly viewedCount: number;
 }
@@ -286,6 +317,8 @@ export interface IPullRequestService extends BrandedService {
   updateLayout(patch: Partial<PullRequestLayoutPreferences>): void;
   setCommentFilter(filter: PullRequestCommentFilter): void;
   setActiveTab(tab: PullRequestDetailTab): void;
+  setTimelineOrder(order: PullRequestDetailTimelineOrder): void;
+  acknowledgeNewCommits(): Promise<void>;
   refreshDetail(): Promise<void>;
   updateTitle(title: string): Promise<boolean>;
   updateBody(body: string): Promise<boolean>;
