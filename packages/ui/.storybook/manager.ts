@@ -26,37 +26,39 @@ const labels: Record<string, string> = {
 function managerTheme(base: 'light' | 'dark') {
   const style = getComputedStyle(document.documentElement);
   const token = (name: string) => style.getPropertyValue(`--baton-${name}`).trim();
-  const canvas = token('surface-canvas');
-  const sidebar = token('surface-sidebar');
-  const panel = token('surface-panel');
-  const text = token('text-default');
-  const muted = token('text-muted');
-  const border = token('border-subtle');
-  const radius = Number.parseFloat(token('radius-base'));
+  const canvas = token('background');
+  const sidebar = token('sidebar');
+  const panel = token('card');
+  const text = token('foreground');
+  const muted = token('muted-foreground');
+  const border = token('border');
+  const radius = Number.parseFloat(token('radius-lg')) || 8;
 
   return create({
     base,
-    brandTitle: 'BatonAI UI',
+    brandTitle: 'UI',
     brandTarget: '_self',
-    fontBase: token('font-sans'),
-    fontCode: token('font-mono'),
-    colorPrimary: token('action-fill'),
-    colorSecondary: token('link'),
+    fontBase:
+      '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif',
+    fontCode:
+      'ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace',
+    colorPrimary: token('primary'),
+    colorSecondary: token('primary'),
     appBg: sidebar,
     appContentBg: panel,
-    appHoverBg: token('selection-fill'),
+    appHoverBg: token('accent'),
     appPreviewBg: canvas,
     appBorderColor: border,
     appBorderRadius: radius,
     textColor: text,
-    textInverseColor: token('action-text'),
+    textInverseColor: token('primary-foreground'),
     textMutedColor: muted,
     barBg: canvas,
     barTextColor: muted,
     barHoverColor: text,
     barSelectedColor: text,
-    inputBg: token('surface-input'),
-    inputBorder: token('border-control'),
+    inputBg: token('popover'),
+    inputBorder: token('input'),
     inputTextColor: text,
     inputBorderRadius: radius,
   });

@@ -45,6 +45,10 @@ it('renders controlled sidebar, toggles open state, and resets width on rail dou
   expect(sidebar.getAttribute('data-state')).toBe('expanded');
   expect(sidebar.className).toContain('surface-grain');
 
+  const inset = container.querySelector('[data-slot="sidebar-inset"]');
+  assert(inset);
+  expect(inset.className).toContain('surface-grain');
+
   const rail = container.querySelector<HTMLButtonElement>('[data-slot="sidebar-rail"]');
   assert(rail);
   rail.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));

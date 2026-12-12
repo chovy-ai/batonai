@@ -33,7 +33,7 @@ export function createStartupView(element: HTMLElement): StartupView {
             aria-hidden="true"
             className="baton-drag-region h-(--baton-workspace-topbar-height) shrink-0"
           />
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
+          <div className="min-h-0 flex-1">
             <StartupError job={job} message={error.message} onRetry={retry} />
           </div>
         </main>,

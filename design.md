@@ -372,8 +372,8 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 ## 图标
 
-- 所有通用图标统一由 `lucide-react` 经 `@batonai/ui/icons` 集中导出，页面与组件禁止直接从 `lucide-react` 引入或手写通用内联 SVG。
-- 品牌标识（`BatonMark`、`ClaudeLogo`、`OpenAIBlossom`、`AntigravityLogo`）保留自有官方素材并从 `@batonai/ui/icons` 同一入口导出。
+- 所有通用图标统一由 `lucide-react` 经 `@batonai/ui/icons` 集中导出（默认描边收敛至 `1.75`，不使用 `Sparkles` 装饰图标），页面与组件禁止直接从 `lucide-react` 引入或手写通用内联 SVG。
+- 模型与服务提供商品牌标识（`ClaudeLogo`、`OpenAIBlossom`、`AntigravityLogo`）保留官方素材并从 `@batonai/ui/icons` 同一入口导出，应用外框不额外展示 Baton 品牌图标。
 - 与文字并排出现的装饰图标设置 `aria-hidden`，纯图标按钮提供可访问名称（`aria-label`）或 `Tooltip`。
 
 ## 动效

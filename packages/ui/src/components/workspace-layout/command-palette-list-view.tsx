@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { CommandPanel } from '../command/command-panel';
 import { Empty } from '../empty/empty';
 import { EmptyDescription } from '../empty/empty-description';
 import { EmptyTitle } from '../empty/empty-title';
@@ -26,39 +25,33 @@ export const CommandPaletteListView = memo(function CommandPaletteListView({
   onHighlight,
   onActivate,
 }: CommandPaletteListViewProps) {
+  if (groups.length === 0) {
+    return (
+      <Empty className="py-10">
+        <EmptyTitle>{emptyTitle}</EmptyTitle>
+        <EmptyDescription>{emptyDescription}</EmptyDescription>
+      </Empty>
+    );
+  }
+
   return (
-    <CommandPanel className="flex min-h-0 flex-1 flex-col">
-      {groups.length > 0 ? (
-        <div
-          id="workspace-command-palette-list"
-          role="listbox"
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2"
-        >
-          {groups.map((group) => (
-            <div key={group.id} className="flex flex-col gap-0.5">
-              <div className="px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                {group.label}
-              </div>
-              {group.items.map((item) => (
-                <CommandPaletteRow
-                  key={item.id}
-                  item={item}
-                  optionId={`cmd-opt-${item.id}`}
-                  query={searchText}
-                  active={activeId === item.id}
-                  onHighlight={onHighlight}
-                  onActivate={onActivate}
-                />
-              ))}
-            </div>
+    <div id="workspace-command-palette-list" role="listbox" className="flex flex-col gap-2 p-2">
+      {groups.map((group) => (
+        <div key={group.id} className="flex flex-col gap-0.5">
+          <div className="px-2.5 py-1 text-xs font-medium text-muted-foreground">{group.label}</div>
+          {group.items.map((item) => (
+            <CommandPaletteRow
+              key={item.id}
+              item={item}
+              optionId={`cmd-opt-${item.id}`}
+              query={searchText}
+              active={activeId === item.id}
+              onHighlight={onHighlight}
+              onActivate={onActivate}
+            />
           ))}
         </div>
-      ) : (
-        <Empty className="py-10">
-          <EmptyTitle>{emptyTitle}</EmptyTitle>
-          <EmptyDescription>{emptyDescription}</EmptyDescription>
-        </Empty>
-      )}
-    </CommandPanel>
+      ))}
+    </div>
   );
 });

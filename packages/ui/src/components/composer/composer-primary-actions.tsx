@@ -171,7 +171,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
           onClick={handlePrimaryClick}
           className={cn(
             'relative isolate flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-xs transition-all duration-150',
-            'bg-message-action text-message-action-foreground enabled:cursor-pointer enabled:inset-shadow-control-highlight hover:scale-105 hover:bg-message-action-hover active:inset-shadow-control-pressed active:shadow-none',
+            'bg-message-action text-message-action-foreground enabled:cursor-pointer enabled:shadow-message-action/24 enabled:inset-shadow-control-highlight hover:scale-105 hover:bg-message-action-hover active:inset-shadow-control-pressed active:shadow-none',
             'disabled:pointer-events-none disabled:bg-foreground/12 disabled:text-muted-foreground disabled:shadow-none disabled:hover:scale-100',
           )}
         >

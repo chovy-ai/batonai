@@ -160,7 +160,7 @@ export const ComposerShell = memo(function ComposerShell({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'relative z-10 m-0 flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border-0 p-0 shadow-composer transition-colors dark:shadow-composer-dark',
+          'relative z-10 m-0 flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border-0 p-0 shadow-composer transition-colors dark:shadow-none',
           'bg-(--baton-composer-glass-surface)/(--baton-glass-opacity) backdrop-blur-(--baton-glass-blur) backdrop-saturate-(--baton-glass-saturation)',
           COMPOSER_SURFACE_OUTLINE_CLASS,
           'focus-within:after:border-input',
