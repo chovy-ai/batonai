@@ -59,22 +59,40 @@ function handleModKeyShortcut(
   return false;
 }
 
+function resolveHistoryDirection(
+  event: KeyboardEvent,
+  mod: boolean,
+  isMac: boolean,
+): 'back' | 'forward' | null {
+  if (mod && event.key === '[') {
+    return 'back';
+  }
+  if (mod && event.key === ']') {
+    return 'forward';
+  }
+  if (isMac || !event.altKey || isEditableElement(event.target)) {
+    return null;
+  }
+  if (event.key === 'ArrowLeft') {
+    return 'back';
+  }
+  return event.key === 'ArrowRight' ? 'forward' : null;
+}
+
 function handleNavigationShortcut(
   event: KeyboardEvent,
   mod: boolean,
+  isMac: boolean,
   shortcuts: SidebarKeyboardShortcuts,
 ): boolean {
-  if ((mod && event.key === '[') || (event.altKey && event.key === 'ArrowLeft')) {
-    if (shortcuts.onNavigateBack) {
+  const historyDirection = resolveHistoryDirection(event, mod, isMac);
+  if (historyDirection) {
+    const action =
+      historyDirection === 'back' ? shortcuts.onNavigateBack : shortcuts.onNavigateForward;
+    if (action) {
       event.preventDefault();
-      shortcuts.onNavigateBack();
-    }
-    return true;
-  }
-  if ((mod && event.key === ']') || (event.altKey && event.key === 'ArrowRight')) {
-    if (shortcuts.onNavigateForward) {
-      event.preventDefault();
-      shortcuts.onNavigateForward();
+      event.stopPropagation();
+      action();
     }
     return true;
   }
@@ -145,7 +163,7 @@ export function useSidebarShortcuts(shortcuts: SidebarKeyboardShortcuts | undefi
       if (mod && handleModKeyShortcut(event, key, target, shortcuts, clearHold)) {
         return;
       }
-      if (handleNavigationShortcut(event, mod, shortcuts)) {
+      if (handleNavigationShortcut(event, mod, isMac, shortcuts)) {
         return;
       }
       handleEditingShortcut(event, mod, key, shortcuts);

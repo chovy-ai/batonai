@@ -1,19 +1,31 @@
 import { memo, type ReactNode } from 'react';
 
-export const StandalonePageHeader = memo(function StandalonePageHeader({
-  context,
-  title,
-  description,
-}: {
+export interface StandalonePageHeaderProps {
+  readonly brand?: ReactNode;
   readonly context?: ReactNode;
   readonly title: ReactNode;
   readonly description: ReactNode;
-}) {
+}
+
+export const StandalonePageHeader = memo(function StandalonePageHeader({
+  brand,
+  context,
+  title,
+  description,
+}: StandalonePageHeaderProps) {
   return (
     <>
-      {context ? (
-        <div className="mb-4 flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
-          <span>{context}</span>
+      {brand || context ? (
+        <div
+          data-slot="standalone-page-header-meta"
+          className="mb-6 flex w-full items-baseline justify-between gap-3 text-muted-foreground"
+        >
+          {brand ? (
+            <span className="flex items-baseline gap-1.5 text-lg font-medium tracking-tight text-foreground">
+              {brand}
+            </span>
+          ) : null}
+          {context ? <span className="text-sm">{context}</span> : null}
         </div>
       ) : null}
       <h1 className="text-xl leading-tight font-semibold">{title}</h1>

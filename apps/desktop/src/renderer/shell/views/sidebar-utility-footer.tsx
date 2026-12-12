@@ -9,6 +9,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
 import { ArrowLeft, Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
@@ -25,15 +26,26 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const t = useTranslator(desktopMessages);
   const theme = useTheme();
   const navigate = useNavigate();
+  const { isMobile, setOpenMobile } = useSidebar();
   const isPullRequestsActive = Boolean(useMatch('/pulls'));
 
+  const closeMobileSidebar = usePersistCallback(() => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  });
   const handleOpenPullRequests = usePersistCallback(() => {
+    closeMobileSidebar();
     void navigate(buildPullRequestsRouteUrl(pullRequest.model.list.preferences));
   });
   const handleBackToMainApp = usePersistCallback(() => {
+    closeMobileSidebar();
     void navigate(getLastMainAppHref());
   });
-  const handleOpenCommandPalette = usePersistCallback(() => shell.setCommandPaletteOpen(true));
+  const handleOpenCommandPalette = usePersistCallback(() => {
+    closeMobileSidebar();
+    shell.setCommandPaletteOpen(true);
+  });
   const handleToggleTheme = usePersistCallback(() => {
     theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
   });
@@ -48,11 +60,13 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const undoNotice = conversationList.model.undoNotice;
 
   return (
-    <SidebarFooter className="px-2 py-1.5">
-      {shell.model.daemonStatus !== 'connected' ? (
-        <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
-      ) : null}
-      <SidebarMenu className="flex-row items-center gap-0.5">
+    <SidebarFooter>
+      <div className="-mb-1 flex flex-col gap-2 empty:hidden">
+        {shell.model.daemonStatus !== 'connected' ? (
+          <WorkspaceConnectionBadge status={shell.model.daemonStatus} label={daemonLabel} />
+        ) : null}
+      </div>
+      <SidebarMenu className="flex-row items-center">
         {isPullRequestsActive ? (
           <SidebarMenuItem className="min-w-0 flex-1">
             <SidebarMenuButton onClick={handleBackToMainApp}>

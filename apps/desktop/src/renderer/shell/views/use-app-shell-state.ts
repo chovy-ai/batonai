@@ -473,6 +473,36 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     return () => window.removeEventListener('keydown', onKeyDownCapture, true);
   }, [isMac, shell]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || location.pathname !== '/pulls') {
+      return;
+    }
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.key !== 'Escape') {
+        return;
+      }
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest(
+          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]',
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      if (historyRef.current.index > 0) {
+        void navigate(-1);
+      } else {
+        void navigate(getLastMainAppHref());
+      }
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [location.pathname, navigate]);
+
   const goBack = usePersistCallback(() => {
     if (historyNav.canBack) {
       void navigate(-1);

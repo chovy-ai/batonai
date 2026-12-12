@@ -17,6 +17,8 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  StandalonePage,
+  StandalonePageHeader,
   WorkspaceCommandPalette,
   type WorkspaceCommandPaletteProps,
 } from '@batonai/ui/components';
@@ -25,6 +27,7 @@ import {
   ArrowRight,
   Command,
   FolderPlus,
+  GitPullRequestArrow,
   MessageSquare,
   Monitor,
   Moon,
@@ -241,17 +244,17 @@ export const WindowChromeAndSidebarStates: Story = {
     return (
       <SharedTooltipProvider>
         <div className="h-[620px] w-full overflow-hidden rounded-xl border border-border">
-          <SidebarProvider open={open} onOpenChange={setOpen} controlsLeftInset="76px">
+          <SidebarProvider open={open} onOpenChange={setOpen} controlsLeftInset="84px">
             <SidebarTrigger floating tooltipLabel="切换侧栏 (⌘B)" />
             <Sidebar>
               <SidebarHeader withControlsInset>
-                <div className="flex shrink-0 items-center">
+                <div className="hidden shrink-0 items-center md:flex">
                   <SharedTooltipTrigger label="后退 (⌘[)" side="bottom">
                     <Button variant="ghost" size="icon-sm" aria-label="后退">
                       <ArrowLeft className="size-3.5" />
                     </Button>
                   </SharedTooltipTrigger>
-                  <SharedTooltipTrigger label="前进 (⌘])" side="bottom">
+                  <SharedTooltipTrigger label="前进 (⌘])" side="bottom" disabled>
                     <Button variant="ghost" size="icon-sm" aria-label="前进" disabled>
                       <ArrowRight className="size-3.5" />
                     </Button>
@@ -428,16 +431,30 @@ export const WindowChromeAndSidebarStates: Story = {
                   </ConversationSidebarGroup>
                 </ConversationSidebarShell>
               </SidebarContent>
-              <SidebarFooter className="px-2 py-1.5">
-                <SidebarMenu className="flex-row items-center gap-1">
-                  <SidebarMenuItem>
+              <SidebarFooter>
+                <SidebarMenu className="flex-row items-center">
+                  <SidebarMenuItem className="shrink-0">
+                    <SharedTooltipTrigger label="Pull requests" side="top">
+                      <SidebarMenuButton size="icon" aria-label="Pull requests">
+                        <GitPullRequestArrow className="size-4" />
+                      </SidebarMenuButton>
+                    </SharedTooltipTrigger>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem className="shrink-0">
                     <SharedTooltipTrigger label="命令面板 (⌘K)" side="top">
                       <SidebarMenuButton size="icon" aria-label="打开命令面板">
                         <Command className="size-4" />
                       </SidebarMenuButton>
                     </SharedTooltipTrigger>
                   </SidebarMenuItem>
-                  <SidebarMenuItem>
+                  <SidebarMenuItem className="shrink-0">
+                    <SharedTooltipTrigger label="切换明暗主题" side="top">
+                      <SidebarMenuButton size="icon" aria-label="切换明暗主题">
+                        <Moon className="size-4" />
+                      </SidebarMenuButton>
+                    </SharedTooltipTrigger>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem className="ml-auto shrink-0">
                     <Button
                       variant="ghost"
                       size="xs"
@@ -481,6 +498,112 @@ export const WindowChromeAndSidebarStates: Story = {
       </SharedTooltipProvider>
     );
   },
+};
+
+export const CollapsedSidebarWithTrafficLightInset: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <SharedTooltipProvider>
+        <div className="h-[520px] w-full overflow-hidden rounded-xl border border-border">
+          <SidebarProvider open={open} onOpenChange={setOpen} controlsLeftInset="84px">
+            <SidebarTrigger floating tooltipLabel="切换侧栏 (⌘B)" />
+            <Sidebar>
+              <SidebarHeader withControlsInset>
+                <div className="hidden shrink-0 items-center md:flex">
+                  <Button variant="ghost" size="icon-sm" aria-label="后退">
+                    <ArrowLeft className="size-3.5" />
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" aria-label="前进" disabled>
+                    <ArrowRight className="size-3.5" />
+                  </Button>
+                </div>
+              </SidebarHeader>
+              <SidebarContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton isActive>实时运行中的任务</SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>全局命令面板设计对齐</SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarContent>
+              <SidebarFooter>
+                <SidebarMenu className="flex-row items-center">
+                  <SidebarMenuItem className="shrink-0">
+                    <SidebarMenuButton size="icon" aria-label="Pull requests">
+                      <GitPullRequestArrow className="size-4" />
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem className="shrink-0">
+                    <SidebarMenuButton size="icon" aria-label="打开命令面板">
+                      <Command className="size-4" />
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarFooter>
+              <SidebarRail />
+            </Sidebar>
+            <SidebarInset>
+              <ConversationHeader
+                projectTitle="BatonAI Core"
+                title="折叠态顶部留白与红绿灯让位校验"
+                canMutate
+                detailsOpen={false}
+                rightPanelOpen={false}
+                labels={{
+                  untitled: '未命名对话',
+                  actions: '对话操作',
+                  rename: '重命名',
+                  fork: '创建分支对话',
+                  compact: '压缩上下文',
+                  toggleDetails: '切换详情',
+                  toggleRightPanel: '切换右侧面板',
+                }}
+                onRename={() => {}}
+                onFork={() => {}}
+                onCompact={() => {}}
+                onToggleDetails={() => {}}
+                onToggleRightPanel={() => {}}
+              />
+              <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
+                <p>侧栏折叠后，标题栏自动向右让出红绿灯与浮动切换按钮空间。</p>
+                <p className="text-xs">将鼠标移至左边缘中部可显示并拖出侧栏恢复把手。</p>
+              </div>
+            </SidebarInset>
+          </SidebarProvider>
+        </div>
+      </SharedTooltipProvider>
+    );
+  },
+};
+
+export const StandalonePageHeaderCard: Story = {
+  render: () => (
+    <div className="h-[520px] w-full overflow-hidden rounded-xl border border-border">
+      <StandalonePage withDragRegion>
+        <div className="flex flex-col items-start break-words" role="alert">
+          <StandalonePageHeader
+            brand="BatonAI"
+            context="启动任务：连接本地守护进程"
+            title="BatonAI 启动失败"
+            description="错误详情和调用栈已输出到开发者工具控制台（视图 › 切换开发者工具）。"
+          />
+          <p className="mt-4 w-full rounded-lg border border-error/32 bg-error-surface px-3 py-2 font-mono text-xs text-error-foreground">
+            Error: connect ECONNREFUSED 127.0.0.1:41932
+          </p>
+          <div className="mt-6 flex items-center gap-2">
+            <Button size="sm">重试</Button>
+            <Button size="sm" variant="ghost">
+              查看日志
+            </Button>
+          </div>
+        </div>
+      </StandalonePage>
+    </div>
+  ),
 };
 
 export const SearchResultsAndFolderDrop: Story = {

@@ -25,10 +25,12 @@ export const SidebarRail = memo(function SidebarRail({
     setWidth,
     resetWidth,
     open,
+    isMobile,
     setOpen,
     collapseOnResize,
     sidebarRef,
     innerRef,
+    wrapperRef,
   } = useSidebar();
   const t = useTranslator(uiMessages);
   const collapsePendingRef = useRef(false);
@@ -40,6 +42,7 @@ export const SidebarRail = memo(function SidebarRail({
       if (aside) {
         aside.style.transitionDuration = disableTransition ? '0ms' : '';
         aside.style.width = nextWidth === null ? '' : `${nextWidth}px`;
+        aside.style.overflow = nextWidth === 0 ? 'hidden' : '';
       }
       if (inner && nextWidth !== null && nextWidth > 0) {
         inner.style.width = `${nextWidth}px`;
@@ -51,23 +54,36 @@ export const SidebarRail = memo(function SidebarRail({
 
   const startResize = usePersistCallback((_event: PointerEvent<HTMLButtonElement>) => {
     collapsePendingRef.current = false;
+    if (collapseOnResize && wrapperRef.current) {
+      wrapperRef.current.dataset.sidebarDragState = 'expanded';
+    }
     applyLiveWidth(width, true);
     return {
       width,
       edge: side === 'left' ? ('right' as const) : ('left' as const),
       bounds: { min: minWidth, max: maxWidth },
+      cancelOnInterrupt: collapseOnResize,
       resize: (clamped: number, rawWidth: number) => {
         const shouldCollapse = collapseOnResize && rawWidth < minWidth * COLLAPSE_RATIO;
-        collapsePendingRef.current = shouldCollapse;
+        if (shouldCollapse !== collapsePendingRef.current) {
+          collapsePendingRef.current = shouldCollapse;
+          if (collapseOnResize && wrapperRef.current) {
+            wrapperRef.current.dataset.sidebarDragState = shouldCollapse ? 'collapsed' : 'expanded';
+          }
+        }
         applyLiveWidth(shouldCollapse ? 0 : clamped, true);
         return clamped;
       },
       cleanup: (committed: boolean) => {
+        if (wrapperRef.current) {
+          delete wrapperRef.current.dataset.sidebarDragState;
+        }
         if (!committed) {
           collapsePendingRef.current = false;
           applyLiveWidth(null, false);
         } else if (sidebarRef.current) {
           sidebarRef.current.style.transitionDuration = '';
+          sidebarRef.current.style.overflow = '';
         }
       },
       finish: (finalWidth: number, moved: boolean) => {
@@ -90,7 +106,7 @@ export const SidebarRail = memo(function SidebarRail({
     resetWidth();
   });
 
-  if (!open) {
+  if (!open || isMobile) {
     return null;
   }
 
@@ -98,6 +114,8 @@ export const SidebarRail = memo(function SidebarRail({
     <button
       ref={drag.ref}
       type="button"
+      tabIndex={-1}
+      data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label={t('sidebarResize')}
       onPointerDown={drag.onPointerDown}
@@ -107,8 +125,8 @@ export const SidebarRail = memo(function SidebarRail({
       onLostPointerCapture={drag.onLostPointerCapture}
       onDoubleClick={handleDoubleClick}
       className={cn(
-        'absolute inset-y-0 z-20 w-2 cursor-col-resize bg-transparent transition-colors hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-ring',
-        side === 'left' ? '-right-1' : '-left-1',
+        'absolute inset-y-0 z-20 hidden w-4 touch-none cursor-col-resize bg-transparent outline-none [-webkit-app-region:no-drag] after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-transparent after:transition-colors hover:after:bg-sidebar-border focus-visible:after:bg-ring sm:flex',
+        side === 'left' ? '-right-2' : '-left-2',
         className,
       )}
       {...props}

@@ -1,11 +1,13 @@
 import { createContext, type ReactNode } from 'react';
 import type { SafePolygonSide } from '../../lib/safe-polygon';
+import type { TooltipVariant } from '../tooltip/tooltip-popup';
 
 export interface SharedTooltipContent {
   readonly content: ReactNode;
   readonly side?: SafePolygonSide;
   readonly align?: 'start' | 'center' | 'end';
   readonly sideOffset?: number;
+  readonly variant?: TooltipVariant;
   readonly className?: string;
   readonly delay?: number;
 }
@@ -15,8 +17,9 @@ export interface SharedTooltipState extends SharedTooltipContent {
 }
 
 export interface SharedTooltipApi {
-  readonly open: (state: SharedTooltipState) => void;
-  readonly close: (anchor?: HTMLElement) => void;
+  readonly open: (state: SharedTooltipState, options?: { readonly immediate?: boolean }) => void;
+  readonly close: (anchor?: HTMLElement, options?: { readonly immediate?: boolean }) => void;
+  readonly holdOpen: () => void;
   readonly activeAnchor: HTMLElement | null;
 }
 

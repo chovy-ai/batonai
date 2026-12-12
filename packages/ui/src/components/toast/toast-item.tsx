@@ -4,34 +4,32 @@ import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Check, CircleAlert, CircleCheck, Copy, Info, TriangleAlert, X } from '../../icons';
+import { Check, Copy, X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
-import { Spinner } from '../spinner/spinner';
-import type { ScopedToastData } from './toast-store';
+import { buttonVariants } from '../button/button-variants';
+import { ToastDetailsSection } from './toast-details-section';
+import { ToastLeadingIcon } from './toast-leading-icon';
+import { hasVisibleToastAction, type ScopedToastData } from './toast-store';
 
-const TOAST_ICONS = {
-  error: CircleAlert,
-  info: Info,
-  loading: Spinner,
-  success: CircleCheck,
-  warning: TriangleAlert,
-} as const;
+const CORNER_ORB_CLASS = cn(
+  'inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/60 bg-popover/92 text-muted-foreground shadow-sm outline-none backdrop-blur-sm',
+  'transition-[color,background-color,box-shadow] hover:bg-popover hover:text-foreground',
+  'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+);
 
-const TOAST_ICON_TONES: Record<keyof typeof TOAST_ICONS, string> = {
-  error: 'text-destructive',
-  info: 'text-info-foreground',
-  loading: 'text-muted-foreground',
-  success: 'text-success-foreground',
-  warning: 'text-warning-foreground',
-};
-
-function resolveToastIcon(type: string | undefined) {
-  if (!type || !(type in TOAST_ICONS)) {
-    return null;
+function resolveCopyText(toast: ToastObject<ScopedToastData>): string | undefined {
+  if (toast.data?.copyText) {
+    return toast.data.copyText;
   }
-  const key = type as keyof typeof TOAST_ICONS;
-  return { Icon: TOAST_ICONS[key], tone: TOAST_ICON_TONES[key] };
+  if (
+    toast.type === 'error' &&
+    typeof toast.description === 'string' &&
+    !toast.data?.hideCopyButton
+  ) {
+    return toast.description;
+  }
+  return undefined;
 }
 
 interface ToastItemProps {
@@ -40,15 +38,16 @@ interface ToastItemProps {
 
 export const ToastItem = memo(function ToastItem({ toast }: ToastItemProps) {
   const t = useTranslator(uiMessages);
-  const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const details = toast.data?.expandableDetails;
-  const copyText = toast.data?.copyText;
-  const iconInfo = resolveToastIcon(toast.type);
+  const copyText = resolveCopyText(toast);
+  const hasAction = hasVisibleToastAction(toast.actionProps);
+  const stackedActionLayout = hasAction && toast.data?.actionLayout === 'stacked-end';
+  const actionVariant = toast.data?.actionVariant ?? 'default';
 
-  const handleToggleDetails = usePersistCallback(() => {
-    setExpanded((prev) => !prev);
+  const handleCloseClick = usePersistCallback(() => {
+    toast.data?.onClose?.();
   });
 
   const handleCopy = usePersistCallback(async () => {
@@ -68,49 +67,74 @@ export const ToastItem = memo(function ToastItem({ toast }: ToastItemProps) {
     <Toast.Root
       data-slot="toast-root"
       toast={toast}
-      className="dropdown-glass pointer-events-auto relative flex w-full flex-col gap-1.5 rounded-lg p-3 text-popover-foreground shadow-xl shadow-scrim/25 transition-all"
+      className="dropdown-glass pointer-events-auto relative flex w-full flex-col gap-1.5 overflow-visible rounded-lg py-3 pl-3.5 pr-3.5 text-popover-foreground shadow-xl shadow-scrim/25 transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0"
     >
-      <div className="flex items-start gap-2.5">
-        {iconInfo ? (
-          <iconInfo.Icon aria-hidden className={cn('mt-0.5 size-4 shrink-0', iconInfo.tone)} />
-        ) : null}
-        <div className="min-w-0 flex-1 space-y-0.5">
-          {toast.title ? (
-            <Toast.Title className="text-sm font-medium leading-snug">{toast.title}</Toast.Title>
-          ) : null}
+      <div className="absolute -top-1.5 -right-1.5 z-20">
+        <Toast.Close
+          aria-label={t('toastDismiss')}
+          data-slot="toast-close"
+          className={CORNER_ORB_CLASS}
+          onClick={handleCloseClick}
+        >
+          <X className="size-3" strokeWidth={2.25} />
+        </Toast.Close>
+      </div>
+      <Toast.Content
+        className={cn(
+          'flex min-h-0 min-w-0 gap-2 text-sm',
+          stackedActionLayout ? 'flex-col' : 'items-center justify-between',
+        )}
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 pr-4">
+          <div className="flex min-w-0 items-start gap-2">
+            <ToastLeadingIcon toast={toast} />
+            {toast.title ? (
+              <Toast.Title
+                className="min-w-0 wrap-break-word text-sm font-medium leading-snug"
+                data-slot="toast-title"
+              >
+                {toast.title}
+              </Toast.Title>
+            ) : null}
+          </div>
           {toast.description ? (
-            <Toast.Description className="text-xs leading-relaxed text-muted-foreground">
+            <Toast.Description
+              className="min-w-0 select-text wrap-break-word text-xs leading-relaxed text-muted-foreground"
+              data-slot="toast-description"
+            >
               {toast.description}
             </Toast.Description>
           ) : null}
         </div>
-        <Toast.Close
-          aria-label={t('toastDismiss')}
-          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-        >
-          <X className="size-3.5" />
-        </Toast.Close>
-      </div>
-      {details || copyText ? (
-        <div className="flex flex-wrap items-center gap-2 pl-6">
-          {details ? (
-            <Button variant="ghost" size="xs" onClick={handleToggleDetails}>
-              {expanded ? t('hideDetails') : t('showDetails')}
-            </Button>
-          ) : null}
-          {copyText ? (
-            <Button variant="ghost" size="xs" onClick={handleCopy}>
-              {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
-              {copied ? t('toastErrorCopied') : t('toastCopyError')}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-      {details && expanded ? (
-        <pre className="max-h-40 overflow-auto rounded-md border bg-muted/60 p-2 font-mono text-2xs text-foreground">
-          {details}
-        </pre>
-      ) : null}
+        {hasAction || copyText ? (
+          <div
+            className={cn(
+              'flex items-center gap-1.5',
+              stackedActionLayout ? 'w-full flex-wrap justify-end' : 'shrink-0',
+            )}
+          >
+            {copyText ? (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={copied ? t('toastErrorCopied') : t('toastCopyError')}
+                onClick={handleCopy}
+              >
+                {copied ? <Check className="size-3 text-success" /> : <Copy className="size-3" />}
+              </Button>
+            ) : null}
+            {hasAction ? (
+              <Toast.Action
+                className={cn(buttonVariants({ size: 'xs', variant: actionVariant }), 'shrink-0')}
+                data-slot="toast-action"
+              >
+                {toast.actionProps?.children}
+              </Toast.Action>
+            ) : null}
+          </div>
+        ) : null}
+      </Toast.Content>
+      {details ? <ToastDetailsSection details={details} /> : null}
     </Toast.Root>
   );
 });

@@ -1,4 +1,11 @@
-import { type FocusEvent, type MouseEvent, useContext } from 'react';
+import {
+  type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
+  useContext,
+  useEffect,
+  useRef,
+} from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { type SharedTooltipContent, SharedTooltipContext } from './shared-tooltip-context';
 
@@ -7,6 +14,7 @@ export interface SharedTooltipTriggerHandlers {
   readonly onMouseLeave?: (event: MouseEvent<HTMLElement>) => void;
   readonly onFocus?: (event: FocusEvent<HTMLElement>) => void;
   readonly onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  readonly onPointerDown?: (event: PointerEvent<HTMLElement>) => void;
 }
 
 export function useSharedTooltip(
@@ -14,10 +22,27 @@ export function useSharedTooltip(
   existing?: SharedTooltipTriggerHandlers,
 ): SharedTooltipTriggerHandlers {
   const api = useContext(SharedTooltipContext);
+  const anchorRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!content && api && anchorRef.current) {
+      api.close(anchorRef.current, { immediate: true });
+    }
+  }, [api, content]);
+
+  useEffect(
+    () => () => {
+      if (api && anchorRef.current) {
+        api.close(anchorRef.current, { immediate: true });
+      }
+    },
+    [api],
+  );
 
   const onMouseEnter = usePersistCallback((event: MouseEvent<HTMLElement>) => {
     existing?.onMouseEnter?.(event);
     if (api && content?.content != null) {
+      anchorRef.current = event.currentTarget;
       api.open({ ...content, anchor: event.currentTarget });
     }
   });
@@ -29,8 +54,10 @@ export function useSharedTooltip(
 
   const onFocus = usePersistCallback((event: FocusEvent<HTMLElement>) => {
     existing?.onFocus?.(event);
-    if (api && content?.content != null) {
-      api.open({ ...content, anchor: event.currentTarget });
+    const focused = event.target instanceof Element ? event.target : event.currentTarget;
+    if (api && content?.content != null && focused.matches(':focus-visible')) {
+      anchorRef.current = event.currentTarget;
+      api.open({ ...content, anchor: event.currentTarget }, { immediate: true });
     }
   });
 
@@ -39,5 +66,10 @@ export function useSharedTooltip(
     api?.close(event.currentTarget);
   });
 
-  return { onMouseEnter, onMouseLeave, onFocus, onBlur };
+  const onPointerDown = usePersistCallback((event: PointerEvent<HTMLElement>) => {
+    existing?.onPointerDown?.(event);
+    api?.close(event.currentTarget, { immediate: true });
+  });
+
+  return { onMouseEnter, onMouseLeave, onFocus, onBlur, onPointerDown };
 }

@@ -20,8 +20,9 @@ export const SidebarTrigger = memo(function SidebarTrigger({
   onClick,
   ...props
 }: SidebarTriggerProps) {
-  const { open, toggleSidebar } = useSidebar();
+  const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
   const t = useTranslator(uiMessages);
+  const isOpen = isMobile ? openMobile : open;
 
   const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
@@ -30,15 +31,20 @@ export const SidebarTrigger = memo(function SidebarTrigger({
 
   const button = (
     <Button
+      data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon-sm"
-      aria-label={open ? t('sidebarToggle') : t('sidebarShow')}
+      size="icon"
+      aria-label={isOpen ? t('sidebarToggle') : t('sidebarShow')}
+      aria-pressed={isOpen}
       onClick={handleClick}
-      className={cn('size-7', className)}
+      className={cn(
+        'pointer-events-auto size-(--baton-workspace-titlebar-control-size)! [-webkit-app-region:no-drag]',
+        className,
+      )}
       {...props}
     >
-      {open ? <PanelLeftClose className="size-4" /> : <PanelLeft className="size-4" />}
+      {isOpen ? <PanelLeftClose className="size-4" /> : <PanelLeft className="size-4" />}
     </Button>
   );
 
@@ -57,7 +63,10 @@ export const SidebarTrigger = memo(function SidebarTrigger({
   return (
     <div
       data-slot="sidebar-floating-trigger"
-      className="absolute top-0 left-[var(--baton-workspace-controls-left)] z-50 flex h-(--baton-workspace-topbar-height) items-center [-webkit-app-region:no-drag]"
+      className={cn(
+        'pointer-events-none absolute top-[var(--baton-workspace-controls-top)] left-[var(--baton-workspace-controls-left)] z-50 flex h-(--baton-workspace-topbar-height) items-center',
+        isMobile && openMobile && 'hidden',
+      )}
     >
       {trigger}
     </div>

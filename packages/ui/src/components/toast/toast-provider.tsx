@@ -3,6 +3,7 @@ import { memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
+import { usePortalContainer } from '../overlay-support/use-portal-container';
 import { ToastItem } from './toast-item';
 import { type ScopedToastData, shouldHideToastForScope, toastManager } from './toast-store';
 
@@ -38,17 +39,19 @@ const ToastViewportList = memo(function ToastViewportList({
 }) {
   const { toasts } = Toast.useToastManager<ScopedToastData>();
   const t = useTranslator(uiMessages);
+  const portalContainer = usePortalContainer();
   const visible = toasts.filter(
     (item) => !shouldHideToastForScope(item.data?.scopeKey, activeScopeKey),
   );
 
   return (
-    <Toast.Portal>
+    <Toast.Portal container={portalContainer} data-slot="toast-portal">
       <Toast.Viewport
         aria-label={t('toastRegion')}
+        data-position={position}
         data-slot="toast-viewport"
         className={cn(
-          'pointer-events-none fixed z-140 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2',
+          'pointer-events-none fixed z-140 flex w-[calc(100vw-2rem)] max-w-90 flex-col gap-2.5',
           POSITION_CLASSES[position],
         )}
       >

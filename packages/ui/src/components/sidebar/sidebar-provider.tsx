@@ -11,16 +11,21 @@ import { useMediaQuery } from '../../hooks/use-media-query';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { announceSidebarVisibility } from '../../lib/accessibility-announcements';
 import { cn } from '../../lib/cn';
-import { SidebarContext, type SidebarContextValue } from './sidebar-context';
+import {
+  buildSidebarTitlebarStyle,
+  DEFAULT_SIDEBAR_MAX_WIDTH,
+  DEFAULT_SIDEBAR_MIN_MAIN_WIDTH,
+  DEFAULT_SIDEBAR_MIN_WIDTH,
+  DEFAULT_SIDEBAR_WIDTH,
+  moveFocusOutOfCollapsingSidebar,
+  resolveSidebarState,
+  SidebarContext,
+  type SidebarContextValue,
+} from './sidebar-context';
 import { SidebarRestoreHandle } from './sidebar-restore-handle';
 import { type SidebarKeyboardShortcuts, useSidebarShortcuts } from './use-sidebar-shortcuts';
 
 export type { SidebarKeyboardShortcuts } from './use-sidebar-shortcuts';
-
-const DEFAULT_SIDEBAR_WIDTH = 256;
-const DEFAULT_MIN_WIDTH = 208;
-const DEFAULT_MAX_WIDTH = 480;
-const DEFAULT_MIN_MAIN_WIDTH = 640;
 
 export interface SidebarProviderProps extends ComponentProps<'div'> {
   readonly defaultOpen?: boolean;
@@ -38,19 +43,6 @@ export interface SidebarProviderProps extends ComponentProps<'div'> {
   readonly onWidthChange?: (width: number) => void;
 }
 
-function moveFocusOutOfCollapsingSidebar(sidebar: HTMLElement | null): void {
-  const active = typeof document === 'undefined' ? null : document.activeElement;
-  if (!sidebar || !(active instanceof HTMLElement) || !sidebar.contains(active)) {
-    return;
-  }
-  const trigger = document.querySelector<HTMLElement>('[data-slot="sidebar-trigger"]');
-  if (trigger && !sidebar.contains(trigger)) {
-    trigger.focus();
-  } else {
-    active.blur();
-  }
-}
-
 export const SidebarProvider = memo(function SidebarProvider(props: SidebarProviderProps) {
   const {
     defaultOpen = true,
@@ -58,9 +50,9 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
     onOpenChange,
     defaultWidth = DEFAULT_SIDEBAR_WIDTH,
     width: widthProp,
-    minWidth = DEFAULT_MIN_WIDTH,
-    maxWidth = DEFAULT_MAX_WIDTH,
-    minMainWidth = DEFAULT_MIN_MAIN_WIDTH,
+    minWidth = DEFAULT_SIDEBAR_MIN_WIDTH,
+    maxWidth = DEFAULT_SIDEBAR_MAX_WIDTH,
+    minMainWidth = DEFAULT_SIDEBAR_MIN_MAIN_WIDTH,
     collapseOnResize = true,
     showRestoreHandle = true,
     controlsLeftInset,
@@ -80,6 +72,7 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
   );
   const sidebarRef = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   useSidebarShortcuts(shortcuts);
 
@@ -108,13 +101,15 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
 
   const setOpen = usePersistCallback((next: boolean) => {
     if (!next && open) {
-      moveFocusOutOfCollapsingSidebar(sidebarRef.current);
+      moveFocusOutOfCollapsingSidebar(sidebarRef.current, wrapperRef.current);
     }
     if (openProp === undefined) {
       setUncontrolledOpen(next);
     }
     onOpenChange?.(next);
-    announceSidebarVisibility(next);
+    if (!isMobile) {
+      announceSidebarVisibility(next);
+    }
   });
 
   const setWidth = usePersistCallback((next: number) => {
@@ -134,7 +129,12 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
     setOpen(!open);
   });
 
-  const state: 'expanded' | 'collapsed' = open ? 'expanded' : 'collapsed';
+  const state = resolveSidebarState({ isMobile, open, openMobile });
+
+  const titlebarStyle = useMemo(
+    () => buildSidebarTitlebarStyle(controlsLeftInset),
+    [controlsLeftInset],
+  );
 
   const contextValue = useMemo<SidebarContextValue>(
     () => ({
@@ -153,6 +153,8 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
       collapseOnResize,
       sidebarRef,
       innerRef,
+      wrapperRef,
+      titlebarStyle,
       state,
     }),
     [
@@ -164,30 +166,26 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
       minWidth,
       effectiveMaxWidth,
       collapseOnResize,
+      titlebarStyle,
       state,
     ],
   );
 
-  const mergedStyle = useMemo<CSSProperties>(() => {
-    const vars: Record<string, string> = {
-      '--sidebar-width': `${width}px`,
-      '--baton-workspace-titlebar-content-left':
-        'calc(var(--baton-workspace-controls-left) + var(--baton-workspace-titlebar-control-size) + var(--baton-workspace-titlebar-control-gap))',
-    };
-    if (controlsLeftInset) {
-      vars['--baton-workspace-controls-left'] = controlsLeftInset;
-    }
-    return { ...style, ...vars } as CSSProperties;
-  }, [controlsLeftInset, style, width]);
+  const mergedStyle = useMemo<CSSProperties>(
+    () => ({ ...style, '--sidebar-width': `${width}px`, ...titlebarStyle }) as CSSProperties,
+    [style, titlebarStyle, width],
+  );
 
   return (
     <SidebarContext.Provider value={contextValue}>
       <div
+        ref={wrapperRef}
         data-slot="sidebar-wrapper"
         data-state={state}
+        data-sidebar-state={state}
         style={mergedStyle}
         className={cn(
-          'group/sidebar-wrapper relative flex min-h-0 h-full w-full overflow-hidden bg-background text-foreground',
+          'group/sidebar-wrapper relative flex h-full min-h-0 w-full overflow-hidden bg-background text-foreground',
           className,
         )}
         {...rest}

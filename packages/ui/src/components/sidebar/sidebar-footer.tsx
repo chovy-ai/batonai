@@ -7,8 +7,12 @@ export const SidebarFooter = memo(function SidebarFooter({
 }: ComponentProps<'div'>) {
   return (
     <div
+      data-sidebar="footer"
       data-slot="sidebar-footer"
-      className={cn('flex shrink-0 flex-col gap-2 p-2', className)}
+      className={cn(
+        'flex shrink-0 flex-col gap-2 px-(--baton-sidebar-content-inset) pt-1 pb-(--baton-sidebar-content-inset)',
+        className,
+      )}
       {...props}
     />
   );

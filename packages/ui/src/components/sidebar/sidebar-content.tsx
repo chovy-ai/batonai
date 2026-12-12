@@ -7,8 +7,12 @@ export const SidebarContent = memo(function SidebarContent({
 }: ComponentProps<'div'>) {
   return (
     <div
+      data-sidebar="content"
       data-slot="sidebar-content"
-      className={cn('flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 py-1', className)}
+      className={cn(
+        'flex min-h-0 flex-1 flex-col gap-1 overflow-x-clip overflow-y-auto px-(--baton-sidebar-content-inset) py-1 [overflow-anchor:none]',
+        className,
+      )}
       {...props}
     />
   );
