@@ -94,6 +94,12 @@ export {
   replaceComposerTrigger,
   shouldCollapsePaste,
 } from './components/composer/composer-helpers';
+export {
+  ComposerQueuePanel,
+  type ComposerQueuePanelLabels,
+  type ComposerQueuePanelProps,
+  type QueuedSubmissionView,
+} from './components/composer/composer-queue-panel';
 export { ComposerShell, type ComposerShellProps } from './components/composer/composer-shell';
 export {
   ComposerTriggerMenu,
@@ -161,6 +167,14 @@ export { Kbd } from './components/kbd/kbd';
 export { KbdGroup } from './components/kbd/kbd-group';
 export { Label } from './components/label/label';
 export { Link, type LinkProps } from './components/link/link';
+export {
+  MarkdownCodeBlock,
+  type MarkdownCodeBlockProps,
+} from './components/markdown/markdown-code-block';
+export {
+  MarkdownContent,
+  type MarkdownContentProps,
+} from './components/markdown/markdown-content';
 export { Menu, Menu as DropdownMenu } from './components/menu/menu';
 export {
   MenuCheckboxItem,
@@ -203,8 +217,34 @@ export {
   MenuSubTrigger as DropdownMenuSubTrigger,
 } from './components/menu/menu-sub-trigger';
 export { MenuTrigger, MenuTrigger as DropdownMenuTrigger } from './components/menu/menu-trigger';
+export {
+  AssistantMessageRow,
+  type AssistantMessageRowProps,
+} from './components/message/assistant-message-row';
+export { ImageLightbox, type ImageLightboxProps } from './components/message/image-lightbox';
+export {
+  type UserMessageAttachment,
+  UserMessageBubble,
+  type UserMessageBubbleProps,
+  type UserMessagePathRef,
+} from './components/message/user-message-bubble';
 export { MiddleTruncate } from './components/middle-truncate/middle-truncate';
 export { splitForMiddleTruncate } from './components/middle-truncate/split-for-middle-truncate';
+export {
+  type ModelChoiceOption,
+  ModelPicker,
+  type ModelPickerLabels,
+  type ModelPickerProps,
+  type ModelProviderId,
+  type ModelProviderOption,
+} from './components/model-picker/model-picker';
+export {
+  type PermissionModeChoice,
+  SessionSettingsBar,
+  type SessionSettingsBarLabels,
+  type SessionSettingsBarProps,
+  type SettingsChoiceOption,
+} from './components/model-picker/session-settings-bar';
 export { NumberField } from './components/number-field/number-field';
 export { NumberFieldDecrement } from './components/number-field/number-field-decrement';
 export { NumberFieldGroup } from './components/number-field/number-field-group';
@@ -328,6 +368,34 @@ export { WizardHeader } from './components/wizard/wizard-header';
 export { WizardPanel } from './components/wizard/wizard-panel';
 export { WizardPopup } from './components/wizard/wizard-popup';
 export { WizardSteps } from './components/wizard/wizard-steps';
+export {
+  SubagentRow,
+  type SubagentRowProps,
+} from './components/work-activity/subagent-row';
+export {
+  type SubtaskItemView,
+  SubtasksPanel,
+  type SubtasksPanelLabels,
+  type SubtasksPanelProps,
+} from './components/work-activity/subtasks-panel';
+export {
+  SystemEventRow,
+  type SystemEventRowProps,
+} from './components/work-activity/system-event-row';
+export {
+  type ParsedTodoItem,
+  parseTodoWriteInput,
+} from './components/work-activity/todo-write-parser';
+export {
+  WorkActivityGroup,
+  type WorkActivityGroupProps,
+} from './components/work-activity/work-activity-group';
+export {
+  type WorkItemFileChange,
+  WorkItemRow,
+  type WorkItemRowProps,
+  type WorkItemView,
+} from './components/work-activity/work-item-row';
 export {
   WorkspaceCommandPalette,
   type WorkspaceCommandPaletteProps,

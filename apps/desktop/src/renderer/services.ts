@@ -1,6 +1,10 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
 import {
+  configureConversationFeature,
+  conversationServiceIds,
+} from '@batonai/feature-conversation/register';
+import {
   configureConversationListFeature,
   conversationListJobs,
   conversationListServiceIds,
@@ -41,7 +45,8 @@ export function createRendererServices(
   const withData = configureDataServices(withInfra);
   const withSessionBase = configureSessionBase(withData);
   const withConversationList = configureConversationListFeature(withSessionBase);
-  const withShell = withConversationList.register(IShellService, ShellService);
+  const withConversation = configureConversationFeature(withConversationList);
+  const withShell = withConversation.register(IShellService, ShellService);
   return new InstantiationService(withShell);
 }
 
@@ -53,6 +58,7 @@ export const rendererServiceIds = [
   ...dataServiceIds,
   ...sessionBaseServiceIds,
   ...conversationListServiceIds,
+  ...conversationServiceIds,
   // new:feature:ids
   // new:service:ids
   IHostWebPreviewService,
