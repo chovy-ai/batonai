@@ -1,0 +1,162 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A6	apps/web/src/components/chat/ComposerHeldSendBanner.tsx	17	gt`		"{}, { one: ""Sending once image is ready"", other: part"		drop				dropped
+A6	apps/web/src/components/chat/ComposerHeldSendBanner.tsx	24	gt`		Sending message	正在发送消息	drop				dropped
+A6	apps/web/src/components/chat/ComposerHeldSendBanner.tsx	41	msg()		Edit or press Esc to cancel	编辑或按 Esc 取消	drop				dropped
+A6	apps/web/src/components/chat/ComposerHeldSendBanner.tsx	49	msg()		Cancel	取消	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	86	msg()		Submitting...	正在提交…	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	90	msg({})`	verb, submits answers	Submit	提交	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	91	msg({})`	button that goes to the next question	Next	下一步	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	94	msg()		Next question	下一题	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	96	msg()		Submit answer	提交答案	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	96	msg()		Submit answers	提交答案	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	176	gt`		Stop generation	停止生成	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	176	gt`		Stopping	正在停止	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	181	gt`		Stopping…	正在停止…	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	182	gt({})`	verb, stops the running agent	Interrupt	中断	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	329	gt`		Previous question	上一题	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	341	gt({})`	button that goes to the previous question	Previous	上一题	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	404	gt`		Resume thread	继续会话	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	406	gt`		Update queued message	更新排队消息	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	408	gt`		Compact and send	压缩后发送	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	410	gt`		Queue message	加入队列	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	412	gt`		Steer message	引导当前执行	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	413	gt`		Submit message	发送消息	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	415	gt`		Environment disconnected	环境已断开	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	417	gt`		Sending when ready	就绪后发送	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	420	gt`		Preparing worktree	正在准备工作树	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	423	gt`		Updating queued message	正在更新排队消息	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	424	gt`		Submitting message	正在发送消息	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	430	gt`		Click to steer, {modifier}-click or {shortcut} to queue	点击以引导，{modifier}+点击或按 {shortcut} 以加入队列	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	431	gt`		Click to steer, {modifier}-click to queue	点击以引导，{modifier}+点击以加入队列	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	433	gt`		Click to queue, {modifier}-click or {shortcut} to steer	点击以加入队列，{modifier}+点击或按 {shortcut} 以引导	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	434	gt`		Click to queue, {modifier}-click to steer	点击以加入队列，{modifier}+点击以引导	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	438	gt`		Summarize {tokens} tokens of history, then send	先总结 {tokens} token 的历史记录，再发送	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	524	gt`		Compact {tokens} tokens of history before sending	发送前压缩 {tokens} token 的历史记录	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	533	gt`		Next send keeps all {tokens} tokens.	下次发送时保留全部 {tokens} token。	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	534	gt`		Next send compacts {tokens} tokens first.	下次发送前先压缩 {tokens} token。	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	537	gt`		Click to compact first	点击以先压缩历史记录	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	537	gt`		Click to keep full history	点击以保留完整历史记录	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	545	gt({})`	keep full history instead of compacting	Keep	保留	drop				dropped
+A6	apps/web/src/components/chat/ComposerPrimaryActions.tsx	546	gt({})`	verb, compact history before sending	Compact	压缩	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	218	msg()		Could not send queued message	无法发送排队消息	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	222	msg()		An error occurred.	发生错误。	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	283	gt`		{}, { one: part		drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	295	gt`		{}, { one: part		drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	319	gt`		Queued message {position} of {total}, not sent	排队消息 {position}/{total}，尚未发送	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	342	gt`		Start a turn with this message ({shortcut})	用此消息开始一个轮次 ({shortcut})	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	344	gt`		Skip compaction and send this message ({shortcut})	跳过压缩并发送此消息 ({shortcut})	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	346	gt`		Move this command to the front of the queue ({shortcut})	将此命令移到队列最前面 ({shortcut})	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	347	gt`		Send into the current turn ({shortcut})	发送到当前轮次 ({shortcut})	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	349	gt`		Start a turn with this message	用这条消息开始新一轮	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	351	gt`		Skip compaction and send this message	跳过压缩并发送这条消息	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	353	gt`		Move this command to the front of the queue	将此命令移到队列最前面	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	354	gt`		Send into the current turn	发送到当前这一轮	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	368	<T>		Send now	立即发送	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	389	<T>		Saving	正在保存	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	395	<T>		Editing in the composer	正在输入框中编辑	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	400	gt`		Cancel editing queued message	取消编辑排队消息	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	403	<T>		Cancel	取消	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	414	gt`		Edit in the composer ({shortcut})	在输入框中编辑 ({shortcut})	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	415	gt`		Edit in the composer	在输入框中编辑	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	421	gt`		Edit queued message	编辑排队消息	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	447	gt`		Remove queued message	移除排队消息	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	456	<T>		Remove from queue	从队列中移除	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	480	gt`		Show fewer	收起	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	481	gt`		{}, { one: part		drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	559	gt`		Automation	自动化	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	568	gt({})`	fallback name of the agent that sent a message	Agent	智能体	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	579	<T>		Sent by T3 Code	由 T3 Code 发送	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	621	gt`		Preview {name}	预览 {name}	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	659	<T>		Open thread	打开会话	drop				dropped
+A6	apps/web/src/components/chat/QueuedRunsControl.tsx	672	<T>		Open automation	打开自动化	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	109	msg()		The previous request may have started. Open its thread to check before sending again.	上一次请求可能已经开始。请先打开它的会话确认，再重新发送。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	133	msg`		Could not start {model}	无法启动 {model}	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	134	msg()		Failed to send message.	无法发送消息。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	140	msg()		Allow retry	允许重试	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	145	msg()		The previous request may already be running. Check its thread first. Allow another send that could create a duplicate thread?	上一次请求可能已在运行，请先查看它的会话。仍要再次发送吗？这可能会产生重复的会话。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	166	msg()		Open thread	打开会话	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	213	msg()		Wait for attachments to finish preparing before rewinding.	请等附件准备完成后再回退。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	216	msg()		The environment is not connected.	环境未连接。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	230	msg()		Make room for this message's attachments in the composer before rewinding.	回退前请在输入框中为这条消息的附件腾出位置。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	257	msg()		Some repositories were not rewound	部分仓库未回退	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	259	msg`		{}, { one: part		drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	378	msg()		Failed to revert thread state.	无法回退会话状态。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	458	msg`		Provider for {model} is unavailable.	{model} 的提供方不可用。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	507	msg`		Attachment '{name}' failed to upload.	附件 '{name}' 上传失败。	drop				dropped
+A6	apps/web/src/components/chat/chatViewSend.ts	512	msg()		This server does not support file attachments.	这个服务器不支持文件附件。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	51	msg()		Checking machine resources	正在检查机器资源	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	53	msg()		Resource checks are still running. You can choose a machine in the composer.	资源检查仍在进行，你可以在输入框中手动选择机器。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	63	msg()		Choose a machine to continue	请选择一台机器以继续	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	66	msg()		No machine can read every attached thread. Choose a machine in the composer or remove the threads.	没有一台机器能读取全部附加的会话。请在输入框中选择机器，或移除这些会话。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	71	msg()		No eligible machine has available resources. Choose a machine in the composer to override.	没有符合条件且资源充足的机器。请在输入框中手动选择机器。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	113	msg()		Approval declined. Your message changed, so it wasn't sent.	已拒绝审批。由于你的消息有改动，所以没有发送。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	114	msg()		Your message changed, so it wasn't sent.	你的消息有改动，所以没有发送。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	117	msg()		An approval is already being answered, so your message wasn't sent.	正在回应另一个审批，所以你的消息没有发送。	drop				dropped
+A6	apps/web/src/components/chat/composerSend.logic.ts	120	msg()		Another approval arrived, so your message wasn't sent.	又来了一个审批，所以你的消息没有发送。	drop				dropped
+A6	apps/web/src/components/chat/composerSubmission.ts	29	msg`		{}, { one: part		drop				dropped
+A6	apps/web/src/components/chat/queuedMessageEdit.ts	160	msg()		Retry or remove failed uploads before saving.	保存前请重试或移除上传失败的附件。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	516	msg()		Annotation attached to draft	标注已附加到草稿	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	518	msg()		Sending is unavailable right now. Finish the current action, then send.	现在无法发送。请先完成当前操作再发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	545	msg()		Still sending your previous message.	仍在发送上一条消息。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	546	msg()		Send again once it goes through or fails.	请在发送成功或失败后重试。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	573	msg()		Not connected: message not sent	未连接：消息没有发送	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	574	msg()		Reconnecting to the environment. Try again once it is connected.	正在重新连接环境，连接后请重试。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	585	msg()		Side chat not started	侧聊未开始	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	639	msg()		Attached thread is on another machine	附加的会话在另一台机器上	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	643	msg`		"This machine's agent can't read ""{title}"". Remove it, or switch back to its machine to send."	此机器上的智能体无法读取“{title}”。请将其移除，或切换回其所在机器后发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	646	msg`		"This machine's agent can't read ""{title}"". Remove it, or switch back to {owner} to send."	此机器的智能体无法读取“{title}”。请将其移除，或切换回 {owner} 再发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	682	msg()		Side chat not started	侧聊未开始	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	683	msg()		Remove the attachments and context, then send it again.	请移除附件和上下文后再发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	744	msg()		Could not start a side chat.	无法开始侧聊。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	808	msg()		Update this server before starting multiple models.	请先更新此服务器，再同时启动多个模型。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	816	msg()		Choose models and a base branch	请选择模型和基准分支	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	818	msg()		Multiple models need a new thread in a Git project. Each gets its own worktree.	多模型需要在 Git 项目中新建会话，每个模型各有自己的工作树。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	862	msg()		Queued message not updated	排队消息未更新	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	864	msg()		A queued message can't move to a side chat. Remove /side or /btw to save it.	排队消息无法移到侧聊。请移除 /side 或 /btw 后保存。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	921	msg()		Start a Codex thread first	请先开始一个 Codex 会话	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	922	msg()		Send a message before you submit feedback.	提交反馈前请先发送一条消息。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1009	msg()		Choose a project first	请先选择项目	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1010	msg()		This draft no longer points to an available project.	这个草稿关联的项目已不可用。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1069	msg()		Draft changed while preparing this message. Review it and send again.	准备消息期间草稿已更改，请检查后重新发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1100	msg()		Select a base branch before sending in New worktree mode.	在“新工作树”模式下发送前，请先选择基准分支。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1144	msg()		Draft changed while preparing this message. Review it and send again.	准备消息期间草稿已更改，请检查后重新发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1254	msg()		Draft changed while preparing this message. Review it and send again.	准备消息期间草稿已更改，请检查后重新发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1269	msg()		This connection cannot change threads.	此连接无法修改会话。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1291	msg()		Draft changed while preparing this message. Review it and send again.	准备消息期间草稿已更改，请检查后重新发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1301	msg()		Retry or remove failed uploads before sending.	发送前请重试或移除上传失败的附件。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1370	msg()		Send approval feedback without attachments or added context.	发送审批反馈时请不要带附件或额外上下文。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1438	msg()		Send again when it's ready.	准备好后请再次发送。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1701	msg()		Could not open a fresh composer	无法打开新的输入框	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1747	msg()		Started in background	已在后台开始	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1750	msg({})`	verb, opens the background thread	Open	打开	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1848	msg()		Message may not have been sent	消息可能未发送	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1849	msg()		Message not sent	消息未发送	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1851	msg()		Your new draft was kept. Copy the failed message to send it again.	新草稿已保留，请复制发送失败的消息后重试。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1852	msg()		Your new draft was kept.	新草稿已保留。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1859	msg()		Copy message	复制消息	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1869	msg()		Clipboard API is unavailable while copying failed message.	复制发送失败的消息时剪贴板 API 不可用。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1872	msg()		Failed to copy failed message to the clipboard.	无法将发送失败的消息复制到剪贴板。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1885	msg()		Failed to copy failed message to the clipboard.	无法将发送失败的消息复制到剪贴板。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1916	msg()		Failed to send message.	无法发送消息。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1927	msg()		Background task failed	后台任务失败	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1928	msg()		Could not start thread	无法开始会话	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1929	msg()		Failed to send message.	无法发送消息。	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1931	msg()		Open draft	打开草稿	drop				dropped
+A6	apps/web/src/components/chat/useComposerSend.ts	1956	msg()		Draft changed while preparing this message. Review it and send again.	准备消息期间草稿已更改，请检查后重新发送。	drop				dropped
+A6	apps/web/src/components/chat/useForceStopThread.ts	41	msg()		Could not force stop the agent	无法强制停止智能体	drop				dropped
+A6	apps/web/src/components/chat/useForceStopThread.ts	50	msg()		Turn stopped; the agent is still shutting down	这一轮已停止，智能体仍在关闭中	drop				dropped
+A6	apps/web/src/components/chat/useForceStopThread.ts	56	msg()		Turn stopped; the agent process kept running	这一轮已停止，但智能体进程仍在运行	drop				dropped
+A6	apps/web/src/components/chat/useForceStopThread.ts	58	msg`		"{}, { ""=0"": ""It is shared with other working threads. Stop those to free it."", one: part"		drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	156	msg()		Retry or remove failed uploads before saving.	保存前请重试或移除上传失败的附件。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	168	msg()		Draft changed while preparing this message. Review it and save again.	准备消息期间草稿已更改，请检查后重新保存。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	214	msg()		Could not save the edited queued message.	无法保存编辑后的排队消息。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	216	msg()		Could not save the edited queued message.	无法保存编辑后的排队消息。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	406	msg()		Queued message is no longer queued	排队的消息已不在队列中	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	410	msg()		Your unsaved edit was kept in the composer.	你未保存的编辑已保留在输入框中。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	411	msg()		Your unsaved edit was discarded.	你未保存的编辑已丢弃。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	413	msg`		Your unsaved edit in “{title}” was kept in the composer.	你在“{title}”中未保存的编辑已保留在输入框中。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	414	msg`		Your unsaved edit in “{title}” was discarded.	你在“{title}”中未保存的编辑已丢弃。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	444	msg()		Could not move the queued message to the stash	无法将排队的消息移到暂存区	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	445	msg()		The message is still queued.	该消息仍在队列中。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	548	msg`		A message can have at most {max} attachments.	一条消息最多可有 {max} 个附件。	drop				dropped
+A6	apps/web/src/components/chat/useQueuedRunEdit.ts	594	msg()		The earlier edit was saved. Review your newer changes and save again.	之前的编辑已保存，请检查新更改后再次保存。	drop				dropped

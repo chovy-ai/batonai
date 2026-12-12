@@ -1,0 +1,212 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A4b	apps/web/src/components/CommandBlock.tsx	23	msg()		Clipboard API is unavailable while copying command.	复制命令时剪贴板 API 不可用。	drop				dropped
+A4b	apps/web/src/components/CommandBlock.tsx	24	msg()		Failed to copy command to the clipboard.	无法将命令复制到剪贴板。	drop				dropped
+A4b	apps/web/src/components/CommandBlock.tsx	42	gt`		Copy command	复制命令	drop				dropped
+A4b	apps/web/src/components/chat/AgentElapsed.tsx	12	msg({})`	elapsed time, seconds	{seconds}s	{seconds} 秒	drop				dropped
+A4b	apps/web/src/components/chat/AgentElapsed.tsx	17	msg({})`	elapsed time, minutes and seconds	{minutes}m {seconds}s	{minutes} 分 {seconds} 秒	drop				dropped
+A4b	apps/web/src/components/chat/AgentElapsed.tsx	23	msg({})`	elapsed time, hours and minutes	{hours}h {minutes}m	{hours} 小时 {minutes} 分钟	drop				dropped
+A4b	apps/web/src/components/chat/AgentElapsed.tsx	31	msg({})`	elapsed time, seconds	{seconds}s	{seconds} 秒	drop				dropped
+A4b	apps/web/src/components/chat/AgentElapsed.tsx	33	msg({})`	elapsed time, minutes	{minutes}m	{minutes} 分钟	drop				dropped
+A4b	apps/web/src/components/chat/AgentElapsed.tsx	36	msg({})`	elapsed time, hours	{hours}h	{hours} 小时	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	54	<T>		Open subagent	打开子智能体	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	77	gt({})`	kind of background work	subagent	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	79	gt({})`	kind of background work	command	命令	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	81	gt({})`	kind of background work	monitor	监控	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	83	gt({})`	kind of background work	background task	后台任务	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	103	gt({})`	title of a background shell command	Command	命令	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	158	<T>		Details	详情	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	163	<T>		Background work	后台任务	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	175	gt({})`	status of background work	Waiting	等待中	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	176	gt({})`	status of background work	Running	运行中	drop				dropped
+A4b	apps/web/src/components/chat/BackgroundWorkDetails.tsx	202	<T>		Open subagent	打开子智能体	drop				dropped
+A4b	apps/web/src/components/chat/CommandOutputPanel.tsx	54	<T>		Couldn&apos;t load output: {}		drop				dropped
+A4b	apps/web/src/components/chat/CommandOutputPanel.tsx	63	<T>		Loading output…	正在加载输出…	drop				dropped
+A4b	apps/web/src/components/chat/CommandOutputPanel.tsx	69	<T>		No output.	没有输出。	drop				dropped
+A4b	apps/web/src/components/chat/CommandOutputPanel.tsx	87	<T>		Earlier output not shown	更早的输出未显示	drop				dropped
+A4b	apps/web/src/components/chat/FileReadResult.tsx	95	gt`		Line {lineStart}	第 {lineStart} 行	drop				dropped
+A4b	apps/web/src/components/chat/FileReadResult.tsx	95	gt`		Lines {lineStart}–{lineEnd}	第 {lineStart}–{lineEnd} 行	drop				dropped
+A4b	apps/web/src/components/chat/FileReadResult.tsx	103	gt`		File contents	文件内容	drop				dropped
+A4b	apps/web/src/components/chat/FileSearchResults.tsx	138	gt`		{}, { one: gtPart		drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	41	<T>		Subagent work	子智能体工作	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	47	<T>		Subagent work	子智能体工作	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	50	<T>		Read only. These subagents cannot take messages.	只读。这些子智能体无法接收消息。	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	77	<T>		Loading…	加载中…	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	81	<T>		The provider has no record of which subagents this call started.	提供方没有记录这次调用启动了哪些子智能体。	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	89	<T>		Refresh	刷新	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	99	gt`		Subagent	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	108	<T>		Earlier steps are not shown.	更早的步骤未显示。	drop				dropped
+A4b	apps/web/src/components/chat/NativeChildWorkDialog.tsx	113	<T>		No transcript yet.	暂无记录。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	85	msg()		Clipboard API is unavailable while copying plan.	复制计划时剪贴板 API 不可用。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	86	msg()		Failed to copy plan to the clipboard.	无法将计划复制到剪贴板。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	92	gt`		Could not copy plan	无法复制计划	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	94	gt`		An error occurred while copying.	复制时出错。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	99	gt`		Proposed plan	拟定计划	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	127	gt`		Workspace path is unavailable	工作区路径不可用	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	128	gt`		This thread does not have a workspace path to save into.	这个会话没有可保存到的工作区路径。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	144	gt`		Enter a workspace path	请输入工作区路径	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	165	gt`		Plan saved to workspace	计划已保存到工作区	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	175	gt`		Could not save plan	无法保存计划	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	177	gt`		An error occurred while saving.	保存时出错。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	188	gt({})`	badge, noun	Plan	计划	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	196	gt`		Plan actions	计划操作	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	202	gt`		Copied!	已复制！	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	202	gt`		Copy to clipboard	复制到剪贴板	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	205	<T>		Download as markdown	下载为 Markdown	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	211	<T>		Save to workspace	保存到工作区	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	265	gt`		Collapse plan	折叠计划	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	265	gt`		Expand plan	展开计划	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	325	<T>		Save plan to workspace	将计划保存到工作区	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	329	<T>		Enter a path relative to {} .		drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	337	<T>		Enter a path relative to the workspace.	输入相对于工作区的路径。	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	346	<T>		Workspace path	工作区路径	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	360	<T>		Cancel	取消	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	363	gt`		Save	保存	drop				dropped
+A4b	apps/web/src/components/chat/ProposedPlanCard.tsx	363	gt`		Saving...	正在保存…	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	181	gt({})`	subagent status	idle	空闲	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	183	gt({})`	subagent status	pending	等待中	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	185	gt({})`	subagent status	running	运行中	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	187	gt({})`	subagent status	waiting	等待中	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	189	gt({})`	subagent status	completed	已完成	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	191	gt({})`	subagent status	failed	失败	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	193	gt({})`	subagent status	cancelled	已取消	drop				dropped
+A4b	apps/web/src/components/chat/SubagentTooltipContent.tsx	195	gt({})`	subagent status	interrupted	已中断	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	46	msg({})`	workflow phase status	running	运行中	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	47	msg({})`	workflow phase status	failed	失败	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	48	msg({})`	workflow phase status	stopped	已停止	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	49	msg({})`	workflow phase status	done	已完成	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	50	msg({})`	workflow phase status	not started	未开始	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	93	gt`		Open {title} chat	打开 {title} 聊天	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	178	gt`		Stop workflow {label}	停止工作流 {label}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	185	<T>		Stop entire workflow	停止整个工作流	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	204	gt`		Collapse {label}	折叠 {label}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	204	gt`		Expand {label}	展开 {label}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	229	gt`		Collapse {title} phase, {status}	折叠 {title} 阶段，{status}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	230	gt`		Expand {title} phase, {status}	展开 {title} 阶段，{status}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	237	<T>		Failed	失败	drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	241	gt`		{}, { one: part		drop				dropped
+A4b	apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	290	<T>		No agents yet	还没有智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	363	gt`		Subagent	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	388	<T>		on {}	位于 {environment}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	419	gt`		Read the thread on {label}	读取 {label} 上的会话	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	420	gt`		Open on {label}	在 {label} 上打开	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	456	gt`		Subagent	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	486	gt`		Needs approval	待批准	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	488	gt`		Needs input	需要输入	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	713	gt`		Collapse {label}	折叠 {label}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	713	gt`		Expand {label}	展开 {label}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	734	gt`		Stop entire workflow	停止整个工作流	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	735	gt`		Stop subagent {threadTitle}	停止子智能体 {threadTitle}	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	739	<T>		Stop entire workflow	停止整个工作流	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	741	<T>		Stop subagent	停止子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	756	gt`		Open in main view	在主视图中打开	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	872	gt`		Could not stop subagent	无法停止子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	872	gt`		Could not stop workflow	无法停止工作流	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	890	<T>		Loading…	加载中…	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	898	<T>		Could not load subagents	无法加载子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	900	<T>		No subagents yet	暂无子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	909	<T>		Retry	重试	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	953	gt`		Subagents	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	961	<T>		Could not load subagents	无法加载子智能体	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	968	<T>		Retry	重试	drop				dropped
+A4b	apps/web/src/components/chat/ThreadSubagentsPanel.tsx	979	gt`		{}, { one: part		drop				dropped
+A4b	apps/web/src/components/chat/TimelineV2EventRow.tsx	121	gt`		{}, { one: part		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.logic.ts	122	msg`		Tool input {input}	工具输入 {input}	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	180	msg`		{}, { inProgress: part		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	235	<T>		Read thread “ {} ”		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	241	<T>		Failed to read thread “ {} ”		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	247	<T>		Declined to read thread “ {} ”		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	253	<T>		Stopped reading thread “ {} ”		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	259	<T>		Reading thread “ {} ”		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	444	gt`		Thinking	正在思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	445	gt`		Thought	已思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	492	gt`		Usage limit reached. Retry after {resetTime}.	已达到用量限制。请在 {resetTime} 后重试。	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	493	gt`		Usage limit reached.	已达到用量上限。	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	538	<T>		Verify Google account	验证 Google 账户	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	552	<T>		Retry	重试	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	683	gt`		{label}, tool call failed	{label}，工具调用失败	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	712	gt`		Tool call failed	工具调用失败	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	755	gt`		Thinking	正在思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	756	gt`		Thought	已思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	798	gt`		Open {title}	打开 {title}	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	799	gt`		Open created thread	打开已创建的会话	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	807	<T>		Open chat	打开聊天	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	985	gt`		Open subagent thread	打开子智能体会话	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkEntryRow.tsx	996	<T>		Open subagent	打开子智能体	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.logic.ts	10	msg`		{seconds}s	{seconds} 秒	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.logic.ts	18	msg`		{seconds}s	{seconds} 秒	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	104	gt`		Activity	活动	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	139	gt({})`	fallback name of an image without alt text	image	图片	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	335	gt`		Tool calls	工具调用	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	358	<T>		Setting up worktree…	正在设置工作树…	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	362	<T>		Working for	已工作	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	366	<T>		Working...	运行中	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	392	gt`		Setup script	设置脚本	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	401	gt`		Background setup is still running: {scriptName}. Show setup progress.	后台设置仍在运行：{scriptName}。显示设置进度。	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	407	<T>		Background setup	后台设置	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	429	<T>		Compacting for	已压缩	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	434	<T>		Compacting…	正在压缩…	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	460	gt`		Thinking	正在思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	576	gt`		Tool call failed	工具调用失败	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	649	gt`		${{ label:		drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	674	gt`		Thought	已思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	685	gt`		Thinking	正在思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	687	gt`		Thought	已思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	697	gt`		Thinking	正在思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	698	gt`		Thought	已思考	drop				dropped
+A4b	apps/web/src/components/chat/TimelineWorkGroupRows.tsx	750	gt`		{label}, tool call failed	{label}，工具调用失败	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	167	gt`		Output is no longer available.	输出已不可用。	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	191	gt`		Tool output image	工具输出图片	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	207	<T>		Loading output…	正在加载输出…	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	214	gt`		Output is no longer available.	输出已不可用。	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	221	<T>		Couldn&apos;t load output: {}		drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	235	<T>		Loading output…	正在加载输出…	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	239	<T>		Couldn&apos;t load output: {}		drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	245	<T>		No output.	没有输出。	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	367	<T>		exit {}		drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	459	gt`		{additions} additions, {deletions} deletions	{additions} 处新增，{deletions} 处删除	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	481	<T>		Open diff	打开差异	drop				dropped
+A4b	apps/web/src/components/chat/V2ItemInspector.tsx	530	gt`		Search result	搜索结果	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	106	gt`		Run interrupted	运行已中断	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	113	<T>		Retry	重试	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	133	gt`		Conversation fork	对话分叉	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	133	gt`		Forked from conversation	从对话分叉	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	135	gt`		Open fork	打开分叉	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	135	gt`		Open source conversation	打开原对话	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	151	gt`		Created thread	已创建会话	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	157	gt`		Open created thread	打开已创建的会话	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	157	gt`		Open {title}	打开 {title}	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	161	<T>		Open chat	打开聊天	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	172	<T>		Created thread · {}		drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	176	<T>		Created thread	已创建会话	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	182	gt`		Open created thread	打开已创建的会话	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	182	gt`		Open {title}	打开 {title}	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	186	<T>		Open chat	打开聊天	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	201	gt`		Subagent	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	219	msg({})`	subagent status	Queued	排队中	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	220	msg({})`	subagent status	Running	运行中	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	221	msg({})`	subagent status	Waiting	等待中	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	224	msg({})`	subagent status	Idle · resumable	空闲 · 可继续	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	226	msg({})`	subagent status	Completed	已完成	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	227	msg({})`	subagent status	Failed	失败	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	230	msg({})`	subagent status	Stopped	已停止	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	234	msg({})`	subagent status	Stopped	已停止	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	386	msg({})`	subagent task outcome	Finished	已完成	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	387	msg({})`	subagent task outcome	Failed	失败	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	388	msg({})`	subagent task outcome	Stopped	已停止	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	389	msg({})`	subagent task outcome	Updated	已更新	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	390	msg({})`	subagent task outcome	Finished	已完成	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	431	gt`		Subagent	子智能体	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	528	gt`		on {environment}	位于 {environment}	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	594	gt`		Open {title}	打开 {title}	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	687	gt`		New session	全新上下文	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	728	gt`		Context handoff	上下文交接	drop				dropped
+A4b	apps/web/src/components/chat/V2LifecycleRow.tsx	728	gt`		Context handoff pending	上下文交接待处理	drop				dropped
+A4b	apps/web/src/components/chat/WorkflowOpeningBlock.tsx	66	gt`		Workflow started: {title}	工作流已开始：{title}	drop				dropped
+A4b	apps/web/src/components/chat/WorkflowOpeningBlock.tsx	74	<T>		Workflow started	工作流已开始	drop				dropped
+A4b	apps/web/src/components/chat/WorkflowOpeningBlock.tsx	92	gt`		{title} phase	阶段：{title}	drop				dropped
+A4b	apps/web/src/components/chat/WorkflowOpeningBlock.tsx	146	gt`		Open {title}	打开 {title}	drop				dropped
+A4b	apps/web/src/components/chat/WorkflowOpeningBlock.tsx	246	gt`		Show full script	显示完整脚本	drop				dropped
+A4b	apps/web/src/components/chat/WorkflowOpeningBlock.tsx	246	gt`		Show less	收起	drop				dropped
+A4b	apps/web/src/components/chat/compaction.logic.ts	47	msg`		Compacts automatically at about {tokens} tokens.	大约 {tokens} token 时会自动压缩。	drop				dropped
+A4b	apps/web/src/components/chat/compaction.logic.ts	50	msg()		Context compacts automatically when needed.	上下文会在需要时自动压缩。	drop				dropped
+A4b	apps/web/src/proposedPlan.ts	57	msg()		Plan preview unavailable.	计划预览不可用。	drop				dropped

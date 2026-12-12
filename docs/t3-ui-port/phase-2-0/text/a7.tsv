@@ -1,0 +1,158 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	131	msg`		{option} On	{option} 开启	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	132	msg`		{option} Off	{option} 关闭	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	222	gt({})`	marks the default option	Default	默认	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	228	gt({})`	marks the default option	Default	默认	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	342	gt({})`	option state	Off	关闭	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	342	gt({})`	option state	On	开启	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	499	gt({})`	marks the default option	Default	默认	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	525	gt({})`	option state	Off	关闭	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	525	gt({})`	option state	On	开启	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	542	<T>		No effort levels	没有可选的推理强度	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	567	gt({})`	heading for model options	Options	选项	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	568	gt({})`	heading for reasoning effort levels	Effort	推理强度	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	655	gt({})`	response speed	Fast	快速	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	656	gt({})`	response speed	Standard	标准	drop				dropped
+A7	apps/web/src/components/chat/ComposerModelEffort.tsx	713	gt`		Permissions: {mode}	权限：{mode}	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	37	gt`		Toggle account label visibility	切换账户标签显示	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	38	gt`		Click to reveal account	点击显示账户	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	39	gt`		Click to hide account	点击隐藏账户	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	63	msg`		{}, { one: part		drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	76	msg()		Usage limits	用量限制	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	78	msg()		Dismiss usage limits	关闭用量限制	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	108	msg`		Using {model}	正在使用 {model}	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	111	msg`		{provider} is out of usage · resets {time}	{provider} 用量已用完 · {time} 重置	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	121	msg`		{provider} is out of usage	{provider} 用量已用完	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	124	msg`		Use {model}	使用 {model}	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	127	msg()		Dismiss fallback model notice	关闭备用模型提示	drop				dropped
+A7	apps/web/src/components/chat/ComposerUsageLimits.tsx	175	<T>		Manage usage	管理用量	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	93	gt`		New model	新模型	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	95	gt({})`	badge on a newly added model	New	新	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	100	<T>		Unavailable	不可用	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	119	gt`		Add to favorites	添加到收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	119	gt`		Remove from favorites	取消收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	131	gt`		Add to favorites	添加到收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelListRow.tsx	131	gt`		Remove from favorites	取消收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelMentionChip.tsx	117	gt`		Model {label}	模型 {label}	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	244	gt`		Set up {provider}	设置 {provider}	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	245	gt`		Open provider setup	打开提供方设置	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	268	<T>		Provider settings	提供方设置	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	934	gt`		Favorites	收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	959	gt`		Model: {name}	模型：{name}	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	997	gt`		{provider} is unavailable in this thread. Start a new thread to switch providers.	{provider} 在此会话中不可用。请新建会话以切换提供方。	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1057	gt`		Search models...	搜索模型…	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1163	gt({})`	collapses the list of older models	Show less	收起	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1164	gt({})`	expands the list of older models	Show more	显示更多	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1188	gt({})`	backend cannot be used right now	Unavailable	不可用	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1194	gt`		{}, { one: part		drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1255	gt`		No favorites yet	还没有收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1257	gt`		Searching project models...	正在搜索项目模型…	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerContent.tsx	1258	gt`		No models found	未找到模型	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	23	msg`		{label}: Disabled in settings.	{label}：已在设置中停用。	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	32	msg`		{label}: Unavailable. {message}	{label}：不可用。{message}	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	34	msg`		{label}: Limited. {message}	{label}：受限。{message}	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	35	msg`		{label}: Not ready. {message}	{label}：未就绪。{message}	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	40	msg`		{label}: Unavailable.	{label}：不可用。	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	42	msg`		{label}: Limited.	{label}：受限。	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	43	msg`		{label}: Not ready.	{label}：未就绪。	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	183	msg()		Providers	智能体提供方	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	213	msg()		Favorites	收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	225	<T>		Favorites	收藏	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	262	msg()		Add provider	添加提供方	drop				dropped
+A7	apps/web/src/components/chat/ModelPickerSidebar.tsx	273	<T>		Add provider	添加提供方	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	180	gt`		Choose model	选择模型	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	181	gt`		Choose model	选择模型	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	183	gt`		{model} (Unavailable)	{model}（不可用）	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	263	gt`		Choose models	选择模型	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	265	gt`		{}, { one: part		drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	285	gt`		Choose models	选择模型	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	338	gt`		Model picker is disabled	模型选择器已停用	drop				dropped
+A7	apps/web/src/components/chat/ProviderModelPicker.tsx	468	<T>		Unavailable	不可用	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	137	msg`		Open provider setup to install {provider} on this environment.	打开提供方设置，在此环境中安装 {provider}。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	143	msg()		Open provider setup to sign in with Google.	打开提供方设置，使用 Google 登录。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	144	msg()		Open provider setup to sign in.	打开提供方设置进行登录。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	146	msg()		Sign in via the CLI to authenticate again.	请通过 CLI 重新登录认证。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	149	msg()		No models are available for this provider.	这个提供方没有可用的模型。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	151	msg`		{provider} provider is unavailable.	提供方 {provider} 不可用。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	152	msg`		{provider} provider has limited availability.	提供方 {provider} 部分可用。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	219	gt`		this computer	这台电脑	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	226	gt`		{provider} is not set up on {computer}	{provider} 尚未在 {computer} 上设置	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	227	gt`		{provider} is not signed in on {computer}	{provider} 尚未在 {computer} 上登录	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	233	gt`		Install it and sign in. It takes about a minute.	安装并登录，大约需要一分钟。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	234	gt`		Sign in to use it here.	登录后即可在此使用。	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	237	gt`		Set up {provider}	设置 {provider}	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	243	gt`		Dismiss {provider} setup	关闭 {provider} 设置	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	258	gt`		{provider} is unauthenticated	{provider} 未登录	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	261	gt`		{provider} {version} is known to be broken	{provider} {version} 已知存在问题	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	262	gt`		{provider} {version} is unsupported	{provider} {version} 不受支持	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	263	gt`		{provider} provider status	提供方 {provider} 状态	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	290	<T>		Open provider setup	打开提供方设置	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	294	gt`		Refresh {provider} provider status	刷新提供方 {provider} 的状态	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	301	gt`		Refresh	刷新	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	301	gt`		Refreshing...	正在刷新…	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	310	gt`		Dismiss {provider} provider error	关闭 {provider} 提供方错误	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	312	gt`		Dismiss {provider} provider warning	关闭 {provider} 提供方警告	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	314	gt`		Dismiss {provider} provider ready	关闭 {provider} 提供方就绪通知	drop				dropped
+A7	apps/web/src/components/chat/ProviderStatusBanner.tsx	315	gt`		Dismiss {provider} provider disabled	关闭“{provider} 提供方已停用”通知	drop				dropped
+A7	apps/web/src/components/chat/ProviderSubagentBar.tsx	46	gt`		{model} subagent: {status}	{model} 子智能体：{status}	drop				dropped
+A7	apps/web/src/components/chat/ProviderSubagentBar.tsx	49	<T>		Runs on its own	独立运行	drop				dropped
+A7	apps/web/src/components/chat/ProviderSubagentBar.tsx	56	<T>		Open parent	打开父会话	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	60	msg({})`	model option name	Agent	智能体	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	61	msg({})`	model option name	Effort	推理强度	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	62	msg()		Reasoning effort	推理强度	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	63	msg({})`	model option name	Reasoning	推理	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	114	<T>		Default	默认	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	387	msg()		"Your prompt contains ""ultrathink"" in the text. Remove it to change this option."	你的提示词中包含“ultrathink”。删除它才能修改这个选项。	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	489	<T>		On	开启	drop				dropped
+A7	apps/web/src/components/chat/TraitsPicker.tsx	491	<T>		Off	关闭	drop				dropped
+A7	apps/web/src/components/chat/TraitsSpeed.tsx	18	msg({})`	model speed	Fast	快速	drop				dropped
+A7	apps/web/src/components/chat/TraitsSpeed.tsx	19	msg({})`	model speed	Normal	普通	drop				dropped
+A7	apps/web/src/components/chat/TraitsSpeed.tsx	37	msg({})`	model speed	Normal	普通	drop				dropped
+A7	apps/web/src/components/chat/TraitsSpeed.tsx	73	<T>		Fast mode on	快速模式已开启	drop				dropped
+A7	apps/web/src/components/chat/TraitsSpeed.tsx	73	<T>		Ultrafast mode on	极速模式已开启	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	109	msg`		Resumes {time}	{time} 自动继续	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	111	msg`		Reset {time}	已于 {time} 重置	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	112	msg`		Resets {time}	{time} 重置	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	113	msg()		Reset time unavailable; retry manually	重置时间未知，请手动重试	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	120	msg()		Usage limit reached	已达到用量上限	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	131	msg()		ChatGPT usage limit reached	已达到 ChatGPT 用量上限	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	134	msg()		You've reached your workspace's limit for using your ChatGPT plan in other apps.	你已达到工作区允许在其他应用中使用 ChatGPT 套餐的上限。	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	142	<T>		Copy request for admin	复制给管理员的申请	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	168	msg()		Could not snooze thread	无法将会话设为稍后处理	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	169	msg()		The reset time has passed. Retry the thread manually.	重置时间已过，请手动重试这个会话。	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	187	msg()		Could not change auto-resume	无法修改自动继续	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	188	msg()		Could not snooze thread	无法将会话设为稍后处理	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	189	msg()		An error occurred.	发生错误。	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	199	gt`		Saving...	正在保存…	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	201	gt`		Cancel auto-resume	取消自动继续	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	203	gt`		Resume now	立即继续	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	204	gt`		Resume at reset	重置后自动继续	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	211	gt`		Saving...	正在保存…	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	211	gt`		Snooze until reset	重置后再处理	drop				dropped
+A7	apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	211	gt`		Wake now	立即唤醒	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	25	msg({})`	permission mode, agent asks before acting	Supervised	需审批	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	26	msg()		Ask before commands and file changes.	执行命令和修改文件前询问。	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	30	msg()		Auto-accept edits	自动接受编辑	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	31	msg()		Auto-approve edits, ask before other actions.	自动批准编辑，其他操作前询问。	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	35	msg({})`	permission mode, provider approves routine actions	Auto	自动	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	36	msg()		Supported providers approve routine actions; others still ask.	支持此模式的提供方会自动批准常规操作，其他提供方仍会询问。	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	40	msg()		Full access	完全访问	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	41	msg()		Allow commands and edits without prompts.	允许执行命令和编辑，无需确认。	drop				dropped
+A7	apps/web/src/components/chat/runtimeModeConfig.ts	131	msg`		{organization} limits threads to {mode}.	{organization} 将会话权限限制为 {mode}。	drop				dropped
+A7	apps/web/src/components/chat/useApplyThreadModelPick.ts	45	msg()		Could not apply model selection	无法应用所选模型	drop				dropped
+A7	apps/web/src/components/chat/useApplyThreadModelPick.ts	47	msg()		Try again.	请重试。	drop				dropped
+A7	apps/web/src/components/chat/useApplyThreadModelPick.ts	47	msg`		This model pick was not saved. {detail}	此模型选择未保存。{detail}	drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	137	msg()		Draft changed while preparing this message. Review it and send again.	准备消息期间草稿已更改，请检查后重新发送。	drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	242	msg`		{}, { one: part		drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	260	msg()		Failed to send messages.	无法发送消息。	drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	286	msg()		A background prompt could not be sent	有一条后台提示词没能发送	drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	288	msg()		Your newer draft is unchanged. Restore the failed prompt when this composer is empty.	你较新的草稿没有变化。等输入框为空时，可以恢复这条发送失败的提示词。	drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	294	msg()		Restore prompt	恢复提示词	drop				dropped
+A7	apps/web/src/components/chat/useMultipleModelSend.ts	306	msg()		Return to the original draft and send or clear its current prompt before restoring.	请回到原来的草稿，先发送或清空当前提示词，再进行恢复。	drop				dropped
+A7	apps/web/src/components/chat/useUsageLimitsPanel.ts	77	msg()		Usage limits are unavailable for this provider	这个提供方无法查看用量限制	drop				dropped
+A7	apps/web/src/providerAuthDelivery.ts	51	msg()		ChatGPT sign-in couldn't finish	ChatGPT 登录未能完成	drop				dropped
+A7	apps/web/src/providerAuthDelivery.ts	52	msg()		The environment it was for isn't available on this device.	目标环境在此设备上不可用。	drop				dropped
+A7	apps/web/src/providerAuthDelivery.ts	74	msg()		ChatGPT sign-in couldn't finish	ChatGPT 登录未能完成	drop				dropped
+A7	apps/web/src/providerAuthDelivery.ts	75	msg()		Return to the provider and try again.	请回到提供方并重试。	drop				dropped
+A7	apps/web/src/providerAuthDelivery.ts	81	msg()		ChatGPT sign-in couldn't finish	ChatGPT 登录未能完成	drop				dropped
+A7	apps/web/src/providerAuthDelivery.ts	82	msg()		Reconnect to the environment and try again.	请重新连接环境后重试。	drop				dropped

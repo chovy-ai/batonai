@@ -1,0 +1,156 @@
+export_as	kind	lucide	in_baton_icons	files	modules
+AlarmClock	icon	AlarmClockIcon	no	2	A1 A2
+AlarmClockOff	icon	AlarmClockOffIcon	no	2	A2
+ArrowDown	icon	ArrowDownIcon	yes	1	A4a
+ArrowLeft	icon	ArrowLeftIcon	yes	2	A1 A2
+ArrowRight	icon	ArrowRightIcon	yes	8	A1 A10 A2 A3 A4a A4b A5
+ArrowRightLeft	icon	ArrowRightLeftIcon	no	2	A2 A4b
+ArrowUp	icon	ArrowUpIcon	yes	2	A4a A6
+ArrowUpLeft	icon	ArrowUpLeftIcon	no	1	A7
+ArrowUpRight	icon	ArrowUpRightIcon	yes	2	A4b A8
+Blocks	icon	BlocksIcon	no	1	A5
+Bookmark	icon	BookmarkIcon	no	3	A2 A5
+Bot	icon	Bot BotIcon	yes	9	A1 A10 A2 A3 A4b
+Brain	icon	BrainIcon	no	1	A4b
+Bug	icon	BugIcon	no	1	C3
+Building	icon	BuildingIcon	no	2	A5 C3
+Cable	icon	CableIcon	no	1	A10
+Calendar	icon	CalendarIcon	no	1	A2
+CalendarClock	icon	CalendarClockIcon	no	3	A10 A4a A6
+ChartNoAxesColumn	icon	ChartNoAxesColumnIcon	no	1	A2
+Check	icon	CheckIcon	yes	27	A1 A10 A2 A4a A4b A5 A6 A7 A8 C1
+CheckCircle2	icon	CheckCircle2Icon	no	1	A1
+ChevronDown	icon	ChevronDown ChevronDownIcon	yes	28	A1 A10 A2 A3 A4a A4b A5 A6 A8 C1 C3
+ChevronLeft	icon	ChevronLeft ChevronLeftIcon	yes	4	A1 A4a A6 C1
+ChevronRight	icon	ChevronRight ChevronRightIcon	yes	11	A1 A3 A4a A4b A7 C1
+ChevronUp	icon	ChevronUpIcon	yes	8	A10 A3 A7 C1
+ChevronsUpDown	icon	ChevronsUpDownIcon	yes	3	C1
+Circle	icon	CircleIcon	yes	1	A10
+CircleAlert	icon	CircleAlertIcon	yes	12	A1 A10 A2 A3 A4b A5 C1 C3
+CircleArrowUp	icon	CircleArrowUpIcon	no	1	C3
+CircleCheck	icon	CircleCheckIcon	yes	5	A2 A8 C1 C3
+CircleDashed	icon	CircleDashedIcon	yes	5	A1 A2 A4b A5
+CircleDot	icon	CircleDotIcon	yes	2	A1 A10
+CircleDotDashed	icon	CircleDotDashedIcon	no	1	A2
+CircleStop	icon	CircleStopIcon	no	2	A1 A4b
+CircleX	icon	CircleXIcon	yes	1	A4b
+Clock	icon	ClockIcon	yes	2	A2
+Clock3	icon	Clock3Icon	no	1	A6
+Cloud	icon	CloudIcon	no	1	C3
+Code	icon	CodeIcon	no	1	A4a
+Code2	icon	Code2Icon	no	2	A4a A4b
+Copy	icon	CopyIcon	yes	8	A1 A4a A4b A8 C1
+CornerLeftUp	icon	CornerLeftUpIcon	no	1	A10
+CornerUpRight	icon	CornerUpRightIcon	no	1	A6
+Download	icon	DownloadIcon	yes	5	A1 A4a A5 C3
+Ellipsis	icon	EllipsisIcon	yes	4	A2 A4b A5 A8
+Eraser	icon	EraserIcon	no	3	A4a A4b A5
+ExternalLink	icon	ExternalLinkIcon	yes	4	A4a A4b A8
+Eye	icon	EyeIcon	yes	4	A4a A4b A8
+EyeOff	icon	EyeOffIcon	yes	1	A8
+File	icon	FileIcon	no	3	A1 A5
+FileDiff	icon	FileDiff	no	1	A1
+FileSpreadsheet	icon	FileSpreadsheetIcon	no	1	A4a
+FileText	icon	FileTextIcon	yes	2	A4a A5
+Files	icon	Files	no	1	A1
+Film	icon	FilmIcon	no	1	A5
+FlaskConical	icon	FlaskConicalIcon	no	1	C3
+Folder	icon	FolderIcon	yes	6	A1 A2 A4a A4b A5
+FolderClosed	icon	FolderClosedIcon	no	1	C3
+FolderCode	icon	FolderCodeIcon	no	1	A2
+FolderGit2	icon	FolderGit2Icon	no	2	A2
+FolderPlus	icon	FolderPlusIcon	yes	3	A1 A2
+Gauge	icon	GaugeIcon	no	3	A7
+GitBranch	icon	GitBranchIcon	yes	5	A1 A2 A4b
+GitFork	icon	GitForkIcon	yes	4	A10 A4a A4b
+Globe	icon	GlobeIcon	no	5	A10 A4a A4b C3
+Globe2	icon	Globe2	no	1	A1
+GripVertical	icon	GripVerticalIcon	yes	1	A10
+Hammer	icon	HammerIcon	no	2	A4b C3
+History	icon	HistoryIcon	no	1	A2
+Image	icon	ImageIcon	no	6	A4a A5
+Info	icon	InfoIcon	yes	4	A4a A5 A7 C1
+KeyRound	icon	KeyRoundIcon	no	1	A8
+Laptop	icon	LaptopIcon	no	1	C3
+Lightbulb	icon	LightbulbIcon	no	1	A4a
+Link	icon	LinkIcon	yes	2	A4a A8
+ListChecks	icon	ListChecksIcon	yes	1	C3
+ListPlus	icon	ListPlusIcon	no	1	A6
+ListTodo	icon	ListTodoIcon	yes	1	A4b
+ListTree	icon	ListTreeIcon	no	3	A1 A2 A4b
+LoaderCircle	icon	LoaderCircleIcon	yes	1	C1
+Lock	icon	LockIcon	yes	4	A7 A8
+Lucide	icon	LucideIcon	no	8	A10 A3 A4a A5 A7 C3
+LucideProps	type	LucideProps	no	1	C3
+Mail	icon	MailIcon	no	1	A4a
+Maximize2	icon	Maximize2Icon	yes	2	A1 A4a
+MessageCircle	icon	MessageCircleIcon	no	5	A1 A4b A5
+MessageCircleQuestion	icon	MessageCircleQuestionIcon	no	2	A2 C3
+MessageSquare	icon	MessageSquareIcon	yes	6	A3 A4a A4b A5 A8
+MessageSquareDashed	icon	MessageSquareDashedIcon	no	1	A2
+MessageSquarePlus	icon	MessageSquarePlusIcon	no	1	A4a
+MessageSquareWarning	icon	MessageSquareWarningIcon	no	1	A4a
+MessagesSquare	icon	MessagesSquare MessagesSquareIcon	no	11	A1 A10 A3 A4a A5 A6
+Mic	icon	MicIcon	no	1	A5
+Minimize2	icon	Minimize2Icon	yes	4	A1 A3 A4b A6
+Minus	icon	MinusIcon	yes	6	A4a A8 C1
+Monitor	icon	MonitorIcon	yes	2	A5 C3
+MonitorUp	icon	MonitorUpIcon	no	2	A4a A8
+MoreHorizontal	icon	MoreHorizontalIcon	no	1	A10
+MousePointerClick	icon	MousePointerClickIcon	no	3	A5
+MoveUpRight	icon	MoveUpRightIcon	no	1	A4a
+OctagonAlert	icon	OctagonAlertIcon	no	1	A4a
+Package	icon	PackageIcon	no	1	A5
+Paintbrush	icon	PaintbrushIcon	no	1	A5
+PanelBottom	icon	PanelBottomIcon	no	1	A1
+PanelLeft	icon	PanelLeftIcon	yes	1	C1
+PanelLeftClose	icon	PanelLeftCloseIcon	yes	1	C1
+PanelRight	icon	PanelRightIcon	yes	2	A1 A10
+Paperclip	icon	PaperclipIcon	yes	3	A3 A5
+Pause	icon	PauseIcon	yes	1	A4a
+PenLine	icon	PenLineIcon	no	1	A7
+Pencil	icon	PencilIcon	yes	7	A10 A2 A4a A6
+Pin	icon	PinIcon	yes	3	A2
+PinOff	icon	PinOffIcon	no	3	A2
+Play	icon	PlayIcon	yes	8	A10 A4a A5 A6 C3
+Plus	icon	Plus PlusIcon	yes	10	A1 A10 A2 A4a A7 C1 C3
+Presentation	icon	PresentationIcon	no	1	A4a
+Quote	icon	QuoteIcon	yes	3	A4a A5
+Redo2	icon	Redo2Icon	no	1	A4a
+RefreshCw	icon	RefreshCwIcon	yes	3	A10 A5 C1
+Reply	icon	ReplyIcon	no	2	A4a A5
+RotateCcw	icon	RotateCcwIcon	yes	1	A4b
+RotateCw	icon	RotateCwIcon	no	1	A4a
+Search	icon	SearchIcon	yes	5	A2 A4b C1
+Server	icon	ServerIcon	no	1	C3
+Settings	icon	SettingsIcon	yes	4	A2 A5 C3
+Settings2	icon	Settings2Icon	no	2	A10 A2
+Shield	icon	ShieldIcon	no	1	A8
+ShieldCheck	icon	ShieldCheckIcon	yes	2	A7 A8
+ShieldOff	icon	ShieldOffIcon	no	1	A7
+ShieldQuestion	icon	ShieldQuestionIcon	no	3	A1 A2 C3
+SlidersHorizontal	icon	SlidersHorizontalIcon	yes	1	A10
+Smartphone	icon	Smartphone SmartphoneIcon	no	2	A1 A4b
+Square	icon	SquareIcon	yes	5	A10 A4a A4b
+SquareArrowOutUpRight	icon	SquareArrowOutUpRightIcon	no	1	A1
+SquareMenu	icon	SquareMenuIcon	no	1	A1
+SquarePen	icon	SquarePenIcon	yes	5	A2 A4b
+Star	icon	StarIcon	yes	3	A4a A7
+Target	icon	TargetIcon	no	1	A1
+Terminal	icon	TerminalIcon	yes	8	A1 A2 A4b A5 C3
+TerminalSquare	icon	TerminalSquare	no	1	A1
+Text	icon	TextIcon	no	2	A4a
+TriangleAlert	icon	TriangleAlertIcon	yes	8	A1 A2 A4a A8 C1
+Type	icon	TypeIcon	yes	1	A4a
+Undo2	icon	Undo2Icon	no	4	A2 A4a
+Ungroup	icon	UngroupIcon	no	1	A2
+Unplug	icon	UnplugIcon	no	2	A10 A2
+UserRound	icon	UserRoundIcon	no	2	A2 A5
+Volume2	icon	Volume2Icon	no	3	A1 A4a
+VolumeOff	icon	VolumeOffIcon	no	1	A1
+WifiOff	icon	WifiOffIcon	no	1	A5
+Workflow	icon	WorkflowIcon	no	4	A1 A4a A4b A7
+WrapText	icon	WrapTextIcon	yes	1	A4a
+Wrench	icon	WrenchIcon	yes	3	A4b C3
+X	icon	X XIcon	no	25	A1 A2 A3 A4a A4b A5 A6 A7 A8 C1
+Zap	icon	ZapIcon	no	3	A4b A7

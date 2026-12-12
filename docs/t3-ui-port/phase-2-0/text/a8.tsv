@@ -1,0 +1,117 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A8	apps/web/src/components/chat/ApprovalText.tsx	41	gt`		{}, { one: gtPart		drop				dropped
+A8	apps/web/src/components/chat/ApprovalText.tsx	58	<T>		Scroll each part to read all of it.	滚动每个部分以阅读全部内容。	drop				dropped
+A8	apps/web/src/components/chat/ApprovalText.tsx	64	<T>		Scroll to read all of it.	滚动以阅读全部内容。	drop				dropped
+A8	apps/web/src/components/chat/ChildThreadApprovals.tsx	31	gt`		Approval from {title}	来自 {title} 的审批	drop				dropped
+A8	apps/web/src/components/chat/ChildThreadApprovals.tsx	35	<T>		Approval needed from {}		drop				dropped
+A8	apps/web/src/components/chat/ChildThreadApprovals.tsx	50	<T>		Provider process is gone. Interrupt or restart the child thread to respond.	提供方进程已退出。请中断或重启子会话后再回应。	drop				dropped
+A8	apps/web/src/components/chat/ChildThreadApprovals.tsx	79	gt`		Failed to submit approval decision.	无法提交审批决定。	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingApprovalActions.tsx	30	msg({})`	verb, response to an approval request	Cancel	取消	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingApprovalActions.tsx	34	msg({})`	verb, response to an approval request	Decline	拒绝	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingApprovalActions.tsx	36	msg()		Always allow this session	本次会话始终允许	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingApprovalActions.tsx	39	msg({})`	verb, response to an approval request	Approve	批准	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingApprovalActions.tsx	103	gt`		More approval options	更多审批选项	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx	244	gt`		Show the question and its options	显示问题及其选项	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx	245	gt`		Hide the question and its options	隐藏问题及其选项	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx	282	gt`		Dismiss question without answering	不回答并关闭问题	drop				dropped
+A8	apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx	283	gt`		Dismiss question without answering	不回答并关闭问题	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	33	msg()		Feedback for the T3 team	给 T3 团队的反馈	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	129	<T>		Send this report to the T3 team?	将这份报告发送给 T3 团队？	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	132	<T>		This is everything that leaves your machine. Nothing is sent unless you press Send.	只有这些内容会从你的机器发送出去。点击“发送”前，不会发送任何内容。	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	139	<T>		Include the conversation	包含对话	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	160	<T>		Only someone who can run agents on this machine can send or decline it.	只有能在这台机器上运行智能体的人，才能发送或拒绝这份报告。	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	171	<T>		Don't send	不发送	drop				dropped
+A8	apps/web/src/components/chat/FeedbackRequestCard.tsx	174	<T>		Send	发送	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	38	msg()		Move this thread	移动此会话	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	134	gt`		The thread could not be moved.	无法移动此会话。	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	201	<T>		Move this thread to another machine?	将此会话移动到另一台机器？	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	204	<T>		It moves with its conversation and its code, uncommitted changes included. This copy becomes read-only.	它会连同对话和代码一起移动，包括未提交的更改。此副本将变为只读。	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	217	gt`		Machine to continue on	要继续的机器	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	221	gt`		Asking linked machines…	正在询问已关联的机器…	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	222	gt`		Choose a machine	选择机器	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	239	gt`		{machine} (not linked yet)	{machine}（尚未关联）	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	247	gt`		This machine is not linked to {machine} yet. Moving the thread links them first, with a code this device creates there. Choose what agents here may do there.	这台机器尚未与 {machine} 关联。移动会话时会先用本设备在那边创建的配对码关联两者。请选择这里的智能体在那边可以做什么。	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	255	gt`		No project is available on this machine.	此机器上没有可用项目。	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	264	<T>		Only someone who can run agents on this machine can move it or decline.	只有能在这台机器上运行智能体的人，才能移动此会话或拒绝。	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	282	<T>		Not now	暂不	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	298	gt`		Add project and move	添加项目并移动	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	300	<T>		Move	移动	drop				dropped
+A8	apps/web/src/components/chat/HandoffRequestCard.tsx	302	<T>		Link and move	关联并移动	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	145	gt`		Link a machine to this environment	将一台机器关联到此环境	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	146	gt`		Link {target} to this environment	将 {target} 关联到此环境	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	164	<T>		Decline	拒绝	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	167	gt`		Choose machine…	选择机器…	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	167	gt`		Review link…	查看关联…	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	172	<T>		Only a session that manages access here can answer this.	只有在这里拥有访问管理权限的连接才能处理此请求。	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	355	gt`		Link a machine	关联机器	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	355	gt`		Link {targetName}	关联 {targetName}	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	356	gt`		Agents here can then launch, message and wait on threads there. Revoke it in that machine's Sharing & access.	这里的智能体随后就能在该机器上启动会话、发送消息并等待结果。可在该机器的“共享与访问”中撤销此连接。	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	361	gt({})`	wizard step title	Machine	机器	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	362	gt({})`	wizard step title	Access	访问权限	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	402	<T>		Address	地址	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	415	<T>		This app has no address for a machine that another machine can reach. Enter its https or Tailscale address.	此应用没有其他机器可访问的本机地址。请输入其 https 或 Tailscale 地址。	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	420	<T>		This app has no address for {} that another machine can reach. Enter its https or Tailscale address.		drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	452	<T>		Pairing code	配对码	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	459	gt`		Paste the code	粘贴配对码	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	467	<T>		Your session on {} cannot create pairing codes.		drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	474	<T>		Create a link on a machine: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.	在某台机器上创建链接：设置 → 共享与访问 → 已授权的客户端 → 创建链接，然后在此处粘贴配对码。	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	479	<T>		Create a link on {}: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.		drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	494	<T>		This environment is already linked to {}. The agent can use that link as it is; change its access in Settings → Environments.		drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	518	<T>		Back	返回	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	522	<T>		Cancel	取消	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	531	gt`		Linking…	正在关联…	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	533	gt`		Use this link	使用此关联	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	535	gt({})`	verb, button that links two machines	Link	关联	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	536	gt`		Continue	继续	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	556	gt({})`	label for a list of machines to choose from	Machine	机器	drop				dropped
+A8	apps/web/src/components/chat/LinkRequestCard.tsx	581	<T>		Another address…	其他地址…	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	79	<T>		Signed in	已登录	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	83	<T>		Turned off	已停用	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	88	gt`		Sign in to {server}	登录 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	95	<T>		Sign in	登录	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	99	gt`		Turn off {server} for agents in T3 Code	在 T3 Code 中为智能体停用 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	115	<T>		Turn off	停用	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	119	gt`		Don't ask to sign in to {server} again	不再询问是否登录 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInAction.tsx	129	<T>		Don't ask again	不再询问	drop				dropped
+A8	apps/web/src/components/chat/McpSignInCard.tsx	75	gt`		Signed in to {server}	已登录 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInCard.tsx	76	gt`		{server} needs a sign-in in T3 Code	{server} 需要在 T3 Code 中登录	drop				dropped
+A8	apps/web/src/components/chat/McpSignInCard.tsx	100	gt`		Sign in to {server}	登录 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInCard.tsx	107	<T>		Sign in	登录	drop				dropped
+A8	apps/web/src/components/chat/McpSignInCard.tsx	111	<T>		The agent needs this sign-in to use the server. You'll finish it in your browser.	智能体需要此登录才能使用该服务器。你将在浏览器中完成登录。	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	55	gt`		Signed in to {server}	已登录 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	94	gt`		Sign in to {server}	登录 {server}	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	96	<T>		Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.	请在浏览器中批准访问。之后浏览器会打开一个可能无法加载的页面：复制该页面的地址并粘贴到这里。	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	105	<T>		Starting the sign-in…	正在开始登录…	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	124	<T>		Open sign-in page	打开登录页面	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	128	<T>		Copy link	复制链接	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	132	<T>		Address of the page your browser opened	浏览器打开的页面地址	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	154	<T>		Cancel	取消	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	158	<T>		Try again	重试	drop				dropped
+A8	apps/web/src/components/chat/McpSignInDialog.tsx	168	<T>		Finish sign-in	完成登录	drop				dropped
+A8	apps/web/src/components/chat/SecretRequestCard.tsx	308	<T>		Save securely	安全保存	drop				dropped
+A8	apps/web/src/components/chat/SecretRequestCard.tsx	316	<T>		Decline	拒绝	drop				dropped
+A8	apps/web/src/components/chat/SecretRequestCard.tsx	397	gt`		Show {label}	显示{label}	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	20	msg()		Command approval	命令审批	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	21	msg({})`	noun, shell command awaiting approval	Command	命令	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	23	msg()		File change	文件修改	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	23	msg()		File change approval	文件修改审批	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	24	msg()		File read approval	文件读取审批	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	24	msg()		File to read	要读取的文件	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	25	msg()		App permission approval	应用权限审批	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	25	msg()		Permission request	权限请求	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	26	msg()		App access approval	应用访问审批	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	26	msg()		App access request	应用访问请求	drop				dropped
+A8	apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	115	<T>		Provider process is gone. Interrupt or restart the run to respond.	提供方进程已退出。请中断或重新开始这次运行后再回应。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	393	msg()		Failed to submit approval decision.	无法提交审批决定。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	455	msg()		Answer changed while preparing attachments. Review it and send again.	准备附件期间回答已更改，请检查后重新发送。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	463	msg()		Wait for attachments to finish uploading, or remove failed uploads.	请等待附件上传完成，或移除上传失败的附件。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	482	msg()		Answer changed while preparing attachments. Review it and send again.	准备附件期间回答已更改，请检查后重新发送。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	501	msg()		Failed to submit user input.	无法提交输入。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	526	msg()		Failed to dismiss the question.	无法忽略这个问题。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	575	msg()		The attachment limit has been reached.	已达到附件数量上限。	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	590	msg()		Your typed text was set aside	你输入的文字已暂存	drop				dropped
+A8	apps/web/src/components/chat/usePendingThreadRequests.ts	591	msg()		It will be back in the composer once the question is answered.	回答完问题后，它会回到输入框。	drop				dropped
+A8	apps/web/src/components/permissions/PermissionChecklist.tsx	34	<T>		Allowed	已允许	drop				dropped
+A8	apps/web/src/components/permissions/PermissionChecklist.tsx	38	<T>		Allow	允许	drop				dropped
+A8	apps/web/src/components/permissions/PermissionChecklist.tsx	56	gt`		Continue	继续	drop				dropped
+A8	apps/web/src/components/permissions/usePermissionStatus.ts	9	msg()		Could not check permissions. We'll try again automatically.	无法检查权限，稍后会自动重试。	drop				dropped

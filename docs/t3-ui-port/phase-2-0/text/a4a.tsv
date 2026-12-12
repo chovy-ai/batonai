@@ -1,0 +1,354 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A4a	apps/web/src/components/ChatMarkdown.tsx	336	gt`		{name} template	{name} 模板	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	364	<T>		Use template	使用模板	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	393	msg()		Insight	见解	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	399	msg()		Note	注意	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	405	msg()		Tip	提示	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	411	msg()		Important	重要	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	417	msg()		Warning	警告	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	423	msg()		Caution	当心	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	723	gt`		The file could not be loaded. It may have been moved or deleted.	无法加载文件，它可能已被移动或删除。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	741	gt`		The file was not found on {machine} at {path}.	在 {machine} 的 {path} 未找到该文件。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	747	gt`		Media unavailable	媒体不可用	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	800	gt`		This connection cannot reveal files on this environment.	此连接无法在这个环境中显示文件。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	836	gt`		Unable to open in browser	无法在浏览器中打开	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	837	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	880	gt`		Preview access is unavailable for this client.	此客户端无法使用预览。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	894	gt`		Unable to open link in browser	无法在浏览器中打开链接	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	910	gt`		Environment is not connected.	环境未连接。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1165	gt`		Open app	打开应用	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1414	gt`		Toggle task	切换任务完成状态	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1478	gt`		Thread	会话	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1699	msg()		Clipboard API is unavailable while copying link.	复制链接时剪贴板 API 不可用。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1700	msg()		Failed to copy link to the clipboard.	无法将链接复制到剪贴板。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1714	gt`		Unable to link pull request	无法关联 pull request	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1715	gt`		Unable to unlink pull request	无法取消关联 pull request	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	1716	gt`		The request failed.	请求失败。	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	2059	gt`		Mermaid diagram	Mermaid 图表	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	2118	gt`		Show markdown source	显示 Markdown 源码	drop				dropped
+A4a	apps/web/src/components/ChatMarkdown.tsx	2118	gt`		Show rendered markdown	显示渲染后的 Markdown	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationChip.tsx	139	gt`		Go to quoted response: {label}	前往引用的回复：{label}	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationChip.tsx	177	gt`		Go to the response this replies to: {label}	前往所回复的那条回复：{label}	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationChip.tsx	295	gt`		View cited assistant text: {label}	查看引用的助手回复：{label}	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationChip.tsx	323	gt`		Add comment to citation	为引用添加批注	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationChip.tsx	323	gt`		Edit citation comment	编辑引用批注	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationChip.tsx	362	gt`		Edit citation comment	编辑引用批注	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	173	gt`		Comment on selected text	为选中的文字添加批注	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	174	gt`		Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line.	按 Enter 保存批注；按 Command/Ctrl+Enter 保存并发送；按 Shift+Enter 换行。	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	176	gt`		Add an optional comment...	添加批注（可选）…	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	210	<T>		Comments can contain up to {} characters.		drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	219	<T>		Discard your comment?	放弃你的评论？	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	227	<T>		Discard	放弃	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	230	<T>		Keep editing	继续编辑	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	243	<T>		Cancel	取消	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	247	gt`		Save to composer ({shortcut})	保存到输入框 ({shortcut})	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	258	gt`		Shorten comment	请缩短批注	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	261	gt({})`	verb, saves the comment	Save	保存	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	272	gt`		Save and send ({shortcut})	保存并发送 ({shortcut})	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	283	gt({})`	verb, saves the citation comment and sends the message	Send	发送	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationSource.tsx	210	msg()		Could not open the cited response	无法打开引用的回复	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationSource.tsx	211	msg()		Click the citation to try again.	请再次点击引用重试。	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationSource.tsx	231	msg()		The quoted text has changed	引用的原文已变化	drop				dropped
+A4a	apps/web/src/components/chat/AssistantCitationSource.tsx	232	msg()		Showing the source response. The saved quote is unchanged.	正在显示原回复，已保存的引用内容不变。	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	253	gt`		Selection actions	选区操作	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	272	gt`		Cite selection in composer	在输入框中引用选中内容	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	272	gt`		Selection is too long to cite	选中的内容太长，无法引用	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	277	gt`		Shorten selection	请缩短选中内容	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	278	gt({})`	verb, button that quotes the selected text	Cite	引用	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	284	gt`		Ask in side chat	在侧聊中提问	drop				dropped
+A4a	apps/web/src/components/chat/AssistantSelectionToolbar.tsx	290	gt`		Read from here	从这里朗读	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	156	msg`		Preview {name}	预览 {name}	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	157	msg()		Preview image	预览图片	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	173	gt`		Audio unavailable	音频不可用	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	175	gt`		Video unavailable	视频不可用	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	176	gt`		Image unavailable	图片不可用	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	304	gt`		Loading image	正在加载图片	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	322	gt`		Loading image	正在加载图片	drop				dropped
+A4a	apps/web/src/components/chat/ChatMarkdownMedia.tsx	486	gt`		This connection cannot read host files. Pair again with a new link to view it.	此连接无法读取主机文件。请使用新链接重新配对后查看。	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	60	gt`		Add to chat	添加到聊天	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	190	gt`		Media	媒体	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	257	gt`		Show screenshot	显示截图	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	259	gt`		Show accessibility JSON	显示无障碍 JSON	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	260	gt`		Show extracted text	显示提取的文字	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	305	gt`		Expanded image preview	展开的图片预览	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	305	gt`		Expanded video preview	展开的视频预览	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	316	gt`		Cancel drawing	取消绘制	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	318	gt`		Close video preview	关闭视频预览	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	319	gt`		Close image preview	关闭图片预览	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	330	gt`		Previous media	上一个媒体	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	352	gt`		This image could not be loaded.	这张图片无法加载。	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	353	gt`		Image unavailable. The file may have been moved or deleted.	图片不可用，文件可能已被移动或删除。	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	419	gt`		Draw on image	在图片上绘制	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	429	gt`		Draw on image	在图片上绘制	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImageDialog.tsx	459	gt`		Next media	下一个媒体	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImagePreview.tsx	75	msg()		Reconnect to this environment and open the media again.	请重新连接这个环境，然后再打开媒体。	drop				dropped
+A4a	apps/web/src/components/chat/ExpandedImagePreview.tsx	85	msg()		The environment returned an invalid media URL.	环境返回了无效的媒体 URL。	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderDialog.tsx	49	gt`		Expanded {title} preview	展开的 {title} 预览	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderDialog.tsx	53	gt`		Close	关闭	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderDialog.tsx	80	gt`		Zoom out	缩小	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderDialog.tsx	89	gt`		Reset zoom	重置缩放	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderDialog.tsx	97	gt`		Zoom in	放大	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderFrame.tsx	107	gt`		Open full screen	全屏打开	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderFrame.tsx	122	gt`		Page unavailable	页面不可用	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderFrame.tsx	123	gt`		Reconnect to the environment and try again.	请重新连接环境后重试。	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderFrame.tsx	130	<T>		Open full screen	全屏打开	drop				dropped
+A4a	apps/web/src/components/chat/HtmlRenderFrame.tsx	149	<T>		Unable to load {}		drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	526	gt`		Theme color	主题色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	527	gt({})`	stroke color	Red	红色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	528	gt({})`	stroke color	Orange	橙色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	529	gt({})`	stroke color	Green	绿色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	530	gt({})`	stroke color	White	白色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	531	gt({})`	stroke color	Black	黑色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	542	gt`		Draw on {name}	在 {name} 上绘制	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	590	gt`		Text label	文字标签	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	591	gt`		Text label	文字标签	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	617	gt`		Drawing tool	绘图工具	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	624	gt`		Draw freehand (D)	自由绘制 (D)	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	627	gt({})`	drawing tool, freehand pen	Draw	绘制	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	630	gt`		Draw an arrow (A)	画箭头 (A)	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	632	gt`		Arrow	箭头	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	634	gt`		Add a text label (T)	添加文字标签 (T)	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	636	gt`		Text	文字	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	638	gt`		Erase a stroke (E)	擦除笔画 (E)	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	641	gt({})`	drawing tool, removes a stroke	Erase	擦除	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	645	gt`		Stroke color	笔画颜色	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	684	gt`		Undo	撤销	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	687	gt`		Undo	撤销	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	690	gt`		Done	完成	drop				dropped
+A4a	apps/web/src/components/chat/ImageAnnotationOverlay.tsx	695	gt`		The drawing could not be saved. Try again or cancel.	无法保存绘图。请重试或取消。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	124	gt`		Language: {language}	语言：{language}	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	172	gt`		Disable line wrap	取消自动换行	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	172	gt`		Wrap lines	自动换行	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	173	gt`		Copied	已复制	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	173	gt`		Copy code	复制代码	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	228	gt`		Code block actions	代码块操作	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	249	gt`		Run in terminal	在终端中运行	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownCodeBlock.tsx	256	gt`		Run in terminal	在终端中运行	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownDetails.tsx	46	gt({})`	fallback title of a collapsible section	Details	详情	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.logic.ts	39	msg()		Copy full path	复制完整路径	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.logic.ts	41	msg()		Full path	完整路径	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.logic.ts	48	msg()		Copy relative path	复制相对路径	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.logic.ts	50	msg()		Relative path	相对路径	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	117	gt`		Unable to open file	无法打开文件	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	118	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	129	gt`		Unable to open file	无法打开文件	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	130	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	167	gt`		Unable to open file in browser	无法在浏览器中打开文件	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	168	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	179	gt`		Unable to open file in browser	无法在浏览器中打开文件	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	180	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	205	gt`		Unable to reveal file	无法在文件管理器中显示文件	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	206	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	217	gt`		Unable to reveal file	无法在文件管理器中显示文件	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	218	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	227	gt`		Failed to copy full path	复制完整路径失败	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	227	gt`		Failed to copy relative path	复制相对路径失败	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	249	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	267	gt`		Preview media	预览媒体	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	268	gt`		Open diff	打开差异	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	271	gt`		Open in integrated browser	在内置浏览器中打开	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	276	gt({})`	verb, saves a file	Download	下载	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownFileLink.tsx	410	gt`		File options for {label}	{label} 的文件选项	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx	34	gt`		Show code	显示代码	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx	34	gt`		Show diagram	显示图表	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	42	gt`		Copied	已复制	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	42	gt`		Copy table	复制表格	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	100	<T>		Copy as Markdown	复制为 Markdown	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	103	<T>		Copy as CSV	复制为 CSV	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	106	<T>		Copy as HTML	复制为 HTML	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	109	<T>		Copy for chat apps	复制用于聊天应用	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownTable.tsx	113	<T>		Copy as PNG	复制为 PNG	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownThreadLink.tsx	90	gt`		Thread on {label}	{label} 上的会话	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownThreadLink.tsx	117	gt`		Thread, {title}	会话，{title}	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownThreadLink.tsx	124	gt`		Read the thread on {label}	读取 {label} 上的会话	drop				dropped
+A4a	apps/web/src/components/chat/MarkdownThreadLink.tsx	133	gt`		Thread	会话	drop				dropped
+A4a	apps/web/src/components/chat/MermaidDiagram.tsx	252	gt`		The diagram could not be rendered.	无法渲染图表。	drop				dropped
+A4a	apps/web/src/components/chat/MermaidDiagram.tsx	261	gt`		The diagram renderer failed to load.	图表渲染器加载失败。	drop				dropped
+A4a	apps/web/src/components/chat/MermaidDiagram.tsx	281	gt`		Expand diagram	放大图表	drop				dropped
+A4a	apps/web/src/components/chat/MermaidDiagram.tsx	308	<T>		Unable to render diagram: {}		drop				dropped
+A4a	apps/web/src/components/chat/MermaidDiagram.tsx	314	<T>		Retry	重试	drop				dropped
+A4a	apps/web/src/components/chat/MessageCopyButton.tsx	30	gt`		Copy message	复制消息	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	46	gt`		Pause reading	暂停朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	46	gt`		Resume reading	继续朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	49	gt`		Read aloud	朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	67	gt`		Preparing to read	正在准备朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	69	gt`		Paused	已暂停	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	70	gt`		Reading aloud	正在朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	81	gt`		Jump to current	跳到当前位置	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	97	gt`		Read-aloud speed	朗读语速	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudBar.tsx	109	gt`		Stop reading	停止朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudButton.tsx	32	gt`		Stop reading	停止朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudButton.tsx	34	gt`		Resume reading	继续朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudButton.tsx	35	gt`		Read aloud	朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudButton.tsx	49	gt`		Could not read aloud	无法朗读	drop				dropped
+A4a	apps/web/src/components/chat/ReadAloudButton.tsx	58	gt`		Cancel speech generation	取消语音生成	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	96	gt`		Copy snapshot	复制快照	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	124	<T>		Copy snapshot	复制快照	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	145	gt`		Accessibility data	无障碍数据	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	145	gt`		No accessibility data	没有无障碍数据	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	156	gt`		No accessibility data	没有无障碍数据	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	156	gt`		View accessibility data	查看无障碍数据	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	175	<T>		Accessibility data	无障碍数据	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	190	<T>		Structured accessibility elements were included, but they have no readable names or values.	包含了结构化的无障碍元素，但它们没有可读的名称或值。	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	197	<T>		The app or capture backend did not provide verified accessibility data.	应用或截图后端没有提供经过验证的无障碍数据。	drop				dropped
+A4a	apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	240	gt`		Captured window	截取的窗口	drop				dropped
+A4a	apps/web/src/components/chat/TimelineAssistantRows.tsx	47	gt`		(empty response)	（空响应）	drop				dropped
+A4a	apps/web/src/components/chat/TimelineAssistantRows.tsx	62	gt`		Could not read aloud	无法朗读	drop				dropped
+A4a	apps/web/src/components/chat/TimelineAssistantRows.tsx	187	gt`		Fork from this response	从这条回复分叉	drop				dropped
+A4a	apps/web/src/components/chat/TimelineAssistantRows.tsx	192	<T>		Fork from this response	从这条回复分叉	drop				dropped
+A4a	apps/web/src/components/chat/TimelineAssistantRows.tsx	312	gt`		Reply to this response	回复这条回答	drop				dropped
+A4a	apps/web/src/components/chat/TimelineAssistantRows.tsx	317	<T>		Reply to this response	回复这条回答	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.logic.ts	11	msg()		Pasted text	粘贴的文本	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	128	gt({})`	file type badge when the name has no extension	File	文件	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	140	<T>		Sending…	正在发送…	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	162	gt`		Sending attachment	正在发送附件	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	170	gt`		Preview {label}	预览 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	181	gt`		Download {label}	下载 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	187	<T>		Download {}	下载 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	238	gt`		Show less	收起	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	239	gt`		{}, { one: part		drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	387	gt`		Thread moved	会话已移动	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	387	gt`		Thread moved from	会话移自	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	391	gt`		from another machine	来自另一台机器	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	438	gt`		Automation	自动化	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	441	gt`		Automation	自动化	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	469	<T>		Open automation	打开自动化	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	485	gt`		Copy prompt link	复制提示词链接	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	609	gt({})`	sender of a message from another agent	Agent	智能体	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	766	gt`		Snapshot is no longer available.	快照已不可用。	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	772	gt`		The snapshot is too large to copy.	快照过大，无法复制。	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	911	gt`		Preview {label}	预览 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	983	<T>		Open thread	打开会话	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1018	gt`		Copy prompt link	复制提示词链接	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1036	<T>		Sent by T3 Code	由 T3 Code 发送	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1057	gt({})`	author of the user's own message	You	你	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1069	gt({})`	author of the user's own message	You	你	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1099	gt({})`	author of the user's own message	You	你	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1100	gt`		{name} (guest)	{name}（访客）	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1168	<T>		Sending…	正在发送…	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1182	gt`		Preview {label}	预览 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1194	gt`		Download {label}	下载 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1200	<T>		Download {}	下载 {label}	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1291	gt`		Waiting for the agent to read this. It reads steers between steps, after a running command finishes.	正在等待智能体读取。它会在步骤之间读取引导消息，也就是正在运行的命令结束之后。	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1293	gt`		Originally queued, then promoted to steer the active turn	原本在排队，随后改为引导当前这一轮	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1294	gt`		Steered the active turn	引导了当前这一轮	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1299	gt`		Steer · waiting to be read	引导 · 等待读取	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1300	gt({})`	noun, a message that steers the running turn	Steer	引导	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1325	gt`		Edit from here	从这里编辑	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1330	<T>		Edit from here	从这里编辑	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1403	<T>		Show full message	显示完整消息	drop				dropped
+A4a	apps/web/src/components/chat/TimelineUserMessageRow.tsx	1403	<T>		Show less	收起	drop				dropped
+A4a	apps/web/src/components/chat/ZoomableImage.tsx	185	gt`		{name}, zoomable image	{name}，可缩放图片	drop				dropped
+A4a	apps/web/src/components/chat/ZoomableImage.tsx	186	gt`		Click to zoom in or return to fit. Pinch or Ctrl+scroll to zoom, scroll or drag to pan. Use Enter to toggle zoom, plus or minus to zoom, and 0 to fit.	点击放大或恢复适应窗口。双指捏合或按住 Ctrl 滚动可缩放，滚动或拖动可平移。按 Enter 切换缩放，按加号或减号缩放，按 0 适应窗口。	drop				dropped
+A4a	apps/web/src/components/chat/ZoomableImage.tsx	280	gt`		{percent}% zoom	缩放 {percent}%	drop				dropped
+A4a	apps/web/src/components/chat/citationProcedure.ts	49	msg()		Could not load the cited response	无法加载引用的回复	drop				dropped
+A4a	apps/web/src/components/chat/citationProcedure.ts	50	msg()		Load earlier turns, then click the citation to try again. Your saved quote is unchanged.	请先加载更早的轮次，再点击引用重试。已保存的引用内容不变。	drop				dropped
+A4a	apps/web/src/components/chat/citationProcedure.ts	57	msg()		The cited response is unavailable	引用的回复不可用	drop				dropped
+A4a	apps/web/src/components/chat/citationProcedure.ts	58	msg()		It may have been removed. The selected text is still saved in your citation.	它可能已被删除。选中的文字仍保存在你的引用中。	drop				dropped
+A4a	apps/web/src/components/chat/citationProcedure.ts	82	msg()		The citation does not refer to an assistant response	这个引用指向的不是助手回复	drop				dropped
+A4a	apps/web/src/components/chat/citationProcedure.ts	83	msg()		The selected text is still saved in your citation.	选中的文字仍保存在你的引用中。	drop				dropped
+A4a	apps/web/src/components/chat/copySnapshot.ts	14	msg()		Snapshot copying requires a secure browser connection.	复制快照需要安全的浏览器连接。	drop				dropped
+A4a	apps/web/src/components/chat/externalLinkContextMenu.ts	30	msg()		Open in integrated browser	在内置浏览器中打开	drop				dropped
+A4a	apps/web/src/components/chat/externalLinkContextMenu.ts	31	msg()		Open in system browser	在系统浏览器中打开	drop				dropped
+A4a	apps/web/src/components/chat/externalLinkContextMenu.ts	32	msg()		Copy Link	复制链接	drop				dropped
+A4a	apps/web/src/components/chat/externalLinkContextMenu.ts	50	msg()		Link to thread	关联到会话	drop				dropped
+A4a	apps/web/src/components/chat/externalLinkContextMenu.ts	51	msg()		Unlink from thread	取消与会话的关联	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	80	msg()		This connection cannot read host files.	此连接无法读取主机文件。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	91	msg()		This media is unavailable. Try reopening the preview.	此媒体不可用，请尝试重新打开预览。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	97	msg()		Reconnect to this environment and try again.	请重新连接此环境后重试。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	102	msg()		The environment returned an invalid media URL.	环境返回了无效的媒体 URL。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	118	msg()		Image copying is unavailable. Use a secure browser connection or save the image.	无法复制图片。请使用安全的浏览器连接，或改为保存图片。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	159	msg()		Could not open media menu	无法打开媒体菜单	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	170	msg()		Copy full path	复制完整路径	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	172	msg()		Copy relative path	复制相对路径	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	174	msg()		Copy URL	复制 URL	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	179	msg()		Open in file viewer	在文件查看器中打开	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	184	msg()		Save image	保存图片	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	184	msg()		Save video	保存视频	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	190	msg()		Copy image	复制图片	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	199	msg()		Could not copy full path	无法复制完整路径	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	201	msg()		Could not copy relative path	无法复制相对路径	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	203	msg()		Could not copy url	无法复制 URL	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	205	msg()		Could not open in file viewer	无法在文件查看器中打开	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	208	msg()		Could not save image	无法保存图片	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	209	msg()		Could not save video	无法保存视频	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	211	msg()		Could not copy image	无法复制图片	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	212	msg()		Could not complete media action	无法完成媒体操作	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	229	msg()		Clipboard API is unavailable while copying file path.	复制文件路径时剪贴板 API 不可用。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	230	msg()		Failed to copy file path to the clipboard.	无法将文件路径复制到剪贴板。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	234	msg()		Clipboard API is unavailable while copying URL.	复制 URL 时剪贴板 API 不可用。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	235	msg()		Failed to copy URL to the clipboard.	无法将 URL 复制到剪贴板。	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	247	msg()		Preparing image download…	正在准备下载图片…	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	248	msg()		Preparing video download…	正在准备下载视频…	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	249	msg()		Copying image…	正在复制图片…	drop				dropped
+A4a	apps/web/src/components/media/MediaActions.tsx	260	msg()		The media action failed.	媒体操作失败。	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	145	gt`		Video unavailable	视频不可用	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	156	gt`		Retry video	重试视频	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	156	gt`		Retrying…	正在重试…	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	167	gt`		Video preview	视频预览	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	199	gt`		Loading video	正在加载视频	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	199	gt`		Video preview unavailable	视频预览不可用	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	207	gt`		Play video	播放视频	drop				dropped
+A4a	apps/web/src/components/media/MediaVideoPlayer.tsx	207	gt`		Play {name}	播放 {name}	drop				dropped
+A4a	apps/web/src/components/media/OpenMediaLink.tsx	43	gt`		Download video	下载视频	drop				dropped
+A4a	apps/web/src/components/media/OpenMediaLink.tsx	43	gt`		Open in browser	在浏览器中打开	drop				dropped
+A4a	apps/web/src/components/media/OpenMediaLink.tsx	43	gt`		Open original	打开原始链接	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	38	msg()		Missing data URL payload.	缺少 data URL 数据。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	46	msg()		This inline media could not be decoded.	无法解码此内嵌媒体。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	62	msg`		The file could not be fetched (HTTP {status}).	无法获取该文件（HTTP {status}）。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	65	msg()		The file could not be fetched. Check the connection and try again.	无法获取该文件，请检查连接后重试。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	67	msg()		The file could not be fetched. The host may block browser access (CORS), or the connection may be unavailable.	无法获取该文件。主机可能限制了浏览器访问（CORS），或连接不可用。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	79	msg()		This link returned a web page instead of media. Open the original URL.	此链接返回的是网页而不是媒体，请打开原始 URL。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	109	msg()		The browser could not decode this image for copying. Try saving it instead.	浏览器无法解码这张图片，无法复制，请改为保存。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	118	msg()		This image is too large or has no usable dimensions. Try saving it instead.	这张图片太大或没有可用的尺寸，请改为保存。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	125	msg()		Image copying is unavailable in this browser.	此浏览器无法复制图片。	drop				dropped
+A4a	apps/web/src/components/media/mediaContent.ts	132	msg()		The image could not be converted to PNG.	无法将图片转换为 PNG。	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	43	msg()		Open this prompt	打开此提示词	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	44	msg()		It opens as a draft. Nothing runs until you press Send.	它会以草稿形式打开。在你点击“发送”之前不会运行任何内容。	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	55	msg()		Open this thread	打开此会话	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	57	msg()		It opens in T3 Code if you're connected to the machine it runs on.	如果你已连接到运行它的机器，它会在 T3 Code 中打开。	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	65	msg()		Opens one of your threads.	打开你的一个会话。	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	80	msg`		Pull request ${{ pullRequest:		drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	94	msg`		Repository {repository}	仓库 {repository}	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	95	msg()		No project	无项目	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	97	msg`		Model ${{ model: model ?		drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	164	gt`		Could not open the link	无法打开链接	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	176	<T>		This prompt had hidden characters, it may be malicious	此提示词含有隐藏字符，可能是恶意内容	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	179	gt`		{}, { one: part		drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	199	gt`		Open in app	在应用中打开	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	199	gt`		Open in desktop app	在桌面应用中打开	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	203	<T>		Continue here	在此继续	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	207	<T>		Get T3 Code	获取 T3 Code	drop				dropped
+A4a	apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	212	<T>		Remember my choice	记住我的选择	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	150	gt`		T3 Code could not open a new thread.	T3 Code 无法打开新会话。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	173	gt`		The link asked for {provider}, which is not set up here, so your default model is used.	链接要求使用 {provider}，但这里尚未设置，因此将使用你的默认模型。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	174	gt`		The link asked for {model}, which {provider} does not offer here, so its default model is used.	链接要求使用 {model}，但 {provider} 在这里不提供该模型，因此将使用它的默认模型。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	194	gt`		None of your machines can start a thread without a project right now.	你的机器目前都无法在没有项目的情况下启动会话。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	226	gt`		This machine cannot clone from a link. Update T3 Code on it, or clone the repository from the command palette.	这台机器无法从链接克隆。请更新其上的 T3 Code，或从命令面板克隆仓库。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	254	gt`		Clone failed	克隆失败	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	255	gt`		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	270	gt`		The clone started, but its project did not appear.	克隆已开始，但对应的项目没有出现。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	277	gt`		Cloning {repository}	正在克隆 {repository}	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	278	gt`		Open this link again when the clone finishes.	克隆完成后，请再次打开此链接。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	361	gt`		Opening the link...	正在打开链接…	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	364	gt`		This link is open	此链接已打开	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	374	<T>		Open it again	再次打开	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	380	gt`		Could not open the link	无法打开链接	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	386	gt`		You don't have {repository}	你还没有 {repository}	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	387	gt`		Clone it to work on it here, or start without a project.	克隆后即可在这里处理，或者不使用项目直接开始。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	390	gt`		Clone {repository}	克隆 {repository}	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	393	<T>		Use without project	不使用项目	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	433	gt`		Check out ${{ pullRequest:		drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	434	gt`		This puts the pull request's code in a new worktree and runs your project's setup script on it.	这会把该 pull request 的代码放到新的工作树中，并在其上运行你项目的设置脚本。	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	448	gt`		Check out	检出	drop				dropped
+A4a	apps/web/src/components/promptLinks/NewThreadLinkView.tsx	448	gt`		Checking out...	正在检出…	drop				dropped
+A4a	apps/web/src/components/promptLinks/ThreadLinkPrompt.tsx	40	msg()		Could not open the linked prompt	无法打开链接中的提示词	drop				dropped
+A4a	apps/web/src/components/promptLinks/copyPromptLink.ts	90	msg()		Could not copy the prompt link	无法复制提示词链接	drop				dropped
+A4a	apps/web/src/components/promptLinks/copyPromptLink.ts	91	msg()		An error occurred.	发生错误。	drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	21	msg()		This prompt had hidden characters, it may be malicious	此提示词含有隐藏字符，可能是恶意内容	drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	23	msg`		{}, { one: part		drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	45	msg()		Prompt added from a link	已从链接添加提示词	drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	46	msg()		Read it before you send.	发送前请先阅读。	drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	67	msg()		Linked prompt ready	链接中的提示词已就绪	drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	68	msg()		This thread already has a draft. Replace it with the linked prompt?	此会话已有草稿。要用链接中的提示词替换它吗？	drop				dropped
+A4a	apps/web/src/components/promptLinks/linkedPrompt.ts	71	msg()		Replace draft	替换草稿	drop				dropped

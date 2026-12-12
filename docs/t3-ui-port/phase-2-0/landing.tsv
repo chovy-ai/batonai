@@ -1,0 +1,802 @@
+path	module	lines	role	layer	target	wave	split	drop_reason	notes
+apps/web/src/AppRoot.tsx	A1	20	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/advanceToNextThread.ts	A2	18	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/appInit.tsx	A1	346	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/assets/assetUrls.ts	C3	116	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/assets/longLivedAssetUrls.ts	C3	92	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/assets/projectFaviconCache.ts	C3	119	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/branding.logic.ts	C3	85	logic	drop		2-2	1	brand	Dropped (brand)
+apps/web/src/branding.ts	C3	35	logic	drop		2-2	1	brand	Dropped (brand)
+apps/web/src/clientPersistenceStorage.ts	C3	40	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/closedViewStore.ts	A1	185	store	shell	apps/desktop/src/renderer/shell/impl	2-2	1		Shell state
+apps/web/src/components/AddProjectToMachineDialog.tsx	A2	571	view	conversation-list	packages/features/conversation-list/src/views	2-3a	4		Conversation list feature
+apps/web/src/components/AnimatedHeight.tsx	C3	107	presentation	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/components/AppRouteModal.tsx	A1	196	presentation	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/components/AppSidebarLayout.tsx	A1	518	view	shell	apps/desktop/src/renderer/shell	2-2	3		Desktop shell
+apps/web/src/components/BackgroundThreadAnnouncer.tsx	C3	92	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ChatMarkdown.tsx	A4a	2404	type	session-base	packages/session-base/src/views	2-4a	14		Message row container
+apps/web/src/components/ChatView.logic.ts	A1	1821	logic	conversation	packages/features/conversation/src/views;packages/session-base/src/views	2-5	5		Decomposed into ChatView container and session views
+apps/web/src/components/ChatView.tsx	A1	4815	view	conversation	packages/features/conversation/src/views;packages/session-base/src/views	2-5	27		Decomposed into ChatView container and session views
+apps/web/src/components/CommandBlock.tsx	A4b	49	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/ComposerContextLabel.tsx	A5	36	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/ComposerContextPermissions.tsx	A5	94	view	session-base	packages/session-base/src/views	2-3c	1		Composer state & view
+apps/web/src/components/ComposerPromptEditorTiptap.tsx	A5	2573	view	session-base	packages/session-base/src/views	2-3c	15		Composer state & view
+apps/web/src/components/ConfirmDialogHost.tsx	C3	102	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ConnectDeviceApprovalCoordinator.tsx	C3	343	view	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ContextChip.tsx	A5	104	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/CustomSnoozeDialog.tsx	A2	271	presentation	drop		2-3a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/DevReplayHost.tsx	C3	158	view	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/components/DialogWindow.tsx	A1	52	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/EnvironmentContextChip.tsx	A5	39	view	session-base	packages/session-base/src/views	2-3c	1		Composer state & view
+apps/web/src/components/EnvironmentMachineIcon.tsx	C3	74	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/FindBar.tsx	A3	114	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/HistorySwipeNavigation.tsx	A1	224	presentation	ui	packages/ui/src/components/workspace-layout	2-2	2		Shell presentation
+apps/web/src/components/HostFreezeToastCoordinator.ts	C3	34	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/HostedEmptyState.tsx	A1	172	presentation	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/components/Icons.tsx	C3	586	presentation	ui	packages/ui/src/lib	2-2	4		Shared UI utility
+apps/web/src/components/InstallT3Commands.tsx	C3	36	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/JetBrainsIcons.tsx	C3	610	presentation	ui	packages/ui/src/lib	2-2	4		Shared UI utility
+apps/web/src/components/KeybindingsConfigWarning.tsx	C3	60	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/KeybindingsUpdateToast.logic.ts	C3	61	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/KeybindingsUpdateToast.tsx	C3	35	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/LazyRootDialogs.tsx	A1	40	view	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/LegacyThreadMigrationToast.ts	C3	48	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ManagedPolicy.tsx	C3	71	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/McpServerIcon.tsx	C3	20	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/NoActiveThreadState.tsx	A1	40	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/NoProjectsHero.tsx	A2	63	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/PageEmptyState.tsx	A1	88	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/PermissionUpdateNotice.ts	C3	122	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ProjectCloneToastCoordinator.tsx	C3	262	presentation	ui	packages/ui/src/lib	2-2	2		Shared UI utility
+apps/web/src/components/ProjectComboboxRow.tsx	A2	18	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/ProjectEnvironmentBadge.tsx	A2	47	presentation	drop		2-3a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ProjectFavicon.tsx	A2	328	view	conversation-list	packages/features/conversation-list/src/views	2-3a	2		Conversation list feature
+apps/web/src/components/ProjectMonogram.tsx	A2	50	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/ProjectPinButton.tsx	A2	79	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/ProjectScriptsControl.tsx	C3	509	type	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/components/QuitHoldOverlay.tsx	C3	72	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/RelativeTime.tsx	C3	8	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/RenderErrorBoundary.tsx	A1	40	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/ReopenClosedViewShortcut.tsx	C3	450	view	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/components/RightPanelSheet.tsx	A1	40	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/RightPanelTabs.tsx	A1	2040	view	shell	apps/desktop/src/renderer/shell	2-2	12		Desktop shell
+apps/web/src/components/SavedViewsMenu.tsx	A2	302	presentation	drop		2-3a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ServerUpdateAction.tsx	C3	481	view	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/components/Sidebar.drag.ts	A2	379	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/Sidebar.logic.ts	A2	1599	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	4		Conversation list feature
+apps/web/src/components/Sidebar.motion.ts	A2	332	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/Sidebar.pointer.ts	A2	153	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/Sidebar.shiftGuard.ts	A2	139	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/Sidebar.snooze.ts	A2	65	logic	drop		2-3a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/Sidebar.tsx	A2	4174	view	conversation-list	packages/features/conversation-list/src/views	2-3a	24		Conversation list feature
+apps/web/src/components/SidebarStageBackdrop.tsx	A2	395	view	conversation-list	packages/features/conversation-list/src/views	2-3a	3		Conversation list feature
+apps/web/src/components/SlowRpcRequestToastCoordinator.tsx	C3	90	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ThreadChipHoverCard.tsx	A2	98	view	conversation-list	packages/features/conversation-list/src/views	2-3a	1		Conversation list feature
+apps/web/src/components/ThreadContextChip.tsx	A5	92	view	session-base	packages/session-base/src/views	2-3c	1		Composer state & view
+apps/web/src/components/ThreadGroupDialog.tsx	A2	234	view	drop		2-3a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ThreadHoverCard.tsx	A2	59	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/ThreadLinkPicker.logic.ts	A5	31	logic	drop		2-3c	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ThreadLinkPicker.tsx	A5	119	view	drop		2-3c	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ThreadNotificationCoordinator.logic.ts	C3	133	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ThreadNotificationCoordinator.tsx	C3	543	presentation	ui	packages/ui/src/lib	2-2	4		Shared UI utility
+apps/web/src/components/ThreadPopoutHost.tsx	A1	202	view	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/components/ThreadRouteView.tsx	A1	313	view	shell	apps/desktop/src/renderer/shell	2-2	2		Desktop shell
+apps/web/src/components/ThreadSearchMatch.tsx	C3	57	presentation	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ThreadStatusIndicators.tsx	A2	1452	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	9		Sidebar presentation
+apps/web/src/components/VirtualizedComboboxList.tsx	C3	275	presentation	ui	packages/ui/src/lib	2-2	2		Shared UI utility
+apps/web/src/components/WorkspaceBreadcrumb.tsx	A1	73	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/WorkspacePageContainer.tsx	A1	28	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/WorkspacePageHeader.tsx	A1	27	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/backgroundThreadAnnouncement.ts	C3	121	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/chat/AgentElapsed.tsx	A4b	65	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/ApprovalText.tsx	A8	117	presentation	ui	packages/ui/src/components/interaction	2-5	1		Approval & question cards
+apps/web/src/components/chat/AssistantCitationChip.tsx	A4a	406	view	session-base	packages/session-base/src/views	2-4a	3		Message row container
+apps/web/src/components/chat/AssistantCitationCommentEditor.tsx	A4a	294	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/chat/AssistantCitationSource.tsx	A4a	392	presentation	ui	packages/ui/src/components/message	2-4a	3		Message & Markdown presentation
+apps/web/src/components/chat/AssistantSelectionToolbar.tsx	A4a	296	view	session-base	packages/session-base/src/views	2-4a	2		Message row container
+apps/web/src/components/chat/BackgroundWorkDetails.tsx	A4b	220	presentation	ui	packages/ui/src/components/work-activity	2-4b	2		Tool & work activity presentation
+apps/web/src/components/chat/ChatBannerLane.tsx	A1	64	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/ChatCanvas.tsx	A1	225	view	shell	apps/desktop/src/renderer/shell	2-2	2		Desktop shell
+apps/web/src/components/chat/ChatCanvasContext.ts	A1	31	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/ChatComposer.tsx	A5	5007	view	session-base	packages/session-base/src/views	2-3c	28		Composer state & view
+apps/web/src/components/chat/ChatHeader.tsx	A1	454	view	shell	apps/desktop/src/renderer/shell	2-2	3		Desktop shell
+apps/web/src/components/chat/ChatMarkdownMedia.tsx	A4a	557	presentation	ui	packages/ui/src/components/markdown	2-4a	4		Message & Markdown presentation
+apps/web/src/components/chat/ChatOverlayHosts.tsx	A1	303	view	shell	apps/desktop/src/renderer/shell	2-2	2		Desktop shell
+apps/web/src/components/chat/ChatRightPanel.tsx	A1	51	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/ChildThreadApprovals.tsx	A8	113	view	session-base	packages/session-base/src/views	2-5	1		Pending interaction runtime & view
+apps/web/src/components/chat/CollapsedComposerPromptPreview.tsx	A5	128	presentation	drop		2-3c	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/CommandOutputPanel.tsx	A4b	103	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/CompactComposerControlsMenu.tsx	A5	56	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerAddProviderDialog.tsx	A7	21	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/ComposerAttachmentStrip.tsx	A5	841	presentation	ui	packages/ui/src/components/composer	2-3c	5		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerBanner.tsx	A5	327	presentation	ui	packages/ui/src/components/composer	2-3c	2		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerBannerStack.tsx	A5	228	presentation	ui	packages/ui/src/components/composer	2-3c	2		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerCodeBlockLanguagePicker.tsx	A5	108	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerCodeBlockNodeView.tsx	A5	56	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerCommandMenu.tsx	A5	474	presentation	ui	packages/ui/src/components/composer	2-3c	3		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerCommandMenuLayer.tsx	A5	116	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerControl.tsx	A5	81	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerControlsBar.tsx	A5	318	presentation	ui	packages/ui/src/components/composer	2-3c	2		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerFeedback.tsx	A5	55	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerFooterControls.tsx	A5	339	presentation	ui	packages/ui/src/components/composer	2-3c	2		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerFreshSession.tsx	A5	22	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerHeldSendBanner.tsx	A6	53	presentation	ui	packages/ui/src/components/composer	2-4c	1		Send & queue controls
+apps/web/src/components/chat/ComposerImageThumbnail.tsx	A5	80	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerModelEffort.tsx	A7	773	presentation	ui	packages/ui/src/components/model-picker	2-4d	5		Model & effort picker presentation
+apps/web/src/components/chat/ComposerPendingApprovalActions.tsx	A8	135	presentation	ui	packages/ui/src/components/interaction	2-5	1		Approval & question cards
+apps/web/src/components/chat/ComposerPendingTerminalContexts.tsx	A5	26	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx	A8	438	presentation	ui	packages/ui/src/components/interaction	2-5	3		Approval & question cards
+apps/web/src/components/chat/ComposerPrimaryActions.tsx	A6	554	presentation	ui	packages/ui/src/components/composer	2-4c	4		Send & queue controls
+apps/web/src/components/chat/ComposerPromptLengthValidation.tsx	A5	13	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerServerUpdateStatus.tsx	A5	14	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerSpeechButton.tsx	A5	359	presentation	drop		2-3c	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ComposerStashBadge.tsx	A5	66	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerStashMenu.tsx	A5	382	presentation	ui	packages/ui/src/components/composer	2-3c	3		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerSurface.tsx	A5	79	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ComposerUsageLimits.tsx	A7	197	presentation	drop		2-4d	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/DraftHeroHeadline.tsx	A1	520	view	shell	apps/desktop/src/renderer/shell	2-2	3		Desktop shell
+apps/web/src/components/chat/DraftHeroProjectHeading.tsx	A1	76	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/DraftProjectName.tsx	A1	16	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/EffortGlyph.tsx	A7	109	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/ExpandedImageDialog.tsx	A4a	531	view	session-base	packages/session-base/src/views	2-4a	3		Message row container
+apps/web/src/components/chat/ExpandedImagePreview.tsx	A4a	241	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/chat/FeedbackRequestCard.tsx	A8	218	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/FileReadResult.tsx	A4b	127	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/FileSearchResults.tsx	A4b	177	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/FileTagChip.tsx	A5	27	presentation	drop		2-3c	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/FileToolResult.tsx	A4b	42	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/HandoffRequestCard.tsx	A8	308	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/HighlightedCodeLines.tsx	A4a	46	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/HighlightedTokens.tsx	A4a	121	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/HtmlRenderDialog.tsx	A4a	111	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/HtmlRenderFrame.tsx	A4a	156	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/ImageAnnotationOverlay.tsx	A4a	701	presentation	ui	packages/ui/src/components/message	2-4a	4		Message & Markdown presentation
+apps/web/src/components/chat/LinkRequestCard.tsx	A8	587	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/MarkdownCodeBlock.logic.ts	A4a	130	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownCodeBlock.tsx	A4a	375	presentation	ui	packages/ui/src/components/markdown	2-4a	3		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownDetails.tsx	A4a	117	presentation	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownExternalLink.tsx	A4a	117	presentation	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownFileLink.logic.ts	A4a	62	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownFileLink.tsx	A4a	520	presentation	ui	packages/ui/src/components/markdown	2-4a	3		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownMermaidCodeBlock.tsx	A4a	85	presentation	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownTable.tsx	A4a	121	presentation	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MarkdownThreadLink.tsx	A4a	141	presentation	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/McpServerIconsContext.tsx	A1	45	view	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/McpSignInAction.tsx	A8	137	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/McpSignInCard.tsx	A8	116	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/McpSignInDialog.tsx	A8	177	presentation	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/MermaidDiagram.tsx	A4a	326	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/chat/MessageCopyButton.tsx	A4a	61	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/MessagesTimeline.logic.ts	A3	3277	logic	session-base	packages/session-base/src/session-base/impl	2-3b	9		Timeline runtime & view
+apps/web/src/components/chat/MessagesTimeline.tsx	A3	2277	view	session-base	packages/session-base/src/views	2-3b	13		Timeline runtime & view
+apps/web/src/components/chat/ModelListRow.tsx	A7	152	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/ModelMentionChip.tsx	A7	127	view	conversation	packages/features/conversation/src/views	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/ModelPickerContent.tsx	A7	1269	view	conversation	packages/features/conversation/src/views	2-4d	8		Model & permission mode feature
+apps/web/src/components/chat/ModelPickerSidebar.tsx	A7	280	presentation	ui	packages/ui/src/components/model-picker	2-4d	2		Model & effort picker presentation
+apps/web/src/components/chat/NativeChildWorkDialog.tsx	A4b	146	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/OpenInPicker.logic.ts	A1	35	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/OpenInPicker.tsx	A1	360	view	shell	apps/desktop/src/renderer/shell	2-2	2		Desktop shell
+apps/web/src/components/chat/OpenInPickerShortcut.ts	A1	118	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/PanelLayoutControls.tsx	A1	293	presentation	ui	packages/ui/src/components/workspace-layout	2-2	2		Shell presentation
+apps/web/src/components/chat/PierreEntryIcon.tsx	A1	95	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/ProposedPlanCard.tsx	A4b	368	view	drop		2-4b	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ProviderInstanceIcon.tsx	A7	201	presentation	ui	packages/ui/src/components/model-picker	2-4d	2		Model & effort picker presentation
+apps/web/src/components/chat/ProviderModelPicker.logic.ts	A7	18	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/ProviderModelPicker.tsx	A7	527	view	conversation	packages/features/conversation/src/views	2-4d	3		Model & permission mode feature
+apps/web/src/components/chat/ProviderPackageIcon.tsx	A7	68	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/ProviderStartingIcon.tsx	A7	67	view	conversation	packages/features/conversation/src/views	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/ProviderStatusBanner.tsx	A7	327	view	conversation	packages/features/conversation/src/views	2-4d	2		Model & permission mode feature
+apps/web/src/components/chat/ProviderSubagentBar.tsx	A7	91	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/PushHooksApprovalDetails.tsx	A8	25	presentation	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/QueuedRunsControl.tsx	A6	686	presentation	ui	packages/ui/src/components/composer	2-4c	4		Send & queue controls
+apps/web/src/components/chat/ReadAloudBar.tsx	A4a	142	presentation	drop		2-4a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ReadAloudButton.tsx	A4a	65	presentation	drop		2-4a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ReadOnlyComposerBar.tsx	A5	37	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ReadOnlyThreadTimeline.tsx	A3	146	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/RightPanelSurfaceContent.tsx	A1	353	presentation	ui	packages/ui/src/components/workspace-layout	2-2	2		Shell presentation
+apps/web/src/components/chat/SecretRequestCard.tsx	A8	422	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ShellCommandBlock.tsx	A4b	64	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/SkillInlineText.tsx	A5	161	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/SnapShotAttachmentDetails.tsx	A4a	245	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/chat/SubagentTooltipContent.tsx	A4b	219	presentation	ui	packages/ui/src/components/work-activity	2-4b	2		Tool & work activity presentation
+apps/web/src/components/chat/TerminalContextInlineChip.tsx	A5	74	presentation	drop		2-3c	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ThreadActivityAnnouncer.tsx	A3	190	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/ThreadActivityBanners.tsx	A1	396	presentation	ui	packages/ui/src/components/workspace-layout	2-2	3		Shell presentation
+apps/web/src/components/chat/ThreadAutomationsPanel.tsx	A10	288	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ThreadContextDragGhost.tsx	A5	29	presentation	ui	packages/ui/src/components/composer	2-3c	1		Composer presentation & Tiptap editor
+apps/web/src/components/chat/ThreadDetailsBlocks.tsx	A10	279	presentation	ui	packages/ui/src/components/conversation-details	2-5	2		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsCard.tsx	A10	217	presentation	ui	packages/ui/src/components/conversation-details	2-5	2		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsControl.tsx	A10	141	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsItemsMenu.tsx	A10	54	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsMachineLoad.logic.ts	A10	109	logic	conversation	packages/features/conversation/src/conversation/impl	2-5	1		Conversation details panel
+apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx	A10	255	view	conversation	packages/features/conversation/src/views	2-5	2		Conversation details panel
+apps/web/src/components/chat/ThreadDetailsPanel.tsx	A10	378	presentation	ui	packages/ui/src/components/conversation-details	2-5	3		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsSection.tsx	A10	49	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsTasks.tsx	A10	135	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadDetailsUsage.logic.ts	A10	127	logic	conversation	packages/features/conversation/src/conversation/impl	2-5	1		Conversation details panel
+apps/web/src/components/chat/ThreadDetailsUsage.tsx	A10	472	presentation	ui	packages/ui/src/components/conversation-details	2-5	3		Details panel presentation
+apps/web/src/components/chat/ThreadErrorBanner.tsx	A1	146	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/ThreadFindBar.tsx	A3	156	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/ThreadFindProvider.tsx	A3	48	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/ThreadLineageWorkflowRow.tsx	A4b	297	presentation	drop		2-4b	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ThreadNow.tsx	A10	107	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadRelationshipIcon.tsx	A10	112	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadRelationshipsControl.tsx	A10	1267	view	conversation	packages/features/conversation/src/views	2-5	8		Conversation details panel
+apps/web/src/components/chat/ThreadServersPanel.tsx	A10	354	view	drop		2-5	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/ThreadStatusLine.tsx	A10	27	presentation	ui	packages/ui/src/components/conversation-details	2-5	1		Details panel presentation
+apps/web/src/components/chat/ThreadSubagentsPanel.tsx	A4b	992	view	session-base	packages/session-base/src/views	2-4b	6		Tool & subagent container
+apps/web/src/components/chat/ThreadTimeline.tsx	A3	65	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/ThreadVisitWatermark.tsx	A3	69	view	session-base	packages/session-base/src/views	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/TimelineAssistantRows.tsx	A4a	429	presentation	ui	packages/ui/src/components/message	2-4a	3		Message & Markdown presentation
+apps/web/src/components/chat/TimelineMinimap.tsx	A3	346	presentation	ui	packages/ui/src/components/timeline	2-3b	2		Timeline presentation
+apps/web/src/components/chat/TimelineOverlays.tsx	A3	56	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/TimelinePendingApprovalRow.tsx	A8	120	presentation	ui	packages/ui/src/components/interaction	2-5	1		Approval & question cards
+apps/web/src/components/chat/TimelineRowParts.tsx	A3	64	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/TimelineSystemDivider.tsx	A3	83	presentation	ui	packages/ui/src/components/timeline	2-3b	1		Timeline presentation
+apps/web/src/components/chat/TimelineToolActivityIcon.tsx	A4b	277	presentation	ui	packages/ui/src/components/work-activity	2-4b	2		Tool & work activity presentation
+apps/web/src/components/chat/TimelineUserMessageRow.logic.ts	A4a	35	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/TimelineUserMessageRow.tsx	A4a	1438	presentation	ui	packages/ui/src/components/message	2-4a	8		Message & Markdown presentation
+apps/web/src/components/chat/TimelineV2EventRow.logic.ts	A4b	34	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/TimelineV2EventRow.tsx	A4b	210	view	session-base	packages/session-base/src/views	2-4b	2		Tool & subagent container
+apps/web/src/components/chat/TimelineWorkEntryRow.logic.ts	A4b	235	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/TimelineWorkEntryRow.tsx	A4b	999	view	session-base	packages/session-base/src/views	2-4b	6		Tool & subagent container
+apps/web/src/components/chat/TimelineWorkGroupRows.logic.ts	A4b	22	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/TimelineWorkGroupRows.tsx	A4b	767	presentation	ui	packages/ui/src/components/work-activity	2-4b	5		Tool & work activity presentation
+apps/web/src/components/chat/TraitsPicker.tsx	A7	584	presentation	ui	packages/ui/src/components/model-picker	2-4d	4		Model & effort picker presentation
+apps/web/src/components/chat/TraitsSpeed.tsx	A7	77	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/TriageDraftHero.tsx	A1	79	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx	A7	215	presentation	drop		2-4d	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/UserMessageContextChips.tsx	A5	572	view	session-base	packages/session-base/src/views	2-3c	4		Composer state & view
+apps/web/src/components/chat/UserMessageReviewCommentCard.tsx	A4a	97	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/V2ItemInspector.logic.ts	A4b	110	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/V2ItemInspector.tsx	A4b	581	presentation	ui	packages/ui/src/components/work-activity	2-4b	4		Tool & work activity presentation
+apps/web/src/components/chat/V2LifecycleRow.logic.ts	A4b	21	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/V2LifecycleRow.tsx	A4b	815	view	session-base	packages/session-base/src/views	2-4b	5		Tool & subagent container
+apps/web/src/components/chat/WorkLog.tsx	A4b	195	presentation	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/WorkflowOpeningBlock.tsx	A4b	252	view	drop		2-4b	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/WorkspaceEntryIcon.tsx	A1	44	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/ZoomableImage.tsx	A4a	287	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/chat/assistantCitationCommentDismissal.ts	A4a	97	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/backgroundThread.ts	A1	11	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/canvasStore.ts	A1	207	store	shell	apps/desktop/src/renderer/shell/impl	2-2	1		Shell state
+apps/web/src/components/chat/chatCanvasLayout.ts	A1	207	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/chatViewSend.ts	A6	525	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/citationProcedure.ts	A4a	277	logic	session-base	packages/session-base/src/views	2-4a	1		Message row container
+apps/web/src/components/chat/compaction.logic.ts	A4b	51	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/composerAttachmentFiles.ts	A5	369	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerAttachmentReferences.ts	A5	25	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerCommandKey.ts	A5	329	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerContextUndo.ts	A5	152	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerControlsOwnership.ts	A5	31	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerEventScope.ts	A5	97	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerFocusRedirect.ts	A5	129	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerImagePersistence.ts	A5	33	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerMentionDrag.ts	A5	105	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerMenuHighlight.ts	A5	20	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerModelMentions.ts	A7	43	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/composerPromptHistory.ts	A5	243	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerProviderState.tsx	A7	199	presentation	ui	packages/ui/src/components/model-picker	2-4d	1		Model & effort picker presentation
+apps/web/src/components/chat/composerSend.logic.ts	A6	123	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/composerShortcuts.ts	A5	58	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerSlashCommandSearch.ts	A5	119	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerSubmission.ts	A6	79	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/composerThreadImport.ts	A5	40	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/composerTypingGuard.ts	A5	58	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/copySnapshot.ts	A4a	37	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/draftHeroTransition.ts	A1	109	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/externalLinkContextMenu.ts	A4a	131	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/folderDrop.ts	A5	86	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/freshSessionArms.ts	A5	30	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/hostImageUrl.ts	A4a	7	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownActionFailure.ts	A4a	17	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownChipPunctuation.ts	A4a	52	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownFindContext.ts	A4a	13	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownFragments.ts	A4a	124	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownHast.logic.ts	A4a	42	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownImageGallery.ts	A4a	73	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownIslands.ts	A4a	214	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownRenderer.ts	A4a	105	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownStreamBlocks.ts	A4a	139	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/markdownTextDirection.ts	A4a	90	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/modelPickerKeys.ts	A7	55	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/optimisticUserMessages.ts	A6	186	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/pageScrollController.ts	A3	314	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/pendingDraftWork.ts	A6	21	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/preparingComposerImages.ts	A5	356	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/providerIconUtils.ts	A7	44	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/queuedMessageEdit.ts	A6	173	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/restingComposerControlsMeasurement.ts	A5	104	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/rightPanelSurfacePreload.ts	A1	45	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/runtimeModeConfig.ts	A7	152	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/tablePng.ts	A4a	684	logic	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/chat/threadContextDrag.ts	A5	106	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/threadContextDrop.logic.ts	A5	12	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/threadDetailsCardLayout.ts	A10	54	logic	conversation	packages/features/conversation/src/conversation/impl	2-5	1		Conversation details panel
+apps/web/src/components/chat/threadDetailsItems.ts	A10	152	logic	conversation	packages/features/conversation/src/conversation/impl	2-5	1		Conversation details panel
+apps/web/src/components/chat/threadDetailsPanelStyles.ts	A10	47	logic	conversation	packages/features/conversation/src/conversation/impl	2-5	1		Conversation details panel
+apps/web/src/components/chat/threadFind.ts	A3	96	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/threadFindHighlights.ts	A3	526	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/threadFindPosition.ts	A3	23	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/threadFindStore.ts	A3	257	store	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/threadOverlayRetention.ts	A1	63	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/threadSubagentsPanel.logic.ts	A4b	204	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/timelineMinimapItems.ts	A3	224	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/timelineMinimapWheel.ts	A3	116	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/timelineRowContext.ts	A3	152	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/timelineScrollAnchoring.ts	A3	130	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/timelineScrollTarget.ts	A3	57	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/timelineViewport.ts	A3	325	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/turnDetailAnnouncement.ts	A3	245	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useApplyThreadModelPick.ts	A7	53	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/useAssistantCitationTarget.ts	A4a	160	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/useAttachmentPreviewHandoff.ts	A4a	111	logic	drop		2-4a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/useAutoBalanceUpdateBanner.tsx	A1	196	view	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/useChatShortcuts.ts	A1	297	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/useComposerAttachmentIntake.ts	A5	685	logic	session-base	packages/session-base/src/session-base/impl	2-3c	2		Composer state & view
+apps/web/src/components/chat/useComposerContextImport.ts	A5	593	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerFocus.ts	A5	20	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerImageGroups.ts	A5	40	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerMenuItems.ts	A5	464	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerMenuState.ts	A5	10	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerMultilinePrompt.ts	A5	56	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerProviderModel.ts	A7	105	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/useComposerRestingTransition.ts	A5	460	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerResume.ts	A5	170	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerSelection.ts	A5	300	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerSend.ts	A6	2006	logic	session-base	packages/session-base/src/session-base/impl	2-4c	6		Send, stop & queue logic
+apps/web/src/components/chat/useComposerStash.ts	A5	963	logic	session-base	packages/session-base/src/session-base/impl	2-3c	3		Composer state & view
+apps/web/src/components/chat/useComposerTriggerState.ts	A5	53	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useComposerTypingGuard.ts	A5	52	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useDraftEnvironmentRouting.ts	A1	632	logic	shell	apps/desktop/src/renderer/shell	2-2	2		Desktop shell
+apps/web/src/components/chat/useDraftHeroLayoutTransition.ts	A1	70	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/useFileReadHighlighting.ts	A4b	126	logic	ui	packages/ui/src/components/work-activity	2-4b	1		Tool & work activity presentation
+apps/web/src/components/chat/useFocusComposerOnThreadOpen.ts	A5	34	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useForceStopThread.ts	A6	71	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/useLocalDispatchState.ts	A6	84	logic	session-base	packages/session-base/src/session-base/impl	2-4c	1		Send, stop & queue logic
+apps/web/src/components/chat/useMultipleModelSend.ts	A7	327	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/components/chat/usePasteToFocusComposer.ts	A5	53	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/usePendingThreadRequests.ts	A8	742	logic	session-base	packages/session-base/src/session-base/impl	2-5	2		Pending interaction runtime & view
+apps/web/src/components/chat/useProjectCloneBanner.tsx	A1	135	presentation	ui	packages/ui/src/components/workspace-layout	2-2	1		Shell presentation
+apps/web/src/components/chat/useProjectScriptEditing.ts	A1	342	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/usePromptSuggestion.ts	A5	60	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useProviderWorkspaceSnapshotRefresh.ts	A1	40	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/useQueuedRunEdit.ts	A6	650	logic	session-base	packages/session-base/src/session-base/impl	2-4c	2		Send, stop & queue logic
+apps/web/src/components/chat/useRestingComposerControlsLayout.ts	A5	85	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/chat/useRightPanelActions.ts	A1	405	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/components/chat/useSystemComposerBanners.tsx	A5	298	view	session-base	packages/session-base/src/views	2-3c	2		Composer state & view
+apps/web/src/components/chat/useTallEnoughToFold.ts	A4a	28	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/chat/useThreadFind.ts	A3	409	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useThreadFindNavigation.ts	A3	334	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useThreadFindPositionReader.ts	A3	112	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useThreadLifecycle.tsx	A1	813	view	shell	apps/desktop/src/renderer/shell	2-2	5		Desktop shell
+apps/web/src/components/chat/useTimelineFollow.ts	A3	551	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useTimelinePositionRestore.ts	A3	150	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useTimelineRewind.ts	A3	243	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useTimelineRows.ts	A3	135	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Timeline runtime & view
+apps/web/src/components/chat/useUsageLimitsPanel.ts	A7	89	logic	drop		2-4d	1	no-backend	Dropped (no-backend)
+apps/web/src/components/chat/workspaceFileDrop.ts	A5	93	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerAttachmentInsertion.ts	A5	110	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerCodeBlockHighlight.ts	A5	246	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerContextActions.ts	A5	23	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerContextPresentation.tsx	A5	666	view	session-base	packages/session-base/src/views	2-3c	4		Composer state & view
+apps/web/src/components/composerFooterLayout.ts	A5	134	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerInlineChip.ts	A5	13	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerInlineTokenPaste.ts	A5	101	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/composerSelection.ts	A5	15	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/contextChipParts.tsx	A5	259	presentation	ui	packages/ui/src/components/composer	2-3c	2		Composer presentation & Tiptap editor
+apps/web/src/components/contextPresentationRegistry.ts	A5	133	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/components/customSnoozeDialogStore.ts	A2	19	store	drop		2-3a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/editorIcons.ts	C3	158	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/media/AttachmentImage.tsx	A4a	92	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/media/MediaActions.tsx	A4a	300	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/media/MediaVideoPlayer.tsx	A4a	219	presentation	ui	packages/ui/src/components/message	2-4a	2		Message & Markdown presentation
+apps/web/src/components/media/OpenMediaLink.tsx	A4a	46	presentation	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/media/mediaContent.ts	A4a	139	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/permissions/PermissionChecklist.tsx	A8	59	presentation	ui	packages/ui/src/components/interaction	2-5	1		Approval & question cards
+apps/web/src/components/permissions/usePermissionStatus.ts	A8	86	logic	session-base	packages/session-base/src/session-base/impl	2-5	1		Pending interaction runtime & view
+apps/web/src/components/projectScriptEditor.tsx	C3	650	view	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/components/promptLinks/HostedPromptLinkLanding.tsx	A4a	216	view	session-base	packages/session-base/src/views	2-4a	2		Message row container
+apps/web/src/components/promptLinks/NewThreadLinkView.tsx	A4a	475	view	drop		2-4a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/promptLinks/ThreadLinkPrompt.tsx	A4a	55	presentation	drop		2-4a	1	no-backend	Dropped (no-backend)
+apps/web/src/components/promptLinks/copyPromptLink.ts	A4a	95	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/promptLinks/linkedPrompt.ts	A4a	79	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/promptLinks/useRawLocationSearch.ts	A4a	22	logic	ui	packages/ui/src/components/message	2-4a	1		Message & Markdown presentation
+apps/web/src/components/sidebar/SidebarChrome.tsx	A2	332	view	conversation-list	packages/features/conversation-list/src/views	2-3a	2		Conversation list feature
+apps/web/src/components/sidebar/SidebarDraftBlock.tsx	A2	410	view	conversation-list	packages/features/conversation-list/src/views	2-3a	3		Conversation list feature
+apps/web/src/components/sidebar/SidebarFolderDrop.tsx	A2	140	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	A2	315	view	conversation-list	packages/features/conversation-list/src/views	2-3a	2		Conversation list feature
+apps/web/src/components/sidebar/SidebarListMarkers.tsx	A2	147	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	A2	159	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	A2	446	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	3		Sidebar presentation
+apps/web/src/components/sidebar/SidebarThreadGroup.tsx	A2	489	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	3		Sidebar presentation
+apps/web/src/components/sidebar/SidebarThreadHeader.tsx	A2	192	presentation	ui	packages/ui/src/components/conversation-sidebar	2-3a	1		Sidebar presentation
+apps/web/src/components/sidebar/SidebarThreadHostPressure.tsx	A2	64	view	conversation-list	packages/features/conversation-list/src/views	2-3a	1		Conversation list feature
+apps/web/src/components/sidebar/SidebarThreadRow.tsx	A2	2489	view	conversation-list	packages/features/conversation-list/src/views	2-3a	14		Conversation list feature
+apps/web/src/components/sidebar/SidebarThreadUndoNotice.tsx	A2	103	view	conversation-list	packages/features/conversation-list/src/views	2-3a	1		Conversation list feature
+apps/web/src/components/sidebar/mainAppLocation.ts	A2	139	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/sidebar/routeReveal.ts	A2	134	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/sidebar/sidebarRowLayout.ts	A2	28	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/sidebar/useThreadIntentPrefetch.ts	A2	52	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/sourceControlAppAccessToast.ts	C3	43	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/components/threadActionMenu.logic.ts	A2	705	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	2		Conversation list feature
+apps/web/src/components/threadSidebarWidth.ts	A2	38	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/components/threadTitleRegenerationToast.ts	C3	81	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/components/ui/alert-dialog.tsx	C1	167	presentation	ui	;packages/ui/src/components/alert-dialog	2-1	1		C1 base control
+apps/web/src/components/ui/alert.tsx	C1	157	presentation	ui	;packages/ui/src/components/alert	2-1	1		C1 base control
+apps/web/src/components/ui/anchoredCopyToast.ts	C1	19	logic	ui	packages/ui/src/components/toast	2-1	1		C1 base control
+apps/web/src/components/ui/autocomplete.tsx	C1	269	presentation	ui	;packages/ui/src/components/autocomplete	2-1	2		C1 base control
+apps/web/src/components/ui/badge.tsx	C1	59	presentation	ui	;packages/ui/src/components/badge	2-1	1		C1 base control
+apps/web/src/components/ui/button.tsx	C1	148	presentation	ui	;packages/ui/src/components/button	2-1	1		C1 base control
+apps/web/src/components/ui/calendar.tsx	C1	140	presentation	ui	;packages/ui/src/components/calendar	2-1	1		C1 base control
+apps/web/src/components/ui/checkbox.tsx	C1	109	presentation	ui	;packages/ui/src/components/checkbox	2-1	1		C1 base control
+apps/web/src/components/ui/closing-positioner.tsx	C1	18	presentation	ui	;packages/ui/src/components/overlay-support	2-1	1		C1 base control
+apps/web/src/components/ui/collapsible-section-header.tsx	C1	54	presentation	ui	;packages/ui/src/components/collapsible-section-header	2-1	1		C1 base control
+apps/web/src/components/ui/collapsible.tsx	C1	43	presentation	ui	;packages/ui/src/components/collapsible	2-1	1		C1 base control
+apps/web/src/components/ui/combobox.tsx	C1	332	presentation	ui	;packages/ui/src/components/combobox	2-1	2		C1 base control
+apps/web/src/components/ui/command.tsx	C1	322	presentation	ui	;packages/ui/src/components/command	2-1	2		C1 base control
+apps/web/src/components/ui/dialog-styles.ts	C1	22	logic	ui	;packages/ui/src/components/dialog	2-1	1		C1 base control
+apps/web/src/components/ui/dialog.tsx	C1	287	presentation	ui	;packages/ui/src/components/dialog	2-1	2		C1 base control
+apps/web/src/components/ui/empty.tsx	C1	122	presentation	ui	;packages/ui/src/components/empty	2-1	1		C1 base control
+apps/web/src/components/ui/group.tsx	C1	72	presentation	ui	;packages/ui/src/components/group	2-1	1		C1 base control
+apps/web/src/components/ui/input-group.tsx	C1	120	presentation	ui	;packages/ui/src/components/input-group	2-1	1		C1 base control
+apps/web/src/components/ui/input.tsx	C1	80	presentation	ui	;packages/ui/src/components/input	2-1	1		C1 base control
+apps/web/src/components/ui/kbd.tsx	C1	38	presentation	ui	packages/ui/src/components/kbd	2-1	1		C1 base control
+apps/web/src/components/ui/label.tsx	C1	22	logic	ui	packages/ui/src/components/label	2-1	1		C1 base control
+apps/web/src/components/ui/menu.tsx	C1	453	presentation	ui	;packages/ui/src/components/menu	2-1	3		C1 base control
+apps/web/src/components/ui/middle-truncate.tsx	C1	186	presentation	ui	;packages/ui/src/components/middle-truncate	2-1	1		C1 base control
+apps/web/src/components/ui/number-field.tsx	C1	95	presentation	ui	packages/ui/src/components/number-field	2-1	1		C1 base control
+apps/web/src/components/ui/open-popups.tsx	C1	40	presentation	ui	;packages/ui/src/components/overlay-support	2-1	1		C1 base control
+apps/web/src/components/ui/panel-tab-close-button.tsx	C1	35	presentation	ui	;packages/ui/src/components/panel-tab-close-button	2-1	1		C1 base control
+apps/web/src/components/ui/picker-row-content.tsx	C1	40	presentation	ui	packages/ui/src/components/picker-row-content	2-1	1		C1 base control
+apps/web/src/components/ui/popover.tsx	C1	169	presentation	ui	;packages/ui/src/components/popover	2-1	1		C1 base control
+apps/web/src/components/ui/portal-container.ts	C1	9	logic	ui	packages/ui/src/components/overlay-support	2-1	1		C1 base control
+apps/web/src/components/ui/radio-group.tsx	C1	34	presentation	ui	;packages/ui/src/components/radio-group	2-1	1		C1 base control
+apps/web/src/components/ui/refresh-icon.tsx	C1	38	presentation	ui	;packages/ui/src/components/refresh-icon	2-1	1		C1 base control
+apps/web/src/components/ui/scroll-area.tsx	C1	124	presentation	ui	packages/ui/src/components/scroll-area	2-1	1		C1 base control
+apps/web/src/components/ui/select.tsx	C1	242	presentation	ui	;packages/ui/src/components/select	2-1	2		C1 base control
+apps/web/src/components/ui/separator.tsx	C1	19	presentation	ui	packages/ui/src/components/separator	2-1	1		C1 base control
+apps/web/src/components/ui/shared-tooltip.tsx	C1	567	presentation	ui	;packages/ui/src/components/shared-tooltip	2-1	3		C1 base control
+apps/web/src/components/ui/sheet.tsx	C1	177	presentation	ui	;packages/ui/src/components/sheet	2-1	1		C1 base control
+apps/web/src/components/ui/sidebar.tsx	C1	1041	presentation	ui	;packages/ui/src/components/sidebar	2-1	6		C1 base control
+apps/web/src/components/ui/sidebarState.ts	C1	9	logic	ui	;packages/ui/src/components/sidebar	2-1	1		C1 base control
+apps/web/src/components/ui/skeleton.tsx	C1	26	presentation	ui	;packages/ui/src/components/skeleton	2-1	1		C1 base control
+apps/web/src/components/ui/spinner.tsx	C1	42	presentation	ui	;packages/ui/src/components/spinner	2-1	1		C1 base control
+apps/web/src/components/ui/standalone-page.tsx	C1	37	presentation	ui	packages/ui/src/components/standalone-page	2-1	1		C1 base control
+apps/web/src/components/ui/switch.tsx	C1	39	presentation	ui	packages/ui/src/components/switch	2-1	1		C1 base control
+apps/web/src/components/ui/textarea.tsx	C1	60	presentation	ui	;packages/ui/src/components/textarea	2-1	1		C1 base control
+apps/web/src/components/ui/toast.logic.ts	C1	115	logic	ui	;packages/ui/src/components/toast	2-1	1		C1 base control
+apps/web/src/components/ui/toast.tsx	C1	880	presentation	ui	;packages/ui/src/components/toast	2-1	5		C1 base control
+apps/web/src/components/ui/toastHelpers.ts	C1	50	logic	ui	;packages/ui/src/components/toast	2-1	1		C1 base control
+apps/web/src/components/ui/toggle-group.tsx	C1	78	presentation	ui	;packages/ui/src/components/toggle-group	2-1	1		C1 base control
+apps/web/src/components/ui/toggle.tsx	C1	53	presentation	ui	packages/ui/src/components/toggle	2-1	1		C1 base control
+apps/web/src/components/ui/tooltip.tsx	C1	225	presentation	ui	;packages/ui/src/components/tooltip	2-1	2		C1 base control
+apps/web/src/components/ui/wizard.tsx	C1	160	presentation	ui	packages/ui/src/components/wizard	2-1	1		C1 base control
+apps/web/src/composer-code-block.ts	A5	208	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-code-languages.ts	A5	114	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-editor-mentions.ts	A5	215	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-list-continuation.ts	A5	369	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-logic.ts	A5	346	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-markdown-source.ts	A5	677	logic	session-base	packages/session-base/src/session-base/impl	2-3c	2		Composer state & view
+apps/web/src/composer-rich-text-doc.ts	A5	2013	logic	session-base	packages/session-base/src/session-base/impl	2-3c	6		Composer state & view
+apps/web/src/composer-rich-text.ts	A5	260	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-text-direction.ts	A5	90	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composer-undo-grouping.ts	A5	53	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composerDraftStore.ts	A5	5121	store	session-base	packages/session-base/src/session-base/impl	2-3c	13		Composer state & view
+apps/web/src/composerHandleContext.ts	A5	10	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/composerPlaceholder.ts	A5	3	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/confirmDialog.ts	C3	106	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/contextMenuFallback.ts	C3	783	logic	ui	packages/ui/src/lib	2-2	2		Shared UI utility
+apps/web/src/contextMenuSource.ts	C3	38	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/desktopAppActivation.ts	C3	119	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/env.ts	C3	2	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/guestPage.ts	C3	6	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hooks/FileMetadataThreadProvider.tsx	C3	74	view	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/showThreadUndoNotice.ts	C3	248	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useActiveCopyReferenceTarget.ts	C3	268	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useActiveThreadRef.ts	C3	27	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useAddProjectTargets.ts	C3	45	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useAttachmentUploadProgress.ts	C3	18	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useCopyToClipboard.ts	C3	332	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useDeadline.ts	C3	23	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useDefaultTheme.ts	C3	133	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useDelayedStatus.ts	C3	18	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useEnvironmentDisconnectDelay.ts	C3	27	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useEnvironmentTheme.ts	C3	24	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useFileMetadata.ts	C3	80	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useHandleNewThread.ts	C3	521	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useHiddenNavigationEntries.ts	C3	14	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useHtmlRenderTheme.ts	C3	65	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useIncrementalTimelineEntries.ts	C3	108	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useLegendListRef.ts	C3	25	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useLiveRegion.ts	C3	43	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useLoadBalancedEnvironment.ts	C3	91	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useLocalStorage.ts	C3	211	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useLogicalProjectEnvironments.ts	C3	79	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useMediaQuery.ts	C3	80	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/hooks/useNowMinute.ts	C3	6	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useOpenLocalWorkspace.ts	C3	102	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useOpenPanelPullRequestUrl.ts	C3	134	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hooks/useOpenSurfaceInMainView.ts	C3	30	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useOrderWhileOpen.ts	C3	46	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/usePreviewPanelInlineSize.ts	C3	76	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hooks/useProactivePanels.ts	C3	272	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useProjectGroupUpdate.ts	C3	171	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/usePullRequestLinking.ts	C3	81	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hooks/useRelativeTimeState.ts	C3	33	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useRemoveClonedProject.ts	C3	54	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useResizableWidth.ts	C3	117	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useResizeDrag.ts	C3	143	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/hooks/useRightPanelSheetLayout.ts	C3	34	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useRightPanelSurfaceClose.ts	C3	202	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useScratchProject.ts	C3	108	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useSettings.ts	C3	827	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useShownThreadRouteTarget.ts	C3	31	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useSideThreadTrigger.ts	C3	68	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hooks/useSidebarProjectGroups.ts	C3	49	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useSoftwareKeyboardOpen.ts	C3	17	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useStableCallback.ts	C3	20	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useStartTriage.ts	C3	116	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/hooks/useSupportsMultiplePullRequests.ts	C3	7	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hooks/useT3ProjectFileScripts.ts	C3	41	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useTheme.ts	C3	669	logic	ui	packages/ui/src/lib	2-2	2		Shared UI utility
+apps/web/src/hooks/useThreadActionMenu.ts	C3	461	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useThreadActions.ts	C3	1227	logic	ui	packages/ui/src/lib	2-2	4		Shared UI utility
+apps/web/src/hooks/useThreadRouteTarget.ts	C3	24	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useThreadVisitedMigration.ts	C3	38	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useWorkspaceRevision.ts	C3	68	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/hooks/useWorktreeRepositoryChoices.ts	C3	91	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/hostedPairing.ts	C3	93	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/i18n/I18nProvider.tsx	C3	14	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/i18n/initializeI18n.ts	C3	19	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/i18n/locales.ts	C3	25	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/i18n/messages.ts	C3	30	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/i18n/runtime.ts	C3	71	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/lib/accessibilityAnnouncements.ts	C3	40	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/addProjectToMachine.ts	C3	258	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/lib/annotationStroke.ts	C3	72	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/announce.ts	C3	71	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/archivedThreadsState.ts	C3	94	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/lib/assistantCitationNavigation.ts	C3	213	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/lib/assistantTextSelection.ts	C3	230	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/attachmentUploadQueue.ts	C3	695	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/lib/attachmentUploadState.ts	C3	68	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/chatThreadActions.ts	C3	114	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/chunkReloadGuard.ts	C3	106	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/composerContextRecords.ts	C3	834	logic	ui	packages/ui/src/lib	2-2	3		Shared UI utility
+apps/web/src/lib/composerContextReferences.ts	C3	125	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/composerDraftUploads.ts	C3	34	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/contextChipAccents.ts	C3	31	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/contextWindow.ts	C3	31	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/copiedComposerAttachments.ts	C3	21	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/copyThreadReference.ts	C3	423	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/desktopPasteAsText.ts	C3	27	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/desktopSnapShot.ts	C3	18	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/discardComposerDraft.ts	C3	111	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/documentActivity.ts	C3	89	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/draftThreadGroup.ts	C3	15	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/draftWorkspaceDefaults.ts	C3	120	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/editableFocus.ts	C3	16	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/elementContext.ts	C3	107	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/formatBytes.ts	C3	41	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/heicDecoder.ts	C3	7	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/imageCanvas.ts	C3	280	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/imageCompression.ts	C3	673	logic	ui	packages/ui/src/lib	2-2	2		Shared UI utility
+apps/web/src/lib/imageCompression.worker.ts	C3	79	type	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/incrementalHighlighting.ts	C3	108	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/lruCache.ts	C3	68	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/lucideIconByName.ts	C3	27	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/moveDraftToProject.ts	C3	62	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/navigationBlockers.ts	C3	29	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/observeIntersection.ts	C3	125	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/observeResize.ts	C3	96	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/openIssueLink.ts	C3	91	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/openPullRequestLink.ts	C3	340	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/ownerWindow.ts	C3	26	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/pageTranslationGuard.ts	C3	20	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/pinchZoom.ts	C3	19	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/preserveReadingPosition.ts	C3	144	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/previewFocus.ts	C3	33	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/projectScriptKeybindings.ts	C3	69	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/retargetDraftWorkspace.ts	C3	81	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/revealThreadTerminal.ts	C3	23	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/safePolygon.ts	C3	441	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/seedDraftModelSelection.ts	C3	37	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/selectionActions.ts	C3	226	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/sideChatPane.ts	C3	126	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/sidebarTree.ts	C3	187	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/snapShotAnimation.ts	C3	179	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/snapShotSetupResume.ts	C3	29	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/snapShotSource.ts	C3	39	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/softwareKeyboard.ts	C3	83	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/storage.ts	C3	108	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/surfaceShortcutKey.ts	C3	14	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/syntaxHighlighting.ts	C3	38	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/t3ProjectFileDefaults.ts	C3	69	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/lib/terminalCloseConfirm.ts	C3	61	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/terminalCloseShortcut.ts	C3	36	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/terminalContext.ts	C3	108	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/terminalFocus.ts	C3	273	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/lib/threadContextAttachment.ts	C3	26	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/tickTextContent.ts	C3	18	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/utils.ts	C3	63	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/videoFirstFrame.ts	C3	31	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/lib/visibleAnimation.ts	C3	63	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/windowControlsOverlay.ts	C3	100	logic	ui	packages/ui/src/lib	2-1	1		F4 UI foundation helper
+apps/web/src/lib/workspaceFocus.ts	C3	511	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/linkedThreadSurface.ts	C3	66	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/localApi.ts	C3	109	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/localEnvironment.ts	C3	5	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/markdown-clipboard.ts	C3	1256	logic	ui	packages/ui/src/lib	2-2	4		Shared UI utility
+apps/web/src/markdown-links.ts	C3	155	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/markdown/markdownText.ts	A4a	85	logic	ui	packages/ui/src/components/markdown	2-4a	1		Message & Markdown presentation
+apps/web/src/markdown/wordsHast.ts	A4a	1743	logic	ui	packages/ui/src/components/markdown	2-4a	5		Message & Markdown presentation
+apps/web/src/markdownFileHostPath.ts	C3	48	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/modelOrdering.ts	C3	86	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/modelPickerVisibility.ts	C3	29	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/modelSelection.ts	A7	472	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/navigationHistory.ts	C3	22	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/observability/browserTraceExporter.ts	C3	280	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/observability/clientTracer.ts	C3	27	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/observability/clientTracing.ts	C3	164	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/panelAnimations.ts	C3	73	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/pendingUserInput.ts	A8	176	logic	session-base	packages/session-base/src/session-base/impl	2-5	1		Pending interaction runtime & view
+apps/web/src/pierre-icons.ts	C3	343	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/projectIconColors.ts	C3	126	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/projectIdentity.ts	C3	28	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/projectScripts.ts	C3	127	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/promptStashStore.ts	A5	245	store	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/proposedPlan.ts	A4b	116	logic	drop		2-4b	1	no-backend	Dropped (no-backend)
+apps/web/src/providerAuthDelivery.ts	A7	85	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/providerInstances.ts	A7	296	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/providerModels.ts	A7	136	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & permission mode feature
+apps/web/src/providerSkillSearch.ts	A5	110	logic	session-base	packages/session-base/src/session-base/impl	2-3c	1		Composer state & view
+apps/web/src/questionAttachments.ts	A8	469	logic	session-base	packages/session-base/src/session-base/impl	2-5	1		Pending interaction runtime & view
+apps/web/src/remoteOpen.ts	C3	208	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/reopenClosedView.ts	A1	172	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/rightPanelLayout.ts	A1	3	logic	shell	apps/desktop/src/renderer/shell	2-2	1		Desktop shell
+apps/web/src/rightPanelStore.ts	A1	1861	store	shell	apps/desktop/src/renderer/shell/impl	2-2	5		Shell state
+apps/web/src/router.ts	A1	21	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/__root.tsx	A1	444	view	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/_chat.$environmentId.$threadId.tsx	A1	4	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/_chat.draft.$draftId.tsx	A1	4	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/_chat.index.tsx	A1	126	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/_chat.linked.$viaEnvironmentId.$linkedEnvironmentId.$linkedThreadId.tsx	A1	40	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/_chat.new.tsx	A1	34	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/_chat.tsx	A1	59	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/projects.$projectKey.tsx	A1	17	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/routes/threads.$environmentId.$threadId.tsx	A1	9	presentation	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/searchQueryHistoryStore.ts	C3	56	store	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/session-logic.ts	C3	1236	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/settleAndAdvance.ts	A2	38	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/shortcutModifierState.ts	C3	145	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/shortcuts/chatRouteCommands.ts	C3	248	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/shortcuts/commandPaletteCommands.ts	C3	148	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/shortcuts/dispatcher.ts	C3	208	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/shortcuts/rightPanelShortcuts.ts	C3	7	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/sidebarPendingFileDropStore.ts	A2	54	store	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/sidebarProjectGrouping.ts	A2	279	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/state/v2ItemSupport.ts	A4b	62	logic	session-base	packages/session-base/src/views	2-4b	1		Tool & subagent container
+apps/web/src/textDirection.ts	C3	1	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/threadDetailsExpandedStore.ts	A10	132	store	conversation	packages/features/conversation/src/conversation/impl	2-5	1		Conversation details panel
+apps/web/src/threadNotifications.ts	C3	138	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/threadPopoutActions.ts	A1	41	logic	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/threadPopoutStore.ts	A1	361	store	drop		2-2	1	no-backend	Dropped (no-backend)
+apps/web/src/threadRoutes.ts	A1	135	logic	drop		2-2	1	t3-binding	Dropped (t3-binding)
+apps/web/src/threadSelectionStore.ts	A2	113	store	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Conversation list feature
+apps/web/src/threadSync.ts	C3	39	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/timestampFormat.ts	C3	478	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/types.ts	C3	110	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/uiStateStore.ts	A1	402	store	shell	apps/desktop/src/renderer/shell/impl	2-2	1		Shell state
+apps/web/src/useNativeFileDrag.ts	C3	50	logic	drop		2-6	1	t3-binding	T3 client binding helper
+apps/web/src/versionSkew.ts	C3	172	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+apps/web/src/workspaceTitlebar.ts	C3	4	logic	ui	packages/ui/src/lib	2-2	1		Shared UI utility
+packages/client-runtime/src/clock.ts	pkg:client-runtime	225	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/composerModelMentions.ts	pkg:client-runtime	94	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/composerThreadItems.ts	pkg:client-runtime	177	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/connection/catalog.ts	pkg:client-runtime	159	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/connection/model.ts	pkg:client-runtime	240	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & settings logic
+packages/client-runtime/src/connection/presentation.ts	pkg:client-runtime	220	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/connection/routes.ts	pkg:client-runtime	597	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/contractLabels.ts	pkg:client-runtime	265	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/delayedStatus.ts	pkg:client-runtime	76	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/diffCount.ts	pkg:client-runtime	5	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/errors/translatable.ts	pkg:client-runtime	108	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/handoff.ts	pkg:client-runtime	165	logic	drop		2-6	1	no-backend	Dropped (no-backend)
+packages/client-runtime/src/highlightingExtensions.ts	pkg:client-runtime	26	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/imageAttachmentSize.ts	pkg:client-runtime	28	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/locales.ts	pkg:client-runtime	61	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/markdownImages.ts	pkg:client-runtime	13	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/client-runtime/src/mediaActions.ts	pkg:client-runtime	15	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/client-runtime/src/mediaReference.ts	pkg:client-runtime	90	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/client-runtime/src/mediaSource.ts	pkg:client-runtime	112	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/client-runtime/src/modelSearch.ts	pkg:client-runtime	134	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & settings logic
+packages/client-runtime/src/modelTraits.ts	pkg:client-runtime	196	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & settings logic
+packages/client-runtime/src/promptLinks.ts	pkg:client-runtime	251	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/providerClients.ts	pkg:client-runtime	92	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/queuedRunEdit.ts	pkg:client-runtime	222	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/sourceControlClients.ts	pkg:client-runtime	134	logic	drop		2-6	1	no-backend	Dropped (no-backend)
+packages/client-runtime/src/state/contextWindow.ts	pkg:client-runtime	387	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/itemSupport.ts	pkg:client-runtime	133	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/models.ts	pkg:client-runtime	512	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & settings logic
+packages/client-runtime/src/state/providerInstanceDisplay.ts	pkg:client-runtime	109	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/subagentDisplay.ts	pkg:client-runtime	243	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/subagentRuntime.ts	pkg:client-runtime	521	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/threadActivityAnnouncement.ts	pkg:client-runtime	211	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/threadExecution.ts	pkg:client-runtime	1051	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/threadSearch.ts	pkg:client-runtime	476	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/threadSettled.ts	pkg:client-runtime	516	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/threadSort.ts	pkg:client-runtime	486	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/threadStatus.ts	pkg:client-runtime	118	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/state/turnItemPresentation.ts	pkg:client-runtime	69	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/t3ToolSummary.ts	pkg:client-runtime	2605	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/textPaste.ts	pkg:client-runtime	82	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/threadPullRequests.ts	pkg:client-runtime	146	logic	drop		2-6	1	no-backend	Dropped (no-backend)
+packages/client-runtime/src/threadReference.ts	pkg:client-runtime	75	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/threadRowLayout.ts	pkg:client-runtime	330	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/turnFoldReplies.ts	pkg:client-runtime	7	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/uploadProgress.ts	pkg:client-runtime	6	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/userMessage.ts	pkg:client-runtime	140	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/commandLabel.ts	pkg:client-runtime	2187	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/embeddedScripts.ts	pkg:client-runtime	817	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/itemDetail.ts	pkg:client-runtime	692	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/presentation.ts	pkg:client-runtime	1083	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/scrollAnchor.ts	pkg:client-runtime	33	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/t3ToolSentences.ts	pkg:client-runtime	1994	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/toolPresentation.ts	pkg:client-runtime	139	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/client-runtime/src/work-log/userInput.ts	pkg:client-runtime	80	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/Array.ts	pkg:shared	6	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/String.ts	pkg:shared	132	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/assistantCitations.ts	pkg:shared	290	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/chatList.ts	pkg:shared	42	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/codexArtifactTemplates.ts	pkg:shared	161	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/codexFileCitations.ts	pkg:shared	100	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/composerContextClipboard.ts	pkg:shared	58	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/composerContextLegacy.ts	pkg:shared	439	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/composerContextReferences.ts	pkg:shared	625	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/composerInlineTokens.ts	pkg:shared	321	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/composerTrigger.ts	pkg:shared	221	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/connectAuth.ts	pkg:shared	77	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/fileLinks.ts	pkg:shared	278	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/git.ts	pkg:shared	463	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/htmlRender.ts	pkg:shared	626	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/image.ts	pkg:shared	66	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/imageDimensions.ts	pkg:shared	153	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/inlineSkills.ts	pkg:shared	30	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/keybindingMatching.ts	pkg:shared	223	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/keybindings.ts	pkg:shared	626	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/markdownFrontmatter.ts	pkg:shared	11	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownGithubAlerts.ts	pkg:shared	57	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownHast.ts	pkg:shared	288	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownLeadingWhitespace.ts	pkg:shared	381	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownLinks.ts	pkg:shared	1202	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownListIndentation.ts	pkg:shared	215	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownOrderedListNumbers.ts	pkg:shared	54	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownTaskEdits.ts	pkg:shared	27	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/markdownWindowsPaths.ts	pkg:shared	80	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/mcpApp.ts	pkg:shared	316	logic	drop		2-6	1	no-backend	Dropped (no-backend)
+packages/shared/src/mediaPreview.ts	pkg:shared	140	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/model.ts	pkg:shared	602	logic	conversation	packages/features/conversation/src/conversation/impl	2-4d	1		Model & settings logic
+packages/shared/src/orchestrationTiming.ts	pkg:shared	37	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/orchestrationTimingCopy.ts	pkg:shared	24	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/orchestrationV2PendingBackgroundWork.ts	pkg:shared	435	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/orchestrationV2ThreadError.ts	pkg:shared	153	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/paletteSearch.ts	pkg:shared	1976	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/paletteSearchCopy.ts	pkg:shared	18	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/path.ts	pkg:shared	261	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/projectMonogram.ts	pkg:shared	93	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Sidebar pure logic
+packages/shared/src/promptLinks.ts	pkg:shared	264	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/promptLinksCopy.ts	pkg:shared	69	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/proposedPlanText.ts	pkg:shared	133	logic	drop		2-6	1	no-backend	Dropped (no-backend)
+packages/shared/src/remote.ts	pkg:shared	262	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/searchRanking.ts	pkg:shared	204	logic	conversation-list	packages/features/conversation-list/src/conversation-list/impl	2-3a	1		Sidebar pure logic
+packages/shared/src/t3McpToolPresentation.ts	pkg:shared	598	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/textDirection.ts	pkg:shared	63	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/themePalettes.ts	pkg:shared	935	logic	drop		2-6	1	no-backend	Dropped (no-backend)
+packages/shared/src/threadFindBlockTags.ts	pkg:shared	38	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/threadLinks.ts	pkg:shared	666	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/threadLinksCopy.ts	pkg:shared	49	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/toolActivity.ts	pkg:shared	516	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/toolActivityCopy.ts	pkg:shared	53	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/toolOutput.ts	pkg:shared	454	logic	session-base	packages/session-base/src/session-base/impl	2-3b	1		Session runtime pure logic
+packages/shared/src/url.ts	pkg:shared	8	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper
+packages/shared/src/video.ts	pkg:shared	26	logic	ui	packages/ui/src/lib	2-4a	1		Markdown/media pure helper

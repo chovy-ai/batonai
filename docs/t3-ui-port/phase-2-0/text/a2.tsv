@@ -1,0 +1,450 @@
+module	file	line	form	context	english	upstream_zh	decision	key	zh_cn	en_us	notes
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	232	gt`		Choose a folder on the other machine.	请选择另一台机器上的文件夹。	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	269	gt`		Could not start the clone.	无法开始克隆。	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	292	<T>		Add to another machine	添加到另一台机器	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	295	<T>		Clone {} and bring the local files git does not track.		drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	309	gt`		This machine	本机	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	324	gt`		no files	无文件	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	325	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	345	gt`		Machine to add the project to	要添加项目的目标机器	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	367	gt`		No machine available	没有可用的机器	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	378	<T>		Clone over	克隆方式	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	382	gt`		Clone protocol	克隆协议	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	401	gt`		Folder on {machine}	{machine} 上的文件夹	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	402	gt`		Folder on the other machine	另一台机器上的文件夹	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	420	<T>		Copy ignored files	复制被忽略的文件	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	425	gt`		{selected} of {total}	已选 {selected} / 共 {total}	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	430	gt({})`	select no files	None	无	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	431	gt({})`	select all files	All	全部	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	443	gt`		Search ignored files	搜索已忽略的文件	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	444	gt`		Search ignored files	搜索已忽略的文件	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	467	gt`		Finding ignored files…	正在查找被忽略的文件…	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	469	gt`		No ignored files match.	没有匹配的已忽略文件。	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	470	gt`		No ignored files to copy.	没有被忽略的文件可复制。	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	488	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	495	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	505	<T>		Files are copied after the clone finishes. Folders git ignores whole, like node_modules, are left out.	克隆完成后会复制这些文件。Git 整体忽略的文件夹（如 node_modules）不会被复制。	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	517	<T>		Cancel	取消	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	521	gt`		Starting…	正在启动…	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	523	gt`		Clone to {machine}	克隆到 {machine}	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	524	gt`		Clone to machine	克隆到机器	drop				dropped
+A2	apps/web/src/components/AddProjectToMachineDialog.tsx	567	gt`		Over 1 MB	超过 1 MB	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	85	gt`		Choose a valid date and time in the future.	请选择将来的有效日期和时间。	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	86	gt`		Enter a positive duration.	请输入大于零的时长。	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	95	<T>		Custom snooze	自定义稍后处理	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	98	<T>		Choose when snoozed threads return to your inbox.	选择设为稍后处理的会话何时回到收件箱。	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	104	gt`		Schedule type	定时方式	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	114	<T>		Date and time	日期和时间	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	117	<T>		Duration	时长	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	125	<T>		Date	日期	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	144	gt`		Choose snooze date	选择回到收件箱的日期	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	162	<T>		Time	时间	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	193	<T>		Snooze for	多久后再处理	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	196	gt`		Decrease duration	减少时长	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	204	gt`		Increase duration	增加时长	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	208	<T>		Unit	单位	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	211	gt`		Days	天	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	211	gt`		Hours	小时	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	211	gt`		Minutes	分钟	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	223	<T>		Minutes	分钟	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	226	<T>		Hours	小时	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	229	<T>		Days	天	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	258	<T>		Edit snooze options	编辑稍后处理选项	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	261	<T>		Cancel	取消	drop				dropped
+A2	apps/web/src/components/CustomSnoozeDialog.tsx	264	<T>		Snooze	稍后处理	drop				dropped
+A2	apps/web/src/components/NoProjectsHero.tsx	16	gt`		Home	首页	drop				dropped
+A2	apps/web/src/components/NoProjectsHero.tsx	34	<T>		What should we work on?	我们来做些什么？	drop				dropped
+A2	apps/web/src/components/NoProjectsHero.tsx	38	gt`		Add a project to start your first thread.	添加项目，开始你的第一个会话。	drop				dropped
+A2	apps/web/src/components/NoProjectsHero.tsx	39	gt`		Add a project, or start without one.	添加项目，或不关联项目直接开始。	drop				dropped
+A2	apps/web/src/components/NoProjectsHero.tsx	44	<T>		Add project	添加项目	drop				dropped
+A2	apps/web/src/components/NoProjectsHero.tsx	53	<T>		Start without a project	不关联项目开始	drop				dropped
+A2	apps/web/src/components/ProjectEnvironmentBadge.tsx	18	gt({})`	machine location	Remote	远程	drop				dropped
+A2	apps/web/src/components/ProjectEnvironmentBadge.tsx	28	gt`		Also on {labels}	也位于 {labels}	drop				dropped
+A2	apps/web/src/components/ProjectEnvironmentBadge.tsx	28	gt`		On {labels}	位于 {labels}	drop				dropped
+A2	apps/web/src/components/ProjectPinButton.tsx	38	gt`		Pin {name}	置顶 {name}	drop				dropped
+A2	apps/web/src/components/ProjectPinButton.tsx	38	gt`		Unpin {name}	取消置顶 {name}	drop				dropped
+A2	apps/web/src/components/ProjectPinButton.tsx	55	gt`		{action} ({shortcut})	{action} ({shortcut})	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	76	gt`		"{}, { pullRequest: ""Saved pull request views"", other: ""Saved issue views"", }, )}"		drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	106	gt`		"{}, { pullRequest: ""Could not save PR views"", other: ""Could not save issue views"", }, )}"		drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	113	gt`		Local storage is unavailable or full. Try again after freeing space or allowing storage.	本地存储不可用或已满。请释放空间或允许存储后重试。	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	137	gt`		This saved view was removed	此已保存视图已被移除	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	138	gt`		Your name has been kept. Save it as a new view or cancel.	你输入的名称已保留。请将其另存为新视图，或取消。	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	161	gt({})`	saved filter views menu	Views	视图	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	163	gt`		Modified view	已修改的视图	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	192	<T>		Save current view…	保存当前视图…	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	208	<T>		Update saved view	更新已保存视图	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	212	<T>		Rename view…	重命名视图…	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	221	<T>		Delete view	删除视图	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	244	gt`		"{}, { pullRequest: ""Rename PR view"", other: ""Rename issue view"", }, )}"		drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	251	gt`		"{}, { pullRequest: ""Save PR view"", other: ""Save issue view"", }, )}"		drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	260	<T>		Save your search, filters, and sort order on this device.	在此设备上保存你的搜索、筛选条件和排序方式。	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	266	<T>		View name	视图名称	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	291	<T>		Cancel	取消	drop				dropped
+A2	apps/web/src/components/SavedViewsMenu.tsx	294	<T>		Save	保存	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	861	msg`		Regenerating… ({count})	正在重新生成…（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	867	msg`		Regenerate titles ({count})	重新生成标题（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	875	msg`		Unpin ({count})	取消置顶（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1279	msg()		Pending Approval	待批准	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1288	msg()		Awaiting Input	待输入	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1297	msg()		Guest Request	访客请求	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1309	msg()		Connecting	正在连接	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1311	msg()		Reconnecting	正在重新连接	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1312	msg()		Offline	离线	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1325	msg()		Working	工作中	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1338	msg()		Connecting	正在连接	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1346	msg()		Waiting	等待中	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1356	msg()		Failed	失败	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1372	msg()		Plan Ready	计划已就绪	drop				dropped
+A2	apps/web/src/components/Sidebar.logic.ts	1381	msg()		Completed	已完成	drop				dropped
+A2	apps/web/src/components/Sidebar.snooze.ts	48	msg()		Could not snooze thread	无法将会话设为稍后处理	drop				dropped
+A2	apps/web/src/components/Sidebar.snooze.ts	49	msg()		That snooze time has passed. Choose another time.	所选时间已过，请选择其他时间。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	943	msg()		Thread action unavailable	无法执行会话操作	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	944	msg()		This connection cannot change one or more selected threads.	此连接无法修改选中的部分会话。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1021	gt`		Failed to copy path	复制路径失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1022	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1030	msg()		Clipboard API is unavailable while copying branch name.	复制分支名称时剪贴板 API 不可用。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1031	msg()		Failed to copy branch name to the clipboard.	无法将分支名称复制到剪贴板。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1037	gt`		Failed to copy branch	复制分支名失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1038	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1048	gt`		Failed to copy thread ID	复制会话 ID 失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1049	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1313	gt`		New thread	新建会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1314	gt`		Copy path	复制路径	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1318	gt`		Unpin project	取消置顶项目	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1319	gt`		Pin project	置顶项目	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1322	gt`		Project settings	项目设置	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1673	gt`		Thread title cannot be empty	会话标题不能为空	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1686	gt`		Failed to rename thread	重命名会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1687	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1786	gt`		Failed to settle thread	无法将会话标为已搞定	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1787	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1834	gt`		Failed to un-settle thread	恢复会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1835	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1849	gt`		Failed to wake thread	唤醒会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	1850	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2012	gt`		Thread	会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2024	gt`		Thread	会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2147	gt`		Failed to pin thread	置顶会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2148	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2165	gt`		Failed to unpin thread	取消置顶会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2166	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2603	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2614	gt`		Failed to settle thread	无法将会话标为已搞定	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2632	gt`		Failed to unpin thread	取消置顶会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2636	gt`		Failed to un-settle thread	恢复会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2639	gt`		Failed to wake thread	唤醒会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2646	gt`		Failed to pin thread	置顶会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2670	gt`		Failed to reorder active threads	调整活跃会话顺序失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2671	gt`		Failed to reorder pinned threads	调整置顶会话顺序失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2686	gt`		Failed to update the thread group	未能更新会话分组	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2738	gt`		Failed to snooze thread	无法将会话设为稍后处理	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2739	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2778	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2785	gt`		Failed to snooze threads	无法将会话设为稍后处理	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2786	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2856	gt`		Snooze ({count})	稍后处理（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2867	gt`		Custom…	自定义…	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2877	gt`		Settle ({count})	搞定（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2884	gt`		Mark unread ({count})	标为未读（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	2911	gt`		Delete ({count})	删除（{count}）	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3012	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3019	gt`		This permanently clears conversation history for these threads.	这将永久清除这些会话的对话历史。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3050	gt`		Failed to delete threads	删除会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3051	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3255	gt`		Project created	项目已创建	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3263	gt`		Could not turn thread into a project	无法将会话转换为项目	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3264	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3301	gt`		Path unavailable	路径不可用	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3302	gt`		This thread does not have a workspace path to copy.	此会话没有可复制的工作区路径。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3325	gt`		"Archive thread ""{title}""?"	归档会话“{title}”？	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3341	gt`		Thread archived, but navigation failed	会话已归档，但页面跳转失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3342	gt`		Failed to archive thread	归档会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3343	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3355	gt`		"Delete thread ""{title}""?"	删除会话“{title}”？	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3356	gt`		This permanently clears conversation history for this thread.	这将永久清除此会话的对话历史。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3369	gt`		Failed to delete thread	删除会话失败	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3370	gt`		An error occurred.	发生错误。	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3570	gt`		Thread search results	会话搜索结果	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3634	gt`		Searching thread messages…	正在搜索会话消息…	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3636	gt`		Couldn't search thread messages	无法搜索会话消息	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3637	gt`		No threads found	未找到会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3647	<T>		No projects yet	暂无项目	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3655	<T>		Add project	添加项目	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3663	gt`		No active threads in these projects	这些项目中没有活跃会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3664	gt`		No active threads in {project}	{project} 中没有活跃会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3666	gt`		No threads in these projects yet	这些项目中暂无会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3667	gt`		No threads in {project} yet	{project} 中暂无会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3674	<T>		Show all projects	显示所有项目	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	3678	<T>		No threads yet	暂无会话	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4002	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4009	gt`		Show less	收起	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4023	gt({})`	sidebar section	Pinned	已置顶	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4034	gt({})`	sidebar section	Active	活跃	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4045	gt({})`	sidebar section	Active	活跃	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4064	gt({})`	sidebar section	Working	工作中	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4079	gt({})`	sidebar section	Snoozed	稍后处理	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4096	gt({})`	sidebar section	Settled	已搞定	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4112	gt({})`	sidebar section	Settled	已搞定	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4147	gt`		Loading	加载中	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4149	gt`		Could not load older threads. Retry	无法加载更早的会话，点击重试	drop				dropped
+A2	apps/web/src/components/Sidebar.tsx	4150	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadChipHoverCard.tsx	92	gt`		On another machine, so this machine's agent can't read it. Remove it or switch back to send.	它在另一台机器上，本机的智能体读不到它。请移除它，或切回那台机器再发送。	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	101	gt`		Some threads could not be updated	部分会话未能更新	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	104	gt`		Check the connection and try again.	请检查连接并重试。	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	140	gt`		Rename group	重命名分组	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	142	gt`		Ungroup threads	取消分组	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	143	gt`		Add to group	添加到分组	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	178	<T>		Threads stay in their current lists.	会话会保留在当前列表中。	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	185	gt`		Group name	分组名称	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	187	gt`		Group name	分组名称	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	218	<T>		Cancel	取消	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	224	gt`		Save	保存	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	226	gt`		Add to group	添加到分组	drop				dropped
+A2	apps/web/src/components/ThreadGroupDialog.tsx	227	gt`		Create group	创建分组	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	273	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	297	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	321	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	345	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	379	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	389	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	399	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	409	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	430	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} open"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	433	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} #{number} - Open"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	439	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} draft"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	442	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} #{number} - Draft"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	448	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} closed"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	451	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} #{number} - Closed"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	457	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} merged"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	460	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"" })} #{number} - Merged"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	500	msg`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"", }, )} #{number}, status pending"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	714	<T>		+{} more		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	734	<T>		+{} more in Linked items		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	770	gt`		Issue {key}: {title}, {state}	议题 {key}：{title}，{state}	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	771	gt`		Issue {key}: {title}	issue {key}：{title}	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	772	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	882	<T>		stack	堆叠	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	884	<T>		chain	链	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	964	msg`		{tooltipLead}: {title}	{tooltipLead}：{title}	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1044	msg()		Terminal process running	终端进程正在运行	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1074	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1127	gt`		Worktree: {path} ({branch})	工作树：{path}（{branch}）	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1128	gt`		Worktree: {path}	工作树：{path}	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1291	gt`		"{}, { mr: ""MR"", cr: ""change request"", other: ""PR"", }, )} #{number}, status pending"		drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1318	gt({})`	machine location	Remote	远程	drop				dropped
+A2	apps/web/src/components/ThreadStatusIndicators.tsx	1350	gt({})`	machine location	Remote	远程	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	77	gt`		Toggle main sidebar	切换主侧边栏	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	139	gt`		Go back	后退	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	139	gt`		Go forward	前进	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	177	gt`		T3 Code home	T3 Code 首页	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	280	<T>		Back	返回	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	288	gt`		Settings	设置	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	294	gt`		Pull requests	PR	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	301	gt({})`	sidebar link to the list of issues	Issues	问题	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarChrome.tsx	308	gt`		Usage	用量	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarDraftBlock.tsx	175	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarDraftBlock.tsx	184	gt`		Unsent draft	未发送的草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarDraftBlock.tsx	260	gt`		Discard draft	丢弃草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarDraftBlock.tsx	269	<T>		Discard draft	丢弃草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	46	gt`		Dropping folders needs the desktop app	拖入文件夹需要使用桌面应用	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	47	gt`		Browsers do not share folder paths. Use Add project to choose a folder.	浏览器不提供文件夹路径，请使用“添加项目”选择文件夹。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	57	gt`		This computer's server is not connected yet	尚未连接本机的服务器	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	58	gt`		Try again when it connects.	请在连接后重试。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	80	gt`		"Could not add ""{name}"""	无法添加“{name}”	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	81	gt`		T3 Code could not read the folder's path.	T3 Code 无法读取文件夹路径。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	119	gt`		Only folders can be added as projects	只能将文件夹添加为项目	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	120	gt`		Drop files on a thread to attach them.	将文件拖入会话即可添加附件。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	134	gt`		Dropping folders needs the desktop app	拖入文件夹需要使用桌面应用	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarFolderDrop.tsx	135	gt`		Drop folders to add projects	拖入文件夹以添加项目	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	100	gt`		Dismiss notice	关闭通知	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	122	<T>		Dismiss notice	关闭通知	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	126	<T>		Until it clears	直到恢复正常	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	130	<T>		For 1 hour	1 小时	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	133	<T>		Until tomorrow	直到明天	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	149	gt`		{count} machines need attention	{count} 台机器需要处理	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	152	gt`		{count} machines are low on memory	{count} 台机器内存不足	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	154	gt`		{count} machines are almost out of disk space	{count} 台机器的磁盘空间快用完了	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	156	gt`		{count} machines are overloaded	{count} 台机器负载过高	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	163	gt`		Low on memory	内存不足	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	163	gt`		{name} is low on memory	{name} 内存不足	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	166	gt`		Almost out of disk space	磁盘空间即将用尽	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	167	gt`		{name} is almost out of disk space	{name} 的磁盘空间即将用尽	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	170	gt`		Machine overloaded	机器负载过高	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	170	gt`		{name} is overloaded	{name} 负载过高	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	178	gt`		Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.	系统释放内存时智能体会反复等待，因此可能停止响应。停止占用最多的智能体可以帮助其余智能体。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	181	gt`		Agents fail once the disk is full. Remove worktrees you no longer need.	磁盘满后智能体会失败。请删除不再需要的工作树。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	182	gt`		{free} left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.	T3 Code 存放数据和工作树的位置还剩 {free}。空间用尽后智能体会失败。请删除不再需要的工作树。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	184	gt`		Work waits for a free CPU most of the time, so agents and builds run slowly.	大部分时间工作都在等待空闲的 CPU，因此智能体和构建运行缓慢。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	186	gt`		Work waits on disk reads and writes most of the time, so agents run slowly.	大部分时间工作都在等待磁盘读写，因此智能体运行缓慢。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	260	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	282	gt`		{agent} (shared)	{agent}（共享）	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	310	<T>		Force stop	强制停止	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx	310	<T>		Force stopping...	正在强制停止…	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	27	msg({})`	project folder status, read after its name	, needs you	，需要你处理	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	28	msg({})`	project folder status, read after its name	, failed	，失败	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	29	msg({})`	project folder status, read after its name	, done	，已完成	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	30	msg({})`	project folder status, read after its name	, working	，运行中	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	142	gt`		New thread in {project}	在 {project} 中新建会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx	148	<T>		New thread in {}	在 {project} 中新建会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	154	gt`		Add project	添加项目	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	155	gt`		All projects	所有项目	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	246	gt`		Projects: {projects}	项目：{projects}	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	249	gt`		Projects	项目	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	295	gt`		Search projects	搜索项目	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	296	gt`		Search projects...	搜索项目…	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	335	<T>		No matching projects.	没有匹配的项目。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx	425	gt`		Project settings for {project}	{project} 的项目设置	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	327	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	370	gt`		Group actions for {name}	分组「{name}」的操作	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	393	<T>		New thread in group	在分组中新建会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	416	<T>		New thread in group	在分组中新建会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	423	<T>		Pin group	置顶分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	423	<T>		Unpin group	取消置顶分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	428	<T>		Reopen group	重新打开分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	428	<T>		Settle group	完成分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	433	<T>		Wake group	唤醒分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	443	<T>		Snooze group	稍后提醒我处理此分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	471	<T>		Custom…	自定义…	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	479	<T>		Rename group	重命名分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadGroup.tsx	483	<T>		Ungroup threads	取消分组	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	59	gt`		New thread ({shortcut})	新建会话（{shortcut}）	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	60	gt`		New thread	新建会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	73	gt({})`	search field placeholder	Search	搜索	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	74	gt`		Search threads	搜索会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	90	gt`		Recent searches	最近搜索	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	108	gt`		Clear search history	清除搜索记录	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	119	gt`		Clear thread search	清除会话搜索	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	132	gt`		New thread	新建会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	139	gt`		New thread in current project: Shift+click ({shortcut})	在当前项目中新建会话：Shift+点击（{shortcut}）	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHeader.tsx	140	gt`		New thread in current project: Shift+click	在当前项目中新建会话：Shift+单击	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHostPressure.tsx	31	gt`		Using {usage} while this machine is low on memory. Stopping it helps the rest.	这台机器内存不足，此智能体占用了 {usage}。停止它可以帮助其余智能体。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadHostPressure.tsx	32	gt`		Using {usage} while this machine is overloaded. Stopping it helps the rest.	这台机器负载过高，而它占用了 {usage}。停止它可以帮助其余智能体。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	179	msg({})`	relative time	now	现在	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	188	<T>		Waiting to sync with its environment	正在等待与其环境同步	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	192	<T>		Pending	未开始	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	239	msg`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	407	<T>		You're currently checked out on another branch.	你当前检出的是另一个分支。	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	437	<T>		Handed off from {}		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	464	gt`		Usage limit reached	已达到用量上限	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	465	gt`		Error occurred	发生错误	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	496	gt`		Snooze thread	稍后处理	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	506	<T>		Snooze thread	稍后处理	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	534	<T>		Custom…	自定义…	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	631	<T>		Pin	置顶	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	637	<T>		Unpin	取消置顶	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	643	<T>		Settle	收尾	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	649	<T>		Un-settle	恢复会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	655	<T>		Wake	唤醒	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	782	gt`		Thread title	会话标题	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	941	gt`		Setting up	正在设置	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	943	gt({})`	thread status: working on a goal	Goal	目标	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	944	gt({})`	thread status	Working	工作中	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	950	gt({})`	thread status	Waiting	等待中	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	956	gt({})`	thread status: needs approval	Approval	待批准	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	962	gt({})`	thread status: needs user input	Input	输入框	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	968	gt({})`	thread status: guest request	Request	待响应	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	974	gt({})`	thread status: usage limited	Limited	受限	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	980	gt({})`	thread status	Failed	失败	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	986	gt({})`	thread status: woke from snooze	Woke	已唤醒	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	992	gt({})`	thread status	Done	完成	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1002	gt`		Connecting	正在连接	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1004	gt`		Reconnecting	正在重新连接	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1005	gt`		Offline	离线	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1237	gt`		Pending	未开始	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1366	gt`		Unsent draft	未发送的草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1373	<T>		Unsent draft	未发送的草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1388	gt`		Unpin thread	取消置顶会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1395	<T>		Unpin thread	取消置顶会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1410	gt`		Pinned	已置顶	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1488	gt`		{}, { one: part		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1522	gt`		Dismiss Woke notification	忽略已唤醒通知	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1535	<T>		Dismiss Woke notification	忽略已唤醒通知	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1646	<T>		Regenerating title	正在重新生成标题	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1892	<T>		Regenerating title	正在重新生成标题	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1936	gt`		Dismiss Woke notification	忽略已唤醒通知	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1942	<T>		Woke	已唤醒	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1948	<T>		Dismiss Woke notification	忽略已唤醒通知	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	1980	gt`		Wake thread now	立即唤醒会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2000	gt`		Un-settle thread	恢复会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2012	<T>		Un-settle thread	恢复会话	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2043	gt`		Settle thread	搞定	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2051	<T>		Settle thread	搞定	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2189	gt`		Discard draft	丢弃草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2196	<T>		Discard draft	丢弃草稿	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2218	gt`		Settle thread	搞定	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2226	<T>		Settle thread	搞定	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadRow.tsx	2231	<T>		Settle	收尾	drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadUndoNotice.tsx	18	msg`		"{}, { ""=1"": ""Settled,"", other: part"		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadUndoNotice.tsx	26	msg`		"{}, { ""=1"": ""Snoozed,"", other: part"		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadUndoNotice.tsx	34	msg`		"{}, { ""=1"": ""Unpinned,"", other: part"		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadUndoNotice.tsx	42	msg`		"{}, { ""=1"": ""Archived,"", other: part"		drop				dropped
+A2	apps/web/src/components/sidebar/SidebarThreadUndoNotice.tsx	50	msg`		"{}, { ""=1"": ""Discarded,"", other: part"		drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	61	msg({})`	submenu of things to copy	Copy	复制	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	69	msg({})`	copy the file path	Path	路径	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	78	msg({})`	copy the git branch name	Branch	分支	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	89	msg()		Project settings	项目设置	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	96	msg()		Discard draft	丢弃草稿	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	217	msg()		Add to group…	添加到分组…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	217	msg()		Move to group…	移至分组…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	223	msg()		Add to group	添加到分组	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	223	msg()		Move to group	移至分组	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	232	msg()		New group…	新建分组…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	239	msg()		Remove from group	从分组中移除	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	282	msg()		Custom…	自定义…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	294	msg()		Thread ID	会话 ID	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	297	msg({})`	copy a link to the thread	Thread link	会话链接	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	304	msg({})`	copy the git branch name	Branch	分支	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	312	msg({})`	copy the file path	Path	路径	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	381	msg({})`	verb, unpin the thread	Unpin	取消置顶	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	383	msg({})`	verb, pin the thread	Pin	置顶	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	391	msg({})`	verb, wake a snoozed thread	Wake	唤醒	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	395	msg({})`	verb, snooze the thread	Snooze	稍后处理	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	406	msg({})`	verb, un-settle the thread	Un-settle	恢复会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	410	msg({})`	verb, settle the thread	Settle	收尾	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	415	msg()		Mark unread	标为未读	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	423	msg()		Add to group…	添加到分组…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	423	msg()		Move to group…	移至分组…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	426	msg()		Remove from group	从分组中移除	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	434	msg()		Move to project…	移至项目…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	443	msg()		Turn into project	转换为项目	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	454	msg()		Continue on another machine…	在另一台机器上继续…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	461	msg()		Share with guest…	与访客共享…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	469	msg()		Rename…	重命名…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	477	msg()		Regenerating…	正在重新生成…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	478	msg()		Regenerate title	重新生成标题	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	486	msg({})`	submenu, organize the thread	Organize	整理	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	497	msg()		Return to main window	返回主窗口	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	498	msg()		Pop out into window	弹出到独立窗口	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	505	msg({})`	submenu, move or share the thread	Hand off	移交	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	511	msg({})`	submenu of things to copy	Copy	复制	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	518	msg({})`	verb, archive the thread	Archive	归档	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	524	msg({})`	verb, delete the thread	Delete…	删除…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	525	msg({})`	verb, delete the thread	Delete	删除	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	544	msg()		Return to main window	返回主窗口	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	550	msg()		Find in thread	在会话中查找	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	556	msg()		Pop out into window	弹出到独立窗口	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	565	msg`		New thread on {branch}	在 {branch} 分支新建会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	573	msg()		Unpin thread	取消置顶会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	574	msg()		Pin thread	置顶会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	582	msg()		Un-settle thread	恢复会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	585	msg()		Settle thread	搞定	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	591	msg()		Wake thread	唤醒会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	594	msg({})`	verb, snooze the thread	Snooze	稍后处理	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	606	msg()		Rename thread	重命名会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	616	msg()		Regenerating…	正在重新生成…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	617	msg()		Regenerate title	重新生成标题	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	624	msg()		Mark unread	标为未读	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	627	msg()		Share with guest	与访客共享	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	633	msg()		Move to project…	移至项目…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	643	msg()		Continue on another machine…	在另一台机器上继续…	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	654	msg()		Turn into project	转换为项目	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	664	msg()		Auto-settle behavior	自动标为已搞定	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	669	msg()		Follow settings	跟随设置	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	674	msg({})`	auto-settle never	Never	从不	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	683	msg({})`	submenu of things to copy	Copy	复制	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	688	msg()		Project settings	项目设置	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	691	msg()		Archive thread	归档会话	drop				dropped
+A2	apps/web/src/components/threadActionMenu.logic.ts	698	msg({})`	verb, delete the thread	Delete	删除	drop				dropped
+A2	apps/web/src/sidebarProjectGrouping.ts	21	msg({})`	sidebar project grouping mode	Group by repository	按仓库分组	drop				dropped
+A2	apps/web/src/sidebarProjectGrouping.ts	22	msg({})`	sidebar project grouping mode	Group by repository path	按仓库路径分组	drop				dropped
+A2	apps/web/src/sidebarProjectGrouping.ts	23	msg({})`	sidebar project grouping mode	Keep separate	保持独立	drop				dropped
