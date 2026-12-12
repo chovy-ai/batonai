@@ -272,6 +272,7 @@
     var(--baton-primary) 12%,
     var(--baton-code-background)
   );
+  --baton-pr-merged: var(--color-violet-600);
 
   @variant dark {
     color-scheme: dark;
@@ -309,6 +310,7 @@
     --baton-sidebar-row-selected: var(--baton-muted);
     --baton-sidebar-stage-fade: var(--baton-card);
     --baton-diff-modified-icon: color-mix(in srgb, var(--baton-info-foreground) 65%, transparent);
+    --baton-pr-merged: var(--color-violet-400);
   }
 }
 

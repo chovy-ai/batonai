@@ -525,9 +525,85 @@ export { PopoverPopup, PopoverPopup as PopoverContent } from './components/popov
 export { PopoverTitle } from './components/popover/popover-title';
 export { PopoverTrigger } from './components/popover/popover-trigger';
 export {
+  PullRequestActorAvatar,
+  type PullRequestActorAvatarProps,
+} from './components/pull-request/pull-request-actor-avatar';
+export {
+  PullRequestChecksBadge,
+  type PullRequestChecksBadgeProps,
+} from './components/pull-request/pull-request-checks-badge';
+export {
+  PullRequestDiffStat,
+  type PullRequestDiffStatProps,
+} from './components/pull-request/pull-request-diff-stat';
+export {
+  PullRequestDisplayMenu,
+  type PullRequestDisplayMenuLabels,
+  type PullRequestDisplayMenuProps,
+} from './components/pull-request/pull-request-display-menu';
+export {
+  PullRequestFilterMenu,
+  type PullRequestFilterMenuLabels,
+  type PullRequestFilterMenuProps,
+} from './components/pull-request/pull-request-filter-menu';
+export {
+  type PullRequestFilterChoice,
+  PullRequestFilterSubmenu,
+  type PullRequestFilterSubmenuProps,
+} from './components/pull-request/pull-request-filter-submenu';
+export {
+  PullRequestLabelChip,
+  type PullRequestLabelChipProps,
+} from './components/pull-request/pull-request-label-chip';
+export {
+  PullRequestListEmpty,
+  type PullRequestListEmptyProps,
+} from './components/pull-request/pull-request-list-empty';
+export {
+  PullRequestListRow,
+  type PullRequestListRowItem,
+  type PullRequestListRowLabels,
+  type PullRequestListRowProps,
+} from './components/pull-request/pull-request-list-row';
+export {
+  PullRequestListSkeleton,
+  type PullRequestListSkeletonProps,
+} from './components/pull-request/pull-request-list-skeleton';
+export {
+  type PullRequestListGroupView,
+  PullRequestListView,
+  type PullRequestListViewProps,
+} from './components/pull-request/pull-request-list-view';
+export {
   PullRequestMarkdown,
   type PullRequestMarkdownProps,
 } from './components/pull-request/pull-request-markdown';
+export {
+  formatDiffCount,
+  formatRelativeTime,
+  normalizeLabelHexColor,
+  type PullRequestActorView,
+  type PullRequestChecksKind,
+  type PullRequestLabelView,
+  type PullRequestReviewKind,
+  type PullRequestStatusKind,
+} from './components/pull-request/pull-request-presentation';
+export {
+  PullRequestReviewBadge,
+  type PullRequestReviewBadgeProps,
+} from './components/pull-request/pull-request-review-badge';
+export {
+  PullRequestSearchField,
+  type PullRequestSearchFieldProps,
+} from './components/pull-request/pull-request-search-field';
+export {
+  PullRequestStatusIcon,
+  type PullRequestStatusIconProps,
+} from './components/pull-request/pull-request-status-icon';
+export {
+  PullRequestUnavailable,
+  type PullRequestUnavailableProps,
+} from './components/pull-request/pull-request-unavailable';
 export { Radio, Radio as RadioGroupItem } from './components/radio-group/radio';
 export { RadioGroup } from './components/radio-group/radio-group';
 export { RefreshIcon } from './components/refresh-icon/refresh-icon';

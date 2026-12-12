@@ -1,0 +1,84 @@
+const HEX_6_RE = /^[0-9a-f]{6}$/i;
+const HEX_3_RE = /^[0-9a-f]{3}$/i;
+
+export type PullRequestStatusKind = 'open' | 'closed' | 'merged';
+export type PullRequestChecksKind =
+  | 'none'
+  | 'pending'
+  | 'running'
+  | 'passed'
+  | 'failed'
+  | 'cancelled';
+export type PullRequestReviewKind = 'none' | 'pending' | 'approved' | 'changes_requested';
+
+export interface PullRequestLabelView {
+  readonly name: string;
+  readonly color?: string;
+  readonly description?: string;
+}
+
+export interface PullRequestActorView {
+  readonly login: string;
+  readonly avatarUrl?: string;
+  readonly htmlUrl?: string;
+}
+
+/** Normalizes a 3- or 6-character GitHub label hex code into a CSS hex color string. */
+export function normalizeLabelHexColor(raw?: string): string | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const trimmed = raw.trim();
+  const stripped = trimmed.startsWith('#') ? trimmed.slice(1) : trimmed;
+  if (HEX_6_RE.test(stripped)) {
+    return `#${stripped.toLowerCase()}`;
+  }
+  if (HEX_3_RE.test(stripped)) {
+    const [r, g, b] = stripped.toLowerCase();
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return undefined;
+}
+
+/** Formats large diff line counts compactly (e.g. 1.2k). */
+export function formatDiffCount(count: number): string {
+  const safe = Math.max(0, Math.round(count));
+  if (safe < 1000) {
+    return String(safe);
+  }
+  if (safe < 10_000) {
+    return `${(safe / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  }
+  return `${Math.round(safe / 1000)}k`;
+}
+
+/** Formats an ISO timestamp into a concise relative time string using Intl.RelativeTimeFormat. */
+export function formatRelativeTime(iso: string, locale = 'en-US', nowMs = Date.now()): string {
+  const timestamp = Date.parse(iso);
+  if (!Number.isFinite(timestamp)) {
+    return '';
+  }
+  const diffSeconds = Math.round((timestamp - nowMs) / 1000);
+  const absSeconds = Math.abs(diffSeconds);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'narrow' });
+  if (absSeconds < 60) {
+    return rtf.format(diffSeconds, 'second');
+  }
+  const diffMinutes = Math.round(diffSeconds / 60);
+  if (Math.abs(diffMinutes) < 60) {
+    return rtf.format(diffMinutes, 'minute');
+  }
+  const diffHours = Math.round(diffMinutes / 60);
+  if (Math.abs(diffHours) < 24) {
+    return rtf.format(diffHours, 'hour');
+  }
+  const diffDays = Math.round(diffHours / 24);
+  if (Math.abs(diffDays) < 30) {
+    return rtf.format(diffDays, 'day');
+  }
+  const diffMonths = Math.round(diffDays / 30);
+  if (Math.abs(diffMonths) < 12) {
+    return rtf.format(diffMonths, 'month');
+  }
+  return rtf.format(Math.round(diffDays / 365), 'year');
+}
