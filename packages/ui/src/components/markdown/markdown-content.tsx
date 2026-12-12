@@ -11,6 +11,7 @@ export interface MarkdownContentProps {
   readonly text: string;
   readonly copyLabel?: string;
   readonly copiedLabel?: string;
+  readonly wrapLabel?: string;
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
   readonly className?: string;
@@ -31,6 +32,7 @@ export const MarkdownContent = memo(function MarkdownContent({
   text,
   copyLabel,
   copiedLabel,
+  wrapLabel,
   onOpenLink,
   onPreviewImage,
   className,
@@ -66,11 +68,12 @@ export const MarkdownContent = memo(function MarkdownContent({
               language={match?.[1]}
               copyLabel={copyLabel}
               copiedLabel={copiedLabel}
+              wrapLabel={wrapLabel}
             />
           );
         }
         return (
-          <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
+          <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-xs text-foreground dark:bg-input/40">
             {children}
           </code>
         );
@@ -101,30 +104,30 @@ export const MarkdownContent = memo(function MarkdownContent({
       },
       table({ children }) {
         return (
-          <div className="my-2 overflow-x-auto rounded-lg border border-border">
+          <div className="my-2.5 overflow-x-auto rounded-lg border border-border/70">
             <table className="w-full border-collapse text-left text-xs">{children}</table>
           </div>
         );
       },
       th({ children }) {
         return (
-          <th className="border-b border-border bg-muted/40 px-2.5 py-1.5 font-medium text-foreground">
+          <th className="border-b border-border/70 bg-secondary/70 px-3 py-1.5 font-medium text-foreground">
             {children}
           </th>
         );
       },
       td({ children }) {
-        return <td className="border-b border-border/60 px-2.5 py-1.5">{children}</td>;
+        return <td className="border-b border-border/50 px-3 py-1.5">{children}</td>;
       },
     }),
-    [copiedLabel, copyLabel],
+    [copiedLabel, copyLabel, wrapLabel],
   );
 
   return (
     <div
       data-slot="markdown-content"
       className={cn(
-        'min-w-0 space-y-2 text-sm leading-relaxed text-foreground [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_h1]:text-base [&_h1]:font-semibold [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-medium [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
+        'min-w-0 space-y-2.5 text-sm leading-relaxed text-foreground [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_h1]:text-base [&_h1]:font-semibold [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-medium [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
         className,
       )}
     >

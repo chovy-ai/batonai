@@ -17,9 +17,22 @@ export interface SessionEntryViewProps {
   readonly sessionKey: string;
   readonly entry: TimelineEntry;
   readonly highlighted: boolean;
+  readonly isLatest?: boolean;
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
   readonly onInspectSubagent?: (id: string) => void;
+  readonly onForkTurn?: (turnId: string) => void;
+}
+
+function formatShortTime(iso?: string): string | undefined {
+  if (!iso) {
+    return undefined;
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return undefined;
+  }
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 function mapWorkItem(
@@ -64,16 +77,17 @@ export const SessionEntryView = observer(function SessionEntryView({
   sessionKey,
   entry,
   highlighted,
+  isLatest = false,
   onOpenLink,
   onPreviewImage,
   onInspectSubagent,
+  onForkTurn,
 }: SessionEntryViewProps) {
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
 
-  const handleQuote = usePersistCallback((text: string) => {
-    sessionBase.setQuote(sessionKey, text);
-  });
+  const handleQuote = usePersistCallback((text: string) => sessionBase.setQuote(sessionKey, text));
+  const handleFork = usePersistCallback(() => onForkTurn?.(entry.turnId));
 
   if (entry.kind === 'user_message') {
     const attachments = entry.message.files.map((file) => ({
@@ -90,6 +104,10 @@ export const SessionEntryView = observer(function SessionEntryView({
         steered={entry.message.steered}
         steeredLabel={t('steered')}
         copyLabel={t('copy')}
+        copiedLabel={t('copied')}
+        expandLabel={t('showMore')}
+        collapseLabel={t('showLess')}
+        timestamp={formatShortTime(entry.message.createdAt)}
         highlighted={highlighted}
         onPreviewImage={onPreviewImage}
       />
@@ -97,15 +115,23 @@ export const SessionEntryView = observer(function SessionEntryView({
   }
 
   if (entry.kind === 'assistant_text') {
+    const turn = sessionBase
+      .session(sessionKey)
+      ?.turns.find((item) => item.turn.turnId === entry.turnId)?.turn;
     return (
       <AssistantMessageRow
         text={entry.item.text ?? ''}
         streaming={entry.item.status === 'in_progress'}
         highlighted={highlighted}
+        alwaysShowMeta={isLatest}
+        timestamp={formatShortTime(turn?.completedAt ?? turn?.startedAt)}
         copyLabel={t('copy')}
         copiedLabel={t('copied')}
         quoteLabel={t('quote')}
+        forkLabel={t('forkFromHere')}
+        wrapLabel={t('toggleWrap')}
         onQuote={handleQuote}
+        onFork={onForkTurn ? handleFork : undefined}
         onOpenLink={onOpenLink}
         onPreviewImage={onPreviewImage}
       />
@@ -114,10 +140,14 @@ export const SessionEntryView = observer(function SessionEntryView({
 
   if (entry.kind === 'work_group') {
     const mapped = entry.items.map((item) => mapWorkItem(item, (id) => sessionBase.fileUrl(id)));
+    const turn = sessionBase
+      .session(sessionKey)
+      ?.turns.find((item) => item.turn.turnId === entry.turnId)?.turn;
     return (
       <WorkActivityGroup
         summary={t('stepsCount', { count: mapped.length })}
         status={entry.status}
+        startedAt={turn?.startedAt}
         items={mapped}
         highlighted={highlighted}
         onPreviewImage={onPreviewImage}

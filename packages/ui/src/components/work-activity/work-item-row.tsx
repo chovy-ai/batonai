@@ -2,21 +2,17 @@ import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import {
   Brain,
-  CheckCircle2,
-  ChevronDown,
   ChevronRight,
-  Circle,
   CircleAlert,
   FileDiff,
   Image as ImageIcon,
-  ListTodo,
   Terminal,
   Wrench,
 } from '../../icons';
-import { Badge } from '../badge/badge';
-import { Image } from '../image/image';
+import { cn } from '../../lib/cn';
 import { Spinner } from '../spinner/spinner';
-import { type ParsedTodoItem, parseTodoWriteInput } from './todo-write-parser';
+import { parseTodoWriteInput } from './todo-write-parser';
+import { WorkItemDetail } from './work-item-detail';
 
 export interface WorkItemFileChange {
   readonly path: string;
@@ -52,108 +48,23 @@ export interface WorkItemRowProps {
 
 function renderItemIcon(item: WorkItemView) {
   if (item.status === 'in_progress') {
-    return <Spinner className="size-3.5 shrink-0 text-primary" />;
+    return <Spinner className="size-3.5 text-info" />;
   }
   if (item.status === 'failed') {
-    return <CircleAlert className="size-3.5 shrink-0 text-destructive" aria-hidden />;
+    return <CircleAlert className="size-3.5 text-tool-error-icon" aria-hidden />;
   }
   switch (item.kind) {
     case 'reasoning':
-      return <Brain className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+      return <Brain className="size-3.5 text-icon-muted" aria-hidden />;
     case 'command':
-      return <Terminal className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+      return <Terminal className="size-3.5 text-icon-muted" aria-hidden />;
     case 'file_change':
-      return <FileDiff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+      return <FileDiff className="size-3.5 text-icon-muted" aria-hidden />;
     case 'image':
-      return <ImageIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+      return <ImageIcon className="size-3.5 text-icon-muted" aria-hidden />;
     default:
-      return <Wrench className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+      return <Wrench className="size-3.5 text-icon-muted" aria-hidden />;
   }
-}
-
-function renderTodoChecklist(todos: readonly ParsedTodoItem[]) {
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-1 text-2xs font-medium text-muted-foreground">
-        <ListTodo className="size-3" aria-hidden />
-        <span>TodoWrite</span>
-      </div>
-      {todos.map((todo) => (
-        <div key={todo.content} className="flex items-center gap-1.5 text-xs">
-          {todo.status === 'completed' ? (
-            <CheckCircle2 className="size-3.5 shrink-0 text-success" aria-hidden />
-          ) : todo.status === 'in_progress' ? (
-            <Spinner className="size-3 shrink-0 text-primary" />
-          ) : (
-            <Circle className="size-3 shrink-0 text-muted-foreground" aria-hidden />
-          )}
-          <span className={todo.status === 'completed' ? 'text-muted-foreground line-through' : ''}>
-            {todo.content}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function renderFileChanges(changes: readonly WorkItemFileChange[]) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      {changes.map((change) => (
-        <div
-          key={`${change.kind}:${change.path}`}
-          className="rounded-md border border-border/70 p-2"
-        >
-          <div className="flex items-center gap-1.5 font-mono text-2xs">
-            <Badge variant="outline" size="sm">
-              {change.kind}
-            </Badge>
-            <span className="truncate">{change.path}</span>
-          </div>
-          {change.diff ? (
-            <pre className="mt-1.5 max-h-48 overflow-auto font-mono text-2xs text-muted-foreground">
-              <code>{change.diff}</code>
-            </pre>
-          ) : null}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function renderDetailBody(
-  item: WorkItemView,
-  todos: readonly ParsedTodoItem[] | undefined,
-  onPreview: () => void,
-) {
-  return (
-    <div className="flex flex-col gap-2 border-t border-border/60 px-2.5 py-2 text-xs">
-      {todos ? renderTodoChecklist(todos) : null}
-      {item.command ? (
-        <pre className="overflow-x-auto rounded-md bg-muted/60 px-2 py-1.5 font-mono text-2xs text-foreground">
-          <code>{item.command}</code>
-        </pre>
-      ) : null}
-      {item.output ? (
-        <pre className="max-h-56 overflow-auto rounded-md bg-muted/40 px-2 py-1.5 font-mono text-2xs text-muted-foreground">
-          <code>{item.output}</code>
-        </pre>
-      ) : null}
-      {item.text ? (
-        <div className="whitespace-pre-wrap text-xs text-muted-foreground">{item.text}</div>
-      ) : null}
-      {item.changes?.length ? renderFileChanges(item.changes) : null}
-      {item.imageUrl ? (
-        <button type="button" onClick={onPreview} className="self-start">
-          <Image
-            src={item.imageUrl}
-            alt={item.title}
-            className="max-h-48 rounded-md border border-border object-contain"
-          />
-        </button>
-      ) : null}
-    </div>
-  );
 }
 
 export const WorkItemRow = memo(function WorkItemRow({ item, onPreviewImage }: WorkItemRowProps) {
@@ -171,30 +82,54 @@ export const WorkItemRow = memo(function WorkItemRow({ item, onPreviewImage }: W
   const hasDetail = Boolean(
     item.text || item.command || item.output || item.changes?.length || item.imageUrl || todos,
   );
+  const isRunning = item.status === 'in_progress';
 
   return (
-    <div data-slot="work-item-row" className="rounded-lg border border-border/70 bg-background/60">
+    <div data-slot="work-item-row" className="min-w-0">
       <button
         type="button"
+        disabled={!hasDetail}
         onClick={hasDetail ? toggleExpanded : undefined}
-        className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-foreground"
+        className={cn(
+          'group/row flex min-h-6 w-full items-center gap-1.5 rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors',
+          hasDetail && 'cursor-pointer hover:bg-accent/40',
+        )}
       >
-        {renderItemIcon(item)}
-        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+        <span className="flex size-6 shrink-0 items-center justify-center">
+          {renderItemIcon(item)}
+        </span>
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate text-secondary-label',
+            hasDetail && 'group-hover/row:text-foreground',
+            isRunning && 'live-tool-shine',
+          )}
+        >
+          {item.title}
+        </span>
         {item.exitCode !== undefined ? (
-          <Badge variant={item.exitCode === 0 ? 'secondary' : 'error'} size="sm">
+          <span
+            className={cn(
+              'shrink-0 font-mono text-2xs tabular-nums',
+              item.exitCode === 0 ? 'text-muted-foreground' : 'text-error-foreground',
+            )}
+          >
             {`exit ${item.exitCode}`}
-          </Badge>
+          </span>
         ) : null}
         {hasDetail ? (
-          expanded ? (
-            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          ) : (
-            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          )
+          <ChevronRight
+            aria-hidden
+            className={cn(
+              'size-3.5 shrink-0 text-muted-foreground/60 transition-transform',
+              expanded && 'rotate-90',
+            )}
+          />
         ) : null}
       </button>
-      {expanded && hasDetail ? renderDetailBody(item, todos, handlePreview) : null}
+      {expanded && hasDetail ? (
+        <WorkItemDetail item={item} todos={todos} onPreview={handlePreview} />
+      ) : null}
     </div>
   );
 });

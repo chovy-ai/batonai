@@ -19,22 +19,24 @@ export const SystemEventRow = memo(function SystemEventRow({
     <div
       data-slot="system-event-row"
       className={cn(
-        'flex items-start gap-2 rounded-xl border px-3 py-2 text-xs',
-        kind === 'error'
-          ? 'border-destructive/40 bg-destructive/8 text-destructive'
-          : 'border-border bg-muted/40 text-muted-foreground',
-        highlighted && 'ring-2 ring-ring',
+        'flex min-w-0 items-center gap-2 py-2 text-2xs text-muted-foreground',
+        kind === 'error' && 'text-destructive',
+        highlighted && 'rounded-md bg-accent/40 px-2 ring-1 ring-ring',
       )}
     >
-      {kind === 'error' ? (
-        <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-      ) : (
-        <Sparkles className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-medium">{title}</span>
-        {detail ? <span className="whitespace-pre-wrap text-2xs opacity-90">{detail}</span> : null}
-      </div>
+      <span aria-hidden className="h-px flex-1 bg-border/70" />
+      <span className="flex min-w-0 flex-wrap items-center justify-center gap-1.5 rounded-full px-2 py-0.5 text-center">
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          {kind === 'error' ? (
+            <CircleAlert className="size-3 shrink-0" aria-hidden />
+          ) : (
+            <Sparkles className="size-3 shrink-0" aria-hidden />
+          )}
+          <span>{title}</span>
+        </span>
+        {detail ? <span className="max-w-96 truncate opacity-75">{`·\u00a0${detail}`}</span> : null}
+      </span>
+      <span aria-hidden className="h-px flex-1 bg-border/70" />
     </div>
   );
 });

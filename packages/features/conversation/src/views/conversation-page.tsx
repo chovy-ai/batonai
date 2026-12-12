@@ -83,8 +83,8 @@ export const ConversationPage = observer(function ConversationPage({
     [model.cwd, projects],
   );
   const handleRename = usePersistCallback((title: string) => void conversation.rename(title));
-  const handleFork = usePersistCallback(() => {
-    void conversation.fork().then((forked) => {
+  const handleFork = usePersistCallback((turnId?: string) => {
+    void conversation.fork(turnId).then((forked) => {
       if (forked) {
         onNavigateConversation(forked.conversationId);
       }
@@ -107,28 +107,28 @@ export const ConversationPage = observer(function ConversationPage({
 
   const sessionKey = model.sessionKey;
   const renderEntry = useMemo(
-    () => (entry: Parameters<typeof SessionEntryView>[0]['entry'], highlighted: boolean) => {
-      if (!sessionKey) {
-        return null;
-      }
-      return (
-        <SessionEntryView
-          key={entry.id}
-          sessionKey={sessionKey}
-          entry={entry}
-          highlighted={highlighted}
-          onPreviewImage={handlePreviewImage}
-          onInspectSubagent={onOpenSubtasksPanel}
-        />
-      );
-    },
+    () =>
+      (
+        entry: Parameters<typeof SessionEntryView>[0]['entry'],
+        highlighted: boolean,
+        isLatest: boolean,
+      ) =>
+        sessionKey ? (
+          <SessionEntryView
+            key={entry.id}
+            sessionKey={sessionKey}
+            entry={entry}
+            highlighted={highlighted}
+            isLatest={isLatest}
+            onPreviewImage={handlePreviewImage}
+            onInspectSubagent={onOpenSubtasksPanel}
+            onForkTurn={handleFork}
+          />
+        ) : null,
     [onOpenSubtasksPanel, sessionKey],
   );
-
   const isConversation = model.mode === 'conversation' && Boolean(sessionKey);
-  const breadcrumbProject =
-    activeProject?.title ??
-    (model.cwd ? model.cwd.split(/[\\/]/).filter(Boolean).pop() : undefined);
+  const breadcrumbProject = activeProject?.title ?? model.cwd?.split(/[\\/]/).filter(Boolean).pop();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">

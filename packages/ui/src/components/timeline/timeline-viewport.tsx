@@ -76,7 +76,7 @@ export const TimelineViewport = memo(function TimelineViewport({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6"
       >
         <div className="mx-auto flex w-full max-w-(--baton-chat-content-max-width) flex-col gap-4">
           {hasOlder && onLoadOlder ? (
@@ -94,13 +94,13 @@ export const TimelineViewport = memo(function TimelineViewport({
       {showJumpButton ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
           <Button
-            variant="secondary"
-            size="xs"
+            variant="outline"
+            size="icon-sm"
+            aria-label={labels.jumpToBottom}
             onClick={handleJumpToBottom}
-            className="pointer-events-auto rounded-full shadow-sm"
+            className="pointer-events-auto size-8 rounded-full border-border/80 bg-card text-foreground shadow-sm hover:bg-accent dark:bg-surface-raised"
           >
-            <ArrowDown className="size-3.5" aria-hidden />
-            <span>{labels.jumpToBottom}</span>
+            <ArrowDown className="size-4" aria-hidden />
           </Button>
         </div>
       ) : null}

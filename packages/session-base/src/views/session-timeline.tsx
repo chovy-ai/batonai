@@ -8,7 +8,11 @@ import { sessionBaseMessages } from './session-base-i18n';
 
 export interface SessionTimelineProps {
   readonly sessionKey: string;
-  readonly renderEntry: (entry: TimelineEntry, highlighted: boolean) => ReactNode;
+  readonly renderEntry: (
+    entry: TimelineEntry,
+    highlighted: boolean,
+    isLatest: boolean,
+  ) => ReactNode;
   readonly emptyState?: ReactNode;
 }
 
@@ -78,6 +82,7 @@ export const SessionTimeline = observer(function SessionTimeline({
   const entries = model.timelineEntries;
   const activeMatchId = model.findMatchIds[model.activeFindIndex];
   const lastEntry = entries.at(-1);
+  const lastAssistantId = [...entries].reverse().find((item) => item.kind === 'assistant_text')?.id;
   const autoFollowKey = `${entries.length}:${lastEntry?.id ?? ''}:${
     lastEntry?.kind === 'assistant_text' ? (lastEntry.item.text?.length ?? 0) : 0
   }`;
@@ -104,7 +109,9 @@ export const SessionTimeline = observer(function SessionTimeline({
       >
         {entries.length === 0 && emptyState
           ? emptyState
-          : entries.map((entry) => renderEntry(entry, activeMatchId === entry.id))}
+          : entries.map((entry) =>
+              renderEntry(entry, activeMatchId === entry.id, entry.id === lastAssistantId),
+            )}
       </TimelineViewport>
     </div>
   );
