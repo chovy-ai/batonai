@@ -1,4 +1,5 @@
 @custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:not([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   --baton-app-scrollbar-width: 6px;
@@ -123,6 +124,13 @@
     color-mix(in srgb, var(--baton-popover) var(--baton-glass-opacity), transparent)
   );
   --baton-dropdown-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
+  --baton-alert-glass-tint: transparent;
+  --baton-alert-glass-bg:
+    linear-gradient(
+      color-mix(in srgb, var(--baton-alert-glass-tint) 4%, transparent),
+      color-mix(in srgb, var(--baton-alert-glass-tint) 4%, transparent)
+    ),
+    color-mix(in srgb, var(--baton-background) var(--baton-glass-opacity), transparent);
   --baton-topbar-scroll-fade-mask:
     linear-gradient(
       to bottom,

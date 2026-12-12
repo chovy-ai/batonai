@@ -206,6 +206,5 @@ export {
   ZoomOut,
 } from 'lucide-react';
 export { AntigravityLogo } from './icons/antigravity-logo';
-export { BatonMark } from './icons/baton-mark';
 export { ClaudeLogo } from './icons/claude-logo';
 export { OpenAIBlossom } from './icons/openai-blossom';

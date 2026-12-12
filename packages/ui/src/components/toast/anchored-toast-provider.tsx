@@ -15,7 +15,7 @@ const AnchoredToastList = memo(function AnchoredToastList() {
           <Toast.Positioner key={toast.id} toast={toast} sideOffset={6}>
             <Toast.Root
               toast={toast}
-              className="rounded-md border bg-popover px-2.5 py-1 text-xs text-popover-foreground shadow-md shadow-scrim/25"
+              className="dropdown-glass rounded-md px-2.5 py-1 text-xs text-popover-foreground shadow-xl shadow-scrim/25"
             >
               <Toast.Title>{toast.title}</Toast.Title>
             </Toast.Root>

@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronUp, Shield, ShieldAlert, Sparkles } from '../../icons';
+import { ChevronUp, Lock, ShieldCheck, ShieldOff } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Menu } from '../menu/menu';
 import { MenuPopup } from '../menu/menu-popup';
@@ -41,12 +41,12 @@ export interface PermissionModePickerProps {
 
 function renderModeIcon(mode: PermissionModeChoice) {
   if (mode === 'auto') {
-    return <Sparkles className="size-3.5 shrink-0" aria-hidden />;
+    return <ShieldCheck className="size-3.5 shrink-0" aria-hidden />;
   }
   if (mode === 'full_access') {
-    return <ShieldAlert className="size-3.5 shrink-0" aria-hidden />;
+    return <ShieldOff className="size-3.5 shrink-0" aria-hidden />;
   }
-  return <Shield className="size-3.5 shrink-0" aria-hidden />;
+  return <Lock className="size-3.5 shrink-0" aria-hidden />;
 }
 
 export const PermissionModePicker = memo(function PermissionModePicker({

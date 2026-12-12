@@ -1,6 +1,6 @@
 /* The toolbar is part of the canvas frame around the inset content page. */
 .sb-bar[data-testid="sb-preview-toolbar"] {
-  background: var(--baton-surface-canvas);
+  background: var(--baton-background);
   box-shadow: none;
 }
 
@@ -9,58 +9,52 @@
   display: none;
 }
 
-/*
- * Toolbar buttons follow the shared ghost Button at 28px (design.md「圆角与阴影」):
- * 6px radius, fill change on hover, 1px press offset and a 2px focus ring.
- * Debug tools use muted text. The theme entry uses full-contrast text.
- * The `.sb-bar` prefix outranks Storybook's own `.sb-bar` button rules.
- */
+/* Toolbar buttons align with compact ghost controls: 6px radius, muted icon/text, accent hover. */
 .sb-bar[data-testid="sb-preview-toolbar"] button {
   border-radius: var(--baton-radius-md);
-  color: var(--baton-text-muted);
-  font-family: var(--baton-font-sans);
-  font-size: var(--baton-type-label);
-  line-height: var(--baton-leading-caption);
+  color: var(--baton-muted-foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 /* Storybook marks toolbars with a selected global as active; that tint is dropped. */
 .sb-bar[data-testid="sb-preview-toolbar"] button[aria-label^="theme "] {
   background: transparent;
-  color: var(--baton-text-default);
+  color: var(--baton-foreground);
 }
 
-/* surface-muted is nearly identical to the canvas, so hover uses the secondary fill. */
 .sb-bar[data-testid="sb-preview-toolbar"] button:is(:hover, :active) {
-  background: var(--baton-secondary-fill);
-  color: var(--baton-text-default);
+  background: var(--baton-accent);
+  color: var(--baton-foreground);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .sb-bar[data-testid="sb-preview-toolbar"] button:active:not(:disabled) {
-    translate: 0 1px;
+    scale: 0.97;
   }
 }
 
-/* Open menus and enabled tools are active states, so they use the selection colors. */
 .sb-bar[data-testid="sb-preview-toolbar"] button:is([aria-expanded="true"], [aria-checked="true"]) {
-  background: var(--baton-selection-fill);
-  color: var(--baton-text-default);
+  background: var(--baton-accent);
+  color: var(--baton-accent-foreground);
 }
 
 .sb-bar[data-testid="sb-preview-toolbar"]
   button:is([aria-expanded="true"], [aria-checked="true"]):hover {
-  background: var(--baton-selection-hover-fill);
+  background: var(--baton-accent);
 }
 
 .sb-bar[data-testid="sb-preview-toolbar"] button:focus-visible {
-  outline: 2px solid var(--baton-focus-ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--baton-ring);
+  outline-offset: -2px;
 }
 
 /* The toolbar renders its menus in a portal outside the bar. */
 div:has(> [role="listbox"]) {
-  background: var(--baton-surface-panel);
-  color: var(--baton-text-panel);
+  background: var(--baton-popover);
+  color: var(--baton-popover-foreground);
 }
 
 [role="listbox"] [role="option"] {
@@ -68,20 +62,20 @@ div:has(> [role="listbox"]) {
 }
 
 [role="listbox"] [role="option"]:hover {
-  background: var(--baton-surface-muted);
-  color: var(--baton-text-panel);
+  background: var(--baton-muted);
+  color: var(--baton-popover-foreground);
 }
 
 [role="listbox"] [role="option"][aria-selected="true"] {
-  background: var(--baton-selection-fill);
-  color: var(--baton-text-panel);
+  background: var(--baton-accent);
+  color: var(--baton-accent-foreground);
 }
 
 [role="listbox"] [role="option"][aria-selected="true"]:hover {
-  background: var(--baton-selection-hover-fill);
+  background: var(--baton-accent);
 }
 
 [role="listbox"] [role="option"]:focus-visible {
-  outline: 2px solid var(--baton-focus-ring);
+  outline: 2px solid var(--baton-ring);
   outline-offset: -2px;
 }

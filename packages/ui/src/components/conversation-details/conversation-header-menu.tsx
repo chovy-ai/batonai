@@ -5,10 +5,10 @@ import {
   ArchiveRestore,
   Copy,
   GitFork,
+  Minimize2,
   Pencil,
   Pin,
   PinOff,
-  Sparkles,
   Trash2,
 } from '../../icons';
 import { Menu } from '../menu/menu';
@@ -163,7 +163,7 @@ export const ConversationHeaderMenu = memo(function ConversationHeaderMenu(
             <span>{labels.fork}</span>
           </MenuItem>
           <MenuItem onClick={props.onCompact}>
-            <Sparkles className="size-3.5" />
+            <Minimize2 className="size-3.5" />
             <span>{labels.compact}</span>
           </MenuItem>
           {renderCopySubmenu(props.cwd, props.conversationId, labels, handleCopyPath, handleCopyId)}

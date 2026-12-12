@@ -56,6 +56,7 @@ export interface ConversationHeaderProps {
   readonly detailsPresentation?: DetailsPanelPresentation;
   readonly detailsPopoverHandle?: ReturnType<typeof PopoverCreateHandle>;
   readonly showDetailsControl?: boolean;
+  readonly showRightPanelControl?: boolean;
   readonly rightPanelOpen: boolean;
   readonly rightPanelMaximized?: boolean;
   readonly leadingSlot?: ReactNode;

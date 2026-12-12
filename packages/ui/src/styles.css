@@ -223,13 +223,43 @@
 
 @utility dropdown-glass {
   background: var(--baton-dropdown-glass-bg);
-  -webkit-backdrop-filter: blur(var(--baton-glass-blur));
-  backdrop-filter: blur(var(--baton-glass-blur));
+  -webkit-backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
+  backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
   border: 1px solid var(--baton-dropdown-glass-border);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     background: var(--baton-popover);
   }
+}
+
+@utility alert-glass {
+  background: var(--baton-alert-glass-bg);
+  -webkit-backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
+  backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
+
+  &[data-variant="error"] {
+    --baton-alert-glass-tint: var(--baton-destructive);
+  }
+
+  &[data-variant="info"] {
+    --baton-alert-glass-tint: var(--baton-info);
+  }
+
+  &[data-variant="success"] {
+    --baton-alert-glass-tint: var(--baton-success);
+  }
+
+  &[data-variant="warning"] {
+    --baton-alert-glass-tint: var(--baton-warning);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--baton-background);
+  }
+}
+
+@utility scrollbar-gutter-both {
+  scrollbar-gutter: stable both-edges;
 }
 
 @utility topbar-scroll-fade {
@@ -355,6 +385,7 @@
 
 @utility surface-grain {
   background-image: var(--baton-surface-grain);
+  background-repeat: repeat;
   background-size: var(--baton-surface-grain-size);
 }
 
@@ -384,6 +415,15 @@
   }
   body {
     @apply text-foreground relative;
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    background-image: var(--baton-surface-grain);
+    background-repeat: repeat;
+    background-size: var(--baton-surface-grain-size);
+  }
+  :where(svg.lucide[stroke-width="2"]) {
+    stroke-width: 1.75;
   }
   .baton-drag-region {
     -webkit-app-region: drag;
