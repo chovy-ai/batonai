@@ -31,6 +31,7 @@ export interface ConversationPageProps {
   readonly detailsOpen: boolean;
   readonly rightPanelOpen: boolean;
   readonly rightPanelMaximized?: boolean;
+  readonly showRightPanelControl?: boolean;
   readonly projects?: readonly DraftHeroProjectOption[];
   readonly parentConversation?: ConversationHeaderProps['parentConversation'];
   readonly relatedConversations?: ConversationDetailsViewProps['relatedConversations'];
@@ -478,6 +479,7 @@ export function useConversationPageActions({
     detailsPresentation,
     detailsPopoverHandle,
     showDetailsControl: true,
+    showRightPanelControl: pageProps.showRightPanelControl ?? true,
     rightPanelOpen: pageProps.rightPanelOpen,
     rightPanelMaximized: pageProps.rightPanelMaximized,
     leadingSlot: pageProps.headerLeadingSlot,

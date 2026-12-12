@@ -19,7 +19,7 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
     <header
       ref={state.headerRef}
       data-slot="conversation-header"
-      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 bg-background px-3 group-data-[state=collapsed]/sidebar-wrapper:pl-[var(--baton-workspace-titlebar-content-left)]"
+      className="baton-drag-region flex h-(--baton-workspace-topbar-height) shrink-0 items-center justify-between gap-2 px-3 group-data-[state=collapsed]/sidebar-wrapper:pl-[var(--baton-workspace-titlebar-content-left)]"
     >
       <div
         ref={state.breadcrumbContainerRef}
@@ -54,6 +54,7 @@ export const ConversationHeader = memo(function ConversationHeader(props: Conver
           detailsPresentation={props.detailsPresentation}
           detailsPopoverHandle={props.detailsPopoverHandle}
           showDetailsControl={props.showDetailsControl ?? true}
+          showRightPanelControl={props.showRightPanelControl ?? true}
           rightPanelOpen={props.rightPanelOpen}
           rightPanelMaximized={props.rightPanelMaximized}
           labels={labels}

@@ -23,7 +23,6 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  BatonMark,
   Command,
   FolderPlus,
   MessageSquare,
@@ -246,20 +245,14 @@ export const WindowChromeAndSidebarStates: Story = {
             <SidebarTrigger floating tooltipLabel="切换侧栏 (⌘B)" />
             <Sidebar>
               <SidebarHeader withControlsInset>
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <BatonMark className="size-4 shrink-0 text-foreground" aria-hidden />
-                  <span className="truncate text-sm font-medium tracking-tight text-sidebar-foreground">
-                    BatonAI
-                  </span>
-                </div>
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex shrink-0 items-center">
                   <SharedTooltipTrigger label="后退 (⌘[)" side="bottom">
-                    <Button variant="ghost" size="icon-xs" aria-label="后退">
+                    <Button variant="ghost" size="icon-sm" aria-label="后退">
                       <ArrowLeft className="size-3.5" />
                     </Button>
                   </SharedTooltipTrigger>
                   <SharedTooltipTrigger label="前进 (⌘])" side="bottom">
-                    <Button variant="ghost" size="icon-xs" aria-label="前进" disabled>
+                    <Button variant="ghost" size="icon-sm" aria-label="前进" disabled>
                       <ArrowRight className="size-3.5" />
                     </Button>
                   </SharedTooltipTrigger>

@@ -38,7 +38,7 @@ function createFakeMediaQuery(initialMatches: boolean) {
 }
 
 describe('theme manager', () => {
-  it('syncs theme mode, accent token attribute, and persistence', () => {
+  it('syncs theme mode, DOM attribute, and persistence', () => {
     const storage = createMemoryStorage();
     const target = document.createElement('html');
     const media = createFakeMediaQuery(false);
@@ -50,21 +50,19 @@ describe('theme manager', () => {
     const dispose = manager.init();
 
     expect(target.dataset.theme).toBe('light');
-    expect(target.dataset.accent).toBeUndefined();
-
-    manager.setAccent('violet');
-    expect(target.dataset.accent).toBe('violet');
-    expect(manager.getSnapshot().accent).toBe('violet');
-
-    manager.setMode('dark');
-    expect(target.dataset.theme).toBe('dark');
 
     const listener = vi.fn();
     manager.subscribe(listener);
-    manager.cycleAccent();
-    expect(manager.getSnapshot().accent).toBe('emerald');
+
+    manager.setMode('dark');
+    expect(target.dataset.theme).toBe('dark');
     expect(listener).toHaveBeenCalledTimes(1);
 
+    manager.toggleMode();
+    expect(target.dataset.theme).toBe('light');
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    manager.setMode('dark');
     const restored = createThemeManager({
       storage,
       target,
@@ -73,7 +71,6 @@ describe('theme manager', () => {
     expect(restored.getSnapshot()).toEqual({
       mode: 'dark',
       resolvedTheme: 'dark',
-      accent: 'emerald',
     });
 
     dispose();

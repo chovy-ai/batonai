@@ -16,7 +16,7 @@ import {
   SidebarTrigger,
   ToastProvider,
 } from '@batonai/ui/components';
-import { ArrowLeft, ArrowRight, BatonMark } from '@batonai/ui/icons';
+import { ArrowLeft, ArrowRight } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { MemoryRouter } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
@@ -50,20 +50,14 @@ const ShellContent = observer(function ShellContent() {
       />
       <Sidebar>
         <SidebarHeader withControlsInset>
-          <div className="flex min-w-0 items-center gap-1.5">
-            <BatonMark className="size-4 shrink-0 text-foreground" aria-hidden />
-            <span className="truncate text-sm font-medium tracking-tight text-sidebar-foreground">
-              {t('brandName')}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center">
             <SharedTooltipTrigger
               label={t('navBackTooltip', { shortcut: formatShortcut(['Mod', '[']) })}
               side="bottom"
             >
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={t('navBack')}
                 disabled={!historyNav.canBack}
                 onClick={state.goBack}
@@ -77,7 +71,7 @@ const ShellContent = observer(function ShellContent() {
             >
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={t('navForward')}
                 disabled={!historyNav.canForward}
                 onClick={state.goForward}
@@ -111,6 +105,7 @@ const ShellContent = observer(function ShellContent() {
               detailsOpen={shell.model.detailsPanelOpen}
               rightPanelOpen={shell.model.rightPanelOpen}
               rightPanelMaximized={shell.model.rightPanelMaximized}
+              showRightPanelControl={!(shell.model.rightPanelOpen && !isCompact)}
               projects={state.projects}
               parentConversation={state.lineage.parentConversation}
               relatedConversations={state.lineage.relatedConversations}
@@ -130,7 +125,6 @@ const ShellContent = observer(function ShellContent() {
               onToggleDetails={state.toggleDetails}
               onSetDetailsOpen={state.setDetailsOpen}
               onToggleRightPanel={state.toggleRightPanel}
-              onToggleRightPanelMaximized={state.toggleRightPanelMaximized}
               onOpenSubtasksPanel={state.openSubtasksPanel}
               onOpenSubtask={state.openSubtask}
               onOpenSideChat={state.openSideChat}

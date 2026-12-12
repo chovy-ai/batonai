@@ -68,7 +68,7 @@ export const ToastItem = memo(function ToastItem({ toast }: ToastItemProps) {
     <Toast.Root
       data-slot="toast-root"
       toast={toast}
-      className="pointer-events-auto relative flex w-full flex-col gap-1.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg shadow-scrim/25 transition-all"
+      className="dropdown-glass pointer-events-auto relative flex w-full flex-col gap-1.5 rounded-lg p-3 text-popover-foreground shadow-xl shadow-scrim/25 transition-all"
     >
       <div className="flex items-start gap-2.5">
         {iconInfo ? (

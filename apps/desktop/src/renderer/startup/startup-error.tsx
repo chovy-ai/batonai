@@ -1,5 +1,5 @@
 import { useTranslator } from '@batonai/ui';
-import { Button } from '@batonai/ui/components';
+import { Button, StandalonePage, StandalonePageHeader } from '@batonai/ui/components';
 import { memo } from 'react';
 import { desktopMessages } from '../desktop-i18n';
 
@@ -16,12 +16,22 @@ export const StartupError = memo(function StartupError({
 }: StartupErrorProps) {
   const t = useTranslator(desktopMessages);
   return (
-    <section className="flex flex-col items-start gap-3 break-words" role="alert">
-      <h1 className="text-title font-semibold">{t('startupFailedTitle')}</h1>
-      <p className="text-sm">{t('startupTask', { job })}</p>
-      <p className="text-sm text-destructive">{message}</p>
-      <p className="text-sm text-muted-foreground">{t('startupDevtoolsHint')}</p>
-      <Button onClick={onRetry}>{t('retry')}</Button>
-    </section>
+    <StandalonePage>
+      <div className="flex flex-col items-start break-words" role="alert">
+        <StandalonePageHeader
+          context={t('startupTask', { job })}
+          title={t('startupFailedTitle')}
+          description={t('startupDevtoolsHint')}
+        />
+        <p className="mt-4 w-full rounded-lg border border-error/32 bg-error-surface px-3 py-2 font-mono text-xs text-error-foreground">
+          {message}
+        </p>
+        <div className="mt-6">
+          <Button size="sm" onClick={onRetry}>
+            {t('retry')}
+          </Button>
+        </div>
+      </div>
+    </StandalonePage>
   );
 });

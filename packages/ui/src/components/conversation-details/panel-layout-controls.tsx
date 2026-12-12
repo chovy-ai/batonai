@@ -23,6 +23,7 @@ export interface PanelLayoutControlsProps {
   readonly detailsPopoverHandle?: ReturnType<typeof PopoverCreateHandle>;
   readonly detailsShortcut?: string;
   readonly showDetailsControl?: boolean;
+  readonly showRightPanelControl?: boolean;
   readonly rightPanelOpen: boolean;
   readonly rightPanelMaximized?: boolean;
   readonly rightPanelAvailable?: boolean;
@@ -51,6 +52,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   detailsPopoverHandle,
   detailsShortcut,
   showDetailsControl = true,
+  showRightPanelControl = true,
   rightPanelOpen,
   rightPanelMaximized = false,
   rightPanelAvailable = true,
@@ -158,23 +160,25 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
         </SharedTooltipTrigger>
       ) : null}
 
-      <SharedTooltipTrigger label={rightPanelTooltip} side="bottom">
-        <span className="flex shrink-0">
-          <Toggle
-            variant="ghost"
-            size="sm"
-            pressed={rightPanelOpen}
-            disabled={!rightPanelAvailable}
-            aria-label={labels.toggleRightPanel}
-            data-right-panel-toggle=""
-            onPointerDown={handleRightPanelPointerDown}
-            onPressedChange={handleRightPanelPressedChange}
-            className="shrink-0 [-webkit-app-region:no-drag]"
-          >
-            <PanelRight className="size-4" />
-          </Toggle>
-        </span>
-      </SharedTooltipTrigger>
+      {showRightPanelControl ? (
+        <SharedTooltipTrigger label={rightPanelTooltip} side="bottom">
+          <span className="flex shrink-0">
+            <Toggle
+              variant="ghost"
+              size="sm"
+              pressed={rightPanelOpen}
+              disabled={!rightPanelAvailable}
+              aria-label={labels.toggleRightPanel}
+              data-right-panel-toggle=""
+              onPointerDown={handleRightPanelPointerDown}
+              onPressedChange={handleRightPanelPressedChange}
+              className="shrink-0 [-webkit-app-region:no-drag]"
+            >
+              <PanelRight className="size-4" />
+            </Toggle>
+          </span>
+        </SharedTooltipTrigger>
+      ) : null}
     </div>
   );
 });

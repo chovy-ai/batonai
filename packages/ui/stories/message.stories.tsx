@@ -21,7 +21,7 @@ export const ConversationPair: Story = {
       />
       <AssistantMessageRow
         text={
-          'Updated semantic tokens:\n\n| Token | Purpose |\n| --- | --- |\n| `--baton-surface` | Primary background |\n| `--baton-accent` | Active surface |\n\n```css\n:root { --baton-radius: 0.625rem; }\n```'
+          'Updated semantic tokens:\n\n| Token | Purpose |\n| --- | --- |\n| `--baton-background` | Primary canvas background |\n| `--baton-accent` | Active hover surface |\n\n```css\n:root { --baton-radius-lg: 8px; }\n```'
         }
         onQuote={noop}
       />

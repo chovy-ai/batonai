@@ -1,6 +1,6 @@
 import { type MouseEvent, memo, useLayoutEffect, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { File, Folder, Sparkles, Terminal } from '../../icons';
+import { Blocks, File, Folder, Terminal } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Badge } from '../badge/badge';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
@@ -38,7 +38,7 @@ function renderOptionIcon(kind: ComposerTriggerOption['kind']) {
     return <File className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
   }
   if (kind === 'skill') {
-    return <Sparkles className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+    return <Blocks className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
   }
   return <Terminal className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
 }

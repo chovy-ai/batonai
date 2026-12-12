@@ -37,13 +37,10 @@ export {
 } from './lib/shortcut';
 export {
   createThemeManager,
-  DEFAULT_THEME_ACCENT,
   DEFAULT_THEME_MODE,
   initTheme,
   type ResolvedTheme,
-  THEME_ACCENTS,
   THEME_MODES,
-  type ThemeAccent,
   type ThemeManager,
   type ThemeMode,
   type ThemeSnapshot,

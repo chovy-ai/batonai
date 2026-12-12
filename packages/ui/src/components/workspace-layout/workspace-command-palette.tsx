@@ -3,7 +3,9 @@ import { ArrowLeft, Search, X } from '../../icons';
 import { Button } from '../button/button';
 import { CommandDialog } from '../command/command-dialog';
 import { CommandDialogPopup } from '../command/command-dialog-popup';
+import { CommandPanel } from '../command/command-panel';
 import { Input } from '../input/input';
+import { ScrollArea } from '../scroll-area/scroll-area';
 import { CommandPaletteFooterBar } from './command-palette-footer';
 import { CommandPaletteListView } from './command-palette-list-view';
 import type { CommandPaletteGroup, CommandPaletteLabels } from './command-palette-types';
@@ -65,7 +67,7 @@ export const WorkspaceCommandPalette = memo(function WorkspaceCommandPalette({
           data-slot="workspace-command-palette"
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div className="flex items-center gap-2 border-b border-foreground/[0.07] px-3 py-2">
+          <div className="flex items-center gap-2 px-3 py-2">
             {state.currentView ? (
               <Button
                 variant="ghost-muted"
@@ -107,15 +109,19 @@ export const WorkspaceCommandPalette = memo(function WorkspaceCommandPalette({
               </Button>
             ) : null}
           </div>
-          <CommandPaletteListView
-            groups={state.filtered.groups}
-            searchText={state.filtered.searchText}
-            activeId={state.effectiveActiveId}
-            emptyTitle={labels?.emptyTitle ?? emptyTitle}
-            emptyDescription={labels?.emptyDescription ?? emptyDescription}
-            onHighlight={state.setActiveId}
-            onActivate={state.handleActivateItem}
-          />
+          <CommandPanel className="flex min-h-0 flex-1 flex-col">
+            <ScrollArea scrollFade className="min-h-0 flex-1">
+              <CommandPaletteListView
+                groups={state.filtered.groups}
+                searchText={state.filtered.searchText}
+                activeId={state.effectiveActiveId}
+                emptyTitle={labels?.emptyTitle ?? emptyTitle}
+                emptyDescription={labels?.emptyDescription ?? emptyDescription}
+                onHighlight={state.setActiveId}
+                onActivate={state.handleActivateItem}
+              />
+            </ScrollArea>
+          </CommandPanel>
           <CommandPaletteFooterBar inSubmenu={state.viewStack.length > 0} labels={labels} />
         </div>
       </CommandDialogPopup>

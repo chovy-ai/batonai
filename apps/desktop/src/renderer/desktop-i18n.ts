@@ -7,7 +7,6 @@ export const desktopMessages = defineMessages('desktop', {
     startupTask: '启动任务：{job}',
     startupDevtoolsHint: '错误详情和调用栈已输出到开发者工具控制台（视图 › 切换开发者工具）。',
     retry: '重试',
-    brandName: 'BatonAI',
     navBack: '后退',
     navForward: '前进',
     navBackTooltip: '后退 ({shortcut})',
@@ -103,7 +102,6 @@ export const desktopMessages = defineMessages('desktop', {
     startupDevtoolsHint:
       'Error details and stack trace have been logged to the Developer Tools console (View › Toggle Developer Tools).',
     retry: 'Retry',
-    brandName: 'BatonAI',
     navBack: 'Back',
     navForward: 'Forward',
     navBackTooltip: 'Back ({shortcut})',
