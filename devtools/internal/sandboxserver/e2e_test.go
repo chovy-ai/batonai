@@ -71,6 +71,9 @@ func TestAgentSandboxStagesE2E(t *testing.T) {
 		testLifecycleAndDaemonRestart(t, sandboxBin, daemonBin)
 	})
 	t.Run("stage3_and_stage4_conversation_stream_resume_and_idle", func(t *testing.T) {
+		// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13):
+		// the daemon has no conversation service until step 2 rebuilds it.
+		t.Skip("business-layer rewrite: conversations return in step 2")
 		t.Parallel()
 		testConversationStreamResumeAndIdle(t, sandboxBin, daemonBin)
 	})

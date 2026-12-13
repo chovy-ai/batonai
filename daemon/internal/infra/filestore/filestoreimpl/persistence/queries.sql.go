@@ -10,7 +10,7 @@ import (
 )
 
 const fileByDigest = `-- name: FileByDigest :one
-SELECT id, sha256, path, name, mime_type, size, created_at FROM file WHERE sha256 = ?
+SELECT id, sha256, name, mime_type, size, created_at FROM file WHERE sha256 = ?
 `
 
 func (q *Queries) FileByDigest(ctx context.Context, sha256 string) (File, error) {
@@ -19,7 +19,6 @@ func (q *Queries) FileByDigest(ctx context.Context, sha256 string) (File, error)
 	err := row.Scan(
 		&i.ID,
 		&i.Sha256,
-		&i.Path,
 		&i.Name,
 		&i.MimeType,
 		&i.Size,
@@ -29,7 +28,7 @@ func (q *Queries) FileByDigest(ctx context.Context, sha256 string) (File, error)
 }
 
 const fileByID = `-- name: FileByID :one
-SELECT id, sha256, path, name, mime_type, size, created_at FROM file WHERE id = ?
+SELECT id, sha256, name, mime_type, size, created_at FROM file WHERE id = ?
 `
 
 func (q *Queries) FileByID(ctx context.Context, id string) (File, error) {
@@ -38,7 +37,6 @@ func (q *Queries) FileByID(ctx context.Context, id string) (File, error) {
 	err := row.Scan(
 		&i.ID,
 		&i.Sha256,
-		&i.Path,
 		&i.Name,
 		&i.MimeType,
 		&i.Size,
@@ -48,13 +46,12 @@ func (q *Queries) FileByID(ctx context.Context, id string) (File, error) {
 }
 
 const insertFile = `-- name: InsertFile :exec
-INSERT INTO file (id, sha256, path, name, mime_type, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO file (id, sha256, name, mime_type, size, created_at) VALUES (?, ?, ?, ?, ?, ?)
 `
 
 type InsertFileParams struct {
 	ID        string
 	Sha256    string
-	Path      string
 	Name      string
 	MimeType  string
 	Size      int64
@@ -65,7 +62,6 @@ func (q *Queries) InsertFile(ctx context.Context, arg InsertFileParams) error {
 	_, err := q.db.ExecContext(ctx, insertFile,
 		arg.ID,
 		arg.Sha256,
-		arg.Path,
 		arg.Name,
 		arg.MimeType,
 		arg.Size,
@@ -89,7 +85,7 @@ func (q *Queries) Release(ctx context.Context, arg ReleaseParams) error {
 }
 
 const retain = `-- name: Retain :exec
-INSERT INTO file_ref (file_id, owner_kind, owner_id, created_at) VALUES (?, ?, ?, ?)
+INSERT INTO file_ref (file_id, owner_kind, owner_id) VALUES (?, ?, ?)
 ON CONFLICT DO NOTHING
 `
 
@@ -97,15 +93,9 @@ type RetainParams struct {
 	FileID    string
 	OwnerKind string
 	OwnerID   string
-	CreatedAt int64
 }
 
 func (q *Queries) Retain(ctx context.Context, arg RetainParams) error {
-	_, err := q.db.ExecContext(ctx, retain,
-		arg.FileID,
-		arg.OwnerKind,
-		arg.OwnerID,
-		arg.CreatedAt,
-	)
+	_, err := q.db.ExecContext(ctx, retain, arg.FileID, arg.OwnerKind, arg.OwnerID)
 	return err
 }

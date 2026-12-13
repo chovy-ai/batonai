@@ -96,16 +96,10 @@ func (a *Adapter) Probe(context.Context) (agentrun.Runtime, error) {
 	}, nil
 }
 
-// Open starts, resumes or forks a scripted session. A fork may fail or be delayed as the
-// scenario's fork step says; the delay uses the injected clock and ends with ctx.
-func (a *Adapter) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
+// Open starts or resumes a scripted session.
+func (a *Adapter) Open(_ context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
 	ref := spec.NativeRef
-	if spec.Fork != nil {
-		var err error
-		if ref, err = a.fork(ctx); err != nil {
-			return nil, err
-		}
-	} else if ref == "" {
+	if ref == "" {
 		ref = a.scenario.Start.NativeRef
 	}
 	c := newConn(a, spec, emit)
@@ -113,20 +107,6 @@ func (a *Adapter) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adap
 		emit(&agentrun.Event{Type: agentrun.EventSessionUpdated, NativeRef: ref})
 	}
 	return c, nil
-}
-
-// fork plays the scenario's fork step and returns the forked session's NativeRef.
-func (a *Adapter) fork(ctx context.Context) (string, error) {
-	fork := a.scenario.Fork
-	if fork.DelayMS > 0 {
-		if err := a.wait(ctx.Done(), nil, fork.DelayMS); err != nil {
-			return "", fmt.Errorf("delay scripted fork: %w", context.Cause(ctx))
-		}
-	}
-	if fork.Fail != "" {
-		return "", &agentrun.FailureError{Reason: agentrun.FailureReason(fork.Fail), Err: errors.New("scenario fork failure")}
-	}
-	return fork.NativeRef, nil
 }
 
 // wait blocks for ms milliseconds of the injected clock, done closing (errScriptClosed), or
@@ -155,7 +135,6 @@ type scenario struct {
 	Runtime     scenarioRuntime `json:"runtime"`
 	Models      []scenarioModel `json:"models"`
 	Start       scenarioStart   `json:"start"`
-	Fork        scenarioFork    `json:"fork"`
 	Turns       []scenarioTurn  `json:"turns"`
 	OnInterrupt []scenarioStep  `json:"on_interrupt"`
 }
@@ -185,12 +164,6 @@ type scenarioEffort struct {
 
 type scenarioStart struct {
 	NativeRef string `json:"native_ref"`
-}
-
-type scenarioFork struct {
-	NativeRef string `json:"native_ref"`
-	Fail      string `json:"fail"`
-	DelayMS   int    `json:"delay_ms"`
 }
 
 type scenarioTurn struct {

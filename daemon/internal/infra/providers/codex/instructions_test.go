@@ -31,8 +31,8 @@ func TestCodexOpensThreadWithCurrentInstructions(t *testing.T) {
 	known := codexRef{Thread: "source", InstructionsHash: codexInstructionsHash(previous)}.encode()
 	legacy := codexRef{Thread: "source"}.encode()
 	for _, tc := range []struct {
-		name, ref, instructions, turnRef string
-		fork, managed, inject, updated   bool
+		name, ref, instructions  string
+		managed, inject, updated bool
 	}{
 		{name: "start", instructions: previous, updated: true},
 		{name: "changed", ref: known, instructions: current, inject: true, updated: true},
@@ -41,30 +41,21 @@ func TestCodexOpensThreadWithCurrentInstructions(t *testing.T) {
 		{name: "legacy with instructions", ref: legacy, instructions: current, inject: true, updated: true},
 		{name: "legacy with managed empty instructions", ref: legacy, managed: true, inject: true, updated: true},
 		{name: "legacy ordinary thread", ref: legacy},
-		{name: "fork with changed instructions", ref: known, instructions: current, fork: true, inject: true, updated: true},
-		{name: "fork at latest with unchanged instructions", ref: known, instructions: previous, fork: true, updated: true},
-		{name: "fork at a turn with unknown instructions", ref: known, instructions: previous, fork: true, turnRef: "turn", inject: true, updated: true},
-		{name: "ordinary fork", ref: legacy, fork: true, turnRef: "turn", updated: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			testCodexOpen(t, tc.ref, tc.instructions, tc.turnRef, tc.managed, tc.fork, tc.inject, tc.updated)
+			testCodexOpen(t, tc.ref, tc.instructions, tc.managed, tc.inject, tc.updated)
 		})
 	}
 }
 
-func testCodexOpen(t *testing.T, ref, instructions, turnRef string, managed, fork, inject, updated bool) {
+func testCodexOpen(t *testing.T, ref, instructions string, managed, inject, updated bool) {
 	t.Helper()
 	ctx, a, cli := codexInstructionFixture(t)
 	spec := &adapterkit.OpenSpec{}
 	spec.NativeRef, spec.Instructions = ref, instructions
 	method, thread := "thread/resume", "source"
-	switch {
-	case fork:
-		method, thread = "thread/fork", "forked"
-		spec.NativeRef = ""
-		spec.Fork = &adapterkit.ForkSource{Ref: ref, TurnRef: turnRef}
-	case ref == "":
+	if ref == "" {
 		method, thread = "thread/start", "new"
 	}
 	if managed {
@@ -85,9 +76,6 @@ func testCodexOpen(t *testing.T, ref, instructions, turnRef string, managed, for
 	text, ok := cli.openParams["developerInstructions"]
 	if ok != configured || (ok && text != instructions) {
 		t.Fatalf("developerInstructions = %q, present = %v", text, ok)
-	}
-	if turnRef != "" && cli.openParams["lastTurnId"] != turnRef {
-		t.Fatalf("fork boundary = %v", cli.openParams["lastTurnId"])
 	}
 	if inject {
 		assertCodexInjection(t, cli.injectParams, thread, instructions)
@@ -187,8 +175,6 @@ func (f *codexInstructionCLI) Write(data []byte) (int, error) {
 		thread = "new"
 	case "thread/resume":
 		thread = "source"
-	case "thread/fork":
-		thread = "forked"
 	case "thread/inject_items":
 		f.injectParams = request.Params
 		if f.rejectInject {

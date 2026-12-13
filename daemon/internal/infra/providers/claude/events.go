@@ -151,7 +151,7 @@ func (c *claudeConn) onControlResponse(raw json.RawMessage) {
 	wait <- claudeControlResult{response: r.Response}
 }
 
-// onInit records the session ID Claude reports. A pending or forked reference becomes a plain
+// onInit records the session ID Claude reports. A pending reference becomes a plain
 // resumable one, reported through session.updated.
 func (c *claudeConn) onInit(sessionID string) {
 	if sessionID == "" || (!c.ref.Pending && c.ref.Session == sessionID) {

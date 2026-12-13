@@ -46,7 +46,7 @@ func completeClaudeTool(item *agentrun.Item, output string, result json.RawMessa
 		}
 	case agentrun.ItemFileChange:
 		// The file change owns the patch fields.
-	case agentrun.ItemAssistantText, agentrun.ItemReasoning, agentrun.ItemImage, agentrun.ItemCompaction, agentrun.ItemBackgroundTask, agentrun.ItemDelegation, agentrun.ItemError:
+	case agentrun.ItemAssistantText, agentrun.ItemReasoning, agentrun.ItemImage, agentrun.ItemCompaction, agentrun.ItemBackgroundTask, agentrun.ItemError:
 		return
 	}
 	applyClaudeEdits(item, result)

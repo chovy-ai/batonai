@@ -2,175 +2,71 @@
 
 # Business status codes
 
-| Code     | Reason                                     | Package                                              | Message                                                              |
-| -------- | ------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `100001` | `internal`                                 | `shared/errs`                                        | internal error                                                       |
-| `100002` | `invalid_argument`                         | `shared/errs`                                        | invalid argument                                                     |
-| `100003` | `unauthenticated`                          | `shared/errs`                                        | authentication required                                              |
-| `100004` | `forbidden`                                | `shared/errs`                                        | origin or host is not allowed                                        |
-| `100005` | `method_not_found`                         | `shared/errs`                                        | method not found                                                     |
-| `100006` | `timeout`                                  | `shared/errs`                                        | request timed out                                                    |
-| `100007` | `cancelled`                                | `shared/errs`                                        | request cancelled                                                    |
-| `100008` | `unavailable`                              | `shared/errs`                                        | service unavailable                                                  |
-| `200001` | `database_busy`                            | `daemon/internal/shared/store/sqlite`                | database busy                                                        |
-| `201001` | `conversation_not_found`                   | `daemon/internal/modules/agentconversation/contract` | conversation not found                                               |
-| `201002` | `conversation_archived`                    | `daemon/internal/modules/agentconversation/contract` | conversation is archived                                             |
-| `201003` | `invalid_submit_item`                      | `daemon/internal/modules/agentconversation/contract` | invalid submission content                                           |
-| `201007` | `conversation_directory_locked`            | `daemon/internal/modules/agentconversation/contract` | conversation has already started                                     |
-| `201008` | `interaction_not_pending`                  | `daemon/internal/modules/agentconversation/contract` | interaction is no longer pending                                     |
-| `201009` | `invalid_interaction_answer`               | `daemon/internal/modules/agentconversation/contract` | interaction answer is invalid                                        |
-| `201011` | `compaction_unavailable`                   | `daemon/internal/modules/agentconversation/contract` | context compaction requires a settled native conversation            |
-| `201012` | `conversation_import_running`              | `daemon/internal/modules/agentconversation/contract` | another history import is running                                    |
-| `201013` | `delegation_not_found`                     | `daemon/internal/modules/agentconversation/contract` | delegated conversation not found                                     |
-| `201014` | `delegation_not_allowed`                   | `daemon/internal/modules/agentconversation/contract` | this conversation cannot delegate now                                |
-| `201015` | `invalid_delegation_token`                 | `daemon/internal/modules/agentconversation/contract` | delegation token is invalid                                          |
-| `201016` | `delegation_delete_not_allowed`            | `daemon/internal/modules/agentconversation/contract` | a delegated conversation follows its parent                          |
-| `202001` | `agent_resume_rejected`                    | `daemon/internal/infra/agentrun`                     | agent rejected session resume                                        |
-| `202002` | `agent_fork_failed`                        | `daemon/internal/infra/agentrun`                     | agent could not fork the session                                     |
-| `202003` | `agent_fork_timeout`                       | `daemon/internal/infra/agentrun`                     | agent session fork timed out                                         |
-| `202004` | `agent_context_exhausted`                  | `daemon/internal/infra/agentrun`                     | agent context exhausted                                              |
-| `202005` | `agent_auth`                               | `daemon/internal/infra/agentrun`                     | agent authentication failed                                          |
-| `202006` | `agent_rate_limit`                         | `daemon/internal/infra/agentrun`                     | agent rate limit reached                                             |
-| `202007` | `agent_transport`                          | `daemon/internal/infra/agentrun`                     | agent process communication failed                                   |
-| `202008` | `agent_protocol`                           | `daemon/internal/infra/agentrun`                     | agent returned an invalid response                                   |
-| `202009` | `agent_invalid_permission`                 | `daemon/internal/infra/agentrun`                     | agent rejected the permission mode                                   |
-| `202010` | `agent_provider_failure`                   | `daemon/internal/infra/agentrun`                     | agent failed                                                         |
-| `202011` | `agent_no_running_turn`                    | `daemon/internal/infra/agentrun`                     | no running agent turn                                                |
-| `202012` | `agent_turn_limit`                         | `daemon/internal/infra/agentrun`                     | concurrent agent turn limit reached                                  |
-| `202013` | `agent_turn_interrupted`                   | `daemon/internal/infra/agentrun`                     | turn was interrupted                                                 |
-| `202014` | `agent_daemon_restarted`                   | `daemon/internal/infra/agentrun`                     | daemon restarted                                                     |
-| `202015` | `agent_session_busy`                       | `daemon/internal/infra/agentrun`                     | agent session is running a turn                                      |
-| `202016` | `agent_cancelled_by_parent`                | `daemon/internal/infra/agentrun`                     | child session was cancelled by its parent                            |
-| `202017` | `agent_queue_full`                         | `daemon/internal/infra/agentrun`                     | queue is full                                                        |
-| `202018` | `agent_queue_revision_mismatch`            | `daemon/internal/infra/agentrun`                     | queue revision does not match                                        |
-| `202019` | `agent_submission_not_queued`              | `daemon/internal/infra/agentrun`                     | submission is no longer queued                                       |
-| `202020` | `agent_queue_transition`                   | `daemon/internal/infra/agentrun`                     | the queue is switching to a selected submission                      |
-| `202021` | `agent_queue_paused`                       | `daemon/internal/infra/agentrun`                     | previous turn ended without completing                               |
-| `203001` | `file_image_required`                      | `daemon/internal/modules/file/contract`              | only images can be imported                                          |
-| `203002` | `invalid_file_upload`                      | `daemon/internal/modules/file/contract`              | invalid file upload                                                  |
-| `203003` | `file_too_large`                           | `daemon/internal/modules/file/contract`              | file exceeds the size limit                                          |
-| `203004` | `file_content_not_found`                   | `daemon/internal/modules/file/contract`              | stored file not found                                                |
-| `204001` | `file_not_found`                           | `daemon/internal/infra/filestore`                    | stored file not found                                                |
-| `204002` | `stored_file_too_large`                    | `daemon/internal/infra/filestore`                    | file exceeds the size limit                                          |
-| `204003` | `invalid_file_source`                      | `daemon/internal/infra/filestore`                    | path must point to a regular file                                    |
-| `205001` | `unsupported_agent_provider`               | `daemon/internal/modules/provider/contract`          | unsupported agent provider                                           |
-| `206001` | `agent_not_found`                          | `daemon/internal/modules/agent/contract`             | agent not found                                                      |
-| `206002` | `agent_archived`                           | `daemon/internal/modules/agent/contract`             | agent is archived                                                    |
-| `206003` | `agent_name_used`                          | `daemon/internal/modules/agent/contract`             | agent name already in use                                            |
-| `206004` | `skill_not_found`                          | `daemon/internal/modules/agent/contract`             | skill not found                                                      |
-| `206005` | `skill_name_used`                          | `daemon/internal/modules/agent/contract`             | skill name already in use                                            |
-| `206006` | `invalid_skill_name`                       | `daemon/internal/modules/agent/contract`             | invalid skill name                                                   |
-| `206007` | `invalid_skill_path`                       | `daemon/internal/modules/agent/contract`             | invalid skill file path                                              |
-| `206008` | `invalid_agent_launch`                     | `daemon/internal/modules/agent/contract`             | invalid agent launch configuration                                   |
-| `206009` | `invalid_agent_name`                       | `daemon/internal/modules/agent/contract`             | invalid agent name                                                   |
-| `206010` | `invalid_agent_avatar`                     | `daemon/internal/modules/agent/contract`             | invalid agent avatar                                                 |
-| `206011` | `agent_skill_not_found`                    | `daemon/internal/modules/agent/contract`             | skill is not attached to the agent                                   |
-| `206018` | `agent_session_not_found`                  | `daemon/internal/modules/agent/contract`             | agent session not found                                              |
-| `206019` | `agent_session_directory_locked`           | `daemon/internal/modules/agent/contract`             | agent session directory is locked                                    |
-| `206021` | `agent_session_interaction_not_pending`    | `daemon/internal/modules/agent/contract`             | interaction is no longer pending                                     |
-| `206022` | `agent_session_invalid_interaction_answer` | `daemon/internal/modules/agent/contract`             | interaction answer is invalid                                        |
-| `206023` | `invalid_conversation_starter`             | `daemon/internal/modules/agent/contract`             | invalid conversation starter                                         |
-| `206024` | `invalid_agent_description`                | `daemon/internal/modules/agent/contract`             | invalid agent description                                            |
-| `206025` | `agent_child_session_protected`            | `daemon/internal/modules/agent/contract`             | a sub-task session follows its parent                                |
-| `207001` | `issue_not_found`                          | `daemon/internal/modules/issue/contract`             | issue not found                                                      |
-| `207002` | `issue_archived`                           | `daemon/internal/modules/issue/contract`             | issue is archived                                                    |
-| `207003` | `issue_conflict`                           | `daemon/internal/modules/issue/contract`             | issue revision conflict                                              |
-| `207004` | `invalid_issue_title`                      | `daemon/internal/modules/issue/contract`             | invalid issue title                                                  |
-| `207005` | `invalid_issue_status`                     | `daemon/internal/modules/issue/contract`             | invalid issue status                                                 |
-| `207006` | `invalid_issue_priority`                   | `daemon/internal/modules/issue/contract`             | invalid issue priority                                               |
-| `207007` | `issue_parent_cycle`                       | `daemon/internal/modules/issue/contract`             | parent issue would create a cycle                                    |
-| `207008` | `issue_assignee_unavailable`               | `daemon/internal/modules/issue/contract`             | issue assignee is unavailable                                        |
-| `207009` | `issue_comment_not_found`                  | `daemon/internal/modules/issue/contract`             | issue comment not found                                              |
-| `207010` | `invalid_issue_comment`                    | `daemon/internal/modules/issue/contract`             | invalid issue comment                                                |
-| `207011` | `issue_label_not_found`                    | `daemon/internal/modules/issue/contract`             | issue label not found                                                |
-| `207012` | `issue_label_name_used`                    | `daemon/internal/modules/issue/contract`             | issue label name already exists                                      |
-| `207013` | `issue_task_not_found`                     | `daemon/internal/modules/issue/contract`             | issue task not found                                                 |
-| `207014` | `issue_task_not_assigned`                  | `daemon/internal/modules/issue/contract`             | issue has no active agent assignee                                   |
-| `207015` | `issue_task_busy`                          | `daemon/internal/modules/issue/contract`             | issue already has an active task                                     |
-| `207016` | `invalid_issue_tool_token`                 | `daemon/internal/modules/issue/contract`             | invalid or inactive issue tool token                                 |
-| `207017` | `invalid_issue_file`                       | `daemon/internal/modules/issue/contract`             | invalid issue file or path                                           |
-| `207018` | `issue_sub_issue_limit`                    | `daemon/internal/modules/issue/contract`             | sub-issue limit or nesting depth exceeded                            |
-| `207019` | `issue_task_active`                        | `daemon/internal/modules/issue/contract`             | issue has an active task                                             |
-| `207020` | `issue_invalid_batch_size`                 | `daemon/internal/modules/issue/contract`             | batch size must be between 1 and 100                                 |
-| `207021` | `issue_interaction_not_pending`            | `daemon/internal/modules/issue/contract`             | issue interaction is not pending                                     |
-| `207022` | `issue_invalid_answer`                     | `daemon/internal/modules/issue/contract`             | invalid issue interaction answer                                     |
-| `208001` | `project_not_found`                        | `daemon/internal/modules/issue/contract`             | project not found                                                    |
-| `208002` | `project_archived`                         | `daemon/internal/modules/issue/contract`             | project is archived                                                  |
-| `208003` | `invalid_project_title`                    | `daemon/internal/modules/issue/contract`             | invalid project title                                                |
-| `208004` | `invalid_project_status`                   | `daemon/internal/modules/issue/contract`             | invalid project status                                               |
-| `208005` | `project_resource_not_found`               | `daemon/internal/modules/issue/contract`             | project resource not found                                           |
-| `208006` | `project_resource_path_used`               | `daemon/internal/modules/issue/contract`             | project resource path is already bound                               |
-| `208007` | `invalid_project_resource_path`            | `daemon/internal/modules/issue/contract`             | invalid project resource path                                        |
-| `208008` | `invalid_project_execution_mode`           | `daemon/internal/modules/issue/contract`             | invalid project resource kind or execution mode                      |
-| `208009` | `project_worktree_requires_git`            | `daemon/internal/modules/issue/contract`             | worktree execution mode requires a git repository with a HEAD commit |
-| `208010` | `invalid_project_priority`                 | `daemon/internal/modules/issue/contract`             | invalid project priority                                             |
-| `208011` | `project_lead_unavailable`                 | `daemon/internal/modules/issue/contract`             | project lead is unavailable                                          |
-| `209001` | `worktree_not_git_repo`                    | `daemon/internal/infra/worktree`                     | directory is not a git repository                                    |
-| `209002` | `worktree_no_head_commit`                  | `daemon/internal/infra/worktree`                     | git repository has no HEAD commit                                    |
-| `209003` | `worktree_git_failed`                      | `daemon/internal/infra/worktree`                     | git worktree command failed                                          |
-| `209004` | `worktree_path_outside_repo`               | `daemon/internal/infra/worktree`                     | worktree path is outside the allowed root                            |
-| `209005` | `worktree_invalid_owner_id`                | `daemon/internal/infra/worktree`                     | invalid worktree owner identifier or branch name                     |
-| `210001` | `gh_not_installed`                         | `daemon/internal/infra/github`                       | gh CLI is not installed                                              |
-| `210002` | `gh_not_authenticated`                     | `daemon/internal/infra/github`                       | not authenticated with GitHub via gh CLI                             |
-| `210003` | `gh_token_expired`                         | `daemon/internal/infra/github`                       | GitHub token is expired or revoked                                   |
-| `210004` | `gh_insufficient_scope`                    | `daemon/internal/infra/github`                       | GitHub token lacks required OAuth scope                              |
-| `210005` | `gh_cli_failed`                            | `daemon/internal/infra/github`                       | gh CLI command failed                                                |
-| `210006` | `gh_login_in_progress`                     | `daemon/internal/infra/github`                       | GitHub login is already in progress for this host                    |
-| `210007` | `gh_login_not_found`                       | `daemon/internal/infra/github`                       | GitHub login session not found                                       |
-| `210008` | `gh_login_failed`                          | `daemon/internal/infra/github`                       | GitHub login failed                                                  |
-| `210009` | `github_rate_limited`                      | `daemon/internal/infra/github`                       | GitHub API rate limit exceeded                                       |
-| `210010` | `github_secondary_rate_limited`            | `daemon/internal/infra/github`                       | GitHub API secondary rate limit exceeded                             |
-| `210011` | `github_network_error`                     | `daemon/internal/infra/github`                       | failed to reach GitHub API                                           |
-| `210012` | `github_upstream_error`                    | `daemon/internal/infra/github`                       | unexpected GitHub API error                                          |
-| `211001` | `github_invalid_repo_ref`                  | `daemon/internal/modules/github/contract`            | invalid GitHub repository reference                                  |
-| `211002` | `github_invalid_input`                     | `daemon/internal/modules/github/contract`            | invalid GitHub request input                                         |
-| `211003` | `github_repo_not_found`                    | `daemon/internal/modules/github/contract`            | GitHub repository not found                                          |
-| `211004` | `github_pr_not_found`                      | `daemon/internal/modules/github/contract`            | GitHub pull request not found                                        |
-| `211005` | `github_pr_merge_conflict`                 | `daemon/internal/modules/github/contract`            | GitHub pull request cannot be merged due to conflicts or policy      |
-| `211006` | `github_pr_head_mismatch`                  | `daemon/internal/modules/github/contract`            | GitHub pull request head commit SHA does not match expected head     |
-| `211007` | `github_pr_thread_not_found`               | `daemon/internal/modules/github/contract`            | GitHub pull request review thread not found                          |
-| `211008` | `github_issue_not_found`                   | `daemon/internal/modules/github/contract`            | GitHub issue not found                                               |
-| `211009` | `github_permission_denied`                 | `daemon/internal/modules/github/contract`            | GitHub permission denied for requested operation                     |
-| `211010` | `github_file_not_found`                    | `daemon/internal/modules/github/contract`            | GitHub repository file not found                                     |
-| `211011` | `github_comment_not_found`                 | `daemon/internal/modules/github/contract`            | GitHub comment not found                                             |
-| `211012` | `github_branch_not_deletable`              | `daemon/internal/modules/github/contract`            | GitHub branch cannot be deleted                                      |
-| `211013` | `github_branch_head_moved`                 | `daemon/internal/modules/github/contract`            | GitHub branch head commit SHA has moved                              |
-| `211014` | `github_feature_unsupported`               | `daemon/internal/modules/github/contract`            | GitHub host does not support this operation                          |
-| `212001` | `im_platform_unsupported`                  | `daemon/internal/infra/im`                           | im platform is not supported                                         |
-| `212002` | `im_bot_not_running`                       | `daemon/internal/infra/im`                           | im bot is not running                                                |
-| `212003` | `im_credentials_invalid`                   | `daemon/internal/infra/im`                           | im bot credentials are invalid                                       |
-| `212004` | `im_connection_failed`                     | `daemon/internal/infra/im`                           | im bot connection failed                                             |
-| `212005` | `im_rate_limited`                          | `daemon/internal/infra/im`                           | im platform rate limit reached                                       |
-| `212006` | `im_send_failed`                           | `daemon/internal/infra/im`                           | im message send failed                                               |
-| `212007` | `im_media_download_failed`                 | `daemon/internal/infra/im`                           | im media download failed                                             |
-| `212008` | `im_media_upload_failed`                   | `daemon/internal/infra/im`                           | im media upload failed                                               |
-| `212009` | `im_message_too_large`                     | `daemon/internal/infra/im`                           | im message exceeds platform limit                                    |
-| `212010` | `im_registration_upstream_failed`          | `daemon/internal/infra/im`                           | im bot registration upstream failed                                  |
-| `213001` | `im_bot_not_found`                         | `daemon/internal/modules/im/contract`                | im bot not found                                                     |
-| `213002` | `im_bot_agent_conflict`                    | `daemon/internal/modules/im/contract`                | an enabled bot already exists for this agent and platform            |
-| `213003` | `im_bot_app_conflict`                      | `daemon/internal/modules/im/contract`                | an enabled bot already exists for this platform app                  |
-| `213004` | `im_invalid_bot_config`                    | `daemon/internal/modules/im/contract`                | invalid im bot configuration                                         |
-| `213005` | `im_binding_not_found`                     | `daemon/internal/modules/im/contract`                | im binding not found                                                 |
-| `213006` | `im_agent_unavailable`                     | `daemon/internal/modules/im/contract`                | bound agent is missing or archived                                   |
-| `213007` | `im_registration_not_found`                | `daemon/internal/modules/im/contract`                | im registration session not found                                    |
-| `213008` | `im_registration_in_progress`              | `daemon/internal/modules/im/contract`                | im registration is already in progress                               |
-| `213009` | `im_queue_full`                            | `daemon/internal/modules/im/contract`                | im pending message queue is full                                     |
-| `213010` | `im_action_forbidden`                      | `daemon/internal/modules/im/contract`                | im card action does not match target chat                            |
-| `213011` | `im_unavailable`                           | `daemon/internal/modules/im/contract`                | IM is temporarily unavailable                                        |
-| `214001` | `delegation_task_not_found`                | `daemon/internal/modules/delegation/contract`        | sub-task does not exist or belongs to another main session           |
-| `214002` | `delegation_caller_invalid`                | `daemon/internal/modules/delegation/contract`        | session cannot delegate or token is invalid                          |
-| `214003` | `delegation_no_running_turn`               | `daemon/internal/modules/delegation/contract`        | main session has no running turn                                     |
-| `214004` | `delegation_target_unavailable`            | `daemon/internal/modules/delegation/contract`        | target is unavailable; choose another target                         |
-| `214005` | `delegation_interaction_closed`            | `daemon/internal/modules/delegation/contract`        | question or approval is already closed                               |
-| `215001` | `session_turn_not_found`                   | `daemon/internal/infra/sessioncontext`               | session turn was not found                                           |
-| `215002` | `session_step_not_found`                   | `daemon/internal/infra/sessioncontext`               | session step was not found                                           |
-| `216001` | `memory_store_not_found`                   | `daemon/internal/modules/memory/contract`            | memory store not found                                               |
-| `216002` | `memory_file_not_found`                    | `daemon/internal/modules/memory/contract`            | memory file not found                                                |
-| `216003` | `memory_path_invalid`                      | `daemon/internal/modules/memory/contract`            | memory file path is invalid                                          |
-| `216004` | `memory_owner_invalid`                     | `daemon/internal/modules/memory/contract`            | memory store owner is invalid                                        |
-| `216005` | `memory_session_not_attached`              | `daemon/internal/modules/memory/contract`            | session has no attached memory store for that owner kind             |
-| `216006` | `memory_dreaming_unavailable`              | `daemon/internal/modules/memory/contract`            | no provider is available to run memory dreaming                      |
-| `299001` | `example_not_found`                        | `daemon/internal/modules/example/contract`           | example record not found                                             |
-| `400001` | `sandbox_not_ready`                        | `sandboxes/internal/runtime`                         | sandbox is not ready                                                 |
-| `400002` | `sandbox_draining`                         | `sandboxes/internal/runtime`                         | sandbox is draining                                                  |
-| `401001` | `daemon_unavailable`                       | `sandboxes/internal/agent`                           | daemon is unavailable                                                |
+| Code     | Reason                          | Package                                     | Message                                                          |
+| -------- | ------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| `100001` | `internal`                      | `shared/errs`                               | internal error                                                   |
+| `100002` | `invalid_argument`              | `shared/errs`                               | invalid argument                                                 |
+| `100003` | `unauthenticated`               | `shared/errs`                               | authentication required                                          |
+| `100004` | `forbidden`                     | `shared/errs`                               | origin or host is not allowed                                    |
+| `100005` | `method_not_found`              | `shared/errs`                               | method not found                                                 |
+| `100006` | `timeout`                       | `shared/errs`                               | request timed out                                                |
+| `100007` | `cancelled`                     | `shared/errs`                               | request cancelled                                                |
+| `100008` | `unavailable`                   | `shared/errs`                               | service unavailable                                              |
+| `200001` | `database_busy`                 | `daemon/internal/shared/store/sqlite`       | database busy                                                    |
+| `202001` | `agent_resume_rejected`         | `daemon/internal/infra/agentrun`            | agent rejected session resume                                    |
+| `202004` | `agent_context_exhausted`       | `daemon/internal/infra/agentrun`            | agent context exhausted                                          |
+| `202005` | `agent_auth`                    | `daemon/internal/infra/agentrun`            | agent authentication failed                                      |
+| `202006` | `agent_rate_limit`              | `daemon/internal/infra/agentrun`            | agent rate limit reached                                         |
+| `202007` | `agent_transport`               | `daemon/internal/infra/agentrun`            | agent process communication failed                               |
+| `202008` | `agent_protocol`                | `daemon/internal/infra/agentrun`            | agent returned an invalid response                               |
+| `202009` | `agent_invalid_permission`      | `daemon/internal/infra/agentrun`            | agent rejected the permission mode                               |
+| `202010` | `agent_provider_failure`        | `daemon/internal/infra/agentrun`            | agent failed                                                     |
+| `202011` | `agent_no_running_turn`         | `daemon/internal/infra/agentrun`            | no running agent turn                                            |
+| `202012` | `agent_turn_limit`              | `daemon/internal/infra/agentrun`            | concurrent agent turn limit reached                              |
+| `202013` | `agent_turn_interrupted`        | `daemon/internal/infra/agentrun`            | turn was interrupted                                             |
+| `202014` | `agent_daemon_restarted`        | `daemon/internal/infra/agentrun`            | daemon restarted                                                 |
+| `202015` | `agent_session_busy`            | `daemon/internal/infra/agentrun`            | agent session is running a turn                                  |
+| `202016` | `agent_cancelled_by_parent`     | `daemon/internal/infra/agentrun`            | child session was cancelled by its parent                        |
+| `203001` | `file_image_required`           | `daemon/internal/modules/file/contract`     | only images can be imported                                      |
+| `203002` | `invalid_file_upload`           | `daemon/internal/modules/file/contract`     | invalid file upload                                              |
+| `203003` | `file_too_large`                | `daemon/internal/modules/file/contract`     | file exceeds the size limit                                      |
+| `203004` | `file_content_not_found`        | `daemon/internal/modules/file/contract`     | stored file not found                                            |
+| `204001` | `file_not_found`                | `daemon/internal/infra/filestore`           | stored file not found                                            |
+| `204002` | `stored_file_too_large`         | `daemon/internal/infra/filestore`           | file exceeds the size limit                                      |
+| `204003` | `invalid_file_source`           | `daemon/internal/infra/filestore`           | path must point to a regular file                                |
+| `205001` | `unsupported_agent_provider`    | `daemon/internal/modules/provider/contract` | unsupported agent provider                                       |
+| `209001` | `worktree_not_git_repo`         | `daemon/internal/infra/worktree`            | directory is not a git repository                                |
+| `209002` | `worktree_no_head_commit`       | `daemon/internal/infra/worktree`            | git repository has no HEAD commit                                |
+| `209003` | `worktree_git_failed`           | `daemon/internal/infra/worktree`            | git worktree command failed                                      |
+| `209004` | `worktree_path_outside_repo`    | `daemon/internal/infra/worktree`            | worktree path is outside the allowed root                        |
+| `209005` | `worktree_invalid_owner_id`     | `daemon/internal/infra/worktree`            | invalid worktree owner identifier or branch name                 |
+| `210001` | `gh_not_installed`              | `daemon/internal/infra/github`              | gh CLI is not installed                                          |
+| `210002` | `gh_not_authenticated`          | `daemon/internal/infra/github`              | not authenticated with GitHub via gh CLI                         |
+| `210003` | `gh_token_expired`              | `daemon/internal/infra/github`              | GitHub token is expired or revoked                               |
+| `210004` | `gh_insufficient_scope`         | `daemon/internal/infra/github`              | GitHub token lacks required OAuth scope                          |
+| `210005` | `gh_cli_failed`                 | `daemon/internal/infra/github`              | gh CLI command failed                                            |
+| `210006` | `gh_login_in_progress`          | `daemon/internal/infra/github`              | GitHub login is already in progress for this host                |
+| `210007` | `gh_login_not_found`            | `daemon/internal/infra/github`              | GitHub login session not found                                   |
+| `210008` | `gh_login_failed`               | `daemon/internal/infra/github`              | GitHub login failed                                              |
+| `210009` | `github_rate_limited`           | `daemon/internal/infra/github`              | GitHub API rate limit exceeded                                   |
+| `210010` | `github_secondary_rate_limited` | `daemon/internal/infra/github`              | GitHub API secondary rate limit exceeded                         |
+| `210011` | `github_network_error`          | `daemon/internal/infra/github`              | failed to reach GitHub API                                       |
+| `210012` | `github_upstream_error`         | `daemon/internal/infra/github`              | unexpected GitHub API error                                      |
+| `211001` | `github_invalid_repo_ref`       | `daemon/internal/modules/github/contract`   | invalid GitHub repository reference                              |
+| `211002` | `github_invalid_input`          | `daemon/internal/modules/github/contract`   | invalid GitHub request input                                     |
+| `211003` | `github_repo_not_found`         | `daemon/internal/modules/github/contract`   | GitHub repository not found                                      |
+| `211004` | `github_pr_not_found`           | `daemon/internal/modules/github/contract`   | GitHub pull request not found                                    |
+| `211005` | `github_pr_merge_conflict`      | `daemon/internal/modules/github/contract`   | GitHub pull request cannot be merged due to conflicts or policy  |
+| `211006` | `github_pr_head_mismatch`       | `daemon/internal/modules/github/contract`   | GitHub pull request head commit SHA does not match expected head |
+| `211007` | `github_pr_thread_not_found`    | `daemon/internal/modules/github/contract`   | GitHub pull request review thread not found                      |
+| `211008` | `github_issue_not_found`        | `daemon/internal/modules/github/contract`   | GitHub issue not found                                           |
+| `211009` | `github_permission_denied`      | `daemon/internal/modules/github/contract`   | GitHub permission denied for requested operation                 |
+| `211010` | `github_file_not_found`         | `daemon/internal/modules/github/contract`   | GitHub repository file not found                                 |
+| `211011` | `github_comment_not_found`      | `daemon/internal/modules/github/contract`   | GitHub comment not found                                         |
+| `211012` | `github_branch_not_deletable`   | `daemon/internal/modules/github/contract`   | GitHub branch cannot be deleted                                  |
+| `211013` | `github_branch_head_moved`      | `daemon/internal/modules/github/contract`   | GitHub branch head commit SHA has moved                          |
+| `211014` | `github_feature_unsupported`    | `daemon/internal/modules/github/contract`   | GitHub host does not support this operation                      |
+| `299001` | `example_not_found`             | `daemon/internal/modules/example/contract`  | example record not found                                         |
+| `400001` | `sandbox_not_ready`             | `sandboxes/internal/runtime`                | sandbox is not ready                                             |
+| `400002` | `sandbox_draining`              | `sandboxes/internal/runtime`                | sandbox is draining                                              |
+| `401001` | `daemon_unavailable`            | `sandboxes/internal/agent`                  | daemon is unavailable                                            |

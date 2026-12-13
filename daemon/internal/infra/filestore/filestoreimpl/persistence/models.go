@@ -7,7 +7,6 @@ package persistence
 type File struct {
 	ID        string
 	Sha256    string
-	Path      string
 	Name      string
 	MimeType  string
 	Size      int64

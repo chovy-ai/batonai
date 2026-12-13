@@ -11,11 +11,9 @@ package agentruntest
 
 import (
 	context "context"
-	json "encoding/json"
 	reflect "reflect"
 
 	agentrun "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	errs "github.com/chovy-ai/batonai/shared/errs"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -43,315 +41,47 @@ func (m *MockService) EXPECT() *MockServiceMockRecorder {
 	return m.recorder
 }
 
-// AddChildEntry mocks base method.
-func (m *MockService) AddChildEntry(ctx context.Context, parentID, childID string) error {
+// Close mocks base method.
+func (m *MockService) Close(ctx context.Context, session string) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AddChildEntry", ctx, parentID, childID)
+	ret := m.ctrl.Call(m, "Close", ctx, session)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// AddChildEntry indicates an expected call of AddChildEntry.
-func (mr *MockServiceMockRecorder) AddChildEntry(ctx, parentID, childID any) *gomock.Call {
+// Close indicates an expected call of Close.
+func (mr *MockServiceMockRecorder) Close(ctx, session any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddChildEntry", reflect.TypeOf((*MockService)(nil).AddChildEntry), ctx, parentID, childID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Close", reflect.TypeOf((*MockService)(nil).Close), ctx, session)
 }
 
-// AmendSubmission mocks base method.
-func (m *MockService) AmendSubmission(arg0 context.Context, arg1, arg2 string, arg3 json.RawMessage, arg4 string) (bool, error) {
+// GenerateTitle mocks base method.
+func (m *MockService) GenerateTitle(ctx context.Context, provider agentrun.Provider, model, text string) (string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AmendSubmission", arg0, arg1, arg2, arg3, arg4)
-	ret0, _ := ret[0].(bool)
+	ret := m.ctrl.Call(m, "GenerateTitle", ctx, provider, model, text)
+	ret0, _ := ret[0].(string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// AmendSubmission indicates an expected call of AmendSubmission.
-func (mr *MockServiceMockRecorder) AmendSubmission(arg0, arg1, arg2, arg3, arg4 any) *gomock.Call {
+// GenerateTitle indicates an expected call of GenerateTitle.
+func (mr *MockServiceMockRecorder) GenerateTitle(ctx, provider, model, text any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AmendSubmission", reflect.TypeOf((*MockService)(nil).AmendSubmission), arg0, arg1, arg2, arg3, arg4)
-}
-
-// Answer mocks base method.
-func (m *MockService) Answer(ctx context.Context, id, interactionID string, response agentrun.Response) (agentrun.AnswerResult, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Answer", ctx, id, interactionID, response)
-	ret0, _ := ret[0].(agentrun.AnswerResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Answer indicates an expected call of Answer.
-func (mr *MockServiceMockRecorder) Answer(ctx, id, interactionID, response any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Answer", reflect.TypeOf((*MockService)(nil).Answer), ctx, id, interactionID, response)
-}
-
-// Append mocks base method.
-func (m *MockService) Append(ctx context.Context, id string, events []agentrun.AppendEvent) ([]agentrun.SessionEvent, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Append", ctx, id, events)
-	ret0, _ := ret[0].([]agentrun.SessionEvent)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Append indicates an expected call of Append.
-func (mr *MockServiceMockRecorder) Append(ctx, id, events any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Append", reflect.TypeOf((*MockService)(nil).Append), ctx, id, events)
-}
-
-// ApplyPermission mocks base method.
-func (m *MockService) ApplyPermission(ctx context.Context, id string, mode agentrun.PermissionMode) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ApplyPermission", ctx, id, mode)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// ApplyPermission indicates an expected call of ApplyPermission.
-func (mr *MockServiceMockRecorder) ApplyPermission(ctx, id, mode any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApplyPermission", reflect.TypeOf((*MockService)(nil).ApplyPermission), ctx, id, mode)
-}
-
-// CancelChild mocks base method.
-func (m *MockService) CancelChild(ctx context.Context, parentID, childID, turnID string) (agentrun.Followup, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CancelChild", ctx, parentID, childID, turnID)
-	ret0, _ := ret[0].(agentrun.Followup)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// CancelChild indicates an expected call of CancelChild.
-func (mr *MockServiceMockRecorder) CancelChild(ctx, parentID, childID, turnID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CancelChild", reflect.TypeOf((*MockService)(nil).CancelChild), ctx, parentID, childID, turnID)
-}
-
-// Create mocks base method.
-func (m *MockService) Create(ctx context.Context, input *agentrun.CreateInput) (agentrun.Session, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Create", ctx, input)
-	ret0, _ := ret[0].(agentrun.Session)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Create indicates an expected call of Create.
-func (mr *MockServiceMockRecorder) Create(ctx, input any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockService)(nil).Create), ctx, input)
-}
-
-// CreateChild mocks base method.
-func (m *MockService) CreateChild(ctx context.Context, input *agentrun.CreateInput) (agentrun.CreateResult, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateChild", ctx, input)
-	ret0, _ := ret[0].(agentrun.CreateResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// CreateChild indicates an expected call of CreateChild.
-func (mr *MockServiceMockRecorder) CreateChild(ctx, input any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateChild", reflect.TypeOf((*MockService)(nil).CreateChild), ctx, input)
-}
-
-// Delete mocks base method.
-func (m *MockService) Delete(ctx context.Context, id string) (agentrun.Followup, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Delete", ctx, id)
-	ret0, _ := ret[0].(agentrun.Followup)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Delete indicates an expected call of Delete.
-func (mr *MockServiceMockRecorder) Delete(ctx, id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockService)(nil).Delete), ctx, id)
-}
-
-// Fork mocks base method.
-func (m *MockService) Fork(ctx context.Context, input *agentrun.ForkInput, commit func(context.Context, *agentrun.ForkResult) error) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Fork", ctx, input, commit)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Fork indicates an expected call of Fork.
-func (mr *MockServiceMockRecorder) Fork(ctx, input, commit any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Fork", reflect.TypeOf((*MockService)(nil).Fork), ctx, input, commit)
-}
-
-// Get mocks base method.
-func (m *MockService) Get(ctx context.Context, id string) (agentrun.Session, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", ctx, id)
-	ret0, _ := ret[0].(agentrun.Session)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Get indicates an expected call of Get.
-func (mr *MockServiceMockRecorder) Get(ctx, id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockService)(nil).Get), ctx, id)
-}
-
-// GetMany mocks base method.
-func (m *MockService) GetMany(ctx context.Context, ids []string) ([]agentrun.Session, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetMany", ctx, ids)
-	ret0, _ := ret[0].([]agentrun.Session)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetMany indicates an expected call of GetMany.
-func (mr *MockServiceMockRecorder) GetMany(ctx, ids any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMany", reflect.TypeOf((*MockService)(nil).GetMany), ctx, ids)
-}
-
-// GetQueue mocks base method.
-func (m *MockService) GetQueue(arg0 context.Context, arg1 string) (agentrun.QueueContent, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetQueue", arg0, arg1)
-	ret0, _ := ret[0].(agentrun.QueueContent)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetQueue indicates an expected call of GetQueue.
-func (mr *MockServiceMockRecorder) GetQueue(arg0, arg1 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetQueue", reflect.TypeOf((*MockService)(nil).GetQueue), arg0, arg1)
-}
-
-// HoldQueue mocks base method.
-func (m *MockService) HoldQueue(arg0 context.Context, arg1 string, arg2 *errs.Error) (agentrun.QueueResult, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "HoldQueue", arg0, arg1, arg2)
-	ret0, _ := ret[0].(agentrun.QueueResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// HoldQueue indicates an expected call of HoldQueue.
-func (mr *MockServiceMockRecorder) HoldQueue(arg0, arg1, arg2 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HoldQueue", reflect.TypeOf((*MockService)(nil).HoldQueue), arg0, arg1, arg2)
-}
-
-// Import mocks base method.
-func (m *MockService) Import(ctx context.Context, input *agentrun.ImportInput, commit func(context.Context, *agentrun.ImportResult) error) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Import", ctx, input, commit)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Import indicates an expected call of Import.
-func (mr *MockServiceMockRecorder) Import(ctx, input, commit any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Import", reflect.TypeOf((*MockService)(nil).Import), ctx, input, commit)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GenerateTitle", reflect.TypeOf((*MockService)(nil).GenerateTitle), ctx, provider, model, text)
 }
 
 // Interrupt mocks base method.
-func (m *MockService) Interrupt(ctx context.Context, id, turnID string) (agentrun.Followup, error) {
+func (m *MockService) Interrupt(ctx context.Context, session string) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Interrupt", ctx, id, turnID)
-	ret0, _ := ret[0].(agentrun.Followup)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	ret := m.ctrl.Call(m, "Interrupt", ctx, session)
+	ret0, _ := ret[0].(error)
+	return ret0
 }
 
 // Interrupt indicates an expected call of Interrupt.
-func (mr *MockServiceMockRecorder) Interrupt(ctx, id, turnID any) *gomock.Call {
+func (mr *MockServiceMockRecorder) Interrupt(ctx, session any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Interrupt", reflect.TypeOf((*MockService)(nil).Interrupt), ctx, id, turnID)
-}
-
-// ListEvents mocks base method.
-func (m *MockService) ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (agentrun.EventPage, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListEvents", ctx, id, afterSeq, limit)
-	ret0, _ := ret[0].(agentrun.EventPage)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListEvents indicates an expected call of ListEvents.
-func (mr *MockServiceMockRecorder) ListEvents(ctx, id, afterSeq, limit any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListEvents", reflect.TypeOf((*MockService)(nil).ListEvents), ctx, id, afterSeq, limit)
-}
-
-// ListHistory mocks base method.
-func (m *MockService) ListHistory(ctx context.Context, provider agentrun.Provider, cursor string) (agentrun.NativeHistoryPage, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListHistory", ctx, provider, cursor)
-	ret0, _ := ret[0].(agentrun.NativeHistoryPage)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListHistory indicates an expected call of ListHistory.
-func (mr *MockServiceMockRecorder) ListHistory(ctx, provider, cursor any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHistory", reflect.TypeOf((*MockService)(nil).ListHistory), ctx, provider, cursor)
-}
-
-// ListRecoverable mocks base method.
-func (m *MockService) ListRecoverable(ctx context.Context, ownerKind string) ([]agentrun.Session, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListRecoverable", ctx, ownerKind)
-	ret0, _ := ret[0].([]agentrun.Session)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListRecoverable indicates an expected call of ListRecoverable.
-func (mr *MockServiceMockRecorder) ListRecoverable(ctx, ownerKind any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRecoverable", reflect.TypeOf((*MockService)(nil).ListRecoverable), ctx, ownerKind)
-}
-
-// ListResources mocks base method.
-func (m *MockService) ListResources(ctx context.Context, id string, before int64, limit int32) (agentrun.ResourcePage, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListResources", ctx, id, before, limit)
-	ret0, _ := ret[0].(agentrun.ResourcePage)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListResources indicates an expected call of ListResources.
-func (mr *MockServiceMockRecorder) ListResources(ctx, id, before, limit any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListResources", reflect.TypeOf((*MockService)(nil).ListResources), ctx, id, before, limit)
-}
-
-// ListTurns mocks base method.
-func (m *MockService) ListTurns(ctx context.Context, id string, beforeIndex int64, limit int32) (agentrun.TurnPage, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListTurns", ctx, id, beforeIndex, limit)
-	ret0, _ := ret[0].(agentrun.TurnPage)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListTurns indicates an expected call of ListTurns.
-func (mr *MockServiceMockRecorder) ListTurns(ctx, id, beforeIndex, limit any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListTurns", reflect.TypeOf((*MockService)(nil).ListTurns), ctx, id, beforeIndex, limit)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Interrupt", reflect.TypeOf((*MockService)(nil).Interrupt), ctx, session)
 }
 
 // Models mocks base method.
@@ -369,42 +99,6 @@ func (mr *MockServiceMockRecorder) Models(ctx, provider any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Models", reflect.TypeOf((*MockService)(nil).Models), ctx, provider)
 }
 
-// Observe mocks base method.
-func (m *MockService) Observe(ownerKind string, observer agentrun.Observer) {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Observe", ownerKind, observer)
-}
-
-// Observe indicates an expected call of Observe.
-func (mr *MockServiceMockRecorder) Observe(ownerKind, observer any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Observe", reflect.TypeOf((*MockService)(nil).Observe), ownerKind, observer)
-}
-
-// ObserveCommitted mocks base method.
-func (m *MockService) ObserveCommitted(listener func(context.Context, *agentrun.Session, []agentrun.SessionEvent)) {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ObserveCommitted", listener)
-}
-
-// ObserveCommitted indicates an expected call of ObserveCommitted.
-func (mr *MockServiceMockRecorder) ObserveCommitted(listener any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ObserveCommitted", reflect.TypeOf((*MockService)(nil).ObserveCommitted), listener)
-}
-
-// Prepare mocks base method.
-func (m *MockService) Prepare(ownerKind string, preparer agentrun.TurnPreparer) {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Prepare", ownerKind, preparer)
-}
-
-// Prepare indicates an expected call of Prepare.
-func (mr *MockServiceMockRecorder) Prepare(ownerKind, preparer any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Prepare", reflect.TypeOf((*MockService)(nil).Prepare), ownerKind, preparer)
-}
-
 // Probe mocks base method.
 func (m *MockService) Probe(ctx context.Context, provider agentrun.Provider) (agentrun.Runtime, error) {
 	m.ctrl.T.Helper()
@@ -420,94 +114,33 @@ func (mr *MockServiceMockRecorder) Probe(ctx, provider any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Probe", reflect.TypeOf((*MockService)(nil).Probe), ctx, provider)
 }
 
-// QueueStates mocks base method.
-func (m *MockService) QueueStates(arg0 context.Context, arg1 []string) (map[string]agentrun.QueueState, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "QueueStates", arg0, arg1)
-	ret0, _ := ret[0].(map[string]agentrun.QueueState)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// QueueStates indicates an expected call of QueueStates.
-func (mr *MockServiceMockRecorder) QueueStates(arg0, arg1 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "QueueStates", reflect.TypeOf((*MockService)(nil).QueueStates), arg0, arg1)
-}
-
-// ReadChange mocks base method.
-func (m *MockService) ReadChange(ctx context.Context, id string, seq int64, index int32) (agentrun.FileEdit, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ReadChange", ctx, id, seq, index)
-	ret0, _ := ret[0].(agentrun.FileEdit)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ReadChange indicates an expected call of ReadChange.
-func (mr *MockServiceMockRecorder) ReadChange(ctx, id, seq, index any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadChange", reflect.TypeOf((*MockService)(nil).ReadChange), ctx, id, seq, index)
-}
-
-// ReadTurn mocks base method.
-func (m *MockService) ReadTurn(ctx context.Context, id, turnID string) (agentrun.TurnContent, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ReadTurn", ctx, id, turnID)
-	ret0, _ := ret[0].(agentrun.TurnContent)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ReadTurn indicates an expected call of ReadTurn.
-func (mr *MockServiceMockRecorder) ReadTurn(ctx, id, turnID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadTurn", reflect.TypeOf((*MockService)(nil).ReadTurn), ctx, id, turnID)
-}
-
 // ReadUsage mocks base method.
-func (m *MockService) ReadUsage(ctx context.Context, provider agentrun.Provider, id string, force bool) (agentrun.ProviderUsage, error) {
+func (m *MockService) ReadUsage(ctx context.Context, provider agentrun.Provider, scope agentrun.UsageScope, force bool) (agentrun.AccountUsage, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ReadUsage", ctx, provider, id, force)
-	ret0, _ := ret[0].(agentrun.ProviderUsage)
+	ret := m.ctrl.Call(m, "ReadUsage", ctx, provider, scope, force)
+	ret0, _ := ret[0].(agentrun.AccountUsage)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // ReadUsage indicates an expected call of ReadUsage.
-func (mr *MockServiceMockRecorder) ReadUsage(ctx, provider, id, force any) *gomock.Call {
+func (mr *MockServiceMockRecorder) ReadUsage(ctx, provider, scope, force any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadUsage", reflect.TypeOf((*MockService)(nil).ReadUsage), ctx, provider, id, force)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadUsage", reflect.TypeOf((*MockService)(nil).ReadUsage), ctx, provider, scope, force)
 }
 
-// Recover mocks base method.
-func (m *MockService) Recover(ctx context.Context, id string) ([]agentrun.SessionEvent, error) {
+// Respond mocks base method.
+func (m *MockService) Respond(ctx context.Context, session, interactionID string, r agentrun.Response) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Recover", ctx, id)
-	ret0, _ := ret[0].([]agentrun.SessionEvent)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	ret := m.ctrl.Call(m, "Respond", ctx, session, interactionID, r)
+	ret0, _ := ret[0].(error)
+	return ret0
 }
 
-// Recover indicates an expected call of Recover.
-func (mr *MockServiceMockRecorder) Recover(ctx, id any) *gomock.Call {
+// Respond indicates an expected call of Respond.
+func (mr *MockServiceMockRecorder) Respond(ctx, session, interactionID, r any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recover", reflect.TypeOf((*MockService)(nil).Recover), ctx, id)
-}
-
-// ReferenceMessages mocks base method.
-func (m *MockService) ReferenceMessages(ctx context.Context, id, throughTurnID string) (agentrun.ReferenceHistory, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ReferenceMessages", ctx, id, throughTurnID)
-	ret0, _ := ret[0].(agentrun.ReferenceHistory)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ReferenceMessages indicates an expected call of ReferenceMessages.
-func (mr *MockServiceMockRecorder) ReferenceMessages(ctx, id, throughTurnID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReferenceMessages", reflect.TypeOf((*MockService)(nil).ReferenceMessages), ctx, id, throughTurnID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Respond", reflect.TypeOf((*MockService)(nil).Respond), ctx, session, interactionID, r)
 }
 
 // RuntimeMCPServers mocks base method.
@@ -540,167 +173,75 @@ func (mr *MockServiceMockRecorder) RuntimeSkills(ctx, provider any) *gomock.Call
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RuntimeSkills", reflect.TypeOf((*MockService)(nil).RuntimeSkills), ctx, provider)
 }
 
-// ScheduleTitle mocks base method.
-func (m *MockService) ScheduleTitle(arg0 context.Context, arg1 *agentrun.TitleJob) {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ScheduleTitle", arg0, arg1)
-}
-
-// ScheduleTitle indicates an expected call of ScheduleTitle.
-func (mr *MockServiceMockRecorder) ScheduleTitle(arg0, arg1 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ScheduleTitle", reflect.TypeOf((*MockService)(nil).ScheduleTitle), arg0, arg1)
-}
-
 // Send mocks base method.
-func (m *MockService) Send(ctx context.Context, id string, input *agentrun.SessionInput) (agentrun.SendResult, error) {
+func (m *MockService) Send(ctx context.Context, session string, in *agentrun.Input) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Send", ctx, id, input)
-	ret0, _ := ret[0].(agentrun.SendResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	ret := m.ctrl.Call(m, "Send", ctx, session, in)
+	ret0, _ := ret[0].(error)
+	return ret0
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockServiceMockRecorder) Send(ctx, id, input any) *gomock.Call {
+func (mr *MockServiceMockRecorder) Send(ctx, session, in any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockService)(nil).Send), ctx, id, input)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockService)(nil).Send), ctx, session, in)
 }
 
-// SetCwd mocks base method.
-func (m *MockService) SetCwd(ctx context.Context, id, cwd string) (bool, error) {
+// SetPermissionMode mocks base method.
+func (m *MockService) SetPermissionMode(ctx context.Context, session string, p agentrun.PermissionMode) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SetCwd", ctx, id, cwd)
-	ret0, _ := ret[0].(bool)
+	ret := m.ctrl.Call(m, "SetPermissionMode", ctx, session, p)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetPermissionMode indicates an expected call of SetPermissionMode.
+func (mr *MockServiceMockRecorder) SetPermissionMode(ctx, session, p any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPermissionMode", reflect.TypeOf((*MockService)(nil).SetPermissionMode), ctx, session, p)
+}
+
+// Start mocks base method.
+func (m *MockService) Start(ctx context.Context, spec *agentrun.Spec, sink agentrun.Sink) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Start", ctx, spec, sink)
+	ret0, _ := ret[0].(string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// SetCwd indicates an expected call of SetCwd.
-func (mr *MockServiceMockRecorder) SetCwd(ctx, id, cwd any) *gomock.Call {
+// Start indicates an expected call of Start.
+func (mr *MockServiceMockRecorder) Start(ctx, spec, sink any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetCwd", reflect.TypeOf((*MockService)(nil).SetCwd), ctx, id, cwd)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Start", reflect.TypeOf((*MockService)(nil).Start), ctx, spec, sink)
 }
 
 // Steer mocks base method.
-func (m *MockService) Steer(ctx context.Context, id, turnID string, input *agentrun.SessionInput) (agentrun.Message, error) {
+func (m *MockService) Steer(ctx context.Context, session string, in *agentrun.Input) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Steer", ctx, id, turnID, input)
-	ret0, _ := ret[0].(agentrun.Message)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	ret := m.ctrl.Call(m, "Steer", ctx, session, in)
+	ret0, _ := ret[0].(error)
+	return ret0
 }
 
 // Steer indicates an expected call of Steer.
-func (mr *MockServiceMockRecorder) Steer(ctx, id, turnID, input any) *gomock.Call {
+func (mr *MockServiceMockRecorder) Steer(ctx, session, in any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Steer", reflect.TypeOf((*MockService)(nil).Steer), ctx, id, turnID, input)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Steer", reflect.TypeOf((*MockService)(nil).Steer), ctx, session, in)
 }
 
 // StopBackgroundTasks mocks base method.
-func (m *MockService) StopBackgroundTasks(ctx context.Context, id string) error {
+func (m *MockService) StopBackgroundTasks(ctx context.Context, session string, taskIDs []string) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "StopBackgroundTasks", ctx, id)
+	ret := m.ctrl.Call(m, "StopBackgroundTasks", ctx, session, taskIDs)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // StopBackgroundTasks indicates an expected call of StopBackgroundTasks.
-func (mr *MockServiceMockRecorder) StopBackgroundTasks(ctx, id any) *gomock.Call {
+func (mr *MockServiceMockRecorder) StopBackgroundTasks(ctx, session, taskIDs any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StopBackgroundTasks", reflect.TypeOf((*MockService)(nil).StopBackgroundTasks), ctx, id)
-}
-
-// SubmissionForRequest mocks base method.
-func (m *MockService) SubmissionForRequest(arg0 context.Context, arg1, arg2 string) (agentrun.Submission, bool, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SubmissionForRequest", arg0, arg1, arg2)
-	ret0, _ := ret[0].(agentrun.Submission)
-	ret1, _ := ret[1].(bool)
-	ret2, _ := ret[2].(error)
-	return ret0, ret1, ret2
-}
-
-// SubmissionForRequest indicates an expected call of SubmissionForRequest.
-func (mr *MockServiceMockRecorder) SubmissionForRequest(arg0, arg1, arg2 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SubmissionForRequest", reflect.TypeOf((*MockService)(nil).SubmissionForRequest), arg0, arg1, arg2)
-}
-
-// Submit mocks base method.
-func (m *MockService) Submit(arg0 context.Context, arg1 string, arg2 *agentrun.SubmitInput) (agentrun.SubmitResult, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Submit", arg0, arg1, arg2)
-	ret0, _ := ret[0].(agentrun.SubmitResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Submit indicates an expected call of Submit.
-func (mr *MockServiceMockRecorder) Submit(arg0, arg1, arg2 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Submit", reflect.TypeOf((*MockService)(nil).Submit), arg0, arg1, arg2)
-}
-
-// TakeQueued mocks base method.
-func (m *MockService) TakeQueued(arg0 context.Context, arg1, arg2 string, arg3 int64) (agentrun.TakeResult, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TakeQueued", arg0, arg1, arg2, arg3)
-	ret0, _ := ret[0].(agentrun.TakeResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// TakeQueued indicates an expected call of TakeQueued.
-func (mr *MockServiceMockRecorder) TakeQueued(arg0, arg1, arg2, arg3 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TakeQueued", reflect.TypeOf((*MockService)(nil).TakeQueued), arg0, arg1, arg2, arg3)
-}
-
-// TurnNavigation mocks base method.
-func (m *MockService) TurnNavigation(ctx context.Context, id string, query agentrun.TurnNavigationQuery) (agentrun.TurnNavigationPage, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TurnNavigation", ctx, id, query)
-	ret0, _ := ret[0].(agentrun.TurnNavigationPage)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// TurnNavigation indicates an expected call of TurnNavigation.
-func (mr *MockServiceMockRecorder) TurnNavigation(ctx, id, query any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TurnNavigation", reflect.TypeOf((*MockService)(nil).TurnNavigation), ctx, id, query)
-}
-
-// UpdateQueue mocks base method.
-func (m *MockService) UpdateQueue(arg0 context.Context, arg1 string, arg2 *agentrun.QueueAction) (agentrun.QueueResult, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateQueue", arg0, arg1, arg2)
-	ret0, _ := ret[0].(agentrun.QueueResult)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// UpdateQueue indicates an expected call of UpdateQueue.
-func (mr *MockServiceMockRecorder) UpdateQueue(arg0, arg1, arg2 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateQueue", reflect.TypeOf((*MockService)(nil).UpdateQueue), arg0, arg1, arg2)
-}
-
-// UpdateSettings mocks base method.
-func (m *MockService) UpdateSettings(ctx context.Context, id string, patch agentrun.SettingsPatch) (agentrun.Session, agentrun.SettingsPatch, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateSettings", ctx, id, patch)
-	ret0, _ := ret[0].(agentrun.Session)
-	ret1, _ := ret[1].(agentrun.SettingsPatch)
-	ret2, _ := ret[2].(error)
-	return ret0, ret1, ret2
-}
-
-// UpdateSettings indicates an expected call of UpdateSettings.
-func (mr *MockServiceMockRecorder) UpdateSettings(ctx, id, patch any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateSettings", reflect.TypeOf((*MockService)(nil).UpdateSettings), ctx, id, patch)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StopBackgroundTasks", reflect.TypeOf((*MockService)(nil).StopBackgroundTasks), ctx, session, taskIDs)
 }
 
 // ValidateLaunch mocks base method.
@@ -715,21 +256,6 @@ func (m *MockService) ValidateLaunch(provider agentrun.Provider, launch *agentru
 func (mr *MockServiceMockRecorder) ValidateLaunch(provider, launch any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ValidateLaunch", reflect.TypeOf((*MockService)(nil).ValidateLaunch), provider, launch)
-}
-
-// WithdrawSubmission mocks base method.
-func (m *MockService) WithdrawSubmission(arg0 context.Context, arg1, arg2 string) (bool, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "WithdrawSubmission", arg0, arg1, arg2)
-	ret0, _ := ret[0].(bool)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// WithdrawSubmission indicates an expected call of WithdrawSubmission.
-func (mr *MockServiceMockRecorder) WithdrawSubmission(arg0, arg1, arg2 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WithdrawSubmission", reflect.TypeOf((*MockService)(nil).WithdrawSubmission), arg0, arg1, arg2)
 }
 
 // MockSink is a mock of Sink interface.

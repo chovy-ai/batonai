@@ -94,16 +94,24 @@ func (s *Store) upgrade(ctx context.Context, write *sql.DB, existing bool) error
 	if err != nil {
 		return databaseError(err)
 	}
-	if current > len(files) {
-		err := fmt.Errorf("database version %d exceeds build version %d: %w", current, len(files), migrate.ErrDatabaseNewer)
+	latest := migrate.Latest(files)
+	if current > latest {
+		err := fmt.Errorf("database version %d exceeds build version %d: %w", current, latest, migrate.ErrDatabaseNewer)
 		return &handshake.ProcessError{Reason: handshake.DBNewerThanApp, Err: err}
 	}
-	if existing && current < len(files) {
+	if migrate.Retired(current, files) {
+		s.logger.WarnContext(ctx, "clearing database from a retired migration history", "version", current, "first", files[0].Version)
+		if err := resetRetiredSchema(ctx, write); err != nil {
+			return &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
+		}
+		current = 0
+	}
+	if existing && current > 0 && current < latest {
 		if err := s.backup(ctx, write, current); err != nil {
 			return &handshake.ProcessError{Reason: handshake.BackupFailed, Err: err}
 		}
 	}
-	if err := applyMigrations(ctx, write, current, files); err != nil {
+	if err := migrate.Apply(ctx, write, current, files); err != nil {
 		if sqlite.Corrupt(err) {
 			return databaseError(err)
 		}

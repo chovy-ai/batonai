@@ -8,35 +8,25 @@ package adapterkit
 
 import (
 	"context"
-	"errors"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process"
 )
-
-// ErrNativeForkUnsupported reports that a provider cannot create an independent native branch
-// from an existing session; agentrun falls back to a fresh session seeded with reference history.
-var ErrNativeForkUnsupported = errors.New("native session fork is not supported")
 
 // Emit queues one event for the session. It blocks while the session's queue is full, which
 // stops the caller from reading its child's output (backpressure); it returns without queuing
 // once the session has stopped.
 type Emit func(*agentrun.Event)
 
-// OpenSpec asks an adapter to start, resume or fork a native session. Spec.NativeRef is the
-// latest reference reported through session.updated; Fork is set only for a Fork that has not yet
-// reported a reference.
+// OpenSpec asks an adapter to start or resume a native session. Spec.NativeRef is the latest
+// reference reported through session.updated.
 type OpenSpec struct {
 	agentrun.Spec
 	Session string
-	Fork    *ForkSource
 	// OnExit tells the manager that c's process ended and c must not be reused. The adapter
 	// calls it before emitting session.failed, and never after Close.
 	OnExit func(c Conn)
 }
-
-// ForkSource is the session and turn boundary a fork copies.
-type ForkSource struct{ Ref, TurnRef string }
 
 // Adapter is the per-provider strategy. Open errors that carry a reason are *agentrun.FailureError.
 type Adapter interface {
@@ -53,12 +43,6 @@ type RuntimeSkillLister interface {
 // RuntimeMCPServerLister reads global provider configuration without connecting to servers.
 type RuntimeMCPServerLister interface {
 	RuntimeMCPServers(ctx context.Context) ([]agentrun.RuntimeMCPServer, error)
-}
-
-// History reads provider records and creates a separate native branch without sending any prompt.
-type History interface {
-	ListHistory(ctx context.Context, cursor string) (agentrun.NativeHistoryPage, error)
-	ForkHistory(ctx context.Context, id string) (agentrun.NativeHistory, error)
 }
 
 // TitleGenerator runs a single maintenance request without opening a conversation session.

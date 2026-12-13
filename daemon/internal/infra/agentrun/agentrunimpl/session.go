@@ -13,13 +13,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/shared/safego"
 )
 
-const (
-	forkTimeout       = 2 * time.Minute
-	deliveryQueueSize = 256
-)
-
-// errForkTimeout cancels a fork that did not report a native reference in time.
-var errForkTimeout = errors.New("fork did not finish within 2 minutes")
+const deliveryQueueSize = 256
 
 // session is one daemon session. Fields after mu's comment are guarded by Manager.mu.
 type session struct {
@@ -31,8 +25,7 @@ type session struct {
 	op       chan struct{} // capacity 1: serialises opening the connection with Send and SetPermissionMode
 
 	// Guarded by Manager.mu.
-	spec       agentrun.Spec          // NativeRef and Permission follow the latest values
-	fork       *adapterkit.ForkSource // set until the fork reports session.updated
+	spec       agentrun.Spec // NativeRef and Permission follow the latest values
 	conn       adapterkit.Conn
 	retiring   adapterkit.Conn // closed before a provider configuration change can take effect
 	connection uint64          // guards against callbacks from a replaced connection
@@ -59,9 +52,9 @@ func (s *session) lock(ctx context.Context) error {
 
 func (s *session) unlock() { <-s.op }
 
-// open registers a session and opens its connection in the background, so Start and Fork
-// return at once; an open failure is delivered as session.failed.
-func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapterkit.ForkSource, sink agentrun.Sink) (string, error) {
+// open registers a session and opens its connection in the background, so Start returns at
+// once; an open failure is delivered as session.failed.
+func (m *Manager) open(ctx context.Context, in *agentrun.Spec, sink agentrun.Sink) (string, error) {
 	spec := *in // the session keeps its own copy; defaults are filled in below
 	a, err := m.adapter(spec.Provider)
 	if err != nil {
@@ -91,7 +84,7 @@ func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapterkit.
 	sctx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	s := &session{
 		id: uid.String(), adapter: a, ctx: sctx, cancel: cancel,
-		spec: spec, fork: fork, launch: launch, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
+		spec: spec, launch: launch, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
 	}
 	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session_id", s.id), func(err error) {
 		m.failSession(sctx, s, err)
@@ -136,7 +129,7 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapterkit.Conn, 
 		m.mu.Unlock()
 		return c, nil
 	}
-	spec := &adapterkit.OpenSpec{Spec: s.spec, Session: s.id, Fork: s.fork}
+	spec := &adapterkit.OpenSpec{Spec: s.spec, Session: s.id}
 	if spec.Launch != nil {
 		spec.Instructions = spec.Launch.Instructions
 		spec.MCPServers = spec.Launch.MCPServers
@@ -147,17 +140,10 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapterkit.Conn, 
 	s.cancelOpen = cancel
 	m.mu.Unlock()
 	defer cancel(nil)
-	var timer interface{ Stop() bool }
-	if spec.Fork != nil {
-		timer = m.clock.AfterFunc(forkTimeout, func() { cancel(errForkTimeout) })
-	}
 	spec.OnExit = func(c adapterkit.Conn) { m.connExited(s, c) }
 	c, err := s.adapter.Open(octx, spec, func(ev *agentrun.Event) { m.observe(s, connection, ev) })
-	if timer != nil {
-		timer.Stop()
-	}
 	if err != nil {
-		failure := classifyOpen(spec, err, context.Cause(octx))
+		failure := classifyOpen(err)
 		m.exitSession(s, failure.Reason, failure.Err)
 		return nil, failure
 	}
@@ -175,16 +161,8 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapterkit.Conn, 
 	return c, nil
 }
 
-// classifyOpen gives an open failure its reason: fork failures become fork_failed or
-// fork_timeout, and errors without a reason become provider failures.
-func classifyOpen(spec *adapterkit.OpenSpec, err, cause error) *agentrun.FailureError {
-	if spec.Fork != nil {
-		reason := agentrun.FailureForkFailed
-		if errors.Is(cause, errForkTimeout) {
-			reason = agentrun.FailureForkTimeout
-		}
-		return &agentrun.FailureError{Reason: reason, Err: fmt.Errorf("fork session: %w", err)}
-	}
+// classifyOpen gives an open failure its reason; errors without one become provider failures.
+func classifyOpen(err error) *agentrun.FailureError {
 	if failure, ok := errors.AsType[*agentrun.FailureError](err); ok {
 		return failure
 	}
@@ -201,7 +179,6 @@ func (m *Manager) observe(s *session, connection uint64, ev *agentrun.Event) {
 	switch ev.Type {
 	case agentrun.EventSessionUpdated:
 		s.spec.NativeRef = ev.NativeRef
-		s.fork = nil
 	case agentrun.EventTurnCompleted:
 		m.endTurnLocked(s)
 	case agentrun.EventBackgroundTask:

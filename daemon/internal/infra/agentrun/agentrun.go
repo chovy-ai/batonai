@@ -1,15 +1,14 @@
-// Package agentrun defines the provider-neutral contract for coding-agent sessions.
+// Package agentrun defines the provider-neutral contract for driving coding-agent processes.
 //
-// Service writes durable turns, messages, events and interactions, and reads them by session
-// or cursor. Write methods join the owner's transaction and return followups for post-commit
-// delivery. Provider callbacks notify the registered Observer within the session transaction.
-// Concurrent calls are supported. An observer may join the transaction to write owner data
-// and must return before provider delivery continues. Errors wrap the cause with context.
-// Registered owner preparers enable durable submission queues. Queue commands accept opaque
-// JSON input and return revisioned resources, events and post-commit followups; unregistered
-// owners keep direct Send. SQLite transactions serialize concurrent queue mutations. Preparation
-// reads owner state without IO or writes, while completion dispatch notifies the owner before
-// scheduling provider work. Queue files belong to the session until Delete.
+// Service only schedules providers and stores nothing: it opens a native session (fresh, or
+// resumed from the NativeRef it last reported), sends input, steers a running turn, answers
+// interactions, interrupts and closes. Each open session delivers its normalized events to the
+// Sink given at Start, in order, on a platform goroutine; an unexpected process exit arrives as a
+// session.failed event. Send starts a turn only while fewer than the configured number of turns
+// are running and otherwise fails with ErrTurnLimit. Idle processes are reaped and reopened from
+// the NativeRef on the next Send. Methods may be called concurrently and must not run inside a
+// store write transaction. Errors wrap the cause with context; provider failures carry a
+// *FailureError that FailureCode maps to a status code.
 package agentrun
 
 import (
@@ -59,7 +58,7 @@ const (
 	EventInteractionRequested EventType = "interaction.requested" // approval or question
 	EventInteractionResolved  EventType = "interaction.resolved"  // withdrawn by the provider
 	EventTurnCompleted        EventType = "turn.completed"
-	EventSessionFailed        EventType = "session.failed" // the process exited unexpectedly or a fork failed
+	EventSessionFailed        EventType = "session.failed" // the process exited unexpectedly or failed to open
 )
 
 // ItemKind classifies an item.
@@ -75,7 +74,6 @@ const (
 	ItemImage          ItemKind = "image"
 	ItemCompaction     ItemKind = "compaction"
 	ItemBackgroundTask ItemKind = "background_task"
-	ItemDelegation     ItemKind = "delegation" // a parent's entry for a delegated child session
 	ItemError          ItemKind = "error"
 )
 
@@ -150,8 +148,6 @@ type FailureReason string
 // Failure reasons.
 const (
 	FailureResumeRejected    FailureReason = "resume_rejected"
-	FailureForkFailed        FailureReason = "fork_failed"
-	FailureForkTimeout       FailureReason = "fork_timeout"
 	FailureContextExhausted  FailureReason = "context_exhausted"
 	FailureAuth              FailureReason = "auth"
 	FailureRateLimit         FailureReason = "rate_limit"
@@ -259,13 +255,6 @@ type Spec struct {
 	NativeRef       string
 }
 
-// ForkSpec opens a new session branched from an existing one. Spec.NativeRef is ignored.
-type ForkSpec struct {
-	Spec
-	SourceRef     string // the source session's NativeRef
-	SourceTurnRef string // the boundary turn's TurnRef; empty for the latest turn
-}
-
 // Attachment is a local file passed with input.
 type Attachment struct {
 	Path     string
@@ -338,9 +327,6 @@ type Item struct {
 	ChangesIncomplete bool            `json:"changes_incomplete,omitempty"`
 	Tool              string          `json:"tool,omitempty"`
 	Server            string          `json:"server,omitempty"`
-	SessionID         string          `json:"session_id,omitempty"` // delegation: the child session
-	Owner             *Owner          `json:"owner,omitempty"`      // delegation: the child session's owner
-	Provider          Provider        `json:"provider,omitempty"`   // delegation: the child session's provider
 	MimeType          string          `json:"mime_type,omitempty"`
 	FileID            string          `json:"file_id,omitempty"`
 	ImageData         []byte          `json:"-"`
@@ -429,8 +415,6 @@ func itemFields(kind ItemKind) (required, optional []string) {
 		return []string{}, nil
 	case ItemBackgroundTask:
 		return []string{"text"}, nil
-	case ItemDelegation:
-		return []string{"text", "session_id", "owner", "provider"}, nil
 	}
 	return nil, nil
 }
@@ -624,8 +608,6 @@ type Runtime struct {
 }
 
 // Sink receives one session's events in order on a platform goroutine (§9.3.6).
-//
-//go:generate go tool mockgen -destination=agentruntest/mock.go -package=agentruntest github.com/chovy-ai/batonai/daemon/internal/infra/agentrun Service,Sink
 type Sink interface {
 	OnEvent(ctx context.Context, ev *Event) error
 }
@@ -639,10 +621,6 @@ func (f SinkFunc) OnEvent(ctx context.Context, ev *Event) error { return f(ctx, 
 var (
 	// ErrResumeRejected reports that agent rejected session resume.
 	ErrResumeRejected = errs.New(202001, "agent_resume_rejected", "agent rejected session resume")
-	// ErrForkFailed reports that agent could not fork the session.
-	ErrForkFailed = errs.New(202002, "agent_fork_failed", "agent could not fork the session")
-	// ErrForkTimeout reports that agent session fork timed out.
-	ErrForkTimeout = errs.New(202003, "agent_fork_timeout", "agent session fork timed out")
 	// ErrContextExhausted reports that agent context exhausted.
 	ErrContextExhausted = errs.New(202004, "agent_context_exhausted", "agent context exhausted")
 	// ErrAuth reports that agent authentication failed.
@@ -671,10 +649,6 @@ func FailureCode(err error) *errs.Error {
 	switch failure.Reason {
 	case FailureResumeRejected:
 		return ErrResumeRejected
-	case FailureForkFailed:
-		return ErrForkFailed
-	case FailureForkTimeout:
-		return ErrForkTimeout
 	case FailureContextExhausted:
 		return ErrContextExhausted
 	case FailureAuth:
@@ -702,614 +676,39 @@ var (
 	ErrInvalidResponse = errors.New("invalid agent interaction response")
 )
 
-// Owner identifies the module and resource using a session.
-type Owner struct {
-	Kind string `json:"kind"`
-	ID   string `json:"id"`
-}
-
-// SessionKind tells a main session from the two kinds of child session (9.3.27).
-type SessionKind string
-
-// Session kinds.
-const (
-	SessionMain       SessionKind = "main"
-	SessionSubagent   SessionKind = "subagent"   // reserved for provider-native sessions
-	SessionDelegation SessionKind = "delegation" // opened by BatonAI for a parent session
-)
-
-// Session is persisted provider state and the cursor for its events.
-type Session struct {
-	ID                  string      `json:"session_id"`
-	Owner               Owner       `json:"owner"`
-	Kind                SessionKind `json:"kind"`
-	ParentSessionID     string      `json:"parent_session_id,omitempty"`
-	ParentItemID        string      `json:"parent_item_id,omitempty"`
-	Provider            Provider    `json:"provider"`
-	Cwd                 string      `json:"cwd"`
-	Home                string      `json:"home,omitempty"`
-	Settings            Settings    `json:"settings"`
-	ActiveTurnID        string      `json:"active_turn_id"`
-	LastSeq             int64       `json:"last_seq"`
-	PendingInteractions int32       `json:"pending_interactions"`
-	BackgroundTasks     int32       `json:"background_tasks,omitempty"`
-	Instructions        string      `json:"-"` // stored instructions; a Launch replaces them for its process
-	CreatedAt           time.Time   `json:"created_at"`
-	UpdatedAt           time.Time   `json:"updated_at"`
-	HasNativeState      bool        `json:"-"`
-}
-
-// CreateInput supplies the session owner and provider configuration.
-type CreateInput struct {
-	Owner        Owner
-	Provider     Provider
-	Cwd          string
-	Home         string // immutable provider configuration directory; empty uses the local default
-	Settings     Settings
-	Instructions string
-	Parent       *ParentInput // CreateChild only
-}
-
-// ParentInput names the running parent session of a delegated child and the title of its entry item.
-type ParentInput struct {
-	SessionID string
-	Title     string
-}
-
-// CreateResult is a new child session and the entry events written on its parent.
-type CreateResult struct {
-	Session Session
-}
-
-// ForkInput binds a new owner to a native fork of a saved session.
-type ForkInput struct {
-	Owner         Owner
-	SourceID      string
-	ThroughTurnID string
-}
-
-// ForkResult identifies the new session and the source boundary that was copied.
-type ForkResult struct {
-	Session      Session
-	SourceTurnID string
-	LastPrompt   string
-}
-
-// SessionInput attaches caller-owned references and optional detached interactions to a turn.
-type SessionInput struct {
-	// Queued bypasses the runtime limit already checked in the queue transaction.
-	Queued              bool
-	Text                string
-	Context             string  // sent only to the provider
-	Launch              *Launch // used for this turn and kept out of daemon storage
-	Compact             bool
-	ObserveWorkspace    bool
-	Files               []FileRef
-	Paths               []PathRef
-	SubmissionID        string
-	Kind                string // stored in message.kind unchanged; owners define the values
-	ResumesInteractions []string
-	ResetSettings       SettingsPatch
-	// ReferencePrefix is presented to a new provider session as user context.
-	ReferencePrefix string
-	// PromptPrefix gives a provider contextual data for this request without adding it to the saved user message.
-	PromptPrefix string
-}
-
-// AppendEvent adds an owner's event to the session cursor.
-type AppendEvent struct {
-	Type    string
-	Payload json.RawMessage
-}
-
-// SendResult is the durable outcome of opening a turn.
-type SendResult struct {
-	Turn     Turn
-	Message  Message
-	Session  Session
-	Events   []SessionEvent
-	Followup Followup
-}
-
-// AnswerResult is the durable outcome of answering a pending interaction.
-type AnswerResult struct {
-	ResumeText           string
-	Events               []SessionEvent
-	Interaction          SessionInteraction
-	DetachedInteractions []SessionInteraction
-	Followup             Followup
-}
-
-// Followup delivers commands or schedules dispatch after the caller commits and pushes.
-type Followup func(context.Context) error
-
-// TitleJob generates a label from the first saved user message in a separate provider execution.
-// Eligible and Complete run with the daemon job context. Complete receives an empty title on failure.
-type TitleJob struct {
-	SessionID string
-	Eligible  func(context.Context) (bool, error)
-	Complete  func(context.Context, string) error
-}
-
-// Observer joins the session transaction to persist its owner's changes.
-type Observer interface {
-	OnEvents(context.Context, *Session, []SessionEvent) error
-}
-
-// Service owns durable sessions. Transactional writes join the caller's
-// transaction and return followups to run after commit. Provider callbacks invoke
-// the owner observer as the last step of the session transaction.
+// Service drives provider processes. A session ID is issued by Start and stays valid until
+// Close, even while its process is reaped.
+//
+//go:generate go tool mockgen -destination=agentruntest/mock.go -package=agentruntest github.com/chovy-ai/batonai/daemon/internal/infra/agentrun Service,Sink
 type Service interface {
-	Prepare(ownerKind string, preparer TurnPreparer)
-	Submit(context.Context, string, *SubmitInput) (SubmitResult, error)
-	UpdateQueue(context.Context, string, *QueueAction) (QueueResult, error)
-	TakeQueued(context.Context, string, string, int64) (TakeResult, error)
-	HoldQueue(context.Context, string, *errs.Error) (QueueResult, error)
-	// AmendSubmission and WithdrawSubmission affect only queued system messages and notify the owner.
-	AmendSubmission(context.Context, string, string, json.RawMessage, string) (bool, error)
-	WithdrawSubmission(context.Context, string, string) (bool, error)
-	GetQueue(context.Context, string) (QueueContent, error)
-	QueueStates(context.Context, []string) (map[string]QueueState, error)
-	SubmissionForRequest(context.Context, string, string) (Submission, bool, error)
-	ScheduleTitle(context.Context, *TitleJob)
-	Create(ctx context.Context, input *CreateInput) (Session, error)
-	// CreateChild writes a delegated child of a parent with a running turn, plus the parent's entry item.
-	CreateChild(ctx context.Context, input *CreateInput) (CreateResult, error)
-	// Fork opens the native branch before writing, then copies its history and calls commit in one transaction.
-	Fork(ctx context.Context, input *ForkInput, commit func(context.Context, *ForkResult) error) error
-	ListHistory(ctx context.Context, provider Provider, cursor string) (NativeHistoryPage, error)
-	Import(ctx context.Context, input *ImportInput, commit func(context.Context, *ImportResult) error) error
-	UpdateSettings(ctx context.Context, id string, patch SettingsPatch) (Session, SettingsPatch, error)
-	SetCwd(ctx context.Context, id, cwd string) (bool, error)
-	Send(ctx context.Context, id string, input *SessionInput) (SendResult, error)
-	Answer(ctx context.Context, id, interactionID string, response Response) (AnswerResult, error)
-	// Interrupt stops only this session's running turn.
-	Interrupt(ctx context.Context, id, turnID string) (Followup, error)
-	// CancelChild stops the specified current child turn on behalf of its parent.
-	CancelChild(ctx context.Context, parentID, childID, turnID string) (Followup, error)
-	// AddChildEntry records another immutable delegation entry and notifies the parent owner.
-	AddChildEntry(ctx context.Context, parentID, childID string) error
-	Append(ctx context.Context, id string, events []AppendEvent) ([]SessionEvent, error)
-	Delete(ctx context.Context, id string) (Followup, error)
-	Recover(ctx context.Context, id string) ([]SessionEvent, error)
-	ListRecoverable(ctx context.Context, ownerKind string) ([]Session, error)
-
-	// Steer owns its write transaction. ApplyPermission only invokes the provider.
-	Steer(ctx context.Context, id, turnID string, input *SessionInput) (Message, error)
-	ApplyPermission(ctx context.Context, id string, mode PermissionMode) error
-
-	Get(ctx context.Context, id string) (Session, error)
-	GetMany(ctx context.Context, ids []string) ([]Session, error)
-	ListTurns(ctx context.Context, id string, beforeIndex int64, limit int32) (TurnPage, error)
-	TurnNavigation(ctx context.Context, id string, query TurnNavigationQuery) (TurnNavigationPage, error)
-	ReferenceMessages(ctx context.Context, id, throughTurnID string) (ReferenceHistory, error)
-	ListResources(ctx context.Context, id string, before int64, limit int32) (ResourcePage, error)
-	ReadChange(ctx context.Context, id string, seq int64, index int32) (FileEdit, error)
-	ReadUsage(ctx context.Context, provider Provider, id string, force bool) (ProviderUsage, error)
-	// StopBackgroundTasks stops only provider background tasks.
-	StopBackgroundTasks(ctx context.Context, id string) error
-	ReadTurn(ctx context.Context, id, turnID string) (TurnContent, error)
-	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
+	// Models lists the provider's models; it fails with ErrUnavailable when the runtime is missing.
 	Models(ctx context.Context, provider Provider) ([]Model, error)
+	// Probe reports whether the provider's runtime is installed and usable.
 	Probe(ctx context.Context, provider Provider) (Runtime, error)
-
+	// RuntimeSkills lists skills found in the provider's local runtime directories.
 	RuntimeSkills(ctx context.Context, provider Provider) ([]RuntimeSkill, error)
+	// RuntimeMCPServers reads the provider's global MCP configuration without connecting.
 	RuntimeMCPServers(ctx context.Context, provider Provider) ([]RuntimeMCPServer, error)
+	// ValidateLaunch checks adapter-owned launch arguments and environment variables.
 	ValidateLaunch(provider Provider, launch *Launch) error
-
-	Observe(ownerKind string, observer Observer)
-	// ObserveCommitted registers a post-commit listener for all sessions across all owner kinds.
-	ObserveCommitted(listener func(context.Context, *Session, []SessionEvent))
+	// ReadUsage reads account quota; scope selects the account for providers that need it.
+	ReadUsage(ctx context.Context, provider Provider, scope UsageScope, force bool) (AccountUsage, error)
+	// GenerateTitle runs one maintenance request; it returns "" when the provider cannot.
+	GenerateTitle(ctx context.Context, provider Provider, model, text string) (string, error)
+	// Start registers a session and opens it in the background; spec.NativeRef resumes one.
+	Start(ctx context.Context, spec *Spec, sink Sink) (session string, err error)
+	// Send starts a turn; it fails with ErrBusy while one runs and ErrTurnLimit at capacity.
+	Send(ctx context.Context, session string, in *Input) error
+	// Steer adds input to the running turn; it fails with ErrNoRunningTurn when idle.
+	Steer(ctx context.Context, session string, in *Input) error
+	// Respond answers a pending interaction of the running turn.
+	Respond(ctx context.Context, session, interactionID string, r Response) error
+	// SetPermissionMode changes the mode now, or when a reaped session reopens.
+	SetPermissionMode(ctx context.Context, session string, p PermissionMode) error
+	// Interrupt ends the running turn, escalating to signals if the provider ignores it.
+	Interrupt(ctx context.Context, session string) error
+	// StopBackgroundTasks asks the open connection to stop the given provider tasks.
+	StopBackgroundTasks(ctx context.Context, session string, taskIDs []string) error
+	// Close delivers queued events, stops the process and forgets the session.
+	Close(ctx context.Context, session string) error
 }
-
-// ResourcePage contains file references and provider-reported revisions independent of transcript paging.
-type ResourcePage struct {
-	Entries    []SessionResource
-	NextBefore int64
-	Incomplete bool
-}
-
-// SessionResource points to one attachment or one revision within a provider output event.
-type SessionResource struct {
-	Seq    int64
-	TurnID string
-	File   *FileRef
-	Change *ChangeRevision
-}
-
-// ChangeRevision identifies a file in a final provider event without sending the patch.
-type ChangeRevision struct {
-	Index    int32
-	Path     string
-	MovePath string
-	Kind     FileEditKind
-	HasDiff  bool
-	Status   ItemStatus
-	Evidence string
-}
-
-const (
-	// EventMessageCreated reports that a message was recorded in a session.
-	EventMessageCreated = "message.created"
-	// RoleUser identifies messages entered by the user.
-	RoleUser = "user"
-	// RoleAssistant identifies messages produced by the agent.
-	RoleAssistant = "assistant"
-)
-
-// Reason is a persisted business failure.
-type Reason struct {
-	Code int32  `json:"code"`
-	Msg  string `json:"msg"`
-}
-
-// Settings is the current provider configuration.
-type Settings struct {
-	Model           string         `json:"model"`
-	ReasoningEffort string         `json:"reasoning_effort"`
-	ServiceTier     string         `json:"service_tier"`
-	PermissionMode  PermissionMode `json:"permission_mode"`
-}
-
-// SettingsPatch updates only supplied settings.
-type SettingsPatch struct {
-	Model           *string
-	ReasoningEffort *string
-	ServiceTier     *string
-	PermissionMode  *string
-}
-
-// WithPatch applies supplied settings and reports whether the resulting permission mode is supported.
-func (prefs Settings) WithPatch(patch SettingsPatch) (Settings, bool) {
-	if patch.Model != nil {
-		prefs.Model = *patch.Model
-	}
-	if patch.ReasoningEffort != nil {
-		prefs.ReasoningEffort = *patch.ReasoningEffort
-	}
-	if patch.ServiceTier != nil {
-		prefs.ServiceTier = *patch.ServiceTier
-	}
-	if patch.PermissionMode != nil {
-		prefs.PermissionMode = PermissionMode(*patch.PermissionMode)
-		if prefs.PermissionMode == "" {
-			prefs.PermissionMode = PermissionModeDefault
-		}
-	}
-	switch prefs.PermissionMode {
-	case PermissionModeDefault, PermissionModeAuto, PermissionModeFullAccess:
-		return prefs, true
-	default:
-		return Settings{}, false
-	}
-}
-
-// FileRef describes a stored file as attached to a message.
-type FileRef struct {
-	ID       string `json:"file_id"`
-	Name     string `json:"name"`
-	MimeType string `json:"mime_type"`
-	Size     int64  `json:"size"`
-}
-
-// PathRef describes a file or directory that remains at its local path.
-type PathRef struct {
-	Path string `json:"path"`
-	Kind string `json:"kind"`
-}
-
-// Message stores a user's text and references, or one completed assistant text item.
-type Message struct {
-	ID           string    `json:"message_id"`
-	TurnID       string    `json:"turn_id"`
-	Role         string    `json:"role"`
-	SubmissionID string    `json:"submission_id"`
-	Kind         string    `json:"kind,omitempty"`
-	Text         string    `json:"text"`
-	Files        []FileRef `json:"files"`
-	Paths        []PathRef `json:"paths"`
-	Steered      bool      `json:"steered"`
-	CreatedAt    time.Time `json:"created_at"`
-}
-
-// Turn is the status resource for a single round of provider work.
-type Turn struct {
-	ID          string     `json:"turn_id"`
-	Index       int64      `json:"index"`
-	Status      TurnStatus `json:"status"`
-	Reason      *Reason    `json:"reason,omitempty"`
-	Usage       *Usage     `json:"usage,omitempty"`
-	StartedAt   time.Time  `json:"started_at"`
-	CompletedAt *time.Time `json:"completed_at,omitempty"`
-}
-
-// SessionInteraction holds the full request and its current answer when available.
-type SessionInteraction struct {
-	ID         string            `json:"interaction_id"`
-	TurnID     string            `json:"turn_id"`
-	ItemID     string            `json:"item_id"`
-	Kind       InteractionKind   `json:"kind"`
-	Status     InteractionStatus `json:"status"`
-	Detached   bool              `json:"detached"`
-	CreatedAt  time.Time         `json:"created_at"`
-	ResolvedAt *time.Time        `json:"resolved_at"`
-	Request    json.RawMessage   `json:"request"`
-	Answer     json.RawMessage   `json:"answer"`
-}
-
-// MarshalJSON writes the pending interaction's unresolved timestamp as an empty wire value.
-func (i *SessionInteraction) MarshalJSON() ([]byte, error) {
-	type payload SessionInteraction
-	resolvedAt := ""
-	if i.ResolvedAt != nil {
-		resolvedAt = i.ResolvedAt.Format(time.RFC3339Nano)
-	}
-	data, err := json.Marshal(struct {
-		*payload
-		ResolvedAt string `json:"resolved_at"`
-	}{(*payload)(i), resolvedAt})
-	if err != nil {
-		return nil, fmt.Errorf("encode interaction payload: %w", err)
-	}
-	return data, nil
-}
-
-// SessionEvent carries the session cursor and its type-specific JSON payload.
-type SessionEvent struct {
-	Seq       int64           `json:"seq"`
-	TurnID    string          `json:"turn_id"`
-	TurnSeq   int64           `json:"turn_seq"`
-	ItemID    string          `json:"item_id"`
-	Type      string          `json:"type"`
-	Final     bool            `json:"final"`
-	CreatedAt time.Time       `json:"created_at"`
-	FirstSeq  int64           `json:"first_seq"`
-	FirstAt   *time.Time      `json:"first_at"`
-	Payload   json.RawMessage `json:"payload"`
-}
-
-// TurnContent includes the current interactions even for completed turns.
-type TurnContent struct {
-	Turn         Turn
-	Messages     []Message
-	Events       []SessionEvent
-	Interactions []SessionInteraction
-}
-
-// TurnPage contains results in ascending turn order.
-type TurnPage struct {
-	Turns         []TurnContent
-	HasOlderTurns bool
-}
-
-// TurnNavigationQuery selects a bounded page at one position in the turn index.
-type TurnNavigationQuery struct {
-	BeforeIndex  int64
-	AfterIndex   int64
-	AroundIndex  int64
-	Limit        int32
-	IncludeTurns bool
-}
-
-// TurnNavigationEntry is a lightweight reference that can locate a turn.
-type TurnNavigationEntry struct {
-	TurnID  string
-	Index   int64
-	Preview string
-}
-
-// TurnNavigationPage returns directory entries separately from the optional transcript page.
-type TurnNavigationPage struct {
-	Count      int64
-	Entries    []TurnNavigationEntry
-	Turns      []TurnContent
-	HasEarlier bool
-	HasLater   bool
-}
-
-// ReferenceMessageLimit bounds the inherited prompt context.
-const ReferenceMessageLimit = 20
-
-// ReferenceMessage is a bounded message excerpt for an independent conversation.
-type ReferenceMessage struct {
-	Role      string `json:"role"`
-	Text      string `json:"text"`
-	Truncated bool   `json:"truncated,omitempty"`
-}
-
-// ReferenceHistory records the previously visible messages at a chosen boundary.
-type ReferenceHistory struct {
-	Messages []ReferenceMessage `json:"messages"`
-	Omitted  bool               `json:"omitted,omitempty"`
-}
-
-// EventPage carries a page and the cursor at the time it was read.
-type EventPage struct {
-	Events  []SessionEvent
-	LastSeq int64
-}
-
-// NativeCandidate describes a provider-owned conversation available to import.
-type NativeCandidate struct {
-	ID        string
-	Provider  Provider
-	Title     string
-	Cwd       string
-	CreatedAt time.Time
-	UpdatedAt time.Time
-}
-
-// NativeHistoryPage has provider-owned cursor semantics.
-type NativeHistoryPage struct {
-	Sessions   []NativeCandidate
-	NextCursor string
-}
-
-// NativeTurn is the normalized record of a settled or interrupted historical provider turn.
-type NativeTurn struct {
-	Ref       string
-	Status    TurnStatus
-	StartedAt time.Time
-	Prompt    string
-	Items     []Item
-}
-
-// NativeHistory carries a separate resumable branch and the transcript captured from it.
-type NativeHistory struct {
-	Source    NativeCandidate
-	Reference string
-	Turns     []NativeTurn
-}
-
-// ImportInput binds an explicit provider history selection to its new owner.
-type ImportInput struct {
-	Owner    Owner
-	Provider Provider
-	SourceID string
-}
-
-// ImportResult reports a durable session and its original provider metadata.
-type ImportResult struct {
-	Session    Session
-	Source     NativeCandidate
-	LastPrompt string
-}
-
-// Submission retains the wire representation of a durable queued input.
-type Submission struct {
-	ID        string          `json:"submission_id"`
-	Status    string          `json:"status"`
-	MessageID string          `json:"message_id"`
-	Item      json.RawMessage `json:"item"`
-	CreatedAt time.Time       `json:"created_at"`
-	RequestID string          `json:"client_request_id,omitempty"`
-}
-
-// Queue is a revisioned ordering and pause snapshot.
-type Queue struct {
-	HiddenCount          int64    `json:"hidden_count"`
-	Revision             int64    `json:"revision"`
-	Paused               bool     `json:"paused"`
-	Reason               *Reason  `json:"reason,omitempty"`
-	SubmissionIDs        []string `json:"submission_ids"`
-	PrioritySubmissionID string   `json:"priority_submission_id,omitempty"`
-}
-
-// QueueContent includes all queued submission resources.
-type QueueContent struct {
-	Queue       Queue
-	Submissions []Submission
-}
-
-// QueueAction changes an existing queue revision.
-type QueueAction struct {
-	Type           string
-	SubmissionID   string
-	Revision       int64
-	SubmissionIDs  []string
-	ExpectedTurnID string
-	// Item is validated user input for replace; the submission identity and position are preserved.
-	Item string
-}
-
-// Queue actions and statuses are common to every owner that registers a preparer.
-const (
-	MaxQueued              = 100
-	SubmissionQueued       = "queued"
-	SubmissionAttached     = "attached"
-	SubmissionRemoved      = "removed"
-	QueueResume            = "resume"
-	QueueRemove            = "remove"
-	QueueReplace           = "replace"
-	QueuePause             = "pause"
-	QueueReorder           = "reorder"
-	QueueSendNow           = "send_now"
-	EventQueueUpdated      = "queue.updated"
-	EventSubmissionUpdated = "submission.updated"
-)
-
-// TurnTrigger identifies why a queued submission is being dispatched.
-type TurnTrigger string
-
-// Dispatch causes used by TurnRequest.
-const (
-	TurnTriggerSubmit   TurnTrigger = "submit"
-	TurnTriggerNext     TurnTrigger = "next"
-	TurnTriggerPriority TurnTrigger = "priority"
-	TurnTriggerResume   TurnTrigger = "resume"
-)
-
-// TurnPreparer reads owner context inside the session transaction without writing or external IO.
-// The supplied session is authoritative; implementations must not reread it.
-type TurnPreparer interface {
-	PrepareTurn(context.Context, *Session, *TurnRequest) (TurnPreparation, error)
-}
-
-// TurnRequest carries the durable input and dispatch cause.
-type (
-	TurnRequest struct {
-		Submission Submission
-		Trigger    TurnTrigger
-	}
-	// TurnPreparation describes owner settings, preceding events and transient launch context.
-	TurnPreparation struct {
-		Hold             bool
-		Settings         SettingsPatch
-		Events           []AppendEvent
-		Launch           *Launch
-		Context          string
-		ReferencePrefix  string
-		PromptPrefix     string
-		ObserveWorkspace bool
-	}
-)
-
-// SubmitInput accepts opaque owner fields alongside text, files, paths and kind.
-// RequestID is optional and requires an explicit caller idempotency requirement.
-type (
-	SubmitInput struct {
-		Item        json.RawMessage
-		RequestID   string
-		Resumes     []string
-		Deferred    bool
-		Context     string
-		NotifyOwner bool
-		HoldReason  *errs.Error
-	}
-	// SubmitResult returns durable changes and provider work for after commit and push.
-	SubmitResult struct {
-		Submission Submission
-		Queue      Queue
-		Turn       *Turn
-		Events     []SessionEvent
-		Followup   Followup
-	}
-	// QueueResult returns durable queue changes and optional provider work.
-	QueueResult struct {
-		Queue    Queue
-		Events   []SessionEvent
-		Followup Followup
-	}
-	// TakeResult contains the removed submission for transfer in the same transaction.
-	TakeResult struct {
-		Submission Submission
-		Queue      Queue
-		Events     []SessionEvent
-	}
-	// QueueState is the batch-readable projection of queue activity.
-	QueueState struct {
-		QueuedCount          int64
-		HiddenCount          int64
-		Paused               bool
-		PrioritySubmissionID string
-	}
-)
-
-// Queue failures are owned by the agentrun status-code segment.
-var (
-	ErrQueueFull             = errs.New(202017, "agent_queue_full", "queue is full")
-	ErrQueueRevisionMismatch = errs.New(202018, "agent_queue_revision_mismatch", "queue revision does not match")
-	ErrSubmissionNotQueued   = errs.New(202019, "agent_submission_not_queued", "submission is no longer queued")
-	ErrQueueTransition       = errs.New(202020, "agent_queue_transition", "the queue is switching to a selected submission")
-	ErrQueuePaused           = errs.New(202021, "agent_queue_paused", "previous turn ended without completing")
-)

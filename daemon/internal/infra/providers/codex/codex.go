@@ -155,7 +155,7 @@ func (a *Adapter) Stop(ctx context.Context) error {
 	return errors.Join(failures...)
 }
 
-// Open implements adapter: creates thread/start, thread/resume or thread/fork based on the spec.
+// Open implements adapter: creates thread/start or thread/resume based on the spec.
 func (a *Adapter) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
 	s, ref, err := a.openServer(ctx, spec)
 	if err != nil {
@@ -163,23 +163,20 @@ func (a *Adapter) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adap
 	}
 	c := &codexConn{
 		adapter: a, server: s, owned: spec.Home != "", thread: ref.Thread, session: spec.Session, emit: emit, onExit: spec.OnExit,
-		persisted: spec.NativeRef != "" || spec.Fork != nil,
+		persisted: spec.NativeRef != "",
 		logger:    a.logger, requests: make(map[string]*codexRequest), itemIDs: make(map[string]string),
 		turn: codexTurn{seq: 1}, // the first Send issues turn 1
 	}
 	if err := a.attachThread(ctx, s, c); err != nil {
 		return nil, err
 	}
-	if encoded := ref.encode(); spec.Fork != nil || encoded != spec.NativeRef {
+	if encoded := ref.encode(); encoded != spec.NativeRef {
 		emit(&agentrun.Event{Type: agentrun.EventSessionUpdated, NativeRef: encoded})
 	}
 	return c, nil
 }
 
 func (a *Adapter) open(ctx context.Context, s *codexServer, spec *adapterkit.OpenSpec) (codexRef, error) {
-	if spec.Fork != nil {
-		return a.fork(ctx, s, spec)
-	}
 	if spec.NativeRef != "" {
 		return a.resume(ctx, s, spec)
 	}
@@ -217,19 +214,6 @@ func (a *Adapter) resume(ctx context.Context, s *codexServer, spec *adapterkit.O
 	return openInheritedThread(ctx, s, spec, ref, map[string]any{"threadId": ref.Thread})
 }
 
-func (a *Adapter) fork(ctx context.Context, s *codexServer, spec *adapterkit.OpenSpec) (codexRef, error) {
-	source, err := decodeCodexRef(spec.Fork.Ref)
-	if err != nil {
-		return codexRef{}, err
-	}
-	params := map[string]any{"threadId": source.Thread, "excludeTurns": true}
-	if spec.Fork.TurnRef != "" {
-		params["lastTurnId"] = spec.Fork.TurnRef
-		params["excludeTurns"] = false
-	}
-	return openInheritedThread(ctx, s, spec, source, params)
-}
-
 type codexThreadInfo struct {
 	ID string `json:"id"`
 }
@@ -262,7 +246,7 @@ func codexApplySettings(params map[string]any, spec *agentrun.Spec) {
 }
 
 // codexPerm is the sandbox and approval settings for one permission level (§9.3.16). Thread
-// start, resume and fork take the sandbox mode string; thread/settings/update takes the policy.
+// start and resume take the sandbox mode string; thread/settings/update takes the policy.
 type codexPerm struct {
 	sandbox  string // SandboxMode
 	policy   any    // SandboxPolicy
