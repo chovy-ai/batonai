@@ -1,0 +1,6 @@
+apiVersion: v2
+name: batonai
+description: BatonAI cloud backend (Gateway API nginx layer + Hertz gateway + Kitex core)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
