@@ -120,12 +120,12 @@ TS（2026-11-18 修订，见 7.10；箭头指向使用方）：
 
 **跨进程的契约**
 
-| 两端              | 契约                                                                  |
-| ----------------- | --------------------------------------------------------------------- |
-| 渲染进程 ↔ daemon | `proto/batonai/daemon/v1/*.proto`                                     |
-| daemon ↔ server   | `proto/batonai/server/v1/*.proto`                                     |
+| 两端              | 契约                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| 渲染进程 ↔ daemon | `proto/batonai/daemon/v1/*.proto`                                                                              |
+| daemon ↔ server   | `proto/batonai/server/v1/*.proto`                                                                              |
 | 沙箱 ↔ server     | `proto/batonai/sandbox/v1/*.proto`（沙箱通用协议）+ `proto/batonai/sandbox/<kind>/v1/*.proto`（草案，见 9.11） |
-| 渲染进程 ↔ 主进程 | TS 接口 `IDesktopBridge`：preload 用 `contextBridge` 暴露，主进程实现 |
+| 渲染进程 ↔ 主进程 | TS 接口 `IDesktopBridge`：preload 用 `contextBridge` 暴露，主进程实现                                          |
 
 **shared 里放什么**：server 和 daemon 都要用的东西，包括生成的 proto 代码、通用契约（配置、可观测性等）、通用部件的 `ProviderSet`。两边各自的业务模块不放进 shared。
 
@@ -6485,11 +6485,11 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 
 #### 9.11.2 和 server 的分工（2026-12-12 确认）
 
-| 方向 | 方式 | 内容 |
-| --- | --- | --- |
-| 沙箱 → server | Connect，server 实现 | 启动后注册（kind、版本 → `sandbox_id`）；上报状态和是否空闲 |
+| 方向          | 方式                                          | 内容                                                                                           |
+| ------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 沙箱 → server | Connect，server 实现                          | 启动后注册（kind、版本 → `sandbox_id`）；上报状态和是否空闲                                    |
 | server → 沙箱 | Connect，沙箱实现，server 经厂商给的 URL 调用 | 查状态、`drain`、`shutdown`；agent 沙箱还把 daemon 的 Connect 接口转出去。请求本身就能叫醒沙箱 |
-| 流式内容 | WSS，server 连进沙箱（与 Connect 同方向） | 只传流式内容（agent：daemon 的业务 `/stream`），不传指令 |
+| 流式内容      | WSS，server 连进沙箱（与 Connect 同方向）     | 只传流式内容（agent：daemon 的业务 `/stream`），不传指令                                       |
 
 - 指令只走 server → 沙箱的普通调用：沙箱不轮询、不领取指令，沙箱休眠时由 server 先叫醒再调用。
 - 两个方向用两份凭据，互不接受：沙箱调 server 用 `BATONAI_SANDBOX_TOKEN`，server 调沙箱用 `BATONAI_SANDBOX_CONTROL_KEY`，都放在 `Authorization: Bearer` 里。
@@ -6542,14 +6542,14 @@ type Kind interface {
 
 沙箱由 server 通过厂商接口创建，配置全部用环境变量注入（不出现在进程命令行里）：
 
-| 变量 | 含义 |
-| --- | --- |
-| `BATONAI_SERVER_URL` | server 的 Connect 地址 |
-| `BATONAI_SANDBOX_TOKEN` | 沙箱调 server 的凭据，按沙箱区分 |
-| `BATONAI_SANDBOX_CONTROL_KEY` | server 调沙箱的凭据，按沙箱区分 |
-| `BATONAI_SANDBOX_LISTEN` | 沙箱 HTTP 服务的监听地址。TLS 由厂商的公网入口负责（E2B 端口代理、Agent37 实例 URL） |
-| `BATONAI_SANDBOX_HOME` | 持久数据目录，必须在厂商会保留的磁盘上。agent 沙箱把 daemon 的数据目录放在这里 |
-| `BATONAI_SANDBOX_BACKGROUND_GRACE` | agent 沙箱：只剩后台任务时，等多久才上报空闲，默认 `30m`（9.11.8） |
+| 变量                               | 含义                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| `BATONAI_SERVER_URL`               | server 的 Connect 地址                                                               |
+| `BATONAI_SANDBOX_TOKEN`            | 沙箱调 server 的凭据，按沙箱区分                                                     |
+| `BATONAI_SANDBOX_CONTROL_KEY`      | server 调沙箱的凭据，按沙箱区分                                                      |
+| `BATONAI_SANDBOX_LISTEN`           | 沙箱 HTTP 服务的监听地址。TLS 由厂商的公网入口负责（E2B 端口代理、Agent37 实例 URL） |
+| `BATONAI_SANDBOX_HOME`             | 持久数据目录，必须在厂商会保留的磁盘上。agent 沙箱把 daemon 的数据目录放在这里       |
+| `BATONAI_SANDBOX_BACKGROUND_GRACE` | agent 沙箱：只剩后台任务时，等多久才上报空闲，默认 `30m`（9.11.8）                   |
 
 缺少或无效时以退出码 2 退出，写一行 `fatal`（`config_invalid`），和 daemon 的握手行格式一致，方便在厂商日志里排查。
 
@@ -6575,11 +6575,11 @@ type Kind interface {
 
 **把 daemon 转给 server**（`daemonproxy`）：沙箱在 `/agent/v1/daemon/` 下做反向代理，不定义新的接口，server 直接用 `proto/batonai/daemon/v1` 的客户端，把基础地址设为 `<沙箱 URL>/agent/v1/daemon`。
 
-| 转发的内容 | 沙箱怎么做 |
-| --- | --- |
-| Connect 调用 | 校验 control key 后，换成 daemon 的 Bearer token 转给本机 daemon，原样返回 |
-| 业务 `/stream` | server 用 WSS 连 `/agent/v1/daemon/stream`；沙箱向 daemon 换票、带上代理来源连接 daemon，帧原样双向转发。订阅、续传、`ResyncRequired` 端到端保持 4.4 的语义 |
-| 原生能力 | 沙箱以 4.4 的“主进程”客户端身份（不带 `Origin`、带 Bearer token）连 daemon 的 `/stream`，收到 `NativeRequest` 后调 `AgentSandboxReportService.ReportNativeRequest` 转给 server，并回 daemon 一个 `NativeResult`（成功表示已转交）。server 怎么处理由 server 方案决定 |
+| 转发的内容     | 沙箱怎么做                                                                                                                                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connect 调用   | 校验 control key 后，换成 daemon 的 Bearer token 转给本机 daemon，原样返回                                                                                                                                                                                           |
+| 业务 `/stream` | server 用 WSS 连 `/agent/v1/daemon/stream`；沙箱向 daemon 换票、带上代理来源连接 daemon，帧原样双向转发。订阅、续传、`ResyncRequired` 端到端保持 4.4 的语义                                                                                                          |
+| 原生能力       | 沙箱以 4.4 的“主进程”客户端身份（不带 `Origin`、带 Bearer token）连 daemon 的 `/stream`，收到 `NativeRequest` 后调 `AgentSandboxReportService.ReportNativeRequest` 转给 server，并回 daemon 一个 `NativeResult`（成功表示已转交）。server 怎么处理由 server 方案决定 |
 
 - 代理**不解析** daemon 的业务内容，不做转换（7.1）。
 - 空闲的判断见 9.11.8。
@@ -6596,11 +6596,11 @@ type Kind interface {
 
 **状态**
 
-| status | 含义 | 下一步 |
-| --- | --- | --- |
-| `starting` | 进程已启动，kind 还没就绪 | `running` 或 `failed` |
-| `running` | 可以接活；`idle` 表示有没有活在做 | 收到 `Drain` 后不接新活，仍是 `running` |
-| `failed` | kind 起不来或不可恢复地退出了 | 等 server 处理（重建或 `Shutdown`） |
+| status     | 含义                              | 下一步                                  |
+| ---------- | --------------------------------- | --------------------------------------- |
+| `starting` | 进程已启动，kind 还没就绪         | `running` 或 `failed`                   |
+| `running`  | 可以接活；`idle` 表示有没有活在做 | 收到 `Drain` 后不接新活，仍是 `running` |
+| `failed`   | kind 起不来或不可恢复地退出了     | 等 server 处理（重建或 `Shutdown`）     |
 
 `Shutdown` 之后进程退出，不再有状态；退出码遵守 `shared/handshake` 的约定。
 
@@ -6615,11 +6615,11 @@ type Kind interface {
 
 daemon 里的活分三类，对空闲的影响不同：
 
-| 类别 | 包括 | 对空闲的影响 |
-| --- | --- | --- |
-| 有人在用 | 代理上打开的业务 `/stream`、进行中的 Connect 调用；进行中的 provider 登录（9.11.9） | 有就不空闲 |
-| 会自己结束的活 | `status` 为 `running` 的对话；委派出去的子任务；定时维护（如每天的记忆整理） | 有就不空闲，做完再睡 |
-| agent 起的后台任务 | agent 在一轮里启动、轮次结束后还在跑的进程（dev server、测试、构建） | **不拦着休眠**，但给一段空闲等待时间 |
+| 类别               | 包括                                                                                | 对空闲的影响                         |
+| ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------ |
+| 有人在用           | 代理上打开的业务 `/stream`、进行中的 Connect 调用；进行中的 provider 登录（9.11.9） | 有就不空闲                           |
+| 会自己结束的活     | `status` 为 `running` 的对话；委派出去的子任务；定时维护（如每天的记忆整理）        | 有就不空闲，做完再睡                 |
+| agent 起的后台任务 | agent 在一轮里启动、轮次结束后还在跑的进程（dev server、测试、构建）                | **不拦着休眠**，但给一段空闲等待时间 |
 
 **判断规则**
 
@@ -6651,11 +6651,11 @@ $BATONAI_SANDBOX_HOME/
 
 **凭据**
 
-| 凭据 | 第一版的做法 |
-| --- | --- |
+| 凭据                      | 第一版的做法                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Claude Code、Codex 的账号 | **在沙箱里登录，登录态跟着沙箱走**（2026-12-13 确认）：凭据由 provider 自己保存在 `home/` 里，server 和 daemon 都不保存。做法见下面的“provider 登录” |
-| GitHub | 用 daemon 现有的 `LoginGitHubWithToken` 或设备码登录，经代理调用即可，沙箱一端不用做额外的事 |
-| 沙箱和 server 之间 | `BATONAI_SANDBOX_TOKEN`、`BATONAI_SANDBOX_CONTROL_KEY`，见 9.11.2 |
+| GitHub                    | 用 daemon 现有的 `LoginGitHubWithToken` 或设备码登录，经代理调用即可，沙箱一端不用做额外的事                                                         |
+| 沙箱和 server 之间        | `BATONAI_SANDBOX_TOKEN`、`BATONAI_SANDBOX_CONTROL_KEY`，见 9.11.2                                                                                    |
 
 **provider 登录**（daemon 新增的转发能力，经代理调用）
 
@@ -6664,9 +6664,9 @@ $BATONAI_SANDBOX_HOME/
 - 接口照 daemon 现有的 GitHub 登录来做：读账号状态（转发 provider 的回答）、开始登录、提交授权码、取消、登出（交给 provider 执行）。一次登录尝试的进度沿用 `LoginStatus` 的取值（`starting`、`awaiting_user`、`completed`、`failed`、`cancelled`、`timed_out`），通过推送通知客户端。
 - 每个 provider 的登录方式由 adapter 声明，界面按方式展示，不按 provider 名字写死：
 
-| provider | 方式 | 做法 |
-| --- | --- | --- |
-| Codex | 设备码 | 通过 adapter 已经在用的 `codex app-server` JSON-RPC：`account/login/start`（`type: chatgptDeviceCode`）返回验证地址和用户码，`account/login/completed` 通知结果。界面显示地址和码，用户在自己的浏览器里完成 |
+| provider    | 方式   | 做法                                                                                                                                                                                                                           |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Codex       | 设备码 | 通过 adapter 已经在用的 `codex app-server` JSON-RPC：`account/login/start`（`type: chatgptDeviceCode`）返回验证地址和用户码，`account/login/completed` 通知结果。界面显示地址和码，用户在自己的浏览器里完成                    |
 | Claude Code | 授权码 | `claude auth login --claudeai` 没有结构化接口，也没有设备码模式。daemon 在伪终端里运行它，取出它打印的授权地址交给界面；用户授权后把页面给出的授权码交回来，daemon 写进伪终端。结束后用 `claude auth status`（JSON）确认已登录 |
 
 - **和智能体 HOME 的关系**（9.3.26“继承后覆盖”）：沙箱里 `HOME` 是 `home/`，provider 的默认目录就是 `home/.claude`、`home/.codex`，登录写在这里。普通对话直接用默认目录；智能体对话在自己的 HOME 里运行，按适配器的继承规则拿登录态：
@@ -6697,15 +6697,15 @@ $BATONAI_SANDBOX_HOME/
 
 **本机验证**：不依赖厂商。`devtools` 加一个假的 server（实现 `SandboxRegistryService`、`AgentSandboxReportService`，并能调沙箱），在本机用环境变量直接启动沙箱程序，用 `batonctl` 那套方式取日志和证据（9.7）。镜像在本机用 Docker 跑一遍，再上厂商。
 
-| 阶段 | 内容 | 完成的标准 |
-| --- | --- | --- |
-| 1 | `sandboxes/` 模块骨架：`runtime`、`httpserver`、`registry`，`SandboxService` 三个接口；proto 草案移到 `proto/batonai/sandbox/` 并生成代码 | 假 server 能看到注册和状态上报，`Drain`、`Shutdown` 生效 |
-| 2 | agent kind：`daemonprocess` | daemon 被拉起、意外退出能被发现并重启，`GetStatus` 反映出来 |
-| 3 | agent kind：`daemonproxy` 的 Connect 和业务 `/stream` | 假 server 经代理完成一次对话（创建、提交、收到逐字推送、断线后续传） |
-| 4 | 空闲判断、原生能力转交 | 一轮结束 30 秒后上报 `idle`；任务完成的通知到达假 server |
-| 4.5 | daemon 的 provider 登录（先在本机桌面端可用） | Codex 设备码、Claude Code 授权码都能走通，凭据落在 `HOME` 下；经沙箱代理同样可用 |
-| 5 | `deploy/sandboxes/agent/` 镜像，先上 E2B | 在 E2B 里跑通阶段 3 的流程，暂停、恢复后能继续 |
-| 6 | 上 Agent37 | 在 Agent37 标准档（gVisor）里跑通，确认 daemon、git、两个 CLI 都能用；不行就换 VM 档 |
+| 阶段 | 内容                                                                                                                                      | 完成的标准                                                                           |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1    | `sandboxes/` 模块骨架：`runtime`、`httpserver`、`registry`，`SandboxService` 三个接口；proto 草案移到 `proto/batonai/sandbox/` 并生成代码 | 假 server 能看到注册和状态上报，`Drain`、`Shutdown` 生效                             |
+| 2    | agent kind：`daemonprocess`                                                                                                               | daemon 被拉起、意外退出能被发现并重启，`GetStatus` 反映出来                          |
+| 3    | agent kind：`daemonproxy` 的 Connect 和业务 `/stream`                                                                                     | 假 server 经代理完成一次对话（创建、提交、收到逐字推送、断线后续传）                 |
+| 4    | 空闲判断、原生能力转交                                                                                                                    | 一轮结束 30 秒后上报 `idle`；任务完成的通知到达假 server                             |
+| 4.5  | daemon 的 provider 登录（先在本机桌面端可用）                                                                                             | Codex 设备码、Claude Code 授权码都能走通，凭据落在 `HOME` 下；经沙箱代理同样可用     |
+| 5    | `deploy/sandboxes/agent/` 镜像，先上 E2B                                                                                                  | 在 E2B 里跑通阶段 3 的流程，暂停、恢复后能继续                                       |
+| 6    | 上 Agent37                                                                                                                                | 在 Agent37 标准档（gVisor）里跑通，确认 daemon、git、两个 CLI 都能用；不行就换 VM 档 |
 
 #### 9.11.13 对 server 的期望（待和 server 方案对齐）
 
@@ -6716,24 +6716,24 @@ $BATONAI_SANDBOX_HOME/
 
 #### 9.11.14 新词（2026-12-13 确认，实施时登记到 9.8）
 
-| 词 | 用法 |
-| --- | --- |
-| `sandbox` / `sandbox_id` | 一个沙箱实例和它的标识 |
-| `kind`（沙箱的） | 沙箱的种类：`agent`。按 9.8，给对象分类用 `kind` |
-| `idle` | 沙箱是否空闲，布尔值，不另造 `busy`。和对话已有的 `idle` / `running` 同义 |
-| `drain`、`shutdown` | server 对沙箱的通用调用 |
-| `control_key` | server 调沙箱用的凭据，和沙箱调 server 的 token 区分 |
+| 词                       | 用法                                                                      |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `sandbox` / `sandbox_id` | 一个沙箱实例和它的标识                                                    |
+| `kind`（沙箱的）         | 沙箱的种类：`agent`。按 9.8，给对象分类用 `kind`                          |
+| `idle`                   | 沙箱是否空闲，布尔值，不另造 `busy`。和对话已有的 `idle` / `running` 同义 |
+| `drain`、`shutdown`      | server 对沙箱的通用调用                                                   |
+| `control_key`            | server 调沙箱用的凭据，和沙箱调 server 的 token 区分                      |
 
 #### 9.11.15 待定事项
 
-| 事项 | 现状 |
-| --- | --- |
-| daemon 的事件由 server 存一份，还是只实时转发 | 属于 server 方案（9.11.13） |
-| 委派的子任务、定时维护能否从 daemon 现有接口看出来 | 实现阶段 4 前核对，看不出来由 daemon 补只读查询（9.11.8） |
-| daemon 意外退出后的重启策略 | 和桌面端一起定（第 13 节） |
-| daemon 的 provider 登录接口细节 | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施 |
-| Claude Code 在 Linux 上的凭据文件位置 | 做法已定（照 Codex 软链接），阶段 4.5 实测文件位置（9.11.9） |
-| Agent37 标准档（gVisor）的兼容性、对健康检查端口有没有要求 | 阶段 6 实测 |
+| 事项                                                       | 现状                                                                  |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| daemon 的事件由 server 存一份，还是只实时转发              | 属于 server 方案（9.11.13）                                           |
+| 委派的子任务、定时维护能否从 daemon 现有接口看出来         | 实现阶段 4 前核对，看不出来由 daemon 补只读查询（9.11.8）             |
+| daemon 意外退出后的重启策略                                | 和桌面端一起定（第 13 节）                                            |
+| daemon 的 provider 登录接口细节                            | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施 |
+| Claude Code 在 Linux 上的凭据文件位置                      | 做法已定（照 Codex 软链接），阶段 4.5 实测文件位置（9.11.9）          |
+| Agent37 标准档（gVisor）的兼容性、对健康检查端口有没有要求 | 阶段 6 实测                                                           |
 
 ## 10. 搭建计划
 
@@ -6968,4 +6968,4 @@ $BATONAI_SANDBOX_HOME/
 | 2026-11-22 | 智能体的界面（9.10、design.md「智能体页面」）：按 chovy-multica 1:1 复刻版式、交互和文案结构，代码按本项目分层重写；和 design.md 冲突的条款改 design.md；Provider 在界面上直接写 Provider；技能在图标栏单独一个入口；和对话有关的部分随对话界面再做；开场建议改成 `{label, prompt}`；参考截图先放进仓库，验收后删除；记忆文件由 daemon 解析                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 用户要求界面和 multica 一致；截图是比对验收的标准；业务规则只在 daemon                                                                                                                                                                                                                                |
 | 2026-11-23 | 子 session（9.3.27）：父子关系在 `platform/agentrun` 闭环，`session` 加 `kind`（`main`、`subagent`、`delegation`）、`parent_session_id`、`parent_item_id`，删掉没用到的 `source_session_id`、`source_turn_id`；`subagent` 只指 provider 自己开的子 agent，改成只读的子 session，owner 沿用父 session（推翻 9.8“只带 `parent_item_id`”）；`delegation` 是 BatonAI 的跨 provider 调用，子任务有自己的对话和队列，`conversation` 加 `parent_conversation_id`；上层直接调 agentrun；只有异步，子任务第一轮结束就算完成，权限复制父 session，只有一层；agentrun 派出时往父 session 插 `delegation` 条目，子任务结束时写它的 `item.completed`，对话模块据此提交唤醒消息（`message.kind = delegation`，结果放在 `Context`）；父对话只显示子任务卡片，委派工具的调用行不显示；停止照 T3 Code，随父对话停下的不唤醒；先做委派（阶段 20），再做 subagent（阶段 21） | 用户逐条确认；参考 T3 Code `322f6544df` 的 `delegate_task`、子任务表、停止和唤醒的实现                                                                                                                                                                                                                |
 | 2026-11-26 | IM 机器人接入（9.3.28、`docs/im-daemon-design.md`）：拆为 `infra/im`（前缀 `210`，常驻长连接与扫码轮询 `Runner` + 按 bot 传入的 `BotSink`）与 `modules/im`（前缀 `211`，业务编排与 6 张 `im_*` 表：`im_bot`/`im_binding`/`im_inbound_dedup`/`im_pending_message`/`im_turn_delivery`/`im_interaction_msg`）；一期只接入飞书并绑定到 `modules/agent` 智能体（同智能体同平台最多启用 1 个 Bot），**同时支持飞书扫码一键创建 `PersonalAgent`（RFC 8628）与手动填自建应用 AppID/Secret**；不做白名单限制，由智能体自身 `permission_mode` 守门；借鉴 `chovy-multica` 采用 `binding_key`（单聊/普通群=`chat_id`，群话题=`chat_id:thread_id`）、按 `message_id` 两阶段认领去重与按 `turn_id` 隔离出站卡片（防桌面端追问误刷飞书群）；`infra/credential` 补齐 `Seal`/`Open`（AES-256-GCM）保护凭据                                                                 | 保持 IM 机器人专注清晰，不与通用连接器混做；主动出站长连接适配本机无公网场景；扫码 + 自建应用兼顾零配置体验与企业自定义；借鉴 `chovy-multica` 规避群聊会话断裂、崩溃丢消息与多轮串卡片问题；用户确认不做白名单限制、双模式接入并一期只接飞书                                                          |
-| 2026-12-13 | 沙箱（9.11）：新的顶层 Go 模块 `sandboxes/`，支持多种 kind（第一种 `agent`）；沙箱通用协议加 kind 自己的协议，用 proto 管理；沙箱 → server 与 server → 沙箱都走 Connect（server 经厂商 URL 调用，请求即可唤醒），WSS 只传流式内容；agent 沙箱在云端扮演 Electron 主进程，拉起并看护不改动的 daemon，把 daemon 反向代理给 server；Claude Code、Codex 在沙箱里登录，登录态由 provider 保管、跟着沙箱走，daemon 只转发登录流程，智能体 HOME 用软链接继承凭据；委派子任务和定时维护算不空闲，agent 后台任务有空闲等待时间（默认 30 分钟）；厂商选 Agent37 + E2B（海外）；server 一侧另行设计 | 沙箱休眠时 WSS 不可用，指令必须能经普通请求下发并唤醒沙箱；daemon 不改动，云端和本机共用一套 daemon；登录态归 provider，避免 server 和 daemon 持有用户凭据 |
+| 2026-12-13 | 沙箱（9.11）：新的顶层 Go 模块 `sandboxes/`，支持多种 kind（第一种 `agent`）；沙箱通用协议加 kind 自己的协议，用 proto 管理；沙箱 → server 与 server → 沙箱都走 Connect（server 经厂商 URL 调用，请求即可唤醒），WSS 只传流式内容；agent 沙箱在云端扮演 Electron 主进程，拉起并看护不改动的 daemon，把 daemon 反向代理给 server；Claude Code、Codex 在沙箱里登录，登录态由 provider 保管、跟着沙箱走，daemon 只转发登录流程，智能体 HOME 用软链接继承凭据；委派子任务和定时维护算不空闲，agent 后台任务有空闲等待时间（默认 30 分钟）；厂商选 Agent37 + E2B（海外）；server 一侧另行设计                                                                                                                                                                                                                                                                  | 沙箱休眠时 WSS 不可用，指令必须能经普通请求下发并唤醒沙箱；daemon 不改动，云端和本机共用一套 daemon；登录态归 provider，避免 server 和 daemon 持有用户凭据                                                                                                                                            |
