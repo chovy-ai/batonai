@@ -6,7 +6,6 @@ option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/v1;s
 
 // SandboxRegistryService is implemented by the server and called by every sandbox kind.
 // Callers authenticate with `Authorization: Bearer <BATONAI_SANDBOX_TOKEN>`.
-// Draft: to be aligned with the server design before generation (docs/architecture.md 9.11).
 service SandboxRegistryService {
   // Register is called once after the sandbox process starts, and again after every restart.
   // It returns the sandbox identity; the server rejects unsupported kinds or protocol versions.

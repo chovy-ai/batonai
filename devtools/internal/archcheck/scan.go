@@ -82,7 +82,7 @@ func scanWorkspace(root string) ([]sourceFile, error) {
 
 func collectGoFiles(root string) ([]string, error) {
 	var files []string
-	for _, mod := range []string{"shared", "daemon", "server", "devtools"} {
+	for _, mod := range []string{"shared", "daemon", "server", "sandboxes", "devtools"} {
 		modFiles, err := walkModuleGoFiles(root, mod)
 		if err != nil {
 			return nil, err

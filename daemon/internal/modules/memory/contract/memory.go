@@ -114,6 +114,7 @@ type StoreSummary struct {
 	LastDreamingAt     *time.Time
 	LastDreamingStatus string
 	LastDreamingError  string
+	DreamingRunning    bool
 }
 
 // FileEntry describes one file inside a memory_store directory tree.

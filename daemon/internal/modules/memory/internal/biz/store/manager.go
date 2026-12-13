@@ -78,6 +78,7 @@ type TurnLookup interface {
 // DreamingTrigger schedules background dreaming runs from the UI or RPC layer.
 type DreamingTrigger interface {
 	Enqueue(ctx context.Context, ref *contract.StoreRef) (int32, error)
+	IsRunning(ref contract.StoreRef) bool
 }
 
 // Manager implements contract.SessionService, contract.ToolService, and contract.BrowseService.
@@ -214,6 +215,12 @@ func (m *Manager) ListStores(ctx context.Context) ([]contract.StoreSummary, erro
 	stores, err := m.storage.ListStores(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list memory stores: %w", err)
+	}
+	if m.dreaming != nil {
+		for i := range stores {
+			ref := contract.StoreRef{OwnerKind: stores[i].OwnerKind, OwnerID: stores[i].OwnerID}
+			stores[i].DreamingRunning = m.dreaming.IsRunning(ref)
+		}
 	}
 	return stores, nil
 }

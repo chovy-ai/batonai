@@ -8,11 +8,10 @@ option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/agen
 
 // The agent sandbox exposes the local daemon to the server without a proto service of its own:
 // `/agent/v1/daemon/` reverse-proxies the daemon's Connect procedures and its business `/stream`
-// unchanged (proto/batonai/daemon/v1). See docs/architecture.md 9.11.5.
+// unchanged (proto/batonai/daemon/v1). See docs/architecture.md 9.11.6.
 
 // AgentSandboxReportService is implemented by the server and called only by agent sandboxes.
 // Callers authenticate with `Authorization: Bearer <BATONAI_SANDBOX_TOKEN>`.
-// Draft: to be aligned with the server design before generation.
 service AgentSandboxReportService {
   // ReportNativeRequest hands over an operating-system action the daemon asked for
   // (notification, badge, tray). The server decides what to do with it.

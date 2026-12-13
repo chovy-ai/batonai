@@ -167,4 +167,7 @@ export const StatusCode = {
   memorySessionNotAttached: 216005,
   memoryDreamingUnavailable: 216006,
   exampleNotFound: 299001,
+  sandboxNotReady: 400001,
+  sandboxDraining: 400002,
+  daemonUnavailable: 401001,
 } as const;

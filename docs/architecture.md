@@ -90,7 +90,7 @@ batonai/
 ├── server/                       # github.com/chovy-ai/batonai/server
 │   ├── cmd/server/{main.go,wire.go,wire_gen.go}
 │   └── internal/<module>/{<module>.go, <module>impl/, <module>test/}
-├── sandboxes/                    # github.com/chovy-ai/batonai/sandboxes：沙箱里运行的程序，每种 kind 一个入口（草案，见 9.11）
+├── sandboxes/                    # github.com/chovy-ai/batonai/sandboxes：沙箱里运行的程序，每种 kind 一个入口（见 9.11）
 ├── bin/                          # 编译出的 daemon、server（不提交）
 ├── .tools/                       # 项目内安装的 golangci-lint（不提交）
 ├── go.work
@@ -120,12 +120,12 @@ TS（2026-11-18 修订，见 7.10；箭头指向使用方）：
 
 **跨进程的契约**
 
-| 两端              | 契约                                                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| 渲染进程 ↔ daemon | `proto/batonai/daemon/v1/*.proto`                                                                              |
-| daemon ↔ server   | `proto/batonai/server/v1/*.proto`                                                                              |
-| 沙箱 ↔ server     | `proto/batonai/sandbox/v1/*.proto`（沙箱通用协议）+ `proto/batonai/sandbox/<kind>/v1/*.proto`（草案，见 9.11） |
-| 渲染进程 ↔ 主进程 | TS 接口 `IDesktopBridge`：preload 用 `contextBridge` 暴露，主进程实现                                          |
+| 两端              | 契约                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| 渲染进程 ↔ daemon | `proto/batonai/daemon/v1/*.proto`                                                                        |
+| daemon ↔ server   | `proto/batonai/server/v1/*.proto`                                                                        |
+| 沙箱 ↔ server     | `proto/batonai/sandbox/v1/*.proto`（沙箱通用协议）+ `proto/batonai/sandbox/<kind>/v1/*.proto`（见 9.11） |
+| 渲染进程 ↔ 主进程 | TS 接口 `IDesktopBridge`：preload 用 `contextBridge` 暴露，主进程实现                                    |
 
 **shared 里放什么**：server 和 daemon 都要用的东西，包括生成的 proto 代码、通用契约（配置、可观测性等）、通用部件的 `ProviderSet`。两边各自的业务模块不放进 shared。
 
@@ -5193,6 +5193,16 @@ MCP 服务名为 `batonai_delegation`，工具为 `delegation_targets`、`delega
 | 图片、附件的类型    | `mime_type`   | `media_type`                                |
 | 失败的原因          | `{code, msg}` | `error.kind`、`*_error_reason` 加 `*_error` |
 
+沙箱（2026-12-13 登记，见 9.11）：
+
+| 意思                     | 统一的词                 | 不再用的说法             |
+| ------------------------ | ------------------------ | ------------------------ |
+| 沙箱实例和它的标识       | `sandbox` / `sandbox_id` | `container_id`、`vm_id`  |
+| 沙箱的种类（如 `agent`） | `kind`                   | `type`                   |
+| 沙箱是否空闲（布尔值）   | `idle`                   | `busy`                   |
+| server 对沙箱的通用调用  | `drain`、`shutdown`      | `stop`、`terminate`      |
+| server 调沙箱用的凭据    | `control_key`            | `sandbox_token`、`token` |
+
 agent：
 
 | 意思                                                                      | 统一的词           | 不再用的说法          |
@@ -6470,9 +6480,9 @@ interface IAgentService extends BrandedService {
 
 subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁移编号改成下一个空号；记忆文件交给 daemon 解析（加 `document` 和 `WriteMemoryDocument`）；补上对外契约（9.10.7）；补 Provider 的启动命令和主机名的来源；开场建议和描述长度加状态码，界面按状态码出文案；标签图标要加 `resolveIcon`，创建流程每一步有地址，草稿按「状态记忆」保存；和 design.md 冲突的地方逐条改了条款或写明例外；文案统一用「创建」；新词登记到 9.8；验收写明比对范围和预期差异；阶段 19 补了依赖关系、脚手架和生成命令；写清「复制一个」和「添加到多个智能体」的做法；补齐类型和默认排序。
 
-### 9.11 沙箱 sandboxes（2026-12-13 确认方案，未实施）
+### 9.11 沙箱 sandboxes（2026-12-13 确认方案，阶段 1–4 已实施）
 
-> 状态：方案已定，未实施。**server 一侧另行设计**，本节只定沙箱一端，以及沙箱对 server 的期望。协议的 proto 草案放在 [`docs/sandboxes/proto-draft/`](sandboxes/proto-draft/)，和 server 方案对齐后，在实施阶段 1 移到 `proto/batonai/sandbox/` 并生成代码（proto 改动要和生成代码一起提交）。
+> 状态：阶段 1–4 已实施并通过 `devtools/internal/sandboxserver` 本机端到端验收；阶段 4.5（provider 登录）、阶段 5–6（镜像与厂商接入）待实施。**server 一侧另行设计**，本节只定沙箱一端，以及沙箱对 server 的期望。协议已移入 `proto/batonai/sandbox/` 并生成代码。
 
 #### 9.11.1 定位
 
@@ -6726,14 +6736,14 @@ $BATONAI_SANDBOX_HOME/
 
 #### 9.11.15 待定事项
 
-| 事项                                                       | 现状                                                                  |
-| ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| daemon 的事件由 server 存一份，还是只实时转发              | 属于 server 方案（9.11.13）                                           |
-| 委派的子任务、定时维护能否从 daemon 现有接口看出来         | 实现阶段 4 前核对，看不出来由 daemon 补只读查询（9.11.8）             |
-| daemon 意外退出后的重启策略                                | 和桌面端一起定（第 13 节）                                            |
-| daemon 的 provider 登录接口细节                            | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施 |
-| Claude Code 在 Linux 上的凭据文件位置                      | 做法已定（照 Codex 软链接），阶段 4.5 实测文件位置（9.11.9）          |
-| Agent37 标准档（gVisor）的兼容性、对健康检查端口有没有要求 | 阶段 6 实测                                                           |
+| 事项                                                       | 现状                                                                                                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| daemon 的事件由 server 存一份，还是只实时转发              | 属于 server 方案（9.11.13）                                                                                                                                                          |
+| 委派的子任务、定时维护能否从 daemon 现有接口看出来         | 已核对并在阶段 4 落地：委派由 `DelegationService.ListSummaries` 与 `delegation` 主题可见；定时维护由 `MemoryService.ListMemoryStores` 新增只读 `dreaming_running` 字段可见（9.11.8） |
+| daemon 意外退出后的重启策略                                | 和桌面端一起定（第 13 节）                                                                                                                                                           |
+| daemon 的 provider 登录接口细节                            | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施                                                                                                                |
+| Claude Code 在 Linux 上的凭据文件位置                      | 做法已定（照 Codex 软链接），阶段 4.5 实测文件位置（9.11.9）                                                                                                                         |
+| Agent37 标准档（gVisor）的兼容性、对健康检查端口有没有要求 | 阶段 6 实测                                                                                                                                                                          |
 
 ## 10. 搭建计划
 

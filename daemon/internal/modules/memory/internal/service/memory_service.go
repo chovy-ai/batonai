@@ -39,10 +39,17 @@ func (s *MemoryService) ListMemoryStores(
 ) (*connect.Response[v1.ListMemoryStoresResponse], error) {
 	stores, err := s.browse.ListStores(ctx)
 	items := make([]*v1.MemoryStore, 0, len(stores))
+	dreamingRunning := false
 	for i := range stores {
+		if stores[i].DreamingRunning {
+			dreamingRunning = true
+		}
 		items = append(items, mapStoreSummary(&stores[i]))
 	}
-	return reply.Of(ctx, &v1.ListMemoryStoresResponse{Data: &v1.ListMemoryStoresData{Stores: items}}, err), nil
+	return reply.Of(ctx, &v1.ListMemoryStoresResponse{Data: &v1.ListMemoryStoresData{
+		Stores:          items,
+		DreamingRunning: dreamingRunning,
+	}}, err), nil
 }
 
 // ListMemoryFiles lists all files in one memory store's directory tree.
@@ -163,6 +170,7 @@ func mapStoreSummary(st *contract.StoreSummary) *v1.MemoryStore {
 		PendingMarks:       st.PendingMarks,
 		LastDreamingStatus: st.LastDreamingStatus,
 		LastDreamingError:  st.LastDreamingError,
+		DreamingRunning:    st.DreamingRunning,
 	}
 	if st.LastDreamingAt != nil {
 		out.LastDreamingAt = timestamppb.New(*st.LastDreamingAt)
