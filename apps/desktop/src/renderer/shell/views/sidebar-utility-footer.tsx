@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { IConversationListService } from '@batonai/feature-conversation-list';
 import { IPullRequestService } from '@batonai/feature-pull-request';
+import { ISettingsService } from '@batonai/feature-settings';
 import { formatShortcut, usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
 import {
   InlineButton,
@@ -18,6 +19,7 @@ import {
   Command,
   GitPullRequestArrow,
   Moon,
+  Settings,
   Sun,
   Undo2,
 } from '@batonai/ui/icons';
@@ -31,6 +33,7 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const shell = useService(IShellService);
   const conversationList = useService(IConversationListService);
   const pullRequest = useService(IPullRequestService);
+  const settings = useService(ISettingsService);
   const t = useTranslator(desktopMessages);
   const theme = useTheme();
   const navigate = useNavigate();
@@ -55,6 +58,10 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
     closeMobileSidebar();
     shell.setCommandPaletteOpen(true);
   });
+  const handleOpenSettings = usePersistCallback(() => {
+    closeMobileSidebar();
+    settings.open();
+  });
   const handleToggleMemory = usePersistCallback(() => {
     closeMobileSidebar();
     void navigate(isMemoryRoute ? '/' : '/memory');
@@ -69,6 +76,7 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const daemonLabel =
     shell.model.daemonStatus === 'disconnected' ? t('daemonDisconnected') : t('daemonConnecting');
   const commandShortcut = formatShortcut(['Mod', 'k']);
+  const settingsShortcut = formatShortcut(['Mod', ',']);
   const undoShortcut = formatShortcut(['Mod', 'z']);
   const undoNotice = conversationList.model.undoNotice;
 
@@ -89,6 +97,21 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
           </SidebarMenuItem>
         ) : (
           <>
+            <SidebarMenuItem className="shrink-0">
+              <SharedTooltipTrigger
+                label={t('openSettingsTooltip', { shortcut: settingsShortcut })}
+                side="top"
+              >
+                <SidebarMenuButton
+                  size="icon"
+                  isActive={settings.model.open}
+                  aria-label={t('openSettings')}
+                  onClick={handleOpenSettings}
+                >
+                  <Settings className="size-4" />
+                </SidebarMenuButton>
+              </SharedTooltipTrigger>
+            </SidebarMenuItem>
             <SidebarMenuItem className="shrink-0">
               <SharedTooltipTrigger label={t('openPullRequests')} side="top">
                 <SidebarMenuButton

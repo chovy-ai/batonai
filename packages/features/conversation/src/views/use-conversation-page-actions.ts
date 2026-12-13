@@ -1,6 +1,7 @@
 import type {
   SessionComposerProps,
   SessionComposerSubmitPayload,
+  SessionEntryViewProps,
 } from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
@@ -38,6 +39,7 @@ export interface ConversationPageProps {
   readonly todos?: readonly ParsedTodoItem[];
   readonly detailsVisibleSections?: ConversationDetailsViewProps['visibleSections'];
   readonly composerPreferences?: SessionComposerProps['composerPreferences'];
+  readonly toolCallVisibility?: SessionEntryViewProps['toolCallVisibility'];
   readonly headerLeadingSlot?: ReactNode;
   readonly onAddProject?: () => void;
   readonly onTogglePinProject?: (projectId: string) => void;

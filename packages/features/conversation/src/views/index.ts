@@ -10,7 +10,11 @@ export {
   type SubtaskThreadTarget,
 } from './conversation-subtasks-view';
 export { EmbeddedThreadView, type EmbeddedThreadViewProps } from './embedded-thread-view';
-export { WorkspaceDiffView, type WorkspaceDiffViewProps } from './workspace-diff-view';
+export {
+  type WorkspaceDiffPreferences,
+  WorkspaceDiffView,
+  type WorkspaceDiffViewProps,
+} from './workspace-diff-view';
 export {
   WorkspaceFilesView,
   type WorkspaceFilesViewProps,

@@ -14,7 +14,12 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright(),
+      provider: playwright({
+        contextOptions: {
+          colorScheme: 'light',
+          reducedMotion: 'reduce',
+        },
+      }),
       instances: [{ browser: 'chromium' }],
     },
   },

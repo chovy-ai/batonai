@@ -16,6 +16,11 @@ import {
   pullRequestServiceIds,
 } from '@batonai/feature-pull-request/register';
 import {
+  configureSettingsFeature,
+  settingsJobs,
+  settingsServiceIds,
+} from '@batonai/feature-settings/register';
+import {
   IDaemonEndpointService,
   IHostFileService,
   type JobContribution,
@@ -54,7 +59,8 @@ export function createRendererServices(
   const withConversation = configureConversationFeature(withConversationList);
   const withMemory = configureMemoryFeature(withConversation);
   const withPullRequest = configurePullRequestFeature(withMemory);
-  const withShell = withPullRequest.register(IShellService, ShellService);
+  const withSettings = configureSettingsFeature(withPullRequest);
+  const withShell = withSettings.register(IShellService, ShellService);
   return new InstantiationService(withShell);
 }
 
@@ -69,6 +75,7 @@ export const rendererServiceIds = [
   ...conversationServiceIds,
   ...memoryServiceIds,
   ...pullRequestServiceIds,
+  ...settingsServiceIds,
   // new:feature:ids
   // new:service:ids
   IHostWebPreviewService,
@@ -80,6 +87,7 @@ export const rendererJobs = [
   ...appStartupJobs,
   ...conversationListJobs,
   ...pullRequestJobs,
+  ...settingsJobs,
   [LifecyclePhase.Ready, ShellStartupJob],
   // new:feature:jobs
 ] as const satisfies readonly JobContribution[];

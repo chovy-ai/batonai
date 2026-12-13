@@ -484,6 +484,14 @@
   code {
     font-family: var(--font-mono);
   }
+  pre {
+    font-size: var(--baton-font-size-code, 13px);
+  }
+  :root[data-word-wrap="off"] pre,
+  :root[data-word-wrap="off"] pre code {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
   :where(svg.lucide[stroke-width="2"]) {
     stroke-width: 1.75;
   }
@@ -509,6 +517,9 @@
 }
 
 @layer components {
+  [data-avatar-initial]::before {
+    content: attr(data-avatar-initial);
+  }
   [data-slot="animated-height"] [data-slot="collapsible-panel"] {
     height: auto;
     transition: none;

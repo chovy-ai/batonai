@@ -44,6 +44,9 @@ export interface VisibleSidebarTarget {
   readonly id: string;
 }
 
+export type SidebarProjectSortOrder = 'updated_at' | 'name';
+export type SidebarConversationSortOrder = 'updated_at' | 'created_at';
+
 export interface IConversationListModel {
   readonly loading: boolean;
   readonly error?: string;
@@ -80,6 +83,10 @@ export interface IConversationListService extends BrandedService {
   togglePinProject(projectId: string): void;
   hideProject(projectId: string): void;
   setSearchQuery(query: string): void;
+  setSortPreferences(sort: {
+    projectSortOrder?: SidebarProjectSortOrder;
+    conversationSortOrder?: SidebarConversationSortOrder;
+  }): void;
   setActiveSelection(selection: { conversationId?: string; draftId?: string }): void;
   toggleSection(sectionId: string): void;
   showMoreInProject(projectId: string): void;

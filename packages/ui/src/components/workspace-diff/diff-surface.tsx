@@ -110,13 +110,24 @@ export const DiffSurface = memo(function DiffSurface({
   truncatedNotice,
   initialMode = 'unified',
   initialTreeOpen = false,
+  initialWordWrap = false,
+  initialIgnoreWhitespace = false,
+  initialHideTestFiles = false,
+  initialFilesCollapsed = false,
   labels,
   onRefresh,
   onRetry,
   onCopyPath,
   onOpenFile,
 }: DiffSurfaceProps) {
-  const state = useDiffSurfaceState(files, initialMode, initialTreeOpen);
+  const state = useDiffSurfaceState(files, {
+    initialMode,
+    initialTreeOpen,
+    initialWordWrap,
+    initialIgnoreWhitespace,
+    initialHideTestFiles,
+    initialFilesCollapsed,
+  });
 
   return (
     <div

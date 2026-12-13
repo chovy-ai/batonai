@@ -12,6 +12,7 @@ import type {
 import type { ConversationPageProps } from '@batonai/feature-conversation/views';
 import { IConversationListService } from '@batonai/feature-conversation-list';
 import { IPullRequestService } from '@batonai/feature-pull-request';
+import { ISettingsService } from '@batonai/feature-settings';
 import { IAppStorageService, IHostFileService } from '@batonai/infra';
 import { ISessionBaseService } from '@batonai/session-base';
 import { usePersistCallback } from '@batonai/ui';
@@ -200,7 +201,17 @@ function handleAltPanelShortcut(event: KeyboardEvent, key: string, shell: IShell
   }
 }
 
-function handleModPanelShortcut(event: KeyboardEvent, key: string, shell: IShellService): void {
+function handleModPanelShortcut(
+  event: KeyboardEvent,
+  key: string,
+  shell: IShellService,
+  settings: ISettingsService,
+): void {
+  if (key === ',') {
+    consumeKeyEvent(event);
+    settings.toggle();
+    return;
+  }
   if (key === 'i') {
     consumeKeyEvent(event);
     shell.toggleDetailsPanel();
@@ -231,6 +242,7 @@ function handleRightPanelShortcut(
   event: KeyboardEvent,
   isMac: boolean,
   shell: IShellService,
+  settings: ISettingsService,
 ): void {
   const mod = isMac ? event.metaKey : event.ctrlKey;
   if (event.isComposing || !mod) {
@@ -243,7 +255,7 @@ function handleRightPanelShortcut(
     consumeKeyEvent(event);
     shell.reopenLastClosedSurface();
   } else if (!event.altKey && !event.shiftKey) {
-    handleModPanelShortcut(event, key, shell);
+    handleModPanelShortcut(event, key, shell, settings);
   }
 }
 
@@ -341,6 +353,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   const shell = useService(IShellService);
   const conversationList = useService(IConversationListService);
   const pullRequest = useService(IPullRequestService);
+  const settings = useService(ISettingsService);
   const desktopBridge = useService(IDesktopBridgeService);
   const hostFile = useService(IHostFileService);
   const storage = useService(IAppStorageService);
@@ -368,6 +381,13 @@ export function useAppShellState(untitledLabel = 'New conversation') {
         : 'global';
     shell.setActiveScope(scope);
   }, [activeConversationId, activeDraftId, shell]);
+
+  const projectSortOrder = settings.model.preferences.sidebarProjectSortOrder;
+  const conversationSortOrder = settings.model.preferences.sidebarConversationSortOrder;
+
+  useEffect(() => {
+    conversationList.setSortPreferences({ projectSortOrder, conversationSortOrder });
+  }, [conversationList, conversationSortOrder, projectSortOrder]);
 
   useEffect(() => {
     conversationList.setActiveSelection({
@@ -469,10 +489,10 @@ export function useAppShellState(untitledLabel = 'New conversation') {
       return;
     }
     const onKeyDownCapture = (event: KeyboardEvent) =>
-      handleRightPanelShortcut(event, isMac, shell);
+      handleRightPanelShortcut(event, isMac, shell, settings);
     window.addEventListener('keydown', onKeyDownCapture, true);
     return () => window.removeEventListener('keydown', onKeyDownCapture, true);
-  }, [isMac, shell]);
+  }, [isMac, settings, shell]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || location.pathname !== '/pulls') {
@@ -571,6 +591,10 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     [resourceLightbox],
   );
   const openSubtask = usePersistCallback((item: SubtaskOpenItem) => {
+    if (settings.model.preferences.sideThreadOpenTarget === 'main') {
+      void navigate(`/c/${item.targetId}`);
+      return;
+    }
     shell.openSurface({
       id: `thread:${item.targetId}`,
       kind: 'thread',
@@ -580,6 +604,10 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     });
   });
   const openSideChat = usePersistCallback((id: string, title: string) => {
+    if (settings.model.preferences.sideThreadOpenTarget === 'main') {
+      void navigate(`/c/${id}`);
+      return;
+    }
     shell.openSurface({
       id: `thread:${id}`,
       kind: 'thread',
@@ -690,6 +718,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
 
   return {
     shell,
+    settings,
     isMemoryRoute,
     activeConversationId,
     activeDraftId,

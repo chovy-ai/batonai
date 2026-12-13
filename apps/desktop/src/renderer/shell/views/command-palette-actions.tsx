@@ -1,4 +1,5 @@
 import type { IConversationListService } from '@batonai/feature-conversation-list';
+import type { ISettingsService } from '@batonai/feature-settings';
 import { formatShortcut, type useTheme } from '@batonai/ui';
 import type { WorkspaceCommandPaletteProps } from '@batonai/ui/components';
 import {
@@ -13,6 +14,7 @@ import {
   PanelRight,
   Pin,
   PinOff,
+  Settings,
   SquareMenu,
   SquarePen,
 } from '@batonai/ui/icons';
@@ -28,6 +30,7 @@ export type PaletteItem = PaletteGroup['items'][number];
 export interface BuildCommandPaletteGroupsInput {
   readonly list: IConversationListService;
   readonly shell: IShellService;
+  readonly settings: ISettingsService;
   readonly theme: ReturnType<typeof useTheme>;
   readonly navigate: NavigateFunction;
   readonly activeConversationId?: string;
@@ -38,9 +41,18 @@ export function buildActionItems(
   input: BuildCommandPaletteGroupsInput,
   newInProjects: PaletteItem[],
 ): PaletteItem[] {
-  const { list, shell, theme, navigate, t } = input;
+  const { list, shell, settings, theme, navigate, t } = input;
   const themeItems = buildThemePaletteItems(theme, t);
   return [
+    {
+      id: 'action:settings',
+      kind: 'action',
+      title: t('commandOpenSettings'),
+      searchTerms: ['settings', 'preferences', 'theme', 'appearance', 'shortcuts', '设置', '偏好'],
+      shortcut: formatShortcut(['Mod', ',']),
+      icon: <Settings className="size-4" />,
+      onSelect: () => settings.open(),
+    },
     {
       id: 'action:new',
       kind: 'action',

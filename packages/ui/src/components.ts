@@ -1044,6 +1044,27 @@ export { SelectSeparator } from './components/select/select-separator';
 export { SelectTrigger } from './components/select/select-trigger';
 export { SelectValue } from './components/select/select-value';
 export { Separator } from './components/separator/separator';
+export { SettingsDialog, type SettingsDialogProps } from './components/settings/settings-dialog';
+export {
+  SettingsNav,
+  type SettingsNavGroup,
+  type SettingsNavItem,
+  type SettingsNavProps,
+} from './components/settings/settings-nav';
+export {
+  SettingsRangeControl,
+  type SettingsRangeControlProps,
+} from './components/settings/settings-range-control';
+export { SettingsRow, type SettingsRowProps } from './components/settings/settings-row';
+export {
+  SettingsSection,
+  type SettingsSectionProps,
+} from './components/settings/settings-section';
+export {
+  SettingsThemeCards,
+  type SettingsThemeCardsProps,
+  type SettingsThemeOption,
+} from './components/settings/settings-theme-cards';
 export { SharedTooltipProvider } from './components/shared-tooltip/shared-tooltip-provider';
 export {
   SharedTooltipTrigger,

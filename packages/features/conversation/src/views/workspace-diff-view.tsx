@@ -1,19 +1,29 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { DiffSurface } from '@batonai/ui/components';
+import { DiffSurface, type DiffViewMode } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useRef } from 'react';
 import { IConversationService } from '../conversation/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 import { useWorkspaceDiffState } from './use-workspace-diff-state';
 
+export interface WorkspaceDiffPreferences {
+  readonly mode?: DiffViewMode;
+  readonly wordWrap?: boolean;
+  readonly ignoreWhitespace?: boolean;
+  readonly hideTestFiles?: boolean;
+  readonly filesCollapsed?: boolean;
+}
+
 export interface WorkspaceDiffViewProps {
   readonly targetPath?: string;
+  readonly defaultPreferences?: WorkspaceDiffPreferences;
   readonly onOpenFile?: (path: string) => void;
 }
 
 export const WorkspaceDiffView = observer(function WorkspaceDiffView({
   targetPath,
+  defaultPreferences,
   onOpenFile,
 }: WorkspaceDiffViewProps) {
   const conversation = useService(IConversationService);
@@ -75,6 +85,11 @@ export const WorkspaceDiffView = observer(function WorkspaceDiffView({
       <DiffSurface
         files={diff.changeFiles}
         loading={diff.refreshing}
+        initialMode={defaultPreferences?.mode}
+        initialWordWrap={defaultPreferences?.wordWrap}
+        initialIgnoreWhitespace={defaultPreferences?.ignoreWhitespace}
+        initialHideTestFiles={defaultPreferences?.hideTestFiles}
+        initialFilesCollapsed={defaultPreferences?.filesCollapsed}
         labels={labels}
         onRefresh={diff.refresh}
         onCopyPath={handleCopyPath}

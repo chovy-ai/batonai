@@ -402,3 +402,24 @@ const ASSISTANT_STATUS_LABEL_KEY = {
   cancelled: 'statusCancelled',
   declined: 'statusDeclined',
 } as const;
+
+export type SessionToolCallVisibility = 'show_all' | 'hide_successful' | 'hide_all' | 'zen';
+
+export function filterWorkGroupItems<T extends { readonly status: string }>(
+  items: readonly T[],
+  visibility: SessionToolCallVisibility = 'show_all',
+): readonly T[] {
+  if (visibility === 'show_all') {
+    return items;
+  }
+  if (visibility === 'hide_all') {
+    return [];
+  }
+  if (visibility === 'zen') {
+    return items.filter(
+      (item) =>
+        item.status === 'failed' || item.status === 'declined' || item.status === 'cancelled',
+    );
+  }
+  return items.filter((item) => item.status !== 'completed');
+}

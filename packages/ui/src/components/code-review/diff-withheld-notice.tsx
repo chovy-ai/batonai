@@ -9,7 +9,7 @@ export const DiffWithheldNotice = memo(function DiffWithheldNotice({
   message,
 }: DiffWithheldNoticeProps) {
   return (
-    <div className="flex items-center gap-2 bg-warning/8 px-3 py-2 text-xs text-warning-foreground">
+    <div className="flex items-center gap-2 bg-warning/5 px-3 py-2 text-xs text-warning-foreground">
       <TriangleAlert aria-hidden className="size-3.5 shrink-0 text-warning" />
       <span>{message}</span>
     </div>

@@ -4,6 +4,8 @@ import type {
   ConversationProjectGroup,
   ConversationSearchResult,
   ProjectFolderStatusDot,
+  SidebarConversationSortOrder,
+  SidebarProjectSortOrder,
 } from '../conversation-list.interface';
 
 export const DEFAULT_PROJECT_VISIBLE_LIMIT = 6;
@@ -50,10 +52,13 @@ export function deriveFolderStatusDot(
 
 export function sortConversations(
   items: readonly ConversationSummary[],
+  sortOrder: SidebarConversationSortOrder = 'updated_at',
 ): readonly ConversationSummary[] {
   return [...items].sort((left, right) => {
-    const leftTime = left.lastTurnSentAt ?? left.updatedAt;
-    const rightTime = right.lastTurnSentAt ?? right.updatedAt;
+    const leftTime =
+      sortOrder === 'created_at' ? left.createdAt : (left.lastTurnSentAt ?? left.updatedAt);
+    const rightTime =
+      sortOrder === 'created_at' ? right.createdAt : (right.lastTurnSentAt ?? right.updatedAt);
     if (leftTime !== rightTime) {
       return rightTime.localeCompare(leftTime);
     }
@@ -65,6 +70,7 @@ export function filterConversations(
   items: readonly ConversationSummary[],
   query: string,
   selectedProjectIds: readonly string[],
+  sortOrder: SidebarConversationSortOrder = 'updated_at',
 ): readonly ConversationSummary[] {
   const normalized = query.trim().toLowerCase();
   const projectSet = selectedProjectIds.length > 0 ? new Set(selectedProjectIds) : null;
@@ -85,6 +91,7 @@ export function filterConversations(
         item.cwd.toLowerCase().includes(normalized)
       );
     }),
+    sortOrder,
   );
 }
 
@@ -178,6 +185,8 @@ export function buildProjectGroups(
   conversations: readonly ConversationSummary[],
   limits: Readonly<Record<string, number>>,
   pinnedProjectIds: readonly string[],
+  projectSortOrder: SidebarProjectSortOrder = 'updated_at',
+  conversationSortOrder: SidebarConversationSortOrder = 'updated_at',
 ): readonly ConversationProjectGroup[] {
   const pinnedSet = new Set(pinnedProjectIds);
   const byProject = new Map<string, ConversationSummary[]>();
@@ -196,14 +205,14 @@ export function buildProjectGroups(
     }
   }
 
-  const groups: ConversationProjectGroup[] = [];
+  const projectGroups: ConversationProjectGroup[] = [];
   for (const project of projects) {
-    const items = sortConversations(byProject.get(project.id) ?? []);
+    const items = sortConversations(byProject.get(project.id) ?? [], conversationSortOrder);
     if (items.length === 0 && !project.title.trim() && !project.path.trim()) {
       continue;
     }
     const limit = limits[project.id] ?? DEFAULT_PROJECT_VISIBLE_LIMIT;
-    groups.push({
+    projectGroups.push({
       project: { ...project, title: resolveProjectTitle(project) },
       conversations: items.slice(0, limit),
       totalCount: items.length,
@@ -215,6 +224,26 @@ export function buildProjectGroups(
     });
   }
 
+  const pinnedGroups = projectGroups.filter((group) => group.pinned);
+  const regularGroups = projectGroups.filter((group) => !group.pinned);
+  if (projectSortOrder === 'name') {
+    regularGroups.sort((left, right) =>
+      left.project.title.localeCompare(right.project.title, undefined, { sensitivity: 'base' }),
+    );
+  } else {
+    regularGroups.sort((left, right) => {
+      const leftLatest =
+        left.conversations[0]?.lastTurnSentAt ?? left.conversations[0]?.updatedAt ?? '';
+      const rightLatest =
+        right.conversations[0]?.lastTurnSentAt ?? right.conversations[0]?.updatedAt ?? '';
+      if (leftLatest !== rightLatest) {
+        return rightLatest.localeCompare(leftLatest);
+      }
+      return 0;
+    });
+  }
+  const groups: ConversationProjectGroup[] = [...pinnedGroups, ...regularGroups];
+
   if (unassigned.length > 0) {
     const fallbackProject: FolderProject = {
       id: '__unassigned__',
@@ -222,7 +251,7 @@ export function buildProjectGroups(
       title: 'Workspace',
       isDefault: false,
     };
-    const items = sortConversations(unassigned);
+    const items = sortConversations(unassigned, conversationSortOrder);
     const limit = limits[fallbackProject.id] ?? DEFAULT_PROJECT_VISIBLE_LIMIT;
     groups.push({
       project: fallbackProject,

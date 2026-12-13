@@ -23,6 +23,7 @@ import {
   buildEntryLabels,
   buildItemTimestamps,
   buildQuoteCitation,
+  filterWorkGroupItems,
   findWorkGroupStartedAt,
   mapSubagentItem,
   mapUserAttachments,
@@ -30,6 +31,7 @@ import {
   resolveAssistantMeta,
   resolveErrorEntryProps,
   resolveUserMessageDisplay,
+  type SessionToolCallVisibility,
 } from './session-entry-helpers';
 import { SessionInteractionCard } from './session-interaction-card';
 
@@ -39,6 +41,7 @@ export interface SessionEntryViewProps {
   readonly highlighted: boolean;
   readonly isLatest?: boolean;
   readonly subtasks?: readonly DelegationTask[];
+  readonly toolCallVisibility?: SessionToolCallVisibility;
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
   readonly onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void;
@@ -121,12 +124,16 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
         />
       );
     }
-    case 'work_group':
+    case 'work_group': {
+      const visibleItems = filterWorkGroupItems(entry.items, props.toolCallVisibility);
+      if (visibleItems.length === 0) {
+        return null;
+      }
       return (
         <WorkActivityGroup
           status={entry.status}
-          startedAt={findWorkGroupStartedAt(timestamps, entry.items)}
-          items={entry.items.map((item) =>
+          startedAt={findWorkGroupStartedAt(timestamps, visibleItems)}
+          items={visibleItems.map((item) =>
             mapWorkItem(item, fileUrl, timestamps, model?.loadedChangeDiffs),
           )}
           highlighted={highlighted}
@@ -138,6 +145,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
           onLoadChangeDiff={props.onLoadChangeDiff}
         />
       );
+    }
     case 'delegation':
       return (
         <SubagentRow

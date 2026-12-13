@@ -22,16 +22,16 @@ export const PullRequestActorAvatar = memo(function PullRequestActorAvatar({
   });
 
   if (!avatarUrl || failedUrl === avatarUrl) {
+    const initial = [...login][0]?.toUpperCase() ?? '?';
     return (
       <span
         aria-hidden
+        data-avatar-initial={initial}
         className={cn(
           'flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-3xs font-medium text-muted-foreground',
           className,
         )}
-      >
-        {[...login][0]?.toUpperCase() ?? '?'}
-      </span>
+      />
     );
   }
 

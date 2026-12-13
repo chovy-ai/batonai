@@ -9,6 +9,7 @@ export * from './github-auth-data/github-auth-data.interface';
 export * from './github-pull-request-data/github-pull-request-data.interface';
 export * from './github-repo-data/github-repo-data.interface';
 export * from './memory-data/memory-data.interface';
+export * from './preferences-data/preferences-data.interface';
 export * from './provider-data/provider-data.interface';
 export * from './pull-request-presentation-data/pull-request-presentation-data.interface';
 export * from './skill-data/skill-data.interface';

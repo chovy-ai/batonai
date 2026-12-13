@@ -140,6 +140,7 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
           highlighted={highlighted}
           isLatest={isLatest}
           subtasks={model.subtasks}
+          toolCallVisibility={props.toolCallVisibility}
           onOpenLink={actions.handleOpenLink}
           onOpenDiff={actions.handleOpenDiff}
           onLoadChangeDiff={actions.handleLoadChangeDiff}
@@ -156,7 +157,6 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
   const timelineHeaderSlot = actions.lineageProps ? (
     <SystemEventRow {...actions.lineageProps} />
   ) : undefined;
-
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
       <div ref={actions.headerAnchorRef} className="shrink-0">
