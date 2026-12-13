@@ -18,5 +18,11 @@
   "215": ["daemon/internal/infra/sessioncontext"],
   "216": ["daemon/internal/modules/memory/contract"],
   "299": ["daemon/internal/modules/example/contract"],
-  "300": ["server/internal"]
+  "300": ["server/internal"],
+  "400": [
+    "sandboxes/internal/runtime",
+    "sandboxes/internal/httpserver",
+    "sandboxes/internal/registry"
+  ],
+  "401": ["sandboxes/internal/agent"]
 }

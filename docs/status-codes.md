@@ -171,3 +171,6 @@
 | `216005` | `memory_session_not_attached`              | `daemon/internal/modules/memory/contract`            | session has no attached memory store for that owner kind             |
 | `216006` | `memory_dreaming_unavailable`              | `daemon/internal/modules/memory/contract`            | no provider is available to run memory dreaming                      |
 | `299001` | `example_not_found`                        | `daemon/internal/modules/example/contract`           | example record not found                                             |
+| `400001` | `sandbox_not_ready`                        | `sandboxes/internal/runtime`                         | sandbox is not ready                                                 |
+| `400002` | `sandbox_draining`                         | `sandboxes/internal/runtime`                         | sandbox is draining                                                  |
+| `401001` | `daemon_unavailable`                       | `sandboxes/internal/agent`                           | daemon is unavailable                                                |

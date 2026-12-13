@@ -43,7 +43,8 @@ func checkDevtoolsImport(f *sourceFile, imp use) (Violation, bool) {
 	if f.IsTest {
 		return Violation{}, false
 	}
-	if f.Dir != "daemon/cmd" && !strings.HasPrefix(f.Dir, "daemon/cmd/") {
+	if f.Dir != "daemon/cmd" && !strings.HasPrefix(f.Dir, "daemon/cmd/") &&
+		f.Dir != "sandboxes/cmd" && !strings.HasPrefix(f.Dir, "sandboxes/cmd/") {
 		return Violation{}, false
 	}
 	if imp.Path == repoPrefix+"devtools" || strings.HasPrefix(imp.Path, repoPrefix+"devtools/") {
@@ -62,8 +63,9 @@ func checkDevtoolsImport(f *sourceFile, imp use) (Violation, bool) {
 func checkCrossModuleImport(f *sourceFile, imp use) (Violation, bool) {
 	fromMod := topModule(f.ImportPath)
 	toMod := topModule(imp.Path)
-	forbidden := (fromMod == "daemon" && toMod == "server") ||
-		(fromMod == "server" && toMod == "daemon") ||
+	forbidden := (fromMod == "daemon" && (toMod == "server" || toMod == "sandboxes")) ||
+		(fromMod == "server" && (toMod == "daemon" || toMod == "sandboxes")) ||
+		(fromMod == "sandboxes" && (toMod == "daemon" || toMod == "server")) ||
 		(fromMod == "shared" && toMod != "shared")
 	if !forbidden {
 		return Violation{}, false
@@ -72,7 +74,7 @@ func checkCrossModuleImport(f *sourceFile, imp use) (Violation, bool) {
 		"GO-IMPORT",
 		f.File,
 		imp.Line,
-		fmt.Sprintf("%s imports %s; daemon and server may not import each other and shared may import only shared.", f.ImportPath, imp.Path),
+		fmt.Sprintf("%s imports %s; daemon, server and sandboxes may not import each other and shared may import only shared.", f.ImportPath, imp.Path),
 		fmt.Sprintf("Import the module contract instead of %s.", imp.Path),
 		"§7.2",
 	), true

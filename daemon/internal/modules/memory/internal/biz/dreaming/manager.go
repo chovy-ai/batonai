@@ -149,6 +149,13 @@ func (m *Manager) Enqueue(ctx context.Context, ref *contract.StoreRef) (int32, e
 	return m.enqueueEligible(ctx, true)
 }
 
+// IsRunning reports whether dreaming is currently queued or running for ref.
+func (m *Manager) IsRunning(ref contract.StoreRef) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.pending[ref]
+}
+
 // RunStore executes one dreaming pass synchronously for ref and records the outcome in .memory/dreaming.json.
 func (m *Manager) RunStore(ctx context.Context, ref contract.StoreRef, includeTodayMarks bool) error {
 	storeDir, err := m.storage.StoreDir(ref)

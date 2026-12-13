@@ -34,6 +34,7 @@ message MemoryStore {
   google.protobuf.Timestamp last_dreaming_at = 8;
   string last_dreaming_status = 9;
   string last_dreaming_error = 10;
+  bool dreaming_running = 11;
 }
 
 message MemoryFile {
@@ -81,6 +82,7 @@ message ListMemoryStoresResponse {
 
 message ListMemoryStoresData {
   repeated MemoryStore stores = 1;
+  bool dreaming_running = 2;
 }
 
 message ListMemoryFilesRequest {

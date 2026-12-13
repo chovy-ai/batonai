@@ -3,9 +3,11 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 LDFLAGS := -X $(GO_PREFIX)/shared/buildinfo.Version=$(VERSION) -X $(GO_PREFIX)/shared/buildinfo.Commit=$(COMMIT)
 LINT_VERSION := v2.15.0
-.PHONY: build build-daemon build-daemon-release run-server test lint fmt wire wire-check mock tidy gen-index index-check goarch-check arch-check check lint-tool
-build: build-daemon
+.PHONY: build build-daemon build-daemon-release build-sandboxes run-server test lint fmt wire wire-check mock tidy gen-index index-check goarch-check arch-check check lint-tool
+build: build-daemon build-sandboxes
 	go build -C server -ldflags '$(LDFLAGS)' -o ../bin/server ./cmd/server
+build-sandboxes:
+	go build -C sandboxes -ldflags '$(LDFLAGS)' -o ../bin/agent-sandbox ./cmd/agent
 build-daemon:
 	go build -C daemon -tags dev -ldflags '$(LDFLAGS) -X $(GO_PREFIX)/shared/buildinfo.Channel=dev' -o ../bin/daemon ./cmd/daemon
 build-daemon-release:
@@ -13,16 +15,16 @@ build-daemon-release:
 run-server: build
 	./bin/server
 test:
-	go test -race ./shared/... ./daemon/... ./server/... ./devtools/...
+	go test -race ./shared/... ./daemon/... ./server/... ./sandboxes/... ./devtools/...
 	go test -race -tags dev -run 'TestDevBuild' ./daemon/cmd/daemon
 lint-tool:
 	@mkdir -p .tools/bin
 	@if ! .tools/bin/golangci-lint version 2>/dev/null | grep -q 'version 2.15.0'; then GOBIN=$(CURDIR)/.tools/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(LINT_VERSION); fi
 lint: lint-tool arch-check index-check codes-check
 	@set -e; for m in shared server; do (cd $$m && ../.tools/bin/golangci-lint run); done
-	@set -e; for m in daemon $(wildcard devtools); do (cd $$m && ../.tools/bin/golangci-lint run --enable gochecknoglobals && ../.tools/bin/golangci-lint run --enable gochecknoglobals --build-tags dev); done
+	@set -e; for m in daemon sandboxes $(wildcard devtools); do (cd $$m && ../.tools/bin/golangci-lint run --enable gochecknoglobals && ../.tools/bin/golangci-lint run --enable gochecknoglobals --build-tags dev); done
 fmt: lint-tool
-	@set -e; for m in shared daemon server devtools; do (cd $$m && ../.tools/bin/golangci-lint fmt); done
+	@set -e; for m in shared daemon server sandboxes devtools; do (cd $$m && ../.tools/bin/golangci-lint fmt); done
 wire:
 	go tool -C daemon wire gen -generate_command='go tool wire' ./cmd/daemon
 	go tool -C server wire gen -generate_command='go tool wire' ./cmd/server
@@ -31,7 +33,7 @@ wire-check:
 mock:
 	go generate ./daemon/internal/... ./server/internal/...
 tidy:
-	@set -e; for m in shared daemon server devtools; do (cd $$m && go mod tidy); done
+	@set -e; for m in shared daemon server sandboxes devtools; do (cd $$m && go mod tidy); done
 gen-index:
 	node scripts/gen-index.mjs
 index-check:
@@ -53,7 +55,7 @@ sqlc-check:
 
 .PHONY: build-devtools
 build-devtools:
-	go build -C devtools -ldflags '$(LDFLAGS)' -o ../bin/ ./cmd/batonctl ./cmd/batonlab
+	go build -C devtools -ldflags '$(LDFLAGS)' -o ../bin/ ./cmd/batonctl ./cmd/batonlab ./cmd/sandboxserver
 
 .PHONY: new-module
 new-module:

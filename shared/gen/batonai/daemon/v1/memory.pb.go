@@ -34,6 +34,7 @@ type MemoryStore struct {
 	LastDreamingAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=last_dreaming_at,json=lastDreamingAt,proto3" json:"last_dreaming_at,omitempty"`
 	LastDreamingStatus string                 `protobuf:"bytes,9,opt,name=last_dreaming_status,json=lastDreamingStatus,proto3" json:"last_dreaming_status,omitempty"`
 	LastDreamingError  string                 `protobuf:"bytes,10,opt,name=last_dreaming_error,json=lastDreamingError,proto3" json:"last_dreaming_error,omitempty"`
+	DreamingRunning    bool                   `protobuf:"varint,11,opt,name=dreaming_running,json=dreamingRunning,proto3" json:"dreaming_running,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -136,6 +137,13 @@ func (x *MemoryStore) GetLastDreamingError() string {
 		return x.LastDreamingError
 	}
 	return ""
+}
+
+func (x *MemoryStore) GetDreamingRunning() bool {
+	if x != nil {
+		return x.DreamingRunning
+	}
+	return false
 }
 
 type MemoryFile struct {
@@ -563,10 +571,11 @@ func (x *ListMemoryStoresResponse) GetData() *ListMemoryStoresData {
 }
 
 type ListMemoryStoresData struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Stores        []*MemoryStore         `protobuf:"bytes,1,rep,name=stores,proto3" json:"stores,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Stores          []*MemoryStore         `protobuf:"bytes,1,rep,name=stores,proto3" json:"stores,omitempty"`
+	DreamingRunning bool                   `protobuf:"varint,2,opt,name=dreaming_running,json=dreamingRunning,proto3" json:"dreaming_running,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ListMemoryStoresData) Reset() {
@@ -604,6 +613,13 @@ func (x *ListMemoryStoresData) GetStores() []*MemoryStore {
 		return x.Stores
 	}
 	return nil
+}
+
+func (x *ListMemoryStoresData) GetDreamingRunning() bool {
+	if x != nil {
+		return x.DreamingRunning
+	}
+	return false
 }
 
 type ListMemoryFilesRequest struct {
@@ -1774,7 +1790,7 @@ var File_batonai_daemon_v1_memory_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_memory_proto_rawDesc = "" +
 	"\n" +
-	"\x1ebatonai/daemon/v1/memory.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8d\x03\n" +
+	"\x1ebatonai/daemon/v1/memory.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x03\n" +
 	"\vMemoryStore\x12\x1d\n" +
 	"\n" +
 	"owner_kind\x18\x01 \x01(\tR\townerKind\x12\x19\n" +
@@ -1789,7 +1805,8 @@ const file_batonai_daemon_v1_memory_proto_rawDesc = "" +
 	"\x10last_dreaming_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x0elastDreamingAt\x120\n" +
 	"\x14last_dreaming_status\x18\t \x01(\tR\x12lastDreamingStatus\x12.\n" +
 	"\x13last_dreaming_error\x18\n" +
-	" \x01(\tR\x11lastDreamingError\"o\n" +
+	" \x01(\tR\x11lastDreamingError\x12)\n" +
+	"\x10dreaming_running\x18\v \x01(\bR\x0fdreamingRunning\"o\n" +
 	"\n" +
 	"MemoryFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
@@ -1826,9 +1843,10 @@ const file_batonai_daemon_v1_memory_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12;\n" +
-	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.ListMemoryStoresDataR\x04data\"N\n" +
+	"\x04data\x18\x04 \x01(\v2'.batonai.daemon.v1.ListMemoryStoresDataR\x04data\"y\n" +
 	"\x14ListMemoryStoresData\x126\n" +
-	"\x06stores\x18\x01 \x03(\v2\x1e.batonai.daemon.v1.MemoryStoreR\x06stores\"R\n" +
+	"\x06stores\x18\x01 \x03(\v2\x1e.batonai.daemon.v1.MemoryStoreR\x06stores\x12)\n" +
+	"\x10dreaming_running\x18\x02 \x01(\bR\x0fdreamingRunning\"R\n" +
 	"\x16ListMemoryFilesRequest\x12\x1d\n" +
 	"\n" +
 	"owner_kind\x18\x01 \x01(\tR\townerKind\x12\x19\n" +

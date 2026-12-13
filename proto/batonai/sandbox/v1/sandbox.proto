@@ -9,7 +9,6 @@ option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/v1;s
 // SandboxService is implemented by every sandbox kind and called by the server through the
 // provider's public URL. A request wakes a sleeping sandbox where the provider supports it.
 // Callers authenticate with `Authorization: Bearer <BATONAI_SANDBOX_CONTROL_KEY>`.
-// Draft: to be aligned with the server design before generation (docs/architecture.md 9.11).
 service SandboxService {
   // GetStatus returns the current status without changing anything.
   rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);

@@ -1,0 +1,56 @@
+// Package registry defines the client contract for sandbox registration and status reporting.
+package registry
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/binary"
+	"errors"
+	"time"
+
+	"github.com/chovy-ai/batonai/sandboxes/internal/runtime"
+)
+
+const (
+	initialBackoff = 500 * time.Millisecond
+	maxBackoff     = 30 * time.Second
+)
+
+// ErrRejected reports that the server permanently rejected the sandbox kind or protocol version.
+var ErrRejected = errors.New("sandbox registration rejected by server")
+
+// Client calls the server's SandboxRegistryService (§9.11.5).
+type Client interface {
+	Register(ctx context.Context, kind, version string, protocol uint32) (string, error)
+	ReportStatus(ctx context.Context, status runtime.Status) error
+}
+
+// Backoff computes bounded exponential backoff starting at 0.5s up to 30s with jitter (§9.11.5).
+func Backoff(attempt int) time.Duration {
+	delay := initialBackoff
+	for range max(attempt, 0) {
+		if delay >= maxBackoff {
+			delay = maxBackoff
+			break
+		}
+		delay *= 2
+		if delay > maxBackoff {
+			delay = maxBackoff
+		}
+	}
+	return applyJitter(delay)
+}
+
+func applyJitter(base time.Duration) time.Duration {
+	var buf [8]byte
+	if _, err := rand.Read(buf[:]); err != nil {
+		return base
+	}
+	fraction := float64(binary.LittleEndian.Uint64(buf[:])%1000) / 1000.0
+	factor := 0.75 + 0.5*fraction
+	jittered := time.Duration(float64(base) * factor)
+	if jittered > maxBackoff {
+		return maxBackoff
+	}
+	return jittered
+}

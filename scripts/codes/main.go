@@ -45,7 +45,7 @@ func run() error {
 	reasons := map[string]string{}
 	reasonPattern := regexp.MustCompile(`^[a-z][a-z0-9]*(_[a-z0-9]+)*$`)
 	var definitions []definition
-	for _, root := range []string{"shared", "daemon", "server"} {
+	for _, root := range []string{"shared", "daemon", "server", "sandboxes"} {
 		err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 			if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".go") {
 				return err

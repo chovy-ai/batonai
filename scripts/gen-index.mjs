@@ -49,7 +49,7 @@ function daemonModuleRows() {
 }
 
 const rows = [...daemonModuleRows()];
-for (const module of ['daemon', 'server']) {
+for (const module of ['daemon', 'server', 'sandboxes']) {
   for (const file of contracts(`${module}/internal`)) {
     const internalPath = file.slice(`${module}/internal/`.length).split('/');
     if (module === 'daemon' && ['gateway', 'modules', 'shared'].includes(internalPath[0])) {
@@ -76,9 +76,10 @@ for (const module of ['daemon', 'server']) {
     if (!existsSync(`${dir}/${match[1]}impl`)) {
       continue;
     }
-    const title = layered
-      ? `${module}/${internalPath.slice(0, -1).join('/')}`
-      : `${module}/${match[1]}`;
+    const title =
+      layered || module === 'sandboxes'
+        ? `${module}/${internalPath.slice(0, -1).join('/')}`
+        : `${module}/${match[1]}`;
     rows.push(`| ${title} | ${file} | ${dir}/${match[1]}impl/ | ${match[2]} |`);
   }
 }
