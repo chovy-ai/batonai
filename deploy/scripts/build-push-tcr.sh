@@ -42,17 +42,39 @@ for svc in ${SERVICES}; do
   echo "==> Building ${image} (platform=${PLATFORM}, version=${VERSION}, commit=${COMMIT})"
 
   if [[ "${PUSH}" == "true" ]]; then
-    docker buildx build \
-      --platform "${PLATFORM}" \
-      --file "${DOCKERFILE}" \
-      --build-arg "SERVICE=${svc}" \
-      "${build_args[@]}" \
-      --tag "${image}" \
-      --push \
-      "${REPO_ROOT}"
+    if [[ "${PLATFORM}" == *,* ]]; then
+      docker buildx build \
+        --platform "${PLATFORM}" \
+        --provenance=false \
+        --sbom=false \
+        --file "${DOCKERFILE}" \
+        --build-arg "SERVICE=${svc}" \
+        "${build_args[@]}" \
+        --tag "${image}" \
+        --push \
+        "${REPO_ROOT}"
+    else
+      # Load into local Docker daemon and push via `docker push` so single-platform
+      # TCR Personal pushes avoid BuildKit docker-container HTTP/2 stalls and emit
+      # standard Docker v2 manifests with per-layer progress.
+      docker buildx build \
+        --platform "${PLATFORM}" \
+        --provenance=false \
+        --sbom=false \
+        --file "${DOCKERFILE}" \
+        --build-arg "SERVICE=${svc}" \
+        "${build_args[@]}" \
+        --tag "${image}" \
+        --load \
+        "${REPO_ROOT}"
+      echo "==> Pushing ${image}"
+      docker push "${image}"
+    fi
   else
     docker buildx build \
       --platform "${PLATFORM}" \
+      --provenance=false \
+      --sbom=false \
       --file "${DOCKERFILE}" \
       --build-arg "SERVICE=${svc}" \
       "${build_args[@]}" \
