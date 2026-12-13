@@ -1,0 +1,170 @@
+name: Deploy Server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - "shared/**"
+      - "go.work"
+      - "go.work.sum"
+      - "deploy/docker/**"
+      - "deploy/lighthouse/**"
+      - "deploy/scripts/build-push-tcr.sh"
+      - "deploy/scripts/deploy-lighthouse.sh"
+      - ".github/workflows/deploy-server.yml"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to build/deploy (defaults to short commit SHA)"
+        required: false
+        type: string
+        default: ""
+      skip_build:
+        description: "Skip image build and deploy an existing image_tag (e.g. rollback)"
+        required: false
+        type: boolean
+        default: false
+      skip_smoke_test:
+        description: "Skip post-deploy /v1/info smoke test"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    name: Build and push server images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Resolve image tag and registry host
+        id: meta
+        env:
+          INPUT_IMAGE_TAG: ${{ inputs.image_tag }}
+          INPUT_SKIP_BUILD: ${{ inputs.skip_build }}
+          TCR_REGISTRY: ${{ vars.TCR_REGISTRY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${TCR_REGISTRY}" ]]; then
+            echo "Repository variable TCR_REGISTRY must be set." >&2
+            exit 1
+          fi
+          if [[ "${INPUT_SKIP_BUILD}" == "true" && -z "${INPUT_IMAGE_TAG}" ]]; then
+            echo "image_tag is required when skip_build is true." >&2
+            exit 1
+          fi
+          tag="${INPUT_IMAGE_TAG:-$(git rev-parse --short HEAD)}"
+          registry_host="${TCR_REGISTRY%%/*}"
+          echo "image_tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "registry_host=${registry_host}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: ${{ inputs.skip_build != true }}
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Tencent Container Registry (TCR)
+        if: ${{ inputs.skip_build != true }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ steps.meta.outputs.registry_host }}
+          username: ${{ secrets.TCR_USERNAME }}
+          password: ${{ secrets.TCR_PASSWORD }}
+
+      - name: Build and push batonai-gateway and batonai-core
+        if: ${{ inputs.skip_build != true }}
+        env:
+          TCR_REGISTRY: ${{ vars.TCR_REGISTRY }}
+          IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
+        run: ./deploy/scripts/build-push-tcr.sh
+
+  deploy:
+    name: Deploy to Tencent Cloud Lighthouse
+    runs-on: ubuntu-24.04
+    needs: build-and-push
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Tencent Cloud CLI (tccli)
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/tccli-venv"
+          "$RUNNER_TEMP/tccli-venv/bin/pip" install --no-cache-dir tccli
+          echo "$RUNNER_TEMP/tccli-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Configure tccli credentials
+        env:
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+          LIGHTHOUSE_REGION: ${{ vars.LIGHTHOUSE_REGION }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+
+          sid = os.environ["TENCENTCLOUD_SECRET_ID"].strip()
+          skey = os.environ["TENCENTCLOUD_SECRET_KEY"].strip()
+          region = os.environ.get("LIGHTHOUSE_REGION", "ap-guangzhou").strip() or "ap-guangzhou"
+          if not sid or not skey:
+              raise SystemExit("TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY secrets are required.")
+
+          tccli_dir = pathlib.Path.home() / ".tccli"
+          tccli_dir.mkdir(mode=0o700, exist_ok=True)
+
+          cred_path = tccli_dir / "default.credential"
+          cred_path.write_text(json.dumps({
+              "secretId": sid,
+              "secretKey": skey,
+              "type": "secretId",
+          }, indent=2) + "\n", encoding="utf-8")
+          os.chmod(cred_path, 0o600)
+
+          conf_path = tccli_dir / "default.configure"
+          conf_path.write_text(json.dumps({
+              "_sys_param": {
+                  "region": region,
+                  "output": "json",
+              }
+          }, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Deploy and smoke test via TAT
+        env:
+          LIGHTHOUSE_INSTANCE_ID: ${{ vars.LIGHTHOUSE_INSTANCE_ID }}
+          LIGHTHOUSE_REGION: ${{ vars.LIGHTHOUSE_REGION }}
+          TCR_REGISTRY: ${{ vars.TCR_REGISTRY }}
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+          PUBLIC_IP: ${{ vars.LIGHTHOUSE_PUBLIC_IP }}
+          SKIP_SMOKE_TEST: ${{ inputs.skip_smoke_test == true && 'true' || 'false' }}
+        run: ./deploy/scripts/deploy-lighthouse.sh
+
+      - name: Write deployment summary
+        env:
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+          TCR_REGISTRY: ${{ vars.TCR_REGISTRY }}
+          LIGHTHOUSE_INSTANCE_ID: ${{ vars.LIGHTHOUSE_INSTANCE_ID }}
+          LIGHTHOUSE_REGION: ${{ vars.LIGHTHOUSE_REGION }}
+          PUBLIC_IP: ${{ vars.LIGHTHOUSE_PUBLIC_IP }}
+        run: |
+          {
+            echo "### BatonAI Server Deployed"
+            echo ""
+            echo "- **Image tag**: \`${IMAGE_TAG}\`"
+            echo "- **Registry**: \`${TCR_REGISTRY}\`"
+            echo "- **Target**: \`${LIGHTHOUSE_INSTANCE_ID}\` (\`${LIGHTHOUSE_REGION}\`)"
+            if [[ -n "${PUBLIC_IP}" ]]; then
+              echo "- **Health check**: \`http://${PUBLIC_IP}/v1/info\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
