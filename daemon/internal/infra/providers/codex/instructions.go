@@ -11,18 +11,12 @@ import (
 )
 
 func openInheritedThread(ctx context.Context, s *codexServer, spec *adapterkit.OpenSpec, source codexRef, params map[string]any) (codexRef, error) {
-	method, reason := "thread/resume", agentrun.FailureResumeRejected
-	var boundedFork bool
-	if spec.Fork != nil {
-		method, reason = "thread/fork", agentrun.FailureForkFailed
-		// An earlier turn may predate the latest instructions in the source ref.
-		boundedFork = spec.Fork.TurnRef != ""
-	}
+	const method, reason = "thread/resume", agentrun.FailureResumeRejected
 	codexApplySettings(params, &spec.Spec)
 	if err := applyThreadLaunch(params, spec); err != nil {
 		return codexRef{}, err
 	}
-	hash, inject := codexInstructionUpdate(params, spec.Instructions, source.InstructionsHash, boundedFork)
+	hash, inject := codexInstructionUpdate(params, spec.Instructions, source.InstructionsHash)
 	raw, err := s.call(ctx, method, params)
 	if err != nil {
 		return codexRef{}, &agentrun.FailureError{Reason: reason, Err: fmt.Errorf("open codex thread with %s: %w", method, err)}
@@ -43,13 +37,13 @@ func openInheritedThread(ctx context.Context, s *codexServer, spec *adapterkit.O
 
 // codexInstructionUpdate keeps ordinary threads without agent instructions on the provider's
 // defaults. A missing hash is unknown for threads with configured instructions.
-func codexInstructionUpdate(params map[string]any, instructions, previous string, boundedFork bool) (hash string, inject bool) {
+func codexInstructionUpdate(params map[string]any, instructions, previous string) (hash string, inject bool) {
 	if _, configured := params["developerInstructions"]; !configured && previous == "" {
 		return "", false
 	}
 	params["developerInstructions"] = instructions
 	hash = codexInstructionsHash(instructions)
-	return hash, boundedFork || hash != previous
+	return hash, hash != previous
 }
 
 func codexInstructionsHash(instructions string) string {
@@ -57,7 +51,7 @@ func codexInstructionsHash(instructions string) string {
 }
 
 func injectCodexInstructions(ctx context.Context, s *codexServer, thread, instructions string) error {
-	// Resume and fork update the thread config without replacing the developer message in history.
+	// Resume updates the thread config without replacing the developer message in history.
 	text := "The agent instructions have changed. Earlier agent instructions no longer apply."
 	if instructions != "" {
 		text += " Follow these new agent instructions instead:\n\n" + instructions

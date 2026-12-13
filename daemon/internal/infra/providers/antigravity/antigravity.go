@@ -127,12 +127,8 @@ func (a *Adapter) Stop(ctx context.Context) error {
 	return errors.Join(failures...)
 }
 
-// Open implements adapterkit.Adapter. ACP does not support native session/fork, so fork requests
-// return adapterkit.ErrNativeForkUnsupported and let agentrun apply its provider-neutral fallback.
+// Open implements adapterkit.Adapter.
 func (a *Adapter) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
-	if spec.Fork != nil {
-		return nil, adapterkit.ErrNativeForkUnsupported
-	}
 	s, res, ref, err := a.openServer(ctx, spec)
 	if err != nil {
 		return nil, err

@@ -260,7 +260,7 @@ func (c *codexConn) finishItem(item *agentrun.Item, native *codexItem, raw json.
 			if native.Output == nil {
 				item.Output = buf.String()
 			}
-		case agentrun.ItemFileChange, agentrun.ItemToolCall, agentrun.ItemImage, agentrun.ItemCompaction, agentrun.ItemBackgroundTask, agentrun.ItemDelegation, agentrun.ItemError:
+		case agentrun.ItemFileChange, agentrun.ItemToolCall, agentrun.ItemImage, agentrun.ItemCompaction, agentrun.ItemBackgroundTask, agentrun.ItemError:
 		}
 	}
 	if item.Kind != agentrun.ItemToolCall {

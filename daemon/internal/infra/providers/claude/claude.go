@@ -82,8 +82,8 @@ func (a *Adapter) Models(ctx context.Context) ([]agentrun.Model, error) {
 	return models, nil
 }
 
-// Open implements adapter: a new session gets a pre-generated ID, a fork resumes its source with
-// --fork-session, and anything else resumes NativeRef.
+// Open implements adapter: a new session gets a pre-generated ID, and anything else resumes
+// NativeRef.
 func (a *Adapter) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
 	path, err := a.executable(ctx)
 	if err != nil {
@@ -125,20 +125,6 @@ func (a *Adapter) executable(ctx context.Context) (string, error) {
 }
 
 func (a *Adapter) openRef(spec *adapterkit.OpenSpec) (claudeRef, error) {
-	if spec.Fork != nil {
-		source, err := decodeClaudeRef(spec.Fork.Ref)
-		if err != nil {
-			return claudeRef{}, err
-		}
-		if source.Pending {
-			return claudeRef{}, fmt.Errorf("%w: the source session has no completed turn", agentrun.ErrInvalid)
-		}
-		id, err := a.ids.New()
-		if err != nil {
-			return claudeRef{}, fmt.Errorf("generate claude session id: %w", err)
-		}
-		return claudeRef{Session: id.String(), Pending: true, ForkFrom: source.Session, ForkAt: spec.Fork.TurnRef}, nil
-	}
 	if spec.NativeRef != "" {
 		return decodeClaudeRef(spec.NativeRef)
 	}
@@ -150,15 +136,13 @@ func (a *Adapter) openRef(spec *adapterkit.OpenSpec) (claudeRef, error) {
 }
 
 // claudeRef is Claude's NativeRef. Pending means Claude has not written the session yet, so it
-// is opened again with --session-id (and the fork source) instead of --resume.
+// is opened again with --session-id instead of --resume.
 type claudeRef struct {
-	Session  string `json:"session"`
-	Pending  bool   `json:"pending,omitempty"`
-	ForkFrom string `json:"fork_from,omitempty"`
-	ForkAt   string `json:"fork_at,omitempty"`
+	Session string `json:"session"`
+	Pending bool   `json:"pending,omitempty"`
 }
 
-func (r claudeRef) resumes() bool { return !r.Pending || r.ForkFrom != "" }
+func (r claudeRef) resumes() bool { return !r.Pending }
 
 func (r claudeRef) encode() string {
 	data, err := json.Marshal(r)
@@ -238,11 +222,6 @@ func appendClaudeLaunchArgs(args []string, spec *agentrun.Spec) []string {
 
 func appendClaudeRefArgs(args []string, ref claudeRef) []string {
 	switch {
-	case ref.ForkFrom != "":
-		args = append(args, "--resume", ref.ForkFrom, "--fork-session", "--session-id", ref.Session)
-		if ref.ForkAt != "" {
-			args = append(args, "--resume-session-at", ref.ForkAt)
-		}
 	case ref.Pending:
 		args = append(args, "--session-id", ref.Session)
 	default:

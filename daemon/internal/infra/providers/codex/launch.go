@@ -151,7 +151,7 @@ func (a *Adapter) openServer(ctx context.Context, spec *adapterkit.OpenSpec) (*c
 	if spec.Home != "" {
 		return a.managedServer(ctx, spec)
 	}
-	// The shared app-server takes MCP servers per thread (thread/start, resume and fork config);
+	// The shared app-server takes MCP servers per thread (thread/start and resume config);
 	// everything else in a launch changes the process and needs its own home.
 	if l := spec.Launch; l != nil && (len(l.Env)+len(l.Args)+len(l.Skills)+len(l.DisabledRuntimeSkills) > 0) {
 		return nil, codexRef{}, fmt.Errorf("process-specific codex launch requires a home: %w", agentrun.ErrInvalid)

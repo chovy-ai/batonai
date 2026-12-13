@@ -11,19 +11,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 )
 
-// RuntimeMCPServers reads global configuration without starting provider processes.
-func (s *Sessions) RuntimeMCPServers(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeMCPServer, error) {
-	if store.InWriteTx(ctx) {
-		return nil, fmt.Errorf("list runtime MCP servers: %w", store.ErrInWriteTx)
-	}
-	servers, err := s.runtime.RuntimeMCPServers(ctx, provider)
-	if err != nil {
-		return nil, fmt.Errorf("list %s runtime MCP servers: %w", provider, err)
-	}
-	return servers, nil
-}
-
-// RuntimeMCPServers returns a stable catalog from the provider's user configuration.
+// RuntimeMCPServers implements agentrun.Service. It returns a stable catalog from the provider's user configuration.
 func (m *Manager) RuntimeMCPServers(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeMCPServer, error) {
 	if store.InWriteTx(ctx) {
 		return nil, fmt.Errorf("read runtime MCP configuration: %w", store.ErrInWriteTx)

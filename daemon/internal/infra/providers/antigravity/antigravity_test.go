@@ -81,19 +81,6 @@ func TestParseACPModels(t *testing.T) {
 	}
 }
 
-func TestOpenForkReturnsNativeForkUnsupported(t *testing.T) {
-	t.Parallel()
-	a := New(nil, clock.System{}, idgen.UUIDv7{}, config.AgentCLI{}, slog.New(slog.DiscardHandler))
-	_, err := a.Open(t.Context(), &adapterkit.OpenSpec{
-		Provider: agentrun.ProviderAntigravity,
-		Cwd:      t.TempDir(),
-		Fork:     &adapterkit.ForkSource{Ref: `{"session":"s1"}`, TurnRef: "t1"},
-	}, func(*agentrun.Event) {})
-	if !errors.Is(err, adapterkit.ErrNativeForkUnsupported) {
-		t.Fatalf("err = %v, want ErrNativeForkUnsupported", err)
-	}
-}
-
 func TestServerExitedEmitsTurnCompletedBeforeSessionFailed(t *testing.T) {
 	t.Parallel()
 	var events []*agentrun.Event
@@ -381,7 +368,7 @@ func assertCompletedItems(t *testing.T, events []*agentrun.Event) {
 		case agentrun.ItemAssistantText:
 			sawText = ev.Item.Text != nil && *ev.Item.Text == "done!"
 		case agentrun.ItemFileChange, agentrun.ItemToolCall, agentrun.ItemImage,
-			agentrun.ItemCompaction, agentrun.ItemBackgroundTask, agentrun.ItemDelegation, agentrun.ItemError:
+			agentrun.ItemCompaction, agentrun.ItemBackgroundTask, agentrun.ItemError:
 		}
 	}
 	if !sawThought || !sawCmd || !sawText {

@@ -3,53 +3,60 @@ package storeimpl
 import (
 	"context"
 	"database/sql"
+	_ "embed"
+	"errors"
 	"fmt"
-	"slices"
-
-	"github.com/chovy-ai/batonai/daemon/internal/shared/store/migrate"
 )
 
-const (
-	managedHomeVersion      = 5
-	agentDefinitionVersion  = 6
-	lastConversationPreview = 18
-)
+// retiredSchema drops every table of the retired 0001-0033 history.
+//
+//go:embed retired.sql
+var retiredSchema string
 
-// Earlier conversation preview builds used migration slots that main assigned
-// to managed session homes and agent definitions. An unmistakable preview
-// column plus a missing upstream schema identifies the affected builds.
-func applyMigrations(ctx context.Context, db *sql.DB, current int, files []migrate.File) error {
-	if current >= managedHomeVersion && current <= lastConversationPreview {
-		var preview, home, agents bool
-		err := db.QueryRowContext(ctx, `SELECT
-			EXISTS(SELECT 1 FROM pragma_table_info('conversation') WHERE name = 'last_turn_sent_at'),
-			EXISTS(SELECT 1 FROM pragma_table_info('session') WHERE name = 'home'),
-			EXISTS(SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'agent')`).Scan(&preview, &home, &agents)
-		if err != nil {
-			return fmt.Errorf("inspect conversation preview database: %w", err)
-		}
-		if preview && !agents {
-			if current >= len(files) || (!home && current+1 >= len(files)) {
-				return fmt.Errorf("invalid migration version %d for conversation preview", current)
-			}
-			current, files = reconcilePreviewHistory(current, files, home)
-		}
+// resetRetiredSchema drops the tables of a database whose migration history this build no
+// longer carries (B12), so the baseline can be applied to an empty schema. It is irreversible
+// and makes no backup.
+func resetRetiredSchema(ctx context.Context, db *sql.DB) (err error) {
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("reserve connection to clear retired schema: %w", err)
 	}
-	if err := migrate.Apply(ctx, db, current, files); err != nil {
-		return fmt.Errorf("apply ordered schema migrations: %w", err)
+	defer func() {
+		if closeErr := conn.Close(); closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("release connection after clearing retired schema: %w", closeErr))
+		}
+	}()
+	// Foreign keys cannot be toggled inside a transaction, and dropping a referenced table first
+	// would otherwise fail.
+	if _, err := conn.ExecContext(ctx, "PRAGMA foreign_keys = OFF"); err != nil {
+		return fmt.Errorf("disable foreign keys to clear retired schema: %w", err)
+	}
+	clearErr := dropRetired(ctx, conn)
+	if _, err := conn.ExecContext(ctx, "PRAGMA foreign_keys = ON"); err != nil {
+		clearErr = errors.Join(clearErr, fmt.Errorf("enable foreign keys after clearing retired schema: %w", err))
+	}
+	if clearErr != nil {
+		return clearErr
+	}
+	if _, err := conn.ExecContext(ctx, "VACUUM"); err != nil {
+		return fmt.Errorf("reclaim space after clearing retired schema: %w", err)
 	}
 	return nil
 }
 
-func reconcilePreviewHistory(current int, files []migrate.File, home bool) (int, []migrate.File) {
-	files = slices.Clone(files)
-	missing := files[agentDefinitionVersion-1].SQL
-	if !home {
-		// Record both inserted versions with both upstream changes in one transaction.
-		current++
-		missing = files[managedHomeVersion-1].SQL + "\n" + missing +
-			fmt.Sprintf("\nINSERT INTO schema_migrations(version) VALUES (%d);", current)
+func dropRetired(ctx context.Context, conn *sql.Conn) error {
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin clearing retired schema: %w", err)
 	}
-	files[current].SQL = missing
-	return current, files
+	if _, err := tx.ExecContext(ctx, retiredSchema); err != nil {
+		if rollback := tx.Rollback(); rollback != nil && !errors.Is(rollback, sql.ErrTxDone) {
+			err = errors.Join(err, fmt.Errorf("roll back clearing retired schema: %w", rollback))
+		}
+		return fmt.Errorf("drop retired tables: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit clearing retired schema: %w", err)
+	}
+	return nil
 }

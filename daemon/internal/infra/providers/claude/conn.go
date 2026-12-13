@@ -294,11 +294,7 @@ func (c *claudeConn) exit(e adapterkit.ChildExit) {
 		return
 	}
 	c.onExit(c)
-	reason := agentrun.FailureTransport
-	if c.ref.ForkFrom != "" {
-		reason = agentrun.FailureForkFailed // the fork happens with the first turn
-	}
-	failure := &agentrun.FailureError{Reason: reason, Err: fmt.Errorf("claude exited: %w", e.Err())}
+	failure := &agentrun.FailureError{Reason: agentrun.FailureTransport, Err: fmt.Errorf("claude exited: %w", e.Err())}
 	if running {
 		c.emit(&agentrun.Event{Type: agentrun.EventTurnCompleted, TurnStatus: agentrun.TurnFailed, Failure: failure})
 	}

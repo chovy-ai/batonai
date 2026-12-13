@@ -8,30 +8,17 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 )
 
-// ValidateLaunch checks adapter-owned launch arguments and environment variables.
-func (*Sessions) ValidateLaunch(provider agentrun.Provider, launch *agentrun.Launch) error {
+// ValidateLaunch implements agentrun.Service.
+func (*Manager) ValidateLaunch(provider agentrun.Provider, launch *agentrun.Launch) error {
 	if err := adapterkit.ValidateLaunch(provider, launch); err != nil {
 		return fmt.Errorf("validate %s launch: %w", provider, err)
 	}
 	return nil
 }
 
-// RuntimeSkills lists skills from the provider's local runtime directories.
-func (s *Sessions) RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error) {
-	if store.InWriteTx(ctx) {
-		return nil, fmt.Errorf("list %s runtime skills: %w", provider, store.ErrInWriteTx)
-	}
-	skills, err := s.runtime.RuntimeSkills(ctx, provider)
-	if err != nil {
-		return nil, fmt.Errorf("list %s runtime skills: %w", provider, err)
-	}
-	return skills, nil
-}
-
-// RuntimeSkills implements Runtime.
+// RuntimeSkills implements agentrun.Service.
 func (m *Manager) RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error) {
 	a, err := m.adapter(provider)
 	if err != nil {

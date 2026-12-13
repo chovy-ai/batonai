@@ -154,7 +154,7 @@ func (s *Service) Open(ctx context.Context, id string) (filestore.Content, error
 func (s *Service) Retain(ctx context.Context, id string, owner filestore.Owner) error {
 	err := s.store.InTx(ctx, func(ctx context.Context) error {
 		if err := queries.New(s.store.DB(ctx)).Retain(ctx, queries.RetainParams{
-			FileID: id, OwnerKind: owner.Kind, OwnerID: owner.ID, CreatedAt: s.clock.Now().UnixMilli(),
+			FileID: id, OwnerKind: owner.Kind, OwnerID: owner.ID,
 		}); err != nil {
 			return fmt.Errorf("retain stored file: %w", err)
 		}
@@ -198,13 +198,13 @@ func (s *Service) register(ctx context.Context, in filestore.PutInput, temp, dig
 			return fmt.Errorf("assign file ID: %w", err)
 		}
 		row := queries.File{
-			ID: id.String(), Sha256: digest, Path: id.String(), Name: in.Name,
+			ID: id.String(), Sha256: digest, Name: in.Name,
 			MimeType: in.MimeType, Size: size, CreatedAt: s.clock.Now().UnixMilli(),
 		}
 		if err := q.InsertFile(ctx, queries.InsertFileParams(row)); err != nil {
 			return fmt.Errorf("insert file record: %w", err)
 		}
-		path := filepath.Join(s.dir, row.Path)
+		path := filepath.Join(s.dir, row.ID) // the ID is the file name on disk
 		if err := os.Rename(temp, path); err != nil {
 			return fmt.Errorf("move upload into storage: %w", err)
 		}
@@ -225,7 +225,7 @@ func (s *Service) register(ctx context.Context, in filestore.PutInput, temp, dig
 
 func (s *Service) file(row *queries.File) filestore.File {
 	return filestore.File{
-		ID: row.ID, Name: row.Name, Path: filepath.Join(s.dir, row.Path),
+		ID: row.ID, Name: row.Name, Path: filepath.Join(s.dir, row.ID),
 		MimeType: row.MimeType, Size: row.Size, CreatedAt: time.UnixMilli(row.CreatedAt).UTC(),
 	}
 }
