@@ -7,6 +7,7 @@ import { IConversationListService } from '../conversation-list/conversation-list
 import {
   buildDraftViews,
   buildJumpIndexMap,
+  buildProjectOptions,
   buildSearchResultItems,
   pushRecentSearchQuery,
   useSharedMinuteTick,
@@ -17,6 +18,7 @@ import { ConversationSidebarSections } from './conversation-sidebar-sections';
 
 export interface ConversationSidebarProps {
   readonly showJumpHints?: boolean;
+  readonly confirmDelete?: boolean;
   readonly renameRequestId?: string;
   readonly onRenameRequestHandled?: () => void;
   readonly onOpenConversation: (conversationId: string) => void;
@@ -26,6 +28,7 @@ export interface ConversationSidebarProps {
 
 export const ConversationSidebar = observer(function ConversationSidebar({
   showJumpHints = false,
+  confirmDelete = true,
   renameRequestId,
   onRenameRequestHandled,
   onOpenConversation,
@@ -49,15 +52,10 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     () => new Map(model.projects.map((project) => [project.id, project])),
     [model.projects],
   );
-  const projectOptions = useMemo(() => {
-    const pinnedSet = new Set(model.pinnedProjectIds);
-    return model.visibleProjects.map((project) => ({
-      id: project.id,
-      title: project.title,
-      iconDataUrl: project.iconDataUrl,
-      pinned: pinnedSet.has(project.id),
-    }));
-  }, [model.pinnedProjectIds, model.visibleProjects]);
+  const projectOptions = useMemo(
+    () => buildProjectOptions(model.visibleProjects, model.pinnedProjectIds),
+    [model.pinnedProjectIds, model.visibleProjects],
+  );
   const jumpIndexById = useMemo(
     () => buildJumpIndexMap(model.visibleNavigationItems),
     [model.visibleNavigationItems],
@@ -86,9 +84,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     setRecentSearchQueries((prev) => pushRecentSearchQuery(prev, model.searchQuery));
     handleSelectConversation(conversationId);
   });
-  const handleClearSearchHistory = usePersistCallback(() => {
-    setRecentSearchQueries([]);
-  });
+  const handleClearSearchHistory = usePersistCallback(() => setRecentSearchQueries([]));
   const handleSelectDraft = usePersistCallback((draftId: string) => {
     list.setActiveSelection({ draftId });
     onOpenDraft(draftId);
@@ -126,18 +122,24 @@ export const ConversationSidebar = observer(function ConversationSidebar({
       setDeleteTargetId(undefined);
     }
   });
-  const handleConfirmDelete = usePersistCallback(() => {
-    if (!deleteTargetId) {
-      return;
-    }
-    const id = deleteTargetId;
+  const performDelete = (id: string) => {
     const wasActive = model.activeConversationId === id;
-    setDeleteTargetId(undefined);
     void list.remove(id).then(() => {
       if (wasActive) {
         onActiveTargetRemoved?.();
       }
     });
+  };
+  const handleRequestDelete = usePersistCallback((id: string) =>
+    confirmDelete ? setDeleteTargetId(id) : performDelete(id),
+  );
+  const handleConfirmDelete = usePersistCallback(() => {
+    if (!deleteTargetId) {
+      return;
+    }
+    const id = deleteTargetId;
+    setDeleteTargetId(undefined);
+    performDelete(id);
   });
 
   const deleteTarget = deleteTargetId
@@ -190,7 +192,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
         onRenameRequestHandled={onRenameRequestHandled}
         onSelectConversation={handleSelectConversation}
         onNewInProject={handleNewInProject}
-        onRequestDelete={setDeleteTargetId}
+        onRequestDelete={handleRequestDelete}
       />
     </ConversationSidebarShell>
   );

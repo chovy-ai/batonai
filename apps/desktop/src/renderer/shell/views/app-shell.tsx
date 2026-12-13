@@ -1,6 +1,7 @@
 import { ConversationPage } from '@batonai/feature-conversation/views';
 import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
 import { MemoryPage } from '@batonai/feature-memory/views';
+import { SettingsModal } from '@batonai/feature-settings/views';
 import { cn, formatShortcut, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
@@ -90,6 +91,7 @@ const ShellContent = observer(function ShellContent() {
         <SidebarContent>
           <ConversationSidebar
             showJumpHints={shell.model.jumpHintsVisible}
+            confirmDelete={state.settings.model.preferences.confirmConversationDelete}
             renameRequestId={shell.model.renamingConversationId}
             onRenameRequestHandled={state.renameHandled}
             onOpenConversation={state.openConversation}
@@ -125,6 +127,8 @@ const ShellContent = observer(function ShellContent() {
                   relatedConversations={state.lineage.relatedConversations}
                   todos={state.todos}
                   detailsVisibleSections={state.detailsVisibleSections}
+                  composerPreferences={state.settings.model.composerPreferences}
+                  toolCallVisibility={state.settings.model.preferences.toolCallVisibility}
                   onAddProject={state.addProject}
                   onTogglePinProject={state.togglePinProject}
                   onNewInProject={state.newInProject}
@@ -160,6 +164,7 @@ const ShellContent = observer(function ShellContent() {
         </div>
       </SidebarInset>
       <CommandPaletteHost />
+      <SettingsModal />
       <ImageLightbox
         images={state.resourceLightboxImages}
         initialIndex={0}

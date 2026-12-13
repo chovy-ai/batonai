@@ -165,3 +165,20 @@ export function buildSearchResultItems(
     active: activeConversationId === result.conversation.conversationId,
   }));
 }
+
+export function buildProjectOptions(
+  projects: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly iconDataUrl?: string;
+  }[],
+  pinnedProjectIds: readonly string[],
+) {
+  const pinnedSet = new Set(pinnedProjectIds);
+  return projects.map((project) => ({
+    id: project.id,
+    title: project.title,
+    iconDataUrl: project.iconDataUrl,
+    pinned: pinnedSet.has(project.id),
+  }));
+}

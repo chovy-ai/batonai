@@ -5,6 +5,8 @@ import type {
   ConversationProjectGroup,
   ConversationSearchResult,
   IConversationListModel,
+  SidebarConversationSortOrder,
+  SidebarProjectSortOrder,
   SidebarUndoArchiveNotice,
   VisibleSidebarTarget,
 } from '../conversation-list.interface';
@@ -37,6 +39,8 @@ export class ConversationListModel implements IConversationListModel {
   projectLimits: Record<string, number> = {};
   archivedVisibleLimit = ARCHIVED_INITIAL_LIMIT;
   undoNotice?: SidebarUndoArchiveNotice = undefined;
+  projectSortOrder: SidebarProjectSortOrder = 'updated_at';
+  conversationSortOrder: SidebarConversationSortOrder = 'updated_at';
 
   constructor() {
     makeAutoObservable(this);
@@ -47,7 +51,12 @@ export class ConversationListModel implements IConversationListModel {
   }
 
   get filteredConversations(): readonly ConversationSummary[] {
-    return filterConversations(this.conversations, this.searchQuery, this.selectedProjectIds);
+    return filterConversations(
+      this.conversations,
+      this.searchQuery,
+      this.selectedProjectIds,
+      this.conversationSortOrder,
+    );
   }
 
   get searchResults(): readonly ConversationSearchResult[] {
@@ -62,11 +71,15 @@ export class ConversationListModel implements IConversationListModel {
   get pinnedConversations(): readonly ConversationSummary[] {
     return sortConversations(
       this.filteredConversations.filter((item) => item.pinned && !item.archived),
+      this.conversationSortOrder,
     );
   }
 
   get archivedConversations(): readonly ConversationSummary[] {
-    return sortConversations(this.filteredConversations.filter((item) => item.archived));
+    return sortConversations(
+      this.filteredConversations.filter((item) => item.archived),
+      this.conversationSortOrder,
+    );
   }
 
   get visibleArchivedConversations(): readonly ConversationSummary[] {
@@ -88,6 +101,8 @@ export class ConversationListModel implements IConversationListModel {
       this.filteredConversations,
       this.projectLimits,
       this.pinnedProjectIds,
+      this.projectSortOrder,
+      this.conversationSortOrder,
     );
   }
 

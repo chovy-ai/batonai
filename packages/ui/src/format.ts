@@ -1,4 +1,5 @@
 import { i18n } from '@batonai/bedrock/i18n';
+import { getTimestampFormat } from './preferences/ui-preferences';
 
 export const EMPTY_VALUE = '—';
 
@@ -63,20 +64,35 @@ export function formatCalendarDate(value: DateInput | null | undefined): string 
   return date ? formatMonthDay(date, true) : EMPTY_VALUE;
 }
 
+function formatHoursMinutes(date: Date, includeSeconds: boolean): string {
+  const format = getTimestampFormat();
+  if (format === '12-hour') {
+    const rawHour = date.getHours();
+    const period = isEnglish() ? (rawHour >= 12 ? 'PM' : 'AM') : rawHour >= 12 ? '下午' : '上午';
+    const hour12 = rawHour % 12 || 12;
+    const base = includeSeconds
+      ? `${hour12}:${padTwo(date.getMinutes())}:${padTwo(date.getSeconds())}`
+      : `${hour12}:${padTwo(date.getMinutes())}`;
+    return isEnglish() ? `${base} ${period}` : `${period} ${base}`;
+  }
+  return includeSeconds
+    ? `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}:${padTwo(date.getSeconds())}`
+    : `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
+}
+
 /** Formats full date and time for tooltips according to the active locale. */
 export function formatFullDateTime(value: DateInput | null | undefined): string {
   const date = toValidDate(value);
   if (!date) {
     return EMPTY_VALUE;
   }
-  const time = `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}:${padTwo(date.getSeconds())}`;
-  return `${formatMonthDay(date, true)} ${time}`;
+  return `${formatMonthDay(date, true)} ${formatHoursMinutes(date, true)}`;
 }
 
-/** Stable local 24-hour time for message footers; full dates remain available in their tooltip. */
+/** Stable local time for message footers; full dates remain available in their tooltip. */
 export function formatClockTime(value: DateInput | null | undefined): string {
   const date = toValidDate(value);
-  return date ? `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}` : EMPTY_VALUE;
+  return date ? formatHoursMinutes(date, false) : EMPTY_VALUE;
 }
 
 function formatPastRelativeTime(date: Date, now: Date, diffMs: number, en: boolean): string | null {

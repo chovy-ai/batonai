@@ -53,6 +53,10 @@ export interface DiffSurfaceProps {
   readonly truncatedNotice?: string;
   readonly initialMode?: DiffViewMode;
   readonly initialTreeOpen?: boolean;
+  readonly initialWordWrap?: boolean;
+  readonly initialIgnoreWhitespace?: boolean;
+  readonly initialHideTestFiles?: boolean;
+  readonly initialFilesCollapsed?: boolean;
   readonly labels: DiffSurfaceLabels;
   readonly onRefresh?: () => void;
   readonly onRetry?: () => void;

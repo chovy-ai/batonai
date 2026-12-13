@@ -36,6 +36,13 @@ export {
   type ShortcutPlatform,
 } from './lib/shortcut';
 export {
+  applyUiPreferences,
+  getTimestampFormat,
+  setTimestampFormat,
+  type UiAppearancePreferences,
+  type UiTimestampFormat,
+} from './preferences/ui-preferences';
+export {
   createThemeManager,
   DEFAULT_THEME_MODE,
   initTheme,

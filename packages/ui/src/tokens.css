@@ -35,6 +35,10 @@
   --baton-glass-blur: 12px;
   --baton-glass-opacity: 80%;
   --baton-glass-saturation: 1.14;
+  --baton-appearance-contrast-base: 100%;
+  --baton-appearance-contrast-boost: 0%;
+  --baton-appearance-contrast-border-boost: 0%;
+  --baton-appearance-contrast-target: black;
   --baton-composer-drawer-inset: 1.375rem;
   --baton-composer-glass-surface: var(--baton-card);
   --baton-composer-outline: rgb(0 0 0 / 8%);
@@ -73,6 +77,8 @@
   --baton-chat-content-max-width: 46rem;
   --baton-html-preview-max-width: var(--baton-chat-content-max-width);
   --baton-conversation-details-panel-width: 17.5rem;
+  --baton-font-size-prompt: 14px;
+  --baton-font-size-code: 13px;
   --baton-font-size-prompt-touch: max(var(--baton-font-size-prompt, 1rem), 16px);
   --baton-workspace-gutter: 0.75rem;
   --baton-workspace-gutter-start: calc(env(safe-area-inset-left) + var(--baton-workspace-gutter));
@@ -509,6 +515,7 @@
   );
 
   @variant dark {
+    --baton-appearance-contrast-target: white;
     --baton-background: #000;
     --baton-foreground: #f1f3f7;
     --baton-card: #000;
@@ -559,6 +566,37 @@
     env(titlebar-area-width, 100vw) -
     env(titlebar-area-x, 0px) +
     0.75rem
+  );
+}
+
+:root[data-appearance-contrast="adjusted"] {
+  --color-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--baton-foreground) var(--baton-appearance-contrast-base),
+      var(--baton-background)
+    ),
+    var(--baton-appearance-contrast-target) var(--baton-appearance-contrast-boost)
+  );
+  --color-muted-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--baton-muted-foreground) var(--baton-appearance-contrast-base),
+      var(--baton-background)
+    ),
+    var(--baton-appearance-contrast-target) var(--baton-appearance-contrast-boost)
+  );
+  --color-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--baton-border) var(--baton-appearance-contrast-base), transparent),
+    var(--baton-foreground) var(--baton-appearance-contrast-border-boost)
+  );
+  --color-input: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--baton-input) var(--baton-appearance-contrast-base), transparent),
+    var(--baton-foreground) var(--baton-appearance-contrast-border-boost)
   );
 }
 

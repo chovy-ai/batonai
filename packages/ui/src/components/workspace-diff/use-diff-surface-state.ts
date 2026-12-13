@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import {
   type DiffFileEntryView,
@@ -7,18 +7,53 @@ import {
   parseUnifiedDiff,
 } from './parse-unified-diff';
 
+export interface DiffSurfaceInitialOptions {
+  readonly initialMode: DiffViewMode;
+  readonly initialTreeOpen: boolean;
+  readonly initialWordWrap?: boolean;
+  readonly initialIgnoreWhitespace?: boolean;
+  readonly initialHideTestFiles?: boolean;
+  readonly initialFilesCollapsed?: boolean;
+}
+
 export function useDiffSurfaceState(
   files: readonly DiffFileEntryView[],
-  initialMode: DiffViewMode,
-  initialTreeOpen: boolean,
+  options: DiffSurfaceInitialOptions,
 ) {
+  const {
+    initialMode,
+    initialTreeOpen,
+    initialWordWrap = false,
+    initialIgnoreWhitespace = false,
+    initialHideTestFiles = false,
+    initialFilesCollapsed = false,
+  } = options;
   const [mode, setMode] = useState<DiffViewMode>(initialMode);
   const [treeOpen, setTreeOpen] = useState(initialTreeOpen);
-  const [wordWrap, setWordWrap] = useState(false);
-  const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
-  const [hideTestFiles, setHideTestFiles] = useState(false);
-  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+  const [wordWrap, setWordWrap] = useState(initialWordWrap);
+  const [ignoreWhitespace, setIgnoreWhitespace] = useState(initialIgnoreWhitespace);
+  const [hideTestFiles, setHideTestFiles] = useState(initialHideTestFiles);
+  const [collapsedState, setCollapsedState] = useState<{
+    base: boolean;
+    overrides: Record<string, boolean>;
+  }>({ base: initialFilesCollapsed, overrides: {} });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+  useEffect(() => {
+    setWordWrap(initialWordWrap);
+  }, [initialWordWrap]);
+  useEffect(() => {
+    setIgnoreWhitespace(initialIgnoreWhitespace);
+  }, [initialIgnoreWhitespace]);
+  useEffect(() => {
+    setHideTestFiles(initialHideTestFiles);
+  }, [initialHideTestFiles]);
+
+  const activeOverrides =
+    collapsedState.base === initialFilesCollapsed ? collapsedState.overrides : {};
 
   const testFileCount = useMemo(
     () => files.filter((file) => isDiffTestFile(file.path)).length,
@@ -41,6 +76,14 @@ export function useDiffSurfaceState(
     return { additions, deletions };
   }, [ignoreWhitespace, visibleFiles]);
 
+  const collapsedIds = useMemo(() => {
+    const resolved: Record<string, boolean> = {};
+    for (const file of visibleFiles) {
+      resolved[file.id] = activeOverrides[file.id] ?? initialFilesCollapsed;
+    }
+    return resolved;
+  }, [activeOverrides, initialFilesCollapsed, visibleFiles]);
+
   const allCollapsed =
     visibleFiles.length > 0 && visibleFiles.every((file) => collapsedIds[file.id]);
   const modeValue = useMemo(() => [mode], [mode]);
@@ -52,7 +95,13 @@ export function useDiffSurfaceState(
     }
   });
   const handleToggleCard = usePersistCallback((id: string) => {
-    setCollapsedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setCollapsedState((prev) => {
+      const overrides = prev.base === initialFilesCollapsed ? prev.overrides : {};
+      return {
+        base: initialFilesCollapsed,
+        overrides: { ...overrides, [id]: !(overrides[id] ?? initialFilesCollapsed) },
+      };
+    });
   });
   const handleToggleCollapseAll = usePersistCallback(() => {
     const nextState = !allCollapsed;
@@ -60,11 +109,14 @@ export function useDiffSurfaceState(
     for (const file of visibleFiles) {
       next[file.id] = nextState;
     }
-    setCollapsedIds(next);
+    setCollapsedState({ base: initialFilesCollapsed, overrides: next });
   });
   const selectFile = usePersistCallback((id: string) => {
     setSelectedId(id);
-    setCollapsedIds((prev) => ({ ...prev, [id]: false }));
+    setCollapsedState((prev) => ({
+      base: initialFilesCollapsed,
+      overrides: { ...(prev.base === initialFilesCollapsed ? prev.overrides : {}), [id]: false },
+    }));
   });
   const showTestFiles = usePersistCallback(() => {
     setHideTestFiles(false);

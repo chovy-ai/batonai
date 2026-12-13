@@ -14,6 +14,8 @@ import type {
   ConversationItemStatus,
   IConversationListModel,
   IConversationListService,
+  SidebarConversationSortOrder,
+  SidebarProjectSortOrder,
 } from '../conversation-list.interface';
 import {
   ARCHIVED_PAGE_SIZE,
@@ -159,6 +161,20 @@ export class ConversationListService extends Disposable implements IConversation
   setSearchQuery(query: string): void {
     runInAction(() => {
       this.state.searchQuery = query;
+    });
+  }
+
+  setSortPreferences(sort: {
+    projectSortOrder?: SidebarProjectSortOrder;
+    conversationSortOrder?: SidebarConversationSortOrder;
+  }): void {
+    runInAction(() => {
+      if (sort.projectSortOrder) {
+        this.state.projectSortOrder = sort.projectSortOrder;
+      }
+      if (sort.conversationSortOrder) {
+        this.state.conversationSortOrder = sort.conversationSortOrder;
+      }
     });
   }
 

@@ -17,6 +17,8 @@ import { IGithubRepoDataService } from './github-repo-data/github-repo-data.inte
 import { GithubRepoDataService } from './github-repo-data/impl/github-repo-data-service';
 import { MemoryDataService } from './memory-data/impl/memory-data-service';
 import { IMemoryDataService } from './memory-data/memory-data.interface';
+import { PreferencesDataService } from './preferences-data/impl/preferences-data-service';
+import { IPreferencesDataService } from './preferences-data/preferences-data.interface';
 import { ProviderDataService } from './provider-data/impl/provider-data-service';
 import { IProviderDataService } from './provider-data/provider-data.interface';
 import { PullRequestPresentationDataService } from './pull-request-presentation-data/impl/pull-request-presentation-data-service';
@@ -38,6 +40,7 @@ export const configureDataServices: DataRegistration = defineModule(
   (registry: ServiceRegistry<RequiredServices>) =>
     registry
       // new:service:register
+      .register(IPreferencesDataService, PreferencesDataService)
       .register(IDelegationDataService, DelegationDataService)
       .register(IMemoryDataService, MemoryDataService)
       .register(ISkillDataService, SkillDataService)
@@ -54,6 +57,7 @@ export const configureDataServices: DataRegistration = defineModule(
 
 export const dataServiceIds = [
   // new:service:ids
+  IPreferencesDataService,
   IDelegationDataService,
   IMemoryDataService,
   ISkillDataService,

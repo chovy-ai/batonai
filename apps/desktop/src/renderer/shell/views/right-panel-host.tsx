@@ -1,10 +1,13 @@
+import { useService } from '@batonai/bedrock/di/react';
 import {
   ConversationSubtasksView,
   EmbeddedThreadView,
+  type WorkspaceDiffPreferences,
   WorkspaceDiffView,
   WorkspaceFilesView,
   type WorkspaceFileWebContent,
 } from '@batonai/feature-conversation/views';
+import { ISettingsService } from '@batonai/feature-settings';
 import { WorkspaceRightPanel } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useMemo } from 'react';
@@ -22,6 +25,7 @@ function renderActiveSurface(
   surface: RightPanelSurface | undefined,
   host: ReturnType<typeof useRightPanelHost>,
   renderFileWebPreview: (content: WorkspaceFileWebContent) => ReactNode,
+  diffPreferences: WorkspaceDiffPreferences,
   diffTargetPath?: string,
 ) {
   if (!surface) {
@@ -62,7 +66,13 @@ function renderActiveSurface(
         />
       );
     case 'diff':
-      return <WorkspaceDiffView targetPath={diffTargetPath} onOpenFile={host.handleOpenFile} />;
+      return (
+        <WorkspaceDiffView
+          targetPath={diffTargetPath}
+          defaultPreferences={diffPreferences}
+          onOpenFile={host.handleOpenFile}
+        />
+      );
     case 'preview':
       return (
         <WebPreviewSurface
@@ -81,7 +91,25 @@ export const RightPanelHost = observer(function RightPanelHost({
   onNavigateConversation,
 }: RightPanelHostProps) {
   const host = useRightPanelHost(onNavigateConversation);
+  const settings = useService(ISettingsService);
   const { shell, activeSurface } = host;
+  const prefs = settings.model.preferences;
+  const diffPreferences = useMemo<WorkspaceDiffPreferences>(
+    () => ({
+      mode: prefs.diffLayout,
+      wordWrap: prefs.wordWrap,
+      ignoreWhitespace: prefs.diffIgnoreWhitespace,
+      hideTestFiles: prefs.diffHideTestFiles,
+      filesCollapsed: prefs.diffFilesCollapsed,
+    }),
+    [
+      prefs.diffFilesCollapsed,
+      prefs.diffHideTestFiles,
+      prefs.diffIgnoreWhitespace,
+      prefs.diffLayout,
+      prefs.wordWrap,
+    ],
+  );
 
   const renderFileWebPreview = useMemo(
     () => (content: WorkspaceFileWebContent) =>
@@ -116,7 +144,13 @@ export const RightPanelHost = observer(function RightPanelHost({
       onMoveSurface={host.handleMoveSurface}
       onSelectedIdsChange={host.handleSelectedIdsChange}
     >
-      {renderActiveSurface(activeSurface, host, renderFileWebPreview, diffTargetPath)}
+      {renderActiveSurface(
+        activeSurface,
+        host,
+        renderFileWebPreview,
+        diffPreferences,
+        diffTargetPath,
+      )}
     </WorkspaceRightPanel>
   );
 });
