@@ -3,7 +3,9 @@ package storeimpl
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"log/slog"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -11,6 +13,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/migrations"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/store/migrate"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/store/sqlite"
 )
@@ -28,15 +31,53 @@ func baselineTables() []string {
 func TestFreshDatabaseGetsBaseline(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	startStore(t, root)
+	startStore(t, dir(root))
 	assertBaseline(t, root)
 }
 
-func TestRetiredHistoryIsClearedBeforeBaseline(t *testing.T) {
+func TestRetiredHistoryWipesLegacyDataAndPreservesUserFiles(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	root := t.TempDir()
-	old, err := sqlite.Open(ctx, filepath.Join(root, store.Filename), false)
+	paths := home.Paths{Root: t.TempDir()}
+
+	// Seed a legacy daemon home with pre-0100 DB, legacy data dirs, and preserved user/system files.
+	for _, d := range []string{
+		paths.Data(),
+		filepath.Join(paths.Data(), "backups"),
+		filepath.Join(paths.Data(), "files"),
+		filepath.Join(paths.Data(), "agents", "legacy-agent", "memory"),
+		paths.Worktrees(),
+		paths.IssueWorkspaces(),
+		filepath.Join(paths.Root, "workspace"),
+		paths.TLS(),
+		paths.Logs(),
+		paths.Run(),
+	} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	legacyFiles := []string{
+		filepath.Join(paths.Data(), "backups", "old-v33.sqlite3"),
+		filepath.Join(paths.Data(), "files", "old-upload"),
+		filepath.Join(paths.Data(), "agents", "legacy-agent", "memory", "MEMORY.md"),
+		filepath.Join(paths.Worktrees(), "wt-1"),
+		filepath.Join(paths.IssueWorkspaces(), "issue-1"),
+	}
+	preservedFiles := []string{
+		filepath.Join(paths.Root, "workspace", "user-note.txt"),
+		filepath.Join(paths.TLS(), "cert.pem"),
+		filepath.Join(paths.Logs(), "daemon.jsonl"),
+		filepath.Join(paths.Run(), "endpoint.json"),
+		filepath.Join(paths.Root, "config.json"),
+	}
+	for _, file := range append(slices.Clone(legacyFiles), preservedFiles...) {
+		if err := os.WriteFile(file, []byte("fixture"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	old, err := sqlite.Open(ctx, filepath.Join(paths.Data(), store.Filename), false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,11 +86,6 @@ func TestRetiredHistoryIsClearedBeforeBaseline(t *testing.T) {
 		"INSERT INTO schema_migrations (version) VALUES (32), (33)",
 		"CREATE TABLE conversation (id TEXT PRIMARY KEY)",
 		"CREATE TABLE issue (id TEXT PRIMARY KEY)",
-		"CREATE TABLE issue_comment (issue_id TEXT REFERENCES issue(id))",
-		"CREATE INDEX issue_comment_issue ON issue_comment (issue_id)",
-		"INSERT INTO issue (id) VALUES ('old')",
-		"INSERT INTO issue_comment (issue_id) VALUES ('old')",
-		"CREATE TABLE file (id TEXT PRIMARY KEY, path TEXT NOT NULL)",
 		"INSERT INTO conversation (id) VALUES ('old')",
 	} {
 		if _, err := old.ExecContext(ctx, statement); err != nil {
@@ -59,8 +95,26 @@ func TestRetiredHistoryIsClearedBeforeBaseline(t *testing.T) {
 	if err := old.Close(); err != nil {
 		t.Fatal(err)
 	}
-	startStore(t, root)
-	assertBaseline(t, root)
+
+	startStore(t, paths)
+	assertBaseline(t, paths.Data())
+
+	// Legacy files and directories must be gone (no backups retained).
+	for _, removed := range append(legacyFiles,
+		filepath.Join(paths.Data(), "agents"),
+		paths.Worktrees(),
+		paths.IssueWorkspaces(),
+	) {
+		if _, err := os.Stat(removed); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("expected legacy path %q to be removed, stat err = %v", removed, err)
+		}
+	}
+	// User workspace, TLS, logs, run, and config must remain untouched.
+	for _, kept := range preservedFiles {
+		if _, err := os.Stat(kept); err != nil {
+			t.Fatalf("expected preserved path %q to exist, stat err = %v", kept, err)
+		}
+	}
 }
 
 func TestNewerDatabaseIsRejected(t *testing.T) {
@@ -78,9 +132,9 @@ func TestNewerDatabaseIsRejected(t *testing.T) {
 	}
 }
 
-func startStore(t *testing.T, root string) {
+func startStore(t *testing.T, loc Location) {
 	t.Helper()
-	s, cleanup := New(dir(root), clock.System{}, slog.New(slog.DiscardHandler))
+	s, cleanup := New(loc, clock.System{}, slog.New(slog.DiscardHandler))
 	t.Cleanup(cleanup)
 	if err := s.Starting(t.Context()); err != nil {
 		t.Fatal(err)
