@@ -78,12 +78,12 @@ export const ModelPickerRow = memo(function ModelPickerRow({
         </span>
         {selected ? <Check className="size-3.5 shrink-0 text-foreground" aria-hidden /> : null}
         {item.subProvider ? (
-          <span className="min-w-0 shrink truncate text-xs text-muted-foreground">
+          <span className="min-w-0 shrink truncate text-xs text-muted-foreground dark:text-muted-foreground/85">
             {item.subProvider}
           </span>
         ) : null}
         {item.badge === 'new' ? (
-          <span className="shrink-0 rounded-xs border border-info/35 bg-info-surface px-1 py-0.5 text-3xs font-bold uppercase leading-none tracking-wide text-info-foreground">
+          <span className="shrink-0 rounded-xs border border-update/35 bg-update/10 dark:bg-update/15 px-1 py-0.5 text-3xs font-bold uppercase leading-none tracking-wide text-update-foreground">
             {newBadgeLabel}
           </span>
         ) : null}
@@ -102,7 +102,7 @@ export const ModelPickerRow = memo(function ModelPickerRow({
       className={cn(
         'group relative flex w-full items-center gap-1 rounded-sm transition-colors',
         isDisabled && 'opacity-64',
-        highlighted ? 'bg-foreground/[0.09] text-foreground' : 'hover:bg-foreground/[0.09]',
+        highlighted ? 'bg-foreground/[0.09] text-accent-foreground' : 'hover:bg-foreground/[0.09]',
       )}
     >
       {rowTooltip ? (

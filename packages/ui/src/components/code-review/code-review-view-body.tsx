@@ -147,7 +147,7 @@ function CodeReviewViewBodyInner<TData = unknown>(props: CodeReviewViewBodyProps
   const viewClassName = useMemo(
     () =>
       cn(
-        'diff-render-surface @container h-full min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable] outline-none',
+        'diff-render-surface [--baton-code-background:var(--baton-background)] @container h-full min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable] outline-none',
         props.className,
       ),
     [props.className],

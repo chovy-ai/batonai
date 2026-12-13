@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronDown, GitMerge } from '../../icons';
+import { Check, ChevronDown, GitMerge } from '../../icons';
 import { Button } from '../button/button';
 import { Group } from '../group/group';
 import { Menu } from '../menu/menu';
@@ -97,24 +97,22 @@ export const PullRequestMergeButton = memo(function PullRequestMergeButton({
     <Group>
       <Button
         size="xs"
-        variant={confirming ? 'destructive' : 'default'}
+        variant="default"
         disabled={!canMerge || busy}
         onClick={handlePrimaryClick}
         onBlur={handleBlur}
       >
-        <GitMerge aria-hidden className="size-3.5" />
+        {confirming ? (
+          <Check aria-hidden className="size-3.5" />
+        ) : (
+          <GitMerge aria-hidden className="size-3.5" />
+        )}
         <span>{confirming ? labels.confirm : labels.merge}</span>
       </Button>
       <Menu>
         <MenuTrigger
           disabled={!canMerge || busy}
-          render={
-            <Button
-              size="icon-xs"
-              variant={confirming ? 'destructive' : 'default'}
-              aria-label={labels.optionsAriaLabel}
-            />
-          }
+          render={<Button size="icon-xs" variant="default" aria-label={labels.optionsAriaLabel} />}
         >
           <ChevronDown aria-hidden className="size-3.5" />
         </MenuTrigger>

@@ -19,11 +19,7 @@ export const PullRequestUnseenCommitsAlert = memo(function PullRequestUnseenComm
   onLoadNewCommits,
 }: PullRequestUnseenCommitsAlertProps) {
   return (
-    <Alert
-      variant="warning"
-      size="compact"
-      className="[&_[data-slot=alert-description]]:text-foreground"
-    >
+    <Alert variant="warning" size="compact">
       <TriangleAlert aria-hidden />
       <AlertDescription data-slot="alert-description">{description}</AlertDescription>
       <AlertAction data-slot="alert-action">

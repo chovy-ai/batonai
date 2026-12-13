@@ -29,7 +29,7 @@ export function resolveSubtaskStatusDotClass(
     status === 'waiting_answer' ||
     status === 'waiting_parent'
   ) {
-    return 'bg-warning';
+    return 'bg-info';
   }
   switch (status) {
     case 'running':

@@ -20,7 +20,7 @@ export const FastBolt = memo(function FastBolt({ ultra = false }: FastBoltProps)
       <Zap className="absolute top-0 left-0.75 size-3" />
       <Zap
         strokeWidth={4}
-        className="absolute top-0 left-0 size-3 fill-current stroke-popover [paint-order:stroke]"
+        className="absolute top-0 left-0 size-3 fill-current stroke-(--baton-composer-glass-surface) [paint-order:stroke]"
       />
     </span>
   );

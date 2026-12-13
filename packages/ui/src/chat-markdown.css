@@ -249,7 +249,7 @@
   background: var(--baton-muted);
   padding: 0.8rem 0.9rem;
   scrollbar-width: thin;
-  scrollbar-color: var(--baton-app-scrollbar-thumb) transparent;
+  scrollbar-color: var(--baton-code-scrollbar-thumb) transparent;
 }
 
 .chat-markdown pre code {
@@ -264,11 +264,7 @@
 
 .chat-markdown pre::-webkit-scrollbar-thumb {
   border-radius: var(--baton-radius-full);
-  background: var(--baton-app-scrollbar-thumb);
-}
-
-.chat-markdown pre::-webkit-scrollbar-thumb:hover {
-  background: var(--baton-app-scrollbar-thumb-hover);
+  background: var(--baton-code-scrollbar-thumb);
 }
 
 .chat-markdown :not(pre) > code {
@@ -311,7 +307,7 @@
   overflow-wrap: anywhere;
 }
 
-.chat-markdown .chat-markdown-shiki :is(.shiki, pre.shiki) {
+.chat-markdown .chat-markdown-shiki :is(.shiki, pre.shiki, .diffs) {
   background: transparent;
 }
 

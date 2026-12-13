@@ -24,6 +24,8 @@ export interface DesktopBridgeApi {
   getWindowFullscreenState?(): Promise<boolean>;
   /** Subscribes to desktop window fullscreen transitions. Returns an unsubscribe function. */
   onWindowFullscreenStateChange?(listener: (fullscreen: boolean) => void): () => void;
+  /** Syncs the desktop native window appearance with the renderer theme mode. */
+  setTheme?(mode: 'system' | 'light' | 'dark'): Promise<void>;
 }
 /** Invokes allowlisted preload operations. IPC failures propagate to the caller. */
 export interface IDesktopBridgeService extends BrandedService, DesktopBridgeApi {}

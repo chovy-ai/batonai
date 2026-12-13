@@ -5,9 +5,16 @@ import {
   type PreviewContent,
   webPreviewAddress,
 } from '@batonai/infra/host-web-preview';
-import { BrowserWindow, session, type WebContents, WebContentsView } from 'electron';
+import { BrowserWindow, nativeTheme, session, type WebContents, WebContentsView } from 'electron';
 import type { IWebPreviewService } from '../web-preview.interface';
 import { parsePreviewCommand } from './preview-command';
+
+const DARK_PREVIEW_BACKGROUND = '#111111';
+const LIGHT_PREVIEW_BACKGROUND = '#ffffff';
+
+function resolvePreviewBackgroundColor(): string {
+  return nativeTheme.shouldUseDarkColors ? DARK_PREVIEW_BACKGROUND : LIGHT_PREVIEW_BACKGROUND;
+}
 
 interface Preview {
   readonly id: string;
@@ -24,6 +31,15 @@ export class WebPreviewService extends Disposable implements IWebPreviewService 
   private readonly owners = new WeakSet<BrowserWindow>();
   private readonly sessions = new Map<PreviewContent['kind'], Electron.Session>();
   private readonly documents = new Map<string, ArrayBuffer>();
+  private listeningTheme = false;
+  private readonly syncPreviewTheme = () => {
+    const color = resolvePreviewBackgroundColor();
+    for (const preview of this.previews.values()) {
+      if (!preview.view.webContents.isDestroyed()) {
+        preview.view.setBackgroundColor(color);
+      }
+    }
+  };
 
   async update(sender: WebContents, input: unknown): Promise<void> {
     const command = parsePreviewCommand(input);
@@ -82,6 +98,11 @@ export class WebPreviewService extends Disposable implements IWebPreviewService 
         plugins: content.kind === 'pdf',
       },
     });
+    view.setBackgroundColor(resolvePreviewBackgroundColor());
+    if (!this.listeningTheme) {
+      this.listeningTheme = true;
+      nativeTheme.on('updated', this.syncPreviewTheme);
+    }
     const contents = view.webContents;
     if (content.kind === 'html') {
       contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
@@ -168,11 +189,19 @@ export class WebPreviewService extends Disposable implements IWebPreviewService 
     if (!current.view.webContents.isDestroyed()) {
       current.view.webContents.close({ waitForBeforeUnload: false });
     }
+    if (this.previews.size === 0 && this.listeningTheme) {
+      this.listeningTheme = false;
+      nativeTheme.off('updated', this.syncPreviewTheme);
+    }
   }
 
   override dispose(): void {
     for (const owner of this.previews.keys()) {
       this.close(owner);
+    }
+    if (this.listeningTheme) {
+      this.listeningTheme = false;
+      nativeTheme.off('updated', this.syncPreviewTheme);
     }
     super.dispose();
   }

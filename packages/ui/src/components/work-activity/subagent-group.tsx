@@ -101,6 +101,10 @@ export const SubagentGroup = memo(function SubagentGroup({
   }
 
   const anyRunning = items.some((item) => resolveSubagentStatusMeta(item.status).running);
+  const anyActive = items.some((item) => {
+    const meta = resolveSubagentStatusMeta(item.status);
+    return meta.running || meta.waiting;
+  });
   const firstStartedAt = items.find((item) => item.startedAt)?.startedAt;
   const visibleAvatars = items.slice(0, MAX_STACK_AVATARS);
   const overflowCount = Math.max(0, items.length - MAX_STACK_AVATARS);
@@ -117,7 +121,12 @@ export const SubagentGroup = memo(function SubagentGroup({
         type="button"
         aria-expanded={expanded}
         onClick={toggleExpanded}
-        className="group/subgroup flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+        className={cn(
+          'group/subgroup flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70',
+          expanded || anyActive
+            ? 'text-foreground opacity-100'
+            : 'text-muted-foreground opacity-55 hover:opacity-100',
+        )}
       >
         <span className="flex shrink-0 items-center -space-x-1.5" aria-hidden>
           {visibleAvatars.map((item) => {
@@ -125,7 +134,7 @@ export const SubagentGroup = memo(function SubagentGroup({
             return (
               <span
                 key={item.id}
-                className="relative flex size-5 items-center justify-center rounded-full border border-border bg-secondary ring-1 ring-background"
+                className="relative flex size-6 items-center justify-center rounded-full border border-border/70 bg-muted ring-2 ring-background"
               >
                 {renderMiniBrand(item.provider)}
                 <span
@@ -138,7 +147,7 @@ export const SubagentGroup = memo(function SubagentGroup({
             );
           })}
           {overflowCount > 0 ? (
-            <span className="flex size-5 items-center justify-center rounded-full border border-border bg-muted text-3xs font-medium text-muted-foreground ring-1 ring-background">
+            <span className="flex size-6 items-center justify-center rounded-full bg-muted text-3xs font-medium text-muted-foreground ring-2 ring-background">
               {`+${overflowCount}`}
             </span>
           ) : null}
@@ -147,7 +156,7 @@ export const SubagentGroup = memo(function SubagentGroup({
         <span
           ref={anyRunning ? observeVisibleAnimation : undefined}
           className={cn(
-            'min-w-0 flex-1 truncate text-xs font-medium text-secondary-label group-hover/subgroup:text-foreground',
+            'min-w-0 flex-1 truncate text-xs font-medium',
             anyRunning && 'live-tool-shine',
           )}
         >
@@ -166,7 +175,7 @@ export const SubagentGroup = memo(function SubagentGroup({
       </button>
 
       {expanded ? (
-        <div className="flex min-w-0 flex-col gap-0.5 ps-3 pt-0.5">
+        <div className="mt-1 flex min-w-0 flex-col gap-0.5 rounded-lg border border-border/60 bg-card/30 p-1">
           {items.map((item) => (
             <SubagentRow
               key={item.id}

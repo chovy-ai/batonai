@@ -39,11 +39,7 @@ function renderStatusDetail(status: ConversationRowStatus | undefined, label: st
     return null;
   }
   const toneClass =
-    status === 'error'
-      ? 'text-error'
-      : status === 'waiting'
-        ? 'text-warning'
-        : 'text-info-foreground';
+    status === 'error' ? 'text-error' : status === 'waiting' ? 'text-warning' : 'text-status-input';
   const Icon =
     status === 'error'
       ? CircleAlert
@@ -98,7 +94,7 @@ export const ConversationHoverCard = memo(function ConversationHoverCard({
         ) : null}
         {provider ? (
           <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex size-3 shrink-0 items-center justify-center opacity-70">
+            <span className="inline-flex size-3 shrink-0 items-center justify-center opacity-60">
               {provider === 'claude' ? (
                 <ClaudeLogo size={12} aria-hidden />
               ) : provider === 'codex' ? (
@@ -112,7 +108,7 @@ export const ConversationHoverCard = memo(function ConversationHoverCard({
         ) : null}
         {backgroundTasks && backgroundTasks > 0 && backgroundTasksLabel ? (
           <div className="flex min-w-0 items-center gap-2">
-            <Bot className="size-3 shrink-0 text-info-foreground" aria-hidden />
+            <Bot className="size-3 shrink-0 text-icon-muted" aria-hidden />
             <span className="min-w-0 truncate text-foreground/75">{backgroundTasksLabel}</span>
           </div>
         ) : null}

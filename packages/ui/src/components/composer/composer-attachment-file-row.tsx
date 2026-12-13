@@ -1,6 +1,5 @@
 import { type MouseEvent, memo } from 'react';
 import { File, FileText, Folder, RotateCcw, X } from '../../icons';
-import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { Spinner } from '../spinner/spinner';
@@ -70,10 +69,7 @@ export const ComposerAttachmentFileRow = memo(function ComposerAttachmentFileRow
   return (
     <div
       data-slot="composer-attachment-file-row"
-      className={cn(
-        'flex min-w-0 items-center gap-2 rounded-md py-1 text-sm text-foreground',
-        item.uploadError && '-mx-2 bg-error-surface px-2 text-error-foreground',
-      )}
+      className="flex min-w-0 items-center gap-2 rounded-md py-1 text-sm text-foreground"
     >
       {renderRowIcon(item, isUploading)}
       {canOpen ? (
@@ -90,14 +86,7 @@ export const ComposerAttachmentFileRow = memo(function ComposerAttachmentFileRow
         <span className="min-w-0 flex-1 truncate">{item.name}</span>
       )}
       {metaText ? (
-        <span
-          className={cn(
-            'shrink-0 text-xs tabular-nums',
-            item.needsReattach ? 'text-warning-foreground' : 'text-secondary-label',
-          )}
-        >
-          {metaText}
-        </span>
+        <span className="shrink-0 text-xs tabular-nums text-secondary-label">{metaText}</span>
       ) : null}
       {!item.needsReattach && item.uploadError && hasRetryUpload ? (
         <SharedTooltipTrigger label={item.uploadError} side="top">
@@ -114,7 +103,7 @@ export const ComposerAttachmentFileRow = memo(function ComposerAttachmentFileRow
       ) : null}
       <SharedTooltipTrigger label={removeLabel} side="top">
         <Button
-          variant="ghost-muted"
+          variant="ghost"
           size="icon-xs"
           data-item-id={item.id}
           data-item-kind={item.kind}

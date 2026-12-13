@@ -99,7 +99,7 @@ export const PullRequestListRightPanel = memo(function PullRequestListRightPanel
   }
 
   const panelBody = (
-    <div className="surface-grain flex h-full min-h-0 flex-col bg-background text-foreground">
+    <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
       <PullRequestListTabBar
         tabs={tabs}
         activeTabId={activeTabId}
@@ -149,7 +149,7 @@ export const PullRequestListRightPanel = memo(function PullRequestListRightPanel
       data-maximized={maximized ? 'true' : 'false'}
       style={inlineStyle}
       className={cn(
-        'surface-grain relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background',
+        'relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background',
         maximized ? 'flex-1' : 'shrink-0 border-l border-border',
       )}
     >

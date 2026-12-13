@@ -56,7 +56,9 @@ const EffortOptionRow = memo(function EffortOptionRow({
           <Check className="size-3.5 shrink-0" aria-hidden />
         </>
       ) : option.isDefault ? (
-        <span className="shrink-0 text-xs text-muted-foreground">{defaultBadgeLabel}</span>
+        <span className="shrink-0 text-xs text-muted-foreground dark:text-muted-foreground/85">
+          {defaultBadgeLabel}
+        </span>
       ) : null}
     </RadioPrimitive.Root>
   );

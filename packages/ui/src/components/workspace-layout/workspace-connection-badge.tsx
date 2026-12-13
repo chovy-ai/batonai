@@ -30,7 +30,7 @@ function connectionDotClassName(status: WorkspaceConnectionState): string {
     case 'error':
       return 'bg-destructive';
     case 'disconnected':
-      return 'bg-muted-foreground';
+      return 'bg-muted-foreground/40';
   }
 }
 

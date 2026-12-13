@@ -92,7 +92,7 @@ export const SystemEventRow = memo(function SystemEventRow({
     </>
   );
 
-  const lineTone = failed ? 'bg-destructive/30' : 'bg-border/70';
+  const lineTone = 'bg-border/70';
 
   return (
     <div

@@ -67,7 +67,7 @@ export const ViewedImagesStrip = memo(function ViewedImagesStrip({
             data-image-index={index}
             aria-label={image.alt ?? image.name ?? `Preview image ${index + 1}`}
             onClick={handleThumbClick}
-            className="group/thumb cursor-zoom-in overflow-hidden rounded-lg border border-border/70 bg-secondary/40 transition-colors hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
+            className="group/thumb cursor-zoom-in overflow-hidden rounded-lg border border-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
           >
             <Image
               src={image.src}

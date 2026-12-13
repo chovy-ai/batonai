@@ -115,8 +115,9 @@ export const ToastItem = memo(function ToastItem({ toast }: ToastItemProps) {
           >
             {copyText ? (
               <Button
-                variant="ghost"
-                size="icon-xs"
+                variant="ghost-muted"
+                size="icon-micro"
+                className="[--control-icon-color:currentColor] rounded-md text-muted-foreground/80 hover:bg-transparent hover:text-muted-foreground"
                 aria-label={copied ? t('toastErrorCopied') : t('toastCopyError')}
                 onClick={handleCopy}
               >

@@ -31,7 +31,7 @@ type StatusMeta = {
 const STATUS_META: Partial<Record<ConversationRowStatus, StatusMeta>> = {
   running: { icon: CircleDashed, toneClass: 'text-info-foreground', spin: true },
   waiting: { icon: ShieldQuestion, toneClass: 'text-warning-foreground' },
-  input: { icon: MessageCircleQuestion, toneClass: 'text-info-foreground' },
+  input: { icon: MessageCircleQuestion, toneClass: 'text-status-input' },
   error: { icon: CircleAlert, toneClass: 'text-error-foreground' },
   unread: { icon: CircleCheck, toneClass: 'text-success-foreground' },
 };
@@ -110,7 +110,7 @@ function renderPinButton(
         type="button"
         aria-label={unpinLabel}
         onClick={onQuickUnpin}
-        className="group/pin inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-sidebar-muted-foreground/75 outline-none transition-colors hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="group/pin inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground/65 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <Pin className="size-3 group-hover/pin:hidden group-focus-visible/pin:hidden" aria-hidden />
         <PinOff

@@ -56,9 +56,9 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
   return (
     <section
       data-slot="session-diff-card"
-      className="overflow-hidden rounded-lg border border-border/70 bg-card"
+      className="overflow-hidden rounded-lg border border-border/70 bg-background"
     >
-      <div className="sticky top-0 z-10 flex h-8 min-h-8 items-center justify-between gap-2 border-b border-border/60 bg-card px-2 text-xs transition-colors hover:bg-accent/30">
+      <div className="sticky top-0 z-10 flex h-8 min-h-8 items-center justify-between gap-2 border-b border-border/60 bg-background px-2 text-xs transition-colors hover:bg-accent/30">
         <Button
           variant="ghost"
           size="xs"
@@ -139,13 +139,19 @@ export const WorkspaceDiffCard = memo(function WorkspaceDiffCard({
 
       {!collapsed ? (
         file.loading ? (
-          <div role="status" aria-label={t('diffLoading')} className="space-y-2 bg-code px-3 py-3">
+          <div
+            role="status"
+            aria-label={t('diffLoading')}
+            className="space-y-2 bg-background px-3 py-3"
+          >
             <Skeleton shape="pill" className="h-2.5 w-3/5" />
             <Skeleton shape="pill" className="h-2.5 w-4/5" />
             <Skeleton shape="pill" className="h-2.5 w-2/5" />
           </div>
         ) : parsed.hunks.length === 0 ? (
-          <p className="bg-code px-3 py-3 text-xs text-muted-foreground">{t('diffEmptyContent')}</p>
+          <p className="bg-background px-3 py-3 text-xs text-muted-foreground">
+            {t('diffEmptyContent')}
+          </p>
         ) : (
           <WorkspaceDiffHunk
             fileId={file.id}

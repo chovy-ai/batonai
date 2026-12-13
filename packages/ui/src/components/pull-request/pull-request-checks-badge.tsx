@@ -23,24 +23,25 @@ export const PullRequestChecksBadge = memo(function PullRequestChecksBadge({
   const glyph = (() => {
     switch (status) {
       case 'passed':
-        return (
-          <CircleCheck aria-hidden className={cn('size-3.5 text-success-foreground', className)} />
-        );
+        return <CircleCheck aria-hidden className={cn('size-3.5 text-pr-open', className)} />;
       case 'failed':
         return <CircleX aria-hidden className={cn('size-3.5 text-destructive', className)} />;
       case 'cancelled':
-        return <OctagonX aria-hidden className={cn('size-3.5 text-muted-foreground', className)} />;
-      case 'running':
         return (
-          <Spinner aria-hidden className={cn('size-3.5 text-warning-foreground', className)} />
+          <OctagonX aria-hidden className={cn('size-3.5 text-muted-foreground/70', className)} />
         );
+      case 'running':
+        return <Spinner aria-hidden className={cn('size-3.5 text-pr-check-running', className)} />;
       case 'pending':
         return (
-          <CircleDot aria-hidden className={cn('size-3.5 text-warning-foreground', className)} />
+          <CircleDot aria-hidden className={cn('size-3.5 text-pr-check-pending', className)} />
         );
       default:
         return (
-          <CircleDashed aria-hidden className={cn('size-3.5 text-muted-foreground', className)} />
+          <CircleDashed
+            aria-hidden
+            className={cn('size-3.5 text-muted-foreground/70', className)}
+          />
         );
     }
   })();

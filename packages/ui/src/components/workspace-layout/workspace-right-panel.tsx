@@ -77,7 +77,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
   });
 
   const panelBody = (
-    <div className="surface-grain flex h-full min-h-0 flex-col bg-background text-foreground">
+    <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
       <RightPanelTabBar
         surfaces={state.effectiveSurfaces}
         activeSurfaceId={state.effectiveActiveId}
@@ -157,7 +157,7 @@ export const WorkspaceRightPanel = memo(function WorkspaceRightPanel(
       onBlur={state.handleHostBlur}
       style={state.inlineStyle}
       className={cn(
-        'surface-grain relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
+        'relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
         maximized ? 'flex-1' : open ? 'shrink-0 border-l border-border' : 'shrink-0',
         open && 'starting:w-0!',
         !open && 'pointer-events-none',

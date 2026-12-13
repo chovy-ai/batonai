@@ -15,16 +15,18 @@ export const WorkItemTodoList = memo(function WorkItemTodoList({ todos }: WorkIt
           {todo.status === 'completed' ? (
             <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
           ) : todo.status === 'in_progress' ? (
-            <Spinner className="mt-0.5 size-3.5 shrink-0 text-info" />
+            <Spinner className="mt-0.5 size-3.5 shrink-0 text-primary" />
           ) : (
-            <Circle className="mt-0.5 size-3.5 shrink-0 text-icon-muted" aria-hidden />
+            <Circle className="mt-0.5 size-3.5 shrink-0 text-muted-foreground/40" aria-hidden />
           )}
           <span className="flex min-w-0 flex-1 flex-col">
             <span
               className={
-                todo.status === 'completed'
-                  ? 'text-muted-foreground line-through'
-                  : 'text-foreground'
+                todo.status === 'in_progress'
+                  ? 'text-foreground/90'
+                  : todo.status === 'completed'
+                    ? 'text-muted-foreground dark:text-muted-foreground/80'
+                    : 'text-muted-foreground'
               }
             >
               {todo.content}

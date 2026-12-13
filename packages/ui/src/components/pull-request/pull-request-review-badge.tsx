@@ -22,12 +22,10 @@ export const PullRequestReviewBadge = memo(function PullRequestReviewBadge({
   const glyph = (() => {
     switch (status) {
       case 'approved':
-        return (
-          <UserCheck aria-hidden className={cn('size-3.5 text-success-foreground', className)} />
-        );
+        return <UserCheck aria-hidden className={cn('size-3.5 text-pr-open', className)} />;
       case 'changes_requested':
         return (
-          <UserRoundX aria-hidden className={cn('size-3.5 text-warning-foreground', className)} />
+          <UserRoundX aria-hidden className={cn('size-3.5 text-pr-changes-requested', className)} />
         );
       case 'pending':
         return (

@@ -141,11 +141,7 @@ export const AssistantCitationChip = memo(function AssistantCitationChip({
     editLabel ?? (citation.comment ? 'Edit citation comment' : 'Add comment to citation');
 
   return (
-    <ContextChip
-      kind="citation"
-      data-assistant-citation-chip="true"
-      className="rounded-md bg-primary/10 px-2 py-0.5 text-xs"
-    >
+    <ContextChip kind="citation" data-assistant-citation-chip="true" className="text-xs">
       <button
         type="button"
         onClick={handleJump}

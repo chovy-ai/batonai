@@ -76,7 +76,7 @@ export const AssistantMessageFooter = memo(function AssistantMessageFooter({
         {onFork ? (
           <SharedTooltipTrigger label={forkLabel}>
             <Button
-              variant="ghost-muted"
+              variant="ghost"
               size="icon-xs"
               disabled={forkBusy}
               aria-label={forkLabel}

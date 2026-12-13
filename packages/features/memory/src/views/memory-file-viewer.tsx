@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { cn, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   Empty,
@@ -17,6 +17,28 @@ import { useState } from 'react';
 import { IMemoryService } from '../memory/memory.interface';
 import { formatMemoryBytes, formatMemoryTime } from './memory-format';
 import { memoryMessages } from './memory-i18n';
+
+function renderMemoryFileBody(
+  file: { readonly binary: boolean; readonly content: string },
+  showRenderedMarkdown: boolean,
+  binaryNotice: string,
+) {
+  if (file.binary) {
+    return (
+      <div className="rounded-md border border-border/70 bg-muted/40 p-4 text-xs text-muted-foreground">
+        {binaryNotice}
+      </div>
+    );
+  }
+  if (showRenderedMarkdown) {
+    return <MarkdownContent text={file.content} allowRawHtml={false} />;
+  }
+  return (
+    <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
+      {file.content}
+    </pre>
+  );
+}
 
 export const MemoryFileViewer = observer(function MemoryFileViewer() {
   const memory = useService(IMemoryService);
@@ -66,10 +88,12 @@ export const MemoryFileViewer = observer(function MemoryFileViewer() {
   }
 
   const isMarkdown = /\.(?:md|mdx|markdown)$/i.test(file.path);
+  const showRenderedMarkdown = !file.binary && isMarkdown && !rawMode;
+  const showCodeSurface = !file.binary && !showRenderedMarkdown;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 bg-background px-4 py-2">
         <div className="min-w-0">
           <div className="truncate font-mono text-xs font-medium text-foreground">{file.path}</div>
           <div className="flex items-center gap-2 text-2xs text-muted-foreground">
@@ -102,19 +126,9 @@ export const MemoryFileViewer = observer(function MemoryFileViewer() {
         </div>
       </div>
 
-      <ScrollArea className="min-h-0 flex-1">
+      <ScrollArea className={cn('min-h-0 flex-1', showCodeSurface && 'bg-code')}>
         <div className="p-5">
-          {file.binary ? (
-            <div className="rounded-md border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
-              {t('binaryNotice')}
-            </div>
-          ) : isMarkdown && !rawMode ? (
-            <MarkdownContent text={file.content} allowRawHtml={false} />
-          ) : (
-            <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
-              {file.content}
-            </pre>
-          )}
+          {renderMemoryFileBody(file, showRenderedMarkdown, t('binaryNotice'))}
         </div>
       </ScrollArea>
     </div>

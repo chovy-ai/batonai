@@ -52,7 +52,7 @@ function renderProviderIcon(provider: SidebarProviderKind | undefined) {
       <AntigravityLogo size={12} />
     );
   return (
-    <span className="inline-flex shrink-0 items-center opacity-65" aria-hidden>
+    <span className="inline-flex shrink-0 items-center opacity-60" aria-hidden>
       {logo}
     </span>
   );
@@ -87,7 +87,7 @@ function renderProjectIcon(
       className={cn(
         'flex shrink-0 items-center transition-opacity group-data-[folder-rows=true]/folder-list:hidden',
         (!active || archived) &&
-          'opacity-45 grayscale group-hover/sidebar-row:opacity-100 group-hover/sidebar-row:grayscale-0 group-focus-within/sidebar-row:opacity-100 group-focus-within/sidebar-row:grayscale-0',
+          'opacity-40 grayscale group-hover/sidebar-row:opacity-100 group-hover/sidebar-row:grayscale-0 group-focus-within/sidebar-row:opacity-100 group-focus-within/sidebar-row:grayscale-0',
       )}
     >
       <ConversationProjectIcon

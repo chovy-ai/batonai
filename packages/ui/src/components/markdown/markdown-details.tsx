@@ -65,7 +65,7 @@ export const MarkdownDetails = memo(function MarkdownDetails({
           <span>{summary}</span>
         </CollapsibleTrigger>
         <CollapsiblePanel ref={revealRef} hiddenUntilFound={searching}>
-          <div className="pb-3 ps-6 text-foreground/95" data-markdown-details-content="">
+          <div className="pb-3 ps-6 text-foreground/90" data-markdown-details-content="">
             {content}
           </div>
         </CollapsiblePanel>

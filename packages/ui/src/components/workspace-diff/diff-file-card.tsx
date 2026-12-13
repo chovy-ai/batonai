@@ -63,9 +63,9 @@ export const DiffFileCard = memo(function DiffFileCard({
     <section
       data-slot="diff-file-card"
       data-diff-path={entry.path}
-      className="overflow-hidden rounded-lg border border-border/70 bg-card"
+      className="overflow-hidden rounded-lg border border-border/70 bg-background"
     >
-      <div className="sticky top-0 z-10 flex h-8 min-h-8 items-center justify-between gap-2 border-b border-border/60 bg-card px-2 text-xs transition-colors hover:bg-accent/30">
+      <div className="sticky top-0 z-10 flex h-8 min-h-8 items-center justify-between gap-2 border-b border-border/60 bg-background px-2 text-xs transition-colors hover:bg-accent/30">
         <button
           type="button"
           aria-expanded={!collapsed}

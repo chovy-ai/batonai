@@ -24,19 +24,25 @@ export const CODE_REVIEW_TREE_UNSAFE_CSS = `
 `;
 
 export function createCodeReviewTreeStyle(colorScheme: 'light' | 'dark'): CSSProperties {
+  const lightStatusOverrides =
+    colorScheme === 'light'
+      ? {
+          ['--trees-status-added-override' as string]: 'var(--baton-diff-addition-foreground)',
+          ['--trees-status-deleted-override' as string]: 'var(--baton-diff-deletion-foreground)',
+          ['--trees-status-modified-override' as string]: 'var(--baton-info-foreground)',
+          ['--trees-status-renamed-override' as string]: 'var(--baton-info-foreground)',
+          ['--trees-git-added-color-override' as string]: 'var(--baton-diff-addition-foreground)',
+          ['--trees-git-deleted-color-override' as string]: 'var(--baton-diff-deletion-foreground)',
+          ['--trees-git-modified-color-override' as string]: 'var(--baton-info-foreground)',
+          ['--trees-git-renamed-color-override' as string]: 'var(--baton-info-foreground)',
+        }
+      : {};
   return {
     colorScheme,
     ['--trees-fg-override' as string]: 'var(--baton-foreground)',
     ['--trees-fg-muted-override' as string]: 'var(--baton-muted-foreground)',
     ['--trees-status-ignored-override' as string]: 'var(--baton-muted-foreground)',
-    ['--trees-status-added-override' as string]: 'var(--baton-diff-addition-foreground)',
-    ['--trees-status-deleted-override' as string]: 'var(--baton-diff-deletion-foreground)',
-    ['--trees-status-modified-override' as string]: 'var(--baton-info-foreground)',
-    ['--trees-status-renamed-override' as string]: 'var(--baton-info-foreground)',
-    ['--trees-git-added-color-override' as string]: 'var(--baton-diff-addition-foreground)',
-    ['--trees-git-deleted-color-override' as string]: 'var(--baton-diff-deletion-foreground)',
-    ['--trees-git-modified-color-override' as string]: 'var(--baton-info-foreground)',
-    ['--trees-git-renamed-color-override' as string]: 'var(--baton-info-foreground)',
+    ...lightStatusOverrides,
   };
 }
 

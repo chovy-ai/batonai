@@ -49,4 +49,8 @@ export class DesktopBridgeService extends Disposable implements IDesktopBridgeSe
   onWindowFullscreenStateChange(listener: (fullscreen: boolean) => void): () => void {
     return this.api.onWindowFullscreenStateChange?.(listener) ?? (() => {});
   }
+
+  setTheme(mode: 'system' | 'light' | 'dark'): Promise<void> {
+    return this.api.setTheme?.(mode) ?? Promise.resolve();
+  }
 }

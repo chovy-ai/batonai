@@ -107,9 +107,9 @@ export function resolveDiffKindBadge(kind: DiffFileEntryView['kind']): {
     case 'delete':
       return { letter: 'D', textClass: 'text-diff-deletion-foreground' };
     case 'move':
-      return { letter: 'R', textClass: 'text-warning-foreground' };
+      return { letter: 'R', textClass: 'text-diff-modified-icon' };
     default:
-      return { letter: 'M', textClass: 'text-info-foreground' };
+      return { letter: 'M', textClass: 'text-diff-modified-icon' };
   }
 }
 

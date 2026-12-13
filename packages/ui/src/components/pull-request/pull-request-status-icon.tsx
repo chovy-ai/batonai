@@ -22,15 +22,15 @@ export interface PullRequestStatusIconProps {
 
 function resolveVisual(status: PullRequestStatusKind, isDraft: boolean) {
   if (status === 'open' && isDraft) {
-    return { Icon: GitPullRequestDraft, tone: 'text-muted-foreground' };
+    return { Icon: GitPullRequestDraft, tone: 'text-pr-draft' };
   }
   if (status === 'merged') {
     return { Icon: GitMerge, tone: 'text-pr-merged' };
   }
   if (status === 'closed') {
-    return { Icon: GitPullRequestClosed, tone: 'text-destructive' };
+    return { Icon: GitPullRequestClosed, tone: 'text-pr-closed' };
   }
-  return { Icon: GitPullRequestArrow, tone: 'text-success-foreground' };
+  return { Icon: GitPullRequestArrow, tone: 'text-pr-open' };
 }
 
 export const PullRequestStatusIcon = memo(function PullRequestStatusIcon({

@@ -53,7 +53,7 @@ export const WorkItemJsonBlock = memo(function WorkItemJsonBlock({
           {label}
         </span>
       ) : null}
-      <pre className="max-h-56 overflow-auto whitespace-pre-wrap wrap-anywhere rounded-lg bg-secondary/50 px-2.5 py-2 font-mono text-2xs leading-snug text-muted-foreground dark:bg-input/20">
+      <pre className="max-h-80 overflow-auto whitespace-pre-wrap wrap-anywhere font-mono text-2xs leading-snug text-muted-foreground">
         <code>{rendered}</code>
       </pre>
     </div>

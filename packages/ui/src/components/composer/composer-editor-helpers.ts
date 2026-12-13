@@ -10,12 +10,12 @@ export const COMPOSER_EDITOR_EXTENSIONS = [
     codeBlock: {
       HTMLAttributes: {
         class:
-          'my-1.5 overflow-x-auto rounded-lg border border-border/80 bg-code px-3 py-2 font-mono text-xs leading-relaxed text-foreground',
+          'my-1.5 overflow-x-auto rounded-lg border border-border/60 bg-code px-3 py-2 font-mono text-xs leading-relaxed text-foreground',
       },
     },
     code: {
       HTMLAttributes: {
-        class: 'rounded-sm bg-muted px-1 py-0.5 font-mono text-xs text-foreground',
+        class: 'rounded-sm bg-muted/70 px-1 py-0.5 font-mono text-xs text-foreground',
       },
     },
     bulletList: {
@@ -25,7 +25,7 @@ export const COMPOSER_EDITOR_EXTENSIONS = [
       HTMLAttributes: { class: 'list-decimal pl-5' },
     },
     blockquote: {
-      HTMLAttributes: { class: 'border-l-2 border-border pl-3 text-muted-foreground' },
+      HTMLAttributes: { class: 'border-l-2 border-border/90 pl-3 text-muted-foreground' },
     },
   }),
   ComposerInlineMention,

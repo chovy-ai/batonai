@@ -43,9 +43,9 @@ export const FileDiffView = memo(function FileDiffView({
   return (
     <div
       data-slot="file-diff-view"
-      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border/70 bg-secondary/40 dark:bg-input/20"
+      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border/70 bg-background"
     >
-      <div className="flex min-w-0 items-center justify-between gap-2 border-b border-border/60 bg-secondary/70 px-2.5 py-1.5 dark:bg-input/32">
+      <div className="flex min-w-0 items-center justify-between gap-2 border-b border-border/60 bg-background px-2.5 py-1.5">
         <div className="flex min-w-0 items-center gap-1.5 font-mono text-2xs">
           <SquarePen className="size-3 shrink-0 text-icon-muted" aria-hidden />
           <span
@@ -55,7 +55,7 @@ export const FileDiffView = memo(function FileDiffView({
                 ? 'text-diff-addition-foreground'
                 : kind === 'delete'
                   ? 'text-diff-deletion-foreground'
-                  : 'text-info-foreground',
+                  : 'text-diff-modified-icon',
             )}
           >
             {kind}
@@ -101,7 +101,9 @@ export const FileDiffView = memo(function FileDiffView({
           <div className="min-w-max">
             {parsed.hunks.map((hunk, hunkIdx) => (
               <div key={`${hunkIdx}:${hunk.header}`}>
-                <div className="bg-muted/60 px-2.5 py-0.5 text-muted-foreground">{hunk.header}</div>
+                <div className="bg-diff-separator px-2.5 py-0.5 text-diff-separator-foreground">
+                  {hunk.header}
+                </div>
                 {hunk.lines.map((line, lineIdx) => (
                   <div
                     key={`${hunkIdx}:${lineIdx}:${line.oldLine ?? ''}:${line.newLine ?? ''}`}

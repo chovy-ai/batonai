@@ -73,7 +73,7 @@ export const MarkdownTable = memo(function MarkdownTable({
                 <Button type="button" variant="ghost-muted" size="icon-xs" aria-label={copyLabel} />
               }
             >
-              {copied ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
+              {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
             </MenuTrigger>
           </SharedTooltipTrigger>
           <MenuPopup align="end">

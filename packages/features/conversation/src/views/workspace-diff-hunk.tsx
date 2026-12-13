@@ -55,10 +55,10 @@ export const WorkspaceDiffHunk = memo(function WorkspaceDiffHunk({
   const wrapClass = wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre';
 
   return (
-    <div className="overflow-x-auto bg-code font-mono text-xs">
+    <div className="overflow-x-auto bg-background font-mono text-xs">
       {hunks.map((hunk, hIdx) => (
         <div key={`${fileId}-${hIdx}`}>
-          <div className="flex h-6 items-center border-y border-border/40 bg-muted/40 px-3 text-2xs text-muted-foreground">
+          <div className="flex h-6 items-center border-y border-border/40 bg-diff-separator px-3 text-2xs text-diff-separator-foreground">
             <span className="truncate">{hunk.header}</span>
           </div>
           {mode === 'unified'

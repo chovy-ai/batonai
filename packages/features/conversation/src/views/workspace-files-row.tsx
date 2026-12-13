@@ -71,14 +71,20 @@ export const WorkspaceFilesRow = memo(function WorkspaceFilesRow({
 
   return (
     <Button
-      variant={active ? 'secondary' : 'ghost'}
+      variant="ghost"
       size="xs"
       aria-current={active ? 'page' : undefined}
       aria-expanded={isDirectory ? expanded : undefined}
       data-entry-path={item.path}
       data-entry-kind={item.kind}
       onClick={onClick}
-      className={cn('h-7 w-full justify-start gap-1.5 pr-2 text-xs', paddingClass)}
+      className={cn(
+        'h-7 w-full justify-start gap-1.5 pr-2 text-xs',
+        active
+          ? 'bg-tree-selected text-foreground [:hover,[data-pressed]]:bg-tree-selected'
+          : '[:hover,[data-pressed]]:bg-tree-hover',
+        paddingClass,
+      )}
     >
       {isDirectory ? (
         <>

@@ -24,18 +24,17 @@ export interface ConversationContextStripProps {
 
 const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
-function formatCompactTokens(n: number): string {
-  if (n >= 1_000_000) {
-    return `${(n / 1_000_000).toFixed(1)}M`;
-  }
-  return n >= 1_000 ? `${Math.round(n / 1_000)}k` : String(n);
-}
-
 function formatUsage(used?: number, limit?: number) {
   if (!used || used <= 0) {
     return null;
   }
-  const usedStr = formatCompactTokens(used);
+  const fmt = (n: number) =>
+    n >= 1_000_000
+      ? `${(n / 1_000_000).toFixed(1)}M`
+      : n >= 1_000
+        ? `${Math.round(n / 1_000)}k`
+        : String(n);
+  const usedStr = fmt(used);
   if (!limit || limit <= 0) {
     return { compact: usedStr, detail: usedStr, toneClass: 'text-muted-foreground' };
   }
@@ -43,10 +42,10 @@ function formatUsage(used?: number, limit?: number) {
   const toneClass =
     pct >= 90
       ? 'text-error-foreground'
-      : pct >= 75
+      : pct >= 80
         ? 'text-warning-foreground'
         : 'text-muted-foreground';
-  return { compact: `${pct}%`, detail: `${usedStr} / ${formatCompactTokens(limit)}`, toneClass };
+  return { compact: `${pct}%`, detail: `${usedStr} / ${fmt(limit)}`, toneClass };
 }
 
 export const ConversationContextStrip = observer(function ConversationContextStrip({
@@ -74,20 +73,19 @@ export const ConversationContextStrip = observer(function ConversationContextStr
   }, [projects, query]);
   const activeProject = projects.find((p) => p.path === model.cwd);
 
-  const handlePermission = usePersistCallback((m: PermissionModeChoice) => {
-    void conversation.setPermissionMode(m);
-  });
-  const handleSearchChange = usePersistCallback((e: ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  });
+  const handlePermission = usePersistCallback(
+    (m: PermissionModeChoice) => void conversation.setPermissionMode(m),
+  );
+  const handleSearchChange = usePersistCallback((e: ChangeEvent<HTMLInputElement>) =>
+    setQuery(e.target.value),
+  );
   const handleSelectPathClick = usePersistCallback((e: MouseEvent<HTMLButtonElement>) => {
     const path = e.currentTarget.dataset.projectPath;
-    if (!path) {
-      return;
+    if (path) {
+      setDirOpen(false);
+      setQuery('');
+      void conversation.setDirectory(path);
     }
-    setDirOpen(false);
-    setQuery('');
-    void conversation.setDirectory(path);
   });
   const handleAddProject = usePersistCallback(() => {
     setDirOpen(false);
@@ -96,7 +94,7 @@ export const ConversationContextStrip = observer(function ConversationContextStr
 
   const usage = formatUsage(model.usage?.context?.usedTokens, model.usage?.context?.limitTokens);
   const dirLabel = activeProject?.title ?? model.cwd;
-  const dirLabelClass = activeProject ? 'truncate text-xs' : 'truncate font-mono text-xs';
+  const dirClass = activeProject ? 'truncate text-xs' : 'truncate font-mono text-xs';
 
   return (
     <>
@@ -112,9 +110,9 @@ export const ConversationContextStrip = observer(function ConversationContextStr
                     data-slot="context-directory-trigger"
                     className="h-6 max-w-64 gap-1.5 rounded-md px-1.5 font-normal text-foreground/70 hover:text-foreground dark:text-muted-foreground"
                   >
-                    <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
-                    <span className={dirLabelClass}>{dirLabel || t('draftChooseProject')}</span>
-                    <ChevronDown className="size-3 shrink-0 opacity-60" aria-hidden />
+                    <Folder className="size-3.5 shrink-0" aria-hidden />
+                    <span className={dirClass}>{dirLabel || t('draftChooseProject')}</span>
+                    <ChevronDown className="size-3 shrink-0" aria-hidden />
                   </Button>
                 }
               />
@@ -157,15 +155,17 @@ export const ConversationContextStrip = observer(function ConversationContextStr
                   )}
                 </div>
                 {onAddProject ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleAddProject}
-                    className="w-full justify-start gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <FolderPlus className="size-3.5 shrink-0" aria-hidden />
-                    <span>{t('draftAddProject')}</span>
-                  </Button>
+                  <div className="border-t border-border/70 pt-1.5">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleAddProject}
+                      className="w-full justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      <FolderPlus className="size-3.5 shrink-0" aria-hidden />
+                      <span>{t('draftAddProject')}</span>
+                    </Button>
+                  </div>
                 ) : null}
               </div>
             </PopoverPopup>

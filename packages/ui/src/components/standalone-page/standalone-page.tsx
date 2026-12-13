@@ -17,7 +17,7 @@ export const StandalonePage = memo(function StandalonePage({
     <div
       data-slot="standalone-page"
       className={cn(
-        'surface-grain flex min-h-0 flex-1 items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background px-4 py-10 text-foreground sm:px-6',
+        'flex min-h-0 flex-1 items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background px-4 py-10 text-foreground sm:px-6',
         !withDragRegion && 'h-full',
         className,
       )}
@@ -36,7 +36,7 @@ export const StandalonePage = memo(function StandalonePage({
   }
 
   return (
-    <div className="surface-grain flex h-full flex-col bg-background text-foreground">
+    <div className="flex h-full flex-col bg-background text-foreground">
       <div
         aria-hidden="true"
         data-slot="standalone-page-drag-region"

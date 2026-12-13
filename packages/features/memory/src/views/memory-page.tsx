@@ -45,7 +45,7 @@ export const MemoryPage = observer(function MemoryPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-3 px-5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <Brain className="size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
@@ -115,11 +115,11 @@ export const MemoryPage = observer(function MemoryPage() {
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <aside className="w-64 shrink-0 border-r border-border">
+          <aside className="w-64 shrink-0 border-r border-border/60">
             <MemoryStoreList />
           </aside>
-          <aside className="flex w-64 shrink-0 flex-col border-r border-border">
-            <div className="shrink-0 border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground">
+          <aside className="flex w-64 shrink-0 flex-col border-r border-border/60">
+            <div className="shrink-0 border-b border-border/60 px-3 py-2 text-xs font-medium text-muted-foreground">
               {t('filesHeading')}
             </div>
             <div className="min-h-0 flex-1">

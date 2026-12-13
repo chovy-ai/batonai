@@ -45,8 +45,8 @@ export const PreviewUnreachableState = memo(function PreviewUnreachableState({
       className="flex h-full min-h-0 flex-1 overflow-y-auto bg-background"
     >
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-8 py-12">
-        <div className="mb-5 flex size-11 items-center justify-center rounded-xl border border-border/70 bg-card text-muted-foreground">
-          <WifiOff className="size-5" aria-hidden />
+        <div className="mb-5 text-muted-foreground/70">
+          <WifiOff className="size-8" aria-hidden />
         </div>
         <h2 className="mb-2 text-lg font-semibold leading-tight text-foreground">{title}</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -66,7 +66,7 @@ export const PreviewUnreachableState = memo(function PreviewUnreachableState({
         ) : null}
 
         {error.code ? (
-          <div className="mt-6 font-mono text-2xs uppercase tracking-wide text-muted-foreground">
+          <div className="mt-6 font-mono text-2xs uppercase tracking-wide text-muted-foreground dark:text-muted-foreground/80">
             {error.code}
           </div>
         ) : null}

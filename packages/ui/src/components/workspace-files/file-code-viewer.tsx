@@ -15,7 +15,7 @@ export const FileCodeViewer = memo(function FileCodeViewer({
   return (
     <div
       data-slot="file-code-viewer"
-      className={cn('bg-code py-2 font-mono text-xs', wordWrap ? 'min-w-0' : 'min-w-max')}
+      className={cn('bg-background py-2 font-mono text-xs', wordWrap ? 'min-w-0' : 'min-w-max')}
     >
       {lines.map((line, index) => (
         <div

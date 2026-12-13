@@ -44,7 +44,7 @@ export const MemoryDreamingPanel = observer(function MemoryDreamingPanel() {
   };
 
   return (
-    <div className="flex min-h-0 flex-col border-t border-border">
+    <div className="flex min-h-0 flex-col border-t border-border/60">
       <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2">
         <div className="min-w-0">
           <div className="text-xs font-medium text-foreground">{t('dreamingHeading')}</div>
@@ -72,7 +72,7 @@ export const MemoryDreamingPanel = observer(function MemoryDreamingPanel() {
             runs.slice(0, 10).map((run) => (
               <div
                 key={run.id || `${run.startedAt}-${run.status}`}
-                className="flex flex-col gap-1 rounded-md border border-border bg-card px-2.5 py-2 text-2xs"
+                className="flex flex-col gap-1 rounded-md border border-border/70 bg-card/60 px-2.5 py-2 text-2xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant={statusBadgeVariant(run.status)} size="sm">

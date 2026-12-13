@@ -30,7 +30,7 @@ function renderResolvedIcon(kind: 'approval' | 'question', isApproved: boolean) 
   return isApproved ? (
     <ShieldCheck className="size-4 text-icon-muted" />
   ) : (
-    <ShieldOff className="size-4 text-tool-error-icon/60" />
+    <ShieldOff className="size-4 text-tool-error-icon/40" />
   );
 }
 

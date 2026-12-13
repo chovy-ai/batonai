@@ -30,7 +30,9 @@ function renderItemIcon(item: WorkItemView) {
     <Icon
       className={cn(
         'size-4',
-        item.status === 'failed' ? 'text-tool-error-icon/40' : 'text-icon-muted',
+        item.status === 'failed'
+          ? 'text-tool-error-icon/40'
+          : 'text-icon-muted opacity-70 light:brightness-60',
       )}
       aria-hidden
     />
@@ -64,13 +66,13 @@ function resolveDisplayTitle(item: WorkItemView, todos?: readonly ParsedTodoItem
 function renderStatusTail(item: WorkItemView) {
   if (item.exitCode !== undefined && item.exitCode !== 0) {
     return (
-      <span className="shrink-0 font-mono text-2xs tabular-nums text-error-foreground">
+      <span className="shrink-0 font-mono text-2xs tabular-nums text-destructive">
         {`exit ${item.exitCode}`}
       </span>
     );
   }
   if (item.status === 'failed') {
-    return <X className="size-3 shrink-0 text-tool-error-icon" aria-hidden />;
+    return <X className="size-3 shrink-0 text-tool-error-icon/40" aria-hidden />;
   }
   return null;
 }
@@ -167,14 +169,7 @@ export const WorkItemRow = memo(function WorkItemRow({
         />
         {renderTimestamp(item.createdAt, item.startedAt)}
         {hasDetail ? (
-          <span
-            aria-hidden
-            className={cn(
-              'flex size-4 shrink-0 items-center justify-center',
-              !isExpanded &&
-                'opacity-0 transition-opacity pointer-coarse:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100',
-            )}
-          >
+          <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
             <ChevronRight
               className={cn(
                 'size-3 shrink-0 text-icon-muted opacity-70 transition-transform duration-200',

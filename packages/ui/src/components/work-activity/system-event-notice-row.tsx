@@ -51,7 +51,7 @@ export const SystemEventNoticeRow = memo(function SystemEventNoticeRow({
       data-slot="system-event-row"
       data-event-kind="error"
       className={cn(
-        'flex min-h-6 min-w-0 items-start gap-1.5 rounded-md px-0.5 py-0.5 text-sm leading-relaxed text-error-foreground',
+        'flex min-h-6 min-w-0 items-start gap-1.5 rounded-md px-0.5 py-0.5 text-sm leading-relaxed text-foreground/80',
         highlighted && 'bg-accent/40 ring-1 ring-ring',
       )}
     >
@@ -59,9 +59,9 @@ export const SystemEventNoticeRow = memo(function SystemEventNoticeRow({
         <CircleAlert className="size-4 text-destructive" />
       </span>
       <div className="min-w-0 flex-1 wrap-anywhere select-text">
-        <span className="font-medium text-error-foreground">{title}</span>
+        <span className="font-medium text-destructive">{title}</span>
         {detail ? (
-          <span className="whitespace-pre-wrap text-error-foreground/85">{` ${detail}`}</span>
+          <span className="whitespace-pre-wrap text-foreground/80">{` ${detail}`}</span>
         ) : null}
       </div>
       <Button
