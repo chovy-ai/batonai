@@ -90,9 +90,7 @@ func (m *DaemonMonitor) RefreshMaintenance(ctx context.Context) bool {
 	}
 	checkCtx, cancel := context.WithTimeout(ctx, monitorTimeout)
 	defer cancel()
-	if err := m.syncMemory(checkCtx, inst); err != nil {
-		m.logger.DebugContext(ctx, "refresh memory dreaming state", "error", err)
-	}
+	m.idle.SetDreamingRunning(false)
 	if err := m.syncDelegations(checkCtx, inst); err != nil {
 		m.logger.DebugContext(ctx, "refresh delegation state", "error", err)
 	}
@@ -229,9 +227,7 @@ func (m *DaemonMonitor) pollMaintenance(ctx context.Context, inst *daemonprocess
 			return
 		case <-ticker.C:
 			checkCtx, cancel := context.WithTimeout(ctx, monitorTimeout)
-			if err := m.syncMemory(checkCtx, inst); err != nil {
-				m.logger.DebugContext(ctx, "poll memory dreaming failed", "error", err)
-			}
+			m.idle.SetDreamingRunning(false)
 			if err := m.syncDelegations(checkCtx, inst); err != nil {
 				m.logger.DebugContext(ctx, "poll delegations failed", "error", err)
 			}
@@ -249,9 +245,7 @@ func (m *DaemonMonitor) syncAll(ctx context.Context, inst *daemonprocess.Instanc
 	if err := m.syncDelegations(syncCtx, inst); err != nil {
 		m.logger.WarnContext(ctx, "sync delegations failed", "error", err)
 	}
-	if err := m.syncMemory(syncCtx, inst); err != nil {
-		m.logger.WarnContext(ctx, "sync memory stores failed", "error", err)
-	}
+	m.idle.SetDreamingRunning(false)
 }
 
 func (m *DaemonMonitor) syncConversations(ctx context.Context, inst *daemonprocess.Instance) error {
@@ -310,32 +304,6 @@ func (m *DaemonMonitor) syncDelegations(ctx context.Context, inst *daemonprocess
 		running += int(sum.GetRunning())
 	}
 	m.idle.SetDelegationActivity(running)
-	return nil
-}
-
-func (m *DaemonMonitor) syncMemory(ctx context.Context, inst *daemonprocess.Instance) error {
-	client := daemonv1connect.NewMemoryServiceClient(
-		inst.HTTPClient, inst.BaseURL, connect.WithProtoJSON(),
-	)
-	req := connect.NewRequest(&daemonv1.ListMemoryStoresRequest{})
-	req.Header().Set("Authorization", "Bearer "+inst.Token)
-	res, err := client.ListMemoryStores(ctx, req)
-	if err != nil {
-		return fmt.Errorf("list memory stores: %w", err)
-	}
-	if res.Msg.GetCode() != 0 {
-		return fmt.Errorf("list memory stores: code=%d msg=%s", res.Msg.GetCode(), res.Msg.GetMsg())
-	}
-	running := res.Msg.GetData().GetDreamingRunning()
-	if !running {
-		for _, st := range res.Msg.GetData().GetStores() {
-			if st.GetDreamingRunning() {
-				running = true
-				break
-			}
-		}
-	}
-	m.idle.SetDreamingRunning(running)
 	return nil
 }
 

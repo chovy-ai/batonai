@@ -1,22 +1,14 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IDaemonTransportService } from '@batonai/infra';
-import { MemoryService } from '@batonai/proto/daemon/v1/memory';
-import type {
-  IMemoryDataService,
-  MemoryOwnerKind,
-  MemorySettings,
-  MemoryStoreTarget,
-} from '../memory-data.interface';
 import {
-  listDreamingRunsSchema,
-  listMemoryFilesSchema,
-  listMemoryStoresSchema,
-  mapMemoryData,
-  memorySettingsEnvelopeSchema,
-  readMemoryFileSchema,
-  runDreamingSchema,
-} from './memory-data-mapper';
+  type IMemoryDataService,
+  MemoryDataError,
+  type MemoryOwnerKind,
+  type MemorySettings,
+  type MemoryStoreTarget,
+} from '../memory-data.interface';
 
+// Temporary stub while the frontend migrates from dreaming MemoryService to AgentMemoryService in step 6.
 export class MemoryDataService extends Disposable implements IMemoryDataService {
   static readonly deps = [IDaemonTransportService] as const;
   declare readonly _serviceBrand: undefined;
@@ -25,60 +17,44 @@ export class MemoryDataService extends Disposable implements IMemoryDataService 
     super();
   }
 
-  async listStores(signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(listMemoryStoresSchema, await client.listMemoryStores({}, { signal }))
-      .stores;
+  async listStores(_signal?: AbortSignal) {
+    void this.transport;
+    return [];
   }
 
-  async listFiles(ownerKind: MemoryOwnerKind, ownerId: string, signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      listMemoryFilesSchema,
-      await client.listMemoryFiles({ ownerKind, ownerId }, { signal }),
-    );
+  async listFiles(_ownerKind: MemoryOwnerKind, _ownerId: string, _signal?: AbortSignal) {
+    return { root: '', files: [] };
   }
 
-  async readFile(ownerKind: MemoryOwnerKind, ownerId: string, path: string, signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      readMemoryFileSchema,
-      await client.readMemoryFile({ ownerKind, ownerId, path }, { signal }),
-    ).file;
+  async readFile(
+    _ownerKind: MemoryOwnerKind,
+    _ownerId: string,
+    _path: string,
+    _signal?: AbortSignal,
+  ): Promise<never> {
+    throw new MemoryDataError({
+      cause: 'Dreaming memory service removed; migrated to AgentMemoryService.',
+    });
   }
 
-  async getSettings(signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      memorySettingsEnvelopeSchema,
-      await client.getMemorySettings({}, { signal }),
-    ).settings;
+  async getSettings(_signal?: AbortSignal): Promise<MemorySettings> {
+    return {
+      dreamingProvider: '',
+      dreamingModel: '',
+      dreamingReasoningEffort: '',
+      dreamingHour: 3,
+    };
   }
 
-  async updateSettings(settings: MemorySettings) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      memorySettingsEnvelopeSchema,
-      await client.updateMemorySettings({ settings }),
-    ).settings;
+  async updateSettings(settings: MemorySettings): Promise<MemorySettings> {
+    return settings;
   }
 
-  async listDreamingRuns(ownerKind: MemoryOwnerKind, ownerId: string, signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      listDreamingRunsSchema,
-      await client.listDreamingRuns({ ownerKind, ownerId }, { signal }),
-    );
+  async listDreamingRuns(_ownerKind: MemoryOwnerKind, _ownerId: string, _signal?: AbortSignal) {
+    return { runs: [] };
   }
 
-  async runDreaming(target?: MemoryStoreTarget) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      runDreamingSchema,
-      await client.runDreaming({
-        ownerKind: target?.ownerKind ?? '',
-        ownerId: target?.ownerId ?? '',
-      }),
-    ).queuedStores;
+  async runDreaming(_target?: MemoryStoreTarget) {
+    return 0;
   }
 }

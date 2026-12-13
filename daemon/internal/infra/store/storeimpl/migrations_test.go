@@ -120,12 +120,16 @@ func assertBaseline(t *testing.T, root string) {
 	if want := baselineTables(); !slices.Equal(names, want) {
 		t.Fatalf("tables = %v, want %v", names, want)
 	}
+	files, err := migrate.Read(migrations.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
 	version, err := migrate.Version(ctx, db)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if version != 100 {
-		t.Fatalf("version = %d, want 100", version)
+	if want := migrate.Latest(files); version != want {
+		t.Fatalf("version = %d, want %d", version, want)
 	}
 }
 

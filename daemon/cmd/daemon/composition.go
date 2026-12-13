@@ -7,6 +7,8 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
@@ -30,6 +32,7 @@ import (
 	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
 	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
+	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
@@ -127,6 +130,22 @@ func provideAgentModule(
 	})
 }
 
+func provideMemoryModule(
+	storage store.Store,
+	memStore agentmemory.Service,
+	agents *modagent.Module,
+	conversations *modagentconv.Module,
+	logger *slog.Logger,
+) *modmemory.Module {
+	return modmemory.New(&modmemory.Deps{
+		Store:         storage,
+		Memory:        memStore,
+		Agents:        agents.Definitions,
+		Conversations: conversations.Sessions,
+		Logger:        logger,
+	})
+}
+
 func provideRoutes(
 	system *system.Handler,
 	socket *ws.Handler,
@@ -134,6 +153,7 @@ func provideRoutes(
 	githubMod *modgithub.Module,
 	conversations *modagentconv.Module,
 	agents *modagent.Module,
+	memories *modmemory.Module,
 	files *modfile.Module,
 ) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
@@ -141,10 +161,14 @@ func provideRoutes(
 	connectRoutes = append(connectRoutes, githubMod.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, memories.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
+	var toolRoutes []route.Connect
+	toolRoutes = append(toolRoutes, memories.ToolRoutes...)
 	return &server.Routes{
 		Connect: connectRoutes,
+		Tools:   toolRoutes,
 		Stream:  socket,
 		HTTP:    files.HTTPRoutes,
 	}
@@ -157,6 +181,7 @@ func provideUnits(
 	agents *agentrunimpl.Manager,
 	jobs *asyncjobqueueimpl.Service,
 	credentials *credentialimpl.Service,
+	memStore *agentmemoryimpl.Service,
 	conversations *modagentconv.Module,
 	listener *httpserverimpl.Server,
 	sched *schedulerimpl.Service,
@@ -169,6 +194,7 @@ func provideUnits(
 		{Name: "agentrun", Service: agents},
 		{Name: "infra/asyncjobqueue", Service: jobs},
 		{Name: "infra/credential", Service: credentials},
+		{Name: "infra/agentmemory", Service: memStore},
 		conversations.Recovery,
 		// new-module:units
 	}

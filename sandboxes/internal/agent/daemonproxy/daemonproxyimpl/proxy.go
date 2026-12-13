@@ -184,8 +184,7 @@ func isTurnCreatingProcedure(subPath string) bool {
 	case "/batonai.daemon.v1.AgentConversationService/CreateConversation",
 		"/batonai.daemon.v1.AgentConversationService/CompactConversation",
 		"/batonai.daemon.v1.AgentConversationService/Submit",
-		"/batonai.daemon.v1.AgentConversationService/Steer",
-		"/batonai.daemon.v1.MemoryService/RunDreaming":
+		"/batonai.daemon.v1.AgentConversationService/Steer":
 		return true
 	default:
 		return false

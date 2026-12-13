@@ -11,6 +11,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
@@ -48,11 +49,12 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	agentrunimplManager := agentrunimpl.NewManager(cfg, adapters, clock, generator, logger)
 	service := asyncjobqueueimpl.New(logger)
 	credentialimplService := credentialimpl.New(paths)
+	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
 	schedulerimplService := schedulerimpl.New(clock, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, logger)
 	module := provideAgentConversationModule(store, clock, generator, agentrunimplManager, adapters, filestoreimplService, hub, service, schedulerimplService, credentialimplService, httpserverimplServer, executable, paths, cfg, logger)
-	v := provideUnits(store, manager, hub, agentrunimplManager, service, credentialimplService, module, httpserverimplServer, schedulerimplService)
+	v := provideUnits(store, manager, hub, agentrunimplManager, service, credentialimplService, agentmemoryimplService, module, httpserverimplServer, schedulerimplService)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	ticketimplService := ticketimpl.New(clock, logger)
 	handler := system.New(ticketimplService, logger)
@@ -63,8 +65,9 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	worktreeimplService := worktreeimpl.New(manager, paths)
 	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
 	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, agentrunimplManager, paths, module, logger)
+	memoryModule := provideMemoryModule(store, agentmemoryimplService, agentModule, module, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerModule, githubModule, module, agentModule, fileModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, githubModule, module, agentModule, memoryModule, fileModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {
