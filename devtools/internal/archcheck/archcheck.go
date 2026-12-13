@@ -1,4 +1,4 @@
-// Package archcheck enforces Go module, daemon layer, DAG, SQL ownership, and migration boundaries.
+// Package archcheck enforces Go module, daemon and server layer, DAG, SQL ownership, and migration boundaries.
 package archcheck
 
 import (
@@ -39,6 +39,14 @@ func RunWithOptions(ctx context.Context, root string, opts Options) ([]Violation
 	violations = append(violations, checkDaemonDirLayout(root)...)
 	violations = append(violations, checkDaemonRules(files)...)
 	violations = append(violations, checkModuleDAG(files)...)
+	violations = append(violations, checkServerDirLayout(root)...)
+	violations = append(violations, checkServerRules(files)...)
+
+	depViolations, err := checkServerModuleDeps(root, files)
+	if err != nil {
+		return nil, fmt.Errorf("check server module dependencies: %w", err)
+	}
+	violations = append(violations, depViolations...)
 
 	sqlViolations, err := checkSQLOwnership(root)
 	if err != nil {
