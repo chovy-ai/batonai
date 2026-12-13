@@ -12,11 +12,14 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	platformfilestoreimpl "github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	platformschedulerimpl "github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
@@ -30,12 +33,16 @@ import (
 //go:generate go tool wire gen -generate_command="go tool wire"
 func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executable string) (*application, func(), error) {
 	wire.Build(
+		platformasyncjobqueueimpl.ProviderSet,
 		platformfilestoreimpl.ProviderSet,
+		platformschedulerimpl.ProviderSet,
+		platformcredentialimpl.ProviderSet,
 		worktreeimpl.ProviderSet,
 		githubimpl.ProviderSet,
 		provideProviderModule,
 		provideFileModule,
 		provideGitHubModule,
+		provideAgentConversationModule,
 		// new-module:providers
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
 		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentrunimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,

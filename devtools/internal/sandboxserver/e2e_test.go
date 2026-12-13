@@ -177,7 +177,6 @@ func testLifecycleAndDaemonRestart(t *testing.T, sandboxBin, daemonBin string) {
 	}
 	createRes, err := ctrl.ConversationService().CreateConversation(t.Context(), connect.NewRequest(&daemonv1.CreateConversationRequest{
 		Provider: "scripted",
-		Cwd:      filepath.Join(homeDir, "workspaces"),
 	}))
 	if err != nil {
 		t.Fatalf("CreateConversation while draining transport error: %v", err)
@@ -217,7 +216,7 @@ func testConversationStreamResumeAndIdle(t *testing.T, sandboxBin, daemonBin str
 
 	ctrl := sandboxserver.NewControlClient("http://"+listenAddr, ctrlVal)
 	assertDisallowedProxyRoutes(t, listenAddr, ctrlVal)
-	runProxiedConversationAndResume(t, ctrl, filepath.Join(homeDir, "workspaces"))
+	runProxiedConversationAndResume(t, ctrl)
 
 	// Stage 4: Once turn 2 is finished and proxied /stream is closed, sandbox must report idle=true.
 	if _, err := fake.WaitForStatus(waitCtx, func(r sandboxserver.StatusReport) bool {
@@ -349,11 +348,10 @@ func assertDisallowedProxyRoutes(t *testing.T, listenAddr, ctrlVal string) {
 	}
 }
 
-func runProxiedConversationAndResume(t *testing.T, ctrl *sandboxserver.ControlClient, cwd string) {
+func runProxiedConversationAndResume(t *testing.T, ctrl *sandboxserver.ControlClient) {
 	t.Helper()
 	createRes, err := ctrl.ConversationService().CreateConversation(t.Context(), connect.NewRequest(&daemonv1.CreateConversationRequest{
 		Provider: "scripted",
-		Cwd:      cwd,
 	}))
 	if err != nil || createRes.Msg.GetCode() != 0 {
 		t.Fatalf("CreateConversation failed: err=%v res=%+v", err, createRes)

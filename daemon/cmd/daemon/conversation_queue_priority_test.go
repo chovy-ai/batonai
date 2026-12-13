@@ -1,7 +1,4 @@
-//go:build legacy && dev
-
-// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13): the
-// modules it exercises were removed. The step that rebuilds them rewrites it and drops the tag.
+//go:build dev
 
 package main
 

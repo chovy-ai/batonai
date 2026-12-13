@@ -20,12 +20,11 @@ export function mapSettings(wire: WireSettings | undefined): Settings {
 }
 
 export function mapSubmission(wire: WireSubmission | undefined): Submission {
-  const { submissionId, status, messageId, item, createdAt, clientRequestId } = required(wire);
+  const { submissionId, status, item, createdAt, clientRequestId } = required(wire);
   return {
     submissionId,
     clientRequestId: clientRequestId || undefined,
     status: parse(submissionStatus, status),
-    messageId: messageId || undefined,
     item: parse(submitItemSchema, decodeJson(item)),
     createdAt: formatTimestamp(createdAt),
   };

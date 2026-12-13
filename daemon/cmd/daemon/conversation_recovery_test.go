@@ -1,13 +1,10 @@
-//go:build legacy && dev
-
-// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13): the
-// modules it exercises were removed. The step that rebuilds them rewrites it and drops the tag.
+//go:build dev
 
 package main
 
 import (
-	_ "embed"
 	"encoding/json"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -15,12 +12,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
-
-//go:embed testdata/recovery-pushes.jsonl
-var recoveryPushes string
-
-//go:embed testdata/automatic-queue-pushes.jsonl
-var automaticQueuePushes string
 
 func TestDevBuildConversationRecoveryPushes(t *testing.T) {
 	t.Parallel()
@@ -35,10 +26,10 @@ func TestDevBuildConversationRecoveryPushes(t *testing.T) {
 	if err := f.service.Starting(f.ctx); err != nil {
 		t.Fatal(err)
 	}
-	checkConversationPushes(t, f, id, before.Conversation.Cwd, recoveryPushes)
+	checkConversationPushes(t, f, id, before.Conversation.Cwd, "recovery")
 }
 
-func checkConversationPushes(t *testing.T, f *conversationFixture, id, cwd, want string) {
+func checkConversationPushes(t *testing.T, f *conversationFixture, id, cwd, name string) {
 	t.Helper()
 	replay, err := f.hub.Connect(stream.Renderer)
 	if err != nil {
@@ -56,8 +47,28 @@ func checkConversationPushes(t *testing.T, f *conversationFixture, id, cwd, want
 	select {
 	case delivery := <-replay.Deliveries():
 		got := normalizeConversationPushes(t, delivery, cwd)
-		if got != want {
-			t.Fatalf("conversation pushes differ from baseline:\n%s", got)
+		root, err := os.OpenRoot("testdata")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := root.Close(); err != nil {
+				t.Error(err)
+			}
+		})
+		file := name + "-pushes.jsonl"
+		if os.Getenv("BATONAI_UPDATE_CONVERSATION_BASELINES") == "1" {
+			if err := root.WriteFile(file, []byte(got), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			return
+		}
+		want, err := root.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != string(want) {
+			t.Fatalf("conversation pushes differ from baseline %s:\n%s", file, got)
 		}
 	case <-f.ctx.Done():
 		t.Fatal(f.ctx.Err())
@@ -65,7 +76,7 @@ func checkConversationPushes(t *testing.T, f *conversationFixture, id, cwd, want
 }
 
 // The database snapshot may be visible before the after-commit push.
-func waitForConversationSummary(t *testing.T, f *conversationFixture, client stream.Client, seq int64) {
+func waitForConversationSummary(t *testing.T, f *conversationFixture, client stream.Client, version int64) {
 	t.Helper()
 	for {
 		select {
@@ -74,7 +85,7 @@ func waitForConversationSummary(t *testing.T, f *conversationFixture, client str
 				if frame.Event == nil {
 					continue
 				}
-				if pushedListSequence(t, frame.Payload) == seq {
+				if pushedSummaryVersion(t, frame.Payload) >= version {
 					return
 				}
 			}
@@ -84,19 +95,27 @@ func waitForConversationSummary(t *testing.T, f *conversationFixture, client str
 	}
 }
 
-func pushedListSequence(t *testing.T, payload any) int64 {
+func pushedSummaryVersion(t *testing.T, payload any) int64 {
 	t.Helper()
 	data, err := json.Marshal(payload)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var summary struct {
-		ListSeq int64 `json:"list_seq"`
+	var push struct {
+		Conversations []struct {
+			Version int64 `json:"version"`
+		} `json:"conversations"`
 	}
-	if err := json.Unmarshal(data, &summary); err != nil {
+	if err := json.Unmarshal(data, &push); err != nil {
 		t.Fatal(err)
 	}
-	return summary.ListSeq
+	var maxVersion int64
+	for _, conv := range push.Conversations {
+		if conv.Version > maxVersion {
+			maxVersion = conv.Version
+		}
+	}
+	return maxVersion
 }
 
 func normalizeConversationPushes(t *testing.T, delivery stream.Delivery, cwd string) string {
@@ -122,7 +141,7 @@ func normalizeConversationPushes(t *testing.T, delivery stream.Delivery, cwd str
 	return got.String()
 }
 
-func TestDevBuildIdleConversationRecoveryKeepsListSequence(t *testing.T) {
+func TestDevBuildIdleConversationRecoveryKeepsVersion(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
 	id := f.create(t)
@@ -145,7 +164,7 @@ func TestDevBuildIdleConversationRecoveryKeepsListSequence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if after.Conversation.ListSeq != before.Conversation.ListSeq {
-		t.Fatalf("idle recovery list sequence: before %d, after %d", before.Conversation.ListSeq, after.Conversation.ListSeq)
+	if after.Conversation.Version != before.Conversation.Version {
+		t.Fatalf("idle recovery version: before %d, after %d", before.Conversation.Version, after.Conversation.Version)
 	}
 }

@@ -10,7 +10,6 @@
     "./daemon/v1/agent": "./src/batonai/daemon/v1/agent_pb.ts",
     "./daemon/v1/memory": "./src/batonai/daemon/v1/memory_pb.ts",
     "./daemon/v1/delegation": "./src/batonai/daemon/v1/delegation_pb.ts",
-    "./daemon/v1/agent-session": "./src/batonai/daemon/v1/agent_session_pb.ts",
     "./daemon/v1/skill": "./src/batonai/daemon/v1/skill_pb.ts",
     "./daemon/v1/provider": "./src/batonai/daemon/v1/provider_pb.ts",
     "./daemon/v1/agent-conversation": "./src/batonai/daemon/v1/agent_conversation_pb.ts",

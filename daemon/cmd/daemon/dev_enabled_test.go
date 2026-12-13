@@ -1,7 +1,4 @@
-//go:build legacy && dev
-
-// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13): the
-// modules it exercises were removed. The step that rebuilds them rewrites it and drops the tag.
+//go:build dev
 
 package main
 
@@ -88,7 +85,7 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 	}
 }
 
-func runScriptedTurn(t *testing.T, provider agentrunimpl.Runtime) {
+func runScriptedTurn(t *testing.T, provider agentrun.Service) {
 	t.Helper()
 	log := &eventLog{ended: make(chan struct{})}
 	session, err := provider.Start(t.Context(), &agentrun.Spec{Provider: agentrun.ProviderScripted, Cwd: t.TempDir()}, log)

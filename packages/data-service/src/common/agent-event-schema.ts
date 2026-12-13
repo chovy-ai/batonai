@@ -78,7 +78,8 @@ export const messageSchema = z
   .object({
     [conversationFields.messageId]: string,
     [conversationFields.turnId]: string,
-    role: messageRole,
+    seq: sequence.optional(),
+    role: messageRole.default('user'),
     [conversationFields.submissionId]: string,
     text: string,
     files: z.array(fileRefSchema),
@@ -265,7 +266,7 @@ const submission = z
     [conversationFields.submissionId]: string,
     [conversationFields.clientRequestId]: string.optional(),
     status: submissionStatus,
-    [conversationFields.messageId]: string,
+    [conversationFields.messageId]: string.optional(),
     item: submitItemSchema,
     [conversationFields.createdAt]: timestamp,
   })
@@ -396,21 +397,48 @@ const eventPayload = z.discriminatedUnion('type', [
     }),
   }),
   z.object({ type: z.literal('conversation.resources_changed'), payload: z.unknown() }),
+  z.object({ type: z.literal('session.updated'), payload: z.unknown() }),
 ]);
 
 export function parseEventPayload(type: string, payload: unknown) {
   return parse(eventPayload, { type, payload });
 }
 
+export const sessionItemSchema = z
+  .object({
+    [conversationFields.itemId]: string,
+    seq: sequence,
+    [conversationFields.turnId]: string,
+    kind: itemKind,
+    status: itemStatus,
+    payload: z.unknown(),
+    [conversationFields.updatedAt]: timestamp,
+  })
+  .transform((value): ConversationEvent => {
+    const type = value.status === 'in_progress' ? 'item.started' : 'item.completed';
+    const parsed = parseEventPayload(type, value.payload);
+    return {
+      seq: value.seq,
+      turnId: value.turn_id,
+      turnSeq: 0,
+      itemId: value.item_id,
+      final: value.status !== 'in_progress',
+      createdAt: value.updated_at,
+      firstSeq: value.seq,
+      firstAt: '',
+      ...parsed,
+    };
+  });
+
 export const eventSchema = z
   .object({
     seq: sequence,
     [conversationFields.turnId]: string,
-    [conversationFields.turnSeq]: sequence,
+    [conversationFields.turnSeq]: sequence.default(0),
     [conversationFields.itemId]: string,
-    final: bool,
+    final: bool.default(false),
     [conversationFields.createdAt]: timestamp,
-    [conversationFields.firstSeq]: sequence,
+    [conversationFields.firstSeq]: sequence.default(0),
     [conversationFields.firstAt]: optionalTime,
     type: string,
     payload: z.unknown(),

@@ -20,10 +20,10 @@ import {
   interactionKind,
   interactionStatus,
   messageKind,
-  messageRole,
   parseEventPayload,
   pathKind,
   questionSchema,
+  sessionItemSchema,
   turnStatus,
 } from './agent-event-schema';
 import { decodeJson, parse, required, sequence } from './daemon-response';
@@ -38,12 +38,12 @@ export function formatTimestamp(value: Timestamp | undefined): string {
 }
 
 export function mapMessage(wire: WireMessage | undefined): Message {
-  const { messageId, turnId, role, submissionId, text, files, paths, steered, createdAt, kind } =
+  const { messageId, turnId, submissionId, text, files, paths, steered, createdAt, kind } =
     required(wire);
   return {
     messageId,
     turnId,
-    role: parse(messageRole, role),
+    role: 'user',
     submissionId,
     text,
     files: files.map(mapFile),
@@ -74,16 +74,16 @@ export function mapTurn(wire: WireTurn): Turn {
 }
 
 export function mapEvent(wire: Omit<WireEvent, '$typeName'>): ConversationEvent {
-  const { seq, turnId, turnSeq, itemId, final, createdAt, firstSeq, firstAt, type, payload } = wire;
+  const { seq, turnId, itemId, createdAt, firstSeq, type, payload } = wire;
   return {
     seq: sequence(seq),
     turnId,
-    turnSeq: sequence(turnSeq),
+    turnSeq: 0,
     itemId,
-    final,
+    final: false,
     createdAt: formatTimestamp(createdAt),
     firstSeq: sequence(firstSeq),
-    firstAt: firstAt ? formatTimestamp(firstAt) : '',
+    firstAt: '',
     ...parseEventPayload(type, decodeJson(payload)),
   };
 }
@@ -125,7 +125,7 @@ export function mapInteraction(wire: WireInteraction): Interaction {
 export function mapTurnContent(wire: WireTurnContent): TurnContent {
   return {
     turn: mapTurn(required(wire.turn)),
-    events: wire.events.map(mapEvent),
+    events: wire.items.map((raw) => parse(sessionItemSchema, decodeJson(raw))),
     messages: wire.messages.map(mapMessage),
     interactions: wire.interactions.map(mapInteraction),
   };

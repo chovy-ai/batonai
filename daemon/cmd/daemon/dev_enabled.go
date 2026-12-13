@@ -28,6 +28,7 @@ func devRoutes() []route.Connect {
 	reflector := grpcreflect.NewStaticReflector(
 		"batonai.daemon.v1.DaemonService",
 		"batonai.daemon.v1.ProviderService",
+		"batonai.daemon.v1.AgentConversationService",
 		"batonai.daemon.v1.FileService",
 	)
 	return []route.Connect{func(opts ...connect.HandlerOption) (string, http.Handler) {

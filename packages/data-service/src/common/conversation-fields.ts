@@ -1,4 +1,5 @@
 export const conversationFields = {
+  agentId: 'agent_id',
   allowOther: 'allow_other',
   cachedInputTokens: 'cached_input_tokens',
   changesIncomplete: 'changes_incomplete',

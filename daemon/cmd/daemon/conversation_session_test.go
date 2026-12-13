@@ -1,13 +1,11 @@
-//go:build legacy && dev
-
-// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13): the
-// modules it exercises were removed. The step that rebuilds them rewrites it and drops the tag.
+//go:build dev
 
 package main
 
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 
 	"go.uber.org/mock/gomock"
@@ -16,53 +14,52 @@ import (
 	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
-func TestDevBuildConversationSessionSharesTransaction(t *testing.T) {
+func TestDevBuildConversationSessionTransactionRollback(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
-	f.exec(t, `CREATE TRIGGER reject_conversation BEFORE INSERT ON conversation
-		BEGIN SELECT RAISE(ABORT, 'reject conversation'); END`)
+	f.exec(t, `CREATE TRIGGER reject_session_insert BEFORE INSERT ON session
+		BEGIN SELECT RAISE(ABORT, 'reject session'); END`)
 	if _, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agent.ProviderScripted}); err == nil {
-		t.Fatal("create succeeded despite rejected conversation insert")
+		t.Fatal("create succeeded despite rejected session insert")
 	}
-	f.checkOwnerRows(t, 0)
-	f.exec(t, "DROP TRIGGER reject_conversation")
+	f.checkSessionRows(t, 0)
+	f.exec(t, "DROP TRIGGER reject_session_insert")
 
 	id := f.create(t)
-	f.checkOwnerRows(t, 1)
-	f.exec(t, `CREATE TRIGGER reject_session BEFORE DELETE ON session
-		BEGIN SELECT RAISE(ABORT, 'reject session'); END`)
+	f.checkSessionRows(t, 1)
+	f.exec(t, `CREATE TRIGGER reject_session_delete BEFORE DELETE ON session
+		BEGIN SELECT RAISE(ABORT, 'reject session delete'); END`)
 	if err := f.service.DeleteConversation(f.ctx, id); err == nil {
 		t.Fatal("delete succeeded despite rejected session delete")
 	}
-	f.checkOwnerRows(t, 1)
-	f.exec(t, "DROP TRIGGER reject_session")
+	f.checkSessionRows(t, 1)
+	f.exec(t, "DROP TRIGGER reject_session_delete")
 	if err := f.service.DeleteConversation(f.ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	f.checkOwnerRows(t, 0)
+	f.checkSessionRows(t, 0)
 }
 
-func TestDevBuildConversationRecoversRejectedObserverWrite(t *testing.T) {
+func TestDevBuildConversationRecoversRejectedCallbackWrite(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
-	f.exec(t, `CREATE TRIGGER reject_observer_write BEFORE UPDATE ON conversation
-		WHEN (SELECT pending_interactions FROM session WHERE id = NEW.session_id) > 0
-		BEGIN SELECT RAISE(ABORT, 'reject observer update'); END`)
+	f.exec(t, `CREATE TRIGGER reject_interaction_insert BEFORE INSERT ON interaction
+		BEGIN SELECT RAISE(ABORT, 'reject interaction insert'); END`)
 	id := f.create(t)
 	client := f.subscribe(t, id)
-	f.submit(t, id, `{"text":"reject the observer"}`)
+	f.submit(t, id, `{"text":"reject the callback"}`)
 	failed := f.wait(t, id, client, func(snapshot *biz.Snapshot) bool {
 		return snapshot.Turns.Turns[0].Turn.Status == agent.TurnFailed
 	})
 	if failed.Conversation.PendingInteractionCount != 0 || len(failed.Turns.Turns[0].Interactions) != 0 {
-		t.Fatalf("observer rollback left pending interactions: %+v", failed)
+		t.Fatalf("callback rollback left pending interactions: %+v", failed)
 	}
 }
 
 func TestDevBuildConversationReturnsDeliveryFailures(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
-	runner := NewMockRuntime(gomock.NewController(t))
+	runner := newMockAgentService(t)
 	f.useAgent(runner)
 	failure := &agent.FailureError{Reason: agent.FailureTransport, Err: errors.New("test delivery failed")}
 	var sink agent.Sink
@@ -95,39 +92,40 @@ func TestDevBuildConversationReturnsDeliveryFailures(t *testing.T) {
 	if err := f.service.DeleteConversation(f.ctx, id); !errors.Is(err, agent.ErrTransport) {
 		t.Fatalf("delete delivery error = %v", err)
 	}
-	f.checkOwnerRows(t, 0)
+	f.checkSessionRows(t, 0)
 }
 
-type sessionObserverFunc func(context.Context, *agent.Session, []agent.SessionEvent) error
-
-func (observer sessionObserverFunc) OnEvents(ctx context.Context, session *agent.Session, events []agent.SessionEvent) error {
-	return observer(ctx, session, events)
-}
-
-func TestDevBuildSessionOwnerWritesReturnEvents(t *testing.T) {
+func TestDevBuildSessionSendObserveAndRecovery(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
-	f.sessions.Observe("test", sessionObserverFunc(func(context.Context, *agent.Session, []agent.SessionEvent) error {
-		return errors.New("owner writes must not notify observers")
-	}))
-	session, err := f.sessions.Create(f.ctx, &agent.CreateInput{
-		Owner: agent.Owner{Kind: "test", ID: "test"}, Provider: agent.ProviderScripted,
-		Settings: agent.Settings{PermissionMode: agent.PermissionModeDefault},
+	var mu sync.Mutex
+	var observed []biz.Event
+	f.service.sessions.ObserveEvents(func(_ context.Context, _ string, events []biz.Event) {
+		mu.Lock()
+		observed = append(observed, events...)
+		mu.Unlock()
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	sent, err := f.sessions.Send(f.ctx, session.ID, &agent.SessionInput{Text: "first"})
-	if err != nil || len(sent.Events) != 2 || sent.Session.ActiveTurnID != sent.Turn.ID {
+	id := f.create(t)
+	sent, err := f.service.sessions.Send(f.ctx, id, &biz.SendInput{Text: "first"})
+	if err != nil || sent.TurnID == "" || sent.SubmissionID == "" {
 		t.Fatalf("send = %+v, %v", sent, err)
 	}
-	recovered, err := f.sessions.Recover(f.ctx, session.ID)
-	if err != nil || len(recovered) != 1 || recovered[0].Seq != sent.Session.LastSeq+1 {
-		t.Fatalf("recover = %+v, %v", recovered, err)
+	state, err := f.service.sessions.State(f.ctx, id)
+	if err != nil || !state.Running || state.RunningTurnID != sent.TurnID {
+		t.Fatalf("state before recovery = %+v, %v", state, err)
 	}
-	after, err := f.sessions.Get(f.ctx, session.ID)
-	if err != nil || after.ActiveTurnID != "" || after.LastSeq != recovered[0].Seq {
-		t.Fatalf("session after recovery = %+v, %v", after, err)
+	if err := f.service.Starting(f.ctx); err != nil {
+		t.Fatal(err)
+	}
+	after, err := f.service.sessions.State(f.ctx, id)
+	if err != nil || after.Running || !after.InterruptedByRestart {
+		t.Fatalf("state after recovery = %+v, %v", after, err)
+	}
+	mu.Lock()
+	count := len(observed)
+	mu.Unlock()
+	if count == 0 {
+		t.Fatal("expected post-commit observer to receive session events")
 	}
 }
 
@@ -141,15 +139,10 @@ func (f *conversationFixture) exec(t *testing.T, sql string) {
 	}
 }
 
-func (f *conversationFixture) checkOwnerRows(t *testing.T, want int) {
+func (f *conversationFixture) checkSessionRows(t *testing.T, want int) {
 	t.Helper()
-	var conversations, sessions, owned int
-	err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, `SELECT
-		(SELECT count(*) FROM conversation),
-		(SELECT count(*) FROM session),
-		(SELECT count(*) FROM conversation c JOIN session s ON c.session_id = s.id
-			WHERE s.owner_kind = 'agentconversation' AND s.owner_id = c.id AND c.id != s.id)`).Scan(&conversations, &sessions, &owned)
-	if err != nil || conversations != want || sessions != want || owned != want {
-		t.Fatalf("conversation and session rows = %d/%d/%d, want %d each, error = %v", conversations, sessions, owned, want, err)
+	var sessions int
+	if err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, `SELECT count(*) FROM session`).Scan(&sessions); err != nil || sessions != want {
+		t.Fatalf("session rows = %d, want %d, error = %v", sessions, want, err)
 	}
 }
