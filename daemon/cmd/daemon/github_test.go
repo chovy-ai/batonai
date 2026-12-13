@@ -252,6 +252,45 @@ func verifyGitHubRepoAndErrorsRPC(t *testing.T, h *githubTestHarness, mockGH *gi
 	if issueResp.Msg.GetCode() != ghcontract.ErrIssueNotFound.Code() {
 		t.Fatalf("expected ErrIssueNotFound (%d), got %d", ghcontract.ErrIssueNotFound.Code(), issueResp.Msg.GetCode())
 	}
+
+	mockGH.EXPECT().
+		SearchPullRequests(gomock.Any(), infragh.AccountSelector{}, gomock.Any()).
+		Return(infragh.PullRequestPage{
+			PullRequests: []infragh.PullRequest{{Host: "github.com", Owner: "chovy-ai", Repo: "batonai", Number: 7, Title: "PR 7"}},
+			PageInfo:     infragh.PageInfo{TotalCount: 1},
+		}, nil)
+	searchResp, err := h.prClient.SearchGitHubPullRequests(t.Context(), connect.NewRequest(&daemonv1.SearchGitHubPullRequestsRequest{
+		Host:         "github.com",
+		Involvement:  "involved",
+		IncludeStats: true,
+	}))
+	if err != nil || searchResp.Msg.GetCode() != 0 || len(searchResp.Msg.GetData().GetPullRequests()) != 1 {
+		t.Fatalf("SearchGitHubPullRequests: (%+v, %v)", searchResp.Msg, err)
+	}
+
+	mockGH.EXPECT().
+		DeletePRBranch(gomock.Any(), infragh.RepoRef{Host: "github.com", Owner: "chovy-ai", Repo: "batonai"}, infragh.AccountSelector{}, 42, "abc123").
+		Return(infragh.DeleteBranchResult{}, &infragh.APIError{StatusCode: http.StatusConflict, Kind: "branch_head_moved", Message: "moved"})
+	delBranchResp, err := h.prClient.DeleteGitHubPRBranch(t.Context(), connect.NewRequest(&daemonv1.DeleteGitHubPRBranchRequest{
+		Repo:            &daemonv1.GitHubRepoRef{Owner: "chovy-ai", Repo: "batonai"},
+		Number:          42,
+		ExpectedHeadSha: "abc123",
+	}))
+	if err != nil || delBranchResp.Msg.GetCode() != ghcontract.ErrBranchHeadMoved.Code() {
+		t.Fatalf("expected ErrBranchHeadMoved (%d), got (%+v, %v)", ghcontract.ErrBranchHeadMoved.Code(), delBranchResp.Msg, err)
+	}
+
+	mockGH.EXPECT().
+		GetRepoFileContent(gomock.Any(), infragh.RepoRef{Host: "github.com", Owner: "chovy-ai", Repo: "batonai"}, infragh.AccountSelector{}, "sha1", "missing.go", 0).
+		Return(infragh.RepoFileContent{}, &infragh.APIError{StatusCode: http.StatusNotFound, Kind: "not_found", Message: "not found"})
+	fileResp, err := h.repoClient.GetGitHubRepoFileContent(t.Context(), connect.NewRequest(&daemonv1.GetGitHubRepoFileContentRequest{
+		Repo: &daemonv1.GitHubRepoRef{Owner: "chovy-ai", Repo: "batonai"},
+		Ref:  "sha1",
+		Path: "missing.go",
+	}))
+	if err != nil || fileResp.Msg.GetCode() != ghcontract.ErrFileNotFound.Code() {
+		t.Fatalf("expected ErrFileNotFound (%d), got (%+v, %v)", ghcontract.ErrFileNotFound.Code(), fileResp.Msg, err)
+	}
 }
 
 func assertStreamEventType(t *testing.T, c stream.Client, wantTopic, wantType string) {

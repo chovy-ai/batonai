@@ -75,9 +75,27 @@ const (
 	// GitHubRepoServiceListGitHubRepoMilestonesProcedure is the fully-qualified name of the
 	// GitHubRepoService's ListGitHubRepoMilestones RPC.
 	GitHubRepoServiceListGitHubRepoMilestonesProcedure = "/batonai.daemon.v1.GitHubRepoService/ListGitHubRepoMilestones"
+	// GitHubRepoServiceGetGitHubRepoFileContentProcedure is the fully-qualified name of the
+	// GitHubRepoService's GetGitHubRepoFileContent RPC.
+	GitHubRepoServiceGetGitHubRepoFileContentProcedure = "/batonai.daemon.v1.GitHubRepoService/GetGitHubRepoFileContent"
+	// GitHubRepoServiceListGitHubRepoBranchesProcedure is the fully-qualified name of the
+	// GitHubRepoService's ListGitHubRepoBranches RPC.
+	GitHubRepoServiceListGitHubRepoBranchesProcedure = "/batonai.daemon.v1.GitHubRepoService/ListGitHubRepoBranches"
+	// GitHubRepoServiceListGitHubRepoReviewersProcedure is the fully-qualified name of the
+	// GitHubRepoService's ListGitHubRepoReviewers RPC.
+	GitHubRepoServiceListGitHubRepoReviewersProcedure = "/batonai.daemon.v1.GitHubRepoService/ListGitHubRepoReviewers"
+	// GitHubRepoServiceListGitHubRepoMentionablesProcedure is the fully-qualified name of the
+	// GitHubRepoService's ListGitHubRepoMentionables RPC.
+	GitHubRepoServiceListGitHubRepoMentionablesProcedure = "/batonai.daemon.v1.GitHubRepoService/ListGitHubRepoMentionables"
+	// GitHubRepoServiceSearchGitHubRepoReferencesProcedure is the fully-qualified name of the
+	// GitHubRepoService's SearchGitHubRepoReferences RPC.
+	GitHubRepoServiceSearchGitHubRepoReferencesProcedure = "/batonai.daemon.v1.GitHubRepoService/SearchGitHubRepoReferences"
 	// GitHubPullRequestServiceListGitHubPullRequestsProcedure is the fully-qualified name of the
 	// GitHubPullRequestService's ListGitHubPullRequests RPC.
 	GitHubPullRequestServiceListGitHubPullRequestsProcedure = "/batonai.daemon.v1.GitHubPullRequestService/ListGitHubPullRequests"
+	// GitHubPullRequestServiceSearchGitHubPullRequestsProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's SearchGitHubPullRequests RPC.
+	GitHubPullRequestServiceSearchGitHubPullRequestsProcedure = "/batonai.daemon.v1.GitHubPullRequestService/SearchGitHubPullRequests"
 	// GitHubPullRequestServiceFindGitHubPullRequestByBranchProcedure is the fully-qualified name of the
 	// GitHubPullRequestService's FindGitHubPullRequestByBranch RPC.
 	GitHubPullRequestServiceFindGitHubPullRequestByBranchProcedure = "/batonai.daemon.v1.GitHubPullRequestService/FindGitHubPullRequestByBranch"
@@ -108,6 +126,12 @@ const (
 	// GitHubPullRequestServiceListGitHubPRCommentsProcedure is the fully-qualified name of the
 	// GitHubPullRequestService's ListGitHubPRComments RPC.
 	GitHubPullRequestServiceListGitHubPRCommentsProcedure = "/batonai.daemon.v1.GitHubPullRequestService/ListGitHubPRComments"
+	// GitHubPullRequestServiceListGitHubPRViewedFilesProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's ListGitHubPRViewedFiles RPC.
+	GitHubPullRequestServiceListGitHubPRViewedFilesProcedure = "/batonai.daemon.v1.GitHubPullRequestService/ListGitHubPRViewedFiles"
+	// GitHubPullRequestServiceListGitHubPRTimelineProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's ListGitHubPRTimeline RPC.
+	GitHubPullRequestServiceListGitHubPRTimelineProcedure = "/batonai.daemon.v1.GitHubPullRequestService/ListGitHubPRTimeline"
 	// GitHubPullRequestServiceCreateGitHubPullRequestProcedure is the fully-qualified name of the
 	// GitHubPullRequestService's CreateGitHubPullRequest RPC.
 	GitHubPullRequestServiceCreateGitHubPullRequestProcedure = "/batonai.daemon.v1.GitHubPullRequestService/CreateGitHubPullRequest"
@@ -150,6 +174,27 @@ const (
 	// GitHubPullRequestServiceSetGitHubPRReviewThreadResolvedProcedure is the fully-qualified name of
 	// the GitHubPullRequestService's SetGitHubPRReviewThreadResolved RPC.
 	GitHubPullRequestServiceSetGitHubPRReviewThreadResolvedProcedure = "/batonai.daemon.v1.GitHubPullRequestService/SetGitHubPRReviewThreadResolved"
+	// GitHubPullRequestServiceUpdateGitHubPRReviewCommentProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's UpdateGitHubPRReviewComment RPC.
+	GitHubPullRequestServiceUpdateGitHubPRReviewCommentProcedure = "/batonai.daemon.v1.GitHubPullRequestService/UpdateGitHubPRReviewComment"
+	// GitHubPullRequestServiceDeleteGitHubPRReviewCommentProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's DeleteGitHubPRReviewComment RPC.
+	GitHubPullRequestServiceDeleteGitHubPRReviewCommentProcedure = "/batonai.daemon.v1.GitHubPullRequestService/DeleteGitHubPRReviewComment"
+	// GitHubPullRequestServiceSetGitHubPRFilesViewedProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's SetGitHubPRFilesViewed RPC.
+	GitHubPullRequestServiceSetGitHubPRFilesViewedProcedure = "/batonai.daemon.v1.GitHubPullRequestService/SetGitHubPRFilesViewed"
+	// GitHubPullRequestServiceAddGitHubReactionProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's AddGitHubReaction RPC.
+	GitHubPullRequestServiceAddGitHubReactionProcedure = "/batonai.daemon.v1.GitHubPullRequestService/AddGitHubReaction"
+	// GitHubPullRequestServiceRemoveGitHubReactionProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's RemoveGitHubReaction RPC.
+	GitHubPullRequestServiceRemoveGitHubReactionProcedure = "/batonai.daemon.v1.GitHubPullRequestService/RemoveGitHubReaction"
+	// GitHubPullRequestServiceDeleteGitHubPRBranchProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's DeleteGitHubPRBranch RPC.
+	GitHubPullRequestServiceDeleteGitHubPRBranchProcedure = "/batonai.daemon.v1.GitHubPullRequestService/DeleteGitHubPRBranch"
+	// GitHubPullRequestServiceRevertGitHubPullRequestProcedure is the fully-qualified name of the
+	// GitHubPullRequestService's RevertGitHubPullRequest RPC.
+	GitHubPullRequestServiceRevertGitHubPullRequestProcedure = "/batonai.daemon.v1.GitHubPullRequestService/RevertGitHubPullRequest"
 	// GitHubPullRequestServiceRerunGitHubPRChecksProcedure is the fully-qualified name of the
 	// GitHubPullRequestService's RerunGitHubPRChecks RPC.
 	GitHubPullRequestServiceRerunGitHubPRChecksProcedure = "/batonai.daemon.v1.GitHubPullRequestService/RerunGitHubPRChecks"
@@ -443,6 +488,11 @@ type GitHubRepoServiceClient interface {
 	GetGitHubRepo(context.Context, *connect.Request[v1.GetGitHubRepoRequest]) (*connect.Response[v1.GetGitHubRepoResponse], error)
 	ListGitHubRepoLabels(context.Context, *connect.Request[v1.ListGitHubRepoLabelsRequest]) (*connect.Response[v1.ListGitHubRepoLabelsResponse], error)
 	ListGitHubRepoMilestones(context.Context, *connect.Request[v1.ListGitHubRepoMilestonesRequest]) (*connect.Response[v1.ListGitHubRepoMilestonesResponse], error)
+	GetGitHubRepoFileContent(context.Context, *connect.Request[v1.GetGitHubRepoFileContentRequest]) (*connect.Response[v1.GetGitHubRepoFileContentResponse], error)
+	ListGitHubRepoBranches(context.Context, *connect.Request[v1.ListGitHubRepoBranchesRequest]) (*connect.Response[v1.ListGitHubRepoBranchesResponse], error)
+	ListGitHubRepoReviewers(context.Context, *connect.Request[v1.ListGitHubRepoReviewersRequest]) (*connect.Response[v1.ListGitHubRepoReviewersResponse], error)
+	ListGitHubRepoMentionables(context.Context, *connect.Request[v1.ListGitHubRepoMentionablesRequest]) (*connect.Response[v1.ListGitHubRepoMentionablesResponse], error)
+	SearchGitHubRepoReferences(context.Context, *connect.Request[v1.SearchGitHubRepoReferencesRequest]) (*connect.Response[v1.SearchGitHubRepoReferencesResponse], error)
 }
 
 // NewGitHubRepoServiceClient constructs a client for the batonai.daemon.v1.GitHubRepoService
@@ -480,15 +530,50 @@ func NewGitHubRepoServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoMilestones")),
 			connect.WithClientOptions(opts...),
 		),
+		getGitHubRepoFileContent: connect.NewClient[v1.GetGitHubRepoFileContentRequest, v1.GetGitHubRepoFileContentResponse](
+			httpClient,
+			baseURL+GitHubRepoServiceGetGitHubRepoFileContentProcedure,
+			connect.WithSchema(gitHubRepoServiceMethods.ByName("GetGitHubRepoFileContent")),
+			connect.WithClientOptions(opts...),
+		),
+		listGitHubRepoBranches: connect.NewClient[v1.ListGitHubRepoBranchesRequest, v1.ListGitHubRepoBranchesResponse](
+			httpClient,
+			baseURL+GitHubRepoServiceListGitHubRepoBranchesProcedure,
+			connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoBranches")),
+			connect.WithClientOptions(opts...),
+		),
+		listGitHubRepoReviewers: connect.NewClient[v1.ListGitHubRepoReviewersRequest, v1.ListGitHubRepoReviewersResponse](
+			httpClient,
+			baseURL+GitHubRepoServiceListGitHubRepoReviewersProcedure,
+			connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoReviewers")),
+			connect.WithClientOptions(opts...),
+		),
+		listGitHubRepoMentionables: connect.NewClient[v1.ListGitHubRepoMentionablesRequest, v1.ListGitHubRepoMentionablesResponse](
+			httpClient,
+			baseURL+GitHubRepoServiceListGitHubRepoMentionablesProcedure,
+			connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoMentionables")),
+			connect.WithClientOptions(opts...),
+		),
+		searchGitHubRepoReferences: connect.NewClient[v1.SearchGitHubRepoReferencesRequest, v1.SearchGitHubRepoReferencesResponse](
+			httpClient,
+			baseURL+GitHubRepoServiceSearchGitHubRepoReferencesProcedure,
+			connect.WithSchema(gitHubRepoServiceMethods.ByName("SearchGitHubRepoReferences")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // gitHubRepoServiceClient implements GitHubRepoServiceClient.
 type gitHubRepoServiceClient struct {
-	resolveLocalGitHubRepo   *connect.Client[v1.ResolveLocalGitHubRepoRequest, v1.ResolveLocalGitHubRepoResponse]
-	getGitHubRepo            *connect.Client[v1.GetGitHubRepoRequest, v1.GetGitHubRepoResponse]
-	listGitHubRepoLabels     *connect.Client[v1.ListGitHubRepoLabelsRequest, v1.ListGitHubRepoLabelsResponse]
-	listGitHubRepoMilestones *connect.Client[v1.ListGitHubRepoMilestonesRequest, v1.ListGitHubRepoMilestonesResponse]
+	resolveLocalGitHubRepo     *connect.Client[v1.ResolveLocalGitHubRepoRequest, v1.ResolveLocalGitHubRepoResponse]
+	getGitHubRepo              *connect.Client[v1.GetGitHubRepoRequest, v1.GetGitHubRepoResponse]
+	listGitHubRepoLabels       *connect.Client[v1.ListGitHubRepoLabelsRequest, v1.ListGitHubRepoLabelsResponse]
+	listGitHubRepoMilestones   *connect.Client[v1.ListGitHubRepoMilestonesRequest, v1.ListGitHubRepoMilestonesResponse]
+	getGitHubRepoFileContent   *connect.Client[v1.GetGitHubRepoFileContentRequest, v1.GetGitHubRepoFileContentResponse]
+	listGitHubRepoBranches     *connect.Client[v1.ListGitHubRepoBranchesRequest, v1.ListGitHubRepoBranchesResponse]
+	listGitHubRepoReviewers    *connect.Client[v1.ListGitHubRepoReviewersRequest, v1.ListGitHubRepoReviewersResponse]
+	listGitHubRepoMentionables *connect.Client[v1.ListGitHubRepoMentionablesRequest, v1.ListGitHubRepoMentionablesResponse]
+	searchGitHubRepoReferences *connect.Client[v1.SearchGitHubRepoReferencesRequest, v1.SearchGitHubRepoReferencesResponse]
 }
 
 // ResolveLocalGitHubRepo calls batonai.daemon.v1.GitHubRepoService.ResolveLocalGitHubRepo.
@@ -511,12 +596,42 @@ func (c *gitHubRepoServiceClient) ListGitHubRepoMilestones(ctx context.Context, 
 	return c.listGitHubRepoMilestones.CallUnary(ctx, req)
 }
 
+// GetGitHubRepoFileContent calls batonai.daemon.v1.GitHubRepoService.GetGitHubRepoFileContent.
+func (c *gitHubRepoServiceClient) GetGitHubRepoFileContent(ctx context.Context, req *connect.Request[v1.GetGitHubRepoFileContentRequest]) (*connect.Response[v1.GetGitHubRepoFileContentResponse], error) {
+	return c.getGitHubRepoFileContent.CallUnary(ctx, req)
+}
+
+// ListGitHubRepoBranches calls batonai.daemon.v1.GitHubRepoService.ListGitHubRepoBranches.
+func (c *gitHubRepoServiceClient) ListGitHubRepoBranches(ctx context.Context, req *connect.Request[v1.ListGitHubRepoBranchesRequest]) (*connect.Response[v1.ListGitHubRepoBranchesResponse], error) {
+	return c.listGitHubRepoBranches.CallUnary(ctx, req)
+}
+
+// ListGitHubRepoReviewers calls batonai.daemon.v1.GitHubRepoService.ListGitHubRepoReviewers.
+func (c *gitHubRepoServiceClient) ListGitHubRepoReviewers(ctx context.Context, req *connect.Request[v1.ListGitHubRepoReviewersRequest]) (*connect.Response[v1.ListGitHubRepoReviewersResponse], error) {
+	return c.listGitHubRepoReviewers.CallUnary(ctx, req)
+}
+
+// ListGitHubRepoMentionables calls batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMentionables.
+func (c *gitHubRepoServiceClient) ListGitHubRepoMentionables(ctx context.Context, req *connect.Request[v1.ListGitHubRepoMentionablesRequest]) (*connect.Response[v1.ListGitHubRepoMentionablesResponse], error) {
+	return c.listGitHubRepoMentionables.CallUnary(ctx, req)
+}
+
+// SearchGitHubRepoReferences calls batonai.daemon.v1.GitHubRepoService.SearchGitHubRepoReferences.
+func (c *gitHubRepoServiceClient) SearchGitHubRepoReferences(ctx context.Context, req *connect.Request[v1.SearchGitHubRepoReferencesRequest]) (*connect.Response[v1.SearchGitHubRepoReferencesResponse], error) {
+	return c.searchGitHubRepoReferences.CallUnary(ctx, req)
+}
+
 // GitHubRepoServiceHandler is an implementation of the batonai.daemon.v1.GitHubRepoService service.
 type GitHubRepoServiceHandler interface {
 	ResolveLocalGitHubRepo(context.Context, *connect.Request[v1.ResolveLocalGitHubRepoRequest]) (*connect.Response[v1.ResolveLocalGitHubRepoResponse], error)
 	GetGitHubRepo(context.Context, *connect.Request[v1.GetGitHubRepoRequest]) (*connect.Response[v1.GetGitHubRepoResponse], error)
 	ListGitHubRepoLabels(context.Context, *connect.Request[v1.ListGitHubRepoLabelsRequest]) (*connect.Response[v1.ListGitHubRepoLabelsResponse], error)
 	ListGitHubRepoMilestones(context.Context, *connect.Request[v1.ListGitHubRepoMilestonesRequest]) (*connect.Response[v1.ListGitHubRepoMilestonesResponse], error)
+	GetGitHubRepoFileContent(context.Context, *connect.Request[v1.GetGitHubRepoFileContentRequest]) (*connect.Response[v1.GetGitHubRepoFileContentResponse], error)
+	ListGitHubRepoBranches(context.Context, *connect.Request[v1.ListGitHubRepoBranchesRequest]) (*connect.Response[v1.ListGitHubRepoBranchesResponse], error)
+	ListGitHubRepoReviewers(context.Context, *connect.Request[v1.ListGitHubRepoReviewersRequest]) (*connect.Response[v1.ListGitHubRepoReviewersResponse], error)
+	ListGitHubRepoMentionables(context.Context, *connect.Request[v1.ListGitHubRepoMentionablesRequest]) (*connect.Response[v1.ListGitHubRepoMentionablesResponse], error)
+	SearchGitHubRepoReferences(context.Context, *connect.Request[v1.SearchGitHubRepoReferencesRequest]) (*connect.Response[v1.SearchGitHubRepoReferencesResponse], error)
 }
 
 // NewGitHubRepoServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -550,6 +665,36 @@ func NewGitHubRepoServiceHandler(svc GitHubRepoServiceHandler, opts ...connect.H
 		connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoMilestones")),
 		connect.WithHandlerOptions(opts...),
 	)
+	gitHubRepoServiceGetGitHubRepoFileContentHandler := connect.NewUnaryHandler(
+		GitHubRepoServiceGetGitHubRepoFileContentProcedure,
+		svc.GetGitHubRepoFileContent,
+		connect.WithSchema(gitHubRepoServiceMethods.ByName("GetGitHubRepoFileContent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubRepoServiceListGitHubRepoBranchesHandler := connect.NewUnaryHandler(
+		GitHubRepoServiceListGitHubRepoBranchesProcedure,
+		svc.ListGitHubRepoBranches,
+		connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoBranches")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubRepoServiceListGitHubRepoReviewersHandler := connect.NewUnaryHandler(
+		GitHubRepoServiceListGitHubRepoReviewersProcedure,
+		svc.ListGitHubRepoReviewers,
+		connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoReviewers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubRepoServiceListGitHubRepoMentionablesHandler := connect.NewUnaryHandler(
+		GitHubRepoServiceListGitHubRepoMentionablesProcedure,
+		svc.ListGitHubRepoMentionables,
+		connect.WithSchema(gitHubRepoServiceMethods.ByName("ListGitHubRepoMentionables")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubRepoServiceSearchGitHubRepoReferencesHandler := connect.NewUnaryHandler(
+		GitHubRepoServiceSearchGitHubRepoReferencesProcedure,
+		svc.SearchGitHubRepoReferences,
+		connect.WithSchema(gitHubRepoServiceMethods.ByName("SearchGitHubRepoReferences")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/batonai.daemon.v1.GitHubRepoService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GitHubRepoServiceResolveLocalGitHubRepoProcedure:
@@ -560,6 +705,16 @@ func NewGitHubRepoServiceHandler(svc GitHubRepoServiceHandler, opts ...connect.H
 			gitHubRepoServiceListGitHubRepoLabelsHandler.ServeHTTP(w, r)
 		case GitHubRepoServiceListGitHubRepoMilestonesProcedure:
 			gitHubRepoServiceListGitHubRepoMilestonesHandler.ServeHTTP(w, r)
+		case GitHubRepoServiceGetGitHubRepoFileContentProcedure:
+			gitHubRepoServiceGetGitHubRepoFileContentHandler.ServeHTTP(w, r)
+		case GitHubRepoServiceListGitHubRepoBranchesProcedure:
+			gitHubRepoServiceListGitHubRepoBranchesHandler.ServeHTTP(w, r)
+		case GitHubRepoServiceListGitHubRepoReviewersProcedure:
+			gitHubRepoServiceListGitHubRepoReviewersHandler.ServeHTTP(w, r)
+		case GitHubRepoServiceListGitHubRepoMentionablesProcedure:
+			gitHubRepoServiceListGitHubRepoMentionablesHandler.ServeHTTP(w, r)
+		case GitHubRepoServiceSearchGitHubRepoReferencesProcedure:
+			gitHubRepoServiceSearchGitHubRepoReferencesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -585,10 +740,31 @@ func (UnimplementedGitHubRepoServiceHandler) ListGitHubRepoMilestones(context.Co
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMilestones is not implemented"))
 }
 
+func (UnimplementedGitHubRepoServiceHandler) GetGitHubRepoFileContent(context.Context, *connect.Request[v1.GetGitHubRepoFileContentRequest]) (*connect.Response[v1.GetGitHubRepoFileContentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubRepoService.GetGitHubRepoFileContent is not implemented"))
+}
+
+func (UnimplementedGitHubRepoServiceHandler) ListGitHubRepoBranches(context.Context, *connect.Request[v1.ListGitHubRepoBranchesRequest]) (*connect.Response[v1.ListGitHubRepoBranchesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubRepoService.ListGitHubRepoBranches is not implemented"))
+}
+
+func (UnimplementedGitHubRepoServiceHandler) ListGitHubRepoReviewers(context.Context, *connect.Request[v1.ListGitHubRepoReviewersRequest]) (*connect.Response[v1.ListGitHubRepoReviewersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubRepoService.ListGitHubRepoReviewers is not implemented"))
+}
+
+func (UnimplementedGitHubRepoServiceHandler) ListGitHubRepoMentionables(context.Context, *connect.Request[v1.ListGitHubRepoMentionablesRequest]) (*connect.Response[v1.ListGitHubRepoMentionablesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMentionables is not implemented"))
+}
+
+func (UnimplementedGitHubRepoServiceHandler) SearchGitHubRepoReferences(context.Context, *connect.Request[v1.SearchGitHubRepoReferencesRequest]) (*connect.Response[v1.SearchGitHubRepoReferencesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubRepoService.SearchGitHubRepoReferences is not implemented"))
+}
+
 // GitHubPullRequestServiceClient is a client for the batonai.daemon.v1.GitHubPullRequestService
 // service.
 type GitHubPullRequestServiceClient interface {
 	ListGitHubPullRequests(context.Context, *connect.Request[v1.ListGitHubPullRequestsRequest]) (*connect.Response[v1.ListGitHubPullRequestsResponse], error)
+	SearchGitHubPullRequests(context.Context, *connect.Request[v1.SearchGitHubPullRequestsRequest]) (*connect.Response[v1.SearchGitHubPullRequestsResponse], error)
 	FindGitHubPullRequestByBranch(context.Context, *connect.Request[v1.FindGitHubPullRequestByBranchRequest]) (*connect.Response[v1.FindGitHubPullRequestByBranchResponse], error)
 	GetGitHubPullRequest(context.Context, *connect.Request[v1.GetGitHubPullRequestRequest]) (*connect.Response[v1.GetGitHubPullRequestResponse], error)
 	ListGitHubPRCommits(context.Context, *connect.Request[v1.ListGitHubPRCommitsRequest]) (*connect.Response[v1.ListGitHubPRCommitsResponse], error)
@@ -599,6 +775,8 @@ type GitHubPullRequestServiceClient interface {
 	ListGitHubPRReviews(context.Context, *connect.Request[v1.ListGitHubPRReviewsRequest]) (*connect.Response[v1.ListGitHubPRReviewsResponse], error)
 	ListGitHubPRThreads(context.Context, *connect.Request[v1.ListGitHubPRThreadsRequest]) (*connect.Response[v1.ListGitHubPRThreadsResponse], error)
 	ListGitHubPRComments(context.Context, *connect.Request[v1.ListGitHubPRCommentsRequest]) (*connect.Response[v1.ListGitHubPRCommentsResponse], error)
+	ListGitHubPRViewedFiles(context.Context, *connect.Request[v1.ListGitHubPRViewedFilesRequest]) (*connect.Response[v1.ListGitHubPRViewedFilesResponse], error)
+	ListGitHubPRTimeline(context.Context, *connect.Request[v1.ListGitHubPRTimelineRequest]) (*connect.Response[v1.ListGitHubPRTimelineResponse], error)
 	CreateGitHubPullRequest(context.Context, *connect.Request[v1.CreateGitHubPullRequestRequest]) (*connect.Response[v1.CreateGitHubPullRequestResponse], error)
 	UpdateGitHubPullRequest(context.Context, *connect.Request[v1.UpdateGitHubPullRequestRequest]) (*connect.Response[v1.UpdateGitHubPullRequestResponse], error)
 	SetGitHubPullRequestDraft(context.Context, *connect.Request[v1.SetGitHubPullRequestDraftRequest]) (*connect.Response[v1.SetGitHubPullRequestDraftResponse], error)
@@ -613,6 +791,13 @@ type GitHubPullRequestServiceClient interface {
 	DeleteGitHubPRComment(context.Context, *connect.Request[v1.DeleteGitHubPRCommentRequest]) (*connect.Response[v1.DeleteGitHubPRCommentResponse], error)
 	ReplyGitHubPRReviewThread(context.Context, *connect.Request[v1.ReplyGitHubPRReviewThreadRequest]) (*connect.Response[v1.ReplyGitHubPRReviewThreadResponse], error)
 	SetGitHubPRReviewThreadResolved(context.Context, *connect.Request[v1.SetGitHubPRReviewThreadResolvedRequest]) (*connect.Response[v1.SetGitHubPRReviewThreadResolvedResponse], error)
+	UpdateGitHubPRReviewComment(context.Context, *connect.Request[v1.UpdateGitHubPRReviewCommentRequest]) (*connect.Response[v1.UpdateGitHubPRReviewCommentResponse], error)
+	DeleteGitHubPRReviewComment(context.Context, *connect.Request[v1.DeleteGitHubPRReviewCommentRequest]) (*connect.Response[v1.DeleteGitHubPRReviewCommentResponse], error)
+	SetGitHubPRFilesViewed(context.Context, *connect.Request[v1.SetGitHubPRFilesViewedRequest]) (*connect.Response[v1.SetGitHubPRFilesViewedResponse], error)
+	AddGitHubReaction(context.Context, *connect.Request[v1.AddGitHubReactionRequest]) (*connect.Response[v1.AddGitHubReactionResponse], error)
+	RemoveGitHubReaction(context.Context, *connect.Request[v1.RemoveGitHubReactionRequest]) (*connect.Response[v1.RemoveGitHubReactionResponse], error)
+	DeleteGitHubPRBranch(context.Context, *connect.Request[v1.DeleteGitHubPRBranchRequest]) (*connect.Response[v1.DeleteGitHubPRBranchResponse], error)
+	RevertGitHubPullRequest(context.Context, *connect.Request[v1.RevertGitHubPullRequestRequest]) (*connect.Response[v1.RevertGitHubPullRequestResponse], error)
 	RerunGitHubPRChecks(context.Context, *connect.Request[v1.RerunGitHubPRChecksRequest]) (*connect.Response[v1.RerunGitHubPRChecksResponse], error)
 }
 
@@ -631,6 +816,12 @@ func NewGitHubPullRequestServiceClient(httpClient connect.HTTPClient, baseURL st
 			httpClient,
 			baseURL+GitHubPullRequestServiceListGitHubPullRequestsProcedure,
 			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPullRequests")),
+			connect.WithClientOptions(opts...),
+		),
+		searchGitHubPullRequests: connect.NewClient[v1.SearchGitHubPullRequestsRequest, v1.SearchGitHubPullRequestsResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceSearchGitHubPullRequestsProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("SearchGitHubPullRequests")),
 			connect.WithClientOptions(opts...),
 		),
 		findGitHubPullRequestByBranch: connect.NewClient[v1.FindGitHubPullRequestByBranchRequest, v1.FindGitHubPullRequestByBranchResponse](
@@ -691,6 +882,18 @@ func NewGitHubPullRequestServiceClient(httpClient connect.HTTPClient, baseURL st
 			httpClient,
 			baseURL+GitHubPullRequestServiceListGitHubPRCommentsProcedure,
 			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPRComments")),
+			connect.WithClientOptions(opts...),
+		),
+		listGitHubPRViewedFiles: connect.NewClient[v1.ListGitHubPRViewedFilesRequest, v1.ListGitHubPRViewedFilesResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceListGitHubPRViewedFilesProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPRViewedFiles")),
+			connect.WithClientOptions(opts...),
+		),
+		listGitHubPRTimeline: connect.NewClient[v1.ListGitHubPRTimelineRequest, v1.ListGitHubPRTimelineResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceListGitHubPRTimelineProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPRTimeline")),
 			connect.WithClientOptions(opts...),
 		),
 		createGitHubPullRequest: connect.NewClient[v1.CreateGitHubPullRequestRequest, v1.CreateGitHubPullRequestResponse](
@@ -777,6 +980,48 @@ func NewGitHubPullRequestServiceClient(httpClient connect.HTTPClient, baseURL st
 			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("SetGitHubPRReviewThreadResolved")),
 			connect.WithClientOptions(opts...),
 		),
+		updateGitHubPRReviewComment: connect.NewClient[v1.UpdateGitHubPRReviewCommentRequest, v1.UpdateGitHubPRReviewCommentResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceUpdateGitHubPRReviewCommentProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("UpdateGitHubPRReviewComment")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteGitHubPRReviewComment: connect.NewClient[v1.DeleteGitHubPRReviewCommentRequest, v1.DeleteGitHubPRReviewCommentResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceDeleteGitHubPRReviewCommentProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("DeleteGitHubPRReviewComment")),
+			connect.WithClientOptions(opts...),
+		),
+		setGitHubPRFilesViewed: connect.NewClient[v1.SetGitHubPRFilesViewedRequest, v1.SetGitHubPRFilesViewedResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceSetGitHubPRFilesViewedProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("SetGitHubPRFilesViewed")),
+			connect.WithClientOptions(opts...),
+		),
+		addGitHubReaction: connect.NewClient[v1.AddGitHubReactionRequest, v1.AddGitHubReactionResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceAddGitHubReactionProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("AddGitHubReaction")),
+			connect.WithClientOptions(opts...),
+		),
+		removeGitHubReaction: connect.NewClient[v1.RemoveGitHubReactionRequest, v1.RemoveGitHubReactionResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceRemoveGitHubReactionProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("RemoveGitHubReaction")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteGitHubPRBranch: connect.NewClient[v1.DeleteGitHubPRBranchRequest, v1.DeleteGitHubPRBranchResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceDeleteGitHubPRBranchProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("DeleteGitHubPRBranch")),
+			connect.WithClientOptions(opts...),
+		),
+		revertGitHubPullRequest: connect.NewClient[v1.RevertGitHubPullRequestRequest, v1.RevertGitHubPullRequestResponse](
+			httpClient,
+			baseURL+GitHubPullRequestServiceRevertGitHubPullRequestProcedure,
+			connect.WithSchema(gitHubPullRequestServiceMethods.ByName("RevertGitHubPullRequest")),
+			connect.WithClientOptions(opts...),
+		),
 		rerunGitHubPRChecks: connect.NewClient[v1.RerunGitHubPRChecksRequest, v1.RerunGitHubPRChecksResponse](
 			httpClient,
 			baseURL+GitHubPullRequestServiceRerunGitHubPRChecksProcedure,
@@ -789,6 +1034,7 @@ func NewGitHubPullRequestServiceClient(httpClient connect.HTTPClient, baseURL st
 // gitHubPullRequestServiceClient implements GitHubPullRequestServiceClient.
 type gitHubPullRequestServiceClient struct {
 	listGitHubPullRequests          *connect.Client[v1.ListGitHubPullRequestsRequest, v1.ListGitHubPullRequestsResponse]
+	searchGitHubPullRequests        *connect.Client[v1.SearchGitHubPullRequestsRequest, v1.SearchGitHubPullRequestsResponse]
 	findGitHubPullRequestByBranch   *connect.Client[v1.FindGitHubPullRequestByBranchRequest, v1.FindGitHubPullRequestByBranchResponse]
 	getGitHubPullRequest            *connect.Client[v1.GetGitHubPullRequestRequest, v1.GetGitHubPullRequestResponse]
 	listGitHubPRCommits             *connect.Client[v1.ListGitHubPRCommitsRequest, v1.ListGitHubPRCommitsResponse]
@@ -799,6 +1045,8 @@ type gitHubPullRequestServiceClient struct {
 	listGitHubPRReviews             *connect.Client[v1.ListGitHubPRReviewsRequest, v1.ListGitHubPRReviewsResponse]
 	listGitHubPRThreads             *connect.Client[v1.ListGitHubPRThreadsRequest, v1.ListGitHubPRThreadsResponse]
 	listGitHubPRComments            *connect.Client[v1.ListGitHubPRCommentsRequest, v1.ListGitHubPRCommentsResponse]
+	listGitHubPRViewedFiles         *connect.Client[v1.ListGitHubPRViewedFilesRequest, v1.ListGitHubPRViewedFilesResponse]
+	listGitHubPRTimeline            *connect.Client[v1.ListGitHubPRTimelineRequest, v1.ListGitHubPRTimelineResponse]
 	createGitHubPullRequest         *connect.Client[v1.CreateGitHubPullRequestRequest, v1.CreateGitHubPullRequestResponse]
 	updateGitHubPullRequest         *connect.Client[v1.UpdateGitHubPullRequestRequest, v1.UpdateGitHubPullRequestResponse]
 	setGitHubPullRequestDraft       *connect.Client[v1.SetGitHubPullRequestDraftRequest, v1.SetGitHubPullRequestDraftResponse]
@@ -813,12 +1061,25 @@ type gitHubPullRequestServiceClient struct {
 	deleteGitHubPRComment           *connect.Client[v1.DeleteGitHubPRCommentRequest, v1.DeleteGitHubPRCommentResponse]
 	replyGitHubPRReviewThread       *connect.Client[v1.ReplyGitHubPRReviewThreadRequest, v1.ReplyGitHubPRReviewThreadResponse]
 	setGitHubPRReviewThreadResolved *connect.Client[v1.SetGitHubPRReviewThreadResolvedRequest, v1.SetGitHubPRReviewThreadResolvedResponse]
+	updateGitHubPRReviewComment     *connect.Client[v1.UpdateGitHubPRReviewCommentRequest, v1.UpdateGitHubPRReviewCommentResponse]
+	deleteGitHubPRReviewComment     *connect.Client[v1.DeleteGitHubPRReviewCommentRequest, v1.DeleteGitHubPRReviewCommentResponse]
+	setGitHubPRFilesViewed          *connect.Client[v1.SetGitHubPRFilesViewedRequest, v1.SetGitHubPRFilesViewedResponse]
+	addGitHubReaction               *connect.Client[v1.AddGitHubReactionRequest, v1.AddGitHubReactionResponse]
+	removeGitHubReaction            *connect.Client[v1.RemoveGitHubReactionRequest, v1.RemoveGitHubReactionResponse]
+	deleteGitHubPRBranch            *connect.Client[v1.DeleteGitHubPRBranchRequest, v1.DeleteGitHubPRBranchResponse]
+	revertGitHubPullRequest         *connect.Client[v1.RevertGitHubPullRequestRequest, v1.RevertGitHubPullRequestResponse]
 	rerunGitHubPRChecks             *connect.Client[v1.RerunGitHubPRChecksRequest, v1.RerunGitHubPRChecksResponse]
 }
 
 // ListGitHubPullRequests calls batonai.daemon.v1.GitHubPullRequestService.ListGitHubPullRequests.
 func (c *gitHubPullRequestServiceClient) ListGitHubPullRequests(ctx context.Context, req *connect.Request[v1.ListGitHubPullRequestsRequest]) (*connect.Response[v1.ListGitHubPullRequestsResponse], error) {
 	return c.listGitHubPullRequests.CallUnary(ctx, req)
+}
+
+// SearchGitHubPullRequests calls
+// batonai.daemon.v1.GitHubPullRequestService.SearchGitHubPullRequests.
+func (c *gitHubPullRequestServiceClient) SearchGitHubPullRequests(ctx context.Context, req *connect.Request[v1.SearchGitHubPullRequestsRequest]) (*connect.Response[v1.SearchGitHubPullRequestsResponse], error) {
+	return c.searchGitHubPullRequests.CallUnary(ctx, req)
 }
 
 // FindGitHubPullRequestByBranch calls
@@ -870,6 +1131,16 @@ func (c *gitHubPullRequestServiceClient) ListGitHubPRThreads(ctx context.Context
 // ListGitHubPRComments calls batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRComments.
 func (c *gitHubPullRequestServiceClient) ListGitHubPRComments(ctx context.Context, req *connect.Request[v1.ListGitHubPRCommentsRequest]) (*connect.Response[v1.ListGitHubPRCommentsResponse], error) {
 	return c.listGitHubPRComments.CallUnary(ctx, req)
+}
+
+// ListGitHubPRViewedFiles calls batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRViewedFiles.
+func (c *gitHubPullRequestServiceClient) ListGitHubPRViewedFiles(ctx context.Context, req *connect.Request[v1.ListGitHubPRViewedFilesRequest]) (*connect.Response[v1.ListGitHubPRViewedFilesResponse], error) {
+	return c.listGitHubPRViewedFiles.CallUnary(ctx, req)
+}
+
+// ListGitHubPRTimeline calls batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRTimeline.
+func (c *gitHubPullRequestServiceClient) ListGitHubPRTimeline(ctx context.Context, req *connect.Request[v1.ListGitHubPRTimelineRequest]) (*connect.Response[v1.ListGitHubPRTimelineResponse], error) {
+	return c.listGitHubPRTimeline.CallUnary(ctx, req)
 }
 
 // CreateGitHubPullRequest calls batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPullRequest.
@@ -947,6 +1218,43 @@ func (c *gitHubPullRequestServiceClient) SetGitHubPRReviewThreadResolved(ctx con
 	return c.setGitHubPRReviewThreadResolved.CallUnary(ctx, req)
 }
 
+// UpdateGitHubPRReviewComment calls
+// batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRReviewComment.
+func (c *gitHubPullRequestServiceClient) UpdateGitHubPRReviewComment(ctx context.Context, req *connect.Request[v1.UpdateGitHubPRReviewCommentRequest]) (*connect.Response[v1.UpdateGitHubPRReviewCommentResponse], error) {
+	return c.updateGitHubPRReviewComment.CallUnary(ctx, req)
+}
+
+// DeleteGitHubPRReviewComment calls
+// batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRReviewComment.
+func (c *gitHubPullRequestServiceClient) DeleteGitHubPRReviewComment(ctx context.Context, req *connect.Request[v1.DeleteGitHubPRReviewCommentRequest]) (*connect.Response[v1.DeleteGitHubPRReviewCommentResponse], error) {
+	return c.deleteGitHubPRReviewComment.CallUnary(ctx, req)
+}
+
+// SetGitHubPRFilesViewed calls batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRFilesViewed.
+func (c *gitHubPullRequestServiceClient) SetGitHubPRFilesViewed(ctx context.Context, req *connect.Request[v1.SetGitHubPRFilesViewedRequest]) (*connect.Response[v1.SetGitHubPRFilesViewedResponse], error) {
+	return c.setGitHubPRFilesViewed.CallUnary(ctx, req)
+}
+
+// AddGitHubReaction calls batonai.daemon.v1.GitHubPullRequestService.AddGitHubReaction.
+func (c *gitHubPullRequestServiceClient) AddGitHubReaction(ctx context.Context, req *connect.Request[v1.AddGitHubReactionRequest]) (*connect.Response[v1.AddGitHubReactionResponse], error) {
+	return c.addGitHubReaction.CallUnary(ctx, req)
+}
+
+// RemoveGitHubReaction calls batonai.daemon.v1.GitHubPullRequestService.RemoveGitHubReaction.
+func (c *gitHubPullRequestServiceClient) RemoveGitHubReaction(ctx context.Context, req *connect.Request[v1.RemoveGitHubReactionRequest]) (*connect.Response[v1.RemoveGitHubReactionResponse], error) {
+	return c.removeGitHubReaction.CallUnary(ctx, req)
+}
+
+// DeleteGitHubPRBranch calls batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRBranch.
+func (c *gitHubPullRequestServiceClient) DeleteGitHubPRBranch(ctx context.Context, req *connect.Request[v1.DeleteGitHubPRBranchRequest]) (*connect.Response[v1.DeleteGitHubPRBranchResponse], error) {
+	return c.deleteGitHubPRBranch.CallUnary(ctx, req)
+}
+
+// RevertGitHubPullRequest calls batonai.daemon.v1.GitHubPullRequestService.RevertGitHubPullRequest.
+func (c *gitHubPullRequestServiceClient) RevertGitHubPullRequest(ctx context.Context, req *connect.Request[v1.RevertGitHubPullRequestRequest]) (*connect.Response[v1.RevertGitHubPullRequestResponse], error) {
+	return c.revertGitHubPullRequest.CallUnary(ctx, req)
+}
+
 // RerunGitHubPRChecks calls batonai.daemon.v1.GitHubPullRequestService.RerunGitHubPRChecks.
 func (c *gitHubPullRequestServiceClient) RerunGitHubPRChecks(ctx context.Context, req *connect.Request[v1.RerunGitHubPRChecksRequest]) (*connect.Response[v1.RerunGitHubPRChecksResponse], error) {
 	return c.rerunGitHubPRChecks.CallUnary(ctx, req)
@@ -956,6 +1264,7 @@ func (c *gitHubPullRequestServiceClient) RerunGitHubPRChecks(ctx context.Context
 // batonai.daemon.v1.GitHubPullRequestService service.
 type GitHubPullRequestServiceHandler interface {
 	ListGitHubPullRequests(context.Context, *connect.Request[v1.ListGitHubPullRequestsRequest]) (*connect.Response[v1.ListGitHubPullRequestsResponse], error)
+	SearchGitHubPullRequests(context.Context, *connect.Request[v1.SearchGitHubPullRequestsRequest]) (*connect.Response[v1.SearchGitHubPullRequestsResponse], error)
 	FindGitHubPullRequestByBranch(context.Context, *connect.Request[v1.FindGitHubPullRequestByBranchRequest]) (*connect.Response[v1.FindGitHubPullRequestByBranchResponse], error)
 	GetGitHubPullRequest(context.Context, *connect.Request[v1.GetGitHubPullRequestRequest]) (*connect.Response[v1.GetGitHubPullRequestResponse], error)
 	ListGitHubPRCommits(context.Context, *connect.Request[v1.ListGitHubPRCommitsRequest]) (*connect.Response[v1.ListGitHubPRCommitsResponse], error)
@@ -966,6 +1275,8 @@ type GitHubPullRequestServiceHandler interface {
 	ListGitHubPRReviews(context.Context, *connect.Request[v1.ListGitHubPRReviewsRequest]) (*connect.Response[v1.ListGitHubPRReviewsResponse], error)
 	ListGitHubPRThreads(context.Context, *connect.Request[v1.ListGitHubPRThreadsRequest]) (*connect.Response[v1.ListGitHubPRThreadsResponse], error)
 	ListGitHubPRComments(context.Context, *connect.Request[v1.ListGitHubPRCommentsRequest]) (*connect.Response[v1.ListGitHubPRCommentsResponse], error)
+	ListGitHubPRViewedFiles(context.Context, *connect.Request[v1.ListGitHubPRViewedFilesRequest]) (*connect.Response[v1.ListGitHubPRViewedFilesResponse], error)
+	ListGitHubPRTimeline(context.Context, *connect.Request[v1.ListGitHubPRTimelineRequest]) (*connect.Response[v1.ListGitHubPRTimelineResponse], error)
 	CreateGitHubPullRequest(context.Context, *connect.Request[v1.CreateGitHubPullRequestRequest]) (*connect.Response[v1.CreateGitHubPullRequestResponse], error)
 	UpdateGitHubPullRequest(context.Context, *connect.Request[v1.UpdateGitHubPullRequestRequest]) (*connect.Response[v1.UpdateGitHubPullRequestResponse], error)
 	SetGitHubPullRequestDraft(context.Context, *connect.Request[v1.SetGitHubPullRequestDraftRequest]) (*connect.Response[v1.SetGitHubPullRequestDraftResponse], error)
@@ -980,6 +1291,13 @@ type GitHubPullRequestServiceHandler interface {
 	DeleteGitHubPRComment(context.Context, *connect.Request[v1.DeleteGitHubPRCommentRequest]) (*connect.Response[v1.DeleteGitHubPRCommentResponse], error)
 	ReplyGitHubPRReviewThread(context.Context, *connect.Request[v1.ReplyGitHubPRReviewThreadRequest]) (*connect.Response[v1.ReplyGitHubPRReviewThreadResponse], error)
 	SetGitHubPRReviewThreadResolved(context.Context, *connect.Request[v1.SetGitHubPRReviewThreadResolvedRequest]) (*connect.Response[v1.SetGitHubPRReviewThreadResolvedResponse], error)
+	UpdateGitHubPRReviewComment(context.Context, *connect.Request[v1.UpdateGitHubPRReviewCommentRequest]) (*connect.Response[v1.UpdateGitHubPRReviewCommentResponse], error)
+	DeleteGitHubPRReviewComment(context.Context, *connect.Request[v1.DeleteGitHubPRReviewCommentRequest]) (*connect.Response[v1.DeleteGitHubPRReviewCommentResponse], error)
+	SetGitHubPRFilesViewed(context.Context, *connect.Request[v1.SetGitHubPRFilesViewedRequest]) (*connect.Response[v1.SetGitHubPRFilesViewedResponse], error)
+	AddGitHubReaction(context.Context, *connect.Request[v1.AddGitHubReactionRequest]) (*connect.Response[v1.AddGitHubReactionResponse], error)
+	RemoveGitHubReaction(context.Context, *connect.Request[v1.RemoveGitHubReactionRequest]) (*connect.Response[v1.RemoveGitHubReactionResponse], error)
+	DeleteGitHubPRBranch(context.Context, *connect.Request[v1.DeleteGitHubPRBranchRequest]) (*connect.Response[v1.DeleteGitHubPRBranchResponse], error)
+	RevertGitHubPullRequest(context.Context, *connect.Request[v1.RevertGitHubPullRequestRequest]) (*connect.Response[v1.RevertGitHubPullRequestResponse], error)
 	RerunGitHubPRChecks(context.Context, *connect.Request[v1.RerunGitHubPRChecksRequest]) (*connect.Response[v1.RerunGitHubPRChecksResponse], error)
 }
 
@@ -994,6 +1312,12 @@ func NewGitHubPullRequestServiceHandler(svc GitHubPullRequestServiceHandler, opt
 		GitHubPullRequestServiceListGitHubPullRequestsProcedure,
 		svc.ListGitHubPullRequests,
 		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPullRequests")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceSearchGitHubPullRequestsHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceSearchGitHubPullRequestsProcedure,
+		svc.SearchGitHubPullRequests,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("SearchGitHubPullRequests")),
 		connect.WithHandlerOptions(opts...),
 	)
 	gitHubPullRequestServiceFindGitHubPullRequestByBranchHandler := connect.NewUnaryHandler(
@@ -1054,6 +1378,18 @@ func NewGitHubPullRequestServiceHandler(svc GitHubPullRequestServiceHandler, opt
 		GitHubPullRequestServiceListGitHubPRCommentsProcedure,
 		svc.ListGitHubPRComments,
 		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPRComments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceListGitHubPRViewedFilesHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceListGitHubPRViewedFilesProcedure,
+		svc.ListGitHubPRViewedFiles,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPRViewedFiles")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceListGitHubPRTimelineHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceListGitHubPRTimelineProcedure,
+		svc.ListGitHubPRTimeline,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("ListGitHubPRTimeline")),
 		connect.WithHandlerOptions(opts...),
 	)
 	gitHubPullRequestServiceCreateGitHubPullRequestHandler := connect.NewUnaryHandler(
@@ -1140,6 +1476,48 @@ func NewGitHubPullRequestServiceHandler(svc GitHubPullRequestServiceHandler, opt
 		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("SetGitHubPRReviewThreadResolved")),
 		connect.WithHandlerOptions(opts...),
 	)
+	gitHubPullRequestServiceUpdateGitHubPRReviewCommentHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceUpdateGitHubPRReviewCommentProcedure,
+		svc.UpdateGitHubPRReviewComment,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("UpdateGitHubPRReviewComment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceDeleteGitHubPRReviewCommentHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceDeleteGitHubPRReviewCommentProcedure,
+		svc.DeleteGitHubPRReviewComment,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("DeleteGitHubPRReviewComment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceSetGitHubPRFilesViewedHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceSetGitHubPRFilesViewedProcedure,
+		svc.SetGitHubPRFilesViewed,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("SetGitHubPRFilesViewed")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceAddGitHubReactionHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceAddGitHubReactionProcedure,
+		svc.AddGitHubReaction,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("AddGitHubReaction")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceRemoveGitHubReactionHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceRemoveGitHubReactionProcedure,
+		svc.RemoveGitHubReaction,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("RemoveGitHubReaction")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceDeleteGitHubPRBranchHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceDeleteGitHubPRBranchProcedure,
+		svc.DeleteGitHubPRBranch,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("DeleteGitHubPRBranch")),
+		connect.WithHandlerOptions(opts...),
+	)
+	gitHubPullRequestServiceRevertGitHubPullRequestHandler := connect.NewUnaryHandler(
+		GitHubPullRequestServiceRevertGitHubPullRequestProcedure,
+		svc.RevertGitHubPullRequest,
+		connect.WithSchema(gitHubPullRequestServiceMethods.ByName("RevertGitHubPullRequest")),
+		connect.WithHandlerOptions(opts...),
+	)
 	gitHubPullRequestServiceRerunGitHubPRChecksHandler := connect.NewUnaryHandler(
 		GitHubPullRequestServiceRerunGitHubPRChecksProcedure,
 		svc.RerunGitHubPRChecks,
@@ -1150,6 +1528,8 @@ func NewGitHubPullRequestServiceHandler(svc GitHubPullRequestServiceHandler, opt
 		switch r.URL.Path {
 		case GitHubPullRequestServiceListGitHubPullRequestsProcedure:
 			gitHubPullRequestServiceListGitHubPullRequestsHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceSearchGitHubPullRequestsProcedure:
+			gitHubPullRequestServiceSearchGitHubPullRequestsHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceFindGitHubPullRequestByBranchProcedure:
 			gitHubPullRequestServiceFindGitHubPullRequestByBranchHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceGetGitHubPullRequestProcedure:
@@ -1170,6 +1550,10 @@ func NewGitHubPullRequestServiceHandler(svc GitHubPullRequestServiceHandler, opt
 			gitHubPullRequestServiceListGitHubPRThreadsHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceListGitHubPRCommentsProcedure:
 			gitHubPullRequestServiceListGitHubPRCommentsHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceListGitHubPRViewedFilesProcedure:
+			gitHubPullRequestServiceListGitHubPRViewedFilesHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceListGitHubPRTimelineProcedure:
+			gitHubPullRequestServiceListGitHubPRTimelineHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceCreateGitHubPullRequestProcedure:
 			gitHubPullRequestServiceCreateGitHubPullRequestHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceUpdateGitHubPullRequestProcedure:
@@ -1198,6 +1582,20 @@ func NewGitHubPullRequestServiceHandler(svc GitHubPullRequestServiceHandler, opt
 			gitHubPullRequestServiceReplyGitHubPRReviewThreadHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceSetGitHubPRReviewThreadResolvedProcedure:
 			gitHubPullRequestServiceSetGitHubPRReviewThreadResolvedHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceUpdateGitHubPRReviewCommentProcedure:
+			gitHubPullRequestServiceUpdateGitHubPRReviewCommentHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceDeleteGitHubPRReviewCommentProcedure:
+			gitHubPullRequestServiceDeleteGitHubPRReviewCommentHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceSetGitHubPRFilesViewedProcedure:
+			gitHubPullRequestServiceSetGitHubPRFilesViewedHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceAddGitHubReactionProcedure:
+			gitHubPullRequestServiceAddGitHubReactionHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceRemoveGitHubReactionProcedure:
+			gitHubPullRequestServiceRemoveGitHubReactionHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceDeleteGitHubPRBranchProcedure:
+			gitHubPullRequestServiceDeleteGitHubPRBranchHandler.ServeHTTP(w, r)
+		case GitHubPullRequestServiceRevertGitHubPullRequestProcedure:
+			gitHubPullRequestServiceRevertGitHubPullRequestHandler.ServeHTTP(w, r)
 		case GitHubPullRequestServiceRerunGitHubPRChecksProcedure:
 			gitHubPullRequestServiceRerunGitHubPRChecksHandler.ServeHTTP(w, r)
 		default:
@@ -1211,6 +1609,10 @@ type UnimplementedGitHubPullRequestServiceHandler struct{}
 
 func (UnimplementedGitHubPullRequestServiceHandler) ListGitHubPullRequests(context.Context, *connect.Request[v1.ListGitHubPullRequestsRequest]) (*connect.Response[v1.ListGitHubPullRequestsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.ListGitHubPullRequests is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) SearchGitHubPullRequests(context.Context, *connect.Request[v1.SearchGitHubPullRequestsRequest]) (*connect.Response[v1.SearchGitHubPullRequestsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.SearchGitHubPullRequests is not implemented"))
 }
 
 func (UnimplementedGitHubPullRequestServiceHandler) FindGitHubPullRequestByBranch(context.Context, *connect.Request[v1.FindGitHubPullRequestByBranchRequest]) (*connect.Response[v1.FindGitHubPullRequestByBranchResponse], error) {
@@ -1251,6 +1653,14 @@ func (UnimplementedGitHubPullRequestServiceHandler) ListGitHubPRThreads(context.
 
 func (UnimplementedGitHubPullRequestServiceHandler) ListGitHubPRComments(context.Context, *connect.Request[v1.ListGitHubPRCommentsRequest]) (*connect.Response[v1.ListGitHubPRCommentsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRComments is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) ListGitHubPRViewedFiles(context.Context, *connect.Request[v1.ListGitHubPRViewedFilesRequest]) (*connect.Response[v1.ListGitHubPRViewedFilesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRViewedFiles is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) ListGitHubPRTimeline(context.Context, *connect.Request[v1.ListGitHubPRTimelineRequest]) (*connect.Response[v1.ListGitHubPRTimelineResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRTimeline is not implemented"))
 }
 
 func (UnimplementedGitHubPullRequestServiceHandler) CreateGitHubPullRequest(context.Context, *connect.Request[v1.CreateGitHubPullRequestRequest]) (*connect.Response[v1.CreateGitHubPullRequestResponse], error) {
@@ -1307,6 +1717,34 @@ func (UnimplementedGitHubPullRequestServiceHandler) ReplyGitHubPRReviewThread(co
 
 func (UnimplementedGitHubPullRequestServiceHandler) SetGitHubPRReviewThreadResolved(context.Context, *connect.Request[v1.SetGitHubPRReviewThreadResolvedRequest]) (*connect.Response[v1.SetGitHubPRReviewThreadResolvedResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRReviewThreadResolved is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) UpdateGitHubPRReviewComment(context.Context, *connect.Request[v1.UpdateGitHubPRReviewCommentRequest]) (*connect.Response[v1.UpdateGitHubPRReviewCommentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRReviewComment is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) DeleteGitHubPRReviewComment(context.Context, *connect.Request[v1.DeleteGitHubPRReviewCommentRequest]) (*connect.Response[v1.DeleteGitHubPRReviewCommentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRReviewComment is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) SetGitHubPRFilesViewed(context.Context, *connect.Request[v1.SetGitHubPRFilesViewedRequest]) (*connect.Response[v1.SetGitHubPRFilesViewedResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRFilesViewed is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) AddGitHubReaction(context.Context, *connect.Request[v1.AddGitHubReactionRequest]) (*connect.Response[v1.AddGitHubReactionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.AddGitHubReaction is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) RemoveGitHubReaction(context.Context, *connect.Request[v1.RemoveGitHubReactionRequest]) (*connect.Response[v1.RemoveGitHubReactionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.RemoveGitHubReaction is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) DeleteGitHubPRBranch(context.Context, *connect.Request[v1.DeleteGitHubPRBranchRequest]) (*connect.Response[v1.DeleteGitHubPRBranchResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRBranch is not implemented"))
+}
+
+func (UnimplementedGitHubPullRequestServiceHandler) RevertGitHubPullRequest(context.Context, *connect.Request[v1.RevertGitHubPullRequestRequest]) (*connect.Response[v1.RevertGitHubPullRequestResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.GitHubPullRequestService.RevertGitHubPullRequest is not implemented"))
 }
 
 func (UnimplementedGitHubPullRequestServiceHandler) RerunGitHubPRChecks(context.Context, *connect.Request[v1.RerunGitHubPRChecksRequest]) (*connect.Response[v1.RerunGitHubPRChecksResponse], error) {

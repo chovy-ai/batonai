@@ -33,12 +33,14 @@ func (s *PullRequestService) Route(opts ...connect.HandlerOption) (string, http.
 func (s *PullRequestService) ListGitHubPullRequests(ctx context.Context, req *connect.Request[v1.ListGitHubPullRequestsRequest]) (*connect.Response[v1.ListGitHubPullRequestsResponse], error) {
 	msg := req.Msg
 	page, err := s.prs.ListPullRequests(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), &contract.ListPRFilter{
-		Status:     msg.GetStatus(),
-		HeadBranch: msg.GetHeadBranch(),
-		BaseBranch: msg.GetBaseBranch(),
-		Sort:       msg.GetSort(),
-		Direction:  msg.GetDirection(),
-		Page:       pageInputFromProto(msg.GetPage()),
+		Status:       msg.GetStatus(),
+		HeadBranch:   msg.GetHeadBranch(),
+		BaseBranch:   msg.GetBaseBranch(),
+		Sort:         msg.GetSort(),
+		Direction:    msg.GetDirection(),
+		Page:         pageInputFromProto(msg.GetPage()),
+		IncludeStats: msg.GetIncludeStats(),
+		Cursor:       msg.GetCursor(),
 	})
 	items := make([]*v1.GitHubPullRequest, 0, len(page.PullRequests))
 	for i := range page.PullRequests {
@@ -46,6 +48,41 @@ func (s *PullRequestService) ListGitHubPullRequests(ctx context.Context, req *co
 	}
 	return reply.Of(ctx, &v1.ListGitHubPullRequestsResponse{
 		Data: &v1.ListGitHubPullRequestsData{
+			PullRequests: items,
+			PageInfo:     pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}
+
+// SearchGitHubPullRequests searches pull requests across repositories or by viewer involvement.
+func (s *PullRequestService) SearchGitHubPullRequests(ctx context.Context, req *connect.Request[v1.SearchGitHubPullRequestsRequest]) (*connect.Response[v1.SearchGitHubPullRequestsResponse], error) {
+	msg := req.Msg
+	repos := make([]contract.RepoRef, 0, len(msg.GetRepos()))
+	for _, r := range msg.GetRepos() {
+		repos = append(repos, repoRefFromProto(r))
+	}
+	page, err := s.prs.SearchPullRequests(ctx, accountSelectorFromLogin(msg.GetAccountLogin()), &contract.SearchPRInput{
+		Host:         msg.GetHost(),
+		Repos:        repos,
+		Status:       msg.GetStatus(),
+		Involvement:  msg.GetInvolvement(),
+		Author:       msg.GetAuthor(),
+		Labels:       msg.GetLabels(),
+		ReviewStatus: msg.GetReviewStatus(),
+		Draft:        msg.GetDraft(),
+		Query:        msg.GetQuery(),
+		Sort:         msg.GetSort(),
+		Direction:    msg.GetDirection(),
+		IncludeStats: msg.GetIncludeStats(),
+		Cursor:       msg.GetCursor(),
+		Limit:        int(msg.GetLimit()),
+	})
+	items := make([]*v1.GitHubPullRequest, 0, len(page.PullRequests))
+	for i := range page.PullRequests {
+		items = append(items, pullRequestToProto(&page.PullRequests[i]))
+	}
+	return reply.Of(ctx, &v1.SearchGitHubPullRequestsResponse{
+		Data: &v1.SearchGitHubPullRequestsData{
 			PullRequests: items,
 			PageInfo:     pageInfoToProto(page.PageInfo),
 		},
@@ -146,17 +183,20 @@ func (s *PullRequestService) ListGitHubPRChecks(ctx context.Context, req *connec
 	for i := range summary.Checks {
 		c := &summary.Checks[i]
 		checks = append(checks, &v1.GitHubCheckRun{
-			Kind:         string(c.Kind),
-			NativeRef:    c.NativeRef,
-			JobId:        c.JobID,
-			CheckSuiteId: c.CheckSuiteID,
-			Name:         c.Name,
-			WorkflowName: c.WorkflowName,
-			Status:       c.Status,
-			Conclusion:   c.Conclusion,
-			DetailsUrl:   c.DetailsURL,
-			StartedAt:    timestampPtrOrNil(c.StartedAt),
-			CompletedAt:  timestampPtrOrNil(c.CompletedAt),
+			Kind:          string(c.Kind),
+			NativeRef:     c.NativeRef,
+			JobId:         c.JobID,
+			CheckSuiteId:  c.CheckSuiteID,
+			WorkflowRunId: c.WorkflowRunID,
+			Name:          c.Name,
+			WorkflowName:  c.WorkflowName,
+			Status:        c.Status,
+			Conclusion:    c.Conclusion,
+			DetailsUrl:    c.DetailsURL,
+			Description:   c.Description,
+			IsRequired:    c.IsRequired,
+			StartedAt:     timestampPtrOrNil(c.StartedAt),
+			CompletedAt:   timestampPtrOrNil(c.CompletedAt),
 		})
 	}
 	return reply.Of(ctx, &v1.ListGitHubPRChecksResponse{
@@ -220,6 +260,34 @@ func (s *PullRequestService) ListGitHubPRComments(ctx context.Context, req *conn
 	return reply.Of(ctx, &v1.ListGitHubPRCommentsResponse{
 		Data: &v1.ListGitHubPRCommentsData{
 			Comments: commentsToProto(page.Comments),
+			PageInfo: pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}
+
+// ListGitHubPRViewedFiles lists the viewer's viewed states for files in a pull request.
+func (s *PullRequestService) ListGitHubPRViewedFiles(ctx context.Context, req *connect.Request[v1.ListGitHubPRViewedFilesRequest]) (*connect.Response[v1.ListGitHubPRViewedFilesResponse], error) {
+	msg := req.Msg
+	page, err := s.prs.ListPRViewedFiles(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetNumber()), msg.GetCursor(), int(msg.GetLimit()))
+	return reply.Of(ctx, &v1.ListGitHubPRViewedFilesResponse{
+		Data: &v1.ListGitHubPRViewedFilesData{
+			Files:    viewedStatesToProto(page.Files),
+			PageInfo: pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}
+
+// ListGitHubPRTimeline lists structured timeline events for a pull request.
+func (s *PullRequestService) ListGitHubPRTimeline(ctx context.Context, req *connect.Request[v1.ListGitHubPRTimelineRequest]) (*connect.Response[v1.ListGitHubPRTimelineResponse], error) {
+	msg := req.Msg
+	page, err := s.prs.ListPRTimeline(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetNumber()), msg.GetCursor(), int(msg.GetLimit()))
+	items := make([]*v1.GitHubPRTimelineItem, 0, len(page.Items))
+	for i := range page.Items {
+		items = append(items, timelineItemToProto(&page.Items[i]))
+	}
+	return reply.Of(ctx, &v1.ListGitHubPRTimelineResponse{
+		Data: &v1.ListGitHubPRTimelineData{
+			Items:    items,
 			PageInfo: pageInfoToProto(page.PageInfo),
 		},
 	}, err), nil
@@ -337,10 +405,12 @@ func (s *PullRequestService) SubmitGitHubPRReview(ctx context.Context, req *conn
 	comments := make([]contract.ReviewDraftComment, 0, len(msg.GetComments()))
 	for _, c := range msg.GetComments() {
 		comments = append(comments, contract.ReviewDraftComment{
-			Path: c.GetPath(),
-			Line: int(c.GetLine()),
-			Side: c.GetSide(),
-			Body: c.GetBody(),
+			Path:      c.GetPath(),
+			Line:      int(c.GetLine()),
+			Side:      c.GetSide(),
+			Body:      c.GetBody(),
+			StartLine: int(c.GetStartLine()),
+			StartSide: c.GetStartSide(),
 		})
 	}
 	review, err := s.prs.SubmitPRReview(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetNumber()), contract.SubmitReviewInput{
@@ -396,6 +466,79 @@ func (s *PullRequestService) SetGitHubPRReviewThreadResolved(ctx context.Context
 	thread, err := s.prs.SetPRReviewThreadResolved(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetThreadNativeRef(), msg.GetResolved())
 	return reply.Of(ctx, &v1.SetGitHubPRReviewThreadResolvedResponse{
 		Data: &v1.SetGitHubPRReviewThreadResolvedData{Thread: prThreadToProto(&thread)},
+	}, err), nil
+}
+
+// UpdateGitHubPRReviewComment edits an inline pull request review comment.
+func (s *PullRequestService) UpdateGitHubPRReviewComment(ctx context.Context, req *connect.Request[v1.UpdateGitHubPRReviewCommentRequest]) (*connect.Response[v1.UpdateGitHubPRReviewCommentResponse], error) {
+	msg := req.Msg
+	comment, err := s.prs.UpdatePRReviewComment(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetCommentNativeRef(), msg.GetBody())
+	return reply.Of(ctx, &v1.UpdateGitHubPRReviewCommentResponse{
+		Data: &v1.UpdateGitHubPRReviewCommentData{Comment: prThreadCommentToProto(&comment)},
+	}, err), nil
+}
+
+// DeleteGitHubPRReviewComment deletes an inline pull request review comment.
+func (s *PullRequestService) DeleteGitHubPRReviewComment(ctx context.Context, req *connect.Request[v1.DeleteGitHubPRReviewCommentRequest]) (*connect.Response[v1.DeleteGitHubPRReviewCommentResponse], error) {
+	msg := req.Msg
+	err := s.prs.DeletePRReviewComment(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetCommentNativeRef())
+	return reply.Of(ctx, &v1.DeleteGitHubPRReviewCommentResponse{
+		Data: &v1.DeleteGitHubPRReviewCommentData{},
+	}, err), nil
+}
+
+// SetGitHubPRFilesViewed marks or unmarks files as viewed on a pull request.
+func (s *PullRequestService) SetGitHubPRFilesViewed(ctx context.Context, req *connect.Request[v1.SetGitHubPRFilesViewedRequest]) (*connect.Response[v1.SetGitHubPRFilesViewedResponse], error) {
+	msg := req.Msg
+	updates := make([]contract.PRFileViewedUpdate, 0, len(msg.GetUpdates()))
+	for _, u := range msg.GetUpdates() {
+		updates = append(updates, contract.PRFileViewedUpdate{
+			Path:   u.GetPath(),
+			Viewed: u.GetViewed(),
+		})
+	}
+	files, err := s.prs.SetPRFilesViewed(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetNumber()), updates)
+	return reply.Of(ctx, &v1.SetGitHubPRFilesViewedResponse{
+		Data: &v1.SetGitHubPRFilesViewedData{Files: viewedStatesToProto(files)},
+	}, err), nil
+}
+
+// AddGitHubReaction adds a reaction to a pull request, review, or comment.
+func (s *PullRequestService) AddGitHubReaction(ctx context.Context, req *connect.Request[v1.AddGitHubReactionRequest]) (*connect.Response[v1.AddGitHubReactionResponse], error) {
+	msg := req.Msg
+	group, err := s.prs.AddReaction(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetSubjectNativeRef(), contract.ReactionContent(msg.GetContent()))
+	return reply.Of(ctx, &v1.AddGitHubReactionResponse{
+		Data: &v1.AddGitHubReactionData{Group: reactionGroupToProto(group)},
+	}, err), nil
+}
+
+// RemoveGitHubReaction removes a reaction from a pull request, review, or comment.
+func (s *PullRequestService) RemoveGitHubReaction(ctx context.Context, req *connect.Request[v1.RemoveGitHubReactionRequest]) (*connect.Response[v1.RemoveGitHubReactionResponse], error) {
+	msg := req.Msg
+	group, err := s.prs.RemoveReaction(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetSubjectNativeRef(), contract.ReactionContent(msg.GetContent()))
+	return reply.Of(ctx, &v1.RemoveGitHubReactionResponse{
+		Data: &v1.RemoveGitHubReactionData{Group: reactionGroupToProto(group)},
+	}, err), nil
+}
+
+// DeleteGitHubPRBranch safely deletes a closed or merged pull request head branch.
+func (s *PullRequestService) DeleteGitHubPRBranch(ctx context.Context, req *connect.Request[v1.DeleteGitHubPRBranchRequest]) (*connect.Response[v1.DeleteGitHubPRBranchResponse], error) {
+	msg := req.Msg
+	res, err := s.prs.DeletePRBranch(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetNumber()), msg.GetExpectedHeadSha())
+	return reply.Of(ctx, &v1.DeleteGitHubPRBranchResponse{
+		Data: &v1.DeleteGitHubPRBranchData{
+			Deleted: res.Deleted,
+			Branch:  res.Branch,
+		},
+	}, err), nil
+}
+
+// RevertGitHubPullRequest creates a revert pull request for a merged pull request.
+func (s *PullRequestService) RevertGitHubPullRequest(ctx context.Context, req *connect.Request[v1.RevertGitHubPullRequestRequest]) (*connect.Response[v1.RevertGitHubPullRequestResponse], error) {
+	msg := req.Msg
+	pr, err := s.prs.RevertPullRequest(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetNumber()))
+	return reply.Of(ctx, &v1.RevertGitHubPullRequestResponse{
+		Data: &v1.RevertGitHubPullRequestData{RevertPullRequest: pullRequestToProto(&pr)},
 	}, err), nil
 }
 

@@ -5,6 +5,7 @@ import type {
   GitHubPageInfo as ProtoGitHubPageInfo,
   GitHubPRCommit as ProtoGitHubPRCommit,
   GitHubPRFile as ProtoGitHubPRFile,
+  GitHubPRFileViewedState as ProtoGitHubPRFileViewedState,
   GitHubPRReview as ProtoGitHubPRReview,
   GitHubPRThread as ProtoGitHubPRThread,
   GitHubPRThreadComment as ProtoGitHubPRThreadComment,
@@ -22,6 +23,7 @@ import {
   type GitHubPullRequest,
   type GitHubPullRequestCommit,
   type GitHubPullRequestFile,
+  type GitHubPullRequestFileViewedState,
   type GitHubReview,
   type GitHubReviewThread,
   type GitHubReviewThreadComment,
@@ -181,11 +183,14 @@ export function mapCheckRun(check: ProtoGitHubCheckRun): GitHubCheckRun {
     nativeRef: check.nativeRef,
     jobId: Number(check.jobId),
     checkSuiteId: Number(check.checkSuiteId),
+    workflowRunId: Number(check.workflowRunId) || undefined,
     name: check.name,
     workflowName: check.workflowName,
     status: check.status,
     conclusion: check.conclusion,
     detailsUrl: check.detailsUrl,
+    description: check.description || undefined,
+    isRequired: check.isRequired || undefined,
     startedAt: mapTimestamp(check.startedAt),
     completedAt: mapTimestamp(check.completedAt),
   };
@@ -236,9 +241,27 @@ export function mapReviewThread(thread: ProtoGitHubPRThread | undefined): GitHub
     path: thread.path,
     line: thread.line,
     side: thread.side,
+    originalLine: thread.originalLine || undefined,
+    startLine: thread.startLine || undefined,
+    startSide: thread.startSide || undefined,
+    diffHunk: thread.diffHunk || undefined,
+    commitId: thread.commitId || undefined,
     isResolved: thread.isResolved,
     isOutdated: thread.isOutdated,
     comments: thread.comments.map(mapReviewThreadComment),
+  };
+}
+
+export function mapFileViewedState(
+  state: ProtoGitHubPRFileViewedState,
+): GitHubPullRequestFileViewedState {
+  const viewedState =
+    state.viewedState === 'viewed' || state.viewedState === 'dismissed'
+      ? state.viewedState
+      : 'unviewed';
+  return {
+    path: state.path,
+    viewedState,
   };
 }
 

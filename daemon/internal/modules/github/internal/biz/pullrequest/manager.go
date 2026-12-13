@@ -13,6 +13,7 @@ import (
 // Gateway wraps GitHub pull request APIs provided by the data layer.
 type Gateway interface {
 	ListPullRequests(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, filter *contract.ListPRFilter) (contract.PullRequestPage, error)
+	SearchPullRequests(ctx context.Context, acct contract.AccountSelector, input *contract.SearchPRInput) (contract.PullRequestPage, error)
 	GetPullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error)
 	ListPRCommits(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, page contract.PageInput) (contract.PRCommitPage, error)
 	ListPRFiles(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, page contract.PageInput) (contract.PRFilePage, error)
@@ -22,6 +23,8 @@ type Gateway interface {
 	ListPRReviews(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, page contract.PageInput) (contract.PRReviewPage, error)
 	ListPRThreads(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRThreadPage, error)
 	ListPRComments(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, page contract.PageInput) (contract.CommentPage, error)
+	ListPRViewedFiles(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRViewedFilesPage, error)
+	ListPRTimeline(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRTimelinePage, error)
 
 	CreatePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, input *contract.CreatePRInput) (contract.PullRequest, error)
 	UpdatePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, patch contract.UpdatePRPatch) (contract.PullRequest, error)
@@ -37,6 +40,13 @@ type Gateway interface {
 	DeletePRComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentID int64) error
 	ReplyPRReviewThread(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, threadNativeRef, body string) (contract.PRThreadComment, error)
 	SetPRReviewThreadResolved(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, threadNativeRef string, resolved bool) (contract.PRThread, error)
+	UpdatePRReviewComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentNativeRef, body string) (contract.PRThreadComment, error)
+	DeletePRReviewComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentNativeRef string) error
+	SetPRFilesViewed(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, updates []contract.PRFileViewedUpdate) ([]contract.PRFileViewedState, error)
+	AddReaction(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, subjectNativeRef string, content contract.ReactionContent) (contract.ReactionGroup, error)
+	RemoveReaction(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, subjectNativeRef string, content contract.ReactionContent) (contract.ReactionGroup, error)
+	DeletePRBranch(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, expectedHeadSHA string) (contract.DeleteBranchResult, error)
+	RevertPullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error)
 	RerunPRChecks(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, input contract.RerunChecksInput) error
 }
 
@@ -69,6 +79,28 @@ func (m *Manager) ListPullRequests(ctx context.Context, ref contract.RepoRef, ac
 	out, err := m.gateway.ListPullRequests(ctx, norm, acct, &normFilter)
 	if err != nil {
 		return contract.PullRequestPage{}, fmt.Errorf("list pull requests: %w", err)
+	}
+	return out, nil
+}
+
+// SearchPullRequests searches pull requests across repositories or by viewer involvement.
+func (m *Manager) SearchPullRequests(ctx context.Context, acct contract.AccountSelector, input *contract.SearchPRInput) (contract.PullRequestPage, error) {
+	var norm contract.SearchPRInput
+	if input != nil {
+		norm = *input
+	}
+	host, err := bizrepo.ValidateHost(norm.Host)
+	if err != nil {
+		return contract.PullRequestPage{}, fmt.Errorf("validate host: %w", err)
+	}
+	norm.Host = host
+	if err := validateSearchInput(&norm); err != nil {
+		return contract.PullRequestPage{}, err
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.SearchPullRequests(ctx, acct, &norm)
+	if err != nil {
+		return contract.PullRequestPage{}, fmt.Errorf("search pull requests: %w", err)
 	}
 	return out, nil
 }
@@ -251,6 +283,40 @@ func (m *Manager) ListPRComments(ctx context.Context, ref contract.RepoRef, acct
 	return out, nil
 }
 
+// ListPRViewedFiles lists the viewer's viewed state for files in a pull request.
+func (m *Manager) ListPRViewedFiles(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRViewedFilesPage, error) {
+	norm, err := validateRepoAndNumber(ref, number)
+	if err != nil {
+		return contract.PRViewedFilesPage{}, err
+	}
+	if limit < 0 || limit > 100 {
+		return contract.PRViewedFilesPage{}, fmt.Errorf("%w: limit must be in [0, 100]", contract.ErrInvalidInput)
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.ListPRViewedFiles(ctx, norm, acct, number, strings.TrimSpace(cursor), limit)
+	if err != nil {
+		return contract.PRViewedFilesPage{}, fmt.Errorf("list pr viewed files: %w", err)
+	}
+	return out, nil
+}
+
+// ListPRTimeline lists structured timeline events for a pull request.
+func (m *Manager) ListPRTimeline(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRTimelinePage, error) {
+	norm, err := validateRepoAndNumber(ref, number)
+	if err != nil {
+		return contract.PRTimelinePage{}, err
+	}
+	if limit < 0 || limit > 100 {
+		return contract.PRTimelinePage{}, fmt.Errorf("%w: limit must be in [0, 100]", contract.ErrInvalidInput)
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.ListPRTimeline(ctx, norm, acct, number, strings.TrimSpace(cursor), limit)
+	if err != nil {
+		return contract.PRTimelinePage{}, fmt.Errorf("list pr timeline: %w", err)
+	}
+	return out, nil
+}
+
 // CreatePullRequest creates a new pull request.
 func (m *Manager) CreatePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, input *contract.CreatePRInput) (contract.PullRequest, error) {
 	norm, err := bizrepo.ValidateRepoRef(ref)
@@ -411,6 +477,9 @@ func (m *Manager) SubmitPRReview(ctx context.Context, ref contract.RepoRef, acct
 		if strings.TrimSpace(c.Path) == "" || c.Line <= 0 || strings.TrimSpace(c.Body) == "" {
 			return contract.PRReview{}, fmt.Errorf("%w: inline review comment requires path, positive line, and body", contract.ErrInvalidInput)
 		}
+		if c.StartLine < 0 || (c.StartLine > 0 && c.StartLine >= c.Line) {
+			return contract.PRReview{}, fmt.Errorf("%w: start_line must be positive and less than line", contract.ErrInvalidInput)
+		}
 	}
 	acct.Login = strings.TrimSpace(acct.Login)
 	out, err := m.gateway.SubmitPRReview(ctx, norm, acct, number, input)
@@ -512,6 +581,126 @@ func (m *Manager) SetPRReviewThreadResolved(ctx context.Context, ref contract.Re
 	return out, nil
 }
 
+// UpdatePRReviewComment edits an inline pull request review comment.
+func (m *Manager) UpdatePRReviewComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentNativeRef, body string) (contract.PRThreadComment, error) {
+	norm, err := bizrepo.ValidateRepoRef(ref)
+	if err != nil {
+		return contract.PRThreadComment{}, fmt.Errorf("validate repo ref: %w", err)
+	}
+	commentNativeRef = strings.TrimSpace(commentNativeRef)
+	if commentNativeRef == "" || strings.TrimSpace(body) == "" {
+		return contract.PRThreadComment{}, fmt.Errorf("%w: comment_native_ref and body are required", contract.ErrInvalidInput)
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.UpdatePRReviewComment(ctx, norm, acct, commentNativeRef, body)
+	if err != nil {
+		return contract.PRThreadComment{}, fmt.Errorf("update pr review comment: %w", err)
+	}
+	return out, nil
+}
+
+// DeletePRReviewComment deletes an inline pull request review comment.
+func (m *Manager) DeletePRReviewComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentNativeRef string) error {
+	norm, err := bizrepo.ValidateRepoRef(ref)
+	if err != nil {
+		return fmt.Errorf("validate repo ref: %w", err)
+	}
+	commentNativeRef = strings.TrimSpace(commentNativeRef)
+	if commentNativeRef == "" {
+		return fmt.Errorf("%w: comment_native_ref is required", contract.ErrInvalidInput)
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	if err := m.gateway.DeletePRReviewComment(ctx, norm, acct, commentNativeRef); err != nil {
+		return fmt.Errorf("delete pr review comment: %w", err)
+	}
+	return nil
+}
+
+// SetPRFilesViewed marks or unmarks up to 50 files in a pull request as viewed.
+func (m *Manager) SetPRFilesViewed(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, updates []contract.PRFileViewedUpdate) ([]contract.PRFileViewedState, error) {
+	norm, err := validateRepoAndNumber(ref, number)
+	if err != nil {
+		return nil, err
+	}
+	if len(updates) == 0 || len(updates) > 50 {
+		return nil, fmt.Errorf("%w: updates must contain between 1 and 50 entries", contract.ErrInvalidInput)
+	}
+	cleaned := make([]contract.PRFileViewedUpdate, 0, len(updates))
+	for _, u := range updates {
+		p := strings.TrimSpace(u.Path)
+		if p == "" {
+			return nil, fmt.Errorf("%w: file path is required", contract.ErrInvalidInput)
+		}
+		cleaned = append(cleaned, contract.PRFileViewedUpdate{Path: p, Viewed: u.Viewed})
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.SetPRFilesViewed(ctx, norm, acct, number, cleaned)
+	if err != nil {
+		return nil, fmt.Errorf("set pr files viewed: %w", err)
+	}
+	return out, nil
+}
+
+// AddReaction adds an emoji reaction to a pull request, comment, or review.
+func (m *Manager) AddReaction(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, subjectNativeRef string, content contract.ReactionContent) (contract.ReactionGroup, error) {
+	norm, normContent, subject, err := validateReactionArgs(ref, subjectNativeRef, content)
+	if err != nil {
+		return contract.ReactionGroup{}, err
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.AddReaction(ctx, norm, acct, subject, normContent)
+	if err != nil {
+		return contract.ReactionGroup{}, fmt.Errorf("add reaction: %w", err)
+	}
+	return out, nil
+}
+
+// RemoveReaction removes an emoji reaction from a pull request, comment, or review.
+func (m *Manager) RemoveReaction(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, subjectNativeRef string, content contract.ReactionContent) (contract.ReactionGroup, error) {
+	norm, normContent, subject, err := validateReactionArgs(ref, subjectNativeRef, content)
+	if err != nil {
+		return contract.ReactionGroup{}, err
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.RemoveReaction(ctx, norm, acct, subject, normContent)
+	if err != nil {
+		return contract.ReactionGroup{}, fmt.Errorf("remove reaction: %w", err)
+	}
+	return out, nil
+}
+
+// DeletePRBranch safely deletes a closed or merged pull request head branch.
+func (m *Manager) DeletePRBranch(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, expectedHeadSHA string) (contract.DeleteBranchResult, error) {
+	norm, err := validateRepoAndNumber(ref, number)
+	if err != nil {
+		return contract.DeleteBranchResult{}, err
+	}
+	expectedHeadSHA = strings.TrimSpace(expectedHeadSHA)
+	if expectedHeadSHA == "" {
+		return contract.DeleteBranchResult{}, fmt.Errorf("%w: expected_head_sha is required", contract.ErrInvalidInput)
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.DeletePRBranch(ctx, norm, acct, number, expectedHeadSHA)
+	if err != nil {
+		return contract.DeleteBranchResult{}, fmt.Errorf("delete pr branch: %w", err)
+	}
+	return out, nil
+}
+
+// RevertPullRequest creates a revert pull request for a merged pull request.
+func (m *Manager) RevertPullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error) {
+	norm, err := validateRepoAndNumber(ref, number)
+	if err != nil {
+		return contract.PullRequest{}, err
+	}
+	acct.Login = strings.TrimSpace(acct.Login)
+	out, err := m.gateway.RevertPullRequest(ctx, norm, acct, number)
+	if err != nil {
+		return contract.PullRequest{}, fmt.Errorf("revert pull request: %w", err)
+	}
+	return out, nil
+}
+
 // RerunPRChecks triggers a rerun of a workflow run or check suite.
 func (m *Manager) RerunPRChecks(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, input contract.RerunChecksInput) error {
 	norm, err := bizrepo.ValidateRepoRef(ref)
@@ -556,7 +745,7 @@ func validatePRFilter(f *contract.ListPRFilter) error {
 	}
 	f.Status = strings.ToLower(strings.TrimSpace(f.Status))
 	switch f.Status {
-	case "", "open", "closed", "all":
+	case "", "open", "closed", "merged", "all":
 	default:
 		return fmt.Errorf("%w: invalid pull request status filter %q", contract.ErrInvalidInput, f.Status)
 	}
@@ -582,5 +771,71 @@ func normalizeMergeMethod(raw contract.MergeMethod) (contract.MergeMethod, error
 		return method, nil
 	default:
 		return "", fmt.Errorf("%w: invalid merge method %q", contract.ErrInvalidInput, method)
+	}
+}
+
+func validateSearchInput(in *contract.SearchPRInput) error {
+	if in.Limit < 0 || in.Limit > 100 {
+		return fmt.Errorf("%w: limit must be in [0, 100]", contract.ErrInvalidInput)
+	}
+	normRepos := make([]contract.RepoRef, 0, len(in.Repos))
+	for _, r := range in.Repos {
+		nr, err := bizrepo.ValidateRepoRef(r)
+		if err != nil {
+			return fmt.Errorf("validate repo ref: %w", err)
+		}
+		normRepos = append(normRepos, nr)
+	}
+	in.Repos = normRepos
+	in.Status = strings.ToLower(strings.TrimSpace(in.Status))
+	switch in.Status {
+	case "", "open", "closed", "merged", "all":
+	default:
+		return fmt.Errorf("%w: invalid search status %q", contract.ErrInvalidInput, in.Status)
+	}
+	in.Involvement = strings.ToLower(strings.TrimSpace(in.Involvement))
+	switch in.Involvement {
+	case "", "all", "authored", "review_requested", "involved":
+	default:
+		return fmt.Errorf("%w: invalid involvement %q", contract.ErrInvalidInput, in.Involvement)
+	}
+	in.Draft = strings.ToLower(strings.TrimSpace(in.Draft))
+	switch in.Draft {
+	case "", "all", "draft", "ready":
+	default:
+		return fmt.Errorf("%w: invalid draft filter %q", contract.ErrInvalidInput, in.Draft)
+	}
+	in.Sort = strings.ToLower(strings.TrimSpace(in.Sort))
+	switch in.Sort {
+	case "", "updated", "created":
+	default:
+		return fmt.Errorf("%w: invalid search sort %q", contract.ErrInvalidInput, in.Sort)
+	}
+	in.Direction = strings.ToLower(strings.TrimSpace(in.Direction))
+	switch in.Direction {
+	case "", "asc", "desc":
+	default:
+		return fmt.Errorf("%w: invalid direction %q", contract.ErrInvalidInput, in.Direction)
+	}
+	return nil
+}
+
+func validateReactionArgs(ref contract.RepoRef, subjectNativeRef string, content contract.ReactionContent) (contract.RepoRef, contract.ReactionContent, string, error) {
+	norm, err := bizrepo.ValidateRepoRef(ref)
+	if err != nil {
+		return contract.RepoRef{}, "", "", fmt.Errorf("validate repo ref: %w", err)
+	}
+	subject := strings.TrimSpace(subjectNativeRef)
+	if subject == "" {
+		return contract.RepoRef{}, "", "", fmt.Errorf("%w: subject_native_ref is required", contract.ErrInvalidInput)
+	}
+	c := contract.ReactionContent(strings.ToLower(strings.TrimSpace(string(content))))
+	switch c {
+	case contract.ReactionThumbsUp, contract.ReactionThumbsDown, contract.ReactionLaugh,
+		contract.ReactionHooray, contract.ReactionConfused, contract.ReactionHeart,
+		contract.ReactionRocket, contract.ReactionEyes:
+		return norm, c, subject, nil
+	default:
+		return contract.RepoRef{}, "", "", fmt.Errorf("%w: invalid reaction content %q", contract.ErrInvalidInput, c)
 	}
 }

@@ -43,6 +43,11 @@ export interface GitHubRepo {
   readonly isArchived: boolean;
   readonly htmlUrl: string;
   readonly permissions: GitHubRepoPermissions;
+  readonly mergeCommitAllowed?: boolean;
+  readonly squashMergeAllowed?: boolean;
+  readonly rebaseMergeAllowed?: boolean;
+  readonly autoMergeAllowed?: boolean;
+  readonly viewerPermission?: string;
 }
 
 export interface GitHubRemoteCandidate {

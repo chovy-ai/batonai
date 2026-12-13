@@ -17,16 +17,18 @@ import (
 )
 
 const (
-	defaultTokenTTL        = 5 * time.Minute
-	defaultHTTPTimeout     = 30 * time.Second
-	defaultLogHTTPTimeout  = 60 * time.Second
-	defaultGHTimeout       = 30 * time.Second
-	defaultLoginStartupTTL = 15 * time.Second
-	defaultLoginSessionTTL = 15 * time.Minute
-	defaultMaxDiffBytes    = 5 << 20
-	defaultMaxLogBytes     = 2 << 20
-	defaultPerPage         = 30
-	maxPerPage             = 100
+	defaultTokenTTL            = 5 * time.Minute
+	defaultHTTPTimeout         = 30 * time.Second
+	defaultLogHTTPTimeout      = 60 * time.Second
+	defaultGHTimeout           = 30 * time.Second
+	defaultLoginStartupTTL     = 15 * time.Second
+	defaultLoginSessionTTL     = 15 * time.Minute
+	defaultMaxDiffBytes        = 5 << 20
+	defaultMaxLogBytes         = 2 << 20
+	defaultMaxFileContentBytes = 1 << 20
+	maxFileContentBytes        = 4 << 20
+	defaultPerPage             = 30
+	maxPerPage                 = 100
 )
 
 type tokenEntry struct {
@@ -73,6 +75,9 @@ type Service struct {
 	loginMu      sync.Mutex
 	logins       map[string]*activeLogin
 	activeByHost map[string]string
+
+	ghesCapsMu        sync.Mutex
+	noIsRequiredHosts map[string]bool
 }
 
 var _ github.Service = (*Service)(nil)
@@ -136,5 +141,6 @@ func newService(processes process.Manager, clk clock.Clock, ids idgen.Generator,
 		tokenFlight:        make(map[string]*tokenInFlight),
 		logins:             make(map[string]*activeLogin),
 		activeByHost:       make(map[string]string),
+		noIsRequiredHosts:  make(map[string]bool),
 	}
 }

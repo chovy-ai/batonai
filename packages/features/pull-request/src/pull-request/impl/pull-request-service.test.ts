@@ -214,6 +214,11 @@ function createTestHarness(authStatus: GitHubAuthStatus) {
         isOutdated: false,
         comments: [],
       })),
+      listViewedFiles: vi.fn(async () => ({
+        files: [],
+        pageInfo: { nextPage: 0, endCursor: '', hasNextPage: false, totalCount: 0 },
+      })),
+      setFilesViewed: vi.fn(async () => [{ path: 'src/index.ts', viewedState: 'viewed' as const }]),
     })
     .registerInstance(IAgentConversationDataService, {
       _serviceBrand: undefined,

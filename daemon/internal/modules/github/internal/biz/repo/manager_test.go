@@ -41,6 +41,31 @@ func (g *stubRepoGateway) ListRepoMilestones(_ context.Context, ref contract.Rep
 	return g.milestones, nil
 }
 
+func (g *stubRepoGateway) GetRepoFileContent(_ context.Context, ref contract.RepoRef, _ contract.AccountSelector, gitRef, path string, _ int) (contract.RepoFileContent, error) {
+	g.lastRef = ref
+	return contract.RepoFileContent{Ref: gitRef, Path: path, Content: "hello"}, nil
+}
+
+func (g *stubRepoGateway) ListRepoBranches(_ context.Context, ref contract.RepoRef, _ contract.AccountSelector, _, _ string, _ int) (contract.BranchPage, error) {
+	g.lastRef = ref
+	return contract.BranchPage{}, nil
+}
+
+func (g *stubRepoGateway) ListRepoReviewers(_ context.Context, ref contract.RepoRef, _ contract.AccountSelector, _ int, _ string, _ int) (contract.ReviewerCandidatePage, error) {
+	g.lastRef = ref
+	return contract.ReviewerCandidatePage{}, nil
+}
+
+func (g *stubRepoGateway) ListRepoMentionables(_ context.Context, ref contract.RepoRef, _ contract.AccountSelector, _ string, _ int) (contract.UserPage, error) {
+	g.lastRef = ref
+	return contract.UserPage{}, nil
+}
+
+func (g *stubRepoGateway) SearchRepoReferences(_ context.Context, ref contract.RepoRef, _ contract.AccountSelector, _ string, _ int) (contract.ReferenceCandidatePage, error) {
+	g.lastRef = ref
+	return contract.ReferenceCandidatePage{}, nil
+}
+
 func TestParseGitRemoteURL(t *testing.T) {
 	t.Parallel()
 

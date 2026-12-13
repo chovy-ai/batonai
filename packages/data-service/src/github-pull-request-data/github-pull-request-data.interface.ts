@@ -113,11 +113,14 @@ export interface GitHubCheckRun {
   readonly nativeRef: string;
   readonly jobId: number;
   readonly checkSuiteId: number;
+  readonly workflowRunId?: number;
   readonly name: string;
   readonly workflowName: string;
   readonly status: string;
   readonly conclusion: string;
   readonly detailsUrl: string;
+  readonly description?: string;
+  readonly isRequired?: boolean;
   readonly startedAt?: string;
   readonly completedAt?: string;
 }
@@ -165,6 +168,11 @@ export interface GitHubReviewThread {
   readonly path: string;
   readonly line: number;
   readonly side: string;
+  readonly originalLine?: number;
+  readonly startLine?: number;
+  readonly startSide?: string;
+  readonly diffHunk?: string;
+  readonly commitId?: string;
   readonly isResolved: boolean;
   readonly isOutdated: boolean;
   readonly comments: readonly GitHubReviewThreadComment[];
@@ -195,6 +203,23 @@ export interface GitHubPendingComment {
   readonly line: number;
   readonly side: 'LEFT' | 'RIGHT';
   readonly body: string;
+  readonly startLine?: number;
+  readonly startSide?: 'LEFT' | 'RIGHT';
+}
+
+export interface GitHubPullRequestFileViewedState {
+  readonly path: string;
+  readonly viewedState: 'viewed' | 'unviewed' | 'dismissed';
+}
+
+export interface GitHubPullRequestFileViewedUpdate {
+  readonly path: string;
+  readonly viewed: boolean;
+}
+
+export interface GitHubPullRequestViewedFilesPage {
+  readonly files: readonly GitHubPullRequestFileViewedState[];
+  readonly pageInfo: GitHubPageInfo;
 }
 
 export interface GitHubMergeResult {
@@ -208,6 +233,8 @@ export interface ListGitHubPullRequestsInput {
   readonly sort?: 'created' | 'updated' | 'popularity' | 'long-running';
   readonly direction?: 'asc' | 'desc';
   readonly page?: GitHubPageInput;
+  readonly includeStats?: boolean;
+  readonly cursor?: string;
 }
 
 export interface UpdateGitHubPullRequestInput {
@@ -361,6 +388,17 @@ export interface IGithubPullRequestDataService extends BrandedService {
     resolved: boolean,
     signal?: AbortSignal,
   ): Promise<GitHubReviewThread>;
+  listViewedFiles(
+    ref: PullRequestRef,
+    cursor?: string,
+    limit?: number,
+    signal?: AbortSignal,
+  ): Promise<GitHubPullRequestViewedFilesPage>;
+  setFilesViewed(
+    ref: PullRequestRef,
+    updates: readonly GitHubPullRequestFileViewedUpdate[],
+    signal?: AbortSignal,
+  ): Promise<readonly GitHubPullRequestFileViewedState[]>;
 }
 
 export const IGithubPullRequestDataService = createServiceId<IGithubPullRequestDataService>()(

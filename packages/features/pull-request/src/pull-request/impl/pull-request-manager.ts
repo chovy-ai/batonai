@@ -282,20 +282,29 @@ export class PullRequestManager extends Disposable {
 
   async rerunChecks(failedOnly: boolean): Promise<boolean> {
     return this.runMutation('rerun_checks', async (detail) => {
+      const workflowRunIds = new Set<number>();
       const suiteIds = new Set<number>();
       for (const check of detail.checks) {
-        if (check.checkSuiteId > 0) {
+        if (check.workflowRunId && check.workflowRunId > 0) {
+          workflowRunIds.add(check.workflowRunId);
+        } else if (check.checkSuiteId > 0) {
           suiteIds.add(check.checkSuiteId);
         }
       }
-      if (suiteIds.size === 0) {
-        await this.prData.rerunChecks(detail.ref.repo, { failedOnly });
-      } else {
+      if (workflowRunIds.size > 0) {
+        await Promise.all(
+          [...workflowRunIds].map((workflowRunId) =>
+            this.prData.rerunChecks(detail.ref.repo, { workflowRunId, failedOnly }),
+          ),
+        );
+      } else if (suiteIds.size > 0) {
         await Promise.all(
           [...suiteIds].map((checkSuiteId) =>
             this.prData.rerunChecks(detail.ref.repo, { checkSuiteId, failedOnly }),
           ),
         );
+      } else {
+        await this.prData.rerunChecks(detail.ref.repo, { failedOnly });
       }
       await this.refreshChecks(detail);
     });
@@ -557,6 +566,9 @@ export class PullRequestManager extends Disposable {
         // Ignore storage persistence errors.
       }
     }
+    void this.prData.setFilesViewed(detail.ref, [{ path, viewed }]).catch(() => {
+      // Keep local viewed state when remote GitHub sync is unavailable.
+    });
   }
 
   private async runMutation(
@@ -621,6 +633,7 @@ export class PullRequestManager extends Disposable {
         reviewsRes,
         threadsRes,
         commentsRes,
+        viewedRes,
       ] = await Promise.allSettled([
         this.prData.get(detail.ref),
         this.repoData.get(detail.ref.repo),
@@ -631,6 +644,7 @@ export class PullRequestManager extends Disposable {
         this.prData.listReviews(detail.ref, { page: 1, perPage: 100 }),
         this.fetchAllReviewThreads(detail.ref),
         this.prData.listComments(detail.ref, { page: 1, perPage: 100 }),
+        this.prData.listViewedFiles(detail.ref, '', 100),
       ]);
 
       if (this.disposed) {
@@ -663,7 +677,12 @@ export class PullRequestManager extends Disposable {
 
       const repoKey = formatRepoKey(detail.ref.repo);
       const cachedLabels = this.rootModel.list.repoLabels[repoKey] ?? [];
-      const viewed = this.readViewedPathsForSha(detail.prKey, pr.value.headSha);
+      const viewed =
+        viewedRes.status === 'fulfilled'
+          ? viewedRes.value.files
+              .filter((file) => file.viewedState === 'viewed')
+              .map((file) => file.path)
+          : this.readViewedPathsForSha(detail.prKey, pr.value.headSha);
 
       const activityRejections = [commitsRes, reviewsRes, threadsRes, commentsRes].filter(
         (result): result is PromiseRejectedResult => result.status === 'rejected',

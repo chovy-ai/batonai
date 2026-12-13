@@ -21,12 +21,15 @@ const (
 	resourcePR
 	resourcePRThread
 	resourceIssue
+	resourceFile
+	resourceComment
 )
 
 // GitHubAdapter bridges infra/github.Service to modules/github biz gateways and maps upstream APIError
 // values into module-level 211xxx business errors.
 type GitHubAdapter struct {
-	svc infragh.Service
+	svc   infragh.Service
+	cache *readCache
 }
 
 var (
@@ -36,9 +39,13 @@ var (
 	_ bizghissue.Gateway = (*GitHubAdapter)(nil)
 )
 
-// NewGitHubAdapter wraps an infra/github.Service.
+// NewGitHubAdapter wraps an infra/github.Service with bounded in-memory singleflight read caching.
 func NewGitHubAdapter(svc infragh.Service) *GitHubAdapter {
-	return &GitHubAdapter{svc: svc}
+	return &GitHubAdapter{svc: svc, cache: newReadCache()}
+}
+
+func repoCacheKey(ref contract.RepoRef) string {
+	return ref.Host + "/" + ref.Owner + "/" + ref.Repo
 }
 
 // GetAuthStatus delegates to infra/github.
@@ -70,15 +77,21 @@ func (a *GitHubAdapter) LoginWithToken(ctx context.Context, host, token string) 
 	return out, mapError(err, resourceRepo)
 }
 
-// SwitchAccount delegates to infra/github.
+// SwitchAccount delegates to infra/github and clears cached reads for the host.
 func (a *GitHubAdapter) SwitchAccount(ctx context.Context, host, login string) (contract.AuthStatus, error) {
 	out, err := a.svc.SwitchAccount(ctx, host, login)
+	if err == nil {
+		a.cache.invalidateHost(host)
+	}
 	return out, mapError(err, resourceRepo)
 }
 
-// Logout delegates to infra/github.
+// Logout delegates to infra/github and clears cached reads for the host.
 func (a *GitHubAdapter) Logout(ctx context.Context, host, login string) (contract.AuthStatus, error) {
 	out, err := a.svc.Logout(ctx, host, login)
+	if err == nil {
+		a.cache.invalidateHost(host)
+	}
 	return out, mapError(err, resourceRepo)
 }
 
@@ -88,15 +101,23 @@ func (a *GitHubAdapter) RefreshScopes(ctx context.Context, host string, scopes [
 	return out, mapError(err, resourceRepo)
 }
 
-// GetRepo delegates to infra/github.
+// GetRepo delegates to infra/github with short-lived singleflight caching.
 func (a *GitHubAdapter) GetRepo(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector) (contract.Repo, error) {
-	out, err := a.svc.GetRepo(ctx, ref, acct)
+	rk := repoCacheKey(ref)
+	key := fmt.Sprintf("repo:%s:%s", rk, acct.Login)
+	out, err := cacheDo(ctx, a.cache, key, ref.Host, rk, 0, cacheTTLRepo, func() (contract.Repo, error) {
+		return a.svc.GetRepo(ctx, ref, acct)
+	})
 	return out, mapError(err, resourceRepo)
 }
 
-// ListRepoLabels delegates to infra/github.
+// ListRepoLabels delegates to infra/github with short-lived singleflight caching.
 func (a *GitHubAdapter) ListRepoLabels(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, page contract.PageInput) (contract.LabelPage, error) {
-	out, err := a.svc.ListRepoLabels(ctx, ref, acct, page)
+	rk := repoCacheKey(ref)
+	key := fmt.Sprintf("labels:%s:%s:%d:%d", rk, acct.Login, page.Page, page.PerPage)
+	out, err := cacheDo(ctx, a.cache, key, ref.Host, rk, 0, cacheTTLRepo, func() (contract.LabelPage, error) {
+		return a.svc.ListRepoLabels(ctx, ref, acct, page)
+	})
 	return out, mapError(err, resourceRepo)
 }
 
@@ -106,15 +127,67 @@ func (a *GitHubAdapter) ListRepoMilestones(ctx context.Context, ref contract.Rep
 	return out, mapError(err, resourceRepo)
 }
 
+// GetRepoFileContent delegates to infra/github with longer caching for immutable commit SHAs.
+func (a *GitHubAdapter) GetRepoFileContent(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, gitRef, path string, maxBytes int) (contract.RepoFileContent, error) {
+	rk := repoCacheKey(ref)
+	ttl := cacheTTLPR
+	if isCommitSHA(gitRef) {
+		ttl = cacheTTLCommitSHA
+	}
+	key := fmt.Sprintf("file:%s:%s:%s:%s:%d", rk, acct.Login, gitRef, path, maxBytes)
+	out, err := cacheDo(ctx, a.cache, key, ref.Host, rk, 0, ttl, func() (contract.RepoFileContent, error) {
+		return a.svc.GetRepoFileContent(ctx, ref, acct, gitRef, path, maxBytes)
+	})
+	return out, mapError(err, resourceFile)
+}
+
+// ListRepoBranches delegates to infra/github with short-lived singleflight caching.
+func (a *GitHubAdapter) ListRepoBranches(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, query, cursor string, limit int) (contract.BranchPage, error) {
+	rk := repoCacheKey(ref)
+	key := fmt.Sprintf("branches:%s:%s:%s:%s:%d", rk, acct.Login, query, cursor, limit)
+	out, err := cacheDo(ctx, a.cache, key, ref.Host, rk, 0, cacheTTLRepo, func() (contract.BranchPage, error) {
+		return a.svc.ListRepoBranches(ctx, ref, acct, query, cursor, limit)
+	})
+	return out, mapError(err, resourceRepo)
+}
+
+// ListRepoReviewers delegates to infra/github.
+func (a *GitHubAdapter) ListRepoReviewers(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, prNumber int, query string, limit int) (contract.ReviewerCandidatePage, error) {
+	out, err := a.svc.ListRepoReviewers(ctx, ref, acct, prNumber, query, limit)
+	return out, mapError(err, resourceRepo)
+}
+
+// ListRepoMentionables delegates to infra/github.
+func (a *GitHubAdapter) ListRepoMentionables(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, query string, limit int) (contract.UserPage, error) {
+	out, err := a.svc.ListRepoMentionables(ctx, ref, acct, query, limit)
+	return out, mapError(err, resourceRepo)
+}
+
+// SearchRepoReferences delegates to infra/github.
+func (a *GitHubAdapter) SearchRepoReferences(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, query string, limit int) (contract.ReferenceCandidatePage, error) {
+	out, err := a.svc.SearchRepoReferences(ctx, ref, acct, query, limit)
+	return out, mapError(err, resourceRepo)
+}
+
 // ListPullRequests delegates to infra/github.
 func (a *GitHubAdapter) ListPullRequests(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, filter *contract.ListPRFilter) (contract.PullRequestPage, error) {
 	out, err := a.svc.ListPullRequests(ctx, ref, acct, filter)
 	return out, mapError(err, resourceRepo)
 }
 
-// GetPullRequest delegates to infra/github.
+// SearchPullRequests delegates to infra/github.
+func (a *GitHubAdapter) SearchPullRequests(ctx context.Context, acct contract.AccountSelector, input *contract.SearchPRInput) (contract.PullRequestPage, error) {
+	out, err := a.svc.SearchPullRequests(ctx, acct, input)
+	return out, mapError(err, resourceRepo)
+}
+
+// GetPullRequest delegates to infra/github with short-lived singleflight caching.
 func (a *GitHubAdapter) GetPullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error) {
-	out, err := a.svc.GetPullRequest(ctx, ref, acct, number)
+	rk := repoCacheKey(ref)
+	key := fmt.Sprintf("pr:%s:%s:%d", rk, acct.Login, number)
+	out, err := cacheDo(ctx, a.cache, key, ref.Host, rk, number, cacheTTLPR, func() (contract.PullRequest, error) {
+		return a.svc.GetPullRequest(ctx, ref, acct, number)
+	})
 	return out, mapError(err, resourcePR)
 }
 
@@ -136,9 +209,13 @@ func (a *GitHubAdapter) GetPRDiff(ctx context.Context, ref contract.RepoRef, acc
 	return out, mapError(err, resourcePR)
 }
 
-// ListPRChecks delegates to infra/github.
+// ListPRChecks delegates to infra/github with short singleflight caching.
 func (a *GitHubAdapter) ListPRChecks(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, headSHA string) (contract.PRChecksSummary, error) {
-	out, err := a.svc.ListPRChecks(ctx, ref, acct, number, headSHA)
+	rk := repoCacheKey(ref)
+	key := fmt.Sprintf("checks:%s:%s:%d:%s", rk, acct.Login, number, headSHA)
+	out, err := cacheDo(ctx, a.cache, key, ref.Host, rk, number, cacheTTLChecks, func() (contract.PRChecksSummary, error) {
+		return a.svc.ListPRChecks(ctx, ref, acct, number, headSHA)
+	})
 	return out, mapError(err, resourcePR)
 }
 
@@ -166,91 +243,197 @@ func (a *GitHubAdapter) ListPRComments(ctx context.Context, ref contract.RepoRef
 	return out, mapError(err, resourcePR)
 }
 
-// CreatePullRequest delegates to infra/github.
+// ListPRViewedFiles delegates to infra/github.
+func (a *GitHubAdapter) ListPRViewedFiles(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRViewedFilesPage, error) {
+	out, err := a.svc.ListPRViewedFiles(ctx, ref, acct, number, cursor, limit)
+	return out, mapError(err, resourcePR)
+}
+
+// ListPRTimeline delegates to infra/github.
+func (a *GitHubAdapter) ListPRTimeline(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, cursor string, limit int) (contract.PRTimelinePage, error) {
+	out, err := a.svc.ListPRTimeline(ctx, ref, acct, number, cursor, limit)
+	return out, mapError(err, resourcePR)
+}
+
+// CreatePullRequest delegates to infra/github and invalidates repo cache.
 func (a *GitHubAdapter) CreatePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, input *contract.CreatePRInput) (contract.PullRequest, error) {
 	out, err := a.svc.CreatePullRequest(ctx, ref, acct, input)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), out.Number)
+	}
 	return out, mapError(err, resourceRepo)
 }
 
-// UpdatePullRequest delegates to infra/github.
+// UpdatePullRequest delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) UpdatePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, patch contract.UpdatePRPatch) (contract.PullRequest, error) {
 	out, err := a.svc.UpdatePullRequest(ctx, ref, acct, number, patch)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// SetPullRequestDraft delegates to infra/github.
+// SetPullRequestDraft delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) SetPullRequestDraft(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, draft bool) (contract.PullRequest, error) {
 	out, err := a.svc.SetPullRequestDraft(ctx, ref, acct, number, draft)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// ClosePullRequest delegates to infra/github.
+// ClosePullRequest delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) ClosePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error) {
 	out, err := a.svc.ClosePullRequest(ctx, ref, acct, number)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// ReopenPullRequest delegates to infra/github.
+// ReopenPullRequest delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) ReopenPullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error) {
 	out, err := a.svc.ReopenPullRequest(ctx, ref, acct, number)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// MergePullRequest delegates to infra/github.
+// MergePullRequest delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) MergePullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, input contract.MergePRInput) (contract.MergePRResult, error) {
 	out, err := a.svc.MergePullRequest(ctx, ref, acct, number, input)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// SetPullRequestAutoMerge delegates to infra/github.
+// SetPullRequestAutoMerge delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) SetPullRequestAutoMerge(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, input contract.AutoMergeInput) (contract.PullRequest, error) {
 	out, err := a.svc.SetPullRequestAutoMerge(ctx, ref, acct, number, input)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// UpdatePullRequestBranch delegates to infra/github.
+// UpdatePullRequestBranch delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) UpdatePullRequestBranch(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, expectedHeadSHA string) error {
-	return mapError(a.svc.UpdatePullRequestBranch(ctx, ref, acct, number, expectedHeadSHA), resourcePR)
+	err := a.svc.UpdatePullRequestBranch(ctx, ref, acct, number, expectedHeadSHA)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
+	return mapError(err, resourcePR)
 }
 
-// SubmitPRReview delegates to infra/github.
+// SubmitPRReview delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) SubmitPRReview(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, input contract.SubmitReviewInput) (contract.PRReview, error) {
 	out, err := a.svc.SubmitPRReview(ctx, ref, acct, number, input)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
-// CreatePRComment delegates to infra/github.
+// CreatePRComment delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) CreatePRComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, body string) (contract.Comment, error) {
 	out, err := a.svc.CreatePRComment(ctx, ref, acct, number, body)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePR)
 }
 
 // UpdatePRComment delegates to infra/github.
 func (a *GitHubAdapter) UpdatePRComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentID int64, body string) (contract.Comment, error) {
 	out, err := a.svc.UpdatePRComment(ctx, ref, acct, commentID, body)
-	return out, mapError(err, resourcePR)
+	return out, mapError(err, resourceComment)
 }
 
 // DeletePRComment delegates to infra/github.
 func (a *GitHubAdapter) DeletePRComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentID int64) error {
-	return mapError(a.svc.DeletePRComment(ctx, ref, acct, commentID), resourcePR)
+	return mapError(a.svc.DeletePRComment(ctx, ref, acct, commentID), resourceComment)
 }
 
-// ReplyPRReviewThread delegates to infra/github.
+// ReplyPRReviewThread delegates to infra/github and invalidates PR cache.
 func (a *GitHubAdapter) ReplyPRReviewThread(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, threadNativeRef, body string) (contract.PRThreadComment, error) {
 	out, err := a.svc.ReplyPRReviewThread(ctx, ref, acct, number, threadNativeRef, body)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
 	return out, mapError(err, resourcePRThread)
 }
 
 // SetPRReviewThreadResolved delegates to infra/github.
 func (a *GitHubAdapter) SetPRReviewThreadResolved(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, threadNativeRef string, resolved bool) (contract.PRThread, error) {
 	out, err := a.svc.SetPRReviewThreadResolved(ctx, ref, acct, threadNativeRef, resolved)
+	if err == nil {
+		a.cache.invalidateHost(ref.Host)
+	}
 	return out, mapError(err, resourcePRThread)
 }
 
-// RerunPRChecks delegates to infra/github.
+// UpdatePRReviewComment delegates to infra/github.
+func (a *GitHubAdapter) UpdatePRReviewComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentNativeRef, body string) (contract.PRThreadComment, error) {
+	out, err := a.svc.UpdatePRReviewComment(ctx, ref, acct, commentNativeRef, body)
+	return out, mapError(err, resourceComment)
+}
+
+// DeletePRReviewComment delegates to infra/github.
+func (a *GitHubAdapter) DeletePRReviewComment(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, commentNativeRef string) error {
+	return mapError(a.svc.DeletePRReviewComment(ctx, ref, acct, commentNativeRef), resourceComment)
+}
+
+// SetPRFilesViewed delegates to infra/github.
+func (a *GitHubAdapter) SetPRFilesViewed(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, updates []contract.PRFileViewedUpdate) ([]contract.PRFileViewedState, error) {
+	out, err := a.svc.SetPRFilesViewed(ctx, ref, acct, number, updates)
+	return out, mapError(err, resourcePR)
+}
+
+// AddReaction delegates to infra/github.
+func (a *GitHubAdapter) AddReaction(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, subjectNativeRef string, content contract.ReactionContent) (contract.ReactionGroup, error) {
+	out, err := a.svc.AddReaction(ctx, ref, acct, subjectNativeRef, content)
+	if err == nil {
+		a.cache.invalidateHost(ref.Host)
+	}
+	return out, mapError(err, resourceComment)
+}
+
+// RemoveReaction delegates to infra/github.
+func (a *GitHubAdapter) RemoveReaction(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, subjectNativeRef string, content contract.ReactionContent) (contract.ReactionGroup, error) {
+	out, err := a.svc.RemoveReaction(ctx, ref, acct, subjectNativeRef, content)
+	if err == nil {
+		a.cache.invalidateHost(ref.Host)
+	}
+	return out, mapError(err, resourceComment)
+}
+
+// DeletePRBranch delegates to infra/github and invalidates PR cache.
+func (a *GitHubAdapter) DeletePRBranch(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int, expectedHeadSHA string) (contract.DeleteBranchResult, error) {
+	out, err := a.svc.DeletePRBranch(ctx, ref, acct, number, expectedHeadSHA)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
+	return out, mapError(err, resourcePR)
+}
+
+// RevertPullRequest delegates to infra/github and invalidates repo cache.
+func (a *GitHubAdapter) RevertPullRequest(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, number int) (contract.PullRequest, error) {
+	out, err := a.svc.RevertPullRequest(ctx, ref, acct, number)
+	if err == nil {
+		a.cache.invalidatePR(repoCacheKey(ref), number)
+	}
+	return out, mapError(err, resourcePR)
+}
+
+// RerunPRChecks delegates to infra/github and invalidates checks cache.
 func (a *GitHubAdapter) RerunPRChecks(ctx context.Context, ref contract.RepoRef, acct contract.AccountSelector, input contract.RerunChecksInput) error {
-	return mapError(a.svc.RerunPRChecks(ctx, ref, acct, input), resourcePR)
+	err := a.svc.RerunPRChecks(ctx, ref, acct, input)
+	if err == nil {
+		a.cache.invalidateHost(ref.Host)
+	}
+	return mapError(err, resourcePR)
 }
 
 // ListIssues delegates to infra/github.
@@ -329,6 +512,12 @@ func mapError(err error, kind resourceKind) error {
 		return wrapAPIError(contract.ErrPRHeadMismatch, apiErr.Message)
 	case "conflict":
 		return wrapAPIError(contract.ErrPRMergeConflict, apiErr.Message)
+	case "branch_not_deletable":
+		return wrapAPIError(contract.ErrBranchNotDeletable, apiErr.Message)
+	case "branch_head_moved":
+		return wrapAPIError(contract.ErrBranchHeadMoved, apiErr.Message)
+	case "feature_unsupported":
+		return wrapAPIError(contract.ErrFeatureUnsupported, apiErr.Message)
 	case "validation":
 		return wrapAPIError(contract.ErrInvalidInput, apiErr.Message)
 	default:
@@ -346,6 +535,10 @@ func notFoundErrorFor(kind resourceKind) error {
 		return contract.ErrPRThreadNotFound
 	case resourceIssue:
 		return contract.ErrIssueNotFound
+	case resourceFile:
+		return contract.ErrFileNotFound
+	case resourceComment:
+		return contract.ErrCommentNotFound
 	default:
 		return contract.ErrRepoNotFound
 	}

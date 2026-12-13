@@ -410,8 +410,8 @@ func parseGHAuthStatusJSON(raw string) ([]github.AuthAccount, error) {
 				host = h
 			}
 			status := strings.ToLower(strings.TrimSpace(acct.State))
-			if status == "success" {
-				status = "active"
+			if status == "success" || status == "active" {
+				status = "logged_in"
 			}
 			out = append(out, github.AuthAccount{
 				Host:        normalizeHost(host),
@@ -449,7 +449,7 @@ func parseGHAuthStatusText(raw string) []github.AuthAccount {
 					Host:   currentHost,
 					Login:  strings.TrimSpace(login),
 					Active: true,
-					Status: "active",
+					Status: "logged_in",
 				})
 			}
 		}

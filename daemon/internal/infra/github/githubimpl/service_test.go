@@ -174,7 +174,7 @@ esac
 	if len(status.Accounts) != 2 {
 		t.Fatalf("expected 2 accounts, got %+v", status.Accounts)
 	}
-	if status.Accounts[0].Host != "ghe.corp.com" || status.Accounts[1].Login != "octocat" || !status.Accounts[1].Active {
+	if status.Accounts[0].Host != "ghe.corp.com" || status.Accounts[1].Login != "octocat" || !status.Accounts[1].Active || status.Accounts[1].Status != "logged_in" {
 		t.Fatalf("unexpected sorted accounts: %+v", status.Accounts)
 	}
 
@@ -205,7 +205,7 @@ exit 0
 	if err != nil {
 		t.Fatalf("legacy GetAuthStatus: %v", err)
 	}
-	if len(legacyStatus.Accounts) != 1 || legacyStatus.Accounts[0].Login != "legacy-user" {
+	if len(legacyStatus.Accounts) != 1 || legacyStatus.Accounts[0].Login != "legacy-user" || legacyStatus.Accounts[0].Status != "logged_in" {
 		t.Fatalf("unexpected legacy accounts: %+v", legacyStatus.Accounts)
 	}
 }
@@ -489,13 +489,17 @@ func handleMockGraphQL(w http.ResponseWriter, r *http.Request, now string, resol
 		return
 	}
 	switch {
+	case strings.Contains(req.Query, "pullRequests(first: $first"):
+		writeHTTPf(w, `{"data":{"repository":{"pullRequests":{"totalCount":2,"pageInfo":{"endCursor":"CUR_PR_1","hasNextPage":true},"nodes":[{"id":"PR_node_42","number":42,"url":"https://github.com/org/app/pull/42","title":"Add GitHub infra","state":"OPEN","isDraft":false,"baseRefName":"main","headRefName":"codex/gh","headRefOid":"abc123","additions":10,"deletions":2,"changedFiles":3,"mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","reviewDecision":"APPROVED","createdAt":"%s","updatedAt":"%s","author":{"login":"octocat","name":"Octo Cat","__typename":"User"},"comments":{"totalCount":2},"labels":{"nodes":[{"name":"backend","color":"00ff00"}]},"assignees":{"nodes":[]},"reviewRequests":{"nodes":[]},"commits":{"nodes":[{"commit":{"statusCheckRollup":{"state":"SUCCESS"}}}]}}]}}}}`, now, now)
+	case strings.Contains(req.Query, "statusCheckRollup") && strings.Contains(req.Query, "contexts(first: 100"):
+		writeHTTP(w, `{"data":{"repository":{"pullRequest":{"headRefOid":"abc123","commits":{"nodes":[{"commit":{"statusCheckRollup":{"contexts":{"pageInfo":{"endCursor":"","hasNextPage":false},"nodes":[{"__typename":"CheckRun","id":"CR_1","databaseId":501,"name":"go-test","status":"COMPLETED","conclusion":"SUCCESS","isRequired":true,"checkSuite":{"databaseId":88,"workflowRun":{"databaseId":777,"workflow":{"name":"CI"}}}},{"__typename":"StatusContext","id":"CS_1","context":"lint","state":"FAILURE","targetUrl":"https://ci.example/1","description":"lint failed","isRequired":false}]}}}}]}}}}}`)
 	case strings.Contains(req.Query, "pullRequest(number: $number)") && strings.Contains(req.Query, "mergeStateStatus"):
-		writeHTTPf(w, `{"data":{"repository":{"pullRequest":{"id":"PR_node_42","number":42,"url":"https://github.com/org/app/pull/42","title":"Add GitHub infra","body":"details","state":"OPEN","isDraft":false,"baseRefName":"main","headRefName":"codex/gh","headRefOid":"abc123","additions":10,"deletions":2,"changedFiles":3,"mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","reviewDecision":"APPROVED","createdAt":"%s","updatedAt":"%s","author":{"login":"octocat","__typename":"User"},"comments":{"totalCount":2},"labels":{"nodes":[{"name":"backend","color":"00ff00"}]},"assignees":{"nodes":[]},"reviewRequests":{"nodes":[]},"reviewThreads":{"nodes":[{"isResolved":false},{"isResolved":true}]},"commits":{"nodes":[{"commit":{"statusCheckRollup":{"state":"SUCCESS"}}}]}}}}}`, now, now)
+		writeHTTPf(w, `{"data":{"repository":{"pullRequest":{"id":"PR_node_42","number":42,"url":"https://github.com/org/app/pull/42","title":"Add GitHub infra","body":"details","state":"OPEN","isDraft":false,"baseRefName":"main","headRefName":"codex/gh","headRefOid":"abc123","additions":10,"deletions":2,"changedFiles":3,"mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","reviewDecision":"APPROVED","viewerCanUpdate":true,"viewerDidAuthor":true,"viewerCanUpdateBranch":true,"createdAt":"%s","updatedAt":"%s","author":{"login":"octocat","name":"Octo Cat","__typename":"User"},"comments":{"totalCount":2},"labels":{"nodes":[{"name":"backend","color":"00ff00"}]},"assignees":{"nodes":[]},"reviewRequests":{"nodes":[]},"reviewThreads":{"nodes":[{"isResolved":false},{"isResolved":true}]},"commits":{"nodes":[{"commit":{"statusCheckRollup":{"state":"SUCCESS"}}}]}}}}}`, now, now)
 	case strings.Contains(req.Query, "reviewThreads(first: $limit"):
-		writeHTTPf(w, `{"data":{"repository":{"pullRequest":{"reviewThreads":{"totalCount":1,"pageInfo":{"endCursor":"CUR1","hasNextPage":false},"nodes":[{"id":"PRRT_1","path":"a.go","line":12,"diffSide":"RIGHT","isResolved":false,"isOutdated":false,"comments":{"nodes":[{"id":"PRRC_1","databaseId":101,"body":"nit","url":"https://github.com/org/app/pull/42#discussion_r101","createdAt":"%s","updatedAt":"%s","author":{"login":"rev","__typename":"User"}}]}}]}}}}}`, now, now)
+		writeHTTPf(w, `{"data":{"repository":{"pullRequest":{"reviewThreads":{"totalCount":1,"pageInfo":{"endCursor":"CUR1","hasNextPage":false},"nodes":[{"id":"PRRT_1","path":"a.go","line":12,"originalLine":11,"startLine":10,"startDiffSide":"RIGHT","diffSide":"RIGHT","isResolved":false,"isOutdated":false,"comments":{"nodes":[{"id":"PRRC_1","databaseId":101,"body":"nit","diffHunk":"@@ -10,3 +10,3 @@","commit":{"oid":"abc123"},"url":"https://github.com/org/app/pull/42#discussion_r101","createdAt":"%s","updatedAt":"%s","author":{"login":"rev","__typename":"User"}}]}}]}}}}}`, now, now)
 	case strings.Contains(req.Query, "resolveReviewThread"):
 		resolvedThread.Store(true)
-		writeHTTP(w, `{"data":{"resolveReviewThread":{"thread":{"id":"PRRT_1","path":"a.go","line":12,"diffSide":"RIGHT","isResolved":true,"isOutdated":false}}}}`)
+		writeHTTPf(w, `{"data":{"resolveReviewThread":{"thread":{"id":"PRRT_1","path":"a.go","line":12,"diffSide":"RIGHT","isResolved":true,"isOutdated":false,"comments":{"nodes":[{"id":"PRRC_1","databaseId":101,"body":"nit","url":"https://github.com/org/app/pull/42#discussion_r101","createdAt":"%s","updatedAt":"%s","author":{"login":"rev","__typename":"User"}}]}}}}}`, now, now)
 	default:
 		writeHTTP(w, `{"data":{}}`)
 	}
@@ -537,7 +541,6 @@ func newMockPRAndIssueServer(now string, deletedBranch, resolvedThread *atomic.B
 
 func TestPullRequestsAndIssuesRESTAndGraphQL(t *testing.T) {
 	t.Parallel()
-	ctx := t.Context()
 	now := time.Date(2026, 11, 26, 10, 0, 0, 0, time.UTC).Format(time.RFC3339)
 
 	var deletedBranch atomic.Bool
@@ -554,16 +557,28 @@ func TestPullRequestsAndIssuesRESTAndGraphQL(t *testing.T) {
 	ref := github.RepoRef{Host: "github.com", Owner: "org", Repo: "app"}
 	acct := github.AccountSelector{}
 
-	prPage, err := svc.ListPullRequests(ctx, ref, acct, &github.ListPRFilter{Status: "open", HeadBranch: "codex/gh"})
-	if err != nil || len(prPage.PullRequests) != 1 || !prPage.PageInfo.HasNextPage || prPage.PageInfo.NextPage != 2 {
+	verifyPullRequestsRESTAndGraphQL(t, svc, ref, acct, &deletedBranch, &resolvedThread)
+	verifyIssuesREST(t, svc, ref, acct)
+}
+
+func verifyPullRequestsRESTAndGraphQL(t *testing.T, svc *Service, ref github.RepoRef, acct github.AccountSelector, deletedBranch, resolvedThread *atomic.Bool) {
+	t.Helper()
+	ctx := t.Context()
+
+	prPage, err := svc.ListPullRequests(ctx, ref, acct, &github.ListPRFilter{Status: "open", HeadBranch: "codex/gh", IncludeStats: true})
+	if err != nil || len(prPage.PullRequests) != 1 || !prPage.PageInfo.HasNextPage || prPage.PageInfo.EndCursor != "CUR_PR_1" || prPage.PullRequests[0].ReviewStatus != github.ReviewStatusApproved {
 		t.Fatalf("ListPullRequests: (%+v, %v)", prPage, err)
+	}
+	restPage, err := svc.ListPullRequests(ctx, ref, acct, &github.ListPRFilter{Status: "open", Page: github.PageInput{Page: 2, PerPage: 30}})
+	if err != nil || len(restPage.PullRequests) != 1 || restPage.PageInfo.NextPage != 2 {
+		t.Fatalf("ListPullRequests REST fallback: (%+v, %v)", restPage, err)
 	}
 
 	pr, err := svc.GetPullRequest(ctx, ref, acct, 42)
 	if err != nil {
 		t.Fatalf("GetPullRequest: %v", err)
 	}
-	if pr.ChecksStatus != github.ChecksStatusPassed || pr.ReviewStatus != github.ReviewStatusApproved || pr.UnresolvedThreadCount != 1 || pr.Mergeability != github.MergeabilityMergeable {
+	if pr.ChecksStatus != github.ChecksStatusPassed || pr.ReviewStatus != github.ReviewStatusApproved || pr.UnresolvedThreadCount != 1 || pr.Mergeability != github.MergeabilityMergeable || !pr.ViewerCanUpdate {
 		t.Fatalf("unexpected GetPullRequest aggregation: %+v", pr)
 	}
 
@@ -571,23 +586,28 @@ func TestPullRequestsAndIssuesRESTAndGraphQL(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListPRChecks: %v", err)
 	}
-	if checks.ChecksStatus != github.ChecksStatusFailed || len(checks.Checks) != 2 {
-		t.Fatalf("expected aggregated failed checks with 2 items, got %+v", checks)
+	if checks.ChecksStatus != github.ChecksStatusFailed || len(checks.Checks) != 2 || checks.Checks[0].WorkflowRunID != 777 || !checks.Checks[0].IsRequired {
+		t.Fatalf("expected aggregated failed checks with 2 items and workflowRunId=777, got %+v", checks)
 	}
 
 	threads, err := svc.ListPRThreads(ctx, ref, acct, 42, "", 20)
-	if err != nil || len(threads.Threads) != 1 || threads.Threads[0].NativeRef != "PRRT_1" {
+	if err != nil || len(threads.Threads) != 1 || threads.Threads[0].NativeRef != "PRRT_1" || threads.Threads[0].OriginalLine != 11 || threads.Threads[0].DiffHunk == "" || threads.Threads[0].CommitID != "abc123" {
 		t.Fatalf("ListPRThreads: (%+v, %v)", threads, err)
 	}
 	resThread, err := svc.SetPRReviewThreadResolved(ctx, ref, acct, "PRRT_1", true)
-	if err != nil || !resThread.IsResolved || !resolvedThread.Load() {
-		t.Fatalf("SetPRReviewThreadResolved: (%+v, %v)", resThread, err)
+	if err != nil || !resThread.IsResolved || !resolvedThread.Load() || len(resThread.Comments) != 1 {
+		t.Fatalf("SetPRReviewThreadResolved must preserve comments: (%+v, %v)", resThread, err)
 	}
 
 	merged, err := svc.MergePullRequest(ctx, ref, acct, 42, github.MergePRInput{Method: github.MergeMethodSquash, DeleteBranch: true})
 	if err != nil || !merged.Merged || !deletedBranch.Load() {
 		t.Fatalf("MergePullRequest: (%+v, %v, deleted=%v)", merged, err, deletedBranch.Load())
 	}
+}
+
+func verifyIssuesREST(t *testing.T, svc *Service, ref github.RepoRef, acct github.AccountSelector) {
+	t.Helper()
+	ctx := t.Context()
 
 	issuePage, err := svc.ListIssues(ctx, ref, acct, &github.ListIssueFilter{Status: "open"})
 	if err != nil || len(issuePage.Issues) != 1 || issuePage.Issues[0].Number != 10 {

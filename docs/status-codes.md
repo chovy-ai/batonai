@@ -131,6 +131,11 @@
 | `211007` | `github_pr_thread_not_found`               | `daemon/internal/modules/github/contract`            | GitHub pull request review thread not found                          |
 | `211008` | `github_issue_not_found`                   | `daemon/internal/modules/github/contract`            | GitHub issue not found                                               |
 | `211009` | `github_permission_denied`                 | `daemon/internal/modules/github/contract`            | GitHub permission denied for requested operation                     |
+| `211010` | `github_file_not_found`                    | `daemon/internal/modules/github/contract`            | GitHub repository file not found                                     |
+| `211011` | `github_comment_not_found`                 | `daemon/internal/modules/github/contract`            | GitHub comment not found                                             |
+| `211012` | `github_branch_not_deletable`              | `daemon/internal/modules/github/contract`            | GitHub branch cannot be deleted                                      |
+| `211013` | `github_branch_head_moved`                 | `daemon/internal/modules/github/contract`            | GitHub branch head commit SHA has moved                              |
+| `211014` | `github_feature_unsupported`               | `daemon/internal/modules/github/contract`            | GitHub host does not support this operation                          |
 | `212001` | `im_platform_unsupported`                  | `daemon/internal/infra/im`                           | im platform is not supported                                         |
 | `212002` | `im_bot_not_running`                       | `daemon/internal/infra/im`                           | im bot is not running                                                |
 | `212003` | `im_credentials_invalid`                   | `daemon/internal/infra/im`                           | im bot credentials are invalid                                       |

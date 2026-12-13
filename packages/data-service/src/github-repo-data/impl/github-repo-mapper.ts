@@ -88,6 +88,11 @@ export function mapGitHubRepo(data: GetGitHubRepoData | undefined): GitHubRepo {
     isPrivate: repo.isPrivate,
     isArchived: repo.isArchived,
     htmlUrl: repo.htmlUrl,
+    mergeCommitAllowed: repo.mergeCommitAllowed,
+    squashMergeAllowed: repo.squashMergeAllowed,
+    rebaseMergeAllowed: repo.rebaseMergeAllowed,
+    autoMergeAllowed: repo.autoMergeAllowed,
+    viewerPermission: repo.viewerPermission || undefined,
     permissions: {
       admin: repo.permissions?.admin ?? false,
       maintain: repo.permissions?.maintain ?? false,
