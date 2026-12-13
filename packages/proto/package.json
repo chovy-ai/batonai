@@ -6,7 +6,7 @@
   "exports": {
     "./daemon/v1": "./src/batonai/daemon/v1/daemon_pb.ts",
     "./daemon/v1/stream": "./src/batonai/daemon/v1/stream_pb.ts",
-    "./server/v1": "./src/batonai/server/v1/server_pb.ts",
+    "./info/v1": "./src/batonai/info/v1/info_service_pb.ts",
     "./daemon/v1/agent": "./src/batonai/daemon/v1/agent_pb.ts",
     "./daemon/v1/agent-memory": "./src/batonai/daemon/v1/agent_memory_pb.ts",
     "./daemon/v1/delegation": "./src/batonai/daemon/v1/delegation_pb.ts",

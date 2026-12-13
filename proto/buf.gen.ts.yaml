@@ -1,8 +1,9 @@
 version: v2
-inputs:
-  - directory: .
-    paths: [batonai/daemon, batonai/server]
+# TypeScript messages; scripts/gen-proto.mjs passes the daemon and server domain paths and
+# excludes *_internal.proto, which the frontend must not see. include_imports also emits the
+# vendored google/api files those protos import (well-known types come from @bufbuild/protobuf).
 plugins:
   - local: protoc-gen-es
     out: ../packages/proto/src
     opt: target=ts
+    include_imports: true

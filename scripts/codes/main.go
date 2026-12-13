@@ -44,6 +44,8 @@ func run() error {
 	codes := map[int]string{}
 	reasons := map[string]string{}
 	reasonPattern := regexp.MustCompile(`^[a-z][a-z0-9]*(_[a-z0-9]+)*$`)
+	// Business modules of the daemon and of every cloud server service define codes only in their contract.
+	moduleSource := regexp.MustCompile(`^(daemon/internal/modules|server/internal/[^/]+/modules)/`)
 	var definitions []definition
 	for _, root := range []string{"shared", "daemon", "server", "sandboxes"} {
 		err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -54,7 +56,7 @@ func run() error {
 				if def.Code < 100000 || def.Code > 999999 || def.Code%1000 == 0 {
 					return fmt.Errorf("%s: invalid business code %d", at, def.Code)
 				}
-				if strings.HasPrefix(def.Source, "daemon/internal/modules/") && !strings.HasSuffix(def.Source, "/contract") && !strings.Contains(def.Source, "/contract/") {
+				if moduleSource.MatchString(def.Source) && !strings.HasSuffix(def.Source, "/contract") && !strings.Contains(def.Source, "/contract/") {
 					return fmt.Errorf("%s: module business codes must be defined under modules/<module>/contract, not %s", at, def.Source)
 				}
 				dirs := prefixes[strconv.Itoa(def.Code/1000)]

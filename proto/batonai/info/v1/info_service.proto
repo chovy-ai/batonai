@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package batonai.info.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/info/v1;infov1";
+
+// InfoService describes the running backend process. It is public and needs no credentials.
+service InfoService {
+  // GetInfo returns the version and start time of the core process that answered.
+  rpc GetInfo(GetInfoRequest) returns (GetInfoResponse) {
+    option (google.api.http) = {get: "/v1/info"};
+  }
+}
+
+message GetInfoRequest {}
+
+message GetInfoResponse {
+  ServerInfo info = 1;
+}
+
+message ServerInfo {
+  string version = 1;
+  google.protobuf.Timestamp started_at = 2;
+}

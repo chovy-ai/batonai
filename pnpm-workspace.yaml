@@ -18,4 +18,3 @@ onlyBuiltDependencies:
   - electron
 patchedDependencies:
   "@pierre/diffs@1.7.0-beta.4": patches/@pierre__diffs@1.7.0-beta.4.patch
-  storybook@10.6.7: patches/storybook@10.6.7.patch

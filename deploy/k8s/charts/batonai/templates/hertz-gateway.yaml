@@ -1,0 +1,129 @@
+{{- $fullName := include "batonai.fullname" . -}}
+{{- $coreAddress := .Values.hertzGateway.coreAddress | default (printf "%s-core.%s.svc.cluster.local:%d" $fullName .Release.Namespace (int .Values.core.port)) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullName }}-hertz-gateway
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 4 }}
+spec:
+  replicas: {{ .Values.hertzGateway.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "batonai.labels" . | nindent 8 }}
+        {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 8 }}
+      {{- with .Values.hertzGateway.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.hertzGateway.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gateway
+          image: {{ include "batonai.image" (dict "global" .Values.global "image" .Values.hertzGateway.image "appVersion" .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.hertzGateway.image.pullPolicy | default .Values.global.imagePullPolicy }}
+          args:
+            - {{ printf "--listen=:%d" (int .Values.hertzGateway.port) | quote }}
+            - {{ printf "--core-address=%s" $coreAddress | quote }}
+            - {{ printf "--max-body-bytes=%d" (int .Values.hertzGateway.maxBodyBytes) | quote }}
+            - {{ printf "--request-timeout=%s" .Values.hertzGateway.requestTimeout | quote }}
+            - {{ printf "--exit-wait=%s" .Values.hertzGateway.exitWait | quote }}
+            - {{ printf "--log-level=%s" .Values.hertzGateway.logLevel | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.hertzGateway.port }}
+              protocol: TCP
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sleep
+                  - {{ printf "%d" (int .Values.hertzGateway.preStopSleepSeconds) | quote }}
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          {{- with .Values.hertzGateway.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 20 }}
+                topologyKey: kubernetes.io/hostname
+      {{- with .Values.hertzGateway.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.hertzGateway.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullName }}-hertz-gateway
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.hertzGateway.servicePort }}
+      targetPort: http
+      protocol: TCP
+{{- if and .Values.hertzGateway.pdb.enabled (gt (int .Values.hertzGateway.replicaCount) 1) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullName }}-hertz-gateway
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.hertzGateway.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "batonai.selectorLabels" (dict "root" . "component" "hertz-gateway") | nindent 6 }}
+{{- end }}

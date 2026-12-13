@@ -27,6 +27,7 @@ exempt:
   # Generator output. Findings inside these paths are never reported.
   generated:
     - shared/gen
+    - server/gen
     - packages/proto
 
 # Development-only roots: files that tools load directly and production code never imports.

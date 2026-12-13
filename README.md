@@ -34,7 +34,7 @@ pnpm typecheck
 pnpm test
 pnpm test:boundaries        # 故意违规的 Go / TS import 必须被拒绝
 pnpm gen:proto
-pnpm breaking:proto        # 默认与 HEAD 中的 server/v1 proto 比较
+pnpm breaking:proto        # 云端 server 的公开 proto 与 HEAD 比较（PROTO_BASE 可换基准）
 pnpm build
 pnpm --filter @batonai/desktop dist
 ```

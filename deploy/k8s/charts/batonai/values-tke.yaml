@@ -1,0 +1,29 @@
+# Tencent Cloud TKE + TCR override template (HTTP over CLB public IP, no domain required yet).
+#
+# Replace <TCR_REGISTRY_PREFIX> with your actual TCR registry/namespace, for example:
+#   - TCR 个人版: ccr.ccs.tencentyun.com/<your-namespace>
+#   - TCR 企业版: <your-instance>.tencentcloudcr.com/<your-namespace>
+
+global:
+  imageRegistry: "ccr.ccs.tencentyun.com/batonai"
+  imageTag: "latest"
+  imagePullPolicy: Always
+  imagePullSecrets:
+    - name: tcr-secret
+
+gateway:
+  enabled: true
+  className: nginx
+  # Public IP mode: accept any Host header over HTTP until a domain is bound.
+  hostnames: []
+  tls:
+    enabled: false
+
+hertzGateway:
+  replicaCount: 2
+
+core:
+  replicaCount: 2
+
+networkPolicy:
+  enabled: true

@@ -1,3 +1,4 @@
+import { checkDependencyPatches } from './arch/dependency-patches.mjs';
 import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
@@ -9,6 +10,7 @@ function reject(rule, file, line, message) {
   errors++;
 }
 
+checkDependencyPatches(reject);
 checkLintSuppressions(reject);
 checkTypeScript(domainFiles(), reject);
 checkUi(reject);
