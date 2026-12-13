@@ -8,6 +8,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
 )
 
 // MaxEventsPush bounds the JSON of one events push; a larger batch is pushed as its seq range
@@ -49,6 +50,8 @@ type Publisher struct {
 	hub    stream.Hub
 	logger *slog.Logger
 }
+
+var _ conversation.Publisher = (*Publisher)(nil)
 
 // NewPublisher builds a stream-backed publisher.
 func NewPublisher(hub stream.Hub, logger *slog.Logger) *Publisher {

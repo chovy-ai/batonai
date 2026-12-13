@@ -1,21 +1,19 @@
-package sessions
+package conversation
 
 import (
 	"context"
 	"errors"
 	"fmt"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/turn"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 )
 
 // running is a read snapshot of a session's running turn and the native session it runs in.
 type running struct {
-	session db.Session
-	turn    db.Turn
-	native  db.NativeSession
+	session SessionRow
+	turn    TurnRow
+	native  NativeRow
 }
 
 // snapshot reads the turn when it is still running; ok is false for a missing session or a turn
@@ -23,23 +21,23 @@ type running struct {
 func (e *Engine) snapshot(ctx context.Context, sessionID, turnID string) (running, bool, error) {
 	var out running
 	ok := false
-	err := e.store.InReadTx(ctx, func(ctx context.Context) error {
-		q := db.New(e.store.DB(ctx))
+	err := e.tx.InReadTx(ctx, func(ctx context.Context) error {
+		var found bool
 		var err error
-		if out.session, err = q.GetSession(ctx, sessionID); missing(err) {
-			return nil
-		} else if err != nil {
+		if out.session, found, err = e.repo.Session(ctx, sessionID); err != nil {
 			return fmt.Errorf("read session: %w", err)
-		}
-		if out.turn, err = q.GetTurn(ctx, db.GetTurnParams{SessionID: sessionID, ID: turnID}); missing(err) {
+		} else if !found {
 			return nil
-		} else if err != nil {
+		}
+		if out.turn, found, err = e.repo.Turn(ctx, sessionID, turnID); err != nil {
 			return fmt.Errorf("read turn: %w", err)
-		}
-		if out.turn.Status != string(contract.TurnRunning) {
+		} else if !found {
 			return nil
 		}
-		if out.native, err = q.GetNativeSession(ctx, out.turn.NativeSessionID.String); err != nil {
+		if out.turn.Status != contract.TurnRunning {
+			return nil
+		}
+		if out.native, err = e.repo.Native(ctx, out.turn.NativeSessionID); err != nil {
 			return fmt.Errorf("read turn native session: %w", err)
 		}
 		ok = true
@@ -55,7 +53,7 @@ func (e *Engine) snapshot(ctx context.Context, sessionID, turnID string) (runnin
 // other failure ends the turn as failed with the failure's code.
 func (e *Engine) send(ctx context.Context, sessionID string, job *sendJob) error {
 	err := e.deliverTurn(ctx, sessionID, job)
-	if errors.Is(err, agentrun.ErrUnknownSession) {
+	if errors.Is(err, contract.ErrUnknownProviderSession) {
 		e.runtime.Forget(job.nativeID)
 		err = e.deliverTurn(ctx, sessionID, job)
 	}
@@ -71,15 +69,15 @@ func (e *Engine) deliverTurn(ctx context.Context, sessionID string, job *sendJob
 	if err != nil || !ok {
 		return err
 	}
-	if snap.turn.InterruptRequestedAt.Valid {
+	if snap.turn.InterruptRequestedAt != 0 {
 		return e.finish(ctx, sessionID, job.turnID, turn.Completion{Status: contract.TurnInterrupted, Failure: contract.ErrTurnInterrupted})
 	}
-	prefs := settingsOf(&snap.session)
+	prefs := snap.session.Settings
 	launch := job.launch
-	_, opened, err := e.runtime.Open(ctx, job.nativeID, &agentrun.Spec{
-		Provider: agentrun.Provider(snap.native.Provider), Cwd: snap.session.Cwd, Home: snap.native.Home.String,
+	_, opened, err := e.runtime.Open(ctx, job.nativeID, &contract.ProviderSpec{
+		Provider: snap.native.Provider, Cwd: snap.session.Cwd, Home: snap.native.Home,
 		Launch: &launch, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
-		NativeRef: snap.native.NativeRef.String,
+		NativeRef: snap.native.NativeRef,
 	}, e.sink(sessionID, job.nativeID))
 	if err != nil {
 		return fmt.Errorf("open native session: %w", err)
@@ -101,23 +99,23 @@ func (e *Engine) deliverTurn(ctx context.Context, sessionID string, job *sendJob
 
 // input builds the provider input: stored files as attachments, local paths, the settings of the
 // session and, when the item cleared a setting, the provider's default restored explicitly.
-func (e *Engine) input(ctx context.Context, job *sendJob, snap *running) (agentrun.Input, error) {
+func (e *Engine) input(ctx context.Context, job *sendJob, snap *running) (contract.ProviderInput, error) {
 	launch := job.launch
-	in := agentrun.Input{Text: job.text, Launch: &launch, Compact: job.compact, Queued: true}
+	in := contract.ProviderInput{Text: job.text, Launch: &launch, Compact: job.compact, Queued: true}
 	for _, ref := range job.files {
 		file, err := e.files.Get(ctx, ref.ID)
 		if err != nil {
 			return in, fmt.Errorf("read input file: %w", err)
 		}
-		in.Attachments = append(in.Attachments, agentrun.Attachment{Path: file.Path, MimeType: file.MimeType, Name: ref.Name})
+		in.Attachments = append(in.Attachments, contract.ProviderAttachment{Path: file.Path, MimeType: file.MimeType, Name: ref.Name})
 	}
 	for _, path := range job.paths {
-		in.Attachments = append(in.Attachments, agentrun.Attachment{Path: path.Path})
+		in.Attachments = append(in.Attachments, contract.ProviderAttachment{Path: path.Path})
 	}
-	prefs := settingsOf(&snap.session)
+	prefs := snap.session.Settings
 	run := turn.Run{Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, ServiceTier: prefs.ServiceTier}
 	if turn.NeedsDefaults(job.reset, prefs) {
-		provider := contract.Provider(snap.native.Provider)
+		provider := snap.native.Provider
 		models, err := e.runtime.Models(ctx, provider)
 		if err != nil {
 			return in, fmt.Errorf("read default provider settings: %w", err)
@@ -133,7 +131,7 @@ func (e *Engine) input(ctx context.Context, job *sendJob, snap *running) (agentr
 // afterSend delivers an interrupt requested while the send was in flight.
 func (e *Engine) afterSend(ctx context.Context, sessionID, turnID string) error {
 	snap, ok, err := e.snapshot(ctx, sessionID, turnID)
-	if err != nil || !ok || !snap.turn.InterruptRequestedAt.Valid {
+	if err != nil || !ok || snap.turn.InterruptRequestedAt == 0 {
 		return err
 	}
 	return e.stopTurn(ctx, sessionID, turnID)
@@ -188,19 +186,19 @@ func (e *Engine) finishInterrupt(ctx context.Context, sessionID, turnID string) 
 		}
 		return nil
 	}
-	if errors.Is(err, agentrun.ErrUnknownSession) {
+	if errors.Is(err, contract.ErrUnknownProviderSession) {
 		e.runtime.Forget(snap.native.ID)
 	}
 	return e.finish(ctx, sessionID, turnID, turn.Completion{Status: contract.TurnInterrupted, Failure: contract.ErrTurnInterrupted})
 }
 
 func noRunning(err error) bool {
-	return errors.Is(err, agentrun.ErrUnknownSession) || errors.Is(err, agentrun.ErrNoRunningTurn)
+	return errors.Is(err, contract.ErrUnknownProviderSession) || errors.Is(err, contract.ErrNoRunningTurn)
 }
 
 // sink binds provider events to the session and the native session they were opened for.
-func (e *Engine) sink(sessionID, nativeID string) agentrun.Sink {
-	return agentrun.SinkFunc(func(ctx context.Context, ev *agentrun.Event) error {
+func (e *Engine) sink(sessionID, nativeID string) Sink {
+	return func(ctx context.Context, ev *contract.ProviderEvent) error {
 		return e.OnEvent(ctx, sessionID, nativeID, ev)
-	})
+	}
 }

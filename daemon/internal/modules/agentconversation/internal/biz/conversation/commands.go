@@ -1,4 +1,4 @@
-package sessions
+package conversation
 
 import (
 	"context"
@@ -7,19 +7,17 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 )
 
 // GetQueue reads a session's queue and its queued submissions.
 func (e *Engine) GetQueue(ctx context.Context, id string) (contract.QueueContent, error) {
 	var out contract.QueueContent
-	err := e.store.InReadTx(ctx, func(ctx context.Context) error {
-		q := db.New(e.store.DB(ctx))
-		row, err := readSession(ctx, q, id)
+	err := e.tx.InReadTx(ctx, func(ctx context.Context) error {
+		row, err := e.readSession(ctx, id)
 		if err != nil {
 			return err
 		}
-		out, err = queueContent(ctx, q, &row)
+		out, err = e.queueContent(ctx, &row)
 		return err
 	})
 	if err != nil {
@@ -29,16 +27,12 @@ func (e *Engine) GetQueue(ctx context.Context, id string) (contract.QueueContent
 }
 
 // queueContent reads the queue of a session row in the caller's transaction.
-func queueContent(ctx context.Context, q *db.Queries, row *db.Session) (contract.QueueContent, error) {
-	state := queue.State{}
-	stored, err := q.GetQueue(ctx, row.ID)
-	switch {
-	case err == nil:
-		state = stateOf(&stored)
-	case !missing(err):
+func (e *Engine) queueContent(ctx context.Context, row *SessionRow) (contract.QueueContent, error) {
+	state, err := e.repo.Queue(ctx, row.ID)
+	if err != nil {
 		return contract.QueueContent{}, fmt.Errorf("read session queue: %w", err)
 	}
-	u := &unit{ctx: ctx, q: q, row: *row}
+	u := &unit{e: e, ctx: ctx, repo: e.repo, row: *row}
 	content, err := queue.New(&queueStore{u: u}, nil, nil, time.Time{}, state).Content(ctx)
 	if err != nil {
 		return contract.QueueContent{}, fmt.Errorf("list queued submissions: %w", err)
@@ -59,7 +53,7 @@ func (e *Engine) Submit(ctx context.Context, id string, input contract.SubmitInp
 	}
 	var out contract.SubmitResult
 	err = e.change(ctx, id, func(u *unit) error {
-		if err := checkReferences(u.ctx, u.q, &u.row, &item); err != nil {
+		if err := e.checkReferences(u.ctx, &u.row, &item); err != nil {
 			return err
 		}
 		q, err := u.queueOf()
@@ -217,7 +211,7 @@ func (e *Engine) UpdateQueue(ctx context.Context, id string, action *contract.Qu
 // refillQueues gives freed capacity to waiting queues, oldest submission first. A failing
 // session is logged and does not stop the others.
 func (e *Engine) refillQueues(ctx context.Context) error {
-	ids, err := db.New(e.store.DB(ctx)).WaitingQueues(ctx)
+	ids, err := e.repo.WaitingQueues(ctx)
 	if err != nil {
 		return fmt.Errorf("list queues waiting for capacity: %w", err)
 	}

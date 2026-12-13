@@ -1,4 +1,4 @@
-package sessions
+package conversation
 
 import (
 	"context"
@@ -7,11 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
 )
 
@@ -23,9 +20,9 @@ import (
 type unit struct {
 	e      *Engine
 	ctx    context.Context
-	q      *db.Queries
-	row    db.Session
-	saved  db.Session
+	repo   Repository
+	row    SessionRow
+	saved  SessionRow
 	now    time.Time
 	events []contract.Event
 
@@ -49,13 +46,12 @@ type job struct {
 // change runs fn in one write transaction for the session (joining the caller's transaction);
 // a missing session is contract.ErrNotFound.
 func (e *Engine) change(ctx context.Context, id string, fn func(*unit) error) error {
-	err := e.store.InTx(ctx, func(ctx context.Context) error {
-		q := db.New(e.store.DB(ctx))
-		row, err := readSession(ctx, q, id)
+	err := e.tx.InTx(ctx, func(ctx context.Context) error {
+		row, err := e.readSession(ctx, id)
 		if err != nil {
 			return err
 		}
-		u := &unit{e: e, ctx: ctx, q: q, row: row, saved: row, now: e.clock.Now()}
+		u := &unit{e: e, ctx: ctx, repo: e.repo, row: row, saved: row, now: e.clock.Now()}
 		if err := fn(u); err != nil {
 			return err
 		}
@@ -69,7 +65,7 @@ func (e *Engine) change(ctx context.Context, id string, fn func(*unit) error) er
 
 func (u *unit) id() string { return u.row.ID }
 
-func (u *unit) main() bool { return !u.row.ParentSessionID.Valid }
+func (u *unit) main() bool { return u.row.Main() }
 
 func (u *unit) ms() int64 { return u.now.UnixMilli() }
 
@@ -83,16 +79,12 @@ func (u *unit) emit(turnID, itemID, typ string, firstSeq int64, payload any) (co
 		return contract.Event{}, err
 	}
 	u.row.LastSeq++
-	row := db.InsertEventParams{
-		SessionID: u.row.ID, Seq: u.row.LastSeq, TurnID: null(turnID), ItemID: null(itemID),
-		Type: typ, Payload: text, CreatedAt: u.ms(),
-	}
-	if err := u.q.InsertEvent(u.ctx, row); err != nil {
-		return contract.Event{}, fmt.Errorf("append session event: %w", err)
-	}
 	event := contract.Event{
-		Seq: row.Seq, TurnID: turnID, ItemID: itemID, Type: typ, CreatedAt: u.now,
+		Seq: u.row.LastSeq, TurnID: turnID, ItemID: itemID, Type: typ, CreatedAt: u.now,
 		FirstSeq: firstSeq, Payload: json.RawMessage(text),
+	}
+	if err := u.repo.InsertEvent(u.ctx, u.id(), &event); err != nil {
+		return contract.Event{}, fmt.Errorf("append session event: %w", err)
 	}
 	u.events = append(u.events, event)
 	if affectsSummary(typ, payload) {
@@ -132,13 +124,13 @@ func (u *unit) later(what string, fn func(context.Context) error) {
 
 func (u *unit) finish(ctx context.Context) error {
 	if u.row != u.saved {
-		if err := saveSession(ctx, u.q, &u.row); err != nil {
-			return err
+		if err := u.repo.SaveSession(ctx, &u.row); err != nil {
+			return fmt.Errorf("save session: %w", err)
 		}
 	}
 	var summary *contract.Conversation
 	if u.summary && u.main() {
-		s, err := SummaryOf(ctx, u.q, &u.row)
+		s, err := u.e.summaryOf(ctx, &u.row)
 		if err != nil {
 			return err
 		}
@@ -147,10 +139,10 @@ func (u *unit) finish(ctx context.Context) error {
 	if u.titleTurn != "" && !u.opened {
 		if schedule := u.e.titleScheduler(); schedule != nil {
 			id := u.id()
-			u.after = append(u.after, func() { schedule(context.WithoutCancel(store.WithoutTx(ctx)), id) })
+			u.after = append(u.after, func() { schedule(u.e.detached(ctx), id) })
 		}
 	}
-	u.e.store.AfterCommit(ctx, u.committed(ctx, summary))
+	u.e.tx.AfterCommit(ctx, u.committed(ctx, summary))
 	return nil
 }
 
@@ -159,7 +151,7 @@ func (u *unit) committed(ctx context.Context, summary *contract.Conversation) fu
 	direct, jobs, after, refill, report := u.direct, u.jobs, u.after, u.refill, u.report
 	e := u.e
 	return func() {
-		post := context.WithoutCancel(store.WithoutTx(ctx))
+		post := e.detached(ctx)
 		if len(events) > 0 {
 			e.deltas.committed(id, events[len(events)-1].Seq)
 			e.publisher.Events(post, id, events)
@@ -192,8 +184,13 @@ func (u *unit) committed(ctx context.Context, summary *contract.Conversation) fu
 	}
 }
 
+// detached is the context of work after commit: no transaction and no cancellation.
+func (e *Engine) detached(ctx context.Context) context.Context {
+	return context.WithoutCancel(e.tx.WithoutTx(ctx))
+}
+
 func (e *Engine) runDirect(ctx context.Context, fn func(context.Context) error) error {
-	ctx, cancel := context.WithTimeout(ctx, runtime.CommandTimeout)
+	ctx, cancel := context.WithTimeout(ctx, CommandTimeout)
 	defer cancel()
 	return fn(ctx)
 }
@@ -206,22 +203,22 @@ func (e *Engine) scheduleRefill(ctx context.Context) {
 }
 
 // runningTurn reads the running turn; ok is false when none runs.
-func (u *unit) runningTurn() (db.Turn, bool, error) {
-	turn, err := u.q.RunningTurn(u.ctx, u.id())
-	if missing(err) {
-		return turn, false, nil
-	}
+func (u *unit) runningTurn() (TurnRow, bool, error) {
+	turn, ok, err := u.repo.RunningTurn(u.ctx, u.id())
 	if err != nil {
 		return turn, false, fmt.Errorf("read running turn: %w", err)
 	}
-	return turn, true, nil
+	return turn, ok, nil
 }
 
 // turnByID reads one turn of the session.
-func (u *unit) turnByID(id string) (db.Turn, error) {
-	turn, err := u.q.GetTurn(u.ctx, db.GetTurnParams{SessionID: u.id(), ID: id})
+func (u *unit) turnByID(id string) (TurnRow, error) {
+	turn, ok, err := u.repo.Turn(u.ctx, u.id(), id)
 	if err != nil {
 		return turn, fmt.Errorf("read turn %s: %w", id, err)
+	}
+	if !ok {
+		return turn, fmt.Errorf("read turn %s: turn does not exist", id)
 	}
 	return turn, nil
 }

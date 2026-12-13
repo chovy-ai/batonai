@@ -1,4 +1,4 @@
-package sessions
+package repository
 
 import (
 	"context"
@@ -19,6 +19,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/migrations"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
 	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
@@ -417,14 +418,15 @@ func (h *fakeHub) all() []published {
 }
 
 type harness struct {
-	t      *testing.T
-	store  *testStore
-	clock  *clock.Manual
-	agents *fakeAgents
-	files  *fakeFiles
-	jobs   *fakeJobs
-	hub    *fakeHub
-	engine *Engine
+	t       *testing.T
+	store   *testStore
+	clock   *clock.Manual
+	agents  *fakeAgents
+	files   *fakeFiles
+	jobs    *fakeJobs
+	hub     *fakeHub
+	runtime *runtime.Runtime
+	engine  *conversation.Engine
 }
 
 func newHarness(t *testing.T, maxRunning int) *harness {
@@ -435,10 +437,12 @@ func newHarness(t *testing.T, maxRunning int) *harness {
 		jobs: &fakeJobs{}, hub: &fakeHub{},
 	}
 	logger := slog.New(slog.DiscardHandler)
-	h.engine = New(&Deps{
-		Store: h.store, Clock: h.clock, IDs: idgen.UUIDv7{}, Runtime: runtime.New(h.agents, nil, nil, ""),
-		Publisher: runtime.NewPublisher(h.hub, logger), Files: h.files, Jobs: h.jobs, MaxRunningTurns: maxRunning,
-		Logger: logger,
+	repo := New(h.store)
+	h.runtime = runtime.New(h.agents, nil, nil, "")
+	h.engine = conversation.New(&conversation.Deps{
+		Tx: repo, Repo: repo, Clock: h.clock, IDs: idgen.UUIDv7{}, Runtime: h.runtime,
+		Publisher: runtime.NewPublisher(h.hub, logger), Files: runtime.NewFiles(h.files), Jobs: h.jobs,
+		MaxRunningTurns: maxRunning, Logger: logger,
 	})
 	return h
 }
@@ -447,10 +451,11 @@ func (h *harness) q() *db.Queries { return db.New(h.store.read) }
 
 func (h *harness) insertSession(parent, root string) string {
 	h.t.Helper()
-	id, err := h.engine.newID()
+	uuid, err := idgen.UUIDv7{}.New()
 	if err != nil {
 		h.t.Fatal(err)
 	}
+	id := uuid.String()
 	now := h.clock.Now().UnixMilli()
 	err = h.store.InTx(h.t.Context(), func(ctx context.Context) error {
 		return db.New(h.store.DB(ctx)).InsertSession(ctx, db.InsertSessionParams{
@@ -546,7 +551,7 @@ func (h *harness) eventTypes(id string) []string {
 func (h *harness) emit(id string, ev *agentrun.Event) error {
 	h.t.Helper()
 	native := h.session(id).ActiveNativeSessionID.String
-	handle, ok := h.engine.runtime.Handle(native)
+	handle, ok := h.runtime.Handle(native)
 	if !ok {
 		h.t.Fatalf("session %s has no open native session", id)
 	}

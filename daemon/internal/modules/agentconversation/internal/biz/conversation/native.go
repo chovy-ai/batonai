@@ -1,4 +1,4 @@
-package sessions
+package conversation
 
 import (
 	"context"
@@ -10,7 +10,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/session"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/turn"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 )
 
 // nativeChoice is the native session a new turn runs in; handoff is the provider-only history of
@@ -24,19 +23,16 @@ type nativeChoice struct {
 // retiring the active one when the provider changed), asking the creation hook for its Home.
 func (u *unit) chooseNative() (nativeChoice, error) {
 	var active *turn.Native
-	var row db.NativeSession
-	if u.row.ActiveNativeSessionID.Valid {
+	var row NativeRow
+	if u.row.ActiveNativeSessionID != "" {
 		var err error
-		row, err = u.q.GetNativeSession(u.ctx, u.row.ActiveNativeSessionID.String)
+		row, err = u.repo.Native(u.ctx, u.row.ActiveNativeSessionID)
 		if err != nil {
 			return nativeChoice{}, fmt.Errorf("read active native session: %w", err)
 		}
-		active = &turn.Native{
-			ID: row.ID, Provider: contract.Provider(row.Provider), Home: row.Home.String,
-			NativeRef: row.NativeRef.String, Status: row.Status,
-		}
+		active = &turn.Native{ID: row.ID, Provider: row.Provider, Home: row.Home, NativeRef: row.NativeRef, Status: row.Status}
 	}
-	choice := turn.ChooseNative(active, turn.Want{Provider: contract.Provider(u.row.Provider)})
+	choice := turn.ChooseNative(active, turn.Want{Provider: u.row.Provider})
 	if choice.Keep {
 		return nativeChoice{id: row.ID}, nil
 	}
@@ -51,7 +47,7 @@ func (u *unit) chooseNative() (nativeChoice, error) {
 	}
 	out := nativeChoice{id: id}
 	if choice.Handoff {
-		history, err := historyOf(u.ctx, u.q, u.id())
+		history, err := u.e.historyOf(u.ctx, u.id())
 		if err != nil {
 			return out, err
 		}
@@ -64,7 +60,7 @@ func (u *unit) chooseNative() (nativeChoice, error) {
 
 func (u *unit) openNative(reason string) (string, error) {
 	created, err := u.e.Creation(u.ctx, contract.CreationInput{
-		Kind: session.KindOf(u.row.ParentSessionID.String), AgentID: u.row.AgentID.String, Provider: contract.Provider(u.row.Provider),
+		Kind: session.KindOf(u.row.ParentSessionID), AgentID: u.row.AgentID, Provider: u.row.Provider,
 	})
 	if err != nil {
 		return "", err
@@ -73,35 +69,34 @@ func (u *unit) openNative(reason string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := u.q.InsertNativeSession(u.ctx, db.InsertNativeSessionParams{
-		ID: id, SessionID: u.id(), Provider: u.row.Provider, Home: null(created.Home), Reason: reason, CreatedAt: u.ms(),
-	}); err != nil {
+	native := NativeRow{ID: id, SessionID: u.id(), Provider: u.row.Provider, Home: created.Home, Reason: reason, CreatedAt: u.ms()}
+	if err := u.repo.InsertNative(u.ctx, &native); err != nil {
 		return "", fmt.Errorf("insert native session: %w", err)
 	}
-	u.row.ActiveNativeSessionID = null(id)
+	u.row.ActiveNativeSessionID = id
 	return id, nil
 }
 
 // retireNative retires a native session: its handle is closed after commit and the session's
 // open background tasks end.
-func (u *unit) retireNative(row *db.NativeSession) error {
-	if err := u.q.SaveNativeSession(u.ctx, db.SaveNativeSessionParams{NativeRef: row.NativeRef, Status: contract.NativeRetired, ID: row.ID}); err != nil {
+func (u *unit) retireNative(row *NativeRow) error {
+	if err := u.repo.SaveNative(u.ctx, row.ID, row.NativeRef, contract.NativeRetired); err != nil {
 		return fmt.Errorf("retire native session: %w", err)
 	}
-	id := row.ID
-	u.later("close retired native session", func(ctx context.Context) error { return u.e.runtime.Close(ctx, id) })
+	id, runtime := row.ID, u.e.runtime
+	u.later("close retired native session", func(ctx context.Context) error { return runtime.Close(ctx, id) })
 	return u.cancelBackgroundTasks()
 }
 
 // historyOf reads a session's bounded transcript tail: its user messages merged with completed
 // assistant_text items.
-func historyOf(ctx context.Context, q *db.Queries, sessionID string) (turn.History, error) {
+func (e *Engine) historyOf(ctx context.Context, sessionID string) (turn.History, error) {
 	page := int64(turn.HistoryMessageLimit + 1)
-	messages, err := q.RecentMessages(ctx, db.RecentMessagesParams{SessionID: sessionID, ThroughTurnSeq: math.MaxInt64, PageSize: page})
+	messages, err := e.repo.RecentMessages(ctx, sessionID, math.MaxInt64, page)
 	if err != nil {
 		return turn.History{}, fmt.Errorf("read history messages: %w", err)
 	}
-	replies, err := q.RecentAssistantTexts(ctx, db.RecentAssistantTextsParams{SessionID: sessionID, ThroughTurnSeq: math.MaxInt64, PageSize: page})
+	replies, err := e.repo.RecentAssistantTexts(ctx, sessionID, math.MaxInt64, page)
 	if err != nil {
 		return turn.History{}, fmt.Errorf("read history replies: %w", err)
 	}
@@ -122,22 +117,22 @@ func historyOf(ctx context.Context, q *db.Queries, sessionID string) (turn.Histo
 }
 
 // referencePrefix quotes the referenced main sessions (P28); a missing one is unavailable.
-func referencePrefix(ctx context.Context, q *db.Queries, references []contract.Reference) (string, error) {
+func (e *Engine) referencePrefix(ctx context.Context, references []contract.Reference) (string, error) {
 	ids := make([]string, 0, len(references))
 	for _, reference := range references {
 		ids = append(ids, reference.ID)
 	}
 	var referenced []turn.Referenced
 	for _, id := range turn.ReferenceTargets(ids) {
-		row, err := q.GetSession(ctx, id)
-		if missing(err) {
-			referenced = append(referenced, turn.Referenced{SessionID: id, Unavailable: true})
-			continue
-		}
+		row, ok, err := e.repo.Session(ctx, id)
 		if err != nil {
 			return "", fmt.Errorf("read referenced session: %w", err)
 		}
-		history, err := historyOf(ctx, q, id)
+		if !ok {
+			referenced = append(referenced, turn.Referenced{SessionID: id, Unavailable: true})
+			continue
+		}
+		history, err := e.historyOf(ctx, id)
 		if err != nil {
 			return "", err
 		}
@@ -151,7 +146,7 @@ func referencePrefix(ctx context.Context, q *db.Queries, references []contract.R
 }
 
 // checkReferences allows references only from a main session to other main sessions.
-func checkReferences(ctx context.Context, q *db.Queries, row *db.Session, item *contract.SubmitItem) error {
+func (e *Engine) checkReferences(ctx context.Context, row *SessionRow, item *contract.SubmitItem) error {
 	if len(item.References) == 0 {
 		return nil
 	}
@@ -159,15 +154,15 @@ func checkReferences(ctx context.Context, q *db.Queries, row *db.Session, item *
 	for _, reference := range item.References {
 		ids = append(ids, reference.ID)
 	}
-	rows, err := q.GetSessions(ctx, ids)
+	rows, err := e.repo.Sessions(ctx, ids)
 	if err != nil {
 		return fmt.Errorf("read referenced sessions: %w", err)
 	}
 	children := map[string]bool{}
 	for i := range rows {
-		children[rows[i].ID] = rows[i].ParentSessionID.Valid
+		children[rows[i].ID] = !rows[i].Main()
 	}
-	if err := queue.CheckReferenceScope(item, row.ParentSessionID.Valid, func(id string) bool { return children[id] }); err != nil {
+	if err := queue.CheckReferenceScope(item, !row.Main(), func(id string) bool { return children[id] }); err != nil {
 		return fmt.Errorf("check conversation references: %w", err)
 	}
 	return nil

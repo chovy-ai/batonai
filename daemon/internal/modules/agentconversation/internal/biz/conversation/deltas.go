@@ -1,4 +1,4 @@
-package sessions
+package conversation
 
 import (
 	"context"
@@ -9,9 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 )
 
 // FlushDelay is how long streamed text is coalesced in memory before its item snapshot is
@@ -36,7 +34,7 @@ type deltaState struct {
 type pendingDelta struct {
 	nativeID string
 	itemID   string
-	field    agentrun.DeltaField
+	field    contract.DeltaField
 	text     strings.Builder
 }
 
@@ -62,7 +60,7 @@ func (d *deltas) lock(sessionID string) func() {
 
 // add appends streamed text; it returns the last committed seq and whether a flush must be
 // scheduled.
-func (d *deltas) add(sessionID, nativeID string, delta *agentrun.Delta) (int64, bool) {
+func (d *deltas) add(sessionID, nativeID string, delta *contract.ProviderDelta) (int64, bool) {
 	state := d.state(sessionID)
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -103,11 +101,11 @@ func (e *Engine) Forget(sessionID string) {
 }
 
 // delta buffers streamed text, pushes it live without a seq and schedules the flush.
-func (e *Engine) delta(ctx context.Context, sessionID, nativeID string, delta *agentrun.Delta) error {
+func (e *Engine) delta(ctx context.Context, sessionID, nativeID string, delta *contract.ProviderDelta) error {
 	if delta == nil || delta.ID == "" {
 		return errors.New("missing agent item delta")
 	}
-	if delta.Field != agentrun.DeltaText && delta.Field != agentrun.DeltaOutput {
+	if delta.Field != contract.DeltaText && delta.Field != contract.DeltaOutput {
 		return fmt.Errorf("unsupported agent delta field %q", delta.Field)
 	}
 	afterSeq, schedule := e.deltas.add(sessionID, nativeID, delta)
@@ -138,22 +136,22 @@ func (e *Engine) flushDeltas(ctx context.Context, sessionID string) error {
 // was never started, is dropped.
 func (u *unit) flushDeltas() error {
 	for _, p := range u.e.deltas.take(u.id()) {
-		if p.nativeID != u.row.ActiveNativeSessionID.String {
+		if p.nativeID != u.row.ActiveNativeSessionID {
 			continue
 		}
-		row, err := u.q.GetItem(u.ctx, db.GetItemParams{SessionID: u.id(), ItemID: p.itemID})
-		if missing(err) {
-			u.e.logger.WarnContext(u.ctx, "drop delta of an unknown item", "session_id", u.id(), "item_id", p.itemID)
-			continue
-		}
+		row, ok, err := u.repo.Item(u.ctx, u.id(), p.itemID)
 		if err != nil {
 			return fmt.Errorf("read streamed item: %w", err)
+		}
+		if !ok {
+			u.e.logger.WarnContext(u.ctx, "drop delta of an unknown item", "session_id", u.id(), "item_id", p.itemID)
+			continue
 		}
 		var item contract.Item
 		if err := json.Unmarshal([]byte(row.Payload), &item); err != nil {
 			return fmt.Errorf("decode streamed item: %w", err)
 		}
-		if p.field == agentrun.DeltaText {
+		if p.field == contract.DeltaText {
 			text := ""
 			if item.Text != nil {
 				text = *item.Text

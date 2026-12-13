@@ -1,16 +1,17 @@
-// Package sessions is the module's session engine: the per-session unit of work (one write
+// Package conversation is the module's session engine: the use-case orchestration over the pure
+// session, queue, turn and interaction packages. It owns the per-session unit of work (one write
 // transaction that allocates event seqs and, after commit, publishes, notifies observers and runs
 // provider work), the queue host that opens turns, the send job, provider event ingestion,
-// interrupts, steering and interaction answers. Business rules come from the pure internal/biz
-// packages; this package binds them to the persistence queries, filestore and the runtime ACL.
+// interrupts, steering and interaction answers. Storage, the provider runtime, files, jobs and
+// pushes are interfaces implemented in internal/data.
 //
 // Provider IO never runs inside a write transaction. Work that needs the provider after commit is
 // either delivered directly (interrupts and answers, whose errors the command returns when it owns
-// the transaction) or queued on asyncjobqueue key "session/<id>" (sends, deferred interrupt
-// completion, handle closes), which serializes it per session. Freed capacity is refilled on key
+// the transaction) or queued on the job key "session/<id>" (sends, deferred interrupt completion,
+// handle closes), which serializes it per session. Freed capacity is refilled on key
 // "queue-capacity". All methods are safe for concurrent use; hook registration happens at
 // composition time.
-package sessions
+package conversation
 
 import (
 	"context"
@@ -19,11 +20,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
@@ -37,26 +34,28 @@ const (
 
 // Deps are the engine's collaborators. MaxRunningTurns is agents.max_running_turns.
 type Deps struct {
-	Store           store.Store
+	Tx              Transaction
+	Repo            Repository
 	Clock           clock.Clock
 	IDs             idgen.Generator
-	Runtime         *runtime.Runtime
-	Publisher       *runtime.Publisher
-	Files           filestore.Service
-	Jobs            asyncjobqueue.Service
+	Runtime         Runtime
+	Publisher       Publisher
+	Files           Files
+	Jobs            Jobs
 	MaxRunningTurns int
 	Logger          *slog.Logger
 }
 
 // Engine owns session writes and provider event ingestion.
 type Engine struct {
-	store      store.Store
+	tx         Transaction
+	repo       Repository
 	clock      clock.Clock
 	ids        idgen.Generator
-	runtime    *runtime.Runtime
-	publisher  *runtime.Publisher
-	files      filestore.Service
-	jobs       asyncjobqueue.Service
+	runtime    Runtime
+	publisher  Publisher
+	files      Files
+	jobs       Jobs
 	maxRunning int
 	logger     *slog.Logger
 	deltas     *deltas
@@ -72,8 +71,8 @@ type Engine struct {
 // New builds the engine without IO.
 func New(deps *Deps) *Engine {
 	return &Engine{
-		store: deps.Store, clock: deps.Clock, ids: deps.IDs, runtime: deps.Runtime, publisher: deps.Publisher,
-		files: deps.Files, jobs: deps.Jobs, maxRunning: deps.MaxRunningTurns,
+		tx: deps.Tx, repo: deps.Repo, clock: deps.Clock, ids: deps.IDs, runtime: deps.Runtime,
+		publisher: deps.Publisher, files: deps.Files, jobs: deps.Jobs, maxRunning: deps.MaxRunningTurns,
 		logger: deps.Logger.With("module", "agentconversation"), deltas: newDeltas(),
 		sources: map[contract.TurnSlot]contract.TurnSource{},
 	}

@@ -1,4 +1,4 @@
-package sessions
+package conversation
 
 import (
 	"context"
@@ -11,7 +11,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/session"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/turn"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 )
 
 // sendJob is the provider delivery of an opened turn, run after commit on the session's job key.
@@ -35,11 +34,11 @@ func (u *unit) open(row *queue.Row, trigger contract.TurnTrigger) (contract.Turn
 	if err := json.Unmarshal([]byte(row.Item), &item); err != nil {
 		return contract.Turn{}, false, fmt.Errorf("decode queued item: %w", err)
 	}
-	seq, err := u.q.NextTurnSeq(u.ctx, u.id())
+	seq, err := u.repo.NextTurnSeq(u.ctx, u.id())
 	if err != nil {
 		return contract.Turn{}, false, fmt.Errorf("allocate turn seq: %w", err)
 	}
-	current, err := SessionOf(u.ctx, u.q, &u.row)
+	current, err := u.e.sessionOf(u.ctx, &u.row)
 	if err != nil {
 		return contract.Turn{}, false, err
 	}
@@ -81,11 +80,11 @@ func (u *unit) open(row *queue.Row, trigger contract.TurnTrigger) (contract.Turn
 		launch: prepared.Launch, reset: prepared.Reset,
 	}
 	u.later("send turn", func(ctx context.Context) error { return u.e.send(ctx, id, job) })
-	return TurnOf(&t), true, nil
+	return t.Resource(), true, nil
 }
 
 func (u *unit) applySettings(prepared *turn.Prepared) error {
-	setSettings(&u.row, prepared.Settings)
+	u.row.Settings = prepared.Settings
 	if prepared.Event == nil {
 		return nil
 	}
@@ -94,18 +93,18 @@ func (u *unit) applySettings(prepared *turn.Prepared) error {
 }
 
 // startTurn chooses the native session and inserts the running turn.
-func (u *unit) startTurn(seq int64) (db.Turn, nativeChoice, error) {
+func (u *unit) startTurn(seq int64) (TurnRow, nativeChoice, error) {
 	native, err := u.chooseNative()
 	if err != nil {
-		return db.Turn{}, native, err
+		return TurnRow{}, native, err
 	}
 	id, err := u.e.newID()
 	if err != nil {
-		return db.Turn{}, native, err
+		return TurnRow{}, native, err
 	}
-	t := db.Turn{ID: id, SessionID: u.id(), Seq: seq, NativeSessionID: null(native.id), Status: string(contract.TurnRunning), StartedAt: u.ms()}
-	if err := u.q.InsertTurn(u.ctx, db.InsertTurnParams{ID: id, SessionID: u.id(), Seq: seq, NativeSessionID: t.NativeSessionID, StartedAt: t.StartedAt}); err != nil {
-		return db.Turn{}, native, fmt.Errorf("insert turn: %w", err)
+	t := TurnRow{ID: id, SessionID: u.id(), Seq: seq, NativeSessionID: native.id, Status: contract.TurnRunning, StartedAt: u.ms()}
+	if err := u.repo.InsertTurn(u.ctx, &t); err != nil {
+		return TurnRow{}, native, fmt.Errorf("insert turn: %w", err)
 	}
 	u.setRunning(id)
 	u.opened = true
@@ -115,7 +114,7 @@ func (u *unit) startTurn(seq int64) (db.Turn, nativeChoice, error) {
 // providerText is the turn's provider input: the reference prefix, the user's text, then the
 // handoff of a replacing native session and the sources' and submission's context.
 func (u *unit) providerText(item *contract.SubmitItem, native *nativeChoice, sourceContext string) (string, error) {
-	prefix, err := referencePrefix(u.ctx, u.q, item.References)
+	prefix, err := u.e.referencePrefix(u.ctx, item.References)
 	if err != nil {
 		return "", err
 	}
@@ -128,9 +127,8 @@ func (u *unit) providerText(item *contract.SubmitItem, native *nativeChoice, sou
 
 // started emits turn.started, cancels pending detached interactions and, on a main session,
 // records the send time and the initial title of turn 1.
-func (u *unit) started(t *db.Turn, item *contract.SubmitItem) error {
-	resource := TurnOf(t)
-	if _, err := u.emit(t.ID, "", contract.EventTurnStarted, 0, resource); err != nil {
+func (u *unit) started(t *TurnRow, item *contract.SubmitItem) error {
+	if _, err := u.emit(t.ID, "", contract.EventTurnStarted, 0, t.Resource()); err != nil {
 		return err
 	}
 	if err := u.cancelPending("", true); err != nil {
@@ -151,7 +149,7 @@ func (u *unit) started(t *db.Turn, item *contract.SubmitItem) error {
 
 // saveMessage inserts a user message of the turn and emits message.created; the message's seq is
 // the event's.
-func (u *unit) saveMessage(t *db.Turn, submissionID string, item *contract.SubmitItem, steered bool) (contract.Message, error) {
+func (u *unit) saveMessage(t *TurnRow, submissionID string, item *contract.SubmitItem, steered bool) (contract.Message, error) {
 	id, err := u.e.newID()
 	if err != nil {
 		return contract.Message{}, err
@@ -163,26 +161,12 @@ func (u *unit) saveMessage(t *db.Turn, submissionID string, item *contract.Submi
 	if paths == nil {
 		paths = []contract.PathRef{}
 	}
-	encodedPaths, err := encode(paths)
-	if err != nil {
-		return contract.Message{}, err
-	}
 	message := contract.Message{
 		ID: id, TurnID: t.ID, Seq: u.nextSeq(), SubmissionID: submissionID, Kind: item.Kind, Text: item.Text,
 		Files: files, Paths: paths, Steered: steered, CreatedAt: u.now,
 	}
-	if err := u.q.InsertMessage(u.ctx, db.InsertMessageParams{
-		ID: id, SessionID: u.id(), TurnID: t.ID, Kind: item.Kind, Text: item.Text, Paths: encodedPaths,
-		Steered: flag(steered), SubmissionID: null(submissionID), Seq: message.Seq, CreatedAt: u.ms(),
-	}); err != nil {
+	if err := u.repo.InsertMessage(u.ctx, u.id(), &message); err != nil {
 		return contract.Message{}, fmt.Errorf("insert message: %w", err)
-	}
-	for position, file := range files {
-		if err := u.q.InsertMessageFile(u.ctx, db.InsertMessageFileParams{
-			MessageID: id, FileID: file.ID, Name: file.Name, Position: int64(position),
-		}); err != nil {
-			return contract.Message{}, fmt.Errorf("insert message file: %w", err)
-		}
 	}
 	_, err = u.emit(t.ID, "", contract.EventMessageCreated, 0, message)
 	return message, err
@@ -191,13 +175,9 @@ func (u *unit) saveMessage(t *db.Turn, submissionID string, item *contract.Submi
 // cancelPending cancels pending interactions: those of turnID that are not detached when a turn
 // ends, or every detached one when a new turn opens.
 func (u *unit) cancelPending(turnID string, detached bool) error {
-	rows, err := u.q.PendingInteractions(u.ctx, u.id())
+	records, err := u.repo.PendingInteractions(u.ctx, u.id())
 	if err != nil {
 		return fmt.Errorf("read pending interactions: %w", err)
-	}
-	records := make([]interaction.Record, 0, len(rows))
-	for i := range rows {
-		records = append(records, RecordOf(&rows[i]))
 	}
 	cancellable := interaction.Cancellable(records, turnID, detached)
 	for i := range cancellable {
@@ -212,8 +192,8 @@ func (u *unit) cancelPending(turnID string, detached bool) error {
 
 // resolved saves a resolved interaction and emits interaction.resolved.
 func (u *unit) resolved(record *interaction.Record) error {
-	if err := saveRecord(u.ctx, u.q, u.id(), record); err != nil {
-		return err
+	if err := u.repo.SaveInteraction(u.ctx, u.id(), record); err != nil {
+		return fmt.Errorf("save interaction: %w", err)
 	}
 	resource := record.Resource()
 	_, err := u.emit(record.TurnID, "", contract.EventInteractionResolved, 0, &resource)

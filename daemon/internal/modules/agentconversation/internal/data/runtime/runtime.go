@@ -1,11 +1,12 @@
-// Package runtime adapts infra/agentrun, credential, httpserver and stream for agentconversation.
+// Package runtime adapts infra/agentrun, credential, httpserver, stream and filestore to the
+// conversation engine's Runtime, Publisher and Files interfaces.
 //
 // Runtime keeps the only in-memory state of the module: the agentrun handle of every open native
 // session (native_session_id → handle). Provider calls are addressed by native session; a missing
 // handle fails with agentrun.ErrUnknownSession, so callers treat "never opened", "forgotten" and
 // "closed by agentrun" alike. Every provider call refuses to run inside a store write transaction
-// (store.ErrInWriteTx). Publisher pushes committed changes to stream subscribers. Both types are
-// safe for concurrent use.
+// (store.ErrInWriteTx). Publisher pushes committed changes to stream subscribers; Files stores and
+// retains session files under owner "session/<id>". All three types are safe for concurrent use.
 package runtime
 
 import (
@@ -13,17 +14,14 @@ import (
 	"errors"
 	"fmt"
 	"sync"
-	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/turn"
 )
-
-// CommandTimeout bounds one provider command issued after commit.
-const CommandTimeout = 10 * time.Second
 
 // Runtime drives agentrun by native session and owns the handle map.
 type Runtime struct {
@@ -35,6 +33,8 @@ type Runtime struct {
 	mu      sync.Mutex
 	handles map[string]string
 }
+
+var _ conversation.Runtime = (*Runtime)(nil)
 
 // New builds the adapter without IO. credentials, listener and executable may be nil or empty
 // when no daemon-owned tool server is launched (tests).
@@ -75,14 +75,14 @@ func (r *Runtime) Handle(nativeID string) (string, bool) {
 
 // Open returns the native session's handle, starting it with spec and sink when none is open.
 // opened reports a new handle.
-func (r *Runtime) Open(ctx context.Context, nativeID string, spec *agentrun.Spec, sink agentrun.Sink) (handle string, opened bool, err error) {
+func (r *Runtime) Open(ctx context.Context, nativeID string, spec *agentrun.Spec, sink conversation.Sink) (handle string, opened bool, err error) {
 	if store.InWriteTx(ctx) {
 		return "", false, fmt.Errorf("open provider session: %w", store.ErrInWriteTx)
 	}
 	if handle, ok := r.Handle(nativeID); ok {
 		return handle, false, nil
 	}
-	handle, err = r.agents.Start(ctx, spec, sink)
+	handle, err = r.agents.Start(ctx, spec, agentrun.SinkFunc(sink))
 	if err != nil {
 		return "", false, fmt.Errorf("start provider session: %w", err)
 	}
@@ -191,7 +191,7 @@ func (r *Runtime) call(ctx context.Context, nativeID, what string, fn func(handl
 }
 
 func (r *Runtime) closeHandle(ctx context.Context, handle string) error {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), CommandTimeout)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), conversation.CommandTimeout)
 	defer cancel()
 	if err := r.agents.Close(ctx, handle); err != nil && !errors.Is(err, agentrun.ErrUnknownSession) {
 		return fmt.Errorf("close provider session: %w", err)

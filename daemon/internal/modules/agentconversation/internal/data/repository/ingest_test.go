@@ -1,4 +1,4 @@
-package sessions
+package repository
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
 	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
 )
 
@@ -77,7 +78,7 @@ func TestDeltasCoalesceAndFlush(t *testing.T) {
 	if h.deltaPushes() != 2 || len(h.eventTypes(id)) != before {
 		t.Fatalf("deltas: %d live pushes, events %v", h.deltaPushes(), h.eventTypes(id))
 	}
-	h.clock.Advance(FlushDelay)
+	h.clock.Advance(conversation.FlushDelay)
 	h.drain()
 	if got := h.item(id, "a1"); got.Text == nil || *got.Text != "Hello" {
 		t.Fatalf("flushed item = %+v", got)
@@ -95,7 +96,7 @@ func TestDeltasCoalesceAndFlush(t *testing.T) {
 	if got := h.eventTypes(id); !slices.Equal(got[before:], []string{contract.EventItemUpdated, contract.EventItemUpdated, contract.EventItemCompleted}) {
 		t.Fatalf("pending delta not flushed before completion: %v", got[before:])
 	}
-	h.clock.Advance(FlushDelay)
+	h.clock.Advance(conversation.FlushDelay)
 	h.drain()
 	if got := h.eventTypes(id); got[len(got)-1] != contract.EventItemCompleted {
 		t.Fatalf("a flush ran after completion: %v", got)
@@ -126,7 +127,7 @@ func TestSessionFailureRecoversWithHandoff(t *testing.T) {
 	if native, err := h.q().GetNativeSession(t.Context(), lost); err != nil || native.Status != contract.NativeRetired {
 		t.Fatalf("lost native session = %+v, %v", native, err)
 	}
-	if _, ok := h.engine.runtime.Handle(lost); ok {
+	if _, ok := h.runtime.Handle(lost); ok {
 		t.Fatal("the failed handle is still open")
 	}
 	if err := h.engine.ResumeQueue(t.Context(), id); err != nil {
@@ -157,7 +158,7 @@ func TestCallbackFailureFailsTurn(t *testing.T) {
 	if got := h.turn(id, running); got.Status != string(contract.TurnFailed) {
 		t.Fatalf("turn after a callback failure = %+v", got)
 	}
-	if _, ok := h.engine.runtime.Handle(h.session(id).ActiveNativeSessionID.String); ok {
+	if _, ok := h.runtime.Handle(h.session(id).ActiveNativeSessionID.String); ok {
 		t.Fatal("the handle survived a callback failure")
 	}
 }

@@ -1,4 +1,4 @@
-package sessions
+package conversation
 
 import (
 	"bytes"
@@ -6,13 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/interaction"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/turn"
-	db "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/safego"
 )
 
@@ -22,8 +18,8 @@ const MaxImageBytes = 25 * 1024 * 1024
 // OnEvent records one provider event of a native session in one transaction. Events of a native
 // session that is no longer the active one are dropped; so are events of a deleted session.
 // Streamed text is buffered (see FlushDelay). Images are stored before the transaction. A failure
-// or panic runs recoverCallback and is returned, so agentrun closes the provider session.
-func (e *Engine) OnEvent(ctx context.Context, sessionID, nativeID string, ev *agentrun.Event) (err error) {
+// or panic runs recoverCallback and is returned, so the provider session is closed.
+func (e *Engine) OnEvent(ctx context.Context, sessionID, nativeID string, ev *contract.ProviderEvent) (err error) {
 	unlock := e.deltas.lock(sessionID)
 	defer unlock()
 	defer func() {
@@ -34,7 +30,7 @@ func (e *Engine) OnEvent(ctx context.Context, sessionID, nativeID string, ev *ag
 			err = errors.Join(err, e.recoverCallback(ctx, sessionID, nativeID, err))
 		}
 	}()
-	if ev.Type == agentrun.EventItemDelta {
+	if ev.Type == contract.ProviderItemDelta {
 		return e.delta(ctx, sessionID, nativeID, ev.Delta)
 	}
 	item, err := e.storeImage(ctx, ev.Item)
@@ -42,7 +38,7 @@ func (e *Engine) OnEvent(ctx context.Context, sessionID, nativeID string, ev *ag
 		return err
 	}
 	err = e.change(ctx, sessionID, func(u *unit) error {
-		if u.row.ActiveNativeSessionID.String != nativeID {
+		if u.row.ActiveNativeSessionID != nativeID {
 			e.logger.WarnContext(ctx, "drop event of an inactive native session", "session_id", sessionID, "native_session_id", nativeID, "type", ev.Type)
 			return nil
 		}
@@ -60,11 +56,11 @@ func (e *Engine) OnEvent(ctx context.Context, sessionID, nativeID string, ev *ag
 
 // storeImage stores in-memory image bytes as a file named after the item, outside any
 // transaction, and returns the item with its file ID.
-func (e *Engine) storeImage(ctx context.Context, item *agentrun.Item) (*agentrun.Item, error) {
+func (e *Engine) storeImage(ctx context.Context, item *contract.Item) (*contract.Item, error) {
 	if item == nil || len(item.ImageData) == 0 {
 		return item, nil
 	}
-	file, err := e.files.Put(ctx, filestore.PutInput{
+	file, err := e.files.Put(ctx, PutFile{
 		Body: bytes.NewReader(item.ImageData), Name: item.ID, MimeType: item.MimeType, MaxBytes: MaxImageBytes,
 	})
 	if err != nil {
@@ -75,33 +71,33 @@ func (e *Engine) storeImage(ctx context.Context, item *agentrun.Item) (*agentrun
 	return &stored, nil
 }
 
-func (u *unit) record(nativeID string, ev *agentrun.Event, item *agentrun.Item) error {
+func (u *unit) record(nativeID string, ev *contract.ProviderEvent, item *contract.Item) error {
 	switch ev.Type {
-	case agentrun.EventSessionUpdated:
+	case contract.ProviderSessionUpdated:
 		return u.nativeRef(nativeID, ev.NativeRef)
-	case agentrun.EventBackgroundTask:
+	case contract.ProviderBackgroundTask:
 		return u.recordBackgroundTask(ev.Task)
-	case agentrun.EventSessionFailed:
+	case contract.ProviderSessionFailed:
 		return u.sessionFailed(nativeID, ev.Failure)
-	case agentrun.EventTurnStarted:
+	case contract.ProviderTurnStarted:
 		return nil
-	case agentrun.EventItemDelta:
+	case contract.ProviderItemDelta:
 		return errors.New("item delta reached the write path")
-	case agentrun.EventItemStarted, agentrun.EventItemUpdated, agentrun.EventItemCompleted:
-		return u.inTurn(ev.Type, func(t *db.Turn) error { return u.recordItem(t, string(ev.Type), item) })
-	case agentrun.EventInteractionRequested:
-		return u.inTurn(ev.Type, func(t *db.Turn) error { return u.requestInteraction(t, ev.Interaction) })
-	case agentrun.EventInteractionResolved:
-		return u.inTurn(ev.Type, func(*db.Turn) error { return u.providerResolved(ev.Interaction) })
-	case agentrun.EventTurnCompleted:
-		return u.inTurn(ev.Type, func(t *db.Turn) error { return u.recordCompletion(t, ev) })
+	case contract.ProviderItemStarted, contract.ProviderItemUpdated, contract.ProviderItemCompleted:
+		return u.inTurn(ev.Type, func(t *TurnRow) error { return u.recordItem(t, string(ev.Type), item) })
+	case contract.ProviderInteractionRequested:
+		return u.inTurn(ev.Type, func(t *TurnRow) error { return u.requestInteraction(t, ev.Interaction) })
+	case contract.ProviderInteractionResolved:
+		return u.inTurn(ev.Type, func(*TurnRow) error { return u.providerResolved(ev.Interaction) })
+	case contract.ProviderTurnCompleted:
+		return u.inTurn(ev.Type, func(t *TurnRow) error { return u.recordCompletion(t, ev) })
 	default:
 		return fmt.Errorf("unsupported agent event %q", ev.Type)
 	}
 }
 
 // inTurn runs fn with the running turn; an event without one is logged and dropped.
-func (u *unit) inTurn(typ agentrun.EventType, fn func(*db.Turn) error) error {
+func (u *unit) inTurn(typ contract.ProviderEventType, fn func(*TurnRow) error) error {
 	t, ok, err := u.runningTurn()
 	if err != nil {
 		return err
@@ -116,7 +112,7 @@ func (u *unit) inTurn(typ agentrun.EventType, fn func(*db.Turn) error) error {
 // nativeRef stores the adapter's reference and activates a pending native session; it writes no
 // business event.
 func (u *unit) nativeRef(nativeID, ref string) error {
-	row, err := u.q.GetNativeSession(u.ctx, nativeID)
+	row, err := u.repo.Native(u.ctx, nativeID)
 	if err != nil {
 		return fmt.Errorf("read native session: %w", err)
 	}
@@ -124,7 +120,7 @@ func (u *unit) nativeRef(nativeID, ref string) error {
 	if status == contract.NativePending {
 		status = contract.NativeActive
 	}
-	if err := u.q.SaveNativeSession(u.ctx, db.SaveNativeSessionParams{NativeRef: null(ref), Status: status, ID: nativeID}); err != nil {
+	if err := u.repo.SaveNative(u.ctx, nativeID, ref, status); err != nil {
 		return fmt.Errorf("save native reference: %w", err)
 	}
 	return nil
@@ -132,19 +128,21 @@ func (u *unit) nativeRef(nativeID, ref string) error {
 
 // recordItem upserts the item and emits its event with the full snapshot. An item.started or
 // item.updated without text or output keeps what was already streamed.
-func (u *unit) recordItem(t *db.Turn, typ string, item *agentrun.Item) error {
+func (u *unit) recordItem(t *TurnRow, typ string, item *contract.Item) error {
 	if item == nil {
 		return errors.New("missing agent item")
 	}
 	if item.FileID != "" {
-		if err := u.e.files.Retain(u.ctx, item.FileID, FileOwner(u.id())); err != nil {
+		if err := u.e.files.Retain(u.ctx, item.FileID, u.id()); err != nil {
 			return fmt.Errorf("retain provider image: %w", err)
 		}
 	}
 	seq := u.nextSeq()
-	existing, err := u.q.GetItem(u.ctx, db.GetItemParams{SessionID: u.id(), ItemID: item.ID})
-	switch {
-	case err == nil:
+	existing, ok, err := u.repo.Item(u.ctx, u.id(), item.ID)
+	if err != nil {
+		return fmt.Errorf("read item: %w", err)
+	}
+	if ok {
 		seq = existing.Seq
 		if typ != contract.EventItemCompleted {
 			item, err = keepStreamed(item, existing.Payload)
@@ -152,21 +150,18 @@ func (u *unit) recordItem(t *db.Turn, typ string, item *agentrun.Item) error {
 				return err
 			}
 		}
-	case !missing(err):
-		return fmt.Errorf("read item: %w", err)
 	}
 	return u.writeItem(t.ID, typ, seq, item)
 }
 
 // writeItem stores an item snapshot at its first seq and emits typ with the snapshot.
-func (u *unit) writeItem(turnID, typ string, seq int64, item *agentrun.Item) error {
+func (u *unit) writeItem(turnID, typ string, seq int64, item *contract.Item) error {
 	payload, err := encode(item)
 	if err != nil {
 		return err
 	}
-	if err := u.q.UpsertItem(u.ctx, db.UpsertItemParams{
-		SessionID: u.id(), ItemID: item.ID, TurnID: turnID, Seq: seq, Kind: string(item.Kind),
-		Status: string(item.Status), Payload: payload, UpdatedAt: u.ms(),
+	if err := u.repo.UpsertItem(u.ctx, u.id(), &ItemRow{
+		ItemID: item.ID, TurnID: turnID, Seq: seq, Kind: item.Kind, Status: item.Status, Payload: payload, UpdatedAt: u.ms(),
 	}); err != nil {
 		return fmt.Errorf("save item: %w", err)
 	}
@@ -174,15 +169,12 @@ func (u *unit) writeItem(turnID, typ string, seq int64, item *agentrun.Item) err
 	return err
 }
 
-func (u *unit) requestInteraction(t *db.Turn, request *agentrun.Interaction) error {
+func (u *unit) requestInteraction(t *TurnRow, request *contract.InteractionRequest) error {
 	record, err := interaction.Request(request, t.ID, u.now)
 	if err != nil {
 		return fmt.Errorf("record agent interaction: %w", err)
 	}
-	if err := u.q.InsertInteraction(u.ctx, db.InsertInteractionParams{
-		ID: record.ID, SessionID: u.id(), TurnID: t.ID, ItemID: null(record.ItemID), Kind: string(record.Kind),
-		Payload: record.Payload, CreatedAt: u.ms(),
-	}); err != nil {
+	if err := u.repo.InsertInteraction(u.ctx, u.id(), &record); err != nil {
 		return fmt.Errorf("insert interaction: %w", err)
 	}
 	resource := record.Resource()
@@ -191,19 +183,15 @@ func (u *unit) requestInteraction(t *db.Turn, request *agentrun.Interaction) err
 }
 
 // providerResolved resolves an interaction the provider withdrew, if it is still pending.
-func (u *unit) providerResolved(request *agentrun.Interaction) error {
+func (u *unit) providerResolved(request *contract.InteractionRequest) error {
 	if request == nil || request.ID == "" {
 		return errors.New("missing agent interaction resolution")
 	}
-	row, err := u.q.GetInteraction(u.ctx, db.GetInteractionParams{SessionID: u.id(), ID: request.ID})
-	if missing(err) {
-		return nil
-	}
+	record, ok, err := u.repo.Interaction(u.ctx, u.id(), request.ID)
 	if err != nil {
 		return fmt.Errorf("read withdrawn interaction: %w", err)
 	}
-	record := RecordOf(&row)
-	if !record.Pending() {
+	if !ok || !record.Pending() {
 		return nil
 	}
 	status := request.Status
@@ -217,7 +205,7 @@ func (u *unit) providerResolved(request *agentrun.Interaction) error {
 // recoverCallback runs after an ingestion failure: it forgets the handle, releases a send-now
 // reservation (pausing with 202021) and fails the running turn with 100001.
 func (e *Engine) recoverCallback(ctx context.Context, sessionID, nativeID string, cause error) error {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), runtime.CommandTimeout)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), CommandTimeout)
 	defer cancel()
 	e.logger.ErrorContext(ctx, "record provider event", "session_id", sessionID, "native_session_id", nativeID, "error", cause)
 	if nativeID != "" {

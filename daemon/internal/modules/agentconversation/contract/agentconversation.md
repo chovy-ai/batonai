@@ -1,6 +1,6 @@
 # Agent 会话词汇
 
-[agentconversation.go](agentconversation.go) 及同目录文件定义会话模块的契约（B19）。本模块存放一个 agent 会话的全部状态：会话树、原生会话、轮次、消息、条目、事件、交互、队列、后台任务、列表与标题、请求回执和启动恢复。`infra/agentrun` 只调度 provider、不存数据；原来的 `infra/sessioncontext` 已并入本契约的 `Sessions`。`ConversationService` 和 `QueueService` 面向前端，`Sessions` 面向其他模块（delegation、agent、memory）。内部按 `session`、`queue`、`turn`、`interaction`、`list` 五个子域拆包。
+[agentconversation.go](agentconversation.go) 及同目录文件定义会话模块的契约（B19）。本模块存放一个 agent 会话的全部状态：会话树、原生会话、轮次、消息、条目、事件、交互、队列、后台任务、列表与标题、请求回执和启动恢复。`infra/agentrun` 只调度 provider、不存数据；原来的 `infra/sessioncontext` 已并入本契约的 `Sessions`。`ConversationService` 和 `QueueService` 面向前端，`Sessions` 面向其他模块（delegation、agent、memory）。内部按 `session`、`queue`、`turn`、`interaction`、`list` 五个子域拆包，用例编排（工作单元、派发、事件写入、中断与回答）在 `conversation` 包；provider 运行时类型通过 [provider.go](provider.go) 转出给 biz 使用。
 
 ## 会话
 
