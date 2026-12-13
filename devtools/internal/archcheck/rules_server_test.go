@@ -49,6 +49,9 @@ func serverGoodTree() map[string]string {
 		"server/cmd/core/main.go":                                      goFile("main", core+"modules/memory", core+"handler/conversation"),
 		"server/internal/rpc/legacy.go":                                goFile("rpc", core+"flow"),
 		"server/internal/config/config.go":                             goFile("config"),
+		"server/internal/core/migrations/migrations.go":                goFile("migrations", "embed"),
+		"server/internal/core/migrations/0001_memory_entries.sql":      "CREATE SCHEMA memory;\n",
+		"server/cmd/migrate/main.go":                                   goFile("main", core+"migrations", "github.com/pressly/goose/v3"),
 	}
 }
 
@@ -78,8 +81,9 @@ func TestServerArchitectureRules(t *testing.T) {
 				"server/internal/core/handler/x.go":                         goFile("handler"),
 				"server/internal/core/modules/memory/helper.go":             goFile("memory"),
 				"server/internal/core/modules/memory/internal/service/x.go": goFile("service"),
+				"server/internal/core/migrations/memory/0001.sql":           "SELECT 1;\n",
 			},
-			want: map[string]int{"GO-SRV-01": 5},
+			want: map[string]int{"GO-SRV-01": 6},
 		},
 		{
 			name: "GO-SRV-02 entry imports",
@@ -216,6 +220,15 @@ func TestServerArchitectureRules(t *testing.T) {
 				"server/gen/gateway/core.go":       generatedHeader + goFile("gateway"),
 			},
 			want: map[string]int{"GO-SRV-12": 1},
+		},
+		{
+			name: "GO-SRV-13 migrations only embed SQL",
+			bad: map[string]string{
+				"server/internal/core/migrations/migrations.go":          goFile("migrations", "embed", "database/sql"),
+				"server/internal/core/migrations/migrations_test.go":     goFile("migrations_test", "testing", core+"migrations"),
+				"server/internal/core/modules/memory/internal/data/m.go": goFile("data", core+"migrations"),
+			},
+			want: map[string]int{"GO-SRV-13": 1, "GO-SRV-05": 1},
 		},
 	}
 

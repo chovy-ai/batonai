@@ -60,6 +60,8 @@ const (
 	layerConsumer = "consumer"
 	layerFlow     = "flow"
 	layerModules  = "modules"
+	// layerMigrations holds the service's numbered SQL migrations and the Go file that embeds them.
+	layerMigrations = "migrations"
 )
 
 type serverLoc struct {
@@ -304,8 +306,24 @@ func checkServiceImport(f *sourceFile, owner serverLoc, imp use) (Violation, boo
 		return checkFlowImport(f, owner, target, isServer, imp)
 	case layerModules:
 		return checkModuleLayerImport(f, owner, target, isServer, imp)
+	case layerMigrations:
+		return checkMigrationsImport(f, imp)
 	}
 	return Violation{}, false
+}
+
+// checkMigrationsImport keeps a service's migrations package a plain embed of SQL files (GO-SRV-13).
+func checkMigrationsImport(f *sourceFile, imp use) (Violation, bool) {
+	if f.IsTest || imp.Path == "embed" {
+		return Violation{}, false
+	}
+	return formatServerViolation(
+		"GO-SRV-13",
+		f.File,
+		imp.Line,
+		fmt.Sprintf("migrations package %s imports %s; it only embeds SQL files.", f.ImportPath, imp.Path),
+		"Keep only *.sql files and the go:embed declaration in migrations/; the migrate command applies them.",
+	), true
 }
 
 // checkServiceBoundary applies the rules that hold for every layer of a service:
@@ -521,11 +539,28 @@ func checkServiceDirLayout(dir, rel string) []Violation {
 			violations = append(violations, checkNoGoFiles(filepath.Join(dir, name), childRel,
 				"Put each entry package in "+name+"/<domain>/.")...)
 		case e.IsDir() && name == layerFlow:
+		case e.IsDir() && name == layerMigrations:
+			violations = append(violations, checkNoSubdirs(filepath.Join(dir, name), childRel,
+				"Keep migrations flat: numbered *.sql files named after their module, plus the embed file.")...)
 		case e.IsDir() && name == layerModules:
 			violations = append(violations, checkServerModulesLayout(filepath.Join(dir, name), childRel)...)
 		default:
 			violations = append(violations, layoutViolation(childRel,
-				"A service directory holds only handler/, consumer/, flow/, modules/, and dependencies.yaml."))
+				"A service directory holds only handler/, consumer/, flow/, modules/, migrations/, and dependencies.yaml."))
+		}
+	}
+	return violations
+}
+
+func checkNoSubdirs(dir, rel, fix string) []Violation {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var violations []Violation
+	for _, e := range entries {
+		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
+			violations = append(violations, layoutViolation(rel+"/"+e.Name(), fix))
 		}
 	}
 	return violations

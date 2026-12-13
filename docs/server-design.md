@@ -78,6 +78,7 @@ server 和 sandbox 之间的契约、会话模型怎么从 daemon 迁过来，�
 | S24  | server 不为沙箱做特殊处理：沙箱管理是 `core` 里的普通模块 `sandbox`；沙箱进程是一种客户端，调用的接口归各自的模块，gateway 不设沙箱专用的路由、认证和协议（1.1、6.6）                                   | 2026-12-13 |
 | S25  | 沙箱调 server 用生成的 Go 客户端调 REST 公开接口；server 调沙箱的 `SandboxService` 和执行器协议保留 Connect，只出现在 `sandbox` 模块的 `data` 适配器里（1.1、第 12 节）                                 | 2026-12-13 |
 | S26  | 云端的 daemon 只当执行器，业务数据和决策以 server 为准；执行内容由沙箱按 `seq` 上报给 server，server 不连进沙箱（1.1）                                                                                  | 2026-12-13 |
+| S27  | 实现时补的工具（13.4）：`make gen` 是唯一的生成入口；`google.api.http` 的定义文件放进仓库；迁移用 goose，由部署时的 k8s Job 先跑，不在服务启动时跑；加 Go 的 CI                                         | 2026-12-13 |
 
 ## 3. 总体结构
 
@@ -305,7 +306,7 @@ consumer ─┘
 
 **并发**：用条件写（`UPDATE ... WHERE status = ...`）、唯一约束、必要时仓储方法里的行锁（`SELECT ... FOR UPDATE`）裁决。不用进程内的锁。
 
-**访问方式（建议）**：沿用 daemon 的 sqlc，驱动用 pgx；迁移工具实现时再定。
+**访问方式**：沿用 daemon 的 sqlc，驱动用 pgx（建议）；迁移用 goose，迁移文件放在服务的 `migrations/`，由部署时的 k8s Job 执行（S27，13.4）。
 
 ### 6.6 例子：`sandbox` 模块（S24）
 
@@ -534,7 +535,7 @@ service ConversationService {
 - **公开和内部按服务分开声明**（S20）：带 HTTP 注解的方法和它用到的消息就是对外契约，客户端直接看到服务的 proto 消息，gateway 不另定义一套再转换。对外契约用 `buf breaking` 检查兼容性；`*_internal.proto` 早期不保证兼容，调用方和服务方在同一个改动里一起改。
 - **注解用标准的 `google.api.http`**（S20）：转发代码由我们自己的插件生成（5.5），不需要 hz 的私有注解。用标准注解，现成的 OpenAPI 和 TS 工具都能直接用。hz 只剩 Hertz 框架本身，不用来生成代码。
 - **对外 JSON 用 proto 字段名**（S20）：生成的转发代码用 protojson 的 `UseProtoNames`，对外的 key 是下划线，和 [架构文档](architecture.md) §3.1 一致；前端照旧由 data-service 改成驼峰。
-- **生成物**：`kitex` 生成消息类型、服务接口和客户端；我们的插件生成 gateway 的转发代码、前端的 TS 调用代码（消息类型用 protobuf-es）和 server 以外用的 Go 客户端（S25）。前端的传输只出现在 infra 和 data-service，从 Connect 换成 REST 的影响限制在这两层。
+- **生成物**（命令见 13.4）：`kitex` 生成消息类型、服务接口和客户端；我们的插件生成 gateway 的转发代码、前端的 TS 调用代码（消息类型用 protobuf-es）和 server 以外用的 Go 客户端（S25）。前端的传输只出现在 infra 和 data-service，从 Connect 换成 REST 的影响限制在这两层。
 - 代码生成只用“生成类型”的部分，不用项目骨架：`kitex` 不带 `-service` 参数，`main.go` 和 handler 按我们的结构手写。
 - Kitex 的 protobuf 生成能否正确处理引用 `google/api/annotations.proto` 的文件，要在原型里验证。
 
@@ -547,7 +548,9 @@ server/                          唯一的后端 Go module（S10）
 ├── go.mod
 ├── cmd/
 │   ├── gateway/                 组合根：构造 Hertz、挂载路由、创建各个 Kitex 客户端
-│   └── core/                    组合根：构造各模块、注册各个领域的 Kitex 服务（6.1）
+│   ├── core/                    组合根：构造各模块、注册各个领域的 Kitex 服务（6.1）
+│   └── migrate/                 执行迁移，部署时由 k8s Job 运行（13.4）
+├── sqlc.yaml                    每个模块一段，引擎 postgresql（13.4）
 ├── gen/                         生成的代码，禁止手改
 │   ├── kitex/                   kitex -gen-path 的输出：消息类型、服务接口、客户端
 │   └── gateway/                 我们的插件生成的转发代码，每个服务一个文件
@@ -567,6 +570,7 @@ server/                          唯一的后端 Go module（S10）
         ├── consumer/<领域>/
         ├── flow/
         ├── modules/<模块>/{contract/, module.go, internal/{biz,data}/}
+        ├── migrations/          这个服务的迁移：按编号排列的 *.sql，加一个用 go:embed 嵌入它们的 Go 文件（13.4）
         └── dependencies.yaml
 ```
 
@@ -607,7 +611,7 @@ import 白名单约束的是 `server/internal` 和 `server/gen` 里的包。仓�
 
 | 编号      | 规则                                                                                                                                                                                                                                                                                                                                                                                          | 检查方式                      |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| GO-SRV-01 | **目录结构**：服务目录下只能有 `handler/<领域>/`、`consumer/<领域>/`、`flow/`、`modules/<模块>/`、`dependencies.yaml`；`handler/`、`consumer/` 根目录不放 Go 文件，入口包放在 `<领域>/` 下（可以有子包）；模块里只能有 `contract/`、`module.go`、`internal/{biz,data}/`，以及测试文件                                                                                                         | 遍历目录                      |
+| GO-SRV-01 | **目录结构**：服务目录下只能有 `handler/<领域>/`、`consumer/<领域>/`、`flow/`、`modules/<模块>/`、`migrations/`（不能有子目录）、`dependencies.yaml`；`handler/`、`consumer/` 根目录不放 Go 文件，入口包放在 `<领域>/` 下（可以有子包）；模块里只能有 `contract/`、`module.go`、`internal/{biz,data}/`，以及测试文件                                                                          | 遍历目录                      |
 | GO-SRV-02 | **入口的依赖**：handler 和 consumer 只能 import `gen/kitex`、本服务的 `flow`、本服务模块的 `contract`、`framework/principal`，以及自己这个入口包和它的子包                                                                                                                                                                                                                                    | import 白名单                 |
 | GO-SRV-03 | **一个入口包只对接一个模块**：`handler/<领域>` 或 `consumer/<领域>` 连同它的子包（所有非测试文件合起来）最多 import 一个模块的 `contract`。要用第二个模块，写进 `flow`                                                                                                                                                                                                                        | 按包统计 import 的 `contract` |
 | GO-SRV-04 | **flow 的依赖**：只能 import 本服务模块的 `contract` 和 `flow` 自己的子包。不能 import `gen`、`infra`、`principal`、Kitex、Hertz、数据库驱动、入口，所以它碰不到 proto，也开不了事务                                                                                                                                                                                                          | import 白名单                 |
@@ -619,6 +623,7 @@ import 白名单约束的是 `server/internal` 和 `server/gen` 里的包。仓�
 | GO-SRV-10 | **gateway 的依赖**：只能 import `gen/*`、`framework/*`、`infra/*`（`infra/store` 除外），不能 import 任何服务目录                                                                                                                                                                                                                                                                             | import 检查                   |
 | GO-SRV-11 | **framework 和 infra 不认识业务**：两者都不能 import 服务目录、`gateway` 和 `gen`；`framework` 也不能 import `infra`                                                                                                                                                                                                                                                                          | import 检查                   |
 | GO-SRV-12 | **`gen/` 只放生成的代码**：`server/gen/` 下每个 Go 文件都要有 `// Code generated ... DO NOT EDIT.` 的文件头                                                                                                                                                                                                                                                                                   | 读文件头                      |
+| GO-SRV-13 | **`migrations/` 只嵌入 SQL**：服务的 `migrations` 包只能 import `embed`（测试文件除外）；服务里的其他包也不能 import 它，只有 `cmd/migrate` 用（由 GO-SRV-02、04、05 的白名单保证）                                                                                                                                                                                                           | import 白名单                 |
 
 `dependencies.yaml` 的格式：每个模块下列出它依赖的模块和业务理由。
 
@@ -627,7 +632,7 @@ session:
   memory: 组装开轮上下文时读取用户记忆
 ```
 
-`gen/`、`cmd/` 不受 GO-SRV-02 到 GO-SRV-11 约束：生成的代码由生成器负责，组合根可以 import 任何包。测试文件同样受 import 规则约束，只有 GO-SRV-03 和 GO-SRV-07 不统计测试文件。mock 包只能在测试文件里 import，生产代码 import 由现有的 GO-DIR-02 报错。一个模块只写 `模块名:`、下面没有依赖，表示它不依赖其他模块。
+`gen/`、`cmd/` 不受 GO-SRV-02 到 GO-SRV-11、GO-SRV-13 约束：生成的代码由生成器负责，组合根可以 import 任何包。测试文件同样受 import 规则约束，只有 GO-SRV-03 和 GO-SRV-07 不统计测试文件。mock 包只能在测试文件里 import，生产代码 import 由现有的 GO-DIR-02 报错。一个模块只写 `模块名:`、下面没有依赖，表示它不依赖其他模块。
 
 **查不出来、靠评审的规则**：
 
@@ -649,6 +654,47 @@ deploy/
 ```
 
 不提供本机开发环境（S11）。部署目录的细节等确定用哪朵云之后再定。
+
+### 13.4 工具（S27）
+
+实现 server 骨架时一起补上，现在还没有。
+
+**代码生成**
+
+| 工具                               | 做法                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make gen`（唯一入口）             | 按顺序：`buf lint` → 照旧生成 daemon、lab 的 Go 代码（Connect）→ 用 Kitex 生成 server 各领域的代码到 `server/gen/kitex` → 用我们的插件生成 gateway 的转发代码、前端的 TS 调用代码和 Go 客户端 → 用 protoc-gen-es 生成前端的消息类型。`pnpm gen:proto` 改成调用 `make gen` |
+| 生成插件 `protoc-gen-batonai-http` | 放在 `devtools/cmd/`。一个插件，用参数选择产出：gateway 代码、TS 调用代码、Go 客户端。生成时检查：`*_service.proto` 的每个方法都带 `google.api.http`；`*_internal.proto` 不能带；路径用小写和中划线，不用 `:action`。不符合就生成失败                                     |
+| Kitex                              | 写进 `server/go.mod` 的 `tool`，和 wire、mockgen 一样用 `go tool -C server kitex` 调用，版本跟着 `go.mod` 走。不带 `-service`，只生成类型、服务接口和客户端                                                                                                               |
+| `google.api.http` 的定义文件       | `annotations.proto`、`http.proto` 放进仓库的 `proto/google/api/`，不从 BSR 拉：Kitex 自己调 protoc，需要磁盘上有这两个文件，离线也能生成。这个目录不做 `buf lint`，也不生成 Go 代码（Go 一侧用 `google.golang.org/genproto/googleapis/api/annotations`）                  |
+| 前端的生成范围                     | `buf.gen.ts.yaml` 加上 server 的领域目录，排除 `*_internal.proto`：前端看不到内部接口                                                                                                                                                                                     |
+
+**检查**（都进 `make check`）
+
+| 工具           | 做法                                                                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 生成物是否最新 | `scripts/generated-check.mjs` 加 `proto`：跑 `make gen`，对比 `server/gen`、`shared/gen`、`packages/proto`，有差异就失败（现在 wire 和 sqlc 有这项检查，proto 没有）                                                            |
+| proto 兼容性   | `scripts/proto-breaking.mjs` 从只查 `batonai/server/v1` 改为查 server 的所有领域目录（`proto/batonai/` 下除 `daemon`、`lab`、`sandbox` 以外的目录），用 `--exclude-path` 跳过 `*_internal.proto`。`sandbox/` 留到对接沙箱时再定 |
+| 模块索引       | `scripts/gen-index.mjs` 加上 server 的业务模块：契约 `server/internal/<服务>/modules/<模块>/contract/`，实现 `internal/`，读法和 daemon 的业务模块相同；`framework`、`infra` 沿用 `<包>.go` 加 `<包>impl/` 的读法               |
+| 业务状态码     | `scripts/codes` 已经扫描 server；“状态码只能定义在 `contract` 里”这条从 daemon 的模块扩展到 server 的模块                                                                                                                       |
+| 死代码         | `deadcode.yaml` 的生成物目录加上 `server/gen`                                                                                                                                                                                   |
+
+**数据库**
+
+| 工具     | 做法                                                                                                                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| sqlc     | 新建 `server/sqlc.yaml`，引擎 postgresql，每个模块一段，查询写在模块的 `internal/data/persistence/queries.sql`，schema 指向服务的 `migrations/`。sqlc 加进 `server/go.mod` 的 `tool`；`make sqlc`、`sqlc-check` 加上 server |
+| 迁移文件 | 每个后端服务一个 `server/internal/<服务>/migrations/`，编号全局有序；文件名带模块名（如 `0003_memory_entries.sql`），一个文件只改那个模块的 schema。同目录一个 Go 文件用 `go:embed` 嵌入它们（GO-SRV-13）                   |
+| 迁移工具 | goose：纯 SQL 文件，可以嵌入二进制，在 PostgreSQL 上用会话级的咨询锁（advisory lock）防止几个实例同时迁移。daemon 自己写的 `migrate` 包是按 SQLite 和单进程写的，不搬过来；atlas 是声明式的，现在用不上                     |
+| 执行时机 | 不在服务启动时跑：多副本会同时跑。部署时先由 k8s Job 运行 `cmd/migrate` 跑完迁移，再滚动更新服务。迁移只做新旧版本都兼容的改动（先加新的，确认旧代码不再用之后再删），因为滚动更新期间两个版本同时在跑                      |
+
+**构建、骨架和 CI**
+
+| 工具         | 做法                                                                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Makefile     | `build` 改为 `server/cmd/*` 每个服务各编译一个二进制（`bin/gateway`、`bin/core`、`bin/migrate`）；删除 `run-server`（S11）；`wire` 对 `server/cmd/*` 逐个生成                                          |
+| 新模块脚手架 | `make new-server-module SERVICE=core NAME=memory`：建好 `contract/`、`module.go`、`internal/{biz,data}/`，在 `dependencies.yaml` 加一个空条目，在 `cmd/core` 的 wire 里登记；生成后能直接通过 `goarch` |
+| CI           | 加一个 Go 的 GitHub Actions workflow：跑 `make check`，并以目标分支为基准跑 proto 兼容性检查（`PROTO_BASE=origin/main`）。现在 CI 只跑前端，Go 的检查只靠本机的 lefthook                               |
 
 ## 14. 词汇
 
@@ -675,23 +721,23 @@ deploy/
 
 ## 15. 待定
 
-| 事项                       | 现状和倾向                                                                                                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 部署在哪朵云               | 未定。影响负载均衡器、对象存储、队列的选型                                                                                                                                                   |
-| 消息队列                   | 未定。候选 Kafka、RocketMQ、NATS、云上的 SQS/SNS。第一期单体可以先用数据库实现事务性 outbox 和任务队列                                                                                       |
-| 和沙箱方案对齐             | 已对齐（1.1，S24–S26）                                                                                                                                                                       |
-| 执行层自建还是复用 dokod   | 已定：自建 `sandboxes/` 模块（§9.11）                                                                                                                                                        |
-| 会话模型的迁移             | 方向已定：业务搬到 server，云端的 daemon 只当执行器（S26）。daemon 的 `agentconversation`、`delegation` 怎么拆成 server 的模块，哪些留在执行器里，另行设计                                   |
-| 执行器协议                 | 待设计：server 下发的执行命令（随命令带上提示词、记忆快照、技能），执行内容的上报格式、`seq` 和去重，沙箱拒绝命令时的原因码；本机桌面端的 daemon 是否也用这套协议                            |
-| 沙箱令牌                   | 由 `sandbox` 模块签发（9.1）。有效期、续期和吊销待定：沙箱休眠很久后醒来，令牌可能已经过期                                                                                                   |
-| 后端服务的名字             | 暂称 `core`                                                                                                                                                                                  |
-| 账号的登录方式             | 账号自建（S17）。支持哪些登录方式（邮箱密码、邮箱验证码、GitHub、Google 等）、令牌的有效期和吊销方式待定                                                                                     |
-| 沙箱的粒度                 | 已定：每个云端工作区一个沙箱（§9.11.1）                                                                                                                                                      |
-| 代码和 provider 凭据的来源 | provider 凭据已定：在沙箱里登录，登录态跟着沙箱走（§9.11.9）；代码仓库是否只支持 git 待定                                                                                                    |
-| daemon 的去留              | 已定：在云端，daemon 跑在沙箱里，只当执行器（S26）；本机桌面端的 daemon 不变                                                                                                                 |
-| 开发和自测                 | 暂不考虑（S12）                                                                                                                                                                              |
-| 实现时要补的工具           | `make gen`（kitex 加我们的生成插件）；`scripts/proto-breaking.mjs` 排除 `*_internal.proto`；`AGENTS.md` 里 proto 的生成和检查命令随之更新                                                    |
-| 实现前要验证的几点         | Kitex 的 gRPC 协议能否完整透传 Principal 和 `trace_id`（第 8 节）；Kitex 能否处理引用 `google/api/annotations.proto` 的文件（第 12 节）；NGF 下 WebSocket、按路由超时、请求体上限（第 4 节） |
+| 事项                       | 现状和倾向                                                                                                                                                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 部署在哪朵云               | 未定。影响负载均衡器、对象存储、队列的选型                                                                                                                                                                                                     |
+| 消息队列                   | 未定。候选 Kafka、RocketMQ、NATS、云上的 SQS/SNS。第一期单体可以先用数据库实现事务性 outbox 和任务队列                                                                                                                                         |
+| 和沙箱方案对齐             | 已对齐（1.1，S24–S26）                                                                                                                                                                                                                         |
+| 执行层自建还是复用 dokod   | 已定：自建 `sandboxes/` 模块（§9.11）                                                                                                                                                                                                          |
+| 会话模型的迁移             | 方向已定：业务搬到 server，云端的 daemon 只当执行器（S26）。daemon 的 `agentconversation`、`delegation` 怎么拆成 server 的模块，哪些留在执行器里，另行设计                                                                                     |
+| 执行器协议                 | 待设计：server 下发的执行命令（随命令带上提示词、记忆快照、技能），执行内容的上报格式、`seq` 和去重，沙箱拒绝命令时的原因码；本机桌面端的 daemon 是否也用这套协议                                                                              |
+| 沙箱令牌                   | 由 `sandbox` 模块签发（9.1）。有效期、续期和吊销待定：沙箱休眠很久后醒来，令牌可能已经过期                                                                                                                                                     |
+| 后端服务的名字             | 暂称 `core`                                                                                                                                                                                                                                    |
+| 账号的登录方式             | 账号自建（S17）。支持哪些登录方式（邮箱密码、邮箱验证码、GitHub、Google 等）、令牌的有效期和吊销方式待定                                                                                                                                       |
+| 沙箱的粒度                 | 已定：每个云端工作区一个沙箱（§9.11.1）                                                                                                                                                                                                        |
+| 代码和 provider 凭据的来源 | provider 凭据已定：在沙箱里登录，登录态跟着沙箱走（§9.11.9）；代码仓库是否只支持 git 待定                                                                                                                                                      |
+| daemon 的去留              | 已定：在云端，daemon 跑在沙箱里，只当执行器（S26）；本机桌面端的 daemon 不变                                                                                                                                                                   |
+| 开发和自测                 | 暂不考虑（S12）                                                                                                                                                                                                                                |
+| 实现时要补的工具           | 已定（S27，13.4）                                                                                                                                                                                                                              |
+| 实现前要验证的几点         | Kitex 的 gRPC 协议能否完整透传 Principal 和 `trace_id`（第 8 节）；Kitex 能否处理引用 `google/api/annotations.proto` 的文件，Kitex 和我们的插件能否共用仓库里的那份定义（第 12 节、13.4）；NGF 下 WebSocket、按路由超时、请求体上限（第 4 节） |
 
 ## 16. 讨论记录
 
@@ -711,6 +757,7 @@ deploy/
 - **开源项目的编排层**：看了 Gitea、Mattermost、eShop、gomall、go-zero-looklook、Kratos beer-shop。编排放在拥有方的服务层是主流（Gitea `services/`、Mattermost `app`、eShop 的 Ordering），单独建编排服务的只有教学项目 gomall。事务只在 store 里的是 Mattermost，和我们（S16）一致；Gitea 用 ctx 传事务、跨域一个大事务，和 daemon 现在一样，边界模糊、拆不了服务。没有一个项目用 saga，也没有一个把可靠投递做完整。
 - **入口和 flow**：编排原先写在 handler 里，但队列消息和定时任务也要触发同样的编排，不应该反过来调 Kitex handler。所以拆成 handler、consumer 两种入口加一层 `flow`；`flow` 只放跨模块的操作，不一律经过（S18），规则由 `goarch` 强制（S19）。
 - **和沙箱方案对齐**：§9.11 让完整的 daemon 在沙箱里保存业务数据，server 经代理调 daemon、用 WSS 连进沙箱取内容，这和 S1 冲突。定下来：云端的 daemon 只当执行器，内容由沙箱上报（S26）。上一版为沙箱在 gateway 里开了专门的路由组、认证中间件和 Connect 转发，讨论后全部去掉：server 不为沙箱做特殊处理，沙箱管理是一个普通模块，沙箱进程是一种客户端（S24、S25）。
+- **实现时要补的工具**：消息队列、云、outbox、账号先不动，先把工具定下来：`make gen` 一个入口，`google.api.http` 的定义文件放进仓库，迁移用 goose 并由部署时的 Job 执行，加 Go 的 CI（S27，13.4）。服务目录因此多了 `migrations/`，`goarch` 加了 GO-SRV-13。
 
 ## 17. 附录：开源项目的编排做法
 
