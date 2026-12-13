@@ -3,5 +3,8 @@ modules:
   - path: .
 lint:
   use: [STANDARD]
+  ignore:
+    # Vendored from googleapis for google.api.http; see docs/server-design.md §13.4.
+    - google
 breaking:
   use: [FILE]

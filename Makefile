@@ -3,17 +3,17 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 LDFLAGS := -X $(GO_PREFIX)/shared/buildinfo.Version=$(VERSION) -X $(GO_PREFIX)/shared/buildinfo.Commit=$(COMMIT)
 LINT_VERSION := v2.15.0
-.PHONY: build build-daemon build-daemon-release build-sandboxes run-server test lint fmt wire wire-check mock tidy gen-index index-check goarch-check arch-check check lint-tool
-build: build-daemon build-sandboxes
-	go build -C server -ldflags '$(LDFLAGS)' -o ../bin/server ./cmd/server
+.PHONY: build build-daemon build-daemon-release build-sandboxes build-server test lint fmt wire wire-check mock tidy gen gen-check gen-index index-check goarch-check arch-check check lint-tool
+build: build-daemon build-sandboxes build-server
+# One binary per backend process: bin/gateway, bin/core (docs/server-design.md §13.4).
+build-server:
+	go build -C server -ldflags '$(LDFLAGS)' -o ../bin/ ./cmd/...
 build-sandboxes:
 	go build -C sandboxes -ldflags '$(LDFLAGS)' -o ../bin/agent-sandbox ./cmd/agent
 build-daemon:
 	go build -C daemon -tags dev -ldflags '$(LDFLAGS) -X $(GO_PREFIX)/shared/buildinfo.Channel=dev' -o ../bin/daemon ./cmd/daemon
 build-daemon-release:
 	go build -C daemon -ldflags '$(LDFLAGS) -X $(GO_PREFIX)/shared/buildinfo.Channel=release' -o ../bin/daemon-release ./cmd/daemon
-run-server: build
-	./bin/server
 test:
 	go test -race ./shared/... ./daemon/... ./server/... ./sandboxes/... ./devtools/...
 	go test -race -tags dev -run 'TestDevBuild' ./daemon/cmd/daemon
@@ -27,7 +27,7 @@ fmt: lint-tool
 	@set -e; for m in shared daemon server sandboxes devtools; do (cd $$m && ../.tools/bin/golangci-lint fmt); done
 wire:
 	go tool -C daemon wire gen -generate_command='go tool wire' ./cmd/daemon
-	go tool -C server wire gen -generate_command='go tool wire' ./cmd/server
+	go tool -C server wire gen -generate_command='go tool wire' ./cmd/...
 wire-check:
 	node scripts/generated-check.mjs wire
 mock:
@@ -45,7 +45,13 @@ goarch-check: .tools/bin/goarch
 	.tools/bin/goarch --root .
 arch-check: goarch-check
 	node scripts/arch-check.mjs
-check: wire-check sqlc-check lint test deadcode
+check: wire-check sqlc-check gen-check lint test deadcode
+
+# All protobuf code: Connect Go, Kitex, gateway forwarding and TypeScript (scripts/gen-proto.mjs).
+gen:
+	node scripts/gen-proto.mjs
+gen-check:
+	node scripts/generated-check.mjs proto
 
 .PHONY: sqlc sqlc-check
 sqlc:
@@ -57,9 +63,11 @@ sqlc-check:
 build-devtools:
 	go build -C devtools -ldflags '$(LDFLAGS)' -o ../bin/ ./cmd/batonctl ./cmd/batonlab ./cmd/sandboxserver
 
-.PHONY: new-module
+.PHONY: new-module new-server-module
 new-module:
 	node scripts/new-module.mjs "$(LAYER)" "$(NAME)"
+new-server-module:
+	node scripts/new-server-module.mjs "$(SERVICE)" "$(NAME)"
 
 # The dead-code rule: config in deadcode.yaml, checks in scripts/deadcode/.
 DEADCODE_VERSION := v0.53.0

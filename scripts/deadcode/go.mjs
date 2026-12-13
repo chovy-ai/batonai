@@ -8,7 +8,9 @@ import { exemptionFor, isGoTestSupport } from './paths.mjs';
 // Input: the normalized config, the repo root and the deadcode binary path.
 // Output: findings { kind, file, line, name, message }.
 // Errors: rejects when go or deadcode fails; the error carries the command and its stderr.
-// Side effects: runs `go list` and deadcode as child processes in parallel, read-only.
+// Side effects: runs `go list` as parallel child processes and deadcode one at a time, read-only.
+// Each deadcode run type-checks the whole workspace (about 3.5 GB with -test), so running them
+// in parallel exhausted a 7 GB CI runner.
 //
 // A function is dead when deadcode reports it in every build that compiles its file, so a
 // function in a `//go:build dev` file only needs to be dead in the dev build.
@@ -32,6 +34,12 @@ export async function checkGo(config, { root, deadcode }) {
       throw new Error(`running ${command} ${args.join(' ')}: ${error.stderr || error.message}`);
     }
   };
+  let deadcodeQueue = Promise.resolve();
+  const execDeadcode = (args) => {
+    const result = deadcodeQueue.then(() => exec(deadcode, args));
+    deadcodeQueue = result.catch(() => {});
+    return result;
+  };
 
   const modules = workspaceModules(root);
   const patterns = modules.map((module) => `./${module.dir}/...`);
@@ -46,8 +54,8 @@ export async function checkGo(config, { root, deadcode }) {
       const mains = packages.filter((pkg) => pkg.name === 'main').map((pkg) => pkg.importPath);
       const [linked, dead, deadInTests, tests] = await Promise.all([
         exec('go', ['list', ...build.flags, '-deps', '-f', '{{.ImportPath}}', ...mains]),
-        exec(deadcode, [...build.flags, '-json', '-filter', filter, ...mains]),
-        exec(deadcode, [...build.flags, '-test', '-json', '-filter', filter, ...patterns]),
+        execDeadcode([...build.flags, '-json', '-filter', filter, ...mains]),
+        execDeadcode([...build.flags, '-test', '-json', '-filter', filter, ...patterns]),
         exec('go', ['list', ...build.flags, '-test', '-f', TEST_FORMAT, ...patterns]),
       ]);
       return {

@@ -1,24 +1,38 @@
+// Re-runs a generator and fails when its committed output changes: `node scripts/generated-check.mjs <wire|sqlc|proto>`.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-const sqlc = process.argv[2] === 'sqlc';
-const target = sqlc ? 'sqlc' : 'wire';
+const target = process.argv[2];
+if (!['wire', 'sqlc', 'proto'].includes(target)) {
+  throw new Error('Use node scripts/generated-check.mjs <wire|sqlc|proto>');
+}
 
 function sqlcRoots() {
   const config = readFileSync('daemon/sqlc.yaml', 'utf8');
   return [...config.matchAll(/^\s*out:\s*(\S+)\s*$/gm)].map((match) => `daemon/${match[1]}`);
 }
 
-const roots = sqlc ? sqlcRoots() : ['daemon', 'server'];
+const outputs = {
+  wire: { roots: ['daemon', 'server'], keep: (name) => name.endsWith('wire_gen.go'), make: 'wire' },
+  sqlc: { roots: sqlcRoots(), keep: (name) => name.endsWith('.go'), make: 'sqlc' },
+  proto: {
+    roots: ['shared/gen', 'server/gen', 'packages/proto/src'],
+    keep: (name) => /\.(go|ts)$/.test(name),
+    make: 'gen',
+  },
+}[target];
 
 function snapshot(dir) {
+  if (!existsSync(dir)) {
+    return [];
+  }
   return readdirSync(dir, { recursive: true })
-    .filter((name) => name.endsWith(sqlc ? '.go' : 'wire_gen.go'))
+    .filter((name) => outputs.keep(name))
     .sort()
-    .map((name) => [name, readFileSync(`${dir}/${name}`, 'utf8')]);
+    .map((name) => [`${dir}/${name}`, readFileSync(`${dir}/${name}`, 'utf8')]);
 }
-const before = JSON.stringify(roots.flatMap(snapshot));
-execFileSync('make', [target], { stdio: 'inherit' });
-if (before !== JSON.stringify(roots.flatMap(snapshot))) {
-  throw new Error(`${target} output was stale; review and commit generated files.`);
+const before = JSON.stringify(outputs.roots.flatMap(snapshot));
+execFileSync('make', [outputs.make], { stdio: 'inherit' });
+if (before !== JSON.stringify(outputs.roots.flatMap(snapshot))) {
+  throw new Error(`make ${outputs.make} output was stale; review and commit generated files.`);
 }
