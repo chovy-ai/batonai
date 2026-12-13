@@ -22,15 +22,28 @@ export const PullRequestActorAvatar = memo(function PullRequestActorAvatar({
   });
 
   if (!avatarUrl || failedUrl === avatarUrl) {
+    const initial = [...login][0]?.toUpperCase() ?? '?';
     return (
       <span
         aria-hidden
         className={cn(
-          'flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-3xs font-medium text-muted-foreground',
+          'flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground',
           className,
         )}
       >
-        {[...login][0]?.toUpperCase() ?? '?'}
+        <svg aria-hidden viewBox="0 0 16 16" className="size-full">
+          <text
+            x="8"
+            y="8.5"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="currentColor"
+            fontSize="9"
+            fontWeight="500"
+          >
+            {initial}
+          </text>
+        </svg>
       </span>
     );
   }
