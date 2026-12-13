@@ -4,11 +4,6 @@
   box-shadow: none;
 }
 
-/* Catalog stories include their own navigation inside the preview. */
-[data-baton-catalog] .sb-bar:has(> button[aria-label="Open navigation menu"]) {
-  display: none;
-}
-
 /* Toolbar buttons align with compact ghost controls: 6px radius, muted icon/text, accent hover. */
 .sb-bar[data-testid="sb-preview-toolbar"] button {
   border-radius: var(--baton-radius-md);
