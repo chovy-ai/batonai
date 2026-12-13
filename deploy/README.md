@@ -23,7 +23,8 @@
   - `templates/core.yaml`：Kitex core `Deployment`、**Headless Service（`clusterIP: None`）**、`PodDisruptionBudget`，含 `preStop` 15 秒优雅摘流。
   - `templates/networkpolicy.yaml`：限制 `core:8888` 仅允许同命名空间 `hertz-gateway` 访问。
   - `values-tke.yaml`：腾讯云 TKE + TCR 默认覆盖配置。
-- `deploy/scripts/`：镜像构建推送、集群初始化和 Helm 发布脚本。
+- `deploy/scripts/`：镜像构建推送、集群初始化和 Helm / 轻量服务器发布脚本。
+- `deploy/lighthouse/`：单机腾讯云轻量应用服务器（Lighthouse）Docker Compose 三层部署配置（`nginx` -> `hertz-gateway` -> `core`，复用已有机器低成本验证）。
 
 ---
 
@@ -143,3 +144,39 @@ kubectl logs -l app.kubernetes.io/component=core -n batonai --tail=50
        redirectHttp: true
    ```
 3. 重新执行 `./deploy/scripts/deploy-tke.sh`，即可启用 HTTPS 和 HTTP -> HTTPS 301 跳转。
+
+---
+
+## 六、单机方案：部署到腾讯云轻量应用服务器（Lighthouse + Docker Compose）
+
+若暂不开通 TKE，想直接复用已有腾讯云轻量应用服务器做低成本验证，可使用 [deploy/lighthouse/docker-compose.yml](./lighthouse/docker-compose.yml) 与 [deploy/lighthouse/nginx.conf](./lighthouse/nginx.conf)，同样保留三层网络隔离（宿主机仅开放 80 端口，`core:8888` 仅位于内部网络）。
+
+前提：
+
+1. 本机已配置 `tccli`（具备 `tat:RunCommand` 和 `lighthouse:DescribeInstances` 权限）；
+2. 目标轻量服务器已安装 Docker + `docker-compose-v2`，且已完成 `docker login ccr.ccs.tencentyun.com`；
+3. 防火墙已放行 TCP 80 端口，且已将 `batonai-gateway`、`batonai-core` 与 `batonai-nginx:1.27-alpine` 推送到 TCR。
+
+一键部署并验证 `/v1/info`：
+
+```bash
+LIGHTHOUSE_INSTANCE_ID=lhins-xxxxxxxx \
+LIGHTHOUSE_REGION=ap-guangzhou \
+TCR_REGISTRY=ccr.ccs.tencentyun.com/batonai \
+IMAGE_TAG="$(git rev-parse --short HEAD)" \
+./deploy/scripts/deploy-lighthouse.sh
+```
+
+---
+
+## 七、GitHub Actions 自动部署流水线
+
+[.github/workflows/deploy-server.yml](../.github/workflows/deploy-server.yml) 在以下场景运行：
+
+- 推送到 `main` 且变更涉及 `server/`、`shared/`、`go.work*`、`deploy/docker/`、`deploy/lighthouse/` 或发布脚本时自动构建推送并部署；
+- 在 GitHub Actions 页面手动触发 `workflow_dispatch`，支持指定 `image_tag` 并勾选 `skip_build` 回滚到历史镜像版本。
+
+仓库需要配置以下 Secrets 与 Variables（建议腾讯云密钥使用仅含 `tat:RunCommand`、`tat:DescribeInvocationTasks`、`lighthouse:DescribeInstances` 权限的最小权限 CAM 子账号）：
+
+- **Secrets**：`TCR_USERNAME`、`TCR_PASSWORD`、`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`
+- **Variables**：`TCR_REGISTRY`、`LIGHTHOUSE_INSTANCE_ID`、`LIGHTHOUSE_REGION`、`LIGHTHOUSE_PUBLIC_IP`
