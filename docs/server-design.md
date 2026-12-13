@@ -4,7 +4,7 @@
 > 状态：方向和技术栈已确认，尚未实现。标“建议”的条目是推荐的做法，实现前还要确认；第 15 节列出还没定的事
 > 范围：server 的定位、和 sandbox 的分工、技术栈与分层、gateway、后端服务、数据和事务、框架接入、身份与错误、服务发现与负载均衡、编排、代码组织和检查规则、部署；附录记录了开源项目的编排做法
 > 替代：[架构文档](architecture.md) §9.4“server 的设计（第一版）”
-> 相关：[架构文档](architecture.md) §9.11（沙箱一端的方案，已确认并实施阶段 1–4）。两份方案需要对齐的地方见 1.1
+> 相关：[架构文档](architecture.md) §9.11（沙箱一端的方案，已确认并实施阶段 1–4）。两份方案 2026-12-13 已对齐，结果见 1.1
 > 参考：dokod（`tutti-lab/cloud`，同类的云端 sandbox agent 产品）的 `AGENTS.md`、`.agents/skills/backend-*`、`docs/sandbox/README.md`；[产品形态](product-shape.md)；[架构文档](architecture.md) §9.3（daemon 的设计）
 
 ---
@@ -17,31 +17,36 @@ agent 改为在云端 sandbox 里执行。server 是**唯一可信的数据源**
 
 1. **server 做所有决定**：鉴权、准入、排队、顺序、派活、唤醒上级、提问往上转交、审批交给谁、要不要唤醒 sandbox。这些决定都依据 server 自己保存的数据。
 2. **sandbox 只执行、只上报事实**：收到命令后要么执行，要么带原因码拒绝。进行中的状态只在它自己的进程里。它不排队，也不做业务判断。
-3. **sandbox 只有两种理由回调 server**：原生 agent 调了工具（派活、读记忆、提问），或者上报自己的状态。执行一条命令需要的东西（提示词、记忆快照、凭据、技能）由 server 在下发前准备好，随命令带下去。
+3. **sandbox 只为两种事调用 server**：原生 agent 调了工具（派活、读记忆、提问），或者上报（自己的状态、执行内容）。执行一条命令需要的东西（提示词、记忆快照、凭据、技能）由 server 在下发前准备好，随命令带下去。这是产品规则，由各个接口的授权保证；server 不为沙箱开专门的通道（S24）。
 
 server 和 sandbox 之间的契约、会话模型怎么从 daemon 迁过来，另行设计（第 15 节）。
 
-### 1.1 和沙箱方案（架构文档 §9.11）的关系（待对齐）
+### 1.1 和沙箱方案（架构文档 §9.11）的关系（2026-12-13 已对齐）
 
 沙箱一端的方案在 [架构文档](architecture.md) §9.11，已经确认，并实施了阶段 1–4。它把“server 一侧”留给本文。
 
-**一致的地方**：
+**原本就一致的地方**：
 
-- 指令只从 server 发往沙箱，沙箱只上报状态；沙箱不轮询、不领活；什么时候叫醒、什么时候休眠由 server 决定（本文第 1 节的三条规则）。
+- 指令只从 server 发往沙箱，沙箱只上报；沙箱不轮询、不领活；什么时候叫醒、什么时候休眠由 server 决定（本文第 1 节的三条规则）。
 - server 按 `sandbox_id` 和厂商给的 URL 找到一个特定的沙箱，不走服务发现（第 10 节）。
 - 返回体都是 `{code, msg, trace_id, data}`，`trace_id` 在 server、沙箱、daemon 之间透传。
 - 词汇：本文沿用 §9.11 已确认的 `sandbox` / `sandbox_id`、`kind`、`idle`、`drain`、`shutdown`、`control_key`；Principal 里沙箱这种调用方也叫 `sandbox`（9.1）。
 
-**需要对齐的地方**：
+**对齐的结果**（S24–S26）。总的原则是 **server 不为沙箱做特殊处理**：沙箱管理是 `core` 里一个普通的模块 `sandbox`，沙箱进程对 server 来说是又一种客户端，和桌面端、web、CLI 一样调用公开接口。
 
-| 问题                     | 本文                                                                                                                                               | §9.11                                                                                                                                                                                 | 影响                                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 业务数据和决策在哪       | server 是唯一可信的数据源，daemon 的业务逐步迁到 server，沙箱只执行                                                                                | 沙箱里运行完整的 daemon，数据（SQLite）在沙箱的持久目录；server 用 `daemon/v1` 的客户端经沙箱的反向代理调用 daemon；daemon 的事件要不要由 server 存一份，留给 server 方案（§9.11.13） | 决定 server 里要不要重做会话、委派、智能体、记忆这些模块，也决定“会话模型的迁移”怎么做。下面几条都取决于它                               |
-| 沙箱和 server 之间的协议 | 没定：sandbox 的上报和回调走 gateway 的 `/internal/sandbox/*`，gateway 的转发代码由 `google.api.http` 生成；server 调沙箱用 Kitex 还是 HTTP 待验证 | Connect：server 实现 `SandboxRegistryService`、`AgentSandboxReportService`；server 调沙箱的 `SandboxService` 和 `/agent/v1/daemon/` 代理；流式内容走 WSS，由 server 连进沙箱          | gateway 要能承载 Connect 服务（生成的转发代码只覆盖 `google.api.http`），或者这几个 Connect 服务不经 gateway；调沙箱的适配器放在哪个模块 |
-| 推送                     | 客户端的 WebSocket 挂在 gateway，推送只是提示，客户端收到后重新读取                                                                                | daemon 的业务 `/stream` 经 WSS 转给 server，端到端保持 daemon 的订阅、续传、`ResyncRequired` 语义                                                                                     | gateway 的 `push` 要么原样转发 daemon 的流，要么由 server 存事件后自己推送                                                               |
-| 沙箱的凭据               | gateway 认证得到 Principal                                                                                                                         | 沙箱调 server 用 `BATONAI_SANDBOX_TOKEN`，server 调沙箱用 `control_key`，都按沙箱区分                                                                                                 | gateway 的沙箱认证中间件按 token 认出 `sandbox_id`；`control_key` 由哪个模块保存                                                         |
+| 问题               | 结论                                                                                                                                                                                                                                                                        | §9.11 要改的地方                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 业务数据和决策在哪 | server 是唯一可信的数据源。云端的 daemon 只当执行器：收到命令就执行，不保存业务数据，也不做业务决定。daemon 的会话、委派、智能体、记忆这些业务逐步迁到 server（S26）                                                                                                        | daemon 在沙箱里照旧运行，但不再是云端的业务后端；server 不再用 `daemon/v1` 的客户端经代理调用 daemon |
+| 沙箱调 server      | 沙箱调用的接口归各自的模块，在模块自己的 proto 上用 `google.api.http` 声明，gateway 照常生成转发代码。例如注册和上报状态归 `sandbox` 模块，执行内容归负责对话和轮次的模块。沙箱用生成的 Go 客户端调 REST 接口（S25）                                                        | `sandbox_registry.proto`、`agent_sandbox.proto` 加 `google.api.http`；`registry` 换成生成的客户端    |
+| server 调沙箱      | 沙箱实现的 `SandboxService`（查状态、`drain`、`shutdown`）和执行器协议，对 `sandbox` 模块来说是一个外部接口，和调 GitHub API 一样包在它的 `data` 适配器里。Connect 只出现在这个适配器内部（S25）                                                                            | 不变                                                                                                 |
+| 执行内容和推送     | 沙箱把执行内容按 `seq` 上报给 server，server 按 `seq` 去重、保存，再给客户端发推送提示；server 不用 WSS 连进沙箱。客户端的推送只连 gateway，推送只是提示（5.1）                                                                                                             | 去掉 server 经 WSS 连沙箱的 `/stream`；`daemonproxy` 改成执行器的转发（执行器协议另行设计）          |
+| 沙箱的凭据         | 沙箱令牌由 `sandbox` 模块签发，gateway 用和用户令牌同一套机制校验，得到 `kind=sandbox`、带 `sandbox_id` 的 Principal。每个接口接受哪些调用方，由拥有接口的模块判断：沙箱只能管它自己这个沙箱的事（§9.11.10）。`control_key` 由 `sandbox` 模块加密保存，只在它的适配器里使用 | 不变                                                                                                 |
 
-第一条要先定，其余几条随之确定。在对齐之前，本文第 1 节、6.1 的模块划分、5.4 和 13.1 里 sandbox 回调的部分都按“待对齐”理解。
+**为此补上的通用能力**（不是给沙箱的特例，任何模块、任何客户端都会用到）：
+
+1. **多种令牌的认证**：gateway 用一套机制校验各模块签发的签名令牌，`principal.kind` 由签发方决定（5.1、9.1）。
+2. **生成 Go 客户端**：生成器除了 gateway 的转发代码和前端的 TS 调用代码，再产出 Go 客户端，沙箱、CLI、devtools 都能用（5.5）。
+3. **按调用方的种类授权**：沿用 S23，在拥有接口的模块里判断，不需要新机制。
 
 ## 2. 已确认的决定
 
@@ -70,11 +75,14 @@ server 和 sandbox 之间的契约、会话模型怎么从 daemon 迁过来，�
 | S21  | Kitex 服务按领域定义，第一期全部注册在 `core` 一个进程；某个模块拆成独立服务后，原服务保留它的 `contract`，实现换成调 Kitex 客户端的远程适配器，`flow` 和调用方不变（6.1）                              | 2026-12-13 |
 | S22  | 编排沿用 dokod 的写法：每一步按 ID 幂等、各自提交，用户看得到的一步放最后，失败如实返回，每个编排回答“失败了，谁会再触发一次？”（第 11 节）                                                             | 2026-12-13 |
 | S23  | 入口从 Principal 取出 `workspace_id`、`user_id` 等字段作为参数显式传给模块，由模块授权；服务之间直接调用时，调用方的 `kitexsuite.Client` 生成 `kind=service` 的 Principal（9.1）                        | 2026-12-13 |
+| S24  | server 不为沙箱做特殊处理：沙箱管理是 `core` 里的普通模块 `sandbox`；沙箱进程是一种客户端，调用的接口归各自的模块，gateway 不设沙箱专用的路由、认证和协议（1.1、6.6）                                   | 2026-12-13 |
+| S25  | 沙箱调 server 用生成的 Go 客户端调 REST 公开接口；server 调沙箱的 `SandboxService` 和执行器协议保留 Connect，只出现在 `sandbox` 模块的 `data` 适配器里（1.1、第 12 节）                                 | 2026-12-13 |
+| S26  | 云端的 daemon 只当执行器，业务数据和决策以 server 为准；执行内容由沙箱按 `seq` 上报给 server，server 不连进沙箱（1.1）                                                                                  | 2026-12-13 |
 
 ## 3. 总体结构
 
 ```
-桌面端 / web / CLI
+桌面端 / web / CLI / sandbox
    │ HTTPS（REST/JSON）+ WebSocket（推送）
    ▼
 云上的四层负载均衡（只转发 TCP，提供公网 IP）
@@ -89,8 +97,8 @@ Hertz gateway（第 5 节，多个 pod，不保存业务状态）
 后端服务（第 6 节，第一期只有一个，内部按模块划分）
    │                                         │ 下发命令
    ▼                                         ▼
-PostgreSQL、对象存储、队列（待定）            sandbox 里的执行服务
-                                              ↑ 上报和工具回调经 nginx 层进入 gateway 的 /internal/sandbox/*
+PostgreSQL、对象存储、队列（待定）            sandbox（由 sandbox 模块经厂商给的 URL 调用）
+                                              ↑ 沙箱调 server 和其他客户端一样：经 nginx 层和 gateway 调各模块的公开接口
 ```
 
 三层各自的分工：
@@ -120,19 +128,18 @@ PostgreSQL、对象存储、队列（待定）            sandbox 里的执行�
 
 ## 5. gateway（Hertz）
 
-gateway 是客户端和 sandbox 进入系统的唯一入口，只处理“请求怎么进来、怎么出去”，不处理业务。
+gateway 是所有客户端（桌面端、web、CLI、沙箱）进入系统的唯一入口，只处理“请求怎么进来、怎么出去”，不处理业务。它不区分客户端是谁，沙箱也不例外（S24）。
 
 ### 5.1 做什么
 
-| 职责               | 内容                                                                                                                                                               | 为什么放在 gateway                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| 认证               | 校验两种外部身份：用户的账号令牌、沙箱的凭据（`BATONAI_SANDBOX_TOKEN`）。得到 Principal（9.1），经 Kitex 的 metainfo 传给下游；服务之间的调用不经过 gateway（9.1） | 每个服务各自校验会重复，也容易不一致。下游只信任 gateway 传下来的身份 |
-| 协议转换和路由     | 公开接口（REST/JSON）↔ Kitex 调用。一个公开接口对应一个下游方法；逐个接口的转发代码由服务的 proto 生成，不在 gateway 里手写（5.5）                                 | 客户端不感知后端怎么拆服务；服务加接口不用改 gateway                  |
-| 统一返回体和错误   | 写成 `{code,msg,trace_id,data}`（9.2、9.3）                                                                                                                        | 前端只认一种格式                                                      |
-| 入口保护           | 每个路由的请求体上限和超时、按账号限流、CORS、严格解码（有未知字段就拒绝）、客户端版本太旧时提示升级                                                               | 在请求进入后端之前拦下                                                |
-| 实时推送           | 维护客户端的 WebSocket 连接；收到后端服务发出的推送提示后，发给对应用户的连接                                                                                      | 长连接只能挂在有公网入口的地方                                        |
-| 可观测性的起点     | 开启根 span，生成 `trace_id`，记访问日志                                                                                                                           | 凭一个 `trace_id` 能查到整条链路                                      |
-| sandbox 回调的入口 | `/internal/sandbox/*`：校验沙箱凭据，把上报和工具调用转给负责的服务（协议待和 §9.11 对齐，见 1.1）                                                                 | 和认证相同，只是身份不同                                              |
+| 职责             | 内容                                                                                                                                                                                   | 为什么放在 gateway                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 认证             | 用一套机制校验各模块签发的签名令牌（用户令牌由账号模块签发，沙箱令牌由 `sandbox` 模块签发），得到 Principal（9.1），经 Kitex 的 metainfo 传给下游；服务之间的调用不经过 gateway（9.1） | 每个服务各自校验会重复，也容易不一致。下游只信任 gateway 传下来的身份 |
+| 协议转换和路由   | 公开接口（REST/JSON）↔ Kitex 调用。一个公开接口对应一个下游方法；逐个接口的转发代码由服务的 proto 生成，不在 gateway 里手写（5.5）                                                     | 客户端不感知后端怎么拆服务；服务加接口不用改 gateway                  |
+| 统一返回体和错误 | 写成 `{code,msg,trace_id,data}`（9.2、9.3）                                                                                                                                            | 前端只认一种格式                                                      |
+| 入口保护         | 每个路由的请求体上限和超时、按账号限流、CORS、严格解码（有未知字段就拒绝）、客户端版本太旧时提示升级                                                                                   | 在请求进入后端之前拦下                                                |
+| 实时推送         | 维护客户端的 WebSocket 连接；收到后端服务发出的推送提示后，发给对应用户的连接                                                                                                          | 长连接只能挂在有公网入口的地方                                        |
+| 可观测性的起点   | 开启根 span，生成 `trace_id`，记访问日志                                                                                                                                               | 凭一个 `trace_id` 能查到整条链路                                      |
 
 WebSocket 连接是 gateway 唯一持有的进程内状态。哪个用户的连接在哪个 gateway 实例上，要登记在共享的地方（例如 Redis），保证多实例下能找到连接。推送只是提示，客户端收到后重新读取才是事实（建议，沿用 dokod 的做法）。
 
@@ -168,11 +175,12 @@ WebSocket 连接是 gateway 唯一持有的进程内状态。哪个用户的连�
 
 ### 5.4 路由分组（建议）
 
-| 分组                  | 身份 | 用途                       |
-| --------------------- | ---- | -------------------------- |
-| `/v1/...`             | 用户 | 客户端调用的公开接口       |
-| `/v1/stream`          | 用户 | WebSocket 推送（路径待定） |
-| `/internal/sandbox/*` | 沙箱 | sandbox 的上报和工具回调   |
+| 分组         | 用途                       |
+| ------------ | -------------------------- |
+| `/v1/...`    | 所有客户端调用的公开接口   |
+| `/v1/stream` | WebSocket 推送（路径待定） |
+
+路由不按调用方分组：沙箱和其他客户端一样调 `/v1/...`，例如注册和上报状态是 `sandbox` 模块的公开接口（`POST /v1/sandboxes/{sandbox_id}/status`）。一个接口接受哪些 `kind` 的调用方，由拥有它的模块判断（S23、S24）。
 
 路径用中划线、小写，不用 `:action`。
 
@@ -180,30 +188,31 @@ WebSocket 连接是 gateway 唯一持有的进程内状态。哪个用户的连�
 
 gateway 不属于任何一个后端服务：只部署一套（多个副本），后面挂所有的 Kitex 服务。为了不让它变成每个服务加接口都要改的瓶颈，把 gateway 里的东西分成两类：
 
-| 类别           | 内容                                                                                                                     | 归属                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| 公共能力       | 认证得到 Principal、限流、请求体上限、严格解码、返回体、错误映射、链路追踪、访问日志、WebSocket 推送、sandbox 回调的鉴权 | gateway 手写，所有接口共用                |
-| 逐个接口的转发 | 这个 HTTP 路径对应哪个服务的哪个方法、请求怎么转成 RPC 请求、结果怎么转回来                                              | 提供接口的服务在自己的 proto 里声明，生成 |
+| 类别           | 内容                                                                                                 | 归属                                      |
+| -------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 公共能力       | 认证得到 Principal、限流、请求体上限、严格解码、返回体、错误映射、链路追踪、访问日志、WebSocket 推送 | gateway 手写，所有接口共用                |
+| 逐个接口的转发 | 这个 HTTP 路径对应哪个服务的哪个方法、请求怎么转成 RPC 请求、结果怎么转回来                          | 提供接口的服务在自己的 proto 里声明，生成 |
 
 服务在 proto 方法上用标准的 `google.api.http` 注解声明公开接口（第 12 节）。我们自己写的代码生成插件读这些注解，生成：
 
 1. **gateway 的转发代码**：路由注册，以及“解码请求 → 调这个服务的 Kitex 客户端 → 写返回体”。生成的是带类型的 Go 代码，编译期检查，不是运行时的泛化调用。
 2. **前端的 TS 调用代码**。
-3. 需要时生成 OpenAPI 文档。
+3. **Go 客户端**：给 server 以外的 Go 程序调公开接口用，例如沙箱、CLI、devtools（S25）。
+4. 需要时生成 OpenAPI 文档。
 
 加一个公开接口的流程：在服务的 proto 里加方法和注解 → 在服务里实现 → `make gen`。gateway 的手写代码不用动。
 
-gateway 里手写的只剩公共能力：中间件、返回体、错误映射、WebSocket 推送、sandbox 回调、上传下载的签名，以及少数登记过的只读聚合（5.3 的 E、F）。
+gateway 里手写的只剩公共能力：中间件、返回体、错误映射、WebSocket 推送、上传下载的签名，以及少数登记过的只读聚合（5.3 的 E、F）。
 
 ## 6. 后端服务（Kitex）
 
 ### 6.1 第一期：一个进程，多个按领域划分的 Kitex 服务
 
-第一期只有一个后端进程（名字待定，下文暂称 `core`），里面按模块划分：会话、委派、智能体、记忆、文件、沙箱等（哪些在 server 里重做，待和 §9.11 对齐，见 1.1）。
+第一期只有一个后端进程（名字待定，下文暂称 `core`），里面按模块划分：账号、会话、委派、智能体、记忆、文件、沙箱等。daemon 的业务逐步迁到这里，云端的 daemon 只当执行器（S26）；会话模型具体怎么迁，见第 15 节。
 
 **Kitex 服务按领域定义，进程只是部署单元**（S21）。Kitex 一个进程可以注册多个服务（多次调用 `RegisterService`），所以：
 
-- IDL 按领域定义服务：`ConversationService`、`AgentService`、`MemoryService`、`SandboxService`……
+- IDL 按领域定义服务：`ConversationService`、`AgentService`、`MemoryService`、`SandboxRegistryService`……
 - 第一期这些服务全部注册在 `core` 一个进程里，这就是单体（S9）；
 - 以后要把某个领域独立部署：新建后端服务目录 `server/internal/<服务>/` 和 `cmd/<服务>`，把这个模块和它的 Kitex 服务注册搬过去。
 - **原服务保留这个模块的 `contract`，实现换成“远程模块”**：`module.go` 只组装一个 `data` 适配器，适配器调新服务的 Kitex 客户端。`flow`、handler 和其他模块照旧调这个 `contract`，都不用改；IDL 和 gateway 也不用改，gateway 只是换了下游地址。
@@ -222,7 +231,7 @@ server/internal/core/
 │   ├── module.go            New(Deps) 组装模块，只交出 contract 接口
 │   └── internal/
 │       ├── biz/<领域>/       业务规则、状态机；通过接口声明需要的存储和下游能力
-│       └── data/<领域>/<适配器>/  持久化，以及对其他模块、其他服务、sandbox 的适配
+│       └── data/<领域>/<适配器>/  持久化，以及对其他模块、其他服务、外部系统（如沙箱、厂商接口）的适配
 └── dependencies.yaml        模块依赖清单，每条写业务理由
 ```
 
@@ -235,7 +244,7 @@ consumer ─┘
      └── 只涉及一个模块时，直接调 modules
 ```
 
-- 后端服务只有两种入口：**handler** 接 Kitex 调用（gateway 转来的用户请求、sandbox 的上报和工具回调、其他服务的调用）；**consumer** 接服务自己的异步机制（队列消息、定时任务、outbox 投递）。系统对外的唯一入口仍是 gateway。
+- 后端服务只有两种入口：**handler** 接 Kitex 调用（gateway 转来的客户端请求，沙箱的请求也在其中；其他服务的调用）；**consumer** 接服务自己的异步机制（队列消息、定时任务、outbox 投递）。系统对外的唯一入口仍是 gateway。
 - 入口只做格式转换（proto 或队列消息 ↔ 业务类型），不写业务判断。
 - **一个入口包只对接一个模块**。一个操作要按顺序调两个以上模块时，写进 `flow`，handler 和 consumer 共用；只涉及一个模块的操作直接调模块，不写只做透传的 `flow` 函数。
 - 一个操作原来只涉及一个模块、后来要多调一个模块时，把它挪进 `flow`，不在入口里串两个模块。这样想知道一个产品操作动了哪些模块，看 `flow` 就够了。
@@ -298,6 +307,26 @@ consumer ─┘
 
 **访问方式（建议）**：沿用 daemon 的 sqlc，驱动用 pgx；迁移工具实现时再定。
 
+### 6.6 例子：`sandbox` 模块（S24）
+
+沙箱管理是 `core` 里一个普通的模块，和会话、记忆没有区别：
+
+```
+core/modules/sandbox/
+├── contract/      Create、EnsureAwake、Drain、Shutdown、GetStatus、RecordStatus、IssueCredential …
+├── module.go
+└── internal/
+    ├── biz/       沙箱的状态（starting / running / failed、idle）、休眠和回收的规则
+    └── data/
+        ├── persistence/   沙箱记录、加密保存的 control_key
+        ├── vendor/        厂商适配：E2B、Agent37（创建、暂停、唤醒）
+        └── sandboxapi/    调沙箱的 SandboxService 和执行器协议：Connect 客户端，带 control_key
+```
+
+- **server 调沙箱**：沙箱实现的 `SandboxService` 对 `sandbox` 模块来说是一个下游的外部接口，和调 GitHub API 一样包在 `data` 适配器里。Connect 只出现在这个适配器内部，server 的其他部分感知不到。
+- **沙箱调 server**：注册和上报状态走 `sandbox` 模块的公开接口，执行内容走负责对话和轮次的模块的公开接口，原生能力的请求交给负责推送给客户端的模块。每个模块在自己的接口里授权：调用方必须是 `kind=sandbox`，而且 `sandbox_id` 就是这个沙箱。
+- **别的模块需要沙箱时**：经 `flow` 调 `sandbox` 的 `contract`。例如发一条消息：会话模块记下输入 → 准入 → `sandbox.EnsureAwake` → 下发执行命令。和调用其他模块没有区别。
+
 ## 7. 一次请求的路径
 
 ```
@@ -332,7 +361,7 @@ func WithPrincipal(ctx context.Context, p Principal) context.Context
 func FromContext(ctx context.Context) (Principal, bool)
 ```
 
-**`hertzsuite`**：返回一个配好的 Hertz server，全局中间件按顺序是 recover → 链路追踪 → 访问日志 → 返回体 → 错误映射；认证中间件（用户令牌、沙箱凭据各一个）也由它提供，由 `route` 按路由分组分别挂上，写入 Principal。gateway 只挂路由：
+**`hertzsuite`**：返回一个配好的 Hertz server，全局中间件按顺序是 recover → 链路追踪 → 访问日志 → 返回体 → 错误映射；认证中间件也由它提供：校验签名令牌，按令牌里的调用方种类写入 Principal。所有客户端共用这一个中间件，令牌由各自的模块签发（9.1）。gateway 只挂路由：
 
 ```go
 h := hertzsuite.New(cfg)
@@ -353,7 +382,7 @@ cli := conversationservice.MustNewClient("core", kitexsuite.Client("core")...)
 
 **不放的东西**：任何业务逻辑、业务类型、某一个服务特有的路由。
 
-**为什么放在 `internal`**：这里的 `internal` 是 Go 的可见性规则，`server/internal/framework` 能被整个 `server` module（所有后端进程）import，`server` 以外的 module 不能。所以它对所有后端服务都是公共的，接口又可以随时改，不用顾虑别的 module。等 `server` 以外的代码也要用（最可能是 sandbox 里的执行服务要跑 Kitex 服务端）时，把双方都要用的部分挪到根目录的 `shared` module（例如 `shared/kitexsuite`），只有 server 用的部分（gateway 的中间件、Principal 的透传）留在这里。
+**为什么放在 `internal`**：这里的 `internal` 是 Go 的可见性规则，`server/internal/framework` 能被整个 `server` module（所有后端进程）import，`server` 以外的 module 不能。所以它对所有后端服务都是公共的，接口又可以随时改，不用顾虑别的 module。等 `server` 以外的代码也要用时，把双方都要用的部分挪到根目录的 `shared` module（例如 `shared/kitexsuite`），只有 server 用的部分（gateway 的中间件、Principal 的透传）留在这里。
 
 各个关注点的分工：
 
@@ -388,6 +417,8 @@ gateway 认证后得到 Principal，表示“这次调用是谁发起的”。�
 - **服务之间直接调用**（consumer、定时任务、拆分后的远程模块）不经过 gateway，由调用方的 `kitexsuite.Client` 生成 `kind=service` 的 Principal，带上它替哪个 workspace 做事。被调方的 `kitexsuite.Server` 只接受集群内部来的 `service` 身份。
 
 **账号自建**（S17）：用户、workspace、登录凭据和令牌由后端的账号模块负责。gateway 认证时只校验令牌，不查账号数据：访问令牌是短期的签名令牌，gateway 用公钥在进程内校验后得到 Principal；登录、刷新、吊销是账号模块的公开接口（建议）。支持哪些登录方式待定（第 15 节）。
+
+**令牌由模块签发，gateway 用一套机制校验**（S24）：账号模块签发用户令牌（`kind=user`），`sandbox` 模块在创建沙箱时签发沙箱令牌（`kind=sandbox`，带 `sandbox_id`，即 §9.11.4 的 `BATONAI_SANDBOX_TOKEN`）。gateway 不关心令牌是谁签发的，只校验签名、取出调用方的种类和 ID。沙箱令牌的有效期、续期和吊销待定（第 15 节）。
 
 ### 9.2 返回体
 
@@ -427,7 +458,7 @@ gateway 认证后得到 Principal，表示“这次调用是谁发起的”。�
 
 **什么时候引入注册中心**：服务跨集群、有在 k8s 以外运行的服务，或者要按标签做灰度时。那时只换 `kitexsuite` 里的 resolver 和 registry，业务代码不用改。
 
-**sandbox 不走服务发现**：server 找某个沙箱是按 `sandbox_id`，通过厂商接口和数据库里保存的沙箱 URL 找到它，是“找一个特定的实例”，不是“从一组实例里挑一个”。
+**sandbox 不走服务发现**：`sandbox` 模块找某个沙箱是按 `sandbox_id`，通过厂商接口和它保存的沙箱 URL 找到它，是“找一个特定的实例”，不是“从一组实例里挑一个”。
 
 ## 11. 编排
 
@@ -484,7 +515,8 @@ proto/batonai/
 ├── <领域>/v1/
 │   ├── <领域>_service.proto     公开接口：方法上带 google.api.http 注解，由这个领域负责
 │   └── <领域>_internal.proto    只给其他服务调用的内部接口，不带 HTTP 注解，gateway 不暴露
-├── sandbox/v1/、sandbox/<kind>/v1/  server ↔ 沙箱的契约：沙箱一端已定，用 Connect（§9.11，生成代码在 shared/gen）
+├── sandbox/v1/、sandbox/<kind>/v1/  server ↔ 沙箱的契约（§9.11）。server 实现的服务（`SandboxRegistryService` 等）和其他公开接口一样带 google.api.http；
+│                                  沙箱实现的 `SandboxService` 用 Connect，生成代码在 shared/gen，只被 sandbox 模块的适配器引用（S25）
 ├── daemon/v1、lab/v1            现有的，不变
 └── server/v1                   现有的 GetInfo，实现时删掉
 ```
@@ -502,7 +534,7 @@ service ConversationService {
 - **公开和内部按服务分开声明**（S20）：带 HTTP 注解的方法和它用到的消息就是对外契约，客户端直接看到服务的 proto 消息，gateway 不另定义一套再转换。对外契约用 `buf breaking` 检查兼容性；`*_internal.proto` 早期不保证兼容，调用方和服务方在同一个改动里一起改。
 - **注解用标准的 `google.api.http`**（S20）：转发代码由我们自己的插件生成（5.5），不需要 hz 的私有注解。用标准注解，现成的 OpenAPI 和 TS 工具都能直接用。hz 只剩 Hertz 框架本身，不用来生成代码。
 - **对外 JSON 用 proto 字段名**（S20）：生成的转发代码用 protojson 的 `UseProtoNames`，对外的 key 是下划线，和 [架构文档](architecture.md) §3.1 一致；前端照旧由 data-service 改成驼峰。
-- **生成物**：`kitex` 生成消息类型、服务接口和客户端；我们的插件生成 gateway 的转发代码和前端的 TS 调用代码（消息类型用 protobuf-es）。前端的传输只出现在 infra 和 data-service，从 Connect 换成 REST 的影响限制在这两层。
+- **生成物**：`kitex` 生成消息类型、服务接口和客户端；我们的插件生成 gateway 的转发代码、前端的 TS 调用代码（消息类型用 protobuf-es）和 server 以外用的 Go 客户端（S25）。前端的传输只出现在 infra 和 data-service，从 Connect 换成 REST 的影响限制在这两层。
 - 代码生成只用“生成类型”的部分，不用项目骨架：`kitex` 不带 `-service` 参数，`main.go` 和 handler 按我们的结构手写。
 - Kitex 的 protobuf 生成能否正确处理引用 `google/api/annotations.proto` 的文件，要在原型里验证。
 
@@ -527,9 +559,8 @@ server/                          唯一的后端 Go module（S10）
     ├── infra/<能力>/             有状态、有生命周期的底座：store（数据库和事务）、blob（对象存储）、
     │                              redis、queue …（沿用 daemon 的 infra 概念）
     ├── gateway/
-    │   ├── route/               挂载生成的路由；按身份分组（/v1 用户、/internal/sandbox 沙箱），各组挂 hertzsuite 提供的对应认证中间件
+    │   ├── route/               挂载生成的路由，挂 hertzsuite 提供的认证中间件；不按调用方分组（S24）
     │   ├── push/                WebSocket：连接管理、“哪个用户连在哪个实例上”的登记、收到推送提示后转发
-    │   ├── sandboxcallback/     /internal/sandbox/* 的上报和工具回调
     │   └── aggregate/           登记过的只读聚合（5.3 的 F，很少）
     └── core/                    后端服务的实现（6.2）
         ├── handler/<领域>/
@@ -572,7 +603,7 @@ gateway 的手写代码不用动。
 
 下文的“服务目录”指 `server/internal/` 下除 `framework`、`gateway`、`infra` 以外的目录，第一期只有 `core`。
 
-import 白名单约束的是 `server/internal` 和 `server/gen` 里的包。仓库外的包另有规定：`contract`、`biz`、`flow` 只能用标准库（`database/sql` 除外）和 `shared`（`shared/gen` 除外）；入口不能用 `database/sql`、数据库驱动和 Hertz；`data`、`module.go` 的第三方包不限（例如 pgx）。沙箱和 daemon 的协议代码在 `shared/gen`，只能出现在入口和 `data` 适配器里。
+import 白名单约束的是 `server/internal` 和 `server/gen` 里的包。仓库外的包另有规定：`contract`、`biz`、`flow` 只能用标准库（`database/sql` 除外）和 `shared`（`shared/gen` 除外）；入口不能用 `database/sql`、数据库驱动和 Hertz；`data`、`module.go` 的第三方包不限（例如 pgx）。沙箱和 daemon 的协议代码在 `shared/gen`，只能出现在 `data` 适配器和 `module.go` 里（S25）。
 
 | 编号      | 规则                                                                                                                                                                                                                                                                                                                                                                                          | 检查方式                      |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
@@ -632,6 +663,7 @@ deploy/
 | 只存在于一个进程的内存里                                | 进程内（in-process）                           | 本地（指这个意思时）              |
 | 部署在客户自己的机器或机房                              | 私有化部署（self-hosted）                      | 本地部署                          |
 | 用户自己的电脑（相对于云端 sandbox）                    | 本机（on-device）                              | 本地（指这个意思时）              |
+| 调用 server 公开接口的一方：桌面端、web、CLI、沙箱      | 客户端                                         | 回调（指沙箱调 server 时）        |
 | 一个后端进程和它在 `server/internal/` 下的目录          | 后端服务                                       | 服务（单独用、有歧义时）          |
 | IDL 里定义、注册到进程里的一组 Kitex 方法               | Kitex 服务                                     | 服务（单独用、有歧义时）          |
 | gateway 里和具体服务无关、所有接口共用的能力            | 公共能力                                       | 平台能力                          |
@@ -647,14 +679,16 @@ deploy/
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 部署在哪朵云               | 未定。影响负载均衡器、对象存储、队列的选型                                                                                                                                                   |
 | 消息队列                   | 未定。候选 Kafka、RocketMQ、NATS、云上的 SQS/SNS。第一期单体可以先用数据库实现事务性 outbox 和任务队列                                                                                       |
-| 和沙箱方案对齐             | 沙箱一端已定（§9.11，Connect、daemon 在沙箱里运行）；和本文的冲突见 1.1，先定“业务数据和决策在哪”                                                                                            |
+| 和沙箱方案对齐             | 已对齐（1.1，S24–S26）                                                                                                                                                                       |
 | 执行层自建还是复用 dokod   | 已定：自建 `sandboxes/` 模块（§9.11）                                                                                                                                                        |
-| 会话模型的迁移             | 取决于 1.1 的第一条：daemon 的 `agentconversation`、`delegation`、`agentrun` 留在沙箱里的 daemon，还是搬到 server                                                                            |
+| 会话模型的迁移             | 方向已定：业务搬到 server，云端的 daemon 只当执行器（S26）。daemon 的 `agentconversation`、`delegation` 怎么拆成 server 的模块，哪些留在执行器里，另行设计                                   |
+| 执行器协议                 | 待设计：server 下发的执行命令（随命令带上提示词、记忆快照、技能），执行内容的上报格式、`seq` 和去重，沙箱拒绝命令时的原因码；本机桌面端的 daemon 是否也用这套协议                            |
+| 沙箱令牌                   | 由 `sandbox` 模块签发（9.1）。有效期、续期和吊销待定：沙箱休眠很久后醒来，令牌可能已经过期                                                                                                   |
 | 后端服务的名字             | 暂称 `core`                                                                                                                                                                                  |
 | 账号的登录方式             | 账号自建（S17）。支持哪些登录方式（邮箱密码、邮箱验证码、GitHub、Google 等）、令牌的有效期和吊销方式待定                                                                                     |
 | 沙箱的粒度                 | 已定：每个云端工作区一个沙箱（§9.11.1）                                                                                                                                                      |
 | 代码和 provider 凭据的来源 | provider 凭据已定：在沙箱里登录，登录态跟着沙箱走（§9.11.9）；代码仓库是否只支持 git 待定                                                                                                    |
-| daemon 的去留              | 在云端，daemon 跑在沙箱里（§9.11）；它在云端是只执行，还是继续保存业务数据，见 1.1                                                                                                           |
+| daemon 的去留              | 已定：在云端，daemon 跑在沙箱里，只当执行器（S26）；本机桌面端的 daemon 不变                                                                                                                 |
 | 开发和自测                 | 暂不考虑（S12）                                                                                                                                                                              |
 | 实现时要补的工具           | `make gen`（kitex 加我们的生成插件）；`scripts/proto-breaking.mjs` 排除 `*_internal.proto`；`AGENTS.md` 里 proto 的生成和检查命令随之更新                                                    |
 | 实现前要验证的几点         | Kitex 的 gRPC 协议能否完整透传 Principal 和 `trace_id`（第 8 节）；Kitex 能否处理引用 `google/api/annotations.proto` 的文件（第 12 节）；NGF 下 WebSocket、按路由超时、请求体上限（第 4 节） |
@@ -676,6 +710,7 @@ deploy/
 - **框架接入的包名**：原先叫 `rpc`，容易被理解成“内部 RPC 接口”，改名 `framework`。它放在 `server/internal` 下是 Go 的可见性规则，对所有后端进程都是公共的；等 sandbox 的执行服务也要用时再挪到 `shared`（第 8 节）。
 - **开源项目的编排层**：看了 Gitea、Mattermost、eShop、gomall、go-zero-looklook、Kratos beer-shop。编排放在拥有方的服务层是主流（Gitea `services/`、Mattermost `app`、eShop 的 Ordering），单独建编排服务的只有教学项目 gomall。事务只在 store 里的是 Mattermost，和我们（S16）一致；Gitea 用 ctx 传事务、跨域一个大事务，和 daemon 现在一样，边界模糊、拆不了服务。没有一个项目用 saga，也没有一个把可靠投递做完整。
 - **入口和 flow**：编排原先写在 handler 里，但队列消息和定时任务也要触发同样的编排，不应该反过来调 Kitex handler。所以拆成 handler、consumer 两种入口加一层 `flow`；`flow` 只放跨模块的操作，不一律经过（S18），规则由 `goarch` 强制（S19）。
+- **和沙箱方案对齐**：§9.11 让完整的 daemon 在沙箱里保存业务数据，server 经代理调 daemon、用 WSS 连进沙箱取内容，这和 S1 冲突。定下来：云端的 daemon 只当执行器，内容由沙箱上报（S26）。上一版为沙箱在 gateway 里开了专门的路由组、认证中间件和 Connect 转发，讨论后全部去掉：server 不为沙箱做特殊处理，沙箱管理是一个普通模块，沙箱进程是一种客户端（S24、S25）。
 
 ## 17. 附录：开源项目的编排做法
 

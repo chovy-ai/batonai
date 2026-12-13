@@ -352,7 +352,8 @@ func checkEntryImport(f *sourceFile, owner, target serverLoc, isServer bool, imp
 			(target.isLayerOf(owner.Name, owner.Layer) && target.Entry == owner.Entry) ||
 			(target.Kind == serverFramework && target.Name == "principal")
 	} else {
-		allowed = !isDataAccessOrHTTPImport(imp.Path)
+		// Sandbox and daemon protocol code (shared/gen) belongs only to data adapters.
+		allowed = !isDataAccessOrHTTPImport(imp.Path) && !isDTOImport(imp.Path)
 	}
 	if allowed {
 		return Violation{}, false
@@ -362,7 +363,7 @@ func checkEntryImport(f *sourceFile, owner, target serverLoc, isServer bool, imp
 		f.File,
 		imp.Line,
 		fmt.Sprintf("entry package %s imports %s.", f.ImportPath, imp.Path),
-		"Entries may import gen/kitex, flow, module contracts, framework/principal, and their own entry tree; no database or HTTP framework packages.",
+		"Entries may import gen/kitex, flow, module contracts, framework/principal, and their own entry tree; no database, HTTP framework or shared/gen packages.",
 	), true
 }
 

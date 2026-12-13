@@ -87,8 +87,9 @@ func TestServerArchitectureRules(t *testing.T) {
 				"server/internal/core/handler/conversation/h.go": goFile("conversation", srv+"gen/gateway", srv+"internal/framework/hertzsuite"),
 				"server/internal/core/handler/conversation/d.go": goFile("conversation", "database/sql", "github.com/jackc/pgx/v5", "github.com/cloudwego/hertz/pkg/app"),
 				"server/internal/core/consumer/run/c.go":         goFile("run", core+"handler/conversation"),
+				"server/internal/core/handler/sandbox/s.go":      goFile("sandbox", "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/v1/sandboxv1connect"),
 			},
-			want: map[string]int{"GO-SRV-02": 6},
+			want: map[string]int{"GO-SRV-02": 7},
 		},
 		{
 			name: "GO-SRV-03 one entry package talks to one module",
