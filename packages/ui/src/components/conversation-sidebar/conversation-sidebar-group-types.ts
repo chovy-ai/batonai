@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+import type { FolderStatusDot } from './conversation-folder-header';
+import type { ConversationFolderMenuLabels } from './conversation-folder-menu';
+import type { SidebarDropZoneKind } from './sidebar-drop-zone';
+
+export interface ConversationSidebarGroupProps {
+  readonly id: string;
+  readonly label: string;
+  readonly count?: number;
+  readonly expanded: boolean;
+  readonly variant?: 'default' | 'shelf';
+  readonly shelfTone?: 'muted' | 'emphasized' | 'accent';
+  readonly showFolderIcon?: boolean;
+  readonly projectIconDataUrl?: string;
+  readonly folderStatusDot?: FolderStatusDot;
+  readonly folderStatusLabel?: string;
+  readonly pinnedProject?: boolean;
+  readonly hiddenCount?: number;
+  readonly showMoreLabel?: string;
+  readonly showLessLabel?: string;
+  readonly canShowLess?: boolean;
+  readonly addLabel?: string;
+  readonly folderMenuLabels?: ConversationFolderMenuLabels;
+  readonly dropZone?: SidebarDropZoneKind;
+  readonly dropBoundaryLabel?: string;
+  readonly dropActionBadgeLabel?: string;
+  readonly forceDropDragging?: boolean;
+  readonly forceDropOver?: boolean;
+  readonly hideWhenEmpty?: boolean;
+  readonly className?: string;
+  readonly onToggle: (id: string) => void;
+  readonly onAdd?: (id: string) => void;
+  readonly onShowMore?: (id: string) => void;
+  readonly onShowLess?: (id: string) => void;
+  readonly onFilterProject?: (id: string) => void;
+  readonly onTogglePinProject?: (id: string) => void;
+  readonly onOpenInEditor?: (id: string) => void;
+  readonly onHideProject?: (id: string) => void;
+  readonly onDropConversation?: (conversationId: string, zone: SidebarDropZoneKind) => void;
+  readonly children: ReactNode;
+}

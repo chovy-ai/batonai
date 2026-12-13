@@ -10,6 +10,8 @@ export interface UserMessageAttachment {
   readonly name: string;
   readonly isImage: boolean;
   readonly url?: string;
+  readonly sizeBytes?: number;
+  readonly downloadable?: boolean;
 }
 
 export interface UserMessagePathRef {
@@ -25,6 +27,7 @@ export interface UserMessageBubbleProps {
   readonly replyRecord?: ResponseContextRecord;
   readonly cwd?: string;
   readonly steered?: boolean;
+  readonly continuesSteer?: boolean;
   readonly steeredLabel?: string;
   readonly steeredTooltip?: string;
   readonly groupedWithPrevious?: boolean;
@@ -38,6 +41,8 @@ export interface UserMessageBubbleProps {
   readonly highlighted?: boolean;
   readonly onOpenLink?: (href: string, isFile: boolean) => void;
   readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
+  readonly onOpenFile?: (file: UserMessageAttachment) => void;
+  readonly onDownloadFile?: (file: UserMessageAttachment) => void;
   readonly onJumpToCitation?: (citation: AssistantCitation) => void;
   readonly onCopy?: (text: string) => void;
 }

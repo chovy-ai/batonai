@@ -68,6 +68,7 @@ export function useWorkspaceRightPanel(input: UseWorkspaceRightPanelInput) {
   } = input;
 
   const hostRef = useRef<HTMLElement | null>(null);
+  const addTriggerRef = useRef<HTMLButtonElement | null>(null);
   const focusOriginRef = useRef<HTMLElement | null>(null);
   const lastBlurredRef = useRef<EventTarget | null>(null);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
@@ -75,9 +76,14 @@ export function useWorkspaceRightPanel(input: UseWorkspaceRightPanelInput) {
 
   useEffect(() => {
     if (addMenuRequestId > 0 && open) {
+      addTriggerRef.current?.focus();
       setAddMenuOpen(true);
     }
   }, [addMenuRequestId, open]);
+
+  if (!open && addMenuOpen) {
+    setAddMenuOpen(false);
+  }
 
   const isDynamic = surfacesProp !== undefined;
   const effectiveSurfaces = useMemo<readonly RightPanelSurfaceTab[]>(() => {
@@ -93,6 +99,14 @@ export function useWorkspaceRightPanel(input: UseWorkspaceRightPanelInput) {
   }, [labels.diff, labels.files, labels.preview, labels.subtasks, surfacesProp]);
 
   const effectiveActiveId = isDynamic ? (activeSurfaceIdProp ?? null) : (activeTab ?? 'subtasks');
+
+  const validSelectedIds = useMemo(() => {
+    if (!open || selectedIds.length === 0) {
+      return [];
+    }
+    const existing = new Set(effectiveSurfaces.map((item) => item.id));
+    return selectedIds.filter((id) => existing.has(id));
+  }, [effectiveSurfaces, open, selectedIds]);
 
   const inlineSize = usePanelInlineSize({
     width,
@@ -187,13 +201,17 @@ export function useWorkspaceRightPanel(input: UseWorkspaceRightPanelInput) {
 
   const handleContextAction = usePersistCallback(
     (surfaceId: string, action: RightPanelContextAction) => {
-      onContextAction?.(surfaceId, action, selectedIds);
+      onContextAction?.(surfaceId, action, validSelectedIds);
       if (action === 'close-selected' || action === 'close-all' || action === 'close-others') {
         setSelectedIds([]);
         onSelectedIdsChange?.([]);
       }
     },
   );
+
+  const handleKeepOpen = usePersistCallback((surfaceId: string) => {
+    onContextAction?.(surfaceId, 'keep-open', validSelectedIds);
+  });
 
   const handleSheetOpenChange = usePersistCallback(
     (nextOpen: boolean, details: { reason?: string; event?: Event; cancel?: () => void }) => {
@@ -233,14 +251,16 @@ export function useWorkspaceRightPanel(input: UseWorkspaceRightPanelInput) {
     effectiveActiveId,
     inlineSize,
     addMenuOpen,
+    addTriggerRef,
     setAddMenuOpen,
-    selectedIds,
+    selectedIds: validSelectedIds,
     attachHost,
     handleHostFocus,
     handleHostBlur,
     handleActivate,
     handleClearSelection,
     handleCloseSurface,
+    handleKeepOpen,
     handleCreateSurface,
     handleContextAction,
     handleSheetOpenChange,

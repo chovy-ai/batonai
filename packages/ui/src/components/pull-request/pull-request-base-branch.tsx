@@ -1,133 +1,118 @@
-import { type ChangeEvent, type KeyboardEvent, memo, useEffect, useState } from 'react';
+import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ArrowRight, Check, Pencil, X } from '../../icons';
+import { GitMerge, Layers, TriangleAlert } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
-import { Input } from '../input/input';
-import { PullRequestCopyableCode } from './pull-request-copyable-code';
+import { MiddleTruncate } from '../middle-truncate/middle-truncate';
+import { Popover } from '../popover/popover';
+import { PopoverPopup } from '../popover/popover-popup';
+import { PopoverTrigger } from '../popover/popover-trigger';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+
+export interface PullRequestBaseBranchFreshness {
+  readonly behindBy: number | null;
+  readonly canUpdate: boolean;
+}
+
+export interface PullRequestBaseBranchLabels {
+  readonly behindSummary: string;
+  readonly cleanMergeHint: string;
+  readonly updateBranch: string;
+  readonly stackedTooltip?: string;
+}
 
 export interface PullRequestBaseBranchProps {
-  readonly headBranch: string;
   readonly baseBranch: string;
-  readonly editable?: boolean;
-  readonly busy?: boolean;
-  readonly copyLabel: string;
-  readonly copiedLabel: string;
-  readonly editLabel: string;
-  readonly saveLabel: string;
-  readonly cancelLabel: string;
-  readonly onSaveBaseBranch: (nextBase: string) => Promise<boolean> | boolean;
+  readonly freshness?: PullRequestBaseBranchFreshness | null;
+  readonly stacked?: boolean;
+  readonly pending?: boolean;
+  readonly hidden?: boolean;
+  readonly iconClassName?: string;
+  readonly labels?: PullRequestBaseBranchLabels;
+  readonly onUpdateBranch?: () => void;
 }
 
 export const PullRequestBaseBranch = memo(function PullRequestBaseBranch({
-  headBranch,
   baseBranch,
-  editable = true,
-  busy = false,
-  copyLabel,
-  copiedLabel,
-  editLabel,
-  saveLabel,
-  cancelLabel,
-  onSaveBaseBranch,
+  freshness = null,
+  stacked = false,
+  pending = false,
+  hidden = false,
+  iconClassName,
+  labels,
+  onUpdateBranch,
 }: PullRequestBaseBranchProps) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(baseBranch);
+  const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    setDraft(baseBranch);
-    setEditing(false);
-  }, [baseBranch]);
+  if (hidden && open) {
+    setOpen(false);
+  }
 
-  const handleStartEdit = usePersistCallback(() => {
-    setDraft(baseBranch);
-    setEditing(true);
+  const handleOpenChange = usePersistCallback((next: boolean) => {
+    setOpen(next);
   });
 
-  const handleCancel = usePersistCallback(() => {
-    setDraft(baseBranch);
-    setEditing(false);
+  const handleUpdate = usePersistCallback(() => {
+    setOpen(false);
+    onUpdateBranch?.();
   });
 
-  const handleChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setDraft(event.currentTarget.value);
-  });
+  const labelContent = (
+    <>
+      {stacked ? <Layers aria-hidden className="size-3 shrink-0" /> : null}
+      <code className="flex min-w-0">
+        <MiddleTruncate value={baseBranch} showTitle={false} />
+      </code>
+    </>
+  );
 
-  const handleSubmit = usePersistCallback(async () => {
-    const trimmed = draft.trim();
-    if (!trimmed || trimmed === baseBranch) {
-      setEditing(false);
-      return;
-    }
-    const ok = await onSaveBaseBranch(trimmed);
-    if (ok !== false) {
-      setEditing(false);
-    }
-  });
+  if (freshness) {
+    const summary =
+      labels?.behindSummary ??
+      (freshness.behindBy !== null
+        ? `This branch is out-of-date with ${baseBranch} by ${freshness.behindBy} commits.`
+        : `This branch is out-of-date with ${baseBranch}.`);
+    const cleanHint = labels?.cleanMergeHint ?? 'Changes can be cleanly merged.';
+    const updateLabel = labels?.updateBranch ?? 'Update branch';
 
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      void handleSubmit();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      handleCancel();
-    }
-  });
+    return (
+      <Popover open={open} onOpenChange={handleOpenChange}>
+        <PopoverTrigger
+          openOnHover
+          delay={0}
+          closeDelay={120}
+          render={
+            <button
+              type="button"
+              aria-label={summary}
+              className="inline-flex max-w-[40%] min-w-0 shrink-0 cursor-help items-center gap-1 rounded-sm text-warning-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            />
+          }
+        >
+          {labelContent}
+          <TriangleAlert aria-hidden className={cn('size-3.5 shrink-0', iconClassName)} />
+        </PopoverTrigger>
+        <PopoverPopup align="start" side="bottom" className="max-w-80" padding="compact">
+          <p className="text-xs text-foreground">{summary}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{cleanHint}</p>
+          {freshness.canUpdate && onUpdateBranch ? (
+            <span className="mt-2 flex flex-wrap items-center gap-1.5">
+              <Button size="xs" variant="outline" disabled={pending} onClick={handleUpdate}>
+                <GitMerge aria-hidden className="size-3" />
+                <span>{updateLabel}</span>
+              </Button>
+            </span>
+          ) : null}
+        </PopoverPopup>
+      </Popover>
+    );
+  }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-      <PullRequestCopyableCode value={headBranch} copyLabel={copyLabel} copiedLabel={copiedLabel} />
-      <ArrowRight aria-hidden className="size-3 shrink-0 text-muted-foreground" />
-      {editing ? (
-        <span className="inline-flex items-center gap-1">
-          <Input
-            value={draft}
-            disabled={busy}
-            autoFocus
-            aria-label={editLabel}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-            className="h-6 w-36 font-mono text-xs"
-          />
-          <Button
-            size="icon-xs"
-            variant="default"
-            aria-label={saveLabel}
-            disabled={busy || draft.trim().length === 0}
-            onClick={handleSubmit}
-          >
-            <Check aria-hidden className="size-3" />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={cancelLabel}
-            disabled={busy}
-            onClick={handleCancel}
-          >
-            <X aria-hidden className="size-3" />
-          </Button>
-        </span>
-      ) : (
-        <span className="inline-flex items-center gap-0.5">
-          <PullRequestCopyableCode
-            value={baseBranch}
-            copyLabel={copyLabel}
-            copiedLabel={copiedLabel}
-          />
-          {editable ? (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={editLabel}
-              disabled={busy}
-              onClick={handleStartEdit}
-            >
-              <Pencil aria-hidden className="size-3" />
-            </Button>
-          ) : null}
-        </span>
-      )}
-    </div>
+    <SharedTooltipTrigger label={stacked ? (labels?.stackedTooltip ?? baseBranch) : baseBranch}>
+      <span className="inline-flex max-w-[40%] min-w-0 shrink-0 items-center gap-1">
+        {labelContent}
+      </span>
+    </SharedTooltipTrigger>
   );
 });

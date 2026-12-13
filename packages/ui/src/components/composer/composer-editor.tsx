@@ -7,8 +7,11 @@ import {
   COMPOSER_EDITOR_EXTENSIONS,
   type ComposerMentionDescriptor,
   collectMentionPaths,
+  handleComposerPasteEvent,
   handleComposerPromptKeyDown,
+  isComposerDocSynced,
   serializeComposerDoc,
+  syncComposerEditorDomAttributes,
   toComposerEditorHtml,
 } from './composer-editor-helpers';
 import {
@@ -26,7 +29,10 @@ export interface ComposerEditorProps {
   readonly sendShortcut?: ComposerSendShortcut;
   readonly isEditing?: boolean;
   readonly mentionPaths?: readonly ComposerMentionDescriptor[];
+  readonly skillNames?: readonly string[];
   readonly triggerMenuOpen?: boolean;
+  readonly suggestionListId?: string;
+  readonly activeSuggestionId?: string;
   readonly onChange: (value: string) => void;
   readonly onSubmit: () => void;
   readonly onAlternateSubmit?: () => void;
@@ -41,6 +47,7 @@ export interface ComposerEditorProps {
 }
 
 const EMPTY_MENTIONS: readonly ComposerMentionDescriptor[] = [];
+const EMPTY_SKILLS: readonly string[] = [];
 
 export const ComposerEditor = memo(function ComposerEditor({
   value,
@@ -50,7 +57,10 @@ export const ComposerEditor = memo(function ComposerEditor({
   sendShortcut,
   isEditing = false,
   mentionPaths = EMPTY_MENTIONS,
+  skillNames = EMPTY_SKILLS,
   triggerMenuOpen = false,
+  suggestionListId,
+  activeSuggestionId,
   onChange,
   onSubmit,
   onAlternateSubmit,
@@ -99,15 +109,11 @@ export const ComposerEditor = memo(function ComposerEditor({
 
   const editor = useEditor({
     extensions: COMPOSER_EDITOR_EXTENSIONS,
-    content: toComposerEditorHtml(value, mentionPaths),
+    content: toComposerEditorHtml(value, mentionPaths, skillNames),
     editable: !disabled,
     immediatelyRender: false,
     editorProps: {
-      attributes: {
-        ...COMPOSER_EDITOR_ATTRIBUTES,
-        'aria-label': placeholder,
-        'data-placeholder': placeholder,
-      },
+      attributes: { ...COMPOSER_EDITOR_ATTRIBUTES, 'aria-label': placeholder },
       handleKeyDown: (_view, event) =>
         handleComposerPromptKeyDown({
           event,
@@ -122,25 +128,12 @@ export const ComposerEditor = memo(function ComposerEditor({
           onRecallLatest: onRecallLatest ? handleRecall : undefined,
           onCancelEdit: onCancelEdit ? handleCancelEdit : undefined,
         }),
-      handlePaste: (_view, event) => {
-        const clipboard = event.clipboardData;
-        if (!clipboard) {
-          return false;
-        }
-        const files = Array.from(clipboard.files ?? []);
-        if (files.length > 0 && onPasteFiles) {
-          event.preventDefault();
-          handleFilesPaste(files);
-          return true;
-        }
-        const text = clipboard.getData('text/plain');
-        if (text && shouldCollapsePaste(text) && onPasteLargeText) {
-          event.preventDefault();
-          handleLargePaste(text);
-          return true;
-        }
-        return false;
-      },
+      handlePaste: (_view, event) =>
+        handleComposerPasteEvent(event, {
+          onPasteFiles: onPasteFiles ? handleFilesPaste : undefined,
+          onPasteLargeText: onPasteLargeText ? handleLargePaste : undefined,
+          shouldCollapse: shouldCollapsePaste,
+        }),
     },
     onUpdate: ({ editor: current }) => {
       if (syncingRef.current) {
@@ -154,38 +147,51 @@ export const ComposerEditor = memo(function ComposerEditor({
   });
 
   useEffect(() => {
-    editor?.setEditable(!disabled);
-  }, [disabled, editor]);
-
-  useEffect(() => {
     if (!editor) {
       return;
     }
-    const currentText = serializeComposerDoc(editor.state.doc);
-    const currentMentions = collectMentionPaths(editor.state.doc);
-    const expectedMentions = mentionPaths
-      .map((item) => item.path)
-      .filter((path) => value.includes(`@${path}`));
-    const mentionsSynced =
-      currentMentions.length === expectedMentions.length &&
-      currentMentions.every((path, idx) => path === expectedMentions[idx]);
-    if (currentText === value && mentionsSynced) {
+    editor.setEditable(!disabled);
+    syncComposerEditorDomAttributes(editor.view.dom, {
+      placeholder,
+      disabled,
+      suggestionListId,
+      activeSuggestionId,
+    });
+  }, [activeSuggestionId, disabled, editor, placeholder, suggestionListId]);
+
+  useEffect(() => {
+    if (!editor || isComposerDocSynced(editor.state.doc, value, mentionPaths, skillNames)) {
       return;
     }
+    const wasFocused = editor.isFocused;
     syncingRef.current = true;
-    editor.commands.setContent(toComposerEditorHtml(value, mentionPaths), { emitUpdate: false });
+    editor.commands.setContent(toComposerEditorHtml(value, mentionPaths, skillNames), {
+      emitUpdate: false,
+    });
     lastMentionsRef.current = collectMentionPaths(editor.state.doc).join('\0');
     syncingRef.current = false;
-  }, [editor, mentionPaths, value]);
+    if (wasFocused) {
+      editor.commands.focus('end');
+    }
+  }, [editor, mentionPaths, skillNames, value]);
 
   return (
-    <div data-slot="composer-editor" className={cn('relative w-full', className)}>
+    <div
+      data-slot="composer-editor"
+      className={cn(
+        'relative grid w-full grid-cols-[minmax(0,1fr)] px-4 pt-3.5 pb-2 sm:pt-4',
+        className,
+      )}
+    >
+      <EditorContent editor={editor} className="col-start-1 row-start-1" />
       {!value ? (
-        <div className="pointer-events-none absolute top-3.5 left-4 text-sm text-placeholder select-none">
+        <div
+          dir="auto"
+          className="pointer-events-none col-start-1 row-start-1 text-start text-sm leading-relaxed text-placeholder select-none"
+        >
           {placeholder}
         </div>
       ) : null}
-      <EditorContent editor={editor} />
     </div>
   );
 });

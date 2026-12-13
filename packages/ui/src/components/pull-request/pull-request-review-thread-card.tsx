@@ -1,184 +1,196 @@
-import { type ChangeEvent, type KeyboardEvent, memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { CheckCircle2, FileCode2, RotateCcw } from '../../icons';
-import { Badge } from '../badge/badge';
+import { Reply } from '../../icons';
 import { Button } from '../button/button';
-import { Input } from '../input/input';
-import { PullRequestActorAvatar } from './pull-request-actor-avatar';
-import { PullRequestMarkdown } from './pull-request-markdown';
-import { formatRelativeTime, type PullRequestActorView } from './pull-request-presentation';
+import { PullRequestCollapsedComment } from './pull-request-collapsed-comment';
+import {
+  PullRequestCommentCard,
+  type PullRequestCommentCardLabels,
+} from './pull-request-comment-card';
+import { PullRequestMarkdownEditor } from './pull-request-markdown-editor';
+import {
+  buildThreadReplyEditorLabels,
+  FALLBACK_THREAD_COMMENT_LABELS,
+  type PullRequestReviewThreadCardLabels,
+  type PullRequestReviewThreadCardProps,
+  type PullRequestReviewThreadCommentView,
+  type PullRequestReviewThreadView,
+} from './pull-request-review-thread-types';
 
-export interface PullRequestReviewThreadCommentView {
-  readonly id: number;
-  readonly author?: PullRequestActorView;
-  readonly body: string;
-  readonly createdAt?: string;
-}
-
-export interface PullRequestReviewThreadView {
-  readonly nativeRef: string;
-  readonly path: string;
-  readonly line: number;
-  readonly isResolved: boolean;
-  readonly isOutdated: boolean;
-  readonly comments: readonly PullRequestReviewThreadCommentView[];
-}
-
-export interface PullRequestReviewThreadCardLabels {
-  readonly resolved: string;
-  readonly outdated: string;
-  readonly resolve: string;
-  readonly unresolve: string;
-  readonly replyPlaceholder: string;
-  readonly replyAction: string;
-  readonly showMoreReplies: (count: number) => string;
-}
-
-export interface PullRequestReviewThreadCardProps {
-  readonly reviewThread: PullRequestReviewThreadView;
-  readonly showPathHeader?: boolean;
-  readonly busy?: boolean;
-  readonly locale?: string;
-  readonly labels: PullRequestReviewThreadCardLabels;
-  readonly onReply: (nativeRef: string, body: string) => Promise<boolean> | boolean;
-  readonly onToggleResolved: (nativeRef: string, resolved: boolean) => Promise<boolean> | boolean;
-}
+export type {
+  PullRequestReviewThreadCardLabels,
+  PullRequestReviewThreadCardProps,
+  PullRequestReviewThreadCommentView,
+  PullRequestReviewThreadView,
+};
 
 export const PullRequestReviewThreadCard = memo(function PullRequestReviewThreadCard({
   reviewThread,
+  scopeKey = '',
+  repoBaseUrl,
   showPathHeader = true,
   busy = false,
   locale = 'en-US',
   labels,
   onReply,
   onToggleResolved,
+  onOpenExternal,
 }: PullRequestReviewThreadCardProps) {
+  const [replyOpen, setReplyOpen] = useState(false);
   const [replyDraft, setReplyDraft] = useState('');
-  const [expandedAll, setExpandedAll] = useState(false);
 
-  const handleReplyChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setReplyDraft(event.currentTarget.value);
+  const commentLabels = useMemo<PullRequestCommentCardLabels>(
+    () => ({
+      ...(labels.commentCard ?? FALLBACK_THREAD_COMMENT_LABELS),
+      outdated: labels.outdated,
+    }),
+    [labels.commentCard, labels.outdated],
+  );
+
+  const replyEditorLabels = useMemo(
+    () => buildThreadReplyEditorLabels(labels, commentLabels),
+    [commentLabels, labels],
+  );
+
+  const handleOpenReply = usePersistCallback(() => setReplyOpen(true));
+  const handleCancelReply = usePersistCallback(() => {
+    setReplyOpen(false);
+    setReplyDraft('');
   });
-
   const handleSubmitReply = usePersistCallback(async () => {
     const trimmed = replyDraft.trim();
     if (!trimmed || busy) {
       return;
     }
-    const ok = await onReply(reviewThread.nativeRef, trimmed);
-    if (ok !== false) {
+    if ((await onReply(reviewThread.nativeRef, trimmed)) !== false) {
       setReplyDraft('');
+      setReplyOpen(false);
     }
   });
-
-  const handleReplyKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey || !event.shiftKey)) {
-      event.preventDefault();
-      void handleSubmitReply();
-    }
-  });
-
   const handleToggleResolve = usePersistCallback(() => {
     void onToggleResolved(reviewThread.nativeRef, !reviewThread.isResolved);
   });
 
-  const handleExpandAll = usePersistCallback(() => setExpandedAll(true));
-
-  const total = reviewThread.comments.length;
-  const collapseMiddle = !expandedAll && total > 3;
   const firstComment = reviewThread.comments[0];
-  const hiddenCount = collapseMiddle ? total - 2 : 0;
-  const trailingComments = collapseMiddle
-    ? reviewThread.comments.slice(-1)
-    : reviewThread.comments.slice(1);
+  if (!firstComment) {
+    return null;
+  }
+  const replies = reviewThread.comments.slice(1);
+  const threadScope = `${scopeKey}:thread:${reviewThread.nativeRef}`;
+  const path = showPathHeader ? reviewThread.path : undefined;
+  const line = showPathHeader ? reviewThread.line : undefined;
 
-  return (
-    <article className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
-      <header className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex min-w-0 items-center gap-1.5">
-          {showPathHeader && reviewThread.path ? (
-            <span className="inline-flex min-w-0 items-center gap-1 font-mono text-2xs text-muted-foreground">
-              <FileCode2 aria-hidden className="size-3.5 shrink-0" />
-              <span className="truncate">{reviewThread.path}</span>
-              {reviewThread.line > 0 ? (
-                <span className="shrink-0">:{reviewThread.line}</span>
-              ) : null}
-            </span>
-          ) : null}
-          {reviewThread.isResolved ? (
-            <Badge size="sm" variant="success">
-              {labels.resolved}
-            </Badge>
-          ) : null}
-          {reviewThread.isOutdated ? (
-            <Badge size="sm" variant="secondary">
-              {labels.outdated}
-            </Badge>
-          ) : null}
-        </div>
-        <Button size="xs" variant="ghost" disabled={busy} onClick={handleToggleResolve}>
-          {reviewThread.isResolved ? (
-            <RotateCcw aria-hidden className="size-3" />
-          ) : (
-            <CheckCircle2 aria-hidden className="size-3" />
-          )}
-          <span>{reviewThread.isResolved ? labels.unresolve : labels.resolve}</span>
-        </Button>
-      </header>
-      <div className="flex flex-col gap-2.5">
-        {firstComment ? (
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-xs">
-              <PullRequestActorAvatar actor={firstComment.author} className="size-3.5" />
-              <span className="font-medium text-foreground">
-                {firstComment.author?.login ?? 'ghost'}
-              </span>
-              <span className="text-muted-foreground">
-                {formatRelativeTime(firstComment.createdAt ?? '', locale)}
-              </span>
-            </div>
-            <PullRequestMarkdown text={firstComment.body} />
-          </div>
-        ) : null}
-        {hiddenCount > 0 ? (
-          <Button size="xs" variant="ghost" className="self-start" onClick={handleExpandAll}>
-            {labels.showMoreReplies(hiddenCount)}
-          </Button>
-        ) : null}
-        {trailingComments.map((comment) => (
-          <div key={comment.id} className="flex flex-col gap-1 border-t border-border pt-2">
-            <div className="flex items-center gap-1.5 text-xs">
-              <PullRequestActorAvatar actor={comment.author} className="size-3.5" />
-              <span className="font-medium text-foreground">
-                {comment.author?.login ?? 'ghost'}
-              </span>
-              <span className="text-muted-foreground">
-                {formatRelativeTime(comment.createdAt ?? '', locale)}
-              </span>
-            </div>
-            <PullRequestMarkdown text={comment.body} />
-          </div>
+  const resolveButton = (
+    <Button
+      size="xs"
+      variant="ghost"
+      className="shrink-0"
+      disabled={busy}
+      onClick={handleToggleResolve}
+    >
+      {reviewThread.isResolved ? labels.unresolve : labels.resolve}
+    </Button>
+  );
+
+  const repliesNode =
+    replies.length > 0 ? (
+      <div className="ml-4 space-y-2 border-l-2 border-border/60 pl-3">
+        {replies.map((reply) => (
+          <PullRequestCommentCard
+            key={reply.id}
+            commentId={reply.id}
+            scopeKey={threadScope}
+            author={reply.author}
+            body={reply.body}
+            createdAt={reply.createdAt}
+            updatedAt={reply.updatedAt}
+            htmlUrl={reply.htmlUrl}
+            repoBaseUrl={repoBaseUrl}
+            locale={locale}
+            labels={commentLabels}
+            onOpenExternal={onOpenExternal}
+          />
         ))}
       </div>
-      <div className="flex items-center gap-1.5 border-t border-border pt-2">
-        <Input
-          value={replyDraft}
-          disabled={busy}
-          placeholder={labels.replyPlaceholder}
-          aria-label={labels.replyPlaceholder}
-          onChange={handleReplyChange}
-          onKeyDown={handleReplyKeyDown}
-          className="h-7 min-w-0 flex-1 text-xs"
-        />
-        <Button
-          size="xs"
-          variant="outline"
-          disabled={busy || replyDraft.trim().length === 0}
-          onClick={handleSubmitReply}
-        >
-          {labels.replyAction}
-        </Button>
-      </div>
-    </article>
+    ) : null;
+
+  const replyControl = replyOpen ? (
+    <div className="ml-4 border-l-2 border-border/60 pl-3">
+      <PullRequestMarkdownEditor
+        value={replyDraft}
+        repoBaseUrl={repoBaseUrl}
+        busy={busy}
+        autoFocus
+        minRows={3}
+        labels={replyEditorLabels}
+        onChange={setReplyDraft}
+        onSubmit={handleSubmitReply}
+        onCancel={handleCancelReply}
+      />
+    </div>
+  ) : (
+    <div className="ml-4 pl-3">
+      <Button size="xs" variant="ghost-muted" disabled={busy} onClick={handleOpenReply}>
+        <Reply aria-hidden className="size-3" />
+        <span>{labels.replyAction}</span>
+      </Button>
+    </div>
+  );
+
+  if (reviewThread.isResolved) {
+    const replyCountLabel =
+      replies.length > 0
+        ? (labels.replyCount?.(replies.length) ??
+          `${replies.length} ${replies.length === 1 ? 'reply' : 'replies'}`)
+        : undefined;
+    return (
+      <PullRequestCollapsedComment
+        openKey={`${scopeKey}:thread:${reviewThread.nativeRef}`}
+        author={firstComment.author}
+        createdAt={firstComment.createdAt}
+        htmlUrl={firstComment.htmlUrl}
+        repoBaseUrl={repoBaseUrl}
+        statusLabel={labels.resolved}
+        body={firstComment.body}
+        replyCountLabel={replyCountLabel}
+        locationPath={showPathHeader ? reviewThread.path : undefined}
+        locationLine={showPathHeader ? reviewThread.line : undefined}
+        isOutdated={reviewThread.isOutdated}
+        outdatedLabel={labels.outdated}
+        openOnHostLabel={commentLabels.openOnHost}
+        openProfileLabel={commentLabels.openProfile}
+        showFullLabel={commentLabels.showFullComment}
+        showLessLabel={commentLabels.showLess}
+        resolveAction={resolveButton}
+        replies={repliesNode}
+        footer={replyControl}
+        locale={locale}
+        onOpenExternal={onOpenExternal}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <PullRequestCommentCard
+        commentId={firstComment.id}
+        scopeKey={threadScope}
+        author={firstComment.author}
+        body={firstComment.body}
+        createdAt={firstComment.createdAt}
+        updatedAt={firstComment.updatedAt}
+        htmlUrl={firstComment.htmlUrl}
+        repoBaseUrl={repoBaseUrl}
+        locationPath={path}
+        locationLine={line}
+        isOutdated={reviewThread.isOutdated}
+        headerActions={resolveButton}
+        locale={locale}
+        labels={commentLabels}
+        onOpenExternal={onOpenExternal}
+      />
+      {repliesNode}
+      {replyControl}
+    </div>
   );
 });

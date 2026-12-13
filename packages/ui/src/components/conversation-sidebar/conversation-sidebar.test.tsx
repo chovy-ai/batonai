@@ -18,11 +18,17 @@ const ROW_LABELS = {
 
 const SHELL_LABELS = {
   newConversation: 'New conversation',
-  addProject: 'Add folder project',
-  searchPlaceholder: 'Search conversations',
+  addProject: 'Add project',
+  searchPlaceholder: 'Search',
   clearSearch: 'Clear search',
-  filterProjects: 'Filter projects',
+  recentSearches: 'Recent searches',
+  clearSearchHistory: 'Clear search history',
+  filterProjects: 'Projects',
   allProjects: 'All projects',
+  searchProjectsPlaceholder: 'Search projects…',
+  noProjectsFound: 'No matching projects.',
+  pinProject: 'Pin project',
+  unpinProject: 'Unpin project',
   draftEmptyLabel: 'New draft',
   draftDiscardLabel: 'Discard draft',
   searchEmptyLabel: 'No matches',
@@ -104,23 +110,27 @@ describe('ConversationSidebar components', () => {
     expect(onDiscardDraft).toHaveBeenCalledWith('d1');
   });
 
-  it('renders flat search results with <mark> highlighting and commits on Enter', async () => {
+  it('renders flat search results with <mark> highlighting, monograms, and Escape/Enter handling', async () => {
     const onSelectSearchResult = vi.fn();
+    const onSearchChange = vi.fn();
     const { container } = await renderUi(
       <ConversationSidebarShell
         searchQuery="palette"
-        projects={[{ id: 'p1', title: 'BatonAI' }]}
+        recentSearchQueries={['sidebar', 'diff viewer']}
+        projects={[{ id: 'p1', title: 'BatonAI Core' }]}
         searchResults={[
           {
             id: 'c1',
             title: 'Command palette refactor',
+            projectTitle: 'BatonAI Core',
             matchLabel: 'Preview:',
             matchSnippet: 'Supports > command mode',
             timestamp: '3m',
           },
         ]}
         labels={SHELL_LABELS}
-        onSearchChange={vi.fn()}
+        onSearchChange={onSearchChange}
+        onClearSearchHistory={vi.fn()}
         onSelectSearchResult={onSelectSearchResult}
         onSelectProjectFilter={vi.fn()}
         onAddProject={vi.fn()}
@@ -134,9 +144,245 @@ describe('ConversationSidebar components', () => {
     assert(mark);
     expect(mark.textContent?.toLowerCase()).toBe('palette');
 
+    const monogram = container.querySelector('[data-slot="project-monogram"]');
+    assert(monogram);
+    expect(monogram.textContent).toBe('BA');
+
+    const historyTrigger = container.querySelector('button[aria-label="Recent searches"]');
+    assert(historyTrigger);
+
     const input = container.querySelector<HTMLInputElement>('input[role="combobox"]');
     assert(input);
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+
+    // IME composition should not trigger Enter or Escape
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Process', bubbles: true, isComposing: true }),
+    );
+    expect(onSelectSearchResult).not.toHaveBeenCalled();
+
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(onSelectSearchResult).toHaveBeenCalledWith('c1');
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(onSearchChange).toHaveBeenCalledWith('');
+  });
+
+  it('hides project scope trigger when there are no projects and renders monograms for selected projects', async () => {
+    const { container: emptyContainer } = await renderUi(
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={[]}
+        labels={SHELL_LABELS}
+        onSearchChange={vi.fn()}
+        onSelectProjectFilter={vi.fn()}
+        onAddProject={vi.fn()}
+        onNewConversation={vi.fn()}
+      >
+        <div />
+      </ConversationSidebarShell>,
+    );
+    expect(emptyContainer.querySelector('button[aria-label^="Projects"]')).toBeNull();
+
+    const { container: multiContainer } = await renderUi(
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={[
+          { id: 'p1', title: 'BatonAI Core', pinned: true },
+          { id: 'p2', title: 'Design System' },
+        ]}
+        selectedProjectIds={['p1', 'p2']}
+        labels={SHELL_LABELS}
+        onSearchChange={vi.fn()}
+        onSelectProjectFilter={vi.fn()}
+        onAddProject={vi.fn()}
+        onNewConversation={vi.fn()}
+      >
+        <div />
+      </ConversationSidebarShell>,
+    );
+    const trigger = multiContainer.querySelector(
+      'button[aria-label="Projects: BatonAI Core, Design System"]',
+    );
+    assert(trigger);
+    const monograms = trigger.querySelectorAll('[data-slot="project-monogram"]');
+    expect(monograms.length).toBe(2);
+    expect(monograms[0]?.textContent).toBe('BA');
+    expect(monograms[1]?.textContent).toBe('DS');
+  });
+
+  it('renders project filter dropdown with Add project, All projects, pinned projects, and pin toggle', async () => {
+    const onTogglePin = vi.fn();
+    const onAddProject = vi.fn();
+    await renderUi(
+      <ConversationSidebarShell
+        searchQuery=""
+        defaultProjectFilterOpen
+        projects={[
+          { id: 'p1', title: 'BatonAI Core', pinned: true },
+          { id: 'p2', title: 'Daemon Engine', pinned: false },
+        ]}
+        selectedProjectIds={['p1']}
+        labels={SHELL_LABELS}
+        onSearchChange={vi.fn()}
+        onSelectProjectFilter={vi.fn()}
+        onTogglePinProject={onTogglePin}
+        onAddProject={onAddProject}
+        onNewConversation={vi.fn()}
+      >
+        <div />
+      </ConversationSidebarShell>,
+    );
+
+    const popup = document.querySelector('[data-slot="combobox-popup"]');
+    assert(popup);
+    expect(popup.textContent).toContain('Add project');
+    expect(popup.textContent).toContain('All projects');
+    expect(popup.textContent).toContain('BatonAI Core');
+    expect(popup.textContent).toContain('Daemon Engine');
+
+    const unpinBtn = popup.querySelector<HTMLElement>(
+      '[data-slot="project-pin-toggle"][data-pinned="true"]',
+    );
+    assert(unpinBtn);
+    unpinBtn.click();
+    expect(onTogglePin).toHaveBeenCalledWith('p1');
+  });
+
+  it('renders project monograms on folder headers & drafts, status badges, and guards IME/double-commit rename', async () => {
+    const onStartRename = vi.fn();
+    const onCommitRename = vi.fn();
+    const onCancelRename = vi.fn();
+    const richLabels = {
+      ...ROW_LABELS,
+      copyGroup: 'Copy',
+      copyPath: 'Path',
+      copyId: 'Conversation ID',
+      statusRunning: 'Working',
+      statusWaiting: 'Approval',
+      statusInput: 'Input',
+      statusError: 'Failed',
+      statusUnread: 'Done',
+    };
+
+    const { container } = await renderUi(
+      <ConversationSidebarShell
+        searchQuery=""
+        projects={[{ id: 'p1', title: 'Design System' }]}
+        drafts={[
+          { draftId: 'd1', projectTitle: 'Design System', preview: 'Draft prompt', active: false },
+        ]}
+        labels={SHELL_LABELS}
+        onSearchChange={vi.fn()}
+        onSelectProjectFilter={vi.fn()}
+        onAddProject={vi.fn()}
+        onNewConversation={vi.fn()}
+        onSelectDraft={vi.fn()}
+        onDiscardDraft={vi.fn()}
+      >
+        <ConversationSidebarGroup
+          id="p1"
+          label="Design System"
+          count={2}
+          expanded={true}
+          showFolderIcon
+          onToggle={vi.fn()}
+        >
+          <ConversationSidebarRow
+            id="c-err"
+            title="Broken build"
+            status="error"
+            active={false}
+            inFolder
+            labels={richLabels}
+            onSelect={vi.fn()}
+            onStartRename={onStartRename}
+          />
+          <ConversationSidebarRow
+            id="c-edit"
+            title="Renaming row"
+            status="ready"
+            active={true}
+            inFolder
+            editing={true}
+            editingValue="Updated title"
+            labels={richLabels}
+            onSelect={vi.fn()}
+            onChangeRename={vi.fn()}
+            onCommitRename={onCommitRename}
+            onCancelRename={onCancelRename}
+          />
+        </ConversationSidebarGroup>
+      </ConversationSidebarShell>,
+    );
+
+    // Both draft and folder header render DS monogram
+    const monograms = Array.from(container.querySelectorAll('[data-slot="project-monogram"]'));
+    expect(monograms.length).toBeGreaterThanOrEqual(2);
+    expect(monograms[0]?.textContent).toBe('DS');
+
+    // Error status badge renders 'Failed'
+    expect(container.textContent).toContain('Failed');
+
+    // F2 triggers inline rename on focused row button
+    const errBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Broken build'),
+    );
+    assert(errBtn);
+    errBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+    expect(onStartRename).toHaveBeenCalledWith('c-err');
+
+    // IME Enter must not commit; real Enter commits once and subsequent blur does not double-commit
+    const renameInput = container.querySelector<HTMLInputElement>('input[aria-label="Rename"]');
+    assert(renameInput);
+    renameInput.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true }),
+    );
+    expect(onCommitRename).not.toHaveBeenCalled();
+
+    renameInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    renameInput.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
+    expect(onCommitRename).toHaveBeenCalledTimes(1);
+    expect(onCommitRename).toHaveBeenCalledWith('c-edit');
+  });
+
+  it('renders open row action menu with Copy submenu and disables Archive while running', async () => {
+    const richLabels = {
+      ...ROW_LABELS,
+      copyGroup: 'Copy',
+      copyPath: 'Path',
+      copyId: 'Conversation ID',
+    };
+
+    await renderUi(
+      <ConversationSidebarRow
+        id="c-run"
+        title="Running task"
+        status="running"
+        runningDuration="42s"
+        active={true}
+        defaultMenuOpen
+        labels={richLabels}
+        onSelect={vi.fn()}
+        onTogglePin={vi.fn()}
+        onToggleArchive={vi.fn()}
+        onStartRename={vi.fn()}
+        onCopyPath={vi.fn()}
+        onCopyId={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    );
+
+    const popup = document.querySelector('[data-slot="menu-popup"]');
+    assert(popup);
+    expect(popup.textContent).toContain('Pin');
+    expect(popup.textContent).toContain('Copy');
+    expect(popup.textContent).toContain('Delete');
+
+    const archiveItem = Array.from(popup.querySelectorAll('[data-slot="menu-item"]')).find((el) =>
+      el.textContent?.includes('Archive'),
+    );
+    assert(archiveItem);
+    expect(archiveItem.hasAttribute('data-disabled')).toBe(true);
   });
 });

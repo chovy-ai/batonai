@@ -1,10 +1,16 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useLocale, useTranslator } from '@batonai/ui';
-import { PullRequestTimelineList } from '@batonai/ui/components';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
+import {
+  PullRequestActivityUnavailable,
+  PullRequestTimelineGhost,
+  PullRequestTimelineList,
+  toastManager,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
+import { useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
-import { mapTimelineRowItems } from './pull-request-view-labels';
+import { buildTimelineLabels, mapTimelineRowItems } from './pull-request-view-labels';
 
 export interface PullRequestTimelineTabProps {
   readonly onOpenExternalUrl?: (url: string) => void;
@@ -16,22 +22,71 @@ export const PullRequestTimelineTab = observer(function PullRequestTimelineTab({
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
   const locale = useLocale();
-  const detail = service.model.activeDetail;
+  const { activeDetail: detail, activeAccountLogin } = service.model;
+
+  const labels = useMemo(() => buildTimelineLabels(t), [t]);
+
+  const handleRefresh = usePersistCallback(() => {
+    void service.refreshDetail();
+  });
+
+  const handleOpenCommit = usePersistCallback((_sha: string, htmlUrl?: string) => {
+    if (htmlUrl && onOpenExternalUrl) {
+      onOpenExternalUrl(htmlUrl);
+      return;
+    }
+    service.setActiveTab('code');
+  });
+
+  const handleToggleResolved = usePersistCallback((nativeRef: string, resolved: boolean) =>
+    service.setReviewThreadResolved(nativeRef, resolved),
+  );
+
+  const handleUpdateComment = usePersistCallback(async (commentId: number, body: string) => {
+    const ok = await service.updateComment(commentId, body);
+    if (!ok) {
+      toastManager.add({ type: 'error', title: t('commentSaveFailed') });
+    }
+    return ok;
+  });
 
   if (!detail) {
     return null;
   }
 
-  const items = mapTimelineRowItems(detail, t);
+  if (detail.activityLoading) {
+    return <PullRequestTimelineGhost ariaLabel={t('activityLoadingTimeline')} />;
+  }
+
+  if (detail.activityError) {
+    return (
+      <PullRequestActivityUnavailable
+        title={t('activityUnavailableTitle')}
+        error={detail.activityError}
+        retryLabel={t('retry')}
+        onRetry={handleRefresh}
+      />
+    );
+  }
+
+  const pr = detail.pullRequest;
+  const repoBaseUrl =
+    detail.repoInfo?.htmlUrl || (pr ? `https://${pr.host}/${pr.owner}/${pr.repo}` : undefined);
+  const items = mapTimelineRowItems(detail, t, activeAccountLogin);
 
   return (
     <PullRequestTimelineList
       items={items}
+      scrollKey={`${detail.prKey}:${detail.timelineOrder}`}
+      scopeKey={detail.prKey}
+      repoBaseUrl={repoBaseUrl}
+      busy={Boolean(detail.busyAction)}
       emptyLabel={t('noTimelineEvents')}
       locale={locale}
-      copyLabel={t('copyCommitSha')}
-      copiedLabel={t('copied')}
-      openExternalLabel={t('openCommit')}
+      labels={labels}
+      onOpenCommit={handleOpenCommit}
+      onToggleResolved={handleToggleResolved}
+      onUpdateComment={handleUpdateComment}
       onOpenExternal={onOpenExternalUrl}
     />
   );

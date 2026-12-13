@@ -11,11 +11,16 @@ export interface UserMessageImageItem {
 
 export interface UserMessageMediaProps {
   readonly images: readonly UserMessageImageItem[];
+  readonly cornerClassName?: string;
   readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
 }
 
+const MEDIA_EDGE_CLASS_NAME =
+  'relative after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-2xl after:ring-1 after:ring-inset after:ring-scrim/9 dark:after:ring-on-solid/12';
+
 export const UserMessageMedia = memo(function UserMessageMedia({
   images,
+  cornerClassName,
   onPreviewImage,
 }: UserMessageMediaProps) {
   const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
@@ -37,33 +42,52 @@ export const UserMessageMedia = memo(function UserMessageMedia({
       return null;
     }
     return (
-      <button
-        type="button"
-        data-src={image.url}
-        data-alt={image.name}
-        data-index="0"
-        onClick={handleClick}
-        className="max-w-xs cursor-zoom-in overflow-hidden rounded-2xl ring-1 ring-inset ring-foreground/10 transition-opacity hover:opacity-95"
+      <div
+        data-slot="user-message-media"
+        className={cn(
+          MEDIA_EDGE_CLASS_NAME,
+          'max-w-full overflow-hidden rounded-2xl bg-background/70',
+          cornerClassName,
+        )}
       >
-        <Image src={image.url} alt={image.name} className="max-h-48 w-auto object-contain" />
-      </button>
+        <button
+          type="button"
+          data-src={image.url}
+          data-alt={image.name}
+          data-index="0"
+          aria-label={`Preview ${image.name}`}
+          onClick={handleClick}
+          className="block h-full w-full cursor-zoom-in transition-opacity hover:opacity-95"
+        >
+          <Image
+            src={image.url}
+            alt={image.name}
+            className="block h-48 w-auto min-w-24 max-w-full transform-gpu object-contain"
+          />
+        </button>
+      </div>
     );
   }
 
-  const visible = images.slice(0, 4);
-  const extraCount = images.length - visible.length;
+  const count = images.length;
 
   return (
     <div
       data-slot="user-message-collage"
       className={cn(
-        'grid w-80 max-w-[85%] gap-px overflow-hidden rounded-2xl bg-border/60 ring-1 ring-inset ring-foreground/10',
-        visible.length === 2 ? 'grid-cols-2' : 'grid-cols-2',
+        MEDIA_EDGE_CLASS_NAME,
+        'grid w-80 max-w-full gap-px overflow-hidden rounded-2xl bg-scrim/9 dark:bg-on-solid/12',
+        count === 2
+          ? 'auto-rows-[12rem] grid-cols-2'
+          : count === 3
+            ? 'auto-rows-[calc(6rem-0.5px)] grid-cols-[3fr_2fr]'
+            : 'auto-rows-[6rem] grid-cols-2',
+        cornerClassName,
       )}
     >
-      {visible.map((image, idx) => {
-        const spanFull = visible.length === 3 && idx === 0;
-        const showExtra = extraCount > 0 && idx === visible.length - 1;
+      {images.map((image, idx) => {
+        const spanTall = count === 3 && idx === 0;
+        const spanWide = count > 3 && count % 2 === 1 && idx === count - 1;
         return (
           <button
             key={image.id}
@@ -71,18 +95,19 @@ export const UserMessageMedia = memo(function UserMessageMedia({
             data-src={image.url}
             data-alt={image.name}
             data-index={String(idx)}
+            aria-label={`Preview ${image.name}`}
             onClick={handleClick}
             className={cn(
-              'relative cursor-zoom-in overflow-hidden bg-secondary',
-              spanFull ? 'col-span-2 h-36' : 'h-32',
+              'relative block h-full w-full cursor-zoom-in overflow-hidden bg-background',
+              spanTall && 'row-span-2',
+              spanWide && 'col-span-2',
             )}
           >
-            <Image src={image.url} alt={image.name} className="size-full object-cover" />
-            {showExtra ? (
-              <span className="absolute inset-0 flex items-center justify-center bg-scrim/55 font-mono text-sm font-semibold text-on-solid">
-                +{extraCount}
-              </span>
-            ) : null}
+            <Image
+              src={image.url}
+              alt={image.name}
+              className="block size-full transform-gpu object-cover"
+            />
           </button>
         );
       })}

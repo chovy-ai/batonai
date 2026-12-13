@@ -23,6 +23,33 @@ export interface SplitRow {
 
 const HUNK_RE = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
 
+export function splitSessionDiffPath(path: string): {
+  readonly dir: string;
+  readonly name: string;
+} {
+  const idx = path.lastIndexOf('/');
+  if (idx < 0) {
+    return { dir: '', name: path };
+  }
+  return { dir: path.slice(0, idx + 1), name: path.slice(idx + 1) };
+}
+
+export function resolveSessionDiffKind(kind: 'add' | 'delete' | 'update' | 'move'): {
+  readonly letter: 'A' | 'D' | 'M' | 'R';
+  readonly textClass: string;
+} {
+  switch (kind) {
+    case 'add':
+      return { letter: 'A', textClass: 'text-diff-addition-foreground' };
+    case 'delete':
+      return { letter: 'D', textClass: 'text-diff-deletion-foreground' };
+    case 'move':
+      return { letter: 'R', textClass: 'text-warning-foreground' };
+    default:
+      return { letter: 'M', textClass: 'text-info-foreground' };
+  }
+}
+
 export function parseSessionUnifiedDiff(raw: string): ParsedDiff {
   if (!raw.trim()) {
     return { hunks: [], additions: 0, deletions: 0 };

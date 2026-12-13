@@ -98,28 +98,42 @@ export const WorkspaceFilePreviewBody = memo(function WorkspaceFilePreviewBody({
 }: WorkspaceFilePreviewBodyProps) {
   if (loading) {
     return (
-      <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
+      <div
+        role="status"
+        aria-label={loadingLabel}
+        className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground"
+      >
         <Spinner className="size-4" />
         <span>{loadingLabel}</span>
       </div>
     );
   }
   if (error) {
-    return <div className="p-4 text-xs text-destructive-foreground">{error}</div>;
+    return (
+      <div
+        role="alert"
+        className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-xs leading-relaxed"
+      >
+        <p className="text-destructive-foreground">{error}</p>
+        <p className="font-mono text-2xs text-muted-foreground break-all">{filePath}</p>
+      </div>
+    );
   }
   if (content?.kind === 'text') {
     if (isMarkdown && !markdownSource) {
       return (
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <MarkdownContent text={content.text} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-4xl px-6 py-5">
+            <MarkdownContent text={content.text} />
+          </div>
         </div>
       );
     }
     return (
       <div
         className={cn(
-          'chat-markdown min-h-0 flex-1 overflow-auto p-2 [&_.chat-markdown-codeblock]:my-0',
-          wordWrap && '[&_pre]:whitespace-pre-wrap [&_pre]:break-words',
+          'chat-markdown min-h-0 flex-1 overflow-auto bg-code p-2',
+          wordWrap && 'whitespace-pre-wrap break-words',
         )}
       >
         <MarkdownCodeBlock
@@ -132,17 +146,17 @@ export const WorkspaceFilePreviewBody = memo(function WorkspaceFilePreviewBody({
   }
   if (content?.kind === 'image') {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-code/40 p-6">
         <Button
           variant="ghost"
           aria-label={lightboxLabel}
           onClick={onOpenLightbox}
-          className="h-auto p-2"
+          className="h-auto rounded-lg border border-border/70 bg-card p-2"
         >
           <Image
             src={content.url}
             alt={filePath}
-            className="max-h-96 max-w-full rounded-md object-contain"
+            className="max-h-96 max-w-full rounded-sm object-contain"
           />
         </Button>
       </div>

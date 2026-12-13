@@ -7,8 +7,9 @@ export const SidebarMenu = memo(function SidebarMenu({
 }: ComponentProps<'ul'>) {
   return (
     <ul
+      data-sidebar="menu"
       data-slot="sidebar-menu"
-      className={cn('flex w-full min-w-0 flex-col gap-0.5', className)}
+      className={cn('flex w-full min-w-0 flex-col gap-1', className)}
       {...props}
     />
   );

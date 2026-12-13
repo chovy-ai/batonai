@@ -51,22 +51,7 @@ export interface SessionEntryViewProps {
 }
 
 export const SessionEntryView = observer(function SessionEntryView(props: SessionEntryViewProps) {
-  const {
-    sessionKey,
-    entry,
-    highlighted,
-    isLatest = false,
-    subtasks,
-    onOpenLink,
-    onPreviewImage,
-    onPreviewGallery,
-    onOpenDiff,
-    onLoadChangeDiff,
-    onInspectSubagent,
-    onForkTurn,
-    onJumpToCitation,
-    resolveWorkspaceImage,
-  } = props;
+  const { sessionKey, entry, highlighted, isLatest = false, subtasks, onForkTurn } = props;
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
@@ -95,16 +80,17 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
           citations={citations}
           cwd={model?.cwd}
           steered={entry.message.steered}
+          continuesSteer={entry.continuesSteer}
           groupedWithPrevious={entry.groupedWithPrevious}
           groupedWithNext={entry.groupedWithNext}
           timestamp={formatDayAwareTime(entry.message.createdAt)}
           fullTimestamp={formatFullTimestamp(entry.message.createdAt)}
           highlighted={highlighted}
-          onOpenLink={onOpenLink}
-          onPreviewImage={onPreviewImage}
-          onPreviewGallery={onPreviewGallery}
-          onJumpToCitation={onJumpToCitation}
-          resolveWorkspaceImage={resolveWorkspaceImage}
+          onOpenLink={props.onOpenLink}
+          onPreviewImage={props.onPreviewImage}
+          onPreviewGallery={props.onPreviewGallery}
+          onJumpToCitation={props.onJumpToCitation}
+          resolveWorkspaceImage={props.resolveWorkspaceImage}
         />
       );
     }
@@ -129,9 +115,9 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
           fullTimestamp={formatFullTimestamp(meta.ts)}
           onQuote={handleQuote}
           onFork={onForkTurn ? handleFork : undefined}
-          onOpenLink={onOpenLink}
-          onPreviewImage={onPreviewImage}
-          resolveWorkspaceImage={resolveWorkspaceImage}
+          onOpenLink={props.onOpenLink}
+          onPreviewImage={props.onPreviewImage}
+          resolveWorkspaceImage={props.resolveWorkspaceImage}
         />
       );
     }
@@ -146,10 +132,10 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
           highlighted={highlighted}
           loadFullDiffLabel={t('loadFullDiff')}
           openDiffLabel={t('openDiff')}
-          onPreviewImage={onPreviewImage}
-          onPreviewGallery={onPreviewGallery}
-          onOpenDiff={onOpenDiff}
-          onLoadChangeDiff={onLoadChangeDiff}
+          onPreviewImage={props.onPreviewImage}
+          onPreviewGallery={props.onPreviewGallery}
+          onOpenDiff={props.onOpenDiff}
+          onLoadChangeDiff={props.onLoadChangeDiff}
         />
       );
     case 'delegation':
@@ -158,8 +144,8 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
           {...mapSubagentItem(entry.item, timestamps, subtasks)}
           inspectLabel={t('inspectSubagent')}
           highlighted={highlighted}
-          onNavigate={onInspectSubagent}
-          onInspect={onInspectSubagent}
+          onNavigate={props.onInspectSubagent}
+          onInspect={props.onInspectSubagent}
         />
       );
     case 'delegation_group':
@@ -168,8 +154,8 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
           items={entry.items.map((item) => mapSubagentItem(item, timestamps, subtasks))}
           inspectLabel={t('inspectSubagent')}
           highlighted={highlighted}
-          onNavigate={onInspectSubagent}
-          onInspect={onInspectSubagent}
+          onNavigate={props.onInspectSubagent}
+          onInspect={props.onInspectSubagent}
         />
       );
     case 'compaction': {

@@ -13,6 +13,7 @@ export interface TimelineMinimapMarksProps {
   readonly activeItem?: TimelineMinimapItem;
   readonly activeTopPercent: number;
   readonly fallbackUserLabel: string;
+  readonly stripMap?: Map<string, HTMLSpanElement>;
 }
 
 function resolveMarkScaleClass(dist: number | null): string {
@@ -35,6 +36,7 @@ export const TimelineMinimapMarks = memo(function TimelineMinimapMarks({
   activeItem,
   activeTopPercent,
   fallbackUserLabel,
+  stripMap,
 }: TimelineMinimapMarksProps) {
   return (
     <>
@@ -44,7 +46,27 @@ export const TimelineMinimapMarks = memo(function TimelineMinimapMarks({
           <span
             key={mark.items[0]?.id ?? index}
             aria-hidden="true"
+            data-minimap-strip=""
             data-in-view={mark.inView ? 'true' : 'false'}
+            ref={
+              stripMap
+                ? (node) => {
+                    if (!node) {
+                      return;
+                    }
+                    for (const item of mark.items) {
+                      stripMap.set(item.id, node);
+                    }
+                    return () => {
+                      for (const item of mark.items) {
+                        if (stripMap.get(item.id) === node) {
+                          stripMap.delete(item.id);
+                        }
+                      }
+                    };
+                  }
+                : undefined
+            }
             className={cn(
               'pointer-events-none absolute left-0 h-0.5 w-6 origin-left -translate-y-1/2 rounded-full transition-transform duration-150 after:absolute after:inset-0 after:rounded-full after:bg-foreground/55 after:opacity-0 after:transition-opacity after:duration-150 data-[in-view=true]:after:opacity-100',
               resolveMarkScaleClass(dist),
@@ -58,7 +80,7 @@ export const TimelineMinimapMarks = memo(function TimelineMinimapMarks({
           className="pointer-events-none absolute left-8 w-80 -translate-y-1/2"
           style={{ top: `${activeTopPercent}%` }}
         >
-          <span className="dropdown-glass block rounded-xl p-3 text-left text-popover-foreground shadow-lg">
+          <span className="dropdown-glass block rounded-xl p-3 text-left text-popover-foreground shadow-xl shadow-scrim/25">
             <span className="block truncate text-sm font-medium leading-5">
               {activeItem.userText || fallbackUserLabel}
             </span>

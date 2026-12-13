@@ -132,6 +132,10 @@ export function useWorkspaceFilesTree(options: {
   }, [currentDir, folderTrail, rootLabel]);
 
   return {
+    currentDir,
+    entries,
+    childrenByPath,
+    expanded,
     flatRows,
     crumbs,
     truncated,

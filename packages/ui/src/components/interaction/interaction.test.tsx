@@ -78,7 +78,7 @@ describe('Interaction cards', () => {
 
     expect(container.textContent).toContain('[ESC]');
     expect(container.textContent).toContain('Session disconnected');
-    expect(container.textContent).toContain('characters hidden in the middle');
+    expect(container.textContent).toContain('characters in the middle are not shown');
 
     const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
     buttons.find((btn) => btn.textContent?.includes('Allow once') && !btn.disabled)?.click();

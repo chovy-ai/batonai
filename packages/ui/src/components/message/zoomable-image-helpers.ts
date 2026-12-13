@@ -11,6 +11,7 @@ export interface ZoomableImageProps {
   readonly src: string;
   readonly alt: string;
   readonly onZoomChange?: (zoom: number) => void;
+  readonly onError?: () => void;
   readonly ref?: Ref<ZoomableImageHandle>;
 }
 

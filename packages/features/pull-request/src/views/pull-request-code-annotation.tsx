@@ -1,16 +1,24 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
+import { detectShortcutPlatform, useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
+  CodeReviewAnnotationContainer,
   type CodeReviewLineSide,
   DiffCommentAnnotation,
+  DiffWithheldNotice,
+  InlineReviewThreadCard,
+  InlineReviewThreads,
   PendingReviewCommentCard,
-  PullRequestReviewThreadCard,
-  type PullRequestReviewThreadCardLabels,
+  type PullRequestReviewThreadView,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
-import type { CodeLineAnnotationPayload } from './pull-request-code-logic';
+import {
+  buildInlineThreadLabels,
+  type CodeLineAnchor,
+  type CodeLineAnnotationPayload,
+  draftCommentTexts,
+} from './pull-request-code-logic';
 import { pullRequestMessages } from './pull-request-i18n';
 
 export interface PullRequestCodeAnnotationProps {
@@ -18,6 +26,7 @@ export interface PullRequestCodeAnnotationProps {
   readonly lineNumber: number;
   readonly side: CodeReviewLineSide;
   readonly payload: CodeLineAnnotationPayload;
+  readonly draftAnchor?: CodeLineAnchor;
   readonly onSubmitDraft: (
     path: string,
     lineNumber: number,
@@ -32,27 +41,33 @@ export const PullRequestCodeAnnotation = observer(function PullRequestCodeAnnota
   lineNumber,
   side,
   payload,
+  draftAnchor,
   onSubmitDraft,
   onCancelDraft,
 }: PullRequestCodeAnnotationProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
   const locale = useLocale();
-  const busy = Boolean(service.model.activeDetail?.busyAction);
+  const detail = service.model.activeDetail;
+  const busy = Boolean(detail?.busyAction);
+  const scopeKey = detail?.prKey ?? 'default';
 
-  const threadLabels = useMemo<PullRequestReviewThreadCardLabels>(
-    () => ({
-      resolved: t('resolvedBadge'),
-      outdated: t('outdatedBadge'),
-      resolve: t('resolveThread'),
-      unresolve: t('unresolveThread'),
-      replyPlaceholder: t('replyPlaceholder'),
-      replyAction: t('replyAction'),
-      showMoreReplies: (count: number) => t('showMoreReplies', { count }),
-    }),
-    [t],
+  const [draftText, setDraftText] = useState(() =>
+    draftAnchor ? (draftCommentTexts.get(draftAnchor) ?? '') : '',
   );
 
+  const threadLabels = useMemo(() => buildInlineThreadLabels(t), [t]);
+  const shortcutHint = useMemo(() => {
+    const shortcut = `${detectShortcutPlatform() === 'mac' ? '⌘' : 'Ctrl'} + Enter`;
+    return t('codeShortcutHint', { shortcut });
+  }, [t]);
+
+  const handleDraftChange = usePersistCallback((next: string) => {
+    setDraftText(next);
+    if (draftAnchor) {
+      draftCommentTexts.set(draftAnchor, next);
+    }
+  });
   const handleReply = usePersistCallback((nativeRef: string, body: string) =>
     service.replyToReviewThread(nativeRef, body),
   );
@@ -65,27 +80,39 @@ export const PullRequestCodeAnnotation = observer(function PullRequestCodeAnnota
   const handleRemovePending = usePersistCallback((id: string) => {
     service.removePendingComment(id);
   });
+  const resolvedLabel = usePersistCallback((count: number) =>
+    t('codeResolvedConversations', { count }),
+  );
+  const renderThread = usePersistCallback(
+    (reviewThread: PullRequestReviewThreadView, hidden: boolean) => (
+      <InlineReviewThreadCard
+        key={`${scopeKey}:${reviewThread.nativeRef}`}
+        scopeKey={scopeKey}
+        reviewThread={reviewThread}
+        busy={busy}
+        hidden={hidden}
+        locale={locale}
+        labels={threadLabels}
+        onReply={handleReply}
+        onToggleResolved={handleToggleResolved}
+      />
+    ),
+  );
 
   return (
-    <div className="flex flex-col gap-2 px-3 py-2 font-sans">
-      {payload.reviewThreads.map((reviewThread) => (
-        <PullRequestReviewThreadCard
-          key={reviewThread.nativeRef}
-          reviewThread={reviewThread}
-          showPathHeader={false}
-          busy={busy}
-          locale={locale}
-          labels={threadLabels}
-          onReply={handleReply}
-          onToggleResolved={handleToggleResolved}
-        />
-      ))}
+    <CodeReviewAnnotationContainer>
+      {payload.withheld ? <DiffWithheldNotice message={t('codeNoPatchDescription')} /> : null}
+      <InlineReviewThreads
+        threads={payload.reviewThreads}
+        resolvedLabel={resolvedLabel}
+        renderThread={renderThread}
+      />
       {payload.pendingComments.map((comment) => (
         <PendingReviewCommentCard
           key={comment.id}
           id={comment.id}
           body={comment.body}
-          pendingBadgeLabel={t('pendingBadge')}
+          pendingBadgeLabel={t('codePendingHint')}
           editLabel={t('edit')}
           deleteLabel={t('delete')}
           saveLabel={t('save')}
@@ -99,13 +126,16 @@ export const PullRequestCodeAnnotation = observer(function PullRequestCodeAnnota
           path={path}
           lineNumber={lineNumber}
           side={side}
+          text={draftText}
+          onTextChange={handleDraftChange}
           placeholder={t('codeAddComment')}
           submitLabel={t('codeAddPending')}
           cancelLabel={t('cancel')}
+          shortcutHint={shortcutHint}
           onSubmit={onSubmitDraft}
           onCancel={onCancelDraft}
         />
       ) : null}
-    </div>
+    </CodeReviewAnnotationContainer>
   );
 });

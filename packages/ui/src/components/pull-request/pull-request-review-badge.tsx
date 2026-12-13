@@ -31,7 +31,7 @@ export const PullRequestReviewBadge = memo(function PullRequestReviewBadge({
         );
       case 'pending':
         return (
-          <UserRound aria-hidden className={cn('size-3.5 text-muted-foreground', className)} />
+          <UserRound aria-hidden className={cn('size-3.5 text-muted-foreground/60', className)} />
         );
       default:
         return null;

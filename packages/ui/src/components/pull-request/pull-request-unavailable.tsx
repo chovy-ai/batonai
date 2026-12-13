@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import { GitPullRequestArrow, Terminal } from '../../icons';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { ExternalLink, GitPullRequestArrow, Terminal } from '../../icons';
 import { Button } from '../button/button';
 import { Empty } from '../empty/empty';
 import { EmptyDescription } from '../empty/empty-description';
@@ -12,9 +13,12 @@ export interface PullRequestUnavailableProps {
   readonly title: string;
   readonly description: string;
   readonly commandHint?: string;
-  readonly retryLabel: string;
+  readonly retryLabel?: string;
+  readonly externalUrl?: string;
+  readonly externalLabel?: string;
   readonly refreshing?: boolean;
-  readonly onRetry: () => void;
+  readonly onRetry?: () => void;
+  readonly onOpenExternal?: (url: string) => void;
 }
 
 export const PullRequestUnavailable = memo(function PullRequestUnavailable({
@@ -22,11 +26,20 @@ export const PullRequestUnavailable = memo(function PullRequestUnavailable({
   description,
   commandHint,
   retryLabel,
+  externalUrl,
+  externalLabel,
   refreshing = false,
   onRetry,
+  onOpenExternal,
 }: PullRequestUnavailableProps) {
+  const handleOpenExternal = usePersistCallback(() => {
+    if (externalUrl) {
+      onOpenExternal?.(externalUrl);
+    }
+  });
+
   return (
-    <Empty className="min-h-0 flex-1 justify-center">
+    <Empty className="scrollbar-gutter-both min-h-0 flex-1 justify-center-safe overflow-y-auto [&>*]:shrink-0">
       <EmptyMedia variant="icon">
         <GitPullRequestArrow aria-hidden />
       </EmptyMedia>
@@ -40,16 +53,28 @@ export const PullRequestUnavailable = memo(function PullRequestUnavailable({
           <code>{commandHint}</code>
         </div>
       ) : null}
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={onRetry}
-        disabled={refreshing}
-        aria-busy={refreshing}
-      >
-        <RefreshIcon size="sm" refreshing={refreshing} />
-        <span>{retryLabel}</span>
-      </Button>
+      {(retryLabel && onRetry) || (externalUrl && externalLabel && onOpenExternal) ? (
+        <div className="flex flex-wrap justify-center gap-2">
+          {retryLabel && onRetry ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onRetry}
+              disabled={refreshing}
+              aria-busy={refreshing}
+            >
+              <RefreshIcon size="sm" refreshing={refreshing} />
+              <span>{retryLabel}</span>
+            </Button>
+          ) : null}
+          {externalUrl && externalLabel && onOpenExternal ? (
+            <Button size="sm" variant="outline" onClick={handleOpenExternal}>
+              <ExternalLink aria-hidden className="size-3.5" />
+              <span>{externalLabel}</span>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </Empty>
   );
 });

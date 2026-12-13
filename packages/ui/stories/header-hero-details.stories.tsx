@@ -10,10 +10,16 @@ import {
   type DetailsSectionId,
 } from '../src/components/conversation-details/conversation-details-panel';
 import { ConversationHeader } from '../src/components/conversation-details/conversation-header';
+import { ConversationHeaderDeleteDialog } from '../src/components/conversation-details/conversation-header-delete-dialog';
+import { Empty } from '../src/components/empty/empty';
+import { EmptyDescription } from '../src/components/empty/empty-description';
+import { EmptyHeader } from '../src/components/empty/empty-header';
+import { EmptyTitle } from '../src/components/empty/empty-title';
 import { PopoverCreateHandle } from '../src/components/popover/popover-create-handle';
 import { SharedTooltipProvider } from '../src/components/shared-tooltip/shared-tooltip-provider';
 import { AnchoredToastProvider } from '../src/components/toast/anchored-toast-provider';
 import { useDraftHeroLayoutTransition } from '../src/hooks/use-draft-hero-layout-transition';
+import { Plus } from '../src/icons';
 
 const meta = {
   title: 'Workspace/HeaderHeroDetails',
@@ -36,12 +42,13 @@ const noop = () => undefined;
 const SAMPLE_ICON_DATA_URL =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="currentColor"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="royalblue"/><path d="M7 12h10M12 7v10" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>',
   );
 
 const HEADER_LABELS = {
   untitled: 'New conversation',
   actions: 'Conversation actions',
+  titleActions: 'Conversation actions for {title}',
   newInProject: 'New conversation in {project}',
   openParentConversation: 'Open parent conversation: {title}',
   emptyTitleWarning: 'Conversation title cannot be empty',
@@ -62,6 +69,7 @@ const HEADER_LABELS = {
   cancel: 'Cancel',
   toggleDetails: 'Toggle details panel',
   toggleRightPanel: 'Toggle right panel',
+  rightPanelUnavailable: 'Right panel is unavailable',
   maximizeRightPanel: 'Maximize panel',
   restoreRightPanel: 'Restore panel size',
 };
@@ -72,6 +80,8 @@ const HERO_LABELS = {
   buildInTemplate: 'What should we build in {project}?',
   fallbackHeading: 'What should we build?',
   chooseProject: 'Choose a project',
+  chooseProjectToStartPrefix: '',
+  chooseProjectToStartSuffix: ' to start',
   searchProjects: 'Search projects…',
   noProjects: 'No matching projects',
   addProject: 'Add folder project',
@@ -194,13 +204,13 @@ export const ChatHeaderVariants: Story = {
 
         <article className="overflow-hidden rounded-xl border border-border">
           <ConversationHeader
-            projectTitle="batonai"
+            projectTitle="星际平台"
             title=""
             canMutate={false}
             detailsOpen={false}
             rightPanelOpen={false}
+            rightPanelAvailable={false}
             labels={{ ...HEADER_LABELS, actions: 'Read-only conversation breadcrumb' }}
-            onNewInProject={noop}
             onRename={noop}
             onFork={noop}
             onCompact={noop}
@@ -211,6 +221,95 @@ export const ChatHeaderVariants: Story = {
       </div>
     );
   },
+};
+
+export const ChatHeaderMenuAndDialog: Story = {
+  render: () => {
+    const [title, setTitle] = useState('Refactor workspace breadcrumb and action menu');
+    const [pinned, setPinned] = useState(true);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+    return (
+      <div className="flex min-h-[420px] flex-col gap-6 bg-background p-4">
+        <article className="overflow-hidden rounded-xl border border-border">
+          <ConversationHeader
+            projectTitle="t3code"
+            parentConversation={{ id: 'parent-1', title: 'UI Parity Plan' }}
+            title={title}
+            canMutate
+            pinned={pinned}
+            cwd="/Users/demo/t3code"
+            conversationId="conv-2026-u08"
+            detailsOpen={false}
+            rightPanelOpen={false}
+            labels={{ ...HEADER_LABELS, actions: 'Interactive conversation header' }}
+            onNewInProject={noop}
+            onNavigateConversation={noop}
+            onRename={setTitle}
+            onFork={noop}
+            onCompact={noop}
+            onTogglePin={() => setPinned((value) => !value)}
+            onToggleArchive={noop}
+            onDelete={noop}
+            onToggleDetails={noop}
+            onToggleRightPanel={noop}
+          />
+        </article>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            data-open-delete-dialog=""
+            onClick={() => setDeleteDialogOpen(true)}
+          >
+            Preview delete dialog
+          </Button>
+        </div>
+        <ConversationHeaderDeleteDialog
+          open={deleteDialogOpen}
+          labels={HEADER_LABELS}
+          onOpenChange={setDeleteDialogOpen}
+          onConfirm={() => setDeleteDialogOpen(false)}
+        />
+      </div>
+    );
+  },
+};
+
+export const NoProjectsEmptyHero: Story = {
+  render: () => (
+    <div className="surface-grain flex h-[560px] flex-col overflow-hidden bg-background">
+      <ConversationHeader
+        title=""
+        showTitle={false}
+        canMutate={false}
+        detailsOpen={false}
+        showDetailsControl={false}
+        showRightPanelControl={false}
+        rightPanelOpen={false}
+        labels={HEADER_LABELS}
+        onRename={noop}
+        onFork={noop}
+        onCompact={noop}
+        onToggleDetails={noop}
+        onToggleRightPanel={noop}
+      />
+      <Empty size="hero" className="flex-1">
+        <div className="w-full max-w-lg px-8 py-12">
+          <EmptyHeader className="max-w-none">
+            <EmptyTitle>What should we work on?</EmptyTitle>
+            <EmptyDescription>Add a project to start your first conversation.</EmptyDescription>
+            <div className="mt-6 flex justify-center gap-2">
+              <Button size="sm" onClick={noop}>
+                <Plus className="size-4" />
+                Add project
+              </Button>
+            </div>
+          </EmptyHeader>
+        </div>
+      </Empty>
+    </div>
+  ),
 };
 
 export const DraftHeroStates: Story = {
@@ -244,6 +343,16 @@ export const DraftHeroStates: Story = {
         <div className="w-[460px] rounded-xl border border-border p-6">
           <DraftHeroHeadline
             activeProject={projects[2]}
+            projects={projects}
+            labels={HERO_LABELS}
+            onSelectProject={(project) => setActiveId(project.id)}
+            onAddProject={noop}
+            onTogglePinProject={togglePin}
+          />
+        </div>
+
+        <div className="rounded-xl border border-border p-8">
+          <DraftHeroHeadline
             projects={projects}
             labels={HERO_LABELS}
             onSelectProject={(project) => setActiveId(project.id)}

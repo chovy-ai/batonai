@@ -13,7 +13,12 @@ import {
 } from '@batonai/data-service';
 import { toggleMarkdownTaskItem } from '@batonai/ui/components';
 import { runInAction } from 'mobx';
-import type { PullRequestDetailTab } from '../pull-request.interface';
+import type {
+  PullRequestCommentActionResult,
+  PullRequestDetailTab,
+  PullRequestDetailTimelineOrder,
+} from '../pull-request.interface';
+import { seenPullRequestHead } from './pull-request-detail-logic';
 import { PullRequestDetailModel } from './pull-request-detail-model';
 import { formatPullRequestKey, formatRepoKey } from './pull-request-keys';
 import type { PullRequestListManager } from './pull-request-list-manager';
@@ -73,7 +78,7 @@ export class PullRequestManager extends Disposable {
     const key = formatPullRequestKey(ref);
     let detail = this.cache.get(key);
     if (!detail) {
-      detail = new PullRequestDetailModel(key, ref);
+      detail = new PullRequestDetailModel(key, ref, () => this.rootModel.activeAccountLogin);
       this.restorePersistedDrafts(detail);
       const commentFilter = this.rootModel.layout.commentFilter;
       const targetDetail = detail;
@@ -115,6 +120,29 @@ export class PullRequestManager extends Disposable {
     });
   }
 
+  setTimelineOrder(order: PullRequestDetailTimelineOrder): void {
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return;
+    }
+    runInAction(() => {
+      detail.timelineOrder = order;
+    });
+  }
+
+  async acknowledgeNewCommits(): Promise<void> {
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return;
+    }
+    await this.loadDetail(detail, true);
+    runInAction(() => {
+      if (detail.pullRequest?.headSha) {
+        detail.seenHeadSha = detail.pullRequest.headSha;
+      }
+    });
+  }
+
   async refreshActive(): Promise<void> {
     const detail = this.rootModel.activeDetailModel;
     if (!detail) {
@@ -131,18 +159,45 @@ export class PullRequestManager extends Disposable {
   }
 
   async updateBody(body: string): Promise<boolean> {
-    return this.runMutation('update_body', async (detail) => {
-      const updated = await this.prData.update(detail.ref, { body });
-      this.applyUpdatedPullRequest(detail, updated);
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return false;
+    }
+    const previousDraft = detail.descriptionDraft;
+    runInAction(() => {
+      detail.descriptionDraft = body;
+      detail.descriptionSavesInFlight += 1;
+      detail.actionError = undefined;
     });
+    try {
+      const updated = await this.prData.update(detail.ref, { body });
+      runInAction(() => {
+        detail.descriptionSavesInFlight = Math.max(0, detail.descriptionSavesInFlight - 1);
+        detail.pullRequest = updated;
+        if (detail.descriptionSavesInFlight === 0) {
+          detail.descriptionDraft = undefined;
+        }
+      });
+      this.listManager.upsertItem(updated);
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        detail.descriptionSavesInFlight = Math.max(0, detail.descriptionSavesInFlight - 1);
+        if (detail.descriptionSavesInFlight === 0) {
+          detail.descriptionDraft = previousDraft;
+        }
+        detail.actionError = errorMessage(error);
+      });
+      return false;
+    }
   }
 
   async toggleDescriptionTask(taskIndex: number, checked: boolean): Promise<boolean> {
     const detail = this.rootModel.activeDetailModel;
-    const currentBody = detail?.pullRequest?.body;
-    if (currentBody === undefined) {
+    if (!detail?.pullRequest) {
       return false;
     }
+    const currentBody = detail.descriptionBody;
     const nextBody = toggleMarkdownTaskItem(currentBody, taskIndex, checked);
     if (nextBody === currentBody) {
       return false;
@@ -173,10 +228,15 @@ export class PullRequestManager extends Disposable {
     return this.runMutation('merge', async (detail) => {
       await this.prData.merge(detail.ref, {
         method,
-        expectedHeadSha: detail.pullRequest?.headSha,
+        expectedHeadSha: detail.seenHeadSha ?? detail.pullRequest?.headSha,
         deleteBranch,
       });
       await this.loadDetail(detail, true);
+      runInAction(() => {
+        if (detail.pullRequest?.headSha) {
+          detail.seenHeadSha = detail.pullRequest.headSha;
+        }
+      });
     });
   }
 
@@ -203,8 +263,13 @@ export class PullRequestManager extends Disposable {
 
   async updateBranch(): Promise<boolean> {
     return this.runMutation('update_branch', async (detail) => {
-      await this.prData.updateBranch(detail.ref, detail.pullRequest?.headSha);
+      await this.prData.updateBranch(detail.ref, detail.seenHeadSha ?? detail.pullRequest?.headSha);
       await this.loadDetail(detail, true);
+      runInAction(() => {
+        if (detail.pullRequest?.headSha) {
+          detail.seenHeadSha = detail.pullRequest.headSha;
+        }
+      });
     });
   }
 
@@ -275,8 +340,27 @@ export class PullRequestManager extends Disposable {
       const page = await this.prData.listComments(detail.ref, { page: 1, perPage: 100 });
       runInAction(() => {
         detail.comments = [...page.comments];
+        detail.commentsTruncated = page.pageInfo.hasNextPage;
       });
     });
+  }
+
+  async commentAndClose(body: string): Promise<PullRequestCommentActionResult> {
+    const commentPosted = await this.createComment(body);
+    if (!commentPosted) {
+      return { commentPosted: false, actionSucceeded: false };
+    }
+    const actionSucceeded = await this.close();
+    return { commentPosted: true, actionSucceeded };
+  }
+
+  async commentAndReopen(body: string): Promise<PullRequestCommentActionResult> {
+    const commentPosted = await this.createComment(body);
+    if (!commentPosted) {
+      return { commentPosted: false, actionSucceeded: false };
+    }
+    const actionSucceeded = await this.reopen();
+    return { commentPosted: true, actionSucceeded };
   }
 
   async updateComment(commentId: number, body: string): Promise<boolean> {
@@ -365,6 +449,27 @@ export class PullRequestManager extends Disposable {
     this.persistPendingReview(detail);
   }
 
+  clearPendingComments(): void {
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return;
+    }
+    runInAction(() => {
+      detail.pendingComments = [];
+    });
+    this.persistPendingReview(detail);
+  }
+
+  requestOpenReviewComposer(): void {
+    const detail = this.rootModel.activeDetailModel;
+    if (!detail) {
+      return;
+    }
+    runInAction(() => {
+      detail.openReviewNonce += 1;
+    });
+  }
+
   setReviewDraftEvent(event: PullRequestReviewEvent): void {
     const detail = this.rootModel.activeDetailModel;
     if (!detail) {
@@ -403,7 +508,7 @@ export class PullRequestManager extends Disposable {
       await this.prData.submitReview(detail.ref, {
         event,
         body,
-        commitSha: detail.pullRequest?.headSha,
+        commitSha: detail.seenHeadSha ?? detail.pullRequest?.headSha,
         comments: detail.pendingComments.map((comment) => ({
           path: comment.path,
           line: comment.line,
@@ -492,9 +597,16 @@ export class PullRequestManager extends Disposable {
   }
 
   private async loadDetail(detail: PullRequestDetailModel, isRefresh: boolean): Promise<void> {
+    const hasActivityData =
+      detail.commits.length > 0 ||
+      detail.reviews.length > 0 ||
+      detail.reviewThreads.length > 0 ||
+      detail.comments.length > 0;
     runInAction(() => {
       detail.loading = !isRefresh;
       detail.refreshing = isRefresh;
+      detail.activityLoading = !hasActivityData;
+      detail.activityError = undefined;
       detail.error = undefined;
     });
 
@@ -530,6 +642,7 @@ export class PullRequestManager extends Disposable {
           detail.error = errorMessage(pr.reason);
           detail.loading = false;
           detail.refreshing = false;
+          detail.activityLoading = false;
         });
         return;
       }
@@ -552,8 +665,18 @@ export class PullRequestManager extends Disposable {
       const cachedLabels = this.rootModel.list.repoLabels[repoKey] ?? [];
       const viewed = this.readViewedPathsForSha(detail.prKey, pr.value.headSha);
 
+      const activityRejections = [commitsRes, reviewsRes, threadsRes, commentsRes].filter(
+        (result): result is PromiseRejectedResult => result.status === 'rejected',
+      );
+      const activityError =
+        activityRejections.length > 0 ? errorMessage(activityRejections[0]?.reason) : undefined;
+      const commentsTruncated =
+        (commentsRes.status === 'fulfilled' && commentsRes.value.pageInfo.hasNextPage) ||
+        (reviewsRes.status === 'fulfilled' && reviewsRes.value.pageInfo.hasNextPage);
+
       runInAction(() => {
         detail.pullRequest = pr.value;
+        detail.seenHeadSha = seenPullRequestHead(detail.seenHeadSha, pr.value.headSha);
         if (repoRes.status === 'fulfilled') {
           detail.repoInfo = repoRes.value;
         }
@@ -580,6 +703,9 @@ export class PullRequestManager extends Disposable {
         if (commentsRes.status === 'fulfilled') {
           detail.comments = [...commentsRes.value.comments];
         }
+        detail.commentsTruncated = commentsTruncated;
+        detail.activityError = activityError;
+        detail.activityLoading = false;
         detail.viewedPaths = viewed;
         detail.loading = false;
         detail.refreshing = false;
@@ -595,6 +721,7 @@ export class PullRequestManager extends Disposable {
         detail.error = errorMessage(error);
         detail.loading = false;
         detail.refreshing = false;
+        detail.activityLoading = false;
       });
     }
   }

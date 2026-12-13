@@ -6,7 +6,7 @@ import {
   type QueuedSubmissionView,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ISessionBaseService } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 
@@ -26,6 +26,7 @@ export const SessionQueueView = observer(function SessionQueueView({
   const sessionBase = useService(ISessionBaseService);
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
+  const [busySubmissionId, setBusySubmissionId] = useState<string | undefined>(undefined);
 
   const count = model?.queuedSubmissions.length ?? 0;
 
@@ -46,6 +47,20 @@ export const SessionQueueView = observer(function SessionQueueView({
       showLess: t('queueShowLess'),
     }),
     [count, t],
+  );
+
+  const runQueueMutation = usePersistCallback(
+    async (submissionId: string, work: () => Promise<void>) => {
+      if (busySubmissionId !== undefined) {
+        return;
+      }
+      setBusySubmissionId(submissionId);
+      try {
+        await work();
+      } finally {
+        setBusySubmissionId(undefined);
+      }
+    },
   );
 
   const handleTogglePaused = usePersistCallback((paused: boolean) => {
@@ -74,21 +89,27 @@ export const SessionQueueView = observer(function SessionQueueView({
     const [moved] = ids.splice(index, 1);
     if (moved) {
       ids.splice(target, 0, moved);
-      void sessionBase.updateQueue(sessionKey, { type: 'reorder', submissionIds: ids });
+      void runQueueMutation(submissionId, () =>
+        sessionBase.updateQueue(sessionKey, { type: 'reorder', submissionIds: ids }),
+      );
     }
   });
 
   const handleSendNow = usePersistCallback((submissionId: string) => {
     const activeTurnId = sessionBase.session(sessionKey)?.activeTurnId;
-    void sessionBase.updateQueue(sessionKey, {
-      type: 'send_now',
-      submissionId,
-      expectedTurnId: activeTurnId,
-    });
+    void runQueueMutation(submissionId, () =>
+      sessionBase.updateQueue(sessionKey, {
+        type: 'send_now',
+        submissionId,
+        expectedTurnId: activeTurnId,
+      }),
+    );
   });
 
   const handleRemove = usePersistCallback((submissionId: string) => {
-    void sessionBase.updateQueue(sessionKey, { type: 'remove', submissionId });
+    void runQueueMutation(submissionId, () =>
+      sessionBase.updateQueue(sessionKey, { type: 'remove', submissionId }),
+    );
   });
 
   const handlePreviewThumb = usePersistCallback((src: string, name: string) => {
@@ -135,6 +156,7 @@ export const SessionQueueView = observer(function SessionQueueView({
       pauseReason={model.queue.reason?.msg}
       isRunning={model.isRunning}
       editingSubmissionId={model.editingSubmissionId}
+      busySubmissionId={busySubmissionId}
       embedded={embedded}
       labels={labels}
       onTogglePaused={handleTogglePaused}

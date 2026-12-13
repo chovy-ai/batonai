@@ -27,6 +27,7 @@ import { RightPanelHost } from './right-panel-host';
 import { SidebarUtilityFooter } from './sidebar-utility-footer';
 import { useAppShellState } from './use-app-shell-state';
 
+const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = 'var(--desktop-window-controls-inset, 84px)';
 const INITIAL_ENTRIES = ['/'];
 
 const ShellContent = observer(function ShellContent() {
@@ -44,7 +45,7 @@ const ShellContent = observer(function ShellContent() {
       onOpenChange={state.setSidebarOpen}
       width={shell.model.sidebarWidth}
       onWidthChange={state.setSidebarWidth}
-      controlsLeftInset={isMac && !isFullscreen ? '76px' : undefined}
+      controlsLeftInset={isMac && !isFullscreen ? MACOS_TRAFFIC_LIGHTS_LEFT_INSET : undefined}
       shortcuts={state.shortcuts}
     >
       <SidebarTrigger
@@ -53,10 +54,11 @@ const ShellContent = observer(function ShellContent() {
       />
       <Sidebar>
         <SidebarHeader withControlsInset>
-          <div className="flex shrink-0 items-center">
+          <div className="hidden shrink-0 items-center md:flex">
             <SharedTooltipTrigger
               label={t('navBackTooltip', { shortcut: formatShortcut(['Mod', '[']) })}
               side="bottom"
+              disabled={!historyNav.canBack}
             >
               <Button
                 variant="ghost"
@@ -71,6 +73,7 @@ const ShellContent = observer(function ShellContent() {
             <SharedTooltipTrigger
               label={t('navForwardTooltip', { shortcut: formatShortcut(['Mod', ']']) })}
               side="bottom"
+              disabled={!historyNav.canForward}
             >
               <Button
                 variant="ghost"

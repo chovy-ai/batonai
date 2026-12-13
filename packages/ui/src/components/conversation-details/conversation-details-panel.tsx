@@ -1,10 +1,7 @@
-import { memo, useRef, useState } from 'react';
+import { type MouseEvent, memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ExternalLink, Folder } from '../../icons';
-import { MiddleTruncate } from '../middle-truncate/middle-truncate';
-import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
-import { ANCHORED_COPY_TOAST_TIMEOUT_MS } from '../toast/anchored-copy-toast';
-import { anchoredToastManager } from '../toast/toast-store';
+import { SlidersHorizontal } from '../../icons';
+import { cn } from '../../lib/cn';
 import type { ParsedTodoItem } from '../work-activity/todo-write-parser';
 import type {
   ConversationDetailsPanelLabels,
@@ -21,9 +18,9 @@ import { DetailsResourcesSection } from './details-resources-section';
 import { DetailsSectionMenu } from './details-section-menu';
 import { DetailsTasksSection } from './details-tasks-section';
 import { DetailsUsageRows } from './details-usage-rows';
+import { DetailsWorkspaceSection } from './details-workspace-section';
 import { ThreadDetailsCard } from './thread-details-card';
 import { ThreadDetailsControl } from './thread-details-control';
-import { ThreadDetailsSection } from './thread-details-section';
 import {
   THREAD_DETAILS_PANEL_ICON_CLASS,
   THREAD_DETAILS_PANEL_LABEL_CLASS,
@@ -50,6 +47,7 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel(
   const {
     cwd,
     mode = 'embedded',
+    density = 'full',
     open = true,
     subtasks = EMPTY_SUBTASKS,
     relatedConversations = EMPTY_RELATED,
@@ -57,30 +55,9 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel(
     visibleSections = EMPTY_VISIBLE,
     labels,
   } = props;
-  const cwdButtonRef = useRef<HTMLButtonElement>(null);
   const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
   const [sectionMenuAnchor, setSectionMenuAnchor] = useState<HeaderMenuAnchorPoint | null>(null);
   const show = (section: DetailsSectionId) => visibleSections[section] !== false;
-
-  const handleCopyCwd = usePersistCallback(() => {
-    if (!cwd) {
-      return;
-    }
-    void navigator.clipboard?.writeText(cwd).then(() => {
-      anchoredToastManager.add({
-        title: labels.copiedPath ?? 'Copied path',
-        type: 'success',
-        timeout: ANCHORED_COPY_TOAST_TIMEOUT_MS,
-        positionerProps: cwdButtonRef.current ? { anchor: cwdButtonRef.current } : undefined,
-      });
-    });
-  });
-
-  const handleOpenInEditor = usePersistCallback(() => {
-    if (cwd) {
-      props.onOpenInEditor?.(cwd);
-    }
-  });
 
   const handleCardContextMenuPoint = usePersistCallback((point: HeaderMenuAnchorPoint) => {
     if (!props.onToggleSection) {
@@ -90,10 +67,17 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel(
     setSectionMenuOpen(true);
   });
 
+  const handleOpenMenuFromButton = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setSectionMenuAnchor({ x: rect.left, y: rect.bottom });
+    setSectionMenuOpen(true);
+  });
+
   return (
     <>
       <ThreadDetailsCard
         mode={mode}
+        density={density}
         open={open}
         ariaLabel={labels.title}
         popoverHandle={props.popoverHandle}
@@ -101,73 +85,62 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel(
         onOpenChange={props.onOpenChange}
         onContextMenuPoint={props.onToggleSection ? handleCardContextMenuPoint : undefined}
       >
-        {show('workspace') ? (
-          <ThreadDetailsSection
-            headingId="conversation-details-workspace"
-            title={labels.workingDirectory}
-            showHeading={false}
-          >
-            <div className="flex flex-col gap-0.5">
-              <SharedTooltipTrigger
-                label={
-                  cwd ? `${cwd} · ${labels.copyPath ?? 'Click to copy'}` : labels.workingDirectory
-                }
-                side="left"
-              >
-                <ThreadDetailsControl ref={cwdButtonRef} disabled={!cwd} onClick={handleCopyCwd}>
-                  <Folder aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-                  <span className="min-w-0 flex-1 font-mono text-xs">
-                    <MiddleTruncate value={cwd || '—'} showTitle={false} variant="cap-aligned" />
-                  </span>
-                </ThreadDetailsControl>
-              </SharedTooltipTrigger>
-              {cwd && props.onOpenInEditor ? (
-                <ThreadDetailsControl onClick={handleOpenInEditor}>
-                  <ExternalLink aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-                  <span className={THREAD_DETAILS_PANEL_LABEL_CLASS}>
-                    {labels.openInEditor ?? 'Open in Cursor'}
-                  </span>
-                </ThreadDetailsControl>
-              ) : null}
+        <div className="group/details-items">
+          {show('workspace') ? (
+            <DetailsWorkspaceSection
+              cwd={cwd}
+              labels={labels}
+              onOpenInEditor={props.onOpenInEditor}
+            />
+          ) : null}
+          {show('relationships') ? (
+            <DetailsRelationshipsSection
+              subtaskCount={props.subtaskCount}
+              waitingSubtaskCount={props.waitingSubtaskCount}
+              subtasks={subtasks}
+              relatedConversations={relatedConversations}
+              labels={labels}
+              onOpenSubtasks={props.onOpenSubtasks}
+              onOpenSubtask={props.onOpenSubtask}
+              onNavigateConversation={props.onNavigateConversation}
+              onOpenSideChat={props.onOpenSideChat}
+            />
+          ) : null}
+          {show('tasks') ? (
+            <DetailsTasksSection
+              todos={todos}
+              title={labels.tasks ?? 'Tasks'}
+              allDoneLabel={labels.tasksAllDone ?? 'All done'}
+              compact={density === 'compact'}
+            />
+          ) : null}
+          <DetailsUsageRows
+            usage={props.usage}
+            showContext={show('context')}
+            showLimits={show('limits')}
+            labels={labels}
+            onRefreshUsage={props.onRefreshUsage}
+          />
+          {show('resources') ? (
+            <DetailsResourcesSection
+              resources={props.resources}
+              hasMoreResources={props.hasMoreResources}
+              labels={labels}
+              onOpenResource={props.onOpenResource}
+              onLoadMoreResources={props.onLoadMoreResources}
+            />
+          ) : null}
+          {props.onToggleSection ? (
+            <div className="p-2 group-has-[[data-slot=thread-details-section]:not(:empty)]/details-items:hidden">
+              <ThreadDetailsControl onClick={handleOpenMenuFromButton}>
+                <SlidersHorizontal aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                <span className={cn('ml-0.5', THREAD_DETAILS_PANEL_LABEL_CLASS)}>
+                  {labels.chooseWhatToShow ?? 'Choose what to show'}
+                </span>
+              </ThreadDetailsControl>
             </div>
-          </ThreadDetailsSection>
-        ) : null}
-        {show('relationships') ? (
-          <DetailsRelationshipsSection
-            subtaskCount={props.subtaskCount}
-            waitingSubtaskCount={props.waitingSubtaskCount}
-            subtasks={subtasks}
-            relatedConversations={relatedConversations}
-            labels={labels}
-            onOpenSubtasks={props.onOpenSubtasks}
-            onOpenSubtask={props.onOpenSubtask}
-            onNavigateConversation={props.onNavigateConversation}
-            onOpenSideChat={props.onOpenSideChat}
-          />
-        ) : null}
-        {show('tasks') ? (
-          <DetailsTasksSection
-            todos={todos}
-            title={labels.tasks ?? 'Tasks'}
-            allDoneLabel={labels.tasksAllDone ?? 'All done'}
-          />
-        ) : null}
-        <DetailsUsageRows
-          usage={props.usage}
-          showContext={show('context')}
-          showLimits={show('limits')}
-          labels={labels}
-          onRefreshUsage={props.onRefreshUsage}
-        />
-        {show('resources') ? (
-          <DetailsResourcesSection
-            resources={props.resources}
-            hasMoreResources={props.hasMoreResources}
-            labels={labels}
-            onOpenResource={props.onOpenResource}
-            onLoadMoreResources={props.onLoadMoreResources}
-          />
-        ) : null}
+          ) : null}
+        </div>
       </ThreadDetailsCard>
       {props.onToggleSection ? (
         <DetailsSectionMenu
@@ -177,6 +150,7 @@ export const ConversationDetailsPanel = memo(function ConversationDetailsPanel(
           labels={labels}
           onOpenChange={setSectionMenuOpen}
           onToggleSection={props.onToggleSection}
+          onResetSections={props.onResetSections}
         />
       ) : null}
     </>

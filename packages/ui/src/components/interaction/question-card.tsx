@@ -7,7 +7,7 @@ import { Collapsible } from '../collapsible/collapsible';
 import { CollapsiblePanel } from '../collapsible/collapsible-panel';
 import { CollapsibleTrigger } from '../collapsible/collapsible-trigger';
 import { MarkdownContent } from '../markdown/markdown-content';
-import { Spinner } from '../spinner/spinner';
+import { QuestionCardFooter } from './question-card-footer';
 import type {
   QuestionCardLabels,
   QuestionItemView,
@@ -26,6 +26,7 @@ export interface QuestionCardProps {
   readonly isResponding?: boolean;
   readonly presentation?: 'card' | 'composer';
   readonly defaultCollapsed?: boolean;
+  readonly externalFooter?: boolean;
   readonly onSubmit: (interactionId: string, answers: Record<string, string[]>) => void;
   readonly onCancel: (interactionId: string) => void;
 }
@@ -37,6 +38,7 @@ export const QuestionCard = memo(function QuestionCard({
   isResponding = false,
   presentation = 'card',
   defaultCollapsed = false,
+  externalFooter = false,
   onSubmit,
   onCancel,
 }: QuestionCardProps) {
@@ -53,6 +55,7 @@ export const QuestionCard = memo(function QuestionCard({
   if (!current) {
     return null;
   }
+  const isComposer = presentation === 'composer';
 
   return (
     <section
@@ -60,8 +63,8 @@ export const QuestionCard = memo(function QuestionCard({
       data-presentation={presentation}
       className={cn(
         'flex flex-col text-xs',
-        presentation === 'composer'
-          ? 'px-3.5 py-2'
+        isComposer
+          ? 'px-4 py-1.5'
           : 'rounded-2xl border border-border/80 bg-card p-3.5 shadow-composer dark:bg-surface-raised dark:shadow-composer-dark',
       )}
     >
@@ -77,11 +80,18 @@ export const QuestionCard = memo(function QuestionCard({
             }
           >
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <MessageCircleQuestion
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden
-              />
-              <span className="truncate font-medium text-foreground">
+              {!isComposer ? (
+                <MessageCircleQuestion
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+              ) : null}
+              <span
+                className={cn(
+                  'truncate',
+                  isComposer ? 'text-muted-foreground' : 'font-medium text-foreground',
+                )}
+              >
                 {current.header || labels.title}
               </span>
               {collapsed ? (
@@ -92,9 +102,15 @@ export const QuestionCard = memo(function QuestionCard({
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
               {questions.length > 1 ? (
-                <Badge variant="secondary" size="sm" className="tabular-nums">
-                  {`${state.stepIndex + 1}/${questions.length}`}
-                </Badge>
+                isComposer ? (
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {`${state.stepIndex + 1}/${questions.length}`}
+                  </span>
+                ) : (
+                  <Badge variant="secondary" size="sm" className="tabular-nums">
+                    {`${state.stepIndex + 1}/${questions.length}`}
+                  </Badge>
+                )
               ) : null}
               <ChevronDown
                 aria-hidden
@@ -120,8 +136,8 @@ export const QuestionCard = memo(function QuestionCard({
         </div>
 
         <CollapsiblePanel>
-          <div className="flex flex-col gap-2.5 pt-2">
-            <MarkdownContent text={current.text} className="text-sm text-foreground/90" />
+          <div className={cn('flex flex-col gap-2 pt-1.5', isComposer && 'ps-1.5')}>
+            <MarkdownContent text={current.text} className="text-sm text-foreground/85" />
 
             <QuestionOptionsList
               questionId={current.id}
@@ -129,11 +145,12 @@ export const QuestionCard = memo(function QuestionCard({
               multiSelect={current.multiSelect}
               chosen={state.chosen}
               optimisticLabel={state.optimisticLabel}
+              shortcutPrefix={state.shortcutPrefix}
               disabled={isResponding}
               onSelect={state.applyOptionSelection}
             />
 
-            {current.allowOther || current.options.length === 0 ? (
+            {!externalFooter && (current.allowOther || current.options.length === 0) ? (
               <QuestionCustomInput
                 value={state.customValue}
                 secret={current.secret}
@@ -143,46 +160,20 @@ export const QuestionCard = memo(function QuestionCard({
               />
             ) : null}
 
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <Button
-                variant="ghost"
-                size="xs"
-                disabled={isResponding}
-                onClick={state.handleCancel}
-              >
-                {labels.cancel}
-              </Button>
-              <div className="flex items-center gap-1.5">
-                {state.stepIndex > 0 ? (
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    disabled={isResponding}
-                    onClick={state.handlePrev}
-                  >
-                    {labels.previous}
-                  </Button>
-                ) : null}
-                {!state.isLastStep ? (
-                  <Button
-                    size="xs"
-                    disabled={isResponding || !state.canProceed}
-                    onClick={state.handleNext}
-                  >
-                    {labels.next}
-                  </Button>
-                ) : (
-                  <Button
-                    size="xs"
-                    disabled={isResponding || !state.canSubmit}
-                    onClick={state.handleSubmit}
-                  >
-                    {isResponding ? <Spinner className="size-3" /> : null}
-                    <span>{labels.submit}</span>
-                  </Button>
-                )}
-              </div>
-            </div>
+            {!externalFooter ? (
+              <QuestionCardFooter
+                labels={labels}
+                isResponding={isResponding}
+                stepIndex={state.stepIndex}
+                isLastStep={state.isLastStep}
+                canProceed={state.canProceed}
+                canSubmit={state.canSubmit}
+                onCancel={state.handleCancel}
+                onPrev={state.handlePrev}
+                onNext={state.handleNext}
+                onSubmit={state.handleSubmit}
+              />
+            ) : null}
           </div>
         </CollapsiblePanel>
       </Collapsible>

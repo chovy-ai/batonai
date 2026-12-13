@@ -219,6 +219,7 @@ export function useConversationPageActions({
     () => ({
       untitled: t('untitled'),
       actions: t('actions'),
+      titleActions: t('titleActions'),
       newInProject: t('newInProject'),
       openParentConversation: t('openParentConversation'),
       emptyTitleWarning: t('emptyTitleWarning'),
@@ -239,6 +240,7 @@ export function useConversationPageActions({
       cancel: t('cancel'),
       toggleDetails: t('toggleDetails'),
       toggleRightPanel: t('toggleRightPanel'),
+      rightPanelUnavailable: t('rightPanelUnavailable'),
       maximizeRightPanel: t('maximizeRightPanel'),
       restoreRightPanel: t('restoreRightPanel'),
     }),
@@ -460,15 +462,20 @@ export function useConversationPageActions({
 
   const { model } = conversation;
   const isConversation = !isDraftHeroState;
+  const isNoProjectsState =
+    !isConversation &&
+    (pageProps.projects?.length ?? 0) === 0 &&
+    !model.cwd &&
+    Boolean(onAddProject);
   const effectiveSummary = isConversation ? (pageProps.activeSummary ?? model.summary) : undefined;
   const breadcrumbProject = activeProject?.title ?? model.cwd.split(/[\\/]/).filter(Boolean).pop();
 
   const headerProps: ConversationHeaderProps = {
-    projectTitle: breadcrumbProject,
-    projectIconDataUrl: activeProject?.iconDataUrl,
+    projectTitle: isNoProjectsState ? undefined : breadcrumbProject,
+    projectIconDataUrl: isNoProjectsState ? undefined : activeProject?.iconDataUrl,
     parentConversation: effectiveSummary ? pageProps.parentConversation : undefined,
     title: effectiveSummary?.title ?? '',
-    showTitle: true,
+    showTitle: !isNoProjectsState,
     canMutate: isConversation,
     pinned: effectiveSummary?.pinned,
     archived: effectiveSummary?.archived,
@@ -478,8 +485,8 @@ export function useConversationPageActions({
     detailsOpen: pageProps.detailsOpen,
     detailsPresentation,
     detailsPopoverHandle,
-    showDetailsControl: true,
-    showRightPanelControl: pageProps.showRightPanelControl ?? true,
+    showDetailsControl: !isNoProjectsState,
+    showRightPanelControl: isNoProjectsState ? false : (pageProps.showRightPanelControl ?? true),
     rightPanelOpen: pageProps.rightPanelOpen,
     rightPanelMaximized: pageProps.rightPanelMaximized,
     leadingSlot: pageProps.headerLeadingSlot,
@@ -532,6 +539,7 @@ export function useConversationPageActions({
 
   return {
     t,
+    isNoProjectsState,
     headerProps,
     detailsProps,
     lineageProps,

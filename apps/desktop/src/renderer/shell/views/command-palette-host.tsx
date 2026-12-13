@@ -23,8 +23,11 @@ export const CommandPaletteHost = observer(function CommandPaletteHost() {
     () => ({
       placeholder: t('commandPlaceholder'),
       commandModePlaceholder: t('commandModePlaceholder'),
+      clear: t('commandClearQuery'),
       emptyTitle: t('commandEmptyTitle'),
       emptyDescription: t('commandEmptyDescription'),
+      commandModeEmptyTitle: t('commandModeEmptyTitle'),
+      commandModeEmptyDescription: t('commandModeEmptyDescription'),
       back: t('commandFooterBack'),
       navigate: t('commandFooterNavigate'),
       select: t('commandFooterSelect'),

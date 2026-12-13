@@ -27,9 +27,9 @@ export const ConversationSearchListbox = memo(function ConversationSearchListbox
 }: ConversationSearchListboxProps) {
   if (results.length === 0) {
     return (
-      <div className="px-3 py-6 text-center text-xs text-sidebar-muted-foreground/80">
+      <p role="status" className="px-2 py-6 text-center text-xs text-sidebar-muted-foreground">
         {emptyLabel}
-      </div>
+      </p>
     );
   }
 

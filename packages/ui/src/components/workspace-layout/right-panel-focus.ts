@@ -21,6 +21,9 @@ export function computeShiftSelection(
   anchorId: string | null,
   targetId: string,
 ): string[] {
+  if (anchorId && targetId === anchorId) {
+    return [];
+  }
   const targetIndex = surfaces.findIndex((item) => item.id === targetId);
   if (targetIndex < 0) {
     return [];

@@ -1,14 +1,19 @@
 import { memo, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronRight, X } from '../../icons';
+import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { observeVisibleAnimation } from '../../lib/visible-animation';
 import type { ImageLightboxItem } from '../message/image-lightbox';
-import { Spinner } from '../spinner/spinner';
 import { LiveElapsedText } from './live-elapsed-text';
 import { ReasoningGroupRow } from './reasoning-group-row';
-import { getWorkGroupHeaderIcon, summarizeWorkGroup } from './tool-classification';
+import {
+  classifyWorkItem,
+  getToolCategoryIcon,
+  getWorkGroupHeaderIcon,
+  summarizeWorkGroup,
+} from './tool-classification';
 import { type ViewedImageEntry, ViewedImagesStrip } from './viewed-images-strip';
+import { WorkActivityGroupList } from './work-activity-group-list';
 import { WorkItemRow, type WorkItemView } from './work-item-row';
 
 export interface WorkActivityGroupProps {
@@ -43,16 +48,16 @@ function isSingleDirectItem(items: readonly WorkItemView[]): WorkItemView | unde
 
 function renderGroupHeaderIcon(
   items: readonly WorkItemView[],
-  isRunning: boolean,
+  activeItem: WorkItemView | undefined,
   isFailed: boolean,
 ) {
-  if (isRunning) {
-    return <Spinner className="size-3.5 text-info" />;
-  }
-  const HeaderIcon = getWorkGroupHeaderIcon(items);
+  const HeaderIcon = activeItem
+    ? getToolCategoryIcon(classifyWorkItem(activeItem))
+    : getWorkGroupHeaderIcon(items);
   return (
     <HeaderIcon
-      className={cn('size-3.5', isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted')}
+      className={cn('size-4', isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted')}
+      aria-hidden
     />
   );
 }
@@ -75,8 +80,9 @@ export const WorkActivityGroup = memo(function WorkActivityGroup({
   const isRunning = status === 'in_progress';
   const isFailed = status === 'failed';
   const isPureReasoning = items.length > 0 && items.every((item) => item.kind === 'reasoning');
-  const [expanded, setExpanded] = useState(defaultExpanded ?? (isRunning && !isPureReasoning));
+  const [expanded, setExpanded] = useState(defaultExpanded ?? false);
   const toggleExpanded = usePersistCallback(() => setExpanded((prev) => !prev));
+  const isExpanded = expanded || highlighted;
 
   const viewedImages = useMemo<readonly ViewedImageEntry[]>(
     () =>
@@ -120,14 +126,21 @@ export const WorkActivityGroup = memo(function WorkActivityGroup({
         isFailed={isFailed}
         startedAt={effectiveStartedAt}
         durationMs={durationMs}
-        expanded={expanded}
+        expanded={isExpanded}
         highlighted={highlighted}
         onToggle={toggleExpanded}
       />
     );
   }
 
-  const resolvedSummary = summary || summarizeWorkGroup(items, isRunning).summary;
+  const activeRunningItem = isRunning
+    ? [...items].reverse().find((item) => item.status === 'in_progress')
+    : undefined;
+  const resolvedSummary =
+    summary ||
+    (isRunning && !isExpanded && activeRunningItem
+      ? activeRunningItem.title
+      : summarizeWorkGroup(items, isRunning).summary);
 
   return (
     <section
@@ -139,12 +152,12 @@ export const WorkActivityGroup = memo(function WorkActivityGroup({
     >
       <button
         type="button"
-        aria-expanded={expanded}
+        aria-expanded={isExpanded}
         onClick={toggleExpanded}
-        className="group/worklog flex min-h-6 w-full cursor-pointer items-center gap-1.5 rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+        className="group/worklog flex min-h-6 w-full cursor-pointer items-center gap-1.5 rounded-md px-0.5 py-0.5 text-left text-sm leading-relaxed select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       >
         <span className="flex size-6 shrink-0 items-center justify-center" aria-hidden>
-          {renderGroupHeaderIcon(items, isRunning, isFailed)}
+          {renderGroupHeaderIcon(items, isExpanded ? undefined : activeRunningItem, isFailed)}
         </span>
         <span
           ref={isRunning ? observeVisibleAnimation : undefined}
@@ -161,33 +174,17 @@ export const WorkActivityGroup = memo(function WorkActivityGroup({
           running={isRunning}
           durationMs={durationMs}
         />
-        <ChevronRight
-          aria-hidden
-          className={cn(
-            'size-3.5 shrink-0 text-muted-foreground/70 transition-transform',
-            expanded && 'rotate-90',
-          )}
-        />
       </button>
-
-      {expanded ? (
-        <div className="max-h-[min(18rem,50dvh)] min-w-0 overflow-y-auto ps-3">
-          <div className="flex min-w-0 flex-col">
-            {items.map((item) => (
-              <WorkItemRow
-                key={item.id}
-                item={item}
-                onPreviewImage={onPreviewImage}
-                onLoadChangeDiff={onLoadChangeDiff}
-                onOpenDiff={onOpenDiff}
-                loadFullDiffLabel={loadFullDiffLabel}
-                openDiffLabel={openDiffLabel}
-              />
-            ))}
-          </div>
-        </div>
+      {isExpanded ? (
+        <WorkActivityGroupList
+          items={items}
+          onPreviewImage={onPreviewImage}
+          onLoadChangeDiff={onLoadChangeDiff}
+          onOpenDiff={onOpenDiff}
+          loadFullDiffLabel={loadFullDiffLabel}
+          openDiffLabel={openDiffLabel}
+        />
       ) : null}
-
       {viewedImages.length > 0 ? (
         <ViewedImagesStrip
           images={viewedImages}

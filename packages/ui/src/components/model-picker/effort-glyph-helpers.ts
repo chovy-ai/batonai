@@ -1,3 +1,5 @@
+export type EffortDisplayMode = 'bars' | 'label';
+
 export interface EffortChoiceOption {
   readonly id: string;
   readonly label: string;
@@ -26,6 +28,7 @@ const EFFORT_LABELS: Readonly<Record<string, string>> = {
   xhigh: 'Extra High',
   max: 'Max',
   ultra: 'Ultra',
+  ultrathink: 'Ultrathink',
   default: 'Default',
 };
 
@@ -36,6 +39,15 @@ export function formatEffortLabel(id: string): string {
     return known;
   }
   return id.replace(/[_-]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function resolveOptionLabel(option: EffortChoiceOption | undefined, fallbackId: string): string {
+  if (!option) {
+    return formatEffortLabel(fallbackId);
+  }
+  return option.label.toLowerCase() === option.id.toLowerCase()
+    ? formatEffortLabel(option.id)
+    : option.label;
 }
 
 export function resolveEffortGlyph(
@@ -49,7 +61,11 @@ export function resolveEffortGlyph(
   const listed = options.filter((opt) => !NAMED_LEVELS.has(opt.id.toLowerCase()));
   if (listed.length < 2 || listed.length > MAX_BARS) {
     const exact = options.find((opt) => opt.id.toLowerCase() === normalizedCurrent);
-    return exact ? { count: 0, filled: 0, special: exact.label, label: exact.label } : null;
+    if (!exact) {
+      return null;
+    }
+    const label = resolveOptionLabel(exact, current);
+    return { count: 0, filled: 0, special: label, label };
   }
   const lastOption = listed.at(-1);
   const levels =
@@ -59,9 +75,8 @@ export function resolveEffortGlyph(
   const count = startsAtOff ? levels.length - 1 : levels.length;
 
   if (NAMED_LEVELS.has(normalizedCurrent)) {
-    const label =
-      options.find((opt) => opt.id.toLowerCase() === normalizedCurrent)?.label ??
-      formatEffortLabel(current);
+    const exact = options.find((opt) => opt.id.toLowerCase() === normalizedCurrent);
+    const label = resolveOptionLabel(exact, current);
     return { count, filled: count, special: label, label };
   }
 
@@ -74,7 +89,7 @@ export function resolveEffortGlyph(
     count,
     filled: startsAtOff ? index : index + 1,
     special: null,
-    label: matched?.label ?? formatEffortLabel(current),
+    label: resolveOptionLabel(matched, current),
   };
 }
 
@@ -98,4 +113,23 @@ export function resolveServiceTierSpeed(tierId?: string): {
     return { fast: true, ultra: false };
   }
   return { fast: false, ultra: false };
+}
+
+export function findEffortTypeaheadRow(
+  container: HTMLElement,
+  key: string,
+): HTMLElement | undefined {
+  if (key.length !== 1 || key.trim() === '') {
+    return undefined;
+  }
+  const rows = Array.from(
+    container.querySelectorAll<HTMLElement>('[data-effort-row="true"]:not([aria-disabled="true"])'),
+  );
+  if (rows.length === 0) {
+    return undefined;
+  }
+  const index = rows.indexOf(document.activeElement as HTMLElement);
+  const rotated = [...rows.slice(index + 1), ...rows.slice(0, index + 1)];
+  const lower = key.toLowerCase();
+  return rotated.find((row) => row.dataset.effortLabel?.toLowerCase().startsWith(lower));
 }

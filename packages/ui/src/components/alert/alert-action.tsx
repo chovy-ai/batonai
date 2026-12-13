@@ -7,3 +7,5 @@ export const AlertAction = memo(function AlertAction({
 }: ComponentProps<'div'>) {
   return <div className={cn('flex gap-1', className)} data-slot="alert-action" {...props} />;
 });
+
+AlertAction.displayName = 'AlertAction';

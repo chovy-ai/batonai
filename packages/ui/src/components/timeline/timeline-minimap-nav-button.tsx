@@ -25,7 +25,7 @@ export const TimelineMinimapNavButton = memo(function TimelineMinimapNavButton({
   return (
     <span
       className={cn(
-        'absolute left-1 z-10 inline-flex -translate-x-1/2 opacity-0 transition-opacity duration-150 group-hover/minimap:opacity-100 focus-within:opacity-100',
+        'absolute left-1 z-10 inline-flex -translate-x-1/2 opacity-0 transition-opacity duration-150 hover:opacity-100 focus-within:opacity-100',
         interactive ? 'pointer-events-auto' : 'pointer-events-none',
         isPrev ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]',
       )}
@@ -39,7 +39,7 @@ export const TimelineMinimapNavButton = memo(function TimelineMinimapNavButton({
           disabled={disabled}
           onClick={onClick}
         >
-          <Icon className="size-3.5 text-foreground/90" aria-hidden />
+          <Icon className="size-4 text-foreground/90" aria-hidden />
         </Button>
       </SharedTooltipTrigger>
     </span>

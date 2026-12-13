@@ -1,8 +1,12 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderUi } from '../../test-support/render-ui';
+import { ContextChip } from '../context-chip/context-chip';
+import { ContextChipLabel } from '../context-chip/context-chip-label';
 import { ComposerAttachButton } from './composer-attach-button';
 import { ComposerAttachments } from './composer-attachments';
+import { ComposerBanner } from './composer-banner';
+import { toComposerEditorHtml } from './composer-editor-helpers';
 import {
   detectComposerTrigger,
   formatAttachmentBytes,
@@ -11,7 +15,9 @@ import {
   shouldCollapsePaste,
   splitMentionDirectoryQuery,
 } from './composer-helpers';
+import { formatMentionDisplayLabel } from './composer-inline-mention';
 import { ComposerPrimaryActions } from './composer-primary-actions';
+import { ComposerQueuePanel } from './composer-queue-panel';
 import { ComposerShell } from './composer-shell';
 import { ComposerTriggerMenu } from './composer-trigger-menu';
 
@@ -179,7 +185,221 @@ describe('Composer helpers and components', () => {
       '[data-slot="composer-submit-button"]',
     );
     expect(steerBtn?.dataset.dispatchMode).toBe('steer');
+    expect(runningSteer.querySelector('[data-slot="composer-stop-button"]')).toBeNull();
     steerBtn?.click();
     expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    const onResume = vi.fn();
+    const onToggleKeepFullHistory = vi.fn();
+    const { container: extraStates } = await renderUi(
+      <div>
+        <ComposerPrimaryActions
+          isRunning={true}
+          canSend={true}
+          canSteer={false}
+          runningAction="steer"
+          labels={labels}
+          onSubmit={onSubmit}
+          onInterrupt={onInterrupt}
+        />
+        <ComposerPrimaryActions
+          isRunning={false}
+          canSend={false}
+          canResume={true}
+          labels={{ ...labels, resume: 'Resume thread' }}
+          onSubmit={onSubmit}
+          onResume={onResume}
+          onInterrupt={onInterrupt}
+        />
+        <ComposerPrimaryActions
+          isRunning={false}
+          canSend={true}
+          compactTokensLabel="128k"
+          keepFullHistory={false}
+          labels={labels}
+          onSubmit={onSubmit}
+          onToggleKeepFullHistory={onToggleKeepFullHistory}
+          onInterrupt={onInterrupt}
+        />
+      </div>,
+    );
+    const buttons = extraStates.querySelectorAll<HTMLButtonElement>(
+      '[data-slot="composer-submit-button"]',
+    );
+    expect(buttons[0]?.dataset.dispatchMode).toBe('queue');
+    expect(buttons[1]?.dataset.dispatchMode).toBe('resume');
+    buttons[1]?.click();
+    expect(onResume).toHaveBeenCalledTimes(1);
+    extraStates.querySelector<HTMLButtonElement>('[data-slot="composer-compact-toggle"]')?.click();
+    expect(onToggleKeepFullHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports video/preparing/reattach attachments, attach folder menu, and queue panel semantics', async () => {
+    const onRemove = vi.fn();
+    const onRetry = vi.fn();
+    const onPreviewFile = vi.fn();
+    const onPickFolder = vi.fn();
+
+    const { container } = await renderUi(
+      <div>
+        <ComposerAttachButton
+          label="Attach files or folder"
+          onSelectFiles={vi.fn()}
+          onPickFolder={onPickFolder}
+        />
+        <ComposerAttachments
+          items={[
+            {
+              id: 'vid1',
+              name: 'demo.mp4',
+              kind: 'video',
+              previewUrl: 'data:image/png;base64,iVBORw0KGgo=',
+            },
+            {
+              id: 'prep1',
+              name: 'compressing.png',
+              kind: 'image',
+              previewUrl: 'data:image/png;base64,iVBORw0KGgo=',
+              preparing: true,
+              nonPersisted: true,
+            },
+            {
+              id: 'err1',
+              name: 'broken.png',
+              kind: 'image',
+              previewUrl: 'data:image/png;base64,iVBORw0KGgo=',
+              uploadError: 'Upload failed',
+            },
+            {
+              id: 'doc1',
+              name: 'design.pdf',
+              kind: 'file',
+              sizeBytes: 12_288,
+            },
+            {
+              id: 'reattach1',
+              name: 'stale.csv',
+              kind: 'file',
+              needsReattach: true,
+              canReattach: true,
+            },
+          ]}
+          removeLabel="Remove attachment"
+          retryLabel="Retry upload"
+          onRemove={onRemove}
+          onRetryUpload={onRetry}
+          onPreviewFile={onPreviewFile}
+        />
+        <ComposerQueuePanel
+          paused={false}
+          isRunning={true}
+          steerShortcutKeyParts={['⌘', 'Enter']}
+          items={[
+            {
+              submissionId: 'only-1',
+              text: 'Single queued follow-up',
+              attachmentCount: 4,
+              thumbnails: [
+                { id: 't1', name: '1.png', previewUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+                { id: 't2', name: '2.png', previewUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+                { id: 't3', name: '3.png', previewUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+                { id: 't4', name: '4.png', previewUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+              ],
+            },
+          ]}
+          labels={{
+            title: 'Queued',
+            paused: 'Paused',
+            pause: 'Pause',
+            resume: 'Resume',
+            edit: 'Edit',
+            moveUp: 'Move up',
+            moveDown: 'Move down',
+            sendNow: 'Send now',
+            steerNow: 'Steer now',
+            remove: 'Remove',
+          }}
+          onTogglePaused={vi.fn()}
+          onEdit={vi.fn()}
+          onMove={vi.fn()}
+          onSendNow={vi.fn()}
+          onRemove={vi.fn()}
+        />
+      </div>,
+    );
+
+    expect(container.querySelector('[data-slot="composer-video-tile"]')).not.toBeNull();
+    expect(container.textContent).toContain('Preparing');
+    expect(container.textContent).toContain('Attach again');
+    expect(container.textContent).toContain('+1');
+    expect(container.querySelector('[data-slot="kbd-group"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Move up"]')).toBeNull();
+
+    container.querySelector<HTMLButtonElement>('button[aria-label="Retry upload"]')?.click();
+    expect(onRetry).toHaveBeenCalledWith('err1');
+
+    const docBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (btn) => btn.textContent?.trim() === 'design.pdf',
+    );
+    docBtn?.click();
+    expect(onPreviewFile).toHaveBeenCalledWith('doc1');
+  });
+
+  it('renders inline @file, @directory, and /skill mention pills and compact display labels', () => {
+    expect(formatMentionDisplayLabel('packages/ui/src/tokens.css', 'file')).toBe('tokens.css');
+    expect(formatMentionDisplayLabel('packages/ui/src/', 'directory')).toBe('src');
+    expect(formatMentionDisplayLabel('review', 'skill')).toBe('review');
+
+    const html = toComposerEditorHtml(
+      'Run /review on @packages/ui/src/tokens.css',
+      [{ path: 'packages/ui/src/tokens.css', kind: 'file' }],
+      ['review'],
+    );
+    expect(html).toContain('data-composer-mention="true" data-path="review" data-kind="skill"');
+    expect(html).toContain(
+      'data-composer-mention="true" data-path="packages/ui/src/tokens.css" data-kind="file"',
+    );
+  });
+
+  it('syncs trigger menu pointer highlight, alert banners, and ContextChip variants', async () => {
+    const onActiveIndexChange = vi.fn();
+    const { container } = await renderUi(
+      <div>
+        <ComposerBanner
+          variant="warning"
+          label="Context window high"
+          description="Run /compact soon"
+        />
+        <ComposerTriggerMenu
+          open={true}
+          listId="test-listbox"
+          activeIndex={0}
+          emptyLabel="No matches"
+          onActiveIndexChange={onActiveIndexChange}
+          onSelect={vi.fn()}
+          items={[
+            {
+              id: '1',
+              label: '/compact',
+              description: 'Compact',
+              badge: 'Command',
+              kind: 'command',
+            },
+            { id: '2', label: '/review', description: 'Review', badge: 'Skill', kind: 'skill' },
+          ]}
+        />
+        <ContextChip kind="pr-merged">
+          <ContextChipLabel>PR 389</ContextChipLabel>
+        </ContextChip>
+      </div>,
+    );
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('Context window high');
+    expect(container.querySelector('#test-listbox-option-1')).not.toBeNull();
+    const secondOption = container.querySelector<HTMLButtonElement>('#test-listbox-option-1');
+    act(() => {
+      secondOption?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    expect(onActiveIndexChange).toHaveBeenCalledWith(1);
   });
 });

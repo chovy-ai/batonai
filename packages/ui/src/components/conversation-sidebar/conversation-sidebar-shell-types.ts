@@ -32,6 +32,8 @@ export interface ConversationSidebarShellLabels extends ConversationProjectFilte
   readonly newConversation: string;
   readonly searchPlaceholder: string;
   readonly clearSearch: string;
+  readonly recentSearches?: string;
+  readonly clearSearchHistory?: string;
   readonly dropFolderLabel?: string;
   readonly draftEmptyLabel?: string;
   readonly draftDiscardLabel?: string;
@@ -42,9 +44,14 @@ export interface ConversationSidebarShellLabels extends ConversationProjectFilte
 
 export interface ConversationSidebarShellProps {
   readonly searchQuery: string;
+  readonly recentSearchQueries?: readonly string[];
   readonly projects: readonly SidebarProjectOption[];
   readonly selectedProjectId?: string;
   readonly selectedProjectIds?: readonly string[];
+  readonly defaultProjectFilterOpen?: boolean;
+  readonly newConversationDisabled?: boolean;
+  readonly newConversationShortcutLabel?: string;
+  readonly newConversationHint?: string;
   readonly searchResults?: readonly SidebarSearchResultItem[];
   readonly drafts?: readonly ConversationDraftItemView[];
   readonly showJumpHints?: boolean;
@@ -52,6 +59,7 @@ export interface ConversationSidebarShellProps {
   readonly deleteDialog?: SidebarDeleteDialogConfig;
   readonly labels: ConversationSidebarShellLabels;
   readonly onSearchChange: (query: string) => void;
+  readonly onClearSearchHistory?: () => void;
   readonly onSelectSearchResult?: (conversationId: string) => void;
   readonly onSelectProjectFilter: (projectId?: string, multi?: boolean) => void;
   readonly onTogglePinProject?: (projectId: string) => void;

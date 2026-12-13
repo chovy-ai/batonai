@@ -1,120 +1,171 @@
-import { type ChangeEvent, type KeyboardEvent, memo, useEffect, useState } from 'react';
+import { type ChangeEvent, type KeyboardEvent, memo, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check, Pencil, X } from '../../icons';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
+import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { toastManager } from '../toast/toast-store';
+import { PullRequestEditButton } from './pull-request-edit-button';
 
 export interface PullRequestTitleEditorProps {
+  readonly pullRequestKey?: string;
   readonly title: string;
   readonly editable?: boolean;
   readonly busy?: boolean;
   readonly editLabel: string;
   readonly saveLabel: string;
+  readonly savingLabel?: string;
   readonly cancelLabel: string;
+  readonly inputAriaLabel?: string;
+  readonly errorTitle?: string;
+  readonly errorDescription?: string;
+  readonly defaultEditing?: boolean;
   readonly onSave: (nextTitle: string) => Promise<boolean> | boolean;
 }
 
 export const PullRequestTitleEditor = memo(function PullRequestTitleEditor({
+  pullRequestKey = 'default',
   title,
   editable = true,
   busy = false,
   editLabel,
   saveLabel,
+  savingLabel = 'Saving…',
   cancelLabel,
+  inputAriaLabel,
+  errorTitle = 'The title could not be saved',
+  errorDescription = 'The host refused the new title.',
+  defaultEditing = false,
   onSave,
 }: PullRequestTitleEditorProps) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(title);
+  const [titleScope, setTitleScope] = useState<{
+    readonly key: string;
+    readonly text: string;
+  } | null>(() => (defaultEditing ? { key: pullRequestKey, text: title } : null));
+  const [saving, setSaving] = useState(false);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const draft = titleScope?.key === pullRequestKey ? titleScope.text : null;
 
   useEffect(() => {
-    setDraft(title);
-    setEditing(false);
-  }, [title]);
+    setTitleScope((current) =>
+      current && current.key === pullRequestKey && defaultEditing ? current : null,
+    );
+  }, [pullRequestKey, defaultEditing]);
+
+  const closeEditor = usePersistCallback(() => {
+    flushSync(() => setTitleScope(null));
+    editButtonRef.current?.focus({ preventScroll: true });
+  });
 
   const handleStartEdit = usePersistCallback(() => {
-    setDraft(title);
-    setEditing(true);
-  });
-
-  const handleCancel = usePersistCallback(() => {
-    setDraft(title);
-    setEditing(false);
-  });
-
-  const handleSubmit = usePersistCallback(async () => {
-    const trimmed = draft.trim();
-    if (!trimmed || trimmed === title) {
-      setEditing(false);
-      return;
-    }
-    const ok = await onSave(trimmed);
-    if (ok !== false) {
-      setEditing(false);
-    }
+    setTitleScope({ key: pullRequestKey, text: title });
   });
 
   const handleChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setDraft(event.currentTarget.value);
+    setTitleScope({ key: pullRequestKey, text: event.currentTarget.value });
   });
 
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
-    const composing = event.nativeEvent.isComposing || event.keyCode === 229;
-    if (composing) {
+  const handleSubmit = usePersistCallback(async () => {
+    if (draft === null || saving || busy) {
+      return;
+    }
+    const trimmed = draft.trim();
+    if (trimmed.length === 0 || trimmed === title) {
+      closeEditor();
+      return;
+    }
+    setSaving(true);
+    closeEditor();
+    try {
+      const ok = await onSave(trimmed);
+      if (ok === false) {
+        setTitleScope({ key: pullRequestKey, text: trimmed });
+        toastManager.add({
+          type: 'error',
+          title: errorTitle,
+          description: errorDescription,
+        });
+      }
+    } catch (error) {
+      setTitleScope({ key: pullRequestKey, text: trimmed });
+      toastManager.add({
+        type: 'error',
+        title: errorTitle,
+        description: error instanceof Error ? error.message : errorDescription,
+      });
+    } finally {
+      setSaving(false);
+    }
+  });
+
+  const handleContainerKeyDown = usePersistCallback((event: KeyboardEvent<HTMLFormElement>) => {
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    closeEditor();
+  });
+
+  const handleInputKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
       return;
     }
     if (event.key === 'Enter') {
       event.preventDefault();
       void handleSubmit();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      handleCancel();
     }
   });
 
-  if (editing) {
+  const handleFormSubmit = usePersistCallback((event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    void handleSubmit();
+  });
+
+  if (draft === null) {
     return (
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <Input
-          value={draft}
-          disabled={busy}
-          autoFocus
-          aria-label={editLabel}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          className="h-8 min-w-0 flex-1 text-base font-semibold"
-        />
-        <Button
-          size="xs"
-          variant="default"
-          disabled={busy || draft.trim().length === 0}
-          onClick={handleSubmit}
-        >
-          <Check aria-hidden className="size-3.5" />
-          <span>{saveLabel}</span>
-        </Button>
-        <Button size="xs" variant="ghost" disabled={busy} onClick={handleCancel}>
-          <X aria-hidden className="size-3.5" />
-          <span>{cancelLabel}</span>
-        </Button>
+      <div className="group flex min-h-7 min-w-0 items-center gap-1 sm:min-h-6">
+        <SharedTooltipTrigger label={title}>
+          <h1 className="min-w-0 flex-1 truncate text-base font-semibold leading-snug text-foreground">
+            {title}
+          </h1>
+        </SharedTooltipTrigger>
+        {editable ? (
+          <PullRequestEditButton
+            ref={editButtonRef}
+            aria-label={editLabel}
+            disabled={busy || saving}
+            onClick={handleStartEdit}
+          />
+        ) : null}
       </div>
     );
   }
 
   return (
-    <div className="group flex min-w-0 items-start gap-1.5">
-      <h2 className="min-w-0 flex-1 text-lg font-semibold leading-snug text-foreground">{title}</h2>
-      {editable ? (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={editLabel}
-          disabled={busy}
-          onClick={handleStartEdit}
-          className="mt-0.5 shrink-0 opacity-70 transition-opacity hover:opacity-100"
-        >
-          <Pencil aria-hidden className="size-3.5" />
+    <form className="space-y-2" onSubmit={handleFormSubmit} onKeyDown={handleContainerKeyDown}>
+      <Input
+        autoFocus
+        size="sm"
+        disabled={saving || busy}
+        value={draft}
+        aria-label={inputAriaLabel ?? editLabel}
+        onChange={handleChange}
+        onKeyDown={handleInputKeyDown}
+      />
+      <div className="flex justify-end gap-2">
+        <Button size="xs" variant="ghost" disabled={saving || busy} onClick={closeEditor}>
+          {cancelLabel}
         </Button>
-      ) : null}
-    </div>
+        <Button
+          size="xs"
+          variant="outline"
+          disabled={saving || busy || draft.trim().length === 0}
+          onClick={handleSubmit}
+        >
+          {saving ? savingLabel : saveLabel}
+        </Button>
+      </div>
+    </form>
   );
 });

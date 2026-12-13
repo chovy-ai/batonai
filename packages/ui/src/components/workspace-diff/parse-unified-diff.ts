@@ -1,3 +1,5 @@
+import { isTestChangedFile } from '../code-review/changed-file-kind';
+
 export type DiffLineKind = 'context' | 'addition' | 'deletion';
 
 export type DiffViewMode = 'unified' | 'split';
@@ -9,6 +11,8 @@ export interface DiffFileEntryView {
   readonly movePath?: string;
   readonly diff?: string;
   readonly loading?: boolean;
+  readonly error?: string;
+  readonly truncated?: boolean;
 }
 
 export interface DiffFileCardLabels {
@@ -17,6 +21,8 @@ export interface DiffFileCardLabels {
   readonly openFile: string;
   readonly loadingDiff: string;
   readonly emptyDiff: string;
+  readonly retry?: string;
+  readonly partialDiffHint?: string;
 }
 
 export interface DiffSurfaceLabels extends DiffFileCardLabels {
@@ -29,15 +35,27 @@ export interface DiffSurfaceLabels extends DiffFileCardLabels {
   readonly refresh: string;
   readonly emptyTitle: string;
   readonly emptyDescription: string;
+  readonly scopeLabel?: string;
+  readonly filesHeader?: string;
+  readonly hideWhitespace?: string;
+  readonly showWhitespace?: string;
+  readonly hideTests?: string;
+  readonly showTests?: string;
+  readonly hiddenTestsNotice?: string;
+  readonly expandFolders?: string;
+  readonly collapseFolders?: string;
 }
 
 export interface DiffSurfaceProps {
   readonly files: readonly DiffFileEntryView[];
   readonly loading?: boolean;
+  readonly error?: string;
+  readonly truncatedNotice?: string;
   readonly initialMode?: DiffViewMode;
   readonly initialTreeOpen?: boolean;
   readonly labels: DiffSurfaceLabels;
   readonly onRefresh?: () => void;
+  readonly onRetry?: () => void;
   readonly onCopyPath?: (path: string) => void;
   readonly onOpenFile?: (path: string) => void;
 }
@@ -67,17 +85,123 @@ export interface SplitDiffRow {
 
 const HUNK_HEADER_RE = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
 
-export function parseUnifiedDiff(raw: string): ParsedUnifiedDiff {
+export function isDiffTestFile(path: string): boolean {
+  return isTestChangedFile(path);
+}
+
+export function splitDiffPath(path: string): { readonly dir: string; readonly name: string } {
+  const idx = path.lastIndexOf('/');
+  if (idx < 0) {
+    return { dir: '', name: path };
+  }
+  return { dir: path.slice(0, idx + 1), name: path.slice(idx + 1) };
+}
+
+export function resolveDiffKindBadge(kind: DiffFileEntryView['kind']): {
+  readonly letter: 'A' | 'D' | 'M' | 'R';
+  readonly textClass: string;
+} {
+  switch (kind) {
+    case 'add':
+      return { letter: 'A', textClass: 'text-diff-addition-foreground' };
+    case 'delete':
+      return { letter: 'D', textClass: 'text-diff-deletion-foreground' };
+    case 'move':
+      return { letter: 'R', textClass: 'text-warning-foreground' };
+    default:
+      return { letter: 'M', textClass: 'text-info-foreground' };
+  }
+}
+
+function isWhitespaceOnlyPair(del: ParsedDiffLine, add: ParsedDiffLine): boolean {
+  return del.content.replace(/\s+/g, '') === add.content.replace(/\s+/g, '');
+}
+
+function collectRun(
+  lines: readonly ParsedDiffLine[],
+  start: number,
+  kind: DiffLineKind,
+): { readonly items: ParsedDiffLine[]; readonly nextIndex: number } {
+  const items: ParsedDiffLine[] = [];
+  let idx = start;
+  while (idx < lines.length && lines[idx]?.kind === kind) {
+    const item = lines[idx];
+    if (item) {
+      items.push(item);
+    }
+    idx += 1;
+  }
+  return { items, nextIndex: idx };
+}
+
+function appendPairedChanges(
+  result: ParsedDiffLine[],
+  dels: readonly ParsedDiffLine[],
+  adds: readonly ParsedDiffLine[],
+): void {
+  const paired = Math.min(dels.length, adds.length);
+  for (let k = 0; k < paired; k += 1) {
+    const del = dels[k];
+    const add = adds[k];
+    if (del && add && isWhitespaceOnlyPair(del, add)) {
+      result.push({
+        kind: 'context',
+        oldLine: del.oldLine,
+        newLine: add.newLine,
+        content: add.content,
+      });
+    } else {
+      if (del) {
+        result.push(del);
+      }
+      if (add) {
+        result.push(add);
+      }
+    }
+  }
+  for (let k = paired; k < dels.length; k += 1) {
+    const del = dels[k];
+    if (del) {
+      result.push(del);
+    }
+  }
+  for (let k = paired; k < adds.length; k += 1) {
+    const add = adds[k];
+    if (add) {
+      result.push(add);
+    }
+  }
+}
+
+function collapseWhitespaceOnlyChanges(lines: readonly ParsedDiffLine[]): ParsedDiffLine[] {
+  const result: ParsedDiffLine[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line || line.kind === 'context') {
+      if (line) {
+        result.push(line);
+      }
+      i += 1;
+      continue;
+    }
+    const delRun = collectRun(lines, i, 'deletion');
+    const addRun = collectRun(lines, delRun.nextIndex, 'addition');
+    i = addRun.nextIndex;
+    appendPairedChanges(result, delRun.items, addRun.items);
+  }
+  return result;
+}
+
+export function parseUnifiedDiff(raw: string, ignoreWhitespace = false): ParsedUnifiedDiff {
   if (!raw.trim()) {
     return { hunks: [], additions: 0, deletions: 0 };
   }
   const rawLines = raw.replace(/\r\n/g, '\n').split('\n');
-  const hunks: ParsedDiffHunk[] = [];
+  const rawHunks: ParsedDiffHunk[] = [];
   let currentLines: ParsedDiffLine[] | null = null;
   let oldNum = 1;
   let newNum = 1;
-  let additions = 0;
-  let deletions = 0;
 
   for (const line of rawLines) {
     const hunkMatch = HUNK_HEADER_RE.exec(line);
@@ -85,7 +209,7 @@ export function parseUnifiedDiff(raw: string): ParsedUnifiedDiff {
       oldNum = Number(hunkMatch[1]);
       newNum = Number(hunkMatch[2]);
       currentLines = [];
-      hunks.push({ header: line, lines: currentLines });
+      rawHunks.push({ header: line, lines: currentLines });
       continue;
     }
     if (
@@ -99,16 +223,14 @@ export function parseUnifiedDiff(raw: string): ParsedUnifiedDiff {
     }
     if (!currentLines) {
       currentLines = [];
-      hunks.push({ header: '@@ -1 +1 @@', lines: currentLines });
+      rawHunks.push({ header: '@@ -1 +1 @@', lines: currentLines });
     }
     if (line.startsWith('+')) {
       currentLines.push({ kind: 'addition', newLine: newNum, content: line.slice(1) });
       newNum += 1;
-      additions += 1;
     } else if (line.startsWith('-')) {
       currentLines.push({ kind: 'deletion', oldLine: oldNum, content: line.slice(1) });
       oldNum += 1;
-      deletions += 1;
     } else if (line.startsWith(' ') || line === '') {
       currentLines.push({
         kind: 'context',
@@ -120,6 +242,20 @@ export function parseUnifiedDiff(raw: string): ParsedUnifiedDiff {
       newNum += 1;
     }
   }
+
+  let additions = 0;
+  let deletions = 0;
+  const hunks: ParsedDiffHunk[] = rawHunks.map((hunk) => {
+    const nextLines = ignoreWhitespace ? collapseWhitespaceOnlyChanges(hunk.lines) : hunk.lines;
+    for (const item of nextLines) {
+      if (item.kind === 'addition') {
+        additions += 1;
+      } else if (item.kind === 'deletion') {
+        deletions += 1;
+      }
+    }
+    return { header: hunk.header, lines: nextLines };
+  });
 
   return { hunks, additions, deletions };
 }

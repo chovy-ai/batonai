@@ -28,6 +28,59 @@ export interface TimelineViewportHandle {
 }
 
 const FOLLOW_REARM_THRESHOLD_PX = 40;
+const SHOW_JUMP_DEBOUNCE_MS = 150;
+
+function collectSelectedEntryIds(viewport: HTMLElement): string[] {
+  const doc = viewport.ownerDocument;
+  const selection = doc.getSelection();
+  const range =
+    selection && !selection.isCollapsed && selection.rangeCount > 0
+      ? selection.getRangeAt(0)
+      : null;
+  if (!range?.intersectsNode(viewport)) {
+    return [];
+  }
+  const ids: string[] = [];
+  for (const row of viewport.querySelectorAll<HTMLElement>('[data-entry-id]')) {
+    const id = row.dataset.entryId;
+    if (id && range.intersectsNode(row)) {
+      ids.push(id);
+    }
+  }
+  return ids;
+}
+
+function mergePinnedAndSelectedIndices(
+  base: readonly number[],
+  alwaysRenderIds: ReadonlySet<string> | undefined,
+  selectedRowIds: readonly string[],
+  keyToIndex: ReadonlyMap<string, number>,
+  itemCount: number,
+): number[] {
+  const hasPinned = Boolean(alwaysRenderIds && alwaysRenderIds.size > 0);
+  const hasSelected = selectedRowIds.length > 0;
+  if (!hasPinned && !hasSelected) {
+    return [...base];
+  }
+  const merged = new Set(base);
+  for (const id of alwaysRenderIds ?? []) {
+    const idx = keyToIndex.get(id);
+    if (idx !== undefined && idx >= 0 && idx < itemCount) {
+      merged.add(idx);
+    }
+  }
+  const selectedIndices = selectedRowIds
+    .map((id) => keyToIndex.get(id))
+    .filter((idx): idx is number => idx !== undefined);
+  if (selectedIndices.length > 0) {
+    const first = Math.min(...selectedIndices);
+    const last = Math.max(...selectedIndices);
+    for (let idx = first; idx <= last; idx += 1) {
+      merged.add(idx);
+    }
+  }
+  return Array.from(merged).sort((a, b) => a - b);
+}
 
 export function useTimelineViewportController<T>(input: {
   readonly items: readonly T[];
@@ -36,6 +89,8 @@ export function useTimelineViewportController<T>(input: {
   readonly alwaysRenderIds?: ReadonlySet<string>;
   readonly sessionKey?: string;
   readonly autoFollowKey?: string | number;
+  readonly anchorEntryId?: string | null;
+  readonly onReleaseAnchor?: () => void;
   readonly onLoadOlder?: () => void;
   readonly onVisibleRangeChange?: (range: TimelineViewportVisibleRange) => void;
   readonly ref?: Ref<TimelineViewportHandle>;
@@ -47,6 +102,8 @@ export function useTimelineViewportController<T>(input: {
     alwaysRenderIds,
     sessionKey,
     autoFollowKey,
+    anchorEntryId,
+    onReleaseAnchor,
     onLoadOlder,
     onVisibleRangeChange,
     ref,
@@ -55,7 +112,55 @@ export function useTimelineViewportController<T>(input: {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const pinnedToBottomRef = useRef(true);
   const prependAnchorRef = useRef<{ rowId: string; prevCount: number } | null>(null);
+  const positionedAnchorRef = useRef<string | null>(null);
+  const showJumpTimerRef = useRef<number | null>(null);
   const [showJumpButton, setShowJumpButton] = useState(false);
+  const [selectedRowIds, setSelectedRowIds] = useState<readonly string[]>([]);
+
+  const clearJumpTimer = usePersistCallback(() => {
+    if (showJumpTimerRef.current !== null) {
+      window.clearTimeout(showJumpTimerRef.current);
+      showJumpTimerRef.current = null;
+    }
+  });
+
+  const scheduleJumpButton = usePersistCallback((shouldShow: boolean) => {
+    if (!shouldShow) {
+      clearJumpTimer();
+      setShowJumpButton(false);
+      return;
+    }
+    if (showJumpTimerRef.current !== null) {
+      return;
+    }
+    showJumpTimerRef.current = window.setTimeout(() => {
+      showJumpTimerRef.current = null;
+      if (!pinnedToBottomRef.current) {
+        setShowJumpButton(true);
+      }
+    }, SHOW_JUMP_DEBOUNCE_MS);
+  });
+
+  useEffect(() => () => clearJumpTimer(), []);
+
+  useEffect(() => {
+    const viewport = scrollRef.current;
+    if (!viewport) {
+      return;
+    }
+    const doc = viewport.ownerDocument;
+    const handleSelectionChange = () => {
+      const next = collectSelectedEntryIds(viewport);
+      setSelectedRowIds((prev) =>
+        prev.length === next.length && prev.every((id, idx) => id === next[idx]) ? prev : next,
+      );
+    };
+    doc.addEventListener('selectionchange', handleSelectionChange);
+    return () => {
+      doc.removeEventListener('selectionchange', handleSelectionChange);
+      setSelectedRowIds([]);
+    };
+  }, []);
 
   const keyToIndex = useMemo(() => {
     const map = new Map<string, number>();
@@ -70,20 +175,15 @@ export function useTimelineViewportController<T>(input: {
     return map;
   }, [getItemKey, items]);
 
-  const rangeExtractor = usePersistCallback((range: Range) => {
-    const base = defaultRangeExtractor(range);
-    if (!alwaysRenderIds || alwaysRenderIds.size === 0) {
-      return base;
-    }
-    const merged = new Set(base);
-    for (const id of alwaysRenderIds) {
-      const idx = keyToIndex.get(id);
-      if (idx !== undefined && idx >= 0 && idx < items.length) {
-        merged.add(idx);
-      }
-    }
-    return Array.from(merged).sort((a, b) => a - b);
-  });
+  const rangeExtractor = usePersistCallback((range: Range) =>
+    mergePinnedAndSelectedIndices(
+      defaultRangeExtractor(range),
+      alwaysRenderIds,
+      selectedRowIds,
+      keyToIndex,
+      items.length,
+    ),
+  );
 
   const virtualizer = useVirtualizer({
     count: isVirtualized ? items.length : 0,
@@ -135,7 +235,7 @@ export function useTimelineViewportController<T>(input: {
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     const atEnd = distanceFromBottom <= FOLLOW_REARM_THRESHOLD_PX;
     pinnedToBottomRef.current = atEnd;
-    setShowJumpButton(!atEnd);
+    scheduleJumpButton(!atEnd);
 
     const vItems = virtualizer.getVirtualItems();
     const visibleStart = vItems.find((v) => v.end > el.scrollTop)?.index ?? 0;
@@ -160,6 +260,8 @@ export function useTimelineViewportController<T>(input: {
   });
 
   useLayoutEffect(() => {
+    clearJumpTimer();
+    positionedAnchorRef.current = null;
     if (!sessionKey) {
       return;
     }
@@ -206,7 +308,37 @@ export function useTimelineViewportController<T>(input: {
   }, [isVirtualized, items.length, keyToIndex, virtualizer]);
 
   useEffect(() => {
-    if (autoFollowKey === undefined) {
+    if (!anchorEntryId) {
+      positionedAnchorRef.current = null;
+      return;
+    }
+    if (positionedAnchorRef.current === anchorEntryId) {
+      return;
+    }
+    const anchorIdx = keyToIndex.get(anchorEntryId);
+    if (anchorIdx === undefined && isVirtualized) {
+      return;
+    }
+    positionedAnchorRef.current = anchorEntryId;
+    const frame = window.requestAnimationFrame(() => {
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (isVirtualized && anchorIdx !== undefined) {
+        virtualizer.scrollToIndex(anchorIdx, {
+          align: 'start',
+          behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+        return;
+      }
+      const escaped =
+        typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(anchorEntryId) : anchorEntryId;
+      const el = scrollRef.current?.querySelector<HTMLElement>(`[data-entry-id="${escaped}"]`);
+      el?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [anchorEntryId, isVirtualized, keyToIndex, virtualizer]);
+
+  useEffect(() => {
+    if (autoFollowKey === undefined || anchorEntryId) {
       return;
     }
     const el = scrollRef.current;
@@ -215,16 +347,20 @@ export function useTimelineViewportController<T>(input: {
     }
     el.scrollTop = el.scrollHeight;
     emitScrollState();
-  }, [autoFollowKey]);
+  }, [anchorEntryId, autoFollowKey]);
 
   const handleJumpToBottom = usePersistCallback(() => {
     const el = scrollRef.current;
     if (!el) {
       return;
     }
+    clearJumpTimer();
+    positionedAnchorRef.current = null;
+    onReleaseAnchor?.();
     pinnedToBottomRef.current = true;
     setShowJumpButton(false);
-    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
   });
 
   return {

@@ -1,4 +1,4 @@
-import { memo, useId } from 'react';
+import { memo, type RefObject, useId } from 'react';
 import { RightPanelAddMenu } from './right-panel-add-menu';
 import { RightPanelTabItem } from './right-panel-tab-item';
 import type {
@@ -13,14 +13,18 @@ export interface RightPanelTabStripProps {
   readonly selectedIds: readonly string[];
   readonly createActions: readonly RightPanelCreateAction[];
   readonly addMenuOpen: boolean;
+  readonly addTriggerRef?: RefObject<HTMLButtonElement | null>;
   readonly addTriggerLabel: string;
+  readonly addTriggerTooltip?: string;
   readonly closeTabLabel: string;
   readonly onAddMenuOpenChange: (open: boolean) => void;
   readonly onActivateSurface: (surfaceId: string, shiftKey: boolean) => void;
   readonly onCloseSurface: (surfaceId: string) => void;
+  readonly onKeepOpenSurface?: (surfaceId: string) => void;
   readonly onCreateSurface: (kind: RightPanelCreateKind) => void;
   readonly onContextMenu: (surface: RightPanelSurfaceTab, clientX: number, clientY: number) => void;
   readonly onMoveSurface?: (sourceId: string, targetId: string, edge: 'left' | 'right') => void;
+  readonly onDragStartTab?: (surfaceId: string) => void;
 }
 
 export const RightPanelTabStrip = memo(function RightPanelTabStrip({
@@ -29,17 +33,22 @@ export const RightPanelTabStrip = memo(function RightPanelTabStrip({
   selectedIds,
   createActions,
   addMenuOpen,
+  addTriggerRef,
   addTriggerLabel,
+  addTriggerTooltip,
   closeTabLabel,
   onAddMenuOpenChange,
   onActivateSurface,
   onCloseSurface,
+  onKeepOpenSurface,
   onCreateSurface,
   onContextMenu,
   onMoveSurface,
+  onDragStartTab,
 }: RightPanelTabStripProps) {
   const tabIdPrefix = useId();
   const ownedTabIds = surfaces.map((_, index) => `${tabIdPrefix}-tab-${index}`).join(' ');
+  const canAddSurface = createActions.some((action) => action.available);
 
   return (
     <div className="flex h-full w-max min-w-full items-center gap-1">
@@ -57,16 +66,20 @@ export const RightPanelTabStrip = memo(function RightPanelTabStrip({
           closeLabel={closeTabLabel}
           onActivate={onActivateSurface}
           onClose={onCloseSurface}
+          onKeepOpen={onKeepOpenSurface}
           onContextMenu={onContextMenu}
           onDropReorder={onMoveSurface}
+          onDragStart={onDragStartTab}
         />
       ))}
-      {createActions.length > 0 ? (
+      {canAddSurface ? (
         <RightPanelAddMenu
           open={addMenuOpen}
+          triggerRef={addTriggerRef}
           onOpenChange={onAddMenuOpenChange}
           actions={createActions}
           triggerLabel={addTriggerLabel}
+          triggerTooltip={addTriggerTooltip}
           onSelectAction={onCreateSurface}
         />
       ) : null}

@@ -7,11 +7,13 @@ import type { CommandPaletteLabels } from './command-palette-types';
 
 export interface CommandPaletteFooterBarProps {
   readonly inSubmenu: boolean;
+  readonly hasItems?: boolean;
   readonly labels?: CommandPaletteLabels;
 }
 
 export const CommandPaletteFooterBar = memo(function CommandPaletteFooterBar({
   inSubmenu,
+  hasItems = true,
   labels,
 }: CommandPaletteFooterBarProps) {
   return (
@@ -26,10 +28,12 @@ export const CommandPaletteFooterBar = memo(function CommandPaletteFooterBar({
           </Kbd>
           <span>{labels?.navigate ?? 'Navigate'}</span>
         </KbdGroup>
-        <KbdGroup>
-          <Kbd>Enter</Kbd>
-          <span>{labels?.select ?? 'Select'}</span>
-        </KbdGroup>
+        {hasItems ? (
+          <KbdGroup>
+            <Kbd>↵</Kbd>
+            <span>{labels?.select ?? 'Select'}</span>
+          </KbdGroup>
+        ) : null}
         {inSubmenu ? (
           <KbdGroup>
             <Kbd>Backspace</Kbd>

@@ -1,29 +1,177 @@
+import type { HighlighterTypes } from '@pierre/diffs';
 import type { ResolvedTheme } from '../../theme/theme';
+import { READABLE_LIGHT_THEME_NAME } from './readable-syntax-theme';
 
-export const DIFF_THEME_NAMES: Readonly<Record<ResolvedTheme, 'pierre-light' | 'pierre-dark'>> = {
-  light: 'pierre-light',
+/**
+ * Highlights' hand-written WASM lexers tokenize large files much faster than Shiki and avoid
+ * backtracking. Only one highlighter type can be active per thread, so every creation site uses this.
+ */
+export const PREFERRED_HIGHLIGHTER: HighlighterTypes = 'highlights';
+
+export const DIFF_THEME_NAMES = {
+  light: READABLE_LIGHT_THEME_NAME,
   dark: 'pierre-dark',
-};
+} as const;
 
-export function resolveDiffThemeName(theme: ResolvedTheme): 'pierre-light' | 'pierre-dark' {
+export type DiffThemeName = (typeof DIFF_THEME_NAMES)[ResolvedTheme];
+
+export function resolveDiffThemeName(theme: ResolvedTheme): DiffThemeName {
   return DIFF_THEME_NAMES[theme];
 }
 
-export const DIFF_VIEW_UNSAFE_CSS = `
-:host {
-  --diffs-font-family: var(--font-mono);
-  --diffs-header-font-family: var(--font-sans);
+// ui-ignore UI-COLOR-01: @pierre/diffs Shadow DOM theme overrides derived from BatonAI semantic tokens
+export const DIFF_SURFACE_THEME_UNSAFE_CSS = `
+[data-diffs-header],
+[data-diff],
+[data-file],
+[data-error-wrapper],
+[data-virtualizer-buffer] {
+  --diffs-header-font-family: var(--font-sans) !important;
+  --diffs-font-family: var(--font-mono) !important;
   --diffs-font-size: 12px;
-  --diffs-line-height: 1.5;
-  --diffs-bg: var(--baton-code-background);
-  --diffs-fg: var(--baton-code-foreground);
+  --diffs-line-height: 20px;
+  --diffs-bg: var(--baton-code-background) !important;
+  --diffs-light-bg: var(--baton-code-background) !important;
+  --diffs-dark-bg: var(--baton-code-background) !important;
+  --diffs-token-light-bg: transparent;
+  --diffs-token-dark-bg: transparent;
   --diffs-addition-color-override: var(--baton-diff-addition);
   --diffs-deletion-color-override: var(--baton-diff-deletion);
   --diffs-modified-color-override: var(--baton-primary);
+
+  --diffs-bg-context-override: color-mix(in srgb, var(--baton-code-background) 97%, var(--baton-code-foreground));
+  --diffs-bg-hover-override: color-mix(in srgb, var(--baton-code-background) 94%, var(--baton-code-foreground));
+  --diffs-bg-separator-override: color-mix(in srgb, var(--baton-code-background) 95%, var(--baton-code-foreground));
+  --diffs-bg-buffer-override: color-mix(in srgb, var(--baton-code-background) 90%, var(--baton-code-foreground));
+
+  --diffs-bg-addition-override: light-dark(
+    color-mix(in srgb, var(--baton-code-background) 50%, var(--baton-diff-addition)),
+    color-mix(in srgb, var(--baton-code-background) 70%, var(--baton-diff-addition))
+  );
+  --diffs-bg-addition-number-override: light-dark(
+    color-mix(in srgb, var(--baton-code-background) 35%, var(--baton-diff-addition)),
+    color-mix(in srgb, var(--baton-code-background) 60%, var(--baton-diff-addition))
+  );
+  --diffs-bg-addition-hover-override: color-mix(in srgb, var(--baton-code-background) 85%, var(--baton-diff-addition));
+  --diffs-bg-addition-emphasis: light-dark(
+    rgb(from var(--diffs-addition-base) r g b / 15%),
+    rgb(from var(--diffs-addition-base) r g b / 20%)
+  );
+
+  --diffs-bg-deletion-override: light-dark(
+    color-mix(in srgb, var(--baton-code-background) 50%, var(--baton-diff-deletion)),
+    color-mix(in srgb, var(--baton-code-background) 70%, var(--baton-diff-deletion))
+  );
+  --diffs-bg-deletion-number-override: light-dark(
+    color-mix(in srgb, var(--baton-code-background) 35%, var(--baton-diff-deletion)),
+    color-mix(in srgb, var(--baton-code-background) 60%, var(--baton-diff-deletion))
+  );
+  --diffs-bg-deletion-hover-override: color-mix(in srgb, var(--baton-code-background) 85%, var(--baton-diff-deletion));
+  --diffs-bg-deletion-emphasis: light-dark(
+    rgb(from var(--diffs-deletion-base) r g b / 15%),
+    rgb(from var(--diffs-deletion-base) r g b / 20%)
+  );
+
+  background-color: var(--diffs-bg) !important;
+  color: var(--baton-code-foreground) !important;
 }
 
+[data-change-icon="new"] {
+  color: var(
+    --baton-diff-added-icon,
+    light-dark(var(--baton-diff-addition-foreground), var(--diffs-addition-base))
+  ) !important;
+}
+[data-change-icon="deleted"] {
+  color: light-dark(var(--baton-diff-deletion-foreground), var(--diffs-deletion-base)) !important;
+}
+[data-change-icon="change"],
+[data-change-icon="rename-pure"],
+[data-change-icon="rename-changed"] {
+  color: var(
+    --baton-diff-modified-icon,
+    light-dark(var(--baton-info-foreground), var(--diffs-modified-base))
+  ) !important;
+}
+`;
+
+// ui-ignore UI-COLOR-01: @pierre/diffs Shadow DOM layout, selection bar, and search highlight rules
+const DIFF_VIEW_EXTRA_CSS = `
 [data-diff-type="split"][data-overflow="wrap"] {
   --diffs-code-grid: var(--diffs-grid-number-column-width) minmax(0, 1fr);
+}
+
+:host {
+  --diffs-bg-search-match-override: light-dark(#ff963288, #ff963266);
+  --diffs-bg-search-match-current-override: color-mix(
+    in lab,
+    var(--diffs-modified-base) 45%,
+    transparent
+  );
+  --diffs-fg-search-match-override: currentColor;
+}
+
+:is(
+  [data-line],
+  [data-line-annotation],
+  [data-merge-conflict],
+  [data-merge-conflict-actions],
+  [data-no-newline]
+)[data-selected-line] {
+  --diffs-line-bg: light-dark(
+    color-mix(
+      in lab,
+      var(--baton-code-background) 88%,
+      color-mix(in srgb, var(--baton-code-background) 50%, var(--diffs-modified-base))
+    ),
+    color-mix(
+      in lab,
+      var(--baton-code-background) 80%,
+      color-mix(in srgb, var(--baton-code-background) 70%, var(--diffs-modified-base))
+    )
+  ) !important;
+}
+
+:is([data-gutter-buffer], [data-column-number])[data-selected-line] {
+  --diffs-line-bg: light-dark(
+    color-mix(
+      in lab,
+      var(--baton-code-background) 91%,
+      color-mix(in srgb, var(--baton-code-background) 35%, var(--diffs-modified-base))
+    ),
+    color-mix(
+      in lab,
+      var(--baton-code-background) 85%,
+      color-mix(in srgb, var(--baton-code-background) 60%, var(--diffs-modified-base))
+    )
+  ) !important;
+}
+
+[data-indicators="bars"]
+  :is([data-column-number], [data-gutter-buffer="annotation"])[data-selected-line] {
+  position: relative;
+}
+
+[data-indicators="bars"]
+  :is([data-column-number], [data-gutter-buffer="annotation"])[data-selected-line]::before {
+  position: absolute !important;
+  inset-block: 0 !important;
+  inset-inline-start: 0 !important;
+  display: block !important;
+  width: 4px !important;
+  min-width: 4px !important;
+  max-width: 4px !important;
+  height: auto !important;
+  padding: 0 !important;
+  content: "" !important;
+  background-color: var(--diffs-modified-base) !important;
+  background-image: none !important;
+}
+
+[data-file-info] {
+  background-color: var(--baton-code-background) !important;
+  border-block-color: transparent !important;
+  color: var(--baton-code-foreground) !important;
 }
 
 [data-diffs-header] {
@@ -31,11 +179,12 @@ export const DIFF_VIEW_UNSAFE_CSS = `
   top: 0;
   z-index: 4;
   background-color: var(--baton-code-background) !important;
-  border-bottom: 1px solid var(--baton-border) !important;
+  border-bottom-color: transparent !important;
   color: var(--baton-code-foreground) !important;
   align-items: center !important;
   font-family: var(--font-sans) !important;
   font-size: 12px !important;
+  line-height: 1 !important;
   height: 32px !important;
   min-height: 32px !important;
   padding-block: 0 !important;
@@ -43,6 +192,7 @@ export const DIFF_VIEW_UNSAFE_CSS = `
 }
 
 [data-diffs-header]:hover {
+  background-color: var(--baton-code-background) !important;
   box-shadow: var(--baton-diff-header-hover-shadow);
 }
 
@@ -56,9 +206,100 @@ export const DIFF_VIEW_UNSAFE_CSS = `
   color: var(--baton-diff-separator-fg) !important;
   font-family: var(--font-sans) !important;
   font-size: 11px !important;
+  text-decoration: none !important;
 }
 
-:is([data-line], [data-line-annotation])[data-selected-line] {
-  --diffs-line-bg: var(--baton-diff-selected-line-bg) !important;
+:is([data-separator="line-info"], [data-separator="line-info-basic"]) [data-expand-button] {
+  color: var(--baton-diff-separator-fg) !important;
+}
+
+:is([data-separator="line-info"], [data-separator="line-info-basic"])[data-expand-index]
+  :is([data-separator-content], [data-expand-button]):hover {
+  color: var(--baton-code-foreground) !important;
+  background-color: var(--baton-diff-separator-hover-bg) !important;
+}
+
+[data-diffs-header] [data-header-content] {
+  align-items: center !important;
+  line-height: 1 !important;
+}
+
+[data-diffs-header] :is([data-title], [data-prev-name]) {
+  line-height: 16px !important;
+}
+
+[data-diffs-header] [data-metadata] {
+  align-items: center !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-diffs-header] [data-additions-count],
+[data-diffs-header] [data-deletions-count] {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1 !important;
+}
+
+[data-diffs-header] [data-additions-count] {
+  color: var(--baton-diff-addition-foreground) !important;
+}
+
+[data-diffs-header] [data-deletions-count] {
+  color: var(--baton-diff-deletion-foreground) !important;
+}
+
+[data-diffs-header] [data-change-icon],
+[data-diffs-header] [data-rename-icon] {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-title] {
+  cursor: pointer;
+  transition: color 120ms ease;
+  font-family: var(--font-sans) !important;
+}
+
+[data-title]:hover {
+  color: color-mix(in srgb, var(--baton-code-foreground) 84%, var(--baton-primary)) !important;
+}
+
+[data-diff],
+[data-file] {
+  transition: opacity 200ms ease-out;
+}
+
+@starting-style {
+  [data-diff],
+  [data-file] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-diff],
+  [data-file] {
+    transition: none;
+  }
 }
 `;
+
+export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}\n${DIFF_VIEW_EXTRA_CSS}`;
+
+/** Show host counts outside the shadow root; hunk totals are zero when hosts withhold hunks. */
+export const REPLACE_FILE_COUNTS_CSS = `
+[data-diffs-header] [data-additions-count],
+[data-diffs-header] [data-deletions-count] {
+  display: none !important;
+}`;
+
+export function buildDiffLineKindCss(removedLabel = 'Removed', addedLabel = 'Added'): string {
+  return `[data-indicators="bars"] [data-line][data-line-type="change-deletion"]::before {
+  content: "" / ${JSON.stringify(removedLabel)};
+}
+[data-indicators="bars"] [data-line][data-line-type="change-addition"]::before {
+  content: "" / ${JSON.stringify(addedLabel)};
+}`;
+}

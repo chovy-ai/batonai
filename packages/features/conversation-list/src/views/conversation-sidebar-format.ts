@@ -1,6 +1,11 @@
 import type { Locale } from '@batonai/ui';
 import { useEffect, useState } from 'react';
-import type { ConversationDraftItem } from '../conversation-list/conversation-list.interface';
+import type {
+  ConversationDraftItem,
+  ConversationSearchResult,
+} from '../conversation-list/conversation-list.interface';
+
+const MAX_RECENT_SEARCH_QUERIES = 6;
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 3_600_000;
@@ -118,4 +123,45 @@ export function buildDraftViews(
       jumpIndex: jumpIndexById.get(draft.draftId),
     };
   });
+}
+
+export function pushRecentSearchQuery(
+  existing: readonly string[],
+  rawQuery: string,
+): readonly string[] {
+  const query = rawQuery.trim();
+  if (!query) {
+    return existing;
+  }
+  const deduped = existing.filter((item) => item.toLowerCase() !== query.toLowerCase());
+  return [query, ...deduped].slice(0, MAX_RECENT_SEARCH_QUERIES);
+}
+
+export function buildSearchResultItems(
+  results: readonly ConversationSearchResult[],
+  activeConversationId: string | undefined,
+  minuteNow: number,
+  locale: Locale,
+  labels: { readonly matchPreview: string; readonly matchCwd: string },
+) {
+  return results.map((result) => ({
+    id: result.conversation.conversationId,
+    title: result.conversation.title,
+    projectTitle: result.projectTitle,
+    projectIconDataUrl: result.projectIconDataUrl,
+    matchLabel:
+      result.matchField === 'preview'
+        ? labels.matchPreview
+        : result.matchField === 'cwd'
+          ? labels.matchCwd
+          : undefined,
+    matchSnippet: result.matchSnippet,
+    timestamp: formatCompactRelativeTime(
+      result.conversation.lastTurnSentAt ?? result.conversation.updatedAt,
+      minuteNow,
+      locale,
+    ),
+    archived: result.conversation.archived,
+    active: activeConversationId === result.conversation.conversationId,
+  }));
 }

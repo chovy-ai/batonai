@@ -1,16 +1,11 @@
 import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronRight, MoreHorizontal, Shield, ShieldCheck, TriangleAlert } from '../../icons';
+import { ChevronRight, Shield } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Badge } from '../badge/badge';
-import { Button } from '../button/button';
-import { Menu } from '../menu/menu';
-import { MenuItem } from '../menu/menu-item';
-import { MenuPopup } from '../menu/menu-popup';
-import { MenuTrigger } from '../menu/menu-trigger';
-import { Spinner } from '../spinner/spinner';
 import { classifyWorkItem, getToolCategoryIcon } from '../work-activity/tool-classification';
 import { WorkItemJsonBlock } from '../work-activity/work-item-json';
+import { ApprovalCardActions } from './approval-card-actions';
 import { ApprovalText } from './approval-text';
 
 export interface ApprovalCardLabels {
@@ -48,43 +43,9 @@ const EMPTY_PATHS: readonly string[] = [];
 
 const PRESENTATION_CLASSES = {
   composer: 'px-3.5 py-2.5',
-  inline: 'ms-7 my-1 rounded-xl border border-border/80 bg-card/90 p-3 dark:bg-surface-raised/90',
+  inline: 'my-1.5 rounded-xl border border-border/60 bg-card p-3',
   card: 'rounded-2xl border border-border/80 bg-card p-3.5 shadow-composer dark:bg-surface-raised dark:shadow-composer-dark',
 } as const;
-
-function renderSessionMenu(disabled: boolean, label: string, onAllowSession: () => void) {
-  return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <Button variant="outline" size="icon-xs" disabled={disabled} aria-label={label}>
-            <MoreHorizontal className="size-3.5" />
-          </Button>
-        }
-      />
-      <MenuPopup align="end" side="top">
-        <MenuItem disabled={disabled} onClick={onAllowSession}>
-          <ShieldCheck className="size-3.5" />
-          <span>{label}</span>
-        </MenuItem>
-      </MenuPopup>
-    </Menu>
-  );
-}
-
-function renderDetachedAlert(warning?: string) {
-  return (
-    <div
-      role="alert"
-      className="flex items-center gap-1.5 rounded-lg border border-warning/40 bg-warning-surface/70 px-2.5 py-1.5 text-2xs text-warning-foreground"
-    >
-      <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
-      <span>
-        {warning ?? 'Session disconnected — this approval request can no longer be answered.'}
-      </span>
-    </div>
-  );
-}
 
 export const ApprovalCard = memo(function ApprovalCard({
   interactionId,
@@ -113,46 +74,25 @@ export const ApprovalCard = memo(function ApprovalCard({
   const hasInput = input !== undefined && input !== null;
 
   return (
-    <section
+    <div
       data-slot="approval-card"
       data-presentation={presentation}
-      className={cn('flex flex-col gap-2.5 text-xs', PRESENTATION_CLASSES[presentation])}
+      className={cn('flex min-w-0 flex-col gap-2.5 text-xs', PRESENTATION_CLASSES[presentation])}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <ToolIcon className="size-4 shrink-0 text-warning" aria-hidden />
-          <span className="font-medium text-foreground">{labels.title}</span>
-          <Badge variant="secondary" size="sm">
-            {tool}
-          </Badge>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {decisions.includes('declined') ? (
-            <Button
-              variant="outline"
-              size="xs"
-              disabled={isResponding || detached}
-              onClick={handleDecline}
-            >
-              <span>{labels.decline}</span>
-            </Button>
-          ) : null}
-          {decisions.includes('once') ? (
-            <Button size="xs" disabled={isResponding || detached} onClick={handleAllowOnce}>
-              {isResponding ? <Spinner className="size-3" /> : null}
-              <span>{labels.allowOnce}</span>
-            </Button>
-          ) : null}
-          {decisions.includes('session')
-            ? renderSessionMenu(isResponding || detached, labels.allowSession, handleAllowSession)
-            : null}
+      <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1">
+        <div className="flex min-w-0 flex-1 items-start gap-2">
+          <ToolIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="min-w-0 wrap-anywhere text-sm font-medium text-foreground">
+              {labels.title}
+            </span>
+            {tool ? (
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{tool}</span>
+            ) : null}
+          </div>
         </div>
       </div>
 
-      {detached ? renderDetachedAlert(labels.detachedWarning) : null}
-
-      {reason ? <p className="text-xs text-muted-foreground">{reason}</p> : null}
       {command ? <ApprovalText text={command} label={tool} /> : null}
       {cwd ? <div className="font-mono text-2xs text-muted-foreground">{cwd}</div> : null}
 
@@ -164,6 +104,10 @@ export const ApprovalCard = memo(function ApprovalCard({
             </Badge>
           ))}
         </div>
+      ) : null}
+
+      {reason ? (
+        <p className="wrap-anywhere text-xs text-muted-foreground select-text">{reason}</p>
       ) : null}
 
       {hasInput ? (
@@ -183,6 +127,16 @@ export const ApprovalCard = memo(function ApprovalCard({
           {showInput ? <WorkItemJsonBlock value={input} /> : null}
         </div>
       ) : null}
-    </section>
+
+      <ApprovalCardActions
+        decisions={decisions}
+        isResponding={isResponding}
+        detached={detached}
+        labels={labels}
+        onDecline={handleDecline}
+        onAllowOnce={handleAllowOnce}
+        onAllowSession={handleAllowSession}
+      />
+    </div>
   );
 });

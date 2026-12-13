@@ -13,3 +13,5 @@ export const AlertDescription = memo(function AlertDescription({
     />
   );
 });
+
+AlertDescription.displayName = 'AlertDescription';

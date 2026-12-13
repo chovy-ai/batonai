@@ -1,31 +1,42 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   PullRequestDetailSkeleton,
   type PullRequestDetailTabId,
   type PullRequestDetailTabItem,
-  PullRequestDetailTabs,
   PullRequestUnavailable,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { PullRequestCodeTab } from './pull-request-code-tab';
+import { PullRequestComposer } from './pull-request-composer';
 import { PullRequestDetailHeader } from './pull-request-detail-header';
+import {
+  findPullRequestDetailSeed,
+  usePullRequestDetailShell,
+} from './pull-request-detail-view-hooks';
 import { pullRequestMessages } from './pull-request-i18n';
 import { PullRequestSummaryTab } from './pull-request-summary-tab';
 import { PullRequestTimelineTab } from './pull-request-timeline-tab';
+import { buildDetailHeaderLabels } from './pull-request-view-labels';
 
 export interface PullRequestDetailViewProps {
   readonly onOpenExternalUrl?: (url: string) => void;
+  readonly onBack?: () => void;
 }
 
 export const PullRequestDetailView = observer(function PullRequestDetailView({
   onOpenExternalUrl,
+  onBack,
 }: PullRequestDetailViewProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
+  const locale = useLocale();
   const detail = service.model.activeDetail;
+  const activeTab = detail?.activeTab ?? 'summary';
+
+  const shell = usePullRequestDetailShell(detail?.prKey ?? '', activeTab);
 
   const handleRefresh = usePersistCallback(() => {
     void service.refreshDetail();
@@ -35,18 +46,20 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
     service.setActiveTab(tab);
   });
 
-  const summaryCount = detail ? detail.conversationItems.length : 0;
-  const timelineCount = detail ? detail.timelineItems.length : 0;
-  const filesCount = detail ? detail.files.length : 0;
+  const handleFinishReview = usePersistCallback(() => {
+    service.requestOpenReviewComposer();
+  });
 
   const tabs = useMemo<PullRequestDetailTabItem[]>(
     () => [
-      { id: 'summary', label: t('tabSummary'), count: summaryCount },
-      { id: 'timeline', label: t('tabTimeline'), count: timelineCount },
-      { id: 'code', label: t('tabCode'), count: filesCount },
+      { id: 'summary', label: t('tabSummary') },
+      { id: 'timeline', label: t('tabTimeline') },
+      { id: 'code', label: t('tabCode') },
     ],
-    [filesCount, summaryCount, t, timelineCount],
+    [t],
   );
+
+  const skeletonLabels = useMemo(() => buildDetailHeaderLabels(t).skeleton, [t]);
 
   if (!detail) {
     return (
@@ -58,7 +71,18 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
   }
 
   if (detail.loading && !detail.pullRequest) {
-    return <PullRequestDetailSkeleton label={t('loadingDetail')} />;
+    return (
+      <PullRequestDetailSkeleton
+        seed={findPullRequestDetailSeed(service.model)}
+        number={detail.ref.number}
+        locale={locale}
+        tabs={tabs}
+        activeTab={activeTab}
+        labels={skeletonLabels}
+        onBack={onBack}
+        onOpenUrl={onOpenExternalUrl}
+      />
+    );
   }
 
   if (detail.error && !detail.pullRequest) {
@@ -74,18 +98,62 @@ export const PullRequestDetailView = observer(function PullRequestDetailView({
   }
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
-      <PullRequestDetailHeader onOpenExternalUrl={onOpenExternalUrl} />
-      <PullRequestDetailTabs tabs={tabs} activeTab={detail.activeTab} onChange={handleTabChange} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {detail.activeTab === 'summary' ? (
-          <PullRequestSummaryTab />
-        ) : detail.activeTab === 'timeline' ? (
-          <PullRequestTimelineTab onOpenExternalUrl={onOpenExternalUrl} />
-        ) : (
-          <PullRequestCodeTab />
-        )}
+    <section className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+      <PullRequestDetailHeader
+        tabs={tabs}
+        activeTab={activeTab}
+        condensed={shell.condensed}
+        condensedRowRef={shell.condensedRowRef}
+        foldRef={shell.foldRef}
+        onTabChange={handleTabChange}
+        onTabIntent={shell.handleTabIntent}
+        onBack={onBack}
+        onFinishReview={handleFinishReview}
+        onOpenExternalUrl={onOpenExternalUrl}
+      />
+      <div
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+        onScrollCapture={shell.handleScrollCapture}
+      >
+        {shell.mountedTabs.has('summary') ? (
+          <div
+            className={
+              activeTab === 'summary'
+                ? 'absolute inset-0 flex flex-col'
+                : 'invisible absolute inset-0 flex flex-col'
+            }
+          >
+            <PullRequestSummaryTab onOpenExternalUrl={onOpenExternalUrl} />
+          </div>
+        ) : null}
+        {shell.mountedTabs.has('timeline') ? (
+          <div
+            className={
+              activeTab === 'timeline'
+                ? 'absolute inset-0 flex flex-col'
+                : 'invisible absolute inset-0 flex flex-col'
+            }
+          >
+            <PullRequestTimelineTab onOpenExternalUrl={onOpenExternalUrl} />
+          </div>
+        ) : null}
+        {shell.mountedTabs.has('code') ? (
+          <div
+            className={
+              activeTab === 'code'
+                ? 'absolute inset-0 flex flex-col'
+                : 'invisible absolute inset-0 flex flex-col'
+            }
+          >
+            <PullRequestCodeTab />
+          </div>
+        ) : null}
       </div>
+      {detail.pullRequest ? (
+        <div className="absolute right-4 bottom-3 z-20">
+          <PullRequestComposer />
+        </div>
+      ) : null}
     </section>
   );
 });

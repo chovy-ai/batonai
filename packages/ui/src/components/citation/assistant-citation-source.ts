@@ -37,6 +37,9 @@ export function observeAssistantCitationCommentSource(input: {
     if (highlight.size === 0 && registry?.get(COMMENT_HIGHLIGHT_NAME) === highlight) {
       registry.delete(COMMENT_HIGHLIGHT_NAME);
     }
+    if (!registry?.has(PULSE_HIGHLIGHT_NAME) && !registry?.has(COMMENT_HIGHLIGHT_NAME)) {
+      delete source.dataset.citationHighlighted;
+    }
   };
 
   const validate = (sourceChanged: boolean): boolean => {
@@ -82,6 +85,7 @@ export function observeAssistantCitationCommentSource(input: {
     if (!existing) {
       registry.set(COMMENT_HIGHLIGHT_NAME, highlight);
     }
+    source.dataset.citationHighlighted = 'true';
   }
 
   observer.observe(viewport, { childList: true, subtree: true, characterData: true });

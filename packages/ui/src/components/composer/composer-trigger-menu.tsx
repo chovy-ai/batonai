@@ -1,17 +1,20 @@
 import { type MouseEvent, memo, useLayoutEffect, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Blocks, File, Folder, Terminal } from '../../icons';
+import { File, Folder, Sparkles, Terminal } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Badge } from '../badge/badge';
-import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
+import { Kbd } from '../kbd/kbd';
 import { Spinner } from '../spinner/spinner';
+import { ComposerBannerAttachment } from './composer-banner-attachment';
 import { ComposerBannerSurface } from './composer-banner-surface';
 
 export interface ComposerTriggerOption {
   readonly id: string;
   readonly label: string;
+  readonly value?: string;
   readonly description?: string;
   readonly badge?: string;
+  readonly shortcut?: string;
   readonly kind: 'file' | 'directory' | 'command' | 'skill';
 }
 
@@ -19,10 +22,12 @@ export interface ComposerTriggerMenuProps {
   readonly open: boolean;
   readonly items: readonly ComposerTriggerOption[];
   readonly activeIndex: number;
+  readonly listId?: string;
   readonly loading?: boolean;
   readonly loadingLabel?: string;
   readonly emptyLabel: string;
   readonly ariaLabel?: string;
+  readonly onActiveIndexChange?: (index: number) => void;
   readonly onSelect: (item: ComposerTriggerOption) => void;
 }
 
@@ -30,27 +35,71 @@ const preventBlur = (event: MouseEvent<HTMLElement>) => {
   event.preventDefault();
 };
 
-function renderOptionIcon(kind: ComposerTriggerOption['kind']) {
-  if (kind === 'directory') {
-    return <Folder className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
-  }
-  if (kind === 'file') {
-    return <File className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
-  }
-  if (kind === 'skill') {
-    return <Blocks className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
-  }
-  return <Terminal className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />;
+const ICON_MAP = {
+  directory: Folder,
+  file: File,
+  skill: Sparkles,
+  command: Terminal,
+} as const;
+
+function resolveOptionClassName(active: boolean, tracksPointer: boolean): string {
+  return cn(
+    'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',
+    active
+      ? 'bg-accent text-accent-foreground'
+      : tracksPointer
+        ? 'text-foreground'
+        : 'text-foreground hover:bg-accent/60',
+  );
+}
+
+function renderOptionContent(item: ComposerTriggerOption) {
+  const Icon = ICON_MAP[item.kind];
+  const isSlashSkill = item.kind === 'skill' && item.label.startsWith('/');
+  return (
+    <>
+      <Icon className="size-4 shrink-0 text-secondary-label" aria-hidden />
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="min-w-0 max-w-[45%] shrink-0 truncate font-sans text-xs font-medium">
+          {isSlashSkill ? (
+            <>
+              <span className="text-secondary-label">/</span>
+              {item.label.slice(1)}
+            </>
+          ) : (
+            item.label
+          )}
+        </span>
+        {item.description ? (
+          <span className="min-w-0 flex-1 truncate text-left text-xs text-secondary-label">
+            {item.description}
+          </span>
+        ) : null}
+        {item.shortcut ? <Kbd className="ms-auto shrink-0">{item.shortcut}</Kbd> : null}
+        {item.badge ? (
+          <Badge
+            variant="secondary"
+            size="sm"
+            className={cn('shrink-0', !item.shortcut && 'ms-auto')}
+          >
+            {item.badge}
+          </Badge>
+        ) : null}
+      </span>
+    </>
+  );
 }
 
 export const ComposerTriggerMenu = memo(function ComposerTriggerMenu({
   open,
   items,
   activeIndex,
+  listId,
   loading = false,
   loadingLabel,
   emptyLabel,
   ariaLabel,
+  onActiveIndexChange,
   onSelect,
 }: ComposerTriggerMenuProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -60,6 +109,16 @@ export const ComposerTriggerMenu = memo(function ComposerTriggerMenu({
     const match = items.find((item) => item.id === id);
     if (match) {
       onSelect(match);
+    }
+  });
+
+  const handleOptionMouseMove = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    if (!onActiveIndexChange) {
+      return;
+    }
+    const index = Number(event.currentTarget.dataset.optionIndex);
+    if (Number.isInteger(index) && index !== activeIndex) {
+      onActiveIndexChange(index);
     }
   });
 
@@ -77,67 +136,62 @@ export const ComposerTriggerMenu = memo(function ComposerTriggerMenu({
     return null;
   }
 
+  const tracksPointer = Boolean(onActiveIndexChange);
+
   return (
-    <div
-      data-slot="composer-trigger-menu"
-      className="mx-auto -mb-[calc(1rem+1px)] w-[calc(100%-2*var(--baton-composer-drawer-inset))]"
-    >
+    <ComposerBannerAttachment>
       <ComposerBannerSurface
+        data-slot="composer-trigger-menu"
         variant="default"
-        className="px-1.5 pt-1.5 after:block after:h-(--baton-composer-attachment-overlap)"
+        className="flex min-h-0 w-full flex-col overflow-hidden pb-(--baton-composer-attachment-overlap)"
       >
-        <div
-          ref={listRef}
-          role="listbox"
-          aria-label={ariaLabel ?? 'Suggestions'}
-          tabIndex={-1}
-          onMouseDown={preventBlur}
-          className="max-h-60 overflow-y-auto overscroll-contain"
-        >
-          {loading ? (
-            <div className="flex items-center gap-2 px-2.5 py-2 text-xs text-muted-foreground">
-              <Spinner size="xs" aria-hidden />
-              <span>{loadingLabel ?? emptyLabel}</span>
-            </div>
-          ) : items.length === 0 ? (
-            <div className="px-2.5 py-2 text-xs text-muted-foreground">{emptyLabel}</div>
-          ) : (
-            items.map((item, index) => {
-              const active = index === activeIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  data-option-id={item.id}
-                  onMouseDown={preventBlur}
-                  onClick={handleSelectClick}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',
-                    active ? 'bg-accent text-accent-foreground' : 'text-foreground hover:bg-muted',
-                  )}
-                >
-                  {renderOptionIcon(item.kind)}
-                  <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
-                  {item.description ? (
-                    <SharedTooltipTrigger label={item.description} side="top" className="max-w-xs">
-                      <span className="max-w-52 truncate text-2xs text-muted-foreground">
-                        {item.description}
-                      </span>
-                    </SharedTooltipTrigger>
-                  ) : null}
-                  {item.badge ? (
-                    <Badge variant="outline" size="sm" className="shrink-0">
-                      {item.badge}
-                    </Badge>
-                  ) : null}
-                </button>
-              );
-            })
-          )}
-        </div>
+        {loading ? (
+          <div
+            role="status"
+            onMouseDown={preventBlur}
+            className="flex items-center gap-2 px-5 py-3.5 text-xs text-secondary-label"
+          >
+            <Spinner size="xs" aria-hidden />
+            <span>{loadingLabel ?? emptyLabel}</span>
+          </div>
+        ) : items.length === 0 ? (
+          <div
+            role="status"
+            onMouseDown={preventBlur}
+            className="px-5 py-3.5 text-xs text-secondary-label"
+          >
+            {emptyLabel}
+          </div>
+        ) : (
+          <div
+            id={listId}
+            ref={listRef}
+            role="listbox"
+            aria-label={ariaLabel ?? 'Suggestions'}
+            tabIndex={-1}
+            onMouseDown={preventBlur}
+            className="max-h-72 overflow-y-auto overscroll-contain p-2"
+          >
+            {items.map((item, index) => (
+              <button
+                key={item.id}
+                id={listId ? `${listId}-option-${index}` : undefined}
+                type="button"
+                role="option"
+                aria-selected={index === activeIndex}
+                data-option-id={item.id}
+                data-option-index={index}
+                onMouseMove={handleOptionMouseMove}
+                onMouseDown={preventBlur}
+                onClick={handleSelectClick}
+                className={resolveOptionClassName(index === activeIndex, tracksPointer)}
+              >
+                {renderOptionContent(item)}
+              </button>
+            ))}
+          </div>
+        )}
       </ComposerBannerSurface>
-    </div>
+    </ComposerBannerAttachment>
   );
 });

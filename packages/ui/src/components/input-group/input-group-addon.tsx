@@ -1,6 +1,14 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type ComponentProps, memo, useEffect, useRef } from 'react';
+import { type ComponentProps, memo, type Ref, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') {
+    ref(value);
+  } else if (ref && typeof ref === 'object') {
+    ref.current = value;
+  }
+}
 
 const inputGroupAddonVariants = cva(
   "[&_svg]:-mx-0.5 flex h-auto cursor-text select-none items-center justify-center gap-2 leading-none [&>kbd]:rounded-(--baton-radius-2xs) in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4 not-has-[button]:**:[svg:not([class*='opacity-'])]:opacity-80",
@@ -43,12 +51,13 @@ export const InputGroupAddon = memo(function InputGroupAddon({
   className,
   align = 'inline-start',
   inset,
+  ref: forwardedRef,
   ...props
 }: ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
-  const ref = useRef<HTMLDivElement>(null);
+  const internalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const element = ref.current;
+    const element = internalRef.current;
     if (!element) {
       return;
     }
@@ -81,7 +90,10 @@ export const InputGroupAddon = memo(function InputGroupAddon({
 
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        internalRef.current = node;
+        assignRef(forwardedRef, node);
+      }}
       className={cn(inputGroupAddonVariants({ align, inset }), className)}
       data-align={align}
       data-slot="input-group-addon"

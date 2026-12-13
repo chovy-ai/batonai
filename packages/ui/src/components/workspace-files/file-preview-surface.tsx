@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Check, Code2, Copy, Eye, PanelLeft, WrapText } from '../../icons';
+import { Check, Code2, Copy, Eye, FolderTree, TextWrap } from '../../icons';
 import { Button } from '../button/button';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { Toggle } from '../toggle/toggle';
@@ -26,6 +26,7 @@ export interface FilePreviewSurfaceProps {
   readonly onNavigateBreadcrumb?: (path: string) => void;
   readonly onCopyPath?: (path: string) => void;
   readonly onPreviewImage?: (src: string, alt?: string) => void;
+  readonly onRetry?: () => void;
 }
 
 export const FilePreviewSurface = memo(function FilePreviewSurface({
@@ -42,6 +43,7 @@ export const FilePreviewSurface = memo(function FilePreviewSurface({
   onNavigateBreadcrumb,
   onCopyPath,
   onPreviewImage,
+  onRetry,
 }: FilePreviewSurfaceProps) {
   const [wordWrap, setWordWrap] = useState(false);
   const [markdownSource, setMarkdownSource] = useState(false);
@@ -64,35 +66,33 @@ export const FilePreviewSurface = memo(function FilePreviewSurface({
 
   return (
     <div data-slot="file-preview-surface" className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 px-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1">
-          {onToggleTree ? (
-            <SharedTooltipTrigger label={labels.toggleTree} side="bottom">
+      <div className="flex h-10 min-h-10 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 bg-background px-3">
+        <FileBreadcrumbs
+          currentPath={path}
+          rootLabel={rootLabel}
+          ariaLabel={`${rootLabel} ${path} breadcrumb`}
+          onNavigate={handleNavigate}
+          className="min-w-0 flex-1"
+        />
+        <div className="flex shrink-0 items-center gap-0.5">
+          {showWrap ? (
+            <SharedTooltipTrigger label={labels.wordWrap} side="bottom">
               <Toggle
                 variant="ghost"
-                size="xs"
-                pressed={treeOpen}
-                aria-label={labels.toggleTree}
-                onPressedChange={onToggleTree}
+                size="sm"
+                pressed={wordWrap}
+                aria-label={labels.wordWrap}
+                onPressedChange={setWordWrap}
               >
-                <PanelLeft className="size-3.5" aria-hidden />
+                <TextWrap className="size-3.5" aria-hidden />
               </Toggle>
             </SharedTooltipTrigger>
           ) : null}
-          <FileBreadcrumbs
-            currentPath={path}
-            rootLabel={rootLabel}
-            ariaLabel={`${rootLabel} file breadcrumb`}
-            onNavigate={handleNavigate}
-            className="min-w-0 flex-1"
-          />
-        </div>
-        <div className="flex shrink-0 items-center gap-0.5">
           {isMarkdown ? (
             <SharedTooltipTrigger label={mdLabel} side="bottom">
               <Toggle
                 variant="ghost"
-                size="xs"
+                size="sm"
                 pressed={markdownSource}
                 aria-label={mdLabel}
                 onPressedChange={setMarkdownSource}
@@ -105,23 +105,10 @@ export const FilePreviewSurface = memo(function FilePreviewSurface({
               </Toggle>
             </SharedTooltipTrigger>
           ) : null}
-          {showWrap ? (
-            <SharedTooltipTrigger label={labels.wordWrap} side="bottom">
-              <Toggle
-                variant="ghost"
-                size="xs"
-                pressed={wordWrap}
-                aria-label={labels.wordWrap}
-                onPressedChange={setWordWrap}
-              >
-                <WrapText className="size-3.5" aria-hidden />
-              </Toggle>
-            </SharedTooltipTrigger>
-          ) : null}
           <SharedTooltipTrigger label={copied ? labels.copiedPath : labels.copyPath} side="bottom">
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-sm"
               aria-label={labels.copyPath}
               onClick={handleCopy}
             >
@@ -132,19 +119,33 @@ export const FilePreviewSurface = memo(function FilePreviewSurface({
               )}
             </Button>
           </SharedTooltipTrigger>
+          {onToggleTree ? (
+            <SharedTooltipTrigger label={labels.toggleTree} side="bottom">
+              <Toggle
+                variant="ghost"
+                size="sm"
+                pressed={treeOpen}
+                aria-label={labels.toggleTree}
+                onPressedChange={onToggleTree}
+              >
+                <FolderTree className="size-3.5" aria-hidden />
+              </Toggle>
+            </SharedTooltipTrigger>
+          ) : null}
         </div>
       </div>
 
+      {content?.kind === 'text' && content.truncated ? (
+        <div
+          role="status"
+          className="shrink-0 border-b border-warning/20 bg-warning-surface px-3 py-1.5 text-2xs text-warning-foreground"
+        >
+          {labels.truncatedBanner}
+        </div>
+      ) : null}
+
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {treeOpen && treeSlot ? (
-          <div className="w-56 shrink-0 border-r border-border/60">{treeSlot}</div>
-        ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          {content?.kind === 'text' && content.truncated ? (
-            <div className="shrink-0 border-b border-warning/30 bg-warning/10 px-3 py-1 text-2xs text-warning-foreground">
-              {labels.truncatedBanner}
-            </div>
-          ) : null}
           <FilePreviewBody
             path={path}
             content={content}
@@ -156,8 +157,17 @@ export const FilePreviewSurface = memo(function FilePreviewSurface({
             webPreviewSlot={webPreviewSlot}
             labels={labels}
             onImageClick={handleImageClick}
+            onRetry={onRetry}
           />
         </div>
+        {treeOpen && treeSlot ? (
+          <aside
+            aria-label={rootLabel}
+            className="w-60 shrink-0 border-l border-border/60 bg-background"
+          >
+            {treeSlot}
+          </aside>
+        ) : null}
       </div>
     </div>
   );

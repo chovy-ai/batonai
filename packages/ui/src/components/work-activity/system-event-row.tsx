@@ -1,19 +1,10 @@
 import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import {
-  Bot,
-  Check,
-  CircleAlert,
-  CircleStop,
-  Copy,
-  GitFork,
-  MessagesSquare,
-  Minimize2,
-} from '../../icons';
+import { Bot, CircleAlert, CircleStop, GitFork, MessagesSquare, Minimize2 } from '../../icons';
 import { cn } from '../../lib/cn';
-import { Button } from '../button/button';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { ActivityShimmerOverlay } from './activity-shimmer';
+import { SystemEventNoticeRow } from './system-event-notice-row';
 
 export interface SystemEventRowProps {
   readonly kind: 'compaction' | 'error' | 'interrupted' | 'lineage';
@@ -76,47 +67,24 @@ export const SystemEventRow = memo(function SystemEventRow({
     window.setTimeout(() => setCopied(false), 1800);
   });
 
-  if (kind === 'error') {
+  if (kind === 'error' || kind === 'interrupted') {
     return (
-      <div
-        role="alert"
-        data-slot="system-event-row"
-        data-event-kind="error"
-        className={cn(
-          'my-1.5 flex min-w-0 items-start gap-2 rounded-lg border border-error/30 bg-error-surface/50 px-3 py-2 text-xs text-error-foreground',
-          highlighted && 'ring-1 ring-ring',
-        )}
-      >
-        <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="font-medium text-error-foreground">{title}</div>
-          {detail ? (
-            <p className="whitespace-pre-wrap wrap-anywhere leading-relaxed text-error-foreground select-text">
-              {detail}
-            </p>
-          ) : null}
-        </div>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={copied ? copiedLabel : copyLabel}
-          onClick={handleCopy}
-          className="h-6 shrink-0 gap-1 px-1.5 text-2xs text-error-foreground hover:bg-error/10"
-        >
-          {copied ? (
-            <Check className="size-3" aria-hidden />
-          ) : (
-            <Copy className="size-3" aria-hidden />
-          )}
-          <span>{copied ? copiedLabel : copyLabel}</span>
-        </Button>
-      </div>
+      <SystemEventNoticeRow
+        kind={kind}
+        title={title}
+        detail={detail}
+        highlighted={highlighted}
+        copied={copied}
+        copyLabel={copyLabel}
+        copiedLabel={copiedLabel}
+        onCopy={handleCopy}
+      />
     );
   }
 
   const labelContent = (
     <>
-      <span className="inline-flex items-center gap-1.5 font-medium">
+      <span className="inline-flex items-center gap-1.5">
         {renderDividerIcon(kind, failed, lineageKind)}
         <span>{title}</span>
       </span>
@@ -124,17 +92,19 @@ export const SystemEventRow = memo(function SystemEventRow({
     </>
   );
 
+  const lineTone = failed ? 'bg-destructive/30' : 'bg-border/70';
+
   return (
     <div
       data-slot="system-event-row"
       data-event-kind={kind}
       className={cn(
-        'flex min-w-0 items-center gap-2 py-2 text-2xs text-muted-foreground',
-        failed && 'text-error-foreground',
+        'mx-auto flex w-full min-w-0 max-w-(--baton-chat-content-max-width) items-center gap-3 py-1 text-xs',
+        failed ? 'text-destructive' : 'text-muted-foreground',
         highlighted && 'rounded-md bg-accent/40 px-2 ring-1 ring-ring',
       )}
     >
-      <span aria-hidden className="h-px flex-1 bg-border/70" />
+      <span aria-hidden className={cn('h-px flex-1', lineTone)} />
       {onAction ? (
         <SharedTooltipTrigger label={actionLabel ?? title} side="top">
           <button
@@ -146,18 +116,14 @@ export const SystemEventRow = memo(function SystemEventRow({
           </button>
         </SharedTooltipTrigger>
       ) : (
-        <span className="flex min-w-0 flex-wrap items-center justify-center rounded-full px-2 py-0.5 text-center">
-          <span className="relative inline-flex items-center justify-center gap-1.5 overflow-hidden">
-            {labelContent}
-            <ActivityShimmerOverlay active={active && kind === 'compaction'}>
-              <span className="inline-flex items-center justify-center gap-1.5">
-                {labelContent}
-              </span>
-            </ActivityShimmerOverlay>
-          </span>
+        <span className="relative flex min-w-0 items-center justify-center gap-1.5 overflow-hidden text-center">
+          {labelContent}
+          <ActivityShimmerOverlay active={active && kind === 'compaction'}>
+            <span className="inline-flex items-center justify-center gap-1.5">{labelContent}</span>
+          </ActivityShimmerOverlay>
         </span>
       )}
-      <span aria-hidden className="h-px flex-1 bg-border/70" />
+      <span aria-hidden className={cn('h-px flex-1', lineTone)} />
     </div>
   );
 });

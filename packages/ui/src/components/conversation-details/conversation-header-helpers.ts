@@ -6,10 +6,54 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { observeResize } from '../../lib/observe-resize';
 import { toastManager } from '../toast/toast-store';
 import type { ConversationHeaderProps, HeaderMenuAnchorPoint } from './conversation-header-types';
+
+export function formatHeaderTemplate(
+  template: string | undefined,
+  token: string,
+  value: string,
+  fallback: string,
+): string {
+  return template ? template.replace(token, value) : fallback;
+}
+
+export function resolveBreadcrumbLabels(input: {
+  readonly projectTitle?: string;
+  readonly parentTitle?: string;
+  readonly title: string;
+  readonly labels: ConversationHeaderProps['labels'];
+}) {
+  const displayTitle = input.title.trim() || input.labels.untitled;
+  return {
+    displayTitle,
+    projectTooltip: input.projectTitle
+      ? formatHeaderTemplate(
+          input.labels.newInProject,
+          '{project}',
+          input.projectTitle,
+          `New conversation in ${input.projectTitle}`,
+        )
+      : undefined,
+    titleAriaLabel: formatHeaderTemplate(
+      input.labels.titleActions,
+      '{title}',
+      displayTitle,
+      `Conversation actions for ${displayTitle}`,
+    ),
+    parentAriaLabel: input.parentTitle
+      ? formatHeaderTemplate(
+          input.labels.openParentConversation,
+          '{title}',
+          input.parentTitle,
+          `Open parent conversation: ${input.parentTitle}`,
+        )
+      : undefined,
+  };
+}
 
 export function createVirtualAnchor(anchorPoint: HeaderMenuAnchorPoint | null) {
   if (!anchorPoint) {
@@ -50,15 +94,27 @@ export function measureBreadcrumbOverflow(list: HTMLOListElement): boolean {
 }
 
 export function useConversationHeaderState(props: ConversationHeaderProps) {
-  const { projectTitle, parentConversation, title, canMutate, labels } = props;
+  const { conversationId, projectTitle, parentConversation, title, canMutate, labels } = props;
   const headerRef = useRef<HTMLElement>(null);
   const breadcrumbContainerRef = useRef<HTMLDivElement>(null);
+  const titleButtonRef = useRef<HTMLButtonElement>(null);
   const renameCommittedRef = useRef(false);
   const [collapseParentTitle, setCollapseParentTitle] = useState(false);
   const [editing, setEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HeaderMenuAnchorPoint | null>(null);
-  const measureSignature = `${editing}:${projectTitle ?? ''}:${title}`;
+  const [resetKey, setResetKey] = useState(`${conversationId ?? ''}:${canMutate}`);
+  const currentResetKey = `${conversationId ?? ''}:${canMutate}`;
+  if (resetKey !== currentResetKey) {
+    setResetKey(currentResetKey);
+    if (editing) {
+      setEditing(false);
+    }
+    if (menuOpen) {
+      setMenuOpen(false);
+    }
+  }
+  const measureSignature = `${editing}:${projectTitle ?? ''}:${parentConversation?.title ?? ''}:${title}`;
 
   useEffect(() => {
     const list = breadcrumbContainerRef.current?.querySelector('ol');
@@ -105,6 +161,11 @@ export function useConversationHeaderState(props: ConversationHeaderProps) {
     setEditing(true);
   });
 
+  const closeRename = usePersistCallback(() => {
+    flushSync(() => setEditing(false));
+    titleButtonRef.current?.focus({ preventScroll: true });
+  });
+
   const commitRename = usePersistCallback((nextValue: string) => {
     setEditing(false);
     const trimmed = nextValue.trim();
@@ -125,12 +186,14 @@ export function useConversationHeaderState(props: ConversationHeaderProps) {
       return;
     }
     if (event.key === 'Enter') {
+      event.preventDefault();
       renameCommittedRef.current = true;
       commitRename(event.currentTarget.value);
+      closeRename();
     } else if (event.key === 'Escape') {
       event.preventDefault();
       renameCommittedRef.current = true;
-      setEditing(false);
+      closeRename();
     }
   });
 
@@ -178,6 +241,7 @@ export function useConversationHeaderState(props: ConversationHeaderProps) {
   return {
     headerRef,
     breadcrumbContainerRef,
+    titleButtonRef,
     collapseParentTitle,
     editing,
     menuOpen,

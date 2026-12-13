@@ -3,6 +3,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { CheckboxMark } from '../checkbox/checkbox-mark';
 import { Kbd } from '../kbd/kbd';
+import { MarkdownContent } from '../markdown/markdown-content';
 import type { QuestionOptionItem } from './question-card';
 
 export interface QuestionOptionsListProps {
@@ -11,6 +12,7 @@ export interface QuestionOptionsListProps {
   readonly multiSelect: boolean;
   readonly chosen: readonly string[];
   readonly optimisticLabel?: string;
+  readonly shortcutPrefix?: string;
   readonly disabled: boolean;
   readonly onSelect: (label: string) => void;
 }
@@ -39,6 +41,7 @@ export const QuestionOptionsList = memo(function QuestionOptionsList({
   multiSelect,
   chosen,
   optimisticLabel,
+  shortcutPrefix = '',
   disabled,
   onSelect,
 }: QuestionOptionsListProps) {
@@ -54,42 +57,49 @@ export const QuestionOptionsList = memo(function QuestionOptionsList({
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col">
       {options.map((option, index) => {
         const active = optimisticLabel === option.label || chosen.includes(option.label);
         return (
-          <button
-            key={`${questionId}:${option.label}`}
-            type="button"
-            aria-pressed={active}
-            disabled={disabled}
-            data-option-label={option.label}
-            onClick={handleOptionClick}
-            className={cn(
-              'flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/60',
-              active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted/60',
-              disabled && 'cursor-not-allowed opacity-50',
-            )}
-          >
-            <span className="pointer-events-none flex h-5 shrink-0 items-center">
-              {multiSelect ? (
-                <CheckboxMark checked={active} variant="contrast" />
-              ) : (
-                renderOptionRadio(active)
+          <div key={`${questionId}:${option.label}`}>
+            <button
+              type="button"
+              aria-pressed={active}
+              disabled={disabled}
+              data-option-label={option.label}
+              onClick={handleOptionClick}
+              className={cn(
+                'group flex w-full items-start gap-2.5 rounded-md bg-transparent py-1.5 ps-2 pe-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/25 sm:ps-1.5',
+                active ? 'text-foreground' : 'text-foreground/70 hover:bg-muted/30',
+                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
               )}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-medium">{option.label}</span>
-              {option.description ? (
-                <span className="text-2xs text-muted-foreground">{option.description}</span>
-              ) : null}
-            </span>
-            {index < 9 ? (
-              <span className="flex h-5 shrink-0 items-center">
-                <Kbd>{index + 1}</Kbd>
+            >
+              <span className="pointer-events-none flex h-5 shrink-0 items-center">
+                {multiSelect ? (
+                  <CheckboxMark checked={active} variant="contrast" />
+                ) : (
+                  renderOptionRadio(active)
+                )}
               </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-medium">{option.label}</span>
+                {option.description && option.description !== option.label ? (
+                  <span className="text-2xs text-secondary-label">{option.description}</span>
+                ) : null}
+              </span>
+              {index < 9 ? (
+                <span className="flex h-5 min-w-7 shrink-0 items-center justify-end sm:min-w-6">
+                  <Kbd>{`${shortcutPrefix}${index + 1}`}</Kbd>
+                </span>
+              ) : null}
+            </button>
+            {option.preview ? (
+              <MarkdownContent
+                text={option.preview}
+                className="ps-9 pe-2 pb-1.5 text-xs text-foreground/70 sm:ps-8"
+              />
             ) : null}
-          </button>
+          </div>
         );
       })}
     </div>

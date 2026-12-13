@@ -87,13 +87,18 @@ const SAMPLE_TIERS = [
 
 const PRIMARY_LABELS = {
   send: 'Send',
+  sending: 'Submitting message',
+  sendingWhenReady: 'Sending when ready',
   stop: 'Stop generating',
   stopping: 'Stopping…',
   steer: 'Steer current turn',
   queue: 'Queue message',
   saveEdit: 'Save changes',
+  resume: 'Resume thread',
   steerTooltip: 'Click to steer, ⌘-click or Alt+Enter to queue',
   queueTooltip: 'Click to queue, ⌘-click or Alt+Enter to steer',
+  compact: 'Compact',
+  keep: 'Keep',
 };
 
 const PERMISSION_LABELS = {
@@ -220,13 +225,48 @@ export const TwoTierAttachments: Story = {
                   uploadProgress: 0.64,
                 },
                 {
+                  id: 'img-prep',
+                  name: 'preparing-shot.heic',
+                  kind: 'image',
+                  previewUrl: SAMPLE_IMAGE_A,
+                  preparing: true,
+                  nonPersisted: true,
+                },
+                {
                   id: 'img-3',
                   name: 'failed-shot.png',
                   kind: 'image',
-                  previewUrl: SAMPLE_IMAGE_A,
+                  previewUrl: SAMPLE_IMAGE_B,
                   uploadError: 'Network timeout',
                 },
+                {
+                  id: 'vid-1',
+                  name: 'repro-recording.mp4',
+                  kind: 'video',
+                  previewUrl: SAMPLE_IMAGE_A,
+                },
                 { id: 'file-1', name: 'architecture-spec.pdf', kind: 'file', sizeBytes: 248_320 },
+                {
+                  id: 'file-2',
+                  name: 'metrics-export.csv',
+                  kind: 'file',
+                  sizeBytes: 84_100,
+                  uploadProgress: 0.42,
+                },
+                {
+                  id: 'file-3',
+                  name: 'broken-archive.zip',
+                  kind: 'file',
+                  sizeBytes: 1_920_000,
+                  uploadError: 'Upload timed out',
+                },
+                {
+                  id: 'file-4',
+                  name: 'stale-draft-attachment.json',
+                  kind: 'file',
+                  needsReattach: true,
+                  canReattach: true,
+                },
                 {
                   id: 'paste-1',
                   name: 'pasted-stacktrace.txt',
@@ -240,18 +280,25 @@ export const TwoTierAttachments: Story = {
               retryLabel="Retry upload"
               onRemove={noop}
               onRetryUpload={noop}
+              onPreviewFile={noop}
               onPreviewImage={(src) => setLightboxSrc(src)}
             />
           }
           editor={
             <ComposerEditor
-              value="Compare both screenshots and inspect the pasted trace."
+              value="Compare the screenshots, watch the repro clip, and inspect the pasted trace."
               placeholder="Ask anything…"
               onChange={noop}
               onSubmit={noop}
             />
           }
-          leadingActions={<ComposerAttachButton label="Attach file" onSelectFiles={noop} />}
+          leadingActions={
+            <ComposerAttachButton
+              label="Attach files or folder"
+              onSelectFiles={noop}
+              onPickFolder={noop}
+            />
+          }
           primaryActions={{
             isRunning: false,
             canSend: true,
@@ -270,86 +317,129 @@ export const TwoTierAttachments: Story = {
 };
 
 export const PrimaryActionsMatrix: Story = {
-  render: () => (
-    <div className="mx-auto grid max-w-xl grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-6">
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Idle disabled</span>
-        <ComposerPrimaryActions
-          isRunning={false}
-          canSend={false}
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onInterrupt={noop}
-        />
+  render: function PrimaryActionsMatrixStory() {
+    const [keepFull, setKeepFull] = useState(false);
+    return (
+      <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-6">
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Idle disabled</span>
+          <ComposerPrimaryActions
+            isRunning={false}
+            canSend={false}
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Idle ready</span>
+          <ComposerPrimaryActions
+            isRunning={false}
+            canSend={true}
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Resume thread</span>
+          <ComposerPrimaryActions
+            isRunning={false}
+            canSend={false}
+            canResume={true}
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onResume={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span className="whitespace-nowrap">Compact before send</span>
+          <ComposerPrimaryActions
+            isRunning={false}
+            canSend={true}
+            compactTokensLabel="128k"
+            keepFullHistory={keepFull}
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onToggleKeepFullHistory={() => setKeepFull((prev) => !prev)}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Running stop only</span>
+          <ComposerPrimaryActions
+            isRunning={true}
+            canSend={false}
+            stopShortcutLabel="Esc"
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Running steer</span>
+          <ComposerPrimaryActions
+            isRunning={true}
+            canSend={true}
+            runningAction="steer"
+            alternateShortcutLabel="Alt+Enter"
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onAlternateSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Running queue</span>
+          <ComposerPrimaryActions
+            isRunning={true}
+            canSend={true}
+            runningAction="queue"
+            alternateShortcutLabel="Alt+Enter"
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onAlternateSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Running queue-only (no steer)</span>
+          <ComposerPrimaryActions
+            isRunning={true}
+            canSend={true}
+            canSteer={false}
+            runningAction="steer"
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Editing queued</span>
+          <ComposerPrimaryActions
+            isRunning={false}
+            canSend={true}
+            isEditing={true}
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
+          <span>Sending / held spinner</span>
+          <ComposerPrimaryActions
+            isRunning={false}
+            canSend={true}
+            isSendHeld={true}
+            labels={PRIMARY_LABELS}
+            onSubmit={noop}
+            onInterrupt={noop}
+          />
+        </div>
       </div>
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Idle ready</span>
-        <ComposerPrimaryActions
-          isRunning={false}
-          canSend={true}
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onInterrupt={noop}
-        />
-      </div>
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Running stop only</span>
-        <ComposerPrimaryActions
-          isRunning={true}
-          canSend={false}
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onInterrupt={noop}
-        />
-      </div>
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Running steer</span>
-        <ComposerPrimaryActions
-          isRunning={true}
-          canSend={true}
-          runningAction="steer"
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onAlternateSubmit={noop}
-          onInterrupt={noop}
-        />
-      </div>
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Running queue</span>
-        <ComposerPrimaryActions
-          isRunning={true}
-          canSend={true}
-          runningAction="queue"
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onAlternateSubmit={noop}
-          onInterrupt={noop}
-        />
-      </div>
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Editing queued</span>
-        <ComposerPrimaryActions
-          isRunning={false}
-          canSend={true}
-          isEditing={true}
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onInterrupt={noop}
-        />
-      </div>
-      <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2 text-xs">
-        <span>Sending spinner</span>
-        <ComposerPrimaryActions
-          isRunning={false}
-          canSend={true}
-          isSending={true}
-          labels={PRIMARY_LABELS}
-          onSubmit={noop}
-          onInterrupt={noop}
-        />
-      </div>
-    </div>
-  ),
+    );
+  },
 };
 
 export const AttachedTriggerMenus: Story = {
@@ -547,20 +637,24 @@ export const QueuedSubmissionsDrawer: Story = {
             pauseReason="Paused automatically after tool failure"
             isRunning={true}
             editingSubmissionId={editingId}
+            steerShortcutKeyParts={['⌘', 'Enter']}
             items={[
               {
                 submissionId: 'q1',
                 text: 'Verify glass seam contrast in dark theme screenshots',
-                attachmentCount: 2,
+                attachmentCount: 4,
                 thumbnails: [
                   { id: 't1', name: 'light.png', previewUrl: SAMPLE_IMAGE_A },
                   { id: 't2', name: 'dark.png', previewUrl: SAMPLE_IMAGE_B },
+                  { id: 't3', name: 'hover.png', previewUrl: SAMPLE_IMAGE_A },
+                  { id: 't4', name: 'focus.png', previewUrl: SAMPLE_IMAGE_B },
                 ],
               },
               {
                 submissionId: 'q2',
                 text: 'Run pnpm biome check and arch-check across all packages',
                 attachmentCount: 0,
+                pending: true,
               },
             ]}
             labels={QUEUE_LABELS}
@@ -581,6 +675,56 @@ export const QueuedSubmissionsDrawer: Story = {
                 onSubmit={noop}
               />
             }
+            leadingActions={<ComposerAttachButton label="Attach file" onSelectFiles={noop} />}
+            primaryActions={{
+              isRunning: true,
+              canSend: true,
+              isEditing: Boolean(editingId),
+              labels: PRIMARY_LABELS,
+              onSubmit: noop,
+              onInterrupt: noop,
+            }}
+          />
+        </div>
+
+        <div>
+          <ComposerQueuePanel
+            paused={false}
+            isRunning={false}
+            steerShortcutKeyParts={['⌘', 'Enter']}
+            items={[
+              {
+                submissionId: 'single-1',
+                text: 'Single queued follow-up waiting for current turn',
+                attachmentCount: 1,
+                thumbnails: [{ id: 's1', name: 'single.png', previewUrl: SAMPLE_IMAGE_B }],
+              },
+            ]}
+            labels={QUEUE_LABELS}
+            onTogglePaused={noop}
+            onEdit={noop}
+            onMove={noop}
+            onSendNow={noop}
+            onRemove={noop}
+            onPreviewImage={noop}
+          />
+          <ComposerShell
+            editor={
+              <ComposerEditor
+                value=""
+                placeholder="Ask anything…"
+                onChange={noop}
+                onSubmit={noop}
+              />
+            }
+            leadingActions={<ComposerAttachButton label="Attach file" onSelectFiles={noop} />}
+            primaryActions={{
+              isRunning: false,
+              canSend: false,
+              labels: PRIMARY_LABELS,
+              onSubmit: noop,
+              onInterrupt: noop,
+            }}
           />
         </div>
 

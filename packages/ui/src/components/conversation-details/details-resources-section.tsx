@@ -35,7 +35,7 @@ function resolveChangeBadgeVariant(
 export interface DetailsResourcesSectionProps {
   readonly resources: readonly DetailsResourceItem[];
   readonly hasMoreResources?: boolean;
-  readonly labels: ConversationDetailsPanelLabels & { readonly loadMore?: string };
+  readonly labels: ConversationDetailsPanelLabels;
   readonly onOpenResource?: (item: DetailsResourceItem) => void;
   readonly onLoadMoreResources?: () => void;
 }
@@ -65,45 +65,47 @@ export const DetailsResourcesSection = memo(function DetailsResourcesSection({
 
   return (
     <ThreadDetailsSection headingId="conversation-details-resources" title={labels.resources}>
-      <div className="flex flex-col gap-0.5">
+      <ul data-thread-details-resource-list="" className="m-0 flex list-none flex-col p-0">
         {resources.map((item) => (
-          <SharedTooltipTrigger key={item.id} label={item.path ?? item.label} side="left">
-            <ThreadDetailsControl
-              data-resource-id={item.id}
-              onClick={onOpenResource ? handleResourceClick : undefined}
-              disabled={!onOpenResource}
-            >
-              {item.kind === 'change' ? (
-                <FileDiff aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-              ) : (
-                <File aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-              )}
-              <span className="min-w-0 flex-1 font-mono text-xs">
-                <MiddleTruncate value={item.label} showTitle={false} variant="cap-aligned" />
-              </span>
-              {item.badge ? (
-                <Badge variant={resolveChangeBadgeVariant(item.badge)} size="sm">
-                  {item.badge}
-                </Badge>
-              ) : null}
-            </ThreadDetailsControl>
-          </SharedTooltipTrigger>
+          <li key={item.id} className="flex min-w-0 items-center">
+            <SharedTooltipTrigger label={item.path ?? item.label} side="left">
+              <ThreadDetailsControl
+                data-resource-id={item.id}
+                onClick={onOpenResource ? handleResourceClick : undefined}
+                disabled={!onOpenResource}
+              >
+                {item.kind === 'change' ? (
+                  <FileDiff aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                ) : (
+                  <File aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                )}
+                <span className="min-w-0 flex-1 font-mono text-xs">
+                  <MiddleTruncate value={item.label} showTitle={false} variant="cap-aligned" />
+                </span>
+                {item.badge ? (
+                  <Badge variant={resolveChangeBadgeVariant(item.badge)} size="sm">
+                    {item.badge}
+                  </Badge>
+                ) : null}
+              </ThreadDetailsControl>
+            </SharedTooltipTrigger>
+          </li>
         ))}
-        {hasMoreResources && onLoadMoreResources ? (
-          <ThreadDetailsMoreButton
-            label={
-              labels.loadMore ??
-              (labels.showMore
-                ?.replace(/\s*\(\{count\}\)\s*/g, '')
-                .replace(/\s*\{count\}\s*/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim() ||
-                'Show more')
-            }
-            onToggle={onLoadMoreResources}
-          />
-        ) : null}
-      </div>
+      </ul>
+      {hasMoreResources && onLoadMoreResources ? (
+        <ThreadDetailsMoreButton
+          label={
+            labels.loadMore ??
+            (labels.showMore
+              ?.replace(/\s*\(\{count\}\)\s*/g, '')
+              .replace(/\s*\{count\}\s*/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim() ||
+              'Show more')
+          }
+          onToggle={onLoadMoreResources}
+        />
+      ) : null}
     </ThreadDetailsSection>
   );
 });

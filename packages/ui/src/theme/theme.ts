@@ -114,20 +114,45 @@ export function createThemeManager(options: ThemeManagerOptions = {}): ThemeMana
   };
 
   const listeners = new Set<() => void>();
+  let transitionFrameId: number | null = null;
 
-  const applyDom = (next: ThemeSnapshot) => {
+  const clearPendingTransitionSuppression = () => {
+    if (transitionFrameId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(transitionFrameId);
+      transitionFrameId = null;
+    }
+  };
+
+  const applyDom = (next: ThemeSnapshot, suppressTransitions: boolean) => {
     const target = resolveTarget();
     if (!target) {
       return;
     }
+    if (!suppressTransitions) {
+      target.dataset.theme = next.resolvedTheme;
+      return;
+    }
+    clearPendingTransitionSuppression();
+    target.classList.add('no-transitions');
     target.dataset.theme = next.resolvedTheme;
+    // Force a reflow so the no-transitions class takes effect before removal.
+    void target.offsetHeight;
+    if (typeof requestAnimationFrame === 'function') {
+      transitionFrameId = requestAnimationFrame(() => {
+        transitionFrameId = null;
+        target.classList.remove('no-transitions');
+      });
+    } else {
+      target.classList.remove('no-transitions');
+    }
   };
 
-  const update = () => {
+  const update = (suppressTransitions = false) => {
     const resolvedTheme = computeResolved();
-    const changed = snapshot.mode !== mode || snapshot.resolvedTheme !== resolvedTheme;
+    const resolvedChanged = snapshot.resolvedTheme !== resolvedTheme;
+    const changed = snapshot.mode !== mode || resolvedChanged;
     snapshot = { mode, resolvedTheme };
-    applyDom(snapshot);
+    applyDom(snapshot, suppressTransitions && resolvedChanged);
     if (changed) {
       for (const listener of listeners) {
         listener();
@@ -141,7 +166,7 @@ export function createThemeManager(options: ThemeManagerOptions = {}): ThemeMana
     }
     mode = next;
     writeStored(resolveStorage(), THEME_MODE_STORAGE_KEY, next);
-    update();
+    update(true);
   };
 
   const toggleMode = (): ThemeMode => {
@@ -165,18 +190,34 @@ export function createThemeManager(options: ThemeManagerOptions = {}): ThemeMana
     const mm = resolveMatchMedia();
     const mediaQuery = mm ? mm('(prefers-color-scheme: dark)') : null;
     systemDark = mediaQuery?.matches ?? false;
-    update();
+    update(false);
 
-    if (!mediaQuery) {
-      return () => {};
-    }
     const onMediaChange = (event: MediaQueryListEvent) => {
       systemDark = event.matches;
-      update();
+      update(true);
     };
-    mediaQuery.addEventListener('change', onMediaChange);
+    mediaQuery?.addEventListener('change', onMediaChange);
+
+    const listenStorage = options.storage === undefined && typeof window !== 'undefined';
+    const onStorageChange = (event: StorageEvent) => {
+      if (event.key !== THEME_MODE_STORAGE_KEY && event.key !== null) {
+        return;
+      }
+      mode =
+        readStored(resolveStorage(), THEME_MODE_STORAGE_KEY, isThemeMode) ?? DEFAULT_THEME_MODE;
+      update(true);
+    };
+    if (listenStorage) {
+      window.addEventListener('storage', onStorageChange);
+    }
+
     return () => {
-      mediaQuery.removeEventListener('change', onMediaChange);
+      mediaQuery?.removeEventListener('change', onMediaChange);
+      if (listenStorage) {
+        window.removeEventListener('storage', onStorageChange);
+      }
+      clearPendingTransitionSuppression();
+      resolveTarget()?.classList.remove('no-transitions');
     };
   };
 

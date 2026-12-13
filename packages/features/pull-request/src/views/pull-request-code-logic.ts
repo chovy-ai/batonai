@@ -2,9 +2,11 @@ import type {
   CodeReviewAnnotation,
   CodeReviewLineSide,
   CodeReviewToolbarLabels,
+  InlineReviewThreadCardLabels,
   ParsedCodeReviewFile,
 } from '@batonai/ui/components';
 import {
+  fileDiffContextNewLines,
   isLineInFileDiff,
   isTestChangedFile,
   parseCodeReviewFiles,
@@ -13,32 +15,36 @@ import {
 import type { IPullRequestDetailModel } from '../pull-request/pull-request.interface';
 import type { PullRequestTranslator } from './pull-request-view-labels';
 
-export function setPathPresence(
-  current: ReadonlySet<string>,
-  path: string,
-  present: boolean,
-): ReadonlySet<string> {
-  if (current.has(path) === present) {
-    return current;
-  }
-  const next = new Set(current);
-  if (present) {
-    next.add(path);
-  } else {
-    next.delete(path);
-  }
-  return next;
+export interface CodeLineAnchor {
+  readonly path: string;
+  readonly lineNumber: number;
+  readonly side: CodeReviewLineSide;
+}
+
+// The diff viewer remounts annotations when a refresh re-keys a file, so draft text lives outside.
+export const draftCommentTexts = new WeakMap<CodeLineAnchor, string>();
+
+export interface CodeLineAnnotationPayload {
+  readonly reviewThreads: readonly IPullRequestDetailModel['reviewThreads'][number][];
+  readonly pendingComments: readonly IPullRequestDetailModel['pendingComments'][number][];
+  readonly composing: boolean;
+  readonly withheld?: boolean;
+}
+
+export interface PreparedCodeReviewFiles {
+  readonly allFiles: readonly ParsedCodeReviewFile[];
+  readonly visibleFiles: readonly ParsedCodeReviewFile[];
+  readonly testFileCount: number;
+  readonly hiddenTestFileCount: number;
 }
 
 export function prepareCodeReviewFiles(
   rawFiles: IPullRequestDetailModel['files'],
   hideTestFiles: boolean,
-): {
-  readonly visibleFiles: readonly ParsedCodeReviewFile[];
-  readonly renderableFiles: readonly ParsedCodeReviewFile[];
-  readonly unavailableFiles: readonly ParsedCodeReviewFile[];
-} {
-  const parsed = sortDiffFiles(
+  unifiedDiff?: string,
+  ignoreWhitespace = false,
+): PreparedCodeReviewFiles {
+  const allFiles = sortDiffFiles(
     parseCodeReviewFiles(
       rawFiles.map((file) => ({
         path: file.filename,
@@ -48,47 +54,69 @@ export function prepareCodeReviewFiles(
         deletions: file.deletions,
         patch: file.patch,
       })),
+      unifiedDiff,
+      {
+        ignoreWhitespace,
+        compactPartialHunkOffsets: true,
+        embedNoPatchFiles: true,
+      },
     ),
   );
+  const testFileCount = allFiles.filter((file) => isTestChangedFile(file.path)).length;
   const visibleFiles = hideTestFiles
-    ? parsed.filter((file) => !isTestChangedFile(file.path))
-    : parsed;
-  return {
-    visibleFiles,
-    renderableFiles: visibleFiles.filter((file) => Boolean(file.fileDiff)),
-    unavailableFiles: visibleFiles.filter((file) => !file.fileDiff),
-  };
+    ? allFiles.filter((file) => !isTestChangedFile(file.path))
+    : allFiles;
+  const hiddenTestFileCount = hideTestFiles ? allFiles.length - visibleFiles.length : 0;
+  return { allFiles, visibleFiles, testFileCount, hiddenTestFileCount };
 }
 
 export function buildCodeToolbarLabels(
   t: PullRequestTranslator,
+  fileCount: number,
+  hiddenTestFileCount: number,
   viewed: number,
-  total: number,
   pendingCount: number,
 ): CodeReviewToolbarLabels {
   return {
-    toggleTree: t('toggleFileTree'),
+    fileCount: t('codeFileCount', { count: fileCount }),
+    hiddenTestFiles:
+      hiddenTestFileCount > 0
+        ? t('codeHiddenTestFiles', { count: hiddenTestFileCount })
+        : undefined,
+    viewedProgress: t('viewedProgress', { viewed, total: fileCount }),
+    viewedLocalHint: t('codeViewedLocalHint'),
+    diffTruncatedWarning: t('diffTruncatedNotice'),
+    diffOptions: t('codeDiffOptions'),
+    diffLayout: t('codeDiffLayout'),
+    hideWhitespace: t('codeHideWhitespace'),
+    showWhitespace: t('codeShowWhitespace'),
     unified: t('codeUnified'),
     split: t('codeSplit'),
     wrapLines: t('codeWrapLines'),
+    unwrapLines: t('codeUnwrapLines'),
     expandAll: t('codeExpandAll'),
     collapseAll: t('codeCollapseAll'),
     hideTests: t('codeHideTests'),
-    viewedProgress: t('viewedProgress', { viewed, total }),
+    showTests: t('codeShowTests'),
+    toggleTree: t('toggleFileTree'),
+    showTree: t('codeShowTree'),
+    hideTree: t('codeHideTree'),
     pendingComments: pendingCount > 0 ? t('codePendingCount', { count: pendingCount }) : undefined,
   };
 }
 
-export interface CodeLineAnchor {
-  readonly path: string;
-  readonly lineNumber: number;
-  readonly side: CodeReviewLineSide;
-}
-
-export interface CodeLineAnnotationPayload {
-  readonly reviewThreads: readonly IPullRequestDetailModel['reviewThreads'][number][];
-  readonly pendingComments: readonly IPullRequestDetailModel['pendingComments'][number][];
-  readonly composing: boolean;
+export function buildInlineThreadLabels(t: PullRequestTranslator): InlineReviewThreadCardLabels {
+  return {
+    open: t('codeConversationOpen'),
+    resolved: t('resolvedBadge'),
+    outdated: t('outdatedBadge'),
+    commentCount: (count: number) => t('codeConversationComments', { count }),
+    resolve: t('resolveThread'),
+    unresolve: t('unresolveThread'),
+    replyAction: t('replyAction'),
+    replyPlaceholder: t('replyPlaceholder'),
+    cancel: t('cancel'),
+  };
 }
 
 function normalizeReviewSide(side: string): CodeReviewLineSide {
@@ -98,9 +126,14 @@ function normalizeReviewSide(side: string): CodeReviewLineSide {
 export function buildCodeAnnotationsByPath(
   files: readonly ParsedCodeReviewFile[],
   detail: IPullRequestDetailModel,
+  diffStyle: 'unified' | 'split',
   draftAnchor?: CodeLineAnchor,
-): Map<string, CodeReviewAnnotation<CodeLineAnnotationPayload>[]> {
+): {
+  readonly annotationsByPath: Map<string, CodeReviewAnnotation<CodeLineAnnotationPayload>[]>;
+  readonly orphanThreads: readonly IPullRequestDetailModel['reviewThreads'][number][];
+} {
   const fileByPath = new Map(files.map((file) => [file.path, file]));
+  const contextMaps = new Map<string, Map<number, number>>();
   const grouped = new Map<
     string,
     Map<
@@ -111,32 +144,76 @@ export function buildCodeAnnotationsByPath(
         reviewThreads: IPullRequestDetailModel['reviewThreads'][number][];
         pendingComments: IPullRequestDetailModel['pendingComments'][number][];
         composing: boolean;
+        withheld: boolean;
       }
     >
   >();
 
-  const ensureSlot = (path: string, lineNumber: number, side: CodeReviewLineSide) => {
+  const resolveUnifiedSlot = (
+    path: string,
+    anchorLine: number,
+    anchorSide: CodeReviewLineSide,
+  ): { lineNumber: number; side: CodeReviewLineSide } => {
+    if (anchorSide !== 'LEFT' || diffStyle === 'split') {
+      return { lineNumber: anchorLine, side: anchorSide };
+    }
+    const file = fileByPath.get(path);
+    if (!file?.fileDiff) {
+      return { lineNumber: anchorLine, side: anchorSide };
+    }
+    let map = contextMaps.get(path);
+    if (!map) {
+      map = fileDiffContextNewLines(file.fileDiff);
+      contextMaps.set(path, map);
+    }
+    const mappedRight = map.get(anchorLine);
+    return mappedRight === undefined
+      ? { lineNumber: anchorLine, side: anchorSide }
+      : { lineNumber: mappedRight, side: 'RIGHT' };
+  };
+
+  const ensureSlot = (
+    path: string,
+    lineNumber: number,
+    side: CodeReviewLineSide,
+    skipUnifiedMap = false,
+  ) => {
+    const resolved = skipUnifiedMap
+      ? { lineNumber, side }
+      : resolveUnifiedSlot(path, lineNumber, side);
     let byLine = grouped.get(path);
     if (!byLine) {
       byLine = new Map();
       grouped.set(path, byLine);
     }
-    const key = `${side}:${lineNumber}`;
+    const key = `${resolved.side}:${resolved.lineNumber}`;
     let slot = byLine.get(key);
     if (!slot) {
-      slot = { lineNumber, side, reviewThreads: [], pendingComments: [], composing: false };
+      slot = {
+        lineNumber: resolved.lineNumber,
+        side: resolved.side,
+        reviewThreads: [],
+        pendingComments: [],
+        composing: false,
+        withheld: false,
+      };
       byLine.set(key, slot);
     }
     return slot;
   };
 
+  const orphanThreads: IPullRequestDetailModel['reviewThreads'][number][] = [];
   for (const reviewThread of detail.reviewThreads) {
     const file = fileByPath.get(reviewThread.path);
-    if (!file?.fileDiff || reviewThread.line <= 0) {
-      continue;
-    }
+    const diffForCheck = file?.sourceFileDiff ?? file?.fileDiff;
     const side = normalizeReviewSide(reviewThread.side);
-    if (!isLineInFileDiff(file.fileDiff, reviewThread.line, side)) {
+    if (
+      !file?.hasPatch ||
+      !diffForCheck ||
+      reviewThread.line <= 0 ||
+      !isLineInFileDiff(diffForCheck, reviewThread.line, side)
+    ) {
+      orphanThreads.push(reviewThread);
       continue;
     }
     ensureSlot(reviewThread.path, reviewThread.line, side).reviewThreads.push(reviewThread);
@@ -144,33 +221,53 @@ export function buildCodeAnnotationsByPath(
 
   for (const pending of detail.pendingComments) {
     const file = fileByPath.get(pending.path);
-    if (!file?.fileDiff || pending.line <= 0) {
-      continue;
-    }
-    if (!isLineInFileDiff(file.fileDiff, pending.line, pending.side)) {
+    const diffForCheck = file?.sourceFileDiff ?? file?.fileDiff;
+    if (
+      !file?.hasPatch ||
+      !diffForCheck ||
+      pending.line <= 0 ||
+      !isLineInFileDiff(diffForCheck, pending.line, pending.side)
+    ) {
       continue;
     }
     ensureSlot(pending.path, pending.line, pending.side).pendingComments.push(pending);
   }
 
-  if (draftAnchor && fileByPath.get(draftAnchor.path)?.fileDiff) {
+  if (draftAnchor && fileByPath.get(draftAnchor.path)?.hasPatch) {
     ensureSlot(draftAnchor.path, draftAnchor.lineNumber, draftAnchor.side).composing = true;
   }
 
-  const result = new Map<string, CodeReviewAnnotation<CodeLineAnnotationPayload>[]>();
+  for (const file of files) {
+    if (!file.hasPatch) {
+      ensureSlot(file.path, 0, 'RIGHT', true).withheld = true;
+    }
+  }
+
+  const annotationsByPath = new Map<string, CodeReviewAnnotation<CodeLineAnnotationPayload>[]>();
   for (const [path, byLine] of grouped.entries()) {
-    result.set(
+    annotationsByPath.set(
       path,
       [...byLine.values()].map((slot) => ({
         lineNumber: slot.lineNumber,
         side: slot.side,
+        versionKey: `${slot.withheld ? 'w' : ''}:${slot.composing ? 'd' : ''}:${slot.pendingComments
+          .map((c) => `${c.id}:${c.body}`)
+          .join(',')}:${slot.reviewThreads
+          .map(
+            (th) =>
+              `${th.nativeRef}:${th.isResolved ? 'r' : ''}:${th.isOutdated ? 'o' : ''}:${th.comments
+                .map((c) => `${c.id}:${c.body}`)
+                .join(';')}`,
+          )
+          .join(',')}`,
         metadata: {
           reviewThreads: slot.reviewThreads,
           pendingComments: slot.pendingComments,
           composing: slot.composing,
+          withheld: slot.withheld,
         },
       })),
     );
   }
-  return result;
+  return { annotationsByPath, orphanThreads };
 }

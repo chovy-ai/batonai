@@ -1,3 +1,5 @@
+const SINGLE_GLYPH_SCRIPT = /^[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u;
+
 const MONOGRAM_TONE_CLASSES = [
   'bg-primary/15 text-primary',
   'bg-info/15 text-info-foreground',
@@ -19,6 +21,10 @@ function splitGraphemes(text: string): string[] {
   return Array.from(text);
 }
 
+export function countMonogramGraphemes(text: string): number {
+  return splitGraphemes(text).length;
+}
+
 export function deriveProjectMonogram(projectName: string): string {
   const normalized = projectName.normalize('NFKC').trim();
   if (!normalized) {
@@ -28,13 +34,24 @@ export function deriveProjectMonogram(projectName: string): string {
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .split(/[\s._\-/\\]+/)
     .filter(Boolean);
+  const firstWord = words[0] ?? normalized;
+  const firstGlyphs = splitGraphemes(firstWord);
+  const first = firstGlyphs[0] ?? '';
+  if (!first) {
+    return '';
+  }
+  if (SINGLE_GLYPH_SCRIPT.test(first)) {
+    return first;
+  }
+  const digit = firstGlyphs.slice(1).find((glyph) => /\p{N}/u.test(glyph));
+  if (digit) {
+    return `${first}${digit}`.toUpperCase();
+  }
   if (words.length >= 2) {
-    const first = splitGraphemes(words[0] ?? '')[0] ?? '';
     const second = splitGraphemes(words[1] ?? '')[0] ?? '';
     return `${first}${second}`.toUpperCase();
   }
-  const glyphs = splitGraphemes(words[0] ?? normalized);
-  return glyphs.slice(0, 2).join('').toUpperCase();
+  return firstGlyphs.slice(0, 2).join('').toUpperCase();
 }
 
 export function deriveProjectMonogramToneClass(projectName: string): string {

@@ -1,42 +1,72 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
-  PullRequestDisplayMenu,
+  Button,
+  PullRequestCompactFilterMenu,
   type PullRequestFilterChoice,
   PullRequestFilterMenu,
-  PullRequestSearchField,
+  PullRequestSavedViewsMenu,
+  RefreshIcon,
 } from '@batonai/ui/components';
+import { ArrowDownUp, FolderGit2, Layers } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { type ReactNode, type RefObject, useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
-import { buildFilterMenuOptions } from './pull-request-view-labels';
+import { usePullRequestSavedViews } from './pull-request-list-toolbar-helpers';
+import { buildFilterMenuOptions, buildSavedViewsLabels } from './pull-request-view-labels';
 
-export const PullRequestListToolbar = observer(function PullRequestListToolbar() {
+export interface PullRequestListToolbarProps {
+  readonly searchInput: ReactNode;
+  readonly searchContainerRef: RefObject<HTMLDivElement | null>;
+  readonly condensed: boolean;
+  readonly refreshing: boolean;
+  readonly onRefresh: () => void;
+}
+
+export const PullRequestListToolbar = observer(function PullRequestListToolbar({
+  searchInput,
+  searchContainerRef,
+  condensed,
+  refreshing,
+  onRefresh,
+}: PullRequestListToolbarProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
-  const { list, repositories } = service.model;
+  const { list, repositories, unavailableProjects } = service.model;
   const prefs = list.preferences;
+  const effective = list.effectiveMenuValues;
+  const savedViews = usePullRequestSavedViews(service);
 
   const menuOptions = useMemo(() => buildFilterMenuOptions(t), [t]);
+  const savedViewsLabels = useMemo(() => buildSavedViewsLabels(t), [t]);
+  const sortTriggerIcon = useMemo(() => <ArrowDownUp aria-hidden className="size-4" />, []);
 
-  const repositoryOptions = useMemo<PullRequestFilterChoice[]>(
+  const projectOptions = useMemo<PullRequestFilterChoice[]>(
     () => [
-      { value: '', label: t('filterAllRepositories') },
-      ...repositories.map((repo) => ({ value: repo.key, label: repo.fullName })),
+      { value: '', label: t('filterAllProjects'), icon: Layers },
+      ...repositories.map((repo) => ({
+        value: repo.key,
+        label: repo.projectTitle || repo.fullName,
+        icon: FolderGit2,
+        projectTitle: repo.projectTitle || repo.fullName,
+        projectIconDataUrl: repo.iconDataUrl,
+      })),
+      ...unavailableProjects.map((project) => ({
+        value: `unavailable:${project.id}`,
+        label: project.title,
+        icon: FolderGit2,
+        projectTitle: project.title,
+        projectIconDataUrl: project.iconDataUrl,
+        unavailable: project.reason,
+      })),
     ],
-    [repositories, t],
+    [repositories, t, unavailableProjects],
   );
 
-  const authorOptions = useMemo<PullRequestFilterChoice[]>(
-    () => [
-      { value: '', label: t('filterAnyone') },
-      ...list.availableAuthors.map((login) => ({ value: login, label: login })),
-    ],
-    [list.availableAuthors, t],
+  const handleSortChange = usePersistCallback((value: string) =>
+    service.setSort(value as typeof prefs.sort),
   );
-
-  const handleSearchChange = usePersistCallback((value: string) => service.setSearchQuery(value));
   const handleStateChange = usePersistCallback((value: string) =>
     service.setListFilters({ state: value as typeof prefs.state }),
   );
@@ -47,7 +77,7 @@ export const PullRequestListToolbar = observer(function PullRequestListToolbar()
     service.setListFilters({ repositoryKey: value }),
   );
   const handleAuthorChange = usePersistCallback((value: string) =>
-    service.setListFilters({ author: value }),
+    service.applyFiltersFromMenu({ author: value }),
   );
   const handleToggleLabel = usePersistCallback((name: string) => {
     const exists = prefs.labels.some((item) => item.toLowerCase() === name.toLowerCase());
@@ -57,33 +87,29 @@ export const PullRequestListToolbar = observer(function PullRequestListToolbar()
     service.setListFilters({ labels: next });
   });
   const handleDraftChange = usePersistCallback((value: string) =>
-    service.setListFilters({ draft: value as typeof prefs.draft }),
+    service.applyFiltersFromMenu({ draft: value as typeof prefs.draft }),
   );
   const handleReviewChange = usePersistCallback((value: string) =>
-    service.setListFilters({ reviewStatus: value as typeof prefs.reviewStatus }),
+    service.applyFiltersFromMenu({ reviewStatus: value as typeof prefs.reviewStatus }),
   );
   const handleChecksChange = usePersistCallback((value: string) =>
-    service.setListFilters({ checksStatus: value as typeof prefs.checksStatus }),
+    service.applyFiltersFromMenu({ checksStatus: value as typeof prefs.checksStatus }),
   );
   const handleClearFilters = usePersistCallback(() => service.resetListFilters());
-  const handleSortFieldChange = usePersistCallback((field: string) =>
-    service.setSort(field as typeof prefs.sortField, prefs.sortDirection),
-  );
-  const handleToggleDirection = usePersistCallback(() =>
-    service.setSort(prefs.sortField, prefs.sortDirection === 'desc' ? 'asc' : 'desc'),
-  );
-  const handleGroupByChange = usePersistCallback((groupBy: string) =>
-    service.setGroupBy(groupBy as typeof prefs.groupBy),
-  );
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 border-b border-border px-3 py-2">
-      <PullRequestSearchField
-        value={prefs.searchQuery}
-        busy={list.refreshing}
-        label={t('searchPlaceholder')}
-        placeholder={t('searchPlaceholder')}
-        onChange={handleSearchChange}
+    <div ref={searchContainerRef} className="flex flex-wrap items-center gap-2">
+      <div className="min-w-44 basis-full @xl/pr-list:basis-0 @xl/pr-list:flex-1">
+        {searchInput}
+      </div>
+      <PullRequestCompactFilterMenu
+        label={t('sortPullRequestsLabel')}
+        triggerIcon={sortTriggerIcon}
+        triggerLabel={t('sortButton')}
+        outlined
+        value={prefs.sort}
+        options={menuOptions.sortOptions}
+        onChange={handleSortChange}
       />
       <PullRequestFilterMenu
         labels={menuOptions.filterLabels}
@@ -95,36 +121,48 @@ export const PullRequestListToolbar = observer(function PullRequestListToolbar()
         involvementOptions={menuOptions.involvementOptions}
         onInvolvementChange={handleInvolvementChange}
         repositoryKey={prefs.repositoryKey}
-        repositoryOptions={repositoryOptions}
+        projectOptions={projectOptions}
         onRepositoryChange={handleRepoChange}
-        author={prefs.author}
-        authorOptions={authorOptions}
+        author={effective.author}
+        authorOptions={list.authorFacets}
         onAuthorChange={handleAuthorChange}
         selectedLabels={prefs.labels}
-        availableLabels={list.availableLabels}
+        availableLabels={list.labelFacets}
         onToggleLabel={handleToggleLabel}
-        draft={prefs.draft}
+        draft={effective.draft}
         draftOptions={menuOptions.draftOptions}
         onDraftChange={handleDraftChange}
-        reviewStatus={prefs.reviewStatus}
+        reviewStatus={effective.reviewStatus}
         reviewOptions={menuOptions.reviewOptions}
         onReviewChange={handleReviewChange}
-        checksStatus={prefs.checksStatus}
+        checksStatus={effective.checksStatus}
         checksOptions={menuOptions.checksOptions}
         onChecksChange={handleChecksChange}
         onClearFilters={handleClearFilters}
       />
-      <PullRequestDisplayMenu
-        labels={menuOptions.displayLabels}
-        sortField={prefs.sortField}
-        sortDirection={prefs.sortDirection}
-        sortOptions={menuOptions.sortOptions}
-        onSortFieldChange={handleSortFieldChange}
-        onToggleDirection={handleToggleDirection}
-        groupBy={prefs.groupBy}
-        groupOptions={menuOptions.groupOptions}
-        onGroupByChange={handleGroupByChange}
+      <PullRequestSavedViewsMenu
+        views={savedViews.items}
+        activeViewId={savedViews.activeViewId}
+        modified={savedViews.modified}
+        suggestedName={prefs.involvement === 'reviewing' ? t('viewNamePlaceholder') : ''}
+        labels={savedViewsLabels}
+        onSelectView={savedViews.onSelectView}
+        onCreateView={savedViews.onCreateView}
+        onUpdateView={savedViews.onUpdateView}
+        onRenameView={savedViews.onRenameView}
+        onDeleteView={savedViews.onDeleteView}
       />
+      {!condensed ? (
+        <Button
+          size="icon"
+          variant="outline"
+          aria-label={t('refreshPullRequestsAria')}
+          disabled={refreshing}
+          onClick={onRefresh}
+        >
+          <RefreshIcon size="md" refreshing={refreshing} />
+        </Button>
+      ) : null}
     </div>
   );
 });

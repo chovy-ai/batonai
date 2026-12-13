@@ -17,6 +17,8 @@ export interface DraftHeroHeadlineLabels {
   readonly buildInTemplate?: string;
   readonly fallbackHeading: string;
   readonly chooseProject: string;
+  readonly chooseProjectToStartPrefix?: string;
+  readonly chooseProjectToStartSuffix?: string;
   readonly searchProjects: string;
   readonly noProjects: string;
   readonly addProject: string;
@@ -57,7 +59,7 @@ export const DraftHeroHeadline = memo(function DraftHeroHeadline({
           <button
             type="button"
             onClick={onAddProject}
-            className="pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-b border-dotted border-muted-foreground/35 text-muted-foreground transition-colors hover:border-muted-foreground/65 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="pointer-events-auto inline-flex min-w-0 max-w-full cursor-pointer items-baseline border-b border-dotted border-muted-foreground/35 align-baseline text-muted-foreground transition-colors hover:border-muted-foreground/65 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <DraftHeroProjectName
               value={labels.addProjectToStartAction ?? labels.addProject}
@@ -70,7 +72,34 @@ export const DraftHeroHeadline = memo(function DraftHeroHeadline({
     );
   }
 
-  const displayName = activeProject?.title.trim() || labels.chooseProject;
+  const projectPicker = (
+    <DraftHeroProjectPicker
+      activeProject={activeProject}
+      projects={projects}
+      labels={labels}
+      pinShortcutLabel={pinShortcutLabel}
+      onSelectProject={onSelectProject}
+      onAddProject={onAddProject}
+      onTogglePinProject={onTogglePinProject}
+    />
+  );
+
+  if (!activeProject) {
+    return (
+      <div
+        data-slot="draft-hero-headline"
+        className="mx-auto flex w-full max-w-5xl flex-col items-center"
+      >
+        <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
+          <span>{labels.chooseProjectToStartPrefix ?? ''}</span>
+          {projectPicker}
+          <span>{labels.chooseProjectToStartSuffix ?? ' to start'}</span>
+        </h1>
+      </div>
+    );
+  }
+
+  const displayName = activeProject.title.trim() || labels.chooseProject;
   const headingTemplate =
     labels.buildInTemplate ?? `${labels.buildInPrefix} {project}${labels.buildInSuffix}`;
 
@@ -84,15 +113,7 @@ export const DraftHeroHeadline = memo(function DraftHeroHeadline({
         template={headingTemplate}
         fallbackHeading={labels.fallbackHeading}
       >
-        <DraftHeroProjectPicker
-          activeProject={activeProject}
-          projects={projects}
-          labels={labels}
-          pinShortcutLabel={pinShortcutLabel}
-          onSelectProject={onSelectProject}
-          onAddProject={onAddProject}
-          onTogglePinProject={onTogglePinProject}
-        />
+        {projectPicker}
       </DraftHeroProjectHeading>
     </div>
   );

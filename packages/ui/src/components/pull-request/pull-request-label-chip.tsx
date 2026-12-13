@@ -7,6 +7,7 @@ import { normalizeLabelHexColor, type PullRequestLabelView } from './pull-reques
 export interface PullRequestLabelChipProps {
   readonly label: PullRequestLabelView;
   readonly size?: 'sm' | 'default';
+  readonly focusable?: boolean;
   readonly className?: string;
   readonly children?: ReactNode;
 }
@@ -14,6 +15,7 @@ export interface PullRequestLabelChipProps {
 export const PullRequestLabelChip = memo(function PullRequestLabelChip({
   label,
   size = 'sm',
+  focusable = false,
   className,
   children,
 }: PullRequestLabelChipProps) {
@@ -27,7 +29,14 @@ export const PullRequestLabelChip = memo(function PullRequestLabelChip({
     <Badge
       size={size}
       variant={color ? 'label' : 'secondary'}
-      className={cn('min-w-0 max-w-40 shrink justify-start', className)}
+      tabIndex={focusable && label.description ? 0 : undefined}
+      className={cn(
+        'min-w-0 max-w-40 shrink justify-start',
+        focusable &&
+          label.description &&
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        className,
+      )}
       style={style}
     >
       <span className="truncate">{label.name}</span>

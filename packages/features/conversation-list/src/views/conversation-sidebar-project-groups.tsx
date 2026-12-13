@@ -41,7 +41,7 @@ export const ConversationSidebarProjectGroups = observer(function ConversationSi
   onDropConversation,
 }: ConversationSidebarProjectGroupsProps) {
   const list = useService(IConversationListService);
-  const { t, folderMenuLabels } = useConversationSidebarLabels();
+  const { t, folderMenuLabels, folderStatusLabels } = useConversationSidebarLabels();
   const { model } = list;
 
   const projectById = useMemo(
@@ -94,6 +94,7 @@ export const ConversationSidebarProjectGroups = observer(function ConversationSi
           showFolderIcon
           projectIconDataUrl={group.project.iconDataUrl}
           folderStatusDot={group.statusDot}
+          folderStatusLabel={group.statusDot ? folderStatusLabels[group.statusDot] : undefined}
           pinnedProject={group.pinned}
           hiddenCount={group.hiddenCount}
           showMoreLabel={t('showMore', { count: group.hiddenCount })}
@@ -116,6 +117,7 @@ export const ConversationSidebarProjectGroups = observer(function ConversationSi
         >
           <ConversationSidebarRows
             items={group.conversations}
+            inFolder
             rowLabels={rowLabels}
             minuteNow={minuteNow}
             secondNow={secondNow}

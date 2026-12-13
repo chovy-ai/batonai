@@ -1,169 +1,191 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useTranslator } from '@batonai/ui';
 import {
-  Badge,
-  Button,
-  PullRequestActionsMenu,
-  PullRequestBaseBranch,
-  PullRequestChangeBreakdownStat,
-  PullRequestMergeButton,
-  type PullRequestMergeMethodKind,
-  PullRequestStatusIcon,
-  PullRequestTitleEditor,
-  toastManager,
+  PullRequestBaseBranchDialog,
+  PullRequestDetailCrumbs,
+  PullRequestDetailHeaderFrame,
+  PullRequestDetailTabBar,
+  type PullRequestDetailTabId,
+  type PullRequestDetailTabItem,
+  PullRequestDetailTimelineControls,
+  PullRequestUnseenCommitsAlert,
 } from '@batonai/ui/components';
-import { ExternalLink, TriangleAlert } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { type Ref, useMemo } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
 import { PullRequestChecksBar } from './pull-request-checks-bar';
+import { PullRequestDetailHeaderActions } from './pull-request-detail-header-actions';
+import { usePullRequestDetailHeaderActions } from './pull-request-detail-header-hooks';
+import { PullRequestDetailHeaderMeta } from './pull-request-detail-header-meta';
 import { pullRequestMessages } from './pull-request-i18n';
-import { buildDetailHeaderLabels, translatePrStatus } from './pull-request-view-labels';
+import { buildDetailHeaderLabels } from './pull-request-view-labels';
 
 export interface PullRequestDetailHeaderProps {
+  readonly tabs: readonly PullRequestDetailTabItem[];
+  readonly activeTab: PullRequestDetailTabId;
+  readonly condensed?: boolean;
+  readonly condensedRowRef?: Ref<HTMLDivElement>;
+  readonly foldRef?: Ref<HTMLDivElement>;
+  readonly onTabChange: (tab: PullRequestDetailTabId) => void;
+  readonly onTabIntent?: (tab: PullRequestDetailTabId) => void;
+  readonly onBack?: () => void;
+  readonly onFinishReview?: () => void;
   readonly onOpenExternalUrl?: (url: string) => void;
 }
 
 export const PullRequestDetailHeader = observer(function PullRequestDetailHeader({
+  tabs,
+  activeTab,
+  condensed = false,
+  condensedRowRef,
+  foldRef,
+  onTabChange,
+  onTabIntent,
+  onBack,
+  onFinishReview,
   onOpenExternalUrl,
 }: PullRequestDetailHeaderProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
   const detail = service.model.activeDetail;
   const pr = detail?.pullRequest;
+  const h = usePullRequestDetailHeaderActions(service, onOpenExternalUrl);
 
-  const headerLabels = useMemo(() => buildDetailHeaderLabels(t), [t]);
-
-  const handleSaveTitle = usePersistCallback((nextTitle: string) => service.updateTitle(nextTitle));
-  const handleSaveBase = usePersistCallback((nextBase: string) => service.setBaseBranch(nextBase));
-  const handleMerge = usePersistCallback((method: PullRequestMergeMethodKind, delBranch: boolean) =>
-    service.merge(method, delBranch),
+  const labels = useMemo(
+    () => buildDetailHeaderLabels(t, h.mergeMethod, pr?.baseBranch ?? 'main'),
+    [t, h.mergeMethod, pr?.baseBranch],
   );
-  const handleClose = usePersistCallback(() => void service.close());
-  const handleReopen = usePersistCallback(() => void service.reopen());
-  const handleSetDraft = usePersistCallback(() => void service.setDraft(true));
-  const handleMarkReady = usePersistCallback(() => void service.setDraft(false));
-  const handleUpdateBranch = usePersistCallback(() => void service.updateBranch());
-  const handleToggleAutoMerge = usePersistCallback(() => {
-    const enabled = !pr?.autoMergeMethod;
-    void service.setAutoMerge(enabled, detail?.mergeActionState.defaultMethod ?? 'squash');
-  });
-  const handleCopyLink = usePersistCallback(() => {
-    if (!pr?.htmlUrl) {
-      return;
-    }
-    void navigator.clipboard?.writeText(pr.htmlUrl).then(() => {
-      toastManager.add({ title: t('copied'), type: 'success' });
-    });
-  });
-  const handleOpenExternal = usePersistCallback(() => {
-    if (pr?.htmlUrl) {
-      onOpenExternalUrl?.(pr.htmlUrl);
-    }
-  });
-  const handleRefresh = usePersistCallback(() => void service.refreshDetail());
 
   if (!detail || !pr) {
     return null;
   }
 
   const busy = Boolean(detail.busyAction);
+  const repository = `${pr.owner}/${pr.repo}`;
 
   return (
-    <header className="flex shrink-0 flex-col gap-2.5 border-b border-border px-5 pt-4 pb-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <PullRequestStatusIcon
+    <>
+      <PullRequestDetailHeaderFrame
+        condensed={condensed}
+        condensedRowRef={condensedRowRef}
+        foldRef={foldRef}
+        crumbs={
+          <PullRequestDetailCrumbs
+            repository={repository}
+            number={pr.number}
+            title={pr.title}
             status={pr.status}
             isDraft={pr.isDraft}
-            hasConflicts={pr.mergeability === 'conflicting'}
-            label={translatePrStatus(t, pr.status, pr.isDraft)}
-            conflictLabel={t('conflictWarningLabel')}
+            condensed={condensed}
+            repositoryUrl={detail.repoInfo?.htmlUrl}
+            pullRequestUrl={pr.htmlUrl}
+            backLabel={t('backToList')}
+            openRepositoryLabel={t('openRepository', { repository })}
+            openPullRequestLabel={t('openOnGithub')}
+            onBack={onBack}
+            onOpenUrl={onOpenExternalUrl}
           />
-          <span className="truncate font-mono">
-            {pr.owner}/{pr.repo}
-          </span>
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={handleOpenExternal}
-            className="h-5 px-1 font-mono"
-          >
-            <span>{`#${pr.number}`}</span>
-            <ExternalLink aria-hidden className="size-3" />
-          </Button>
-          {pr.autoMergeMethod ? (
-            <Badge size="sm" variant="info">
-              {t('autoMergeActiveBadge')}
-            </Badge>
-          ) : null}
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {pr.status === 'open' ? (
-            <PullRequestMergeButton
-              prKey={detail.prKey}
-              canMerge={detail.mergeActionState.canMerge}
-              busy={busy}
-              defaultMethod={detail.mergeActionState.defaultMethod}
-              labels={headerLabels.merge}
-              onMerge={handleMerge}
+        }
+        actions={
+          <PullRequestDetailHeaderActions
+            detail={detail}
+            mergeMethod={h.mergeMethod}
+            deleteBranch={h.deleteBranch}
+            primaryLabels={labels.primary}
+            approveLabels={labels.approve}
+            actionsLabels={labels.actions}
+            onSelectMergeMethod={h.setMergeMethod}
+            onDeleteBranchChange={h.setDeleteBranch}
+            onMerge={h.handleMerge}
+            onEnableAutoMerge={h.handleEnableAutoMerge}
+            onToggleAutoMerge={h.handleToggleAutoMerge}
+            onApprove={h.handleApprove}
+            onFinishReview={onFinishReview}
+            onRefresh={h.handleRefresh}
+            onSetDraft={h.handleSetDraft}
+            onMarkReady={h.handleMarkReady}
+            onUpdateBranch={h.handleUpdateBranch}
+            onOpenBaseDialog={h.handleOpenBaseDialog}
+            onOpenExternal={h.handleOpenExternal}
+            onCopyLink={h.handleCopyLink}
+            onCopyNumber={h.handleCopyNumber}
+            onClose={h.handleClose}
+            onReopen={h.handleReopen}
+          />
+        }
+        condensedRow={
+          <PullRequestDetailHeaderMeta
+            detail={detail}
+            mode="condensed"
+            condensed={condensed}
+            baseBranchLabels={labels.baseBranch}
+            breakdownLabels={labels.breakdown}
+            onSaveTitle={h.handleSaveTitle}
+            onUpdateBranch={h.handleUpdateBranch}
+            onOpenExternalUrl={onOpenExternalUrl}
+          />
+        }
+        body={
+          <PullRequestDetailHeaderMeta
+            detail={detail}
+            mode="expanded"
+            condensed={condensed}
+            baseBranchLabels={labels.baseBranch}
+            breakdownLabels={labels.breakdown}
+            onSaveTitle={h.handleSaveTitle}
+            onUpdateBranch={h.handleUpdateBranch}
+            onOpenExternalUrl={onOpenExternalUrl}
+          />
+        }
+        unseenAlert={
+          detail.unseenHeadSha && detail.seenHeadSha ? (
+            <PullRequestUnseenCommitsAlert
+              description={t('unseenCommitsDescription', { sha: detail.seenHeadSha.slice(0, 7) })}
+              actionLabel={t('loadNewCommits')}
+              disabled={detail.refreshing}
+              onLoadNewCommits={h.handleLoadNewCommits}
             />
-          ) : null}
-          <PullRequestActionsMenu
-            status={pr.status}
-            isDraft={pr.isDraft}
-            autoMergeEnabled={Boolean(pr.autoMergeMethod)}
-            allowAutoMerge={detail.repoInfo?.permissions.push ?? true}
-            busy={busy}
-            labels={headerLabels.actions}
-            onClose={handleClose}
-            onReopen={handleReopen}
-            onSetDraft={handleSetDraft}
-            onMarkReady={handleMarkReady}
-            onUpdateBranch={handleUpdateBranch}
-            onToggleAutoMerge={handleToggleAutoMerge}
-            onCopyLink={handleCopyLink}
-            onOpenExternal={handleOpenExternal}
-            onRefresh={handleRefresh}
-          />
-        </div>
-      </div>
-      <PullRequestTitleEditor
-        title={pr.title}
-        editable={pr.status === 'open'}
-        busy={busy}
-        editLabel={t('editTitle')}
-        saveLabel={t('save')}
-        cancelLabel={t('cancel')}
-        onSave={handleSaveTitle}
+          ) : null
+        }
+        tabBar={
+          <PullRequestDetailTabBar
+            tabs={tabs}
+            value={activeTab}
+            ariaLabel={t('pullRequestTabsAria')}
+            onValueChange={onTabChange}
+            onTabIntent={onTabIntent}
+          >
+            {activeTab === 'summary' ? (
+              <PullRequestChecksBar onOpenExternalUrl={onOpenExternalUrl} />
+            ) : activeTab === 'timeline' ? (
+              <PullRequestDetailTimelineControls
+                commentCount={pr.commentCount}
+                commitCount={detail.commits.length}
+                approvalCount={detail.approvalCount}
+                order={detail.timelineOrder}
+                activityLoading={detail.activityLoading}
+                activityError={Boolean(detail.activityError)}
+                newestLabel={t('timelineNewestFirst')}
+                oldestLabel={t('timelineOldestFirst')}
+                toggleAriaLabel={
+                  detail.timelineOrder === 'newest'
+                    ? t('timelineShowOldestAria')
+                    : t('timelineShowNewestAria')
+                }
+                onToggleOrder={h.handleToggleTimelineOrder}
+              />
+            ) : null}
+          </PullRequestDetailTabBar>
+        }
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <PullRequestBaseBranch
-          headBranch={pr.headBranch}
-          baseBranch={pr.baseBranch}
-          editable={pr.status === 'open'}
-          busy={busy}
-          copyLabel={t('copyBranch')}
-          copiedLabel={t('copied')}
-          editLabel={t('baseBranchEdit')}
-          saveLabel={t('save')}
-          cancelLabel={t('cancel')}
-          onSaveBaseBranch={handleSaveBase}
-        />
-        <PullRequestChangeBreakdownStat
-          additions={pr.additions}
-          deletions={pr.deletions}
-          breakdown={detail.changeBreakdown}
-          labels={headerLabels.breakdown}
-        />
-        <PullRequestChecksBar onOpenExternalUrl={onOpenExternalUrl} />
-      </div>
-      {detail.actionError ? (
-        <div className="flex items-center gap-1.5 rounded-md border border-border bg-error-surface px-2.5 py-1.5 text-xs text-error-foreground">
-          <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
-          <span className="min-w-0 flex-1">{detail.actionError}</span>
-        </div>
-      ) : null}
-    </header>
+      <PullRequestBaseBranchDialog
+        open={h.baseDialogOpen}
+        baseBranch={pr.baseBranch}
+        busy={busy}
+        labels={labels.baseBranchDialog}
+        onOpenChange={h.setBaseDialogOpen}
+        onSave={h.handleSaveBase}
+      />
+    </>
   );
 });

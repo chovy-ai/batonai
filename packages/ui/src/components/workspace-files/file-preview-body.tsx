@@ -1,9 +1,15 @@
 import { memo, type ReactNode } from 'react';
-import { Image } from '../image/image';
+import { File } from '../../icons';
+import { Button } from '../button/button';
+import { Empty } from '../empty/empty';
+import { EmptyDescription } from '../empty/empty-description';
+import { EmptyMedia } from '../empty/empty-media';
+import { EmptyTitle } from '../empty/empty-title';
 import { MarkdownContent } from '../markdown/markdown-content';
 import { ScrollArea } from '../scroll-area/scroll-area';
 import { Spinner } from '../spinner/spinner';
 import { FileCodeViewer } from './file-code-viewer';
+import { FileImagePreview } from './file-image-preview';
 import type {
   FilePreviewSurfaceLabels,
   WorkspaceFilePreviewContent,
@@ -20,6 +26,7 @@ export interface FilePreviewBodyProps {
   readonly webPreviewSlot?: ReactNode;
   readonly labels: FilePreviewSurfaceLabels;
   readonly onImageClick: () => void;
+  readonly onRetry?: () => void;
 }
 
 export const FilePreviewBody = memo(function FilePreviewBody({
@@ -33,48 +40,73 @@ export const FilePreviewBody = memo(function FilePreviewBody({
   webPreviewSlot,
   labels,
   onImageClick,
+  onRetry,
 }: FilePreviewBodyProps) {
   if (loading) {
     return (
-      <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
+      <div
+        role="status"
+        aria-label={labels.loading}
+        className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground"
+      >
         <Spinner className="size-4" />
         <span>{labels.loading}</span>
       </div>
     );
   }
   if (error) {
-    return <div className="p-4 text-xs text-destructive-foreground">{error}</div>;
+    return (
+      <div
+        role="alert"
+        className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-xs leading-relaxed"
+      >
+        <div className="space-y-1.5">
+          <p className="text-destructive-foreground">{error}</p>
+          <p className="font-mono text-2xs text-muted-foreground break-all">{path}</p>
+        </div>
+        {onRetry ? (
+          <Button type="button" size="xs" variant="outline" onClick={onRetry}>
+            {labels.retry ?? 'Try again'}
+          </Button>
+        ) : null}
+      </div>
+    );
   }
   if (content?.kind === 'text') {
     if (isMarkdown && !markdownSource) {
       return (
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <MarkdownContent text={content.text} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-4xl px-6 py-5">
+            <MarkdownContent text={content.text} />
+          </div>
         </div>
       );
     }
     return (
-      <ScrollArea radius="none" viewportTabIndex={0} className="min-h-0 flex-1 bg-code-background">
+      <ScrollArea radius="none" viewportTabIndex={0} className="min-h-0 flex-1 bg-code">
         <FileCodeViewer text={content.text} wordWrap={wordWrap} />
       </ScrollArea>
     );
   }
   if (content?.kind === 'image') {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
-        <button
-          type="button"
-          aria-label={labels.openLightbox}
-          onClick={onImageClick}
-          className="cursor-zoom-in rounded-lg border border-border bg-card p-2 transition-shadow hover:shadow-md"
-        >
-          <Image
-            src={content.url}
-            alt={path}
-            className="max-h-96 max-w-full rounded-md object-contain"
-          />
-        </button>
-      </div>
+      <FileImagePreview path={path} url={content.url} labels={labels} onImageClick={onImageClick} />
+    );
+  }
+  if (content?.kind === 'binary') {
+    const fileName = content.name ?? path.split('/').pop() ?? path;
+    return (
+      <Empty className="min-h-0 flex-1 overflow-y-auto p-6">
+        <EmptyMedia variant="icon">
+          <File className="size-4.5 text-muted-foreground" aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>{labels.binaryTitle ?? fileName}</EmptyTitle>
+        <EmptyDescription>
+          {content.sizeLabel
+            ? `${labels.binaryDescription ?? 'Binary file cannot be previewed as text.'} (${content.sizeLabel})`
+            : (labels.binaryDescription ?? 'Binary file cannot be previewed as text.')}
+        </EmptyDescription>
+      </Empty>
     );
   }
   return webPreviewSlot ? (

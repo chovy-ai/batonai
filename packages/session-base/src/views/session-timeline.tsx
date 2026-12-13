@@ -9,18 +9,19 @@ import {
   TimelineMinimap,
   TimelineViewport,
   type TimelineViewportHandle,
-  type TimelineViewportVisibleRange,
-  useThreadFindHighlights,
+  WorkingTimelineRow,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { ISessionBaseService, type TimelineEntry } from '../session-base/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import {
+  buildAlwaysRenderIds,
   buildMinimapItems,
   buildTimelineLabels,
   computeAutoFollowKey,
   useSessionTimelineActions,
+  useSessionTimelineScrollBridge,
   useTimelineSideGutter,
 } from './session-timeline-helpers';
 
@@ -35,6 +36,8 @@ export interface SessionTimelineProps {
     isLatest: boolean,
   ) => ReactNode;
   readonly headerSlot?: ReactNode;
+  readonly footerSlot?: ReactNode;
+  readonly topFadeEnabled?: boolean;
   readonly emptyState?: ReactNode;
   readonly enableFindShortcut?: boolean;
   readonly jumpToCitationRef?: RefObject<((citation: AssistantCitation) => void) | null>;
@@ -48,6 +51,8 @@ export const SessionTimeline = observer(function SessionTimeline({
   sessionKey,
   renderEntry,
   headerSlot,
+  footerSlot,
+  topFadeEnabled = false,
   emptyState,
   enableFindShortcut = true,
   jumpToCitationRef,
@@ -58,15 +63,8 @@ export const SessionTimeline = observer(function SessionTimeline({
   const model = sessionBase.session(sessionKey);
   const viewportRef = useRef<TimelineViewportHandle | null>(null);
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
-  const [visibleRange, setVisibleRange] = useState<TimelineViewportVisibleRange>({
-    start: 0,
-    end: 0,
-    atEnd: true,
-  });
   const [pinnedCitationId, setPinnedCitationId] = useState<string | undefined>();
-
   const labels = useMemo(() => buildTimelineLabels(t as unknown as (key: never) => string), [t]);
-
   const actions = useSessionTimelineActions({
     sessionBase,
     sessionKey,
@@ -82,25 +80,7 @@ export const SessionTimeline = observer(function SessionTimeline({
     setScrollEl(hasModel ? (viewportRef.current?.getScrollElement() ?? null) : null);
   }, [hasModel]);
   const sideGutter = useTimelineSideGutter(scrollEl);
-
   const entries = model?.timelineEntries ?? [];
-  const activeMatch = model?.findMatches[model.activeFindIndex];
-  const lastAssistantId = [...entries].reverse().find((item) => item.kind === 'assistant_text')?.id;
-
-  useEffect(() => {
-    if (model?.findOpen && activeMatch) {
-      viewportRef.current?.scrollToEntryId(activeMatch.entryId, 'center');
-    }
-  }, [activeMatch, model?.findOpen]);
-
-  useThreadFindHighlights({
-    scrollElement: scrollEl,
-    open: Boolean(model?.findOpen),
-    query: model?.findQuery ?? '',
-    activeTarget: activeMatch,
-    revision: `${entries.length}:${model?.activeFindIndex ?? 0}:${visibleRange.start}`,
-  });
-
   const hasHeader = Boolean(headerSlot);
   const viewportItems = useMemo<readonly TimelineViewportRow[]>(
     () => (entries.length === 0 ? [] : hasHeader ? [HEADER_SENTINEL, ...entries] : entries),
@@ -110,29 +90,40 @@ export const SessionTimeline = observer(function SessionTimeline({
     () => buildMinimapItems(entries, hasHeader ? 1 : 0),
     [entries, hasHeader],
   );
-  const alwaysRenderIds = useMemo(() => {
-    const ids = new Set<string>();
-    if (activeMatch) {
-      ids.add(activeMatch.entryId);
-    }
-    if (pinnedCitationId) {
-      ids.add(pinnedCitationId);
-    }
-    return ids;
-  }, [activeMatch, pinnedCitationId]);
+  const bridge = useSessionTimelineScrollBridge({
+    model,
+    scrollEl,
+    viewportRef,
+    entries,
+    minimapItems,
+  });
+  const lastAssistantId = [...entries].reverse().find((item) => item.kind === 'assistant_text')?.id;
+  const alwaysRenderIds = useMemo(
+    () => buildAlwaysRenderIds(bridge.activeMatch?.entryId, pinnedCitationId),
+    [bridge.activeMatch?.entryId, pinnedCitationId],
+  );
 
   const getItemKey = usePersistCallback((row: TimelineViewportRow) => row.id);
   const renderVirtualEntry = useMemo(
     () => (row: TimelineViewportRow) =>
       row.kind === '__header__'
         ? headerSlot
-        : renderEntry(row, activeMatch?.entryId === row.id, row.id === lastAssistantId),
-    [activeMatch?.entryId, headerSlot, lastAssistantId, renderEntry],
+        : renderEntry(row, bridge.activeMatch?.entryId === row.id, row.id === lastAssistantId),
+    [bridge.activeMatch?.entryId, headerSlot, lastAssistantId, renderEntry],
   );
 
   if (!model) {
     return null;
   }
+
+  const showWorkingRow = model.isRunning && bridge.lastEntry?.kind === 'user_message';
+  const combinedFooter =
+    showWorkingRow || footerSlot ? (
+      <>
+        {showWorkingRow ? <WorkingTimelineRow startedAt={bridge.activeTurnStartedAt} /> : null}
+        {footerSlot}
+      </>
+    ) : undefined;
 
   return (
     <MarkdownFindContext.Provider value={model.findOpen}>
@@ -145,12 +136,17 @@ export const SessionTimeline = observer(function SessionTimeline({
           renderItem={renderVirtualEntry}
           alwaysRenderIds={alwaysRenderIds}
           autoFollowKey={computeAutoFollowKey(entries)}
+          anchorEntryId={bridge.anchorEntryId}
+          onReleaseAnchor={bridge.handleReleaseAnchor}
           hasOlder={model.hasOlderTurns}
           loadingOlder={model.loadingOlder}
+          topFadeEnabled={topFadeEnabled}
+          findOpen={model.findOpen}
           bottomSummary={model.isRunning ? t('streamingSummary') : undefined}
+          footerSlot={combinedFooter}
           labels={labels.viewport}
           onLoadOlder={actions.handleLoadOlder}
-          onVisibleRangeChange={setVisibleRange}
+          onVisibleRangeChange={bridge.handleVisibleRangeChange}
           overlay={
             <>
               <TimelineFindBar
@@ -167,10 +163,11 @@ export const SessionTimeline = observer(function SessionTimeline({
               />
               <TimelineMinimap
                 items={minimapItems}
-                visibleStart={visibleRange.start}
-                visibleEnd={visibleRange.end}
-                atEnd={visibleRange.atEnd}
+                visibleStart={bridge.minimapRange.start}
+                visibleEnd={bridge.minimapRange.end}
+                atEnd={bridge.minimapRange.atEnd}
                 sideGutter={sideGutter}
+                stripMap={bridge.stripMap}
                 previousLabel={t('previousTurn')}
                 nextLabel={t('nextTurn')}
                 fallbackUserLabel={t('userMessageFallback')}

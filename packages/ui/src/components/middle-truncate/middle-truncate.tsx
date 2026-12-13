@@ -1,7 +1,7 @@
 import { type ComponentProps, memo, useLayoutEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
 import { observeResize } from '../../lib/observe-resize';
-import { snapToGraphemeStart } from './middle-truncate-shared';
+import { detectTextDirection, snapToGraphemeStart } from './middle-truncate-shared';
 import { splitForMiddleTruncate } from './split-for-middle-truncate';
 
 export const MiddleTruncate = memo(function MiddleTruncate({
@@ -17,7 +17,9 @@ export const MiddleTruncate = memo(function MiddleTruncate({
   showTitle?: boolean;
   variant?: 'default' | 'cap-aligned';
 }) {
-  const raw = splitForMiddleTruncate(value, tail);
+  const direction = detectTextDirection(value);
+  // A head/tail split lays out left to right, so right-to-left text keeps one end-cut span.
+  const raw = direction === 'rtl' ? null : splitForMiddleTruncate(value, tail);
   const split = raw && collapseSegments(raw);
   const headRef = useRef<HTMLSpanElement>(null);
   const head = split?.head;
@@ -54,7 +56,7 @@ export const MiddleTruncate = memo(function MiddleTruncate({
         </>
       ) : (
         // Keyed so React does not reuse the head node and its imperative clip.
-        <span key="whole" className="min-w-0 truncate">
+        <span key="whole" className="min-w-0 truncate" dir={direction}>
           {value}
         </span>
       )}

@@ -1,14 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import type { QuestionItemView } from './question-card';
 import {
   buildQuestionAnswers,
   hasAllAnswers,
   hasAnswerForQuestion,
+  isComposerEditorElement,
+  isMacPlatform,
+  resolveComposerShortcutDigit,
   shouldIgnoreDigitShortcut,
 } from './question-card-helpers';
 
 const AUTO_ADVANCE_MS = 200;
+
+function subscribeDocumentFocus(onChange: () => void): () => void {
+  if (typeof document === 'undefined') {
+    return () => undefined;
+  }
+  document.addEventListener('focusin', onChange, true);
+  document.addEventListener('focusout', onChange, true);
+  return () => {
+    document.removeEventListener('focusin', onChange, true);
+    document.removeEventListener('focusout', onChange, true);
+  };
+}
+
+function getComposerFocusedSnapshot(): boolean {
+  if (typeof document === 'undefined') {
+    return false;
+  }
+  return isComposerEditorElement(document.activeElement);
+}
+
+function resolveOptionShortcutDigit(event: globalThis.KeyboardEvent): number {
+  if (event.defaultPrevented) {
+    return Number.NaN;
+  }
+  if (isComposerEditorElement(event.target)) {
+    return resolveComposerShortcutDigit(event);
+  }
+  if (event.metaKey || event.ctrlKey || event.altKey || shouldIgnoreDigitShortcut(event.target)) {
+    return Number.NaN;
+  }
+  return Number.parseInt(event.key, 10);
+}
 
 export interface UseQuestionCardStateInput {
   readonly interactionId: string;
@@ -77,18 +112,24 @@ export function useQuestionCardState({
     }, AUTO_ADVANCE_MS);
   });
 
+  const composerFocused = useSyncExternalStore(
+    subscribeDocumentFocus,
+    getComposerFocusedSnapshot,
+    () => false,
+  );
+  const shortcutPrefix =
+    composerFocused && current && !collapsed && !isResponding && current.options.length > 0
+      ? isMacPlatform()
+        ? '⌥'
+        : 'Alt+'
+      : '';
+
   useEffect(() => {
     if (!current || isResponding || collapsed || current.options.length === 0) {
       return;
     }
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
-        return;
-      }
-      if (shouldIgnoreDigitShortcut(event.target)) {
-        return;
-      }
-      const digit = Number.parseInt(event.key, 10);
+      const digit = resolveOptionShortcutDigit(event);
       if (Number.isNaN(digit) || digit < 1 || digit > 9) {
         return;
       }
@@ -97,10 +138,9 @@ export function useQuestionCardState({
         return;
       }
       event.preventDefault();
-      if (event.repeat) {
-        return;
+      if (!event.repeat) {
+        applyOptionSelection(option.label);
       }
-      applyOptionSelection(option.label);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -138,6 +178,7 @@ export function useQuestionCardState({
     stepIndex,
     current,
     collapsed,
+    shortcutPrefix,
     chosen: current ? (selectedMap[current.id] ?? []) : [],
     customValue: current ? (customMap[current.id] ?? '') : '',
     optimisticLabel:

@@ -230,4 +230,104 @@ describe('ConversationHeader, DraftHeroHeadline, and ConversationDetailsPanel', 
     expect(onAddProject).toHaveBeenCalledTimes(1);
     expect(container.querySelector('button[aria-label="Toggle details"]')).not.toBeNull();
   });
+
+  it('supports compact tasks row, side chats section, previous subtasks expand, context tick, and empty-card refill control', async () => {
+    const onToggleSection = vi.fn();
+    const onOpenSideChat = vi.fn();
+
+    const { container } = await renderUi(
+      <SharedTooltipProvider>
+        <ConversationDetailsPanel
+          cwd="/workspace/batonai"
+          density="compact"
+          subtaskCount={2}
+          waitingSubtaskCount={0}
+          subtasks={[
+            {
+              taskId: 't-run',
+              targetId: 'sub-run',
+              title: 'Run typecheck',
+              status: 'running',
+              elapsedLabel: '12s',
+            },
+            {
+              taskId: 't-prev',
+              targetId: 'sub-prev',
+              title: 'Lint failed check',
+              status: 'failed',
+            },
+          ]}
+          relatedConversations={[{ id: 's1', title: 'Quick token check', relation: 'side' }]}
+          todos={[
+            { content: 'Done task', status: 'completed' },
+            { content: 'Current task', status: 'in_progress', activeForm: 'Working on task' },
+          ]}
+          usage={{
+            usedTokens: 120000,
+            limitTokens: 200000,
+            autoCompactThreshold: 160000,
+            windows: [{ id: 'w5h', label: '5h window', usedPercent: 30, paceRemainingPercent: 60 }],
+          }}
+          resources={[]}
+          labels={{
+            ...DETAILS_LABELS,
+            relationships: 'Lineage',
+            sideChats: 'Side chats',
+          }}
+          onOpenSubtasks={vi.fn()}
+          onOpenSideChat={onOpenSideChat}
+          onRefreshUsage={vi.fn()}
+        />
+      </SharedTooltipProvider>,
+    );
+
+    expect(container.querySelector('[data-density="compact"]')).not.toBeNull();
+    expect(container.querySelector('[data-thread-side-chats-panel]')).not.toBeNull();
+    expect(container.textContent).toContain('Lineage · 1 running');
+    expect(container.textContent).toContain('Working on task');
+    expect(container.textContent).toContain('1/2');
+    expect(container.textContent).toContain('12s');
+
+    const prevToggle = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (btn) => btn.textContent?.includes('Previous subtasks'),
+    );
+    await act(async () => {
+      prevToggle?.click();
+    });
+    expect(container.textContent).toContain('Lint failed check');
+    expect(container.textContent).toContain('Failed');
+
+    const sideBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (btn) => btn.textContent?.includes('Quick token check'),
+    );
+    await act(async () => {
+      sideBtn?.click();
+    });
+    expect(onOpenSideChat).toHaveBeenCalledWith('s1', 'Quick token check');
+
+    const { container: emptyContainer } = await renderUi(
+      <SharedTooltipProvider>
+        <ConversationDetailsPanel
+          cwd="/workspace/batonai"
+          subtaskCount={0}
+          waitingSubtaskCount={0}
+          resources={[]}
+          visibleSections={{
+            workspace: false,
+            relationships: false,
+            tasks: false,
+            context: false,
+            limits: false,
+            resources: false,
+          }}
+          labels={DETAILS_LABELS}
+          onOpenSubtasks={vi.fn()}
+          onRefreshUsage={vi.fn()}
+          onToggleSection={onToggleSection}
+        />
+      </SharedTooltipProvider>,
+    );
+
+    expect(emptyContainer.textContent).toContain('Choose what to show');
+  });
 });

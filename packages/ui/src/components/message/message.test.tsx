@@ -24,4 +24,35 @@ describe('Message and Markdown components', () => {
     container.querySelector<HTMLButtonElement>('button[aria-label="Quote"]')?.click();
     expect(onQuote).toHaveBeenCalledTimes(1);
   });
+
+  it('omits empty bubble for image-only messages and renders standalone file cards above bubble', async () => {
+    const { container } = await renderUi(
+      <div>
+        <UserMessageBubble
+          text=""
+          attachments={[
+            { id: 'img-1', name: 'shot1.png', isImage: true, url: 'data:image/png;base64,a' },
+            { id: 'img-2', name: 'shot2.png', isImage: true, url: 'data:image/png;base64,b' },
+            { id: 'img-3', name: 'shot3.png', isImage: true, url: 'data:image/png;base64,c' },
+          ]}
+        />
+        <UserMessageBubble
+          text="See attached report"
+          steered
+          attachments={[
+            { id: 'f-1', name: 'report.pdf', isImage: false, sizeBytes: 24576, url: '/files/f-1' },
+          ]}
+        />
+      </div>,
+    );
+
+    expect(container.querySelectorAll('[data-user-message-bubble]').length).toBe(1);
+    expect(container.querySelector('[data-slot="user-message-collage"]')?.className).toContain(
+      'grid-cols-[3fr_2fr]',
+    );
+    expect(container.querySelector('[data-slot="user-file-card"]')?.textContent).toContain(
+      'report.pdf',
+    );
+    expect(container.querySelector('[data-user-message-intent="steer"]')).not.toBeNull();
+  });
 });

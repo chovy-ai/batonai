@@ -8,6 +8,14 @@ export interface SubmenuView {
   readonly title: string;
   readonly placeholder?: string;
   readonly groups: readonly CommandPaletteGroup[];
+  readonly parentQuery: string;
+  readonly parentActiveId?: string;
+}
+
+export interface CommandDialogOpenChangeDetails {
+  readonly reason?: string;
+  readonly event?: Event & { readonly repeat?: boolean };
+  readonly cancel?: () => void;
 }
 
 const EMPTY_GROUPS: readonly CommandPaletteGroup[] = [];
@@ -17,12 +25,32 @@ function getNextPaletteItemId(
   activeId: string | undefined,
   delta: 1 | -1,
 ): string | undefined {
-  if (items.length === 0) {
+  const selectable = items.filter((item) => !item.disabled);
+  if (selectable.length === 0) {
     return undefined;
   }
-  const currentIndex = items.findIndex((item) => item.id === activeId);
-  const nextIndex = currentIndex < 0 ? 0 : (currentIndex + delta + items.length) % items.length;
-  return items[nextIndex]?.id;
+  const currentIndex = selectable.findIndex((item) => item.id === activeId);
+  const nextIndex =
+    currentIndex < 0 ? 0 : (currentIndex + delta + selectable.length) % selectable.length;
+  return selectable[nextIndex]?.id;
+}
+
+function getNavigationDelta(event: KeyboardEvent<HTMLInputElement>): 1 | -1 | 0 {
+  if (event.key === 'ArrowDown') {
+    return 1;
+  }
+  if (event.key === 'ArrowUp') {
+    return -1;
+  }
+  if (event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (event.key === 'n') {
+      return 1;
+    }
+    if (event.key === 'p') {
+      return -1;
+    }
+  }
+  return 0;
 }
 
 function tryPopViewOnKey(
@@ -35,14 +63,18 @@ function tryPopViewOnKey(
     return false;
   }
   if (event.key === 'Backspace' && !query) {
-    event.preventDefault();
-    onPopView();
+    if (!event.repeat) {
+      event.preventDefault();
+      onPopView();
+    }
     return true;
   }
   if (event.key === 'Escape') {
     event.preventDefault();
     event.stopPropagation();
-    onPopView();
+    if (!event.repeat) {
+      onPopView();
+    }
     return true;
   }
   return false;
@@ -75,6 +107,7 @@ export function useCommandPaletteState(options: {
         previousFocusRef.current = activeEl;
       }
       setQuery(initialQuery);
+      setActiveId(undefined);
       const sub = initialSubmenuId
         ? groupsRef.current
             .flatMap((group) => group.items)
@@ -88,6 +121,8 @@ export function useCommandPaletteState(options: {
                 title: sub.submenuTitle ?? sub.title,
                 placeholder: sub.submenuPlaceholder,
                 groups: sub.submenuGroups,
+                parentQuery: '',
+                parentActiveId: sub.id,
               },
             ]
           : [],
@@ -119,19 +154,44 @@ export function useCommandPaletteState(options: {
   );
 
   const effectiveActiveId = useMemo(() => {
-    if (activeId && filtered.flatItems.some((item) => item.id === activeId)) {
+    if (activeId && filtered.flatItems.some((item) => item.id === activeId && !item.disabled)) {
       return activeId;
     }
-    return filtered.flatItems[0]?.id;
+    return filtered.flatItems.find((item) => !item.disabled)?.id;
   }, [activeId, filtered.flatItems]);
 
   const handlePopView = usePersistCallback(() => {
+    const popped = viewStack.at(-1);
+    if (!popped) {
+      return;
+    }
     setViewStack((prev) => prev.slice(0, -1));
-    setQuery('');
+    setQuery(popped.parentQuery);
+    setActiveId(popped.parentActiveId);
     queueMicrotask(() => inputRef.current?.focus());
   });
 
+  const handleDialogOpenChange = usePersistCallback(
+    (nextOpen: boolean, eventDetails?: CommandDialogOpenChangeDetails) => {
+      if (!nextOpen && eventDetails?.reason === 'escape-key') {
+        if (eventDetails.event?.repeat) {
+          eventDetails.cancel?.();
+          return;
+        }
+        if (viewStack.length > 0) {
+          eventDetails.cancel?.();
+          handlePopView();
+          return;
+        }
+      }
+      onOpenChange(nextOpen);
+    },
+  );
+
   const handleActivateItem = usePersistCallback((item: CommandPaletteItem) => {
+    if (item.disabled) {
+      return;
+    }
     if (item.kind === 'submenu' && item.submenuGroups) {
       setViewStack((prev) => [
         ...prev,
@@ -140,6 +200,8 @@ export function useCommandPaletteState(options: {
           title: item.submenuTitle ?? item.title,
           placeholder: item.submenuPlaceholder,
           groups: item.submenuGroups ?? EMPTY_GROUPS,
+          parentQuery: query,
+          parentActiveId: item.id,
         },
       ]);
       setQuery('');
@@ -147,7 +209,9 @@ export function useCommandPaletteState(options: {
       queueMicrotask(() => inputRef.current?.focus());
       return;
     }
-    onOpenChange(false);
+    if (!item.keepOpen) {
+      onOpenChange(false);
+    }
     item.onSelect?.();
   });
 
@@ -164,13 +228,10 @@ export function useCommandPaletteState(options: {
     if (event.nativeEvent.isComposing || event.key === 'Process') {
       return;
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const delta = getNavigationDelta(event);
+    if (delta !== 0) {
       event.preventDefault();
-      const nextId = getNextPaletteItemId(
-        filtered.flatItems,
-        effectiveActiveId,
-        event.key === 'ArrowDown' ? 1 : -1,
-      );
+      const nextId = getNextPaletteItemId(filtered.flatItems, effectiveActiveId, delta);
       if (nextId !== undefined) {
         setActiveId(nextId);
       }
@@ -178,7 +239,9 @@ export function useCommandPaletteState(options: {
     }
     if (event.key === 'Enter') {
       event.preventDefault();
-      const target = filtered.flatItems.find((item) => item.id === effectiveActiveId);
+      const target = filtered.flatItems.find(
+        (item) => item.id === effectiveActiveId && !item.disabled,
+      );
       if (target) {
         handleActivateItem(target);
       }
@@ -196,6 +259,7 @@ export function useCommandPaletteState(options: {
     inputRef,
     setActiveId,
     handlePopView,
+    handleDialogOpenChange,
     handleActivateItem,
     handleInputChange,
     handleClear,

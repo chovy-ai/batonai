@@ -1,65 +1,99 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
-  Button,
-  PullRequestCommentCard,
-  type PullRequestCommentCardLabels,
-  PullRequestReviewCard,
-  PullRequestReviewThreadCard,
-  type PullRequestReviewThreadCardLabels,
+  PullRequestActivityUnavailable,
+  PullRequestConversationGhost,
+  PullRequestSection,
+  toastManager,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { type MouseEvent, useMemo } from 'react';
+import { type UIEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { IPullRequestService } from '../pull-request/pull-request.interface';
-import { PullRequestComposer } from './pull-request-composer';
 import { pullRequestMessages } from './pull-request-i18n';
+import { PullRequestSummaryChecksSection } from './pull-request-summary-checks-section';
+import { PullRequestSummaryCommentsActions } from './pull-request-summary-comments-actions';
+import { PullRequestSummaryConversationList } from './pull-request-summary-conversation-list';
+import {
+  patchSummaryViewMemory,
+  readSummaryViewMemory,
+  SUMMARY_COMMENT_PAGE,
+} from './pull-request-summary-memory';
 import { PullRequestSummaryMeta } from './pull-request-summary-meta';
-import { translateReviewState } from './pull-request-view-labels';
+import {
+  buildSummaryCommentLabels,
+  buildSummaryThreadLabels,
+  resolveEmptyCommentsCopy,
+} from './pull-request-view-labels';
 
-export const PullRequestSummaryTab = observer(function PullRequestSummaryTab() {
+export interface PullRequestSummaryTabProps {
+  readonly onOpenExternalUrl?: (url: string) => void;
+}
+
+export const PullRequestSummaryTab = observer(function PullRequestSummaryTab({
+  onOpenExternalUrl,
+}: PullRequestSummaryTabProps) {
   const service = useService(IPullRequestService);
   const t = useTranslator(pullRequestMessages);
   const locale = useLocale();
   const { activeDetail: detail, layout, activeAccountLogin } = service.model;
+  const prKey = detail?.prKey ?? '';
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const commentLabels = useMemo<PullRequestCommentCardLabels>(
-    () => ({
-      edit: t('edit'),
-      delete: t('delete'),
-      confirmDelete: t('confirmDelete'),
-      writeTab: t('writeTab'),
-      previewTab: t('previewTab'),
-      save: t('save'),
-      cancel: t('cancel'),
-      placeholder: t('commentPlaceholder'),
-      emptyPreview: t('emptyPreview'),
-    }),
-    [t],
-  );
+  const [order, setOrder] = useState<'newest' | 'oldest'>(() => readSummaryViewMemory(prKey).order);
+  const [shown, setShown] = useState<number>(() => readSummaryViewMemory(prKey).shown);
+  const [scopedPrKey, setScopedPrKey] = useState(prKey);
+  if (scopedPrKey !== prKey) {
+    setScopedPrKey(prKey);
+    const saved = readSummaryViewMemory(prKey);
+    setOrder(saved.order);
+    setShown(saved.shown);
+  }
 
-  const threadLabels = useMemo<PullRequestReviewThreadCardLabels>(
-    () => ({
-      resolved: t('resolvedBadge'),
-      outdated: t('outdatedBadge'),
-      resolve: t('resolveThread'),
-      unresolve: t('unresolveThread'),
-      replyPlaceholder: t('replyPlaceholder'),
-      replyAction: t('replyAction'),
-      showMoreReplies: (count: number) => t('showMoreReplies', { count }),
-    }),
-    [t],
-  );
-
-  const handleFilterClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const next = event.currentTarget.dataset.filter as typeof layout.commentFilter | undefined;
-    if (next) {
-      service.setCommentFilter(next);
+  useLayoutEffect(() => {
+    const node = scrollRef.current;
+    if (!node || !prKey) {
+      return;
     }
+    node.scrollTop = readSummaryViewMemory(prKey).scrollTop;
+  }, [prKey]);
+
+  const handleScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
+    patchSummaryViewMemory(prKey, { scrollTop: event.currentTarget.scrollTop });
   });
 
-  const handleUpdateComment = usePersistCallback((id: number, body: string) =>
-    service.updateComment(id, body),
-  );
+  const { commentLabels, threadLabels } = useMemo(() => {
+    const comment = buildSummaryCommentLabels(t);
+    return { commentLabels: comment, threadLabels: buildSummaryThreadLabels(t, comment) };
+  }, [t]);
+
+  const handleShowBotsChange = usePersistCallback((showBots: boolean) => {
+    service.setCommentFilter({ ...layout.commentFilter, showBots });
+  });
+  const handleShowResolvedChange = usePersistCallback((showResolved: boolean) => {
+    service.setCommentFilter({ ...layout.commentFilter, showResolved });
+  });
+  const handleToggleOrder = usePersistCallback(() => {
+    const next = order === 'newest' ? 'oldest' : 'newest';
+    setOrder(next);
+    patchSummaryViewMemory(prKey, { order: next });
+  });
+  const handleShowOlder = usePersistCallback(() => {
+    const next = shown + SUMMARY_COMMENT_PAGE;
+    setShown(next);
+    patchSummaryViewMemory(prKey, { shown: next });
+  });
+  const handleShowRecent = usePersistCallback(() => {
+    setShown(SUMMARY_COMMENT_PAGE);
+    patchSummaryViewMemory(prKey, { shown: SUMMARY_COMMENT_PAGE });
+  });
+  const handleRefresh = usePersistCallback(() => void service.refreshDetail());
+  const handleUpdateComment = usePersistCallback(async (id: number, body: string) => {
+    const ok = await service.updateComment(id, body);
+    if (!ok) {
+      toastManager.add({ type: 'error', title: t('commentSaveFailed') });
+    }
+    return ok;
+  });
   const handleDeleteComment = usePersistCallback((id: number) => service.deleteComment(id));
   const handleReplyThread = usePersistCallback((nativeRef: string, body: string) =>
     service.replyToReviewThread(nativeRef, body),
@@ -72,92 +106,95 @@ export const PullRequestSummaryTab = observer(function PullRequestSummaryTab() {
     return null;
   }
 
-  const busy = Boolean(detail.busyAction);
-  const filterButtons = [
-    { value: 'all' as const, label: t('commentFilterAll') },
-    { value: 'unresolved' as const, label: t('commentFilterUnresolved') },
-    { value: 'comments' as const, label: t('commentFilterComments') },
-    { value: 'reviews' as const, label: t('commentFilterReviews') },
-  ];
+  const pr = detail.pullRequest;
+  const repoBaseUrl =
+    detail.repoInfo?.htmlUrl || (pr ? `https://${pr.host}/${pr.owner}/${pr.repo}` : undefined);
+  const filteredItems = detail.conversationItems;
+  const recentItems = filteredItems.slice(Math.max(0, filteredItems.length - shown));
+  const hiddenCount = filteredItems.length - recentItems.length;
+  const visibleItems = order === 'newest' ? recentItems.toReversed() : recentItems;
+  const emptyCommentsCopy = resolveEmptyCommentsCopy(
+    detail.allConversationItems.length,
+    filteredItems.length,
+    detail.filteredOutCommentCount,
+    t,
+  );
+  const showConversation = !detail.activityLoading && !detail.activityError;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
-        <PullRequestSummaryMeta />
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-medium text-muted-foreground">
-              {t('conversationHeading')} ({detail.conversationItems.length})
-            </h3>
-            <div className="flex items-center gap-1">
-              {filterButtons.map((btn) => (
-                <Button
-                  key={btn.value}
-                  size="xs"
-                  data-filter={btn.value}
-                  variant={layout.commentFilter === btn.value ? 'secondary' : 'ghost'}
-                  onClick={handleFilterClick}
-                >
-                  {btn.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-          {detail.conversationItems.length === 0 ? (
-            <p className="py-4 text-center text-xs text-muted-foreground">{t('noConversation')}</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {detail.conversationItems.map((item) => {
-                if (item.kind === 'comment') {
-                  const isOwn =
-                    Boolean(activeAccountLogin) &&
-                    item.comment.author?.login.toLowerCase() === activeAccountLogin?.toLowerCase();
-                  return (
-                    <PullRequestCommentCard
-                      key={item.id}
-                      commentId={item.comment.id}
-                      author={item.comment.author}
-                      body={item.comment.body}
-                      createdAt={item.comment.createdAt}
-                      canModify={isOwn}
-                      busy={busy}
-                      locale={locale}
-                      labels={commentLabels}
-                      onUpdate={handleUpdateComment}
-                      onDelete={handleDeleteComment}
-                    />
-                  );
-                }
-                if (item.kind === 'review_thread') {
-                  return (
-                    <PullRequestReviewThreadCard
-                      key={item.id}
-                      reviewThread={item.reviewThread}
-                      busy={busy}
-                      locale={locale}
-                      labels={threadLabels}
-                      onReply={handleReplyThread}
-                      onToggleResolved={handleToggleResolved}
-                    />
-                  );
-                }
-                return (
-                  <PullRequestReviewCard
-                    key={item.id}
-                    author={item.review.author}
-                    state={item.review.decision}
-                    verdictLabel={translateReviewState(t, item.review.decision)}
-                    body={item.review.body}
-                    submittedAt={item.review.submittedAt}
-                    locale={locale}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </div>
-      <PullRequestComposer />
+    <div
+      ref={scrollRef}
+      onScroll={handleScroll}
+      tabIndex={-1}
+      data-pull-request-summary-scroll=""
+      className="h-full overflow-y-auto pb-16 outline-none"
+    >
+      <PullRequestSummaryMeta />
+      <PullRequestSummaryChecksSection onOpenExternalUrl={onOpenExternalUrl} />
+      <PullRequestSection
+        key={`comments:${detail.prKey}`}
+        openKey={`${detail.prKey}:comments`}
+        name="comments"
+        title={t('commentsSectionTitle', { count: pr?.commentCount ?? detail.totalCommentCount })}
+        actions={
+          <PullRequestSummaryCommentsActions
+            showBots={layout.commentFilter.showBots}
+            showResolved={layout.commentFilter.showResolved}
+            filteredOutCount={detail.filteredOutCommentCount}
+            order={order}
+            onShowBotsChange={handleShowBotsChange}
+            onShowResolvedChange={handleShowResolvedChange}
+            onToggleOrder={handleToggleOrder}
+          />
+        }
+      >
+        {detail.activityLoading ? (
+          <PullRequestConversationGhost ariaLabel={t('activityLoadingConversation')} />
+        ) : null}
+        {!detail.activityLoading && detail.activityError ? (
+          <PullRequestActivityUnavailable
+            compact
+            title={t('activityUnavailableTitle')}
+            error={detail.activityError}
+            retryLabel={t('retry')}
+            onRetry={handleRefresh}
+          />
+        ) : null}
+        {showConversation ? (
+          <>
+            {detail.commentsTruncated ? (
+              <p className="mb-2 rounded-md border border-warning/30 bg-warning-surface px-2 py-1.5 text-xs">
+                {t('commentsTruncatedWarning', { count: detail.totalCommentCount })}
+              </p>
+            ) : null}
+            {emptyCommentsCopy ? (
+              <p className="py-2 text-xs text-muted-foreground">{emptyCommentsCopy}</p>
+            ) : (
+              <PullRequestSummaryConversationList
+                prKey={detail.prKey}
+                repoBaseUrl={repoBaseUrl}
+                activeAccountLogin={activeAccountLogin}
+                items={visibleItems}
+                order={order}
+                hiddenCount={hiddenCount}
+                shownCount={shown}
+                pageSize={SUMMARY_COMMENT_PAGE}
+                busy={Boolean(detail.busyAction)}
+                locale={locale}
+                commentLabels={commentLabels}
+                threadLabels={threadLabels}
+                onShowOlder={handleShowOlder}
+                onShowRecent={handleShowRecent}
+                onUpdateComment={handleUpdateComment}
+                onDeleteComment={handleDeleteComment}
+                onReplyThread={handleReplyThread}
+                onToggleResolved={handleToggleResolved}
+                onOpenExternalUrl={onOpenExternalUrl}
+              />
+            )}
+          </>
+        ) : null}
+      </PullRequestSection>
     </div>
   );
 });

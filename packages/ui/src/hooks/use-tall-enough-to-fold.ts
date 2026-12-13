@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
 const DEFAULT_FOLD_THRESHOLD_REM = 22;
 
@@ -11,23 +11,32 @@ function remToPx(rem: number): number {
 }
 
 /**
- * Measures an element's content height with ResizeObserver and reports whether it exceeds
- * the fold threshold (default 22rem = 2x the 11rem max-h-44 collapsed height).
+ * Measures an unclipped content element's height before paint with useLayoutEffect + ResizeObserver
+ * and reports whether it exceeds the fold threshold (default 22rem = 2x max-h-44).
  */
 export function useTallEnoughToFold(
   ref: RefObject<HTMLElement | null>,
   thresholdRem = DEFAULT_FOLD_THRESHOLD_REM,
+  enabled = true,
 ): boolean {
   const [tallEnough, setTallEnough] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!enabled) {
+      setTallEnough(false);
+      return;
+    }
     const element = ref.current;
     if (!element) {
       return;
     }
 
     const measure = () => {
-      const height = Math.max(element.scrollHeight, element.getBoundingClientRect().height);
+      const height = Math.max(
+        element.offsetHeight,
+        element.scrollHeight,
+        element.getBoundingClientRect().height,
+      );
       const next = height >= remToPx(thresholdRem);
       setTallEnough((prev) => (prev === next ? prev : next));
     };
@@ -39,7 +48,7 @@ export function useTallEnoughToFold(
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, thresholdRem]);
+  }, [enabled, ref, thresholdRem]);
 
-  return tallEnough;
+  return enabled && tallEnough;
 }

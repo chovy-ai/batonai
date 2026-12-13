@@ -9,10 +9,12 @@ import { ComposerBannerSurface } from './composer-banner-surface';
 
 export interface ComposerBannerProps {
   readonly variant?: ComposerBannerVariant;
+  readonly density?: 'default' | 'comfortable' | 'spacious';
   readonly detached?: boolean;
   readonly attached?: boolean;
   readonly icon?: ReactNode;
   readonly label?: ReactNode;
+  readonly description?: ReactNode;
   readonly contentTooltip?: string;
   readonly actions?: ReactNode;
   readonly dismissLabel?: string;
@@ -21,12 +23,22 @@ export interface ComposerBannerProps {
   readonly className?: string;
 }
 
+const ICON_TONE_BY_VARIANT: Readonly<Record<ComposerBannerVariant, string>> = {
+  default: 'text-muted-foreground',
+  info: 'text-info-foreground',
+  success: 'text-success-foreground',
+  warning: 'text-warning-foreground',
+  error: 'text-error-foreground',
+};
+
 export const ComposerBanner = memo(function ComposerBanner({
   variant = 'default',
+  density = 'default',
   detached = false,
   attached = !detached,
   icon,
   label,
+  description,
   contentTooltip,
   actions,
   dismissLabel,
@@ -34,33 +46,46 @@ export const ComposerBanner = memo(function ComposerBanner({
   children,
   className,
 }: ComposerBannerProps) {
-  const labelNode = <span className="min-w-0 truncate text-xs text-foreground">{label}</span>;
+  const labelNode = (
+    <span className="min-w-0 truncate text-xs font-medium text-foreground">{label}</span>
+  );
 
   const surface = (
     <ComposerBannerSurface
       data-slot="composer-banner"
+      role={variant === 'error' || variant === 'warning' ? 'alert' : undefined}
       variant={variant}
       detached={detached}
       className={cn(
-        'min-w-0 px-2 py-1 text-xs leading-4 after:block after:h-(--baton-composer-attachment-overlap)',
+        'min-w-0 px-1.5 py-(--composer-banner-padding-block) text-xs leading-4 after:block after:h-(--baton-composer-attachment-overlap)',
+        '[--composer-banner-icon-column:--spacing(6)] [--composer-banner-padding-block:--spacing(1)]',
+        density === 'comfortable' && '[--composer-banner-padding-block:--spacing(1.25)]',
+        density === 'spacious' && 'px-3 [--composer-banner-padding-block:--spacing(3)]',
+        density !== 'spacious' && [
+          '[&>[data-composer-banner-row]:first-child>[data-slot=composer-banner-actions]>[data-slot=button]:last-child]:rounded-se-xl',
+          'data-[composer-banner-surface=detached]:[&>[data-composer-banner-row]:only-child>[data-slot=composer-banner-actions]>[data-slot=button]:last-child]:rounded-ee-xl',
+        ],
         className,
       )}
     >
       {children ?? (
         <div
           data-composer-banner-row="true"
-          className="grid min-h-6 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 text-start"
+          className="grid min-h-(--composer-banner-icon-column) w-full min-w-0 grid-cols-[var(--composer-banner-icon-column)_minmax(0,1fr)_auto] items-center gap-x-1 text-start"
         >
           {icon ? (
             <span
               aria-hidden
               data-slot="composer-banner-icon"
-              className="flex size-5 shrink-0 items-center justify-center text-muted-foreground [&>svg]:size-3.5"
+              className={cn(
+                'flex w-(--composer-banner-icon-column) shrink-0 items-center justify-center [&>svg]:size-3.5',
+                ICON_TONE_BY_VARIANT[variant],
+              )}
             >
               {icon}
             </span>
           ) : (
-            <span aria-hidden className="w-0" />
+            <span aria-hidden className="w-1.5" />
           )}
           <span data-slot="composer-banner-content" className="flex min-w-0 items-center gap-1.5">
             {contentTooltip ? (
@@ -70,6 +95,11 @@ export const ComposerBanner = memo(function ComposerBanner({
             ) : (
               labelNode
             )}
+            {description ? (
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {description}
+              </span>
+            ) : null}
           </span>
           <span
             data-slot="composer-banner-actions"
@@ -83,7 +113,7 @@ export const ComposerBanner = memo(function ComposerBanner({
                   variant="ghost"
                   aria-label={dismissLabel}
                   onClick={onDismiss}
-                  className="size-6 rounded-lg text-muted-foreground hover:text-foreground"
+                  className="size-6 text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" aria-hidden />
                 </Button>

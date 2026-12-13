@@ -4,7 +4,9 @@ import { Menu } from '../menu/menu';
 import { MenuCheckboxItem } from '../menu/menu-checkbox-item';
 import { MenuGroup } from '../menu/menu-group';
 import { MenuGroupLabel } from '../menu/menu-group-label';
+import { MenuItem } from '../menu/menu-item';
 import { MenuPopup } from '../menu/menu-popup';
+import { MenuSeparator } from '../menu/menu-separator';
 import {
   ALL_DETAILS_SECTIONS,
   type ConversationDetailsPanelLabels,
@@ -19,6 +21,7 @@ export interface DetailsSectionMenuProps {
   readonly labels: ConversationDetailsPanelLabels;
   readonly onOpenChange: (open: boolean) => void;
   readonly onToggleSection: (section: DetailsSectionId, visible: boolean) => void;
+  readonly onResetSections?: () => void;
 }
 
 function labelForSection(
@@ -48,6 +51,7 @@ export const DetailsSectionMenu = memo(function DetailsSectionMenu({
   labels,
   onOpenChange,
   onToggleSection,
+  onResetSections,
 }: DetailsSectionMenuProps) {
   const virtualAnchor = useMemo(() => {
     if (!anchorPoint) {
@@ -87,6 +91,19 @@ export const DetailsSectionMenu = memo(function DetailsSectionMenu({
   const handleToggleResources = usePersistCallback((checked: boolean) =>
     onToggleSection('resources', checked),
   );
+  const handleReset = usePersistCallback(() => {
+    if (onResetSections) {
+      onResetSections();
+      return;
+    }
+    for (const section of ALL_DETAILS_SECTIONS) {
+      if (visibleSections[section] === false) {
+        onToggleSection(section, true);
+      }
+    }
+  });
+
+  const isDefault = ALL_DETAILS_SECTIONS.every((section) => visibleSections[section] !== false);
 
   const handlers: Record<DetailsSectionId, (checked: boolean) => void> = {
     workspace: handleToggleWorkspace,
@@ -112,6 +129,10 @@ export const DetailsSectionMenu = memo(function DetailsSectionMenu({
             </MenuCheckboxItem>
           ))}
         </MenuGroup>
+        <MenuSeparator />
+        <MenuItem disabled={isDefault} onClick={handleReset}>
+          {labels.resetToDefault ?? 'Reset to default'}
+        </MenuItem>
       </MenuPopup>
     </Menu>
   );

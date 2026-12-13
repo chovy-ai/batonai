@@ -13,6 +13,21 @@ type CreateAction = NonNullable<WorkspaceRightPanelProps['createActions']>[numbe
 type CreateKind = CreateAction['kind'];
 type ContextAction = Parameters<NonNullable<WorkspaceRightPanelProps['onContextAction']>>[1];
 
+function formatPreviewTitle(url: string | undefined, title: string | undefined, fallback: string) {
+  const trimmedTitle = title?.trim();
+  if (trimmedTitle && trimmedTitle !== url) {
+    return trimmedTitle;
+  }
+  if (url) {
+    try {
+      return new URL(url).host || fallback;
+    } catch {
+      return url;
+    }
+  }
+  return fallback;
+}
+
 function titleForSurface(
   surface: RightPanelSurface,
   defaults: {
@@ -34,7 +49,7 @@ function titleForSurface(
       return { title: surface.path.split('/').pop() ?? surface.path, tooltip: surface.path };
     case 'preview':
       return {
-        title: surface.title ?? surface.url ?? defaults.preview,
+        title: formatPreviewTitle(surface.url, surface.title, defaults.preview),
         tooltip: surface.url,
       };
     case 'thread':
@@ -83,6 +98,8 @@ function dispatchContextAction(
         onNavigateConversation?.(target.targetId);
         shell.closeSurface(surfaceId);
       }
+      return;
+    case 'keep-open':
       return;
     case 'copy-path':
       if (target?.kind === 'file') {
@@ -139,6 +156,7 @@ export function useRightPanelHost(onNavigateConversation?: (conversationId: stri
       placeholderDescription: t('rightPanelPlaceholderDescription'),
       panelTitle: t('rightPanelTitle'),
       addSurface: t('rightPanelAddSurface'),
+      addSurfaceTooltip: `${t('rightPanelAddSurface')} (${formatShortcut(['Mod', 't'])})`,
       emptyStateTitle: t('rightPanelEmptyStateTitle'),
       closeTab: t('rightPanelCloseTab'),
       scrollTabsLeft: t('rightPanelScrollLeft'),

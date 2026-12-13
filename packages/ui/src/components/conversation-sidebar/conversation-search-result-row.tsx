@@ -84,6 +84,7 @@ export const ConversationSearchResultRow = memo(function ConversationSearchResul
     >
       <div className="flex min-w-0 items-center gap-2">
         <ConversationProjectIcon
+          title={projectTitle}
           iconDataUrl={projectIconDataUrl}
           className={cn('size-3.5 shrink-0', archived && 'grayscale')}
         />

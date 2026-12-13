@@ -15,7 +15,8 @@ export interface ModelPickerRowProps {
   readonly isFavorite: boolean;
   readonly favoriteStarOnHover: boolean;
   readonly jumpLabel: string | null;
-  readonly defaultBadgeLabel: string;
+  readonly newBadgeLabel: string;
+  readonly unavailableBadgeLabel: string;
   readonly addFavoriteLabel: string;
   readonly removeFavoriteLabel: string;
   readonly showFavoriteButton: boolean;
@@ -26,12 +27,12 @@ export interface ModelPickerRowProps {
 
 function renderRowProviderIcon(provider: ModelProviderId) {
   if (provider === 'claude') {
-    return <ClaudeLogo size={14} aria-hidden />;
+    return <ClaudeLogo size={16} aria-hidden />;
   }
   if (provider === 'codex') {
-    return <OpenAIBlossom size={14} aria-hidden />;
+    return <OpenAIBlossom size={16} aria-hidden />;
   }
-  return <AntigravityLogo size={14} aria-hidden />;
+  return <AntigravityLogo size={16} aria-hidden />;
 }
 
 export const ModelPickerRow = memo(function ModelPickerRow({
@@ -43,7 +44,8 @@ export const ModelPickerRow = memo(function ModelPickerRow({
   isFavorite,
   favoriteStarOnHover,
   jumpLabel,
-  defaultBadgeLabel,
+  newBadgeLabel,
+  unavailableBadgeLabel,
   addFavoriteLabel,
   removeFavoriteLabel,
   showFavoriteButton,
@@ -51,42 +53,67 @@ export const ModelPickerRow = memo(function ModelPickerRow({
   onClick,
   onToggleFavoriteClick,
 }: ModelPickerRowProps) {
+  const isDisabled = Boolean(item.disabledReason);
+  const rowTooltip = item.disabledReason ?? item.description;
+
+  const selectButton = (
+    <button
+      type="button"
+      disabled={isDisabled}
+      aria-pressed={selected}
+      data-model-id={item.id}
+      data-provider={itemProvider}
+      data-index={index}
+      onMouseEnter={onHover}
+      onClick={onClick}
+      className={cn(
+        'flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 py-1 pr-1 pl-2 text-left text-sm outline-none',
+        isDisabled && 'cursor-not-allowed',
+      )}
+    >
+      <span className="shrink-0 text-muted-foreground">{renderRowProviderIcon(itemProvider)}</span>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="min-w-0 truncate text-sm font-normal leading-snug text-foreground">
+          {item.name}
+        </span>
+        {selected ? <Check className="size-3.5 shrink-0 text-foreground" aria-hidden /> : null}
+        {item.subProvider ? (
+          <span className="min-w-0 shrink truncate text-xs text-muted-foreground">
+            {item.subProvider}
+          </span>
+        ) : null}
+        {item.badge === 'new' ? (
+          <span className="shrink-0 rounded-xs border border-info/35 bg-info-surface px-1 py-0.5 text-3xs font-bold uppercase leading-none tracking-wide text-info-foreground">
+            {newBadgeLabel}
+          </span>
+        ) : null}
+        {item.isUnavailable ? (
+          <Badge variant="outline" size="sm" className="shrink-0">
+            {unavailableBadgeLabel}
+          </Badge>
+        ) : null}
+      </div>
+    </button>
+  );
+
   return (
     <li
       data-highlighted={highlighted || undefined}
       className={cn(
-        'group relative flex w-full items-center gap-1 rounded-lg transition-colors',
-        highlighted ? 'bg-accent text-accent-foreground' : 'hover:bg-muted',
+        'group relative flex w-full items-center gap-1 rounded-sm transition-colors',
+        isDisabled && 'opacity-64',
+        highlighted ? 'bg-foreground/[0.09] text-foreground' : 'hover:bg-foreground/[0.09]',
       )}
     >
-      <button
-        type="button"
-        aria-pressed={selected}
-        data-model-id={item.id}
-        data-provider={itemProvider}
-        data-index={index}
-        onMouseEnter={onHover}
-        onClick={onClick}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pr-1 pl-2 text-left text-xs outline-none"
-      >
-        <span className="shrink-0">{renderRowProviderIcon(itemProvider)}</span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate font-medium text-foreground">{item.name}</span>
-            {selected ? <Check className="size-3.5 shrink-0 text-foreground" aria-hidden /> : null}
-            {item.isDefault && !selected ? (
-              <Badge variant="outline" size="sm" className="shrink-0">
-                {defaultBadgeLabel}
-              </Badge>
-            ) : null}
-          </div>
-          {item.description ? (
-            <div className="truncate text-2xs text-muted-foreground">{item.description}</div>
-          ) : null}
-        </div>
-      </button>
+      {rowTooltip ? (
+        <SharedTooltipTrigger label={rowTooltip} side="left" className="max-w-56">
+          {selectButton}
+        </SharedTooltipTrigger>
+      ) : (
+        selectButton
+      )}
 
-      <div className="flex shrink-0 items-center gap-1 pr-1.5">
+      <div className="flex shrink-0 items-center gap-1.5 pr-1.5">
         {showFavoriteButton ? (
           <SharedTooltipTrigger
             label={isFavorite ? removeFavoriteLabel : addFavoriteLabel}
@@ -94,18 +121,22 @@ export const ModelPickerRow = memo(function ModelPickerRow({
           >
             <button
               type="button"
+              disabled={isDisabled}
               data-model-id={item.id}
               data-provider={itemProvider}
               aria-label={isFavorite ? removeFavoriteLabel : addFavoriteLabel}
               onClick={onToggleFavoriteClick}
               className={cn(
-                'flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-opacity hover:bg-foreground/10 hover:text-foreground',
+                'flex size-5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-opacity hover:bg-foreground/10 hover:text-foreground disabled:pointer-events-none',
                 isFavorite && 'text-warning',
                 (!isFavorite || favoriteStarOnHover) &&
                   'opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 focus-visible:opacity-100',
               )}
             >
-              <Star className={cn('size-3', isFavorite && 'fill-current')} aria-hidden />
+              <Star
+                className={cn('size-3.5 sm:size-3', isFavorite && 'fill-current')}
+                aria-hidden
+              />
             </button>
           </SharedTooltipTrigger>
         ) : null}

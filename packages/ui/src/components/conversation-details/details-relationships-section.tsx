@@ -1,6 +1,6 @@
 import { type MouseEvent, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Bot, CornerLeftUp, GitFork, MessagesSquare } from '../../icons';
+import { Bot, PanelRight } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Badge } from '../badge/badge';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
@@ -10,19 +10,15 @@ import type {
   DetailsSubtaskItem,
 } from './conversation-details-types';
 import { DetailsPreviousSubtasksGroup } from './details-previous-subtasks-group';
+import { DetailsRelatedRow } from './details-related-row';
+import { FINISHED_SUBTASK_STATUSES } from './details-relationships-helpers';
+import { DetailsSubtaskRow } from './details-subtask-row';
 import { ThreadDetailsControl } from './thread-details-control';
 import { ThreadDetailsSection } from './thread-details-section';
 import {
   THREAD_DETAILS_PANEL_ICON_CLASS,
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from './thread-details-styles';
-
-const FINISHED_STATUSES = new Set<DetailsSubtaskItem['status']>([
-  'completed',
-  'failed',
-  'interrupted',
-  'cancelled',
-]);
 
 export interface DetailsRelationshipsSectionProps {
   readonly subtaskCount: number;
@@ -41,12 +37,20 @@ export const DetailsRelationshipsSection = memo(function DetailsRelationshipsSec
 ) {
   const { subtaskCount, waitingSubtaskCount, subtasks, relatedConversations, labels } = props;
 
+  const lineageRelations = useMemo(
+    () => relatedConversations.filter((rel) => rel.relation !== 'side'),
+    [relatedConversations],
+  );
+  const sideChats = useMemo(
+    () => relatedConversations.filter((rel) => rel.relation === 'side'),
+    [relatedConversations],
+  );
   const activeSubtasks = useMemo(
-    () => subtasks.filter((item) => !FINISHED_STATUSES.has(item.status)),
+    () => subtasks.filter((item) => !FINISHED_SUBTASK_STATUSES.has(item.status)),
     [subtasks],
   );
   const previousSubtasks = useMemo(
-    () => subtasks.filter((item) => FINISHED_STATUSES.has(item.status)),
+    () => subtasks.filter((item) => FINISHED_SUBTASK_STATUSES.has(item.status)),
     [subtasks],
   );
 
@@ -71,104 +75,113 @@ export const DetailsRelationshipsSection = memo(function DetailsRelationshipsSec
     }
   });
 
-  if (relatedConversations.length === 0 && subtasks.length === 0 && subtaskCount === 0) {
+  const hasLineage = lineageRelations.length > 0 || subtasks.length > 0 || subtaskCount > 0;
+  const hasSideChats = sideChats.length > 0;
+
+  if (!hasLineage && !hasSideChats) {
     return null;
   }
 
-  return (
-    <ThreadDetailsSection
-      headingId="conversation-details-relationships"
-      title={labels.relationships ?? labels.subtasks}
-      showHeading={false}
-    >
-      <div className="flex flex-col gap-0.5">
-        {relatedConversations.map((rel) => {
-          const Icon =
-            rel.relation === 'parent'
-              ? CornerLeftUp
-              : rel.relation === 'side'
-                ? MessagesSquare
-                : GitFork;
-          const hint =
-            rel.relation === 'parent'
-              ? (labels.parentConversation ?? 'Parent conversation')
-              : rel.relation === 'side'
-                ? (labels.sideConversation ?? 'Side chat')
-                : (labels.forkConversation ?? 'Forked conversation');
-          return (
-            <SharedTooltipTrigger
-              key={`${rel.relation}:${rel.id}`}
-              label={`${rel.title} · ${hint}`}
-              side="left"
-            >
-              <ThreadDetailsControl
-                data-conversation-id={rel.id}
-                data-relation={rel.relation}
-                data-title={rel.title}
-                onClick={handleRelatedClick}
-              >
-                <Icon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-                <span className={cn(THREAD_DETAILS_PANEL_LABEL_CLASS, 'min-w-0 flex-1 truncate')}>
-                  {rel.title}
-                </span>
-              </ThreadDetailsControl>
-            </SharedTooltipTrigger>
-          );
-        })}
+  const runningCount = activeSubtasks.filter((item) => item.status === 'running').length;
+  const baseTitle = labels.relationships ?? labels.subtasks;
+  const lineageTitle =
+    runningCount > 0
+      ? `${baseTitle} · ${labels.runningCount?.replace('{count}', String(runningCount)) ?? `${runningCount} running`}`
+      : baseTitle;
+  const showLineageHeading =
+    lineageRelations.length > 0 ||
+    activeSubtasks.length > 0 ||
+    (subtasks.length === 0 && subtaskCount > 0);
 
-        {activeSubtasks.map((task) => {
-          const waiting =
-            task.waiting || task.status === 'waiting_approval' || task.status === 'waiting_answer';
-          return (
-            <SharedTooltipTrigger
-              key={task.taskId}
-              label={task.targetName ? `${task.title} · ${task.targetName}` : task.title}
-              side="left"
-            >
-              <ThreadDetailsControl data-task-id={task.taskId} onClick={handleSubtaskClick}>
-                <Bot
-                  aria-hidden
-                  className={cn(
-                    THREAD_DETAILS_PANEL_ICON_CLASS,
-                    waiting ? 'text-warning' : 'text-primary',
-                  )}
-                />
+  return (
+    <>
+      {hasLineage ? (
+        <ThreadDetailsSection
+          headingId="conversation-details-relationships"
+          title={lineageTitle}
+          showHeading={showLineageHeading}
+          data-thread-relationships-panel=""
+          actions={
+            subtasks.length > 0 ? (
+              <SharedTooltipTrigger label={labels.openSubtasks} side="left">
+                <ThreadDetailsControl
+                  part="icon"
+                  aria-label={labels.openSubtasks}
+                  onClick={props.onOpenSubtasks}
+                >
+                  <PanelRight aria-hidden className="size-3.5" />
+                </ThreadDetailsControl>
+              </SharedTooltipTrigger>
+            ) : null
+          }
+        >
+          <div className="flex flex-col">
+            {lineageRelations.map((rel) => (
+              <DetailsRelatedRow
+                key={`${rel.relation}:${rel.id}`}
+                item={rel}
+                hint={
+                  rel.relation === 'parent'
+                    ? (labels.parentConversation ?? 'Parent conversation')
+                    : (labels.forkConversation ?? 'Forked conversation')
+                }
+                onClick={handleRelatedClick}
+              />
+            ))}
+
+            {activeSubtasks.map((task) => (
+              <DetailsSubtaskRow
+                key={task.taskId}
+                task={task}
+                labels={labels}
+                onClick={handleSubtaskClick}
+              />
+            ))}
+
+            <DetailsPreviousSubtasksGroup
+              subtasks={previousSubtasks}
+              labels={labels}
+              onSubtaskClick={handleSubtaskClick}
+            />
+
+            {subtasks.length === 0 && subtaskCount > 0 ? (
+              <ThreadDetailsControl onClick={props.onOpenSubtasks}>
+                <Bot aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
                 <span className={cn(THREAD_DETAILS_PANEL_LABEL_CLASS, 'min-w-0 flex-1 truncate')}>
-                  {task.title}
+                  {labels.openSubtasks}
                 </span>
-                {waiting ? (
+                <Badge variant="secondary" size="sm">
+                  {subtaskCount}
+                </Badge>
+                {waitingSubtaskCount > 0 ? (
                   <Badge variant="warning" size="sm">
-                    {labels.waitingBadge ?? 'Waiting'}
+                    {waitingSubtaskCount}
                   </Badge>
                 ) : null}
               </ThreadDetailsControl>
-            </SharedTooltipTrigger>
-          );
-        })}
-
-        <DetailsPreviousSubtasksGroup
-          subtasks={previousSubtasks}
-          labels={labels}
-          onSubtaskClick={handleSubtaskClick}
-        />
-
-        {subtasks.length === 0 && subtaskCount > 0 ? (
-          <ThreadDetailsControl onClick={props.onOpenSubtasks}>
-            <Bot aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-            <span className={cn(THREAD_DETAILS_PANEL_LABEL_CLASS, 'min-w-0 flex-1 truncate')}>
-              {labels.openSubtasks}
-            </span>
-            <Badge variant="secondary" size="sm">
-              {subtaskCount}
-            </Badge>
-            {waitingSubtaskCount > 0 ? (
-              <Badge variant="warning" size="sm">
-                {waitingSubtaskCount}
-              </Badge>
             ) : null}
-          </ThreadDetailsControl>
-        ) : null}
-      </div>
-    </ThreadDetailsSection>
+          </div>
+        </ThreadDetailsSection>
+      ) : null}
+
+      {hasSideChats ? (
+        <ThreadDetailsSection
+          headingId="conversation-details-side-chats"
+          title={labels.sideChats ?? labels.sideConversation ?? 'Side chats'}
+          data-thread-side-chats-panel=""
+        >
+          <div className="flex flex-col">
+            {sideChats.map((rel) => (
+              <DetailsRelatedRow
+                key={`side:${rel.id}`}
+                item={rel}
+                hint={labels.sideConversation ?? 'Side chat'}
+                onClick={handleRelatedClick}
+              />
+            ))}
+          </div>
+        </ThreadDetailsSection>
+      ) : null}
+    </>
   );
 });

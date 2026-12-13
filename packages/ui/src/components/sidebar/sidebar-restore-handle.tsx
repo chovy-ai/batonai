@@ -12,38 +12,78 @@ export interface SidebarRestoreHandleProps extends ComponentProps<'button'> {
   readonly side?: 'left' | 'right';
 }
 
+function applyRestorePreview(
+  sidebar: HTMLElement | null,
+  inner: HTMLDivElement | null,
+  previewWidth: number,
+): void {
+  if (sidebar) {
+    sidebar.style.transitionDuration = '0ms';
+    sidebar.style.width = `${previewWidth}px`;
+  }
+  if (inner && previewWidth > 0) {
+    inner.style.width = `${previewWidth}px`;
+  }
+}
+
+function setDragState(
+  wrapper: HTMLDivElement | null,
+  value: 'collapsed' | 'expanded' | null,
+): void {
+  if (!wrapper) {
+    return;
+  }
+  if (value === null) {
+    delete wrapper.dataset.sidebarDragState;
+  } else {
+    wrapper.dataset.sidebarDragState = value;
+  }
+}
+
 export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
   side = 'left',
   className,
   ...props
 }: SidebarRestoreHandleProps) {
-  const { open, isMobile, setOpen, minWidth, maxWidth, setWidth, sidebarRef, innerRef } =
-    useSidebar();
+  const {
+    open,
+    isMobile,
+    setOpen,
+    minWidth,
+    maxWidth,
+    setWidth,
+    sidebarRef,
+    innerRef,
+    wrapperRef,
+  } = useSidebar();
   const t = useTranslator(uiMessages);
   const reachedThresholdRef = useRef(false);
   const didDragRef = useRef(false);
 
-  const startResize = usePersistCallback((_event: PointerEvent<HTMLButtonElement>) => {
+  const startResize = usePersistCallback((event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') {
+      return null;
+    }
     reachedThresholdRef.current = false;
     didDragRef.current = false;
+    setDragState(wrapperRef.current, 'collapsed');
     return {
       width: 0,
       edge: side === 'left' ? ('right' as const) : ('left' as const),
       bounds: { min: 0, max: maxWidth },
+      cancelOnInterrupt: true,
       resize: (clamped: number, rawWidth: number) => {
         const shouldOpen = rawWidth >= RESTORE_THRESHOLD_PX;
-        reachedThresholdRef.current = shouldOpen;
+        if (shouldOpen !== reachedThresholdRef.current) {
+          reachedThresholdRef.current = shouldOpen;
+          setDragState(wrapperRef.current, shouldOpen ? 'expanded' : 'collapsed');
+        }
         const previewWidth = shouldOpen ? Math.max(minWidth, clamped) : 0;
-        if (sidebarRef.current) {
-          sidebarRef.current.style.transitionDuration = '0ms';
-          sidebarRef.current.style.width = `${previewWidth}px`;
-        }
-        if (innerRef.current && previewWidth > 0) {
-          innerRef.current.style.width = `${previewWidth}px`;
-        }
+        applyRestorePreview(sidebarRef.current, innerRef.current, previewWidth);
         return previewWidth;
       },
       cleanup: (committed: boolean) => {
+        setDragState(wrapperRef.current, null);
         if (sidebarRef.current) {
           sidebarRef.current.style.transitionDuration = '';
           if (!committed || !reachedThresholdRef.current) {
@@ -52,9 +92,7 @@ export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
         }
       },
       finish: (finalWidth: number, moved: boolean) => {
-        if (moved) {
-          didDragRef.current = true;
-        }
+        didDragRef.current = moved;
         if (!reachedThresholdRef.current) {
           return;
         }
@@ -85,6 +123,7 @@ export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
     <button
       ref={drag.ref}
       type="button"
+      tabIndex={-1}
       data-slot="sidebar-restore-handle"
       aria-label={t('sidebarShow')}
       onClick={handleClick}
@@ -94,16 +133,13 @@ export const SidebarRestoreHandle = memo(function SidebarRestoreHandle({
       onPointerCancel={drag.onPointerCancel}
       onLostPointerCapture={drag.onLostPointerCapture}
       className={cn(
-        'group fixed inset-y-0 z-30 flex w-2.5 cursor-col-resize items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-ring',
-        side === 'left' ? 'left-0' : 'right-0',
+        'absolute top-1/2 z-40 h-16 w-4 -translate-y-1/2 touch-none bg-transparent opacity-0 transition-opacity [-webkit-app-region:no-drag] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring before:pointer-events-none before:absolute before:inset-y-0 before:w-2 before:rounded-md before:bg-sidebar-border',
+        side === 'left'
+          ? 'left-2 cursor-e-resize before:left-0'
+          : 'right-2 cursor-w-resize before:right-0',
         className,
       )}
       {...props}
-    >
-      <span
-        aria-hidden
-        className="h-14 w-1 rounded-full bg-primary/0 transition-colors group-hover:bg-primary/40 group-focus-visible:bg-primary/50"
-      />
-    </button>
+    />
   );
 });

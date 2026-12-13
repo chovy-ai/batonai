@@ -9,6 +9,7 @@ import {
   Globe2,
   ListTree,
   MessagesSquare,
+  TerminalSquare,
 } from '../../icons';
 import { cn } from '../../lib/cn';
 import { PanelTabCloseButton } from '../panel-tab-close-button/panel-tab-close-button';
@@ -25,32 +26,42 @@ export interface RightPanelTabItemProps {
   readonly closeLabel: string;
   readonly onActivate: (surfaceId: string, shiftKey: boolean) => void;
   readonly onClose: (surfaceId: string) => void;
+  readonly onKeepOpen?: (surfaceId: string) => void;
   readonly onContextMenu: (surface: RightPanelSurfaceTab, clientX: number, clientY: number) => void;
   readonly onDropReorder?: (sourceId: string, targetId: string, edge: 'left' | 'right') => void;
+  readonly onDragStart?: (surfaceId: string) => void;
 }
 
 function renderSurfaceIcon(surface: RightPanelSurfaceTab) {
   switch (surface.kind) {
     case 'subtasks':
-      return <ListTree className="size-3" aria-hidden />;
+      return <ListTree className="size-3 shrink-0" aria-hidden />;
     case 'diff':
-      return <FileDiff className="size-3" aria-hidden />;
+      return <FileDiff className="size-3 shrink-0" aria-hidden />;
     case 'files':
-      return <Files className="size-3" aria-hidden />;
+      return <Files className="size-3 shrink-0" aria-hidden />;
     case 'file':
       return surface.path && /\.(tsx?|jsx?|py|go|rs|json|css|html|sh)$/i.test(surface.path) ? (
-        <FileCode className="size-3" aria-hidden />
+        <FileCode className="size-3 shrink-0" aria-hidden />
       ) : (
-        <FileText className="size-3" aria-hidden />
+        <FileText className="size-3 shrink-0" aria-hidden />
       );
     case 'preview':
-      return <Globe2 className="size-3" aria-hidden />;
+      return <Globe2 className="size-3 shrink-0" aria-hidden />;
+    case 'terminal':
+      return <TerminalSquare className="size-3 shrink-0" aria-hidden />;
     case 'thread':
       return surface.threadKind === 'side-chat' ? (
-        <MessagesSquare className="size-3" aria-hidden />
+        <MessagesSquare className="size-3 shrink-0" aria-hidden />
       ) : (
-        <Bot className="size-3" aria-hidden />
+        <Bot className="size-3 shrink-0" aria-hidden />
       );
+  }
+}
+
+function preventMiddleButtonDefault(event: MouseEvent<HTMLButtonElement>) {
+  if (event.button === 1) {
+    event.preventDefault();
   }
 }
 
@@ -63,8 +74,10 @@ export const RightPanelTabItem = memo(function RightPanelTabItem({
   closeLabel,
   onActivate,
   onClose,
+  onKeepOpen,
   onContextMenu,
   onDropReorder,
+  onDragStart,
 }: RightPanelTabItemProps) {
   const tabRef = useRef<HTMLDivElement | null>(null);
   const { dragging, closestEdge } = useRightPanelTabDrag(
@@ -72,10 +85,16 @@ export const RightPanelTabItem = memo(function RightPanelTabItem({
     surface.id,
     dragEnabled,
     onDropReorder,
+    onDragStart,
   );
 
-  const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+  const handleButtonClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     onActivate(surface.id, event.shiftKey);
+  });
+  const handleDoubleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    if (!event.shiftKey && surface.preview) {
+      onKeepOpen?.(surface.id);
+    }
   });
   const handleClose = usePersistCallback(() => onClose(surface.id));
   const handleAuxClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
@@ -87,6 +106,7 @@ export const RightPanelTabItem = memo(function RightPanelTabItem({
   });
   const handleContext = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+    event.stopPropagation();
     onContextMenu(surface, event.clientX, event.clientY);
   });
 
@@ -99,37 +119,41 @@ export const RightPanelTabItem = memo(function RightPanelTabItem({
       data-slot="right-panel-tab"
       data-surface-id={surface.id}
       data-active={active ? 'true' : undefined}
+      data-active-tab={active ? 'true' : 'false'}
       data-selected={selected ? 'true' : undefined}
+      data-selected-tab={selected ? 'true' : undefined}
       className={cn(
-        'group/tab relative inline-flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pl-1.5 pr-2 text-xs transition-colors select-none [-webkit-app-region:no-drag]',
-        selected
-          ? 'bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50'
-          : active
-            ? 'bg-accent text-foreground'
-            : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
-        dragging && 'opacity-50',
+        'group/tab relative isolate inline-flex h-6 max-w-36 shrink-0 cursor-pointer items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs transition-colors select-none [-webkit-app-region:no-drag]',
+        active
+          ? 'bg-accent text-foreground'
+          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+        selected &&
+          'bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20',
+        dragging && 'relative z-10 opacity-50',
       )}
     >
       {closestEdge === 'left' ? (
         <span
           aria-hidden
+          data-drop-edge="left"
           className="pointer-events-none absolute inset-y-0.5 -left-0.5 w-0.5 rounded-full bg-primary"
         />
       ) : null}
       {closestEdge === 'right' ? (
         <span
           aria-hidden
+          data-drop-edge="right"
           className="pointer-events-none absolute inset-y-0.5 -right-0.5 w-0.5 rounded-full bg-primary"
         />
       ) : null}
-      <PanelTabCloseButton label={closeLabel} onClick={handleClose}>
+      <PanelTabCloseButton label={`${closeLabel}: ${surface.title}`} onClick={handleClose}>
         <span className="relative flex size-3 items-center justify-center">
           {renderSurfaceIcon(surface)}
           {showDot ? (
             <span
               aria-hidden
               className={cn(
-                'absolute size-1.5 rounded-full ring-1 ring-background',
+                'absolute rounded-full size-1.5',
                 surface.status === 'dirty'
                   ? '-right-0.5 -bottom-0.5 bg-current'
                   : '-top-0.5 -right-0.5',
@@ -147,12 +171,15 @@ export const RightPanelTabItem = memo(function RightPanelTabItem({
           role="tab"
           data-tab={surface.id}
           aria-selected={active}
-          onClick={handleClick}
+          onClick={handleButtonClick}
+          onDoubleClick={handleDoubleClick}
+          onMouseDown={preventMiddleButtonDefault}
+          onMouseUp={preventMiddleButtonDefault}
           onAuxClick={handleAuxClick}
           onContextMenu={handleContext}
-          className="min-w-0 flex-1 cursor-pointer truncate text-left font-medium outline-none"
+          className="flex min-w-0 flex-1 cursor-pointer items-center text-left outline-none before:absolute before:inset-0 before:-z-10 before:rounded-md focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-ring"
         >
-          {surface.title}
+          <span className={cn('truncate', surface.preview && 'italic')}>{surface.title}</span>
         </button>
       </SharedTooltipTrigger>
     </div>

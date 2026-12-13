@@ -35,6 +35,7 @@ export interface ConversationHeaderLabels
     PanelLayoutControlsLabels {
   readonly untitled: string;
   readonly actions: string;
+  readonly titleActions?: string;
   readonly newInProject?: string;
   readonly openParentConversation?: string;
   readonly emptyTitleWarning?: string;
@@ -52,6 +53,7 @@ export interface ConversationHeaderProps {
   readonly isRunning?: boolean;
   readonly cwd?: string;
   readonly conversationId?: string;
+  readonly pinShortcutLabel?: string;
   readonly detailsOpen: boolean;
   readonly detailsPresentation?: DetailsPanelPresentation;
   readonly detailsPopoverHandle?: ReturnType<typeof PopoverCreateHandle>;
@@ -59,6 +61,7 @@ export interface ConversationHeaderProps {
   readonly showRightPanelControl?: boolean;
   readonly rightPanelOpen: boolean;
   readonly rightPanelMaximized?: boolean;
+  readonly rightPanelAvailable?: boolean;
   readonly leadingSlot?: ReactNode;
   readonly navigatorSlot?: ReactNode;
   readonly labels: ConversationHeaderLabels;

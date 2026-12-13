@@ -1,4 +1,4 @@
-import { type ComponentProps, memo, type ReactNode } from 'react';
+import { type ComponentProps, memo, type ReactNode, useId } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface ThreadDetailsSectionProps
@@ -20,6 +20,9 @@ export const ThreadDetailsSection = memo(function ThreadDetailsSection({
   children,
   ...props
 }: ThreadDetailsSectionProps) {
+  const uniqueSuffix = useId();
+  const resolvedHeadingId = `${headingId}-${uniqueSuffix}`;
+
   return (
     <div
       {...props}
@@ -37,7 +40,7 @@ export const ThreadDetailsSection = memo(function ThreadDetailsSection({
         )}
       >
         <h3
-          id={headingId}
+          id={resolvedHeadingId}
           className="min-w-0 truncate text-2xs font-medium text-muted-foreground select-none"
         >
           {title}

@@ -236,8 +236,8 @@ describe('WorkActivity components', () => {
     buttons.find((btn) => btn.textContent?.includes('Open diff'))?.click();
     expect(onOpenDiff).toHaveBeenCalledWith('src/new.ts');
 
-    buttons.find((btn) => btn.textContent?.includes('Inspect'))?.click();
-    expect(onInspect).toHaveBeenCalledWith('d1');
+    buttons.find((btn) => btn.textContent?.includes('Audit accessibility'))?.click();
+    expect(onNavigate).toHaveBeenCalledWith('d1');
 
     buttons.find((btn) => btn.textContent?.includes('Stop'))?.click();
     expect(onStopBg).toHaveBeenCalled();

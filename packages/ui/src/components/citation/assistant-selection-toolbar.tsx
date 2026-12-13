@@ -41,8 +41,10 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
   onCite,
 }: AssistantSelectionToolbarProps) {
   const [selection, setSelection] = useState<PendingSelection | null>(null);
-  const toolbarRef = useRef<HTMLButtonElement | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const citeButtonRef = useRef<HTMLButtonElement | null>(null);
   const pointerDownRef = useRef(false);
+  const scrollRestoreTimerRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const toolbar = toolbarRef.current;
@@ -62,6 +64,12 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
       return;
     }
 
+    const clearScrollTimer = () => {
+      if (scrollRestoreTimerRef.current !== null) {
+        window.clearTimeout(scrollRestoreTimerRef.current);
+        scrollRestoreTimerRef.current = null;
+      }
+    };
     const evaluate = () => {
       if (!pointerDownRef.current) {
         setSelection(evaluatePendingSelection(viewport));
@@ -71,6 +79,7 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
       if (toolbarRef.current?.contains(event.target as Node)) {
         return;
       }
+      clearScrollTimer();
       pointerDownRef.current = true;
       setSelection(null);
     };
@@ -78,12 +87,19 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
       pointerDownRef.current = false;
       window.requestAnimationFrame(evaluate);
     };
-    const handleScroll = () => setSelection(null);
+    const handleScroll = () => {
+      setSelection(null);
+      clearScrollTimer();
+      scrollRestoreTimerRef.current = window.setTimeout(() => {
+        scrollRestoreTimerRef.current = null;
+        evaluate();
+      }, 120);
+    };
     const handleTabFocus = (event: globalThis.KeyboardEvent) => {
-      const toolbar = toolbarRef.current;
-      if (shouldFocusToolbarOnTab(event, toolbar)) {
+      const action = citeButtonRef.current;
+      if (shouldFocusToolbarOnTab(event, toolbarRef.current, action)) {
         event.preventDefault();
-        toolbar.focus({ preventScroll: true });
+        action.focus({ preventScroll: true });
       }
     };
 
@@ -94,6 +110,7 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
     document.addEventListener('keydown', handleTabFocus, true);
 
     return () => {
+      clearScrollTimer();
       viewport.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       viewport.removeEventListener('scroll', handleScroll);
@@ -102,7 +119,7 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
     };
   }, [viewport]);
 
-  const handlePointerDownButton = usePersistCallback((event: PointerEvent<HTMLButtonElement>) => {
+  const handlePointerDownToolbar = usePersistCallback((event: PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
   });
 
@@ -118,7 +135,7 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
     setSelection(null);
   });
 
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLButtonElement>) => {
+  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLDivElement>) => {
     event.stopPropagation();
     if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -138,22 +155,29 @@ export const AssistantSelectionToolbar = memo(function AssistantSelectionToolbar
   const tooLong = selection.citation.text.length > ASSISTANT_CITATION_MAX_TEXT_LENGTH;
 
   return createPortal(
-    <Button
+    <div
       ref={toolbarRef}
-      type="button"
-      size="xs"
-      variant="glass"
-      disabled={tooLong}
-      aria-label={tooLong ? shortenLabel : citeLabel}
-      className="fixed z-50 max-w-[calc(100vw-1rem)]"
+      role="toolbar"
+      aria-label="Selection actions"
+      data-slot="assistant-selection-toolbar"
+      className="fixed z-50 flex max-w-[calc(100vw-1rem)] flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
       style={toolbarStyle}
-      onPointerDown={handlePointerDownButton}
-      onClick={handleCite}
+      onPointerDown={handlePointerDownToolbar}
       onKeyDown={handleKeyDown}
     >
-      <Quote aria-hidden className="size-3.5" />
-      <span>{tooLong ? shortenLabel : citeLabel}</span>
-    </Button>,
+      <Button
+        ref={citeButtonRef}
+        type="button"
+        size="sm"
+        variant="ghost"
+        disabled={tooLong}
+        aria-label={tooLong ? shortenLabel : citeLabel}
+        onClick={handleCite}
+      >
+        <Quote aria-hidden className="size-3.5" />
+        <span>{tooLong ? shortenLabel : citeLabel}</span>
+      </Button>
+    </div>,
     document.body,
   );
 });

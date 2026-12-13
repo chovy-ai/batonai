@@ -5,28 +5,39 @@ import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
 import { MenuPopup } from '../menu/menu-popup';
 import { MenuSeparator } from '../menu/menu-separator';
-import { MenuSub } from '../menu/menu-sub';
-import { MenuSubPopup } from '../menu/menu-sub-popup';
-import { MenuSubTrigger } from '../menu/menu-sub-trigger';
 import { MenuTrigger } from '../menu/menu-trigger';
+import {
+  type PullRequestAuthorOption,
+  PullRequestFilterAuthorSubmenu,
+} from './pull-request-filter-author-submenu';
+import {
+  PullRequestFilterLabelsSubmenu,
+  type PullRequestLabelOption,
+} from './pull-request-filter-labels-submenu';
 import {
   type PullRequestFilterChoice,
   PullRequestFilterSubmenu,
 } from './pull-request-filter-submenu';
-import { PullRequestLabelCheckboxItem } from './pull-request-label-checkbox-item';
-import type { PullRequestLabelView } from './pull-request-presentation';
 
 export interface PullRequestFilterMenuLabels {
   readonly trigger: string;
   readonly state: string;
   readonly involvement: string;
-  readonly repository: string;
+  readonly project: string;
   readonly author: string;
   readonly labels: string;
   readonly draft: string;
   readonly review: string;
   readonly checks: string;
+  readonly anyone: string;
   readonly anyLabel: string;
+  readonly searchAuthorsPlaceholder: string;
+  readonly noAuthorsFound: string;
+  readonly formatAuthorMergedCount: (count: number) => string;
+  readonly searchLabelsPlaceholder: string;
+  readonly noLabelsFound: string;
+  readonly formatSelectedLabelsCount: (count: number) => string;
+  readonly unavailableSuffix: string;
   readonly clearFilters: string;
 }
 
@@ -40,13 +51,13 @@ export interface PullRequestFilterMenuProps {
   readonly involvementOptions: readonly PullRequestFilterChoice[];
   readonly onInvolvementChange: (value: string) => void;
   readonly repositoryKey: string;
-  readonly repositoryOptions: readonly PullRequestFilterChoice[];
+  readonly projectOptions: readonly PullRequestFilterChoice[];
   readonly onRepositoryChange: (value: string) => void;
   readonly author: string;
-  readonly authorOptions: readonly PullRequestFilterChoice[];
+  readonly authorOptions: readonly PullRequestAuthorOption[];
   readonly onAuthorChange: (value: string) => void;
   readonly selectedLabels: readonly string[];
-  readonly availableLabels: readonly PullRequestLabelView[];
+  readonly availableLabels: readonly PullRequestLabelOption[];
   readonly onToggleLabel: (name: string) => void;
   readonly draft: string;
   readonly draftOptions: readonly PullRequestFilterChoice[];
@@ -70,7 +81,7 @@ export const PullRequestFilterMenu = memo(function PullRequestFilterMenu({
   involvementOptions,
   onInvolvementChange,
   repositoryKey,
-  repositoryOptions,
+  projectOptions,
   onRepositoryChange,
   author,
   authorOptions,
@@ -89,15 +100,13 @@ export const PullRequestFilterMenu = memo(function PullRequestFilterMenu({
   onChecksChange,
   onClearFilters,
 }: PullRequestFilterMenuProps) {
-  const selectedSet = new Set(selectedLabels.map((item) => item.toLowerCase()));
-
   return (
     <Menu>
-      <MenuTrigger render={<Button variant="outline" size="sm" />}>
-        <ListFilter aria-hidden className="size-3.5" />
+      <MenuTrigger render={<Button variant="outline" />}>
+        <ListFilter aria-hidden className="size-4" />
         <span>{labels.trigger}</span>
         {activeCount > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-2xs text-muted-foreground tabular-nums">
+          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
             {activeCount}
           </span>
         ) : null}
@@ -115,43 +124,27 @@ export const PullRequestFilterMenu = memo(function PullRequestFilterMenu({
           options={involvementOptions}
           onChange={onInvolvementChange}
         />
-        {repositoryOptions.length > 2 ? (
-          <PullRequestFilterSubmenu
-            label={labels.repository}
-            value={repositoryKey}
-            options={repositoryOptions}
-            onChange={onRepositoryChange}
-          />
-        ) : null}
         <MenuSeparator />
-        {authorOptions.length > 1 ? (
-          <PullRequestFilterSubmenu
-            label={labels.author}
-            value={author}
-            options={authorOptions}
-            onChange={onAuthorChange}
-          />
-        ) : null}
-        {availableLabels.length > 0 ? (
-          <MenuSub>
-            <MenuSubTrigger>
-              <span className="flex-1">{labels.labels}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {selectedLabels.length === 0 ? labels.anyLabel : String(selectedLabels.length)}
-              </span>
-            </MenuSubTrigger>
-            <MenuSubPopup>
-              {availableLabels.slice(0, 30).map((item) => (
-                <PullRequestLabelCheckboxItem
-                  key={item.name}
-                  label={item}
-                  checked={selectedSet.has(item.name.toLowerCase())}
-                  onToggle={onToggleLabel}
-                />
-              ))}
-            </MenuSubPopup>
-          </MenuSub>
-        ) : null}
+        <PullRequestFilterAuthorSubmenu
+          label={labels.author}
+          value={author}
+          options={authorOptions}
+          anyoneLabel={labels.anyone}
+          searchPlaceholder={labels.searchAuthorsPlaceholder}
+          emptyLabel={labels.noAuthorsFound}
+          formatMergedCount={labels.formatAuthorMergedCount}
+          onChange={onAuthorChange}
+        />
+        <PullRequestFilterLabelsSubmenu
+          label={labels.labels}
+          selectedLabels={selectedLabels}
+          availableLabels={availableLabels}
+          anyLabel={labels.anyLabel}
+          selectedCountText={labels.formatSelectedLabelsCount(selectedLabels.length)}
+          searchPlaceholder={labels.searchLabelsPlaceholder}
+          emptyLabel={labels.noLabelsFound}
+          onToggleLabel={onToggleLabel}
+        />
         <PullRequestFilterSubmenu
           label={labels.draft}
           value={draft}
@@ -170,6 +163,18 @@ export const PullRequestFilterMenu = memo(function PullRequestFilterMenu({
           options={checksOptions}
           onChange={onChecksChange}
         />
+        {projectOptions.length > 1 ? (
+          <>
+            <MenuSeparator />
+            <PullRequestFilterSubmenu
+              label={labels.project}
+              value={repositoryKey}
+              options={projectOptions}
+              unavailableSuffix={labels.unavailableSuffix}
+              onChange={onRepositoryChange}
+            />
+          </>
+        ) : null}
         {activeCount > 0 ? (
           <>
             <MenuSeparator />

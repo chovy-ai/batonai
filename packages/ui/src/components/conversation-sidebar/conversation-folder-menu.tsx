@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ExternalLink, EyeOff, Folder, Pin, PinOff, SquarePen } from '../../icons';
+import { ExternalLink, EyeOff, Folder, Pin, PinOff, Plus } from '../../icons';
 import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
 import { MenuPopup } from '../menu/menu-popup';
@@ -67,7 +67,7 @@ export const ConversationFolderMenu = memo(function ConversationFolderMenu({
       <MenuPopup anchor={anchor} align="start" side="bottom" sideOffset={2}>
         {onAdd ? (
           <MenuItem onClick={handleAdd}>
-            <SquarePen className="size-3.5" />
+            <Plus className="size-3.5" />
             <span>{labels.newInProject}</span>
           </MenuItem>
         ) : null}

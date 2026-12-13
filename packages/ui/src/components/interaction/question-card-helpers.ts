@@ -1,6 +1,7 @@
 export interface QuestionOptionItem {
   readonly label: string;
   readonly description?: string;
+  readonly preview?: string;
 }
 
 export interface QuestionItemView {
@@ -25,6 +26,38 @@ export interface QuestionCardLabels {
 
 const POPUP_SELECTOR =
   '[role="dialog"], [aria-modal="true"], [role="menu"], [role="combobox"], [data-slot$="popup"]';
+
+const COMPOSER_EDITOR_SELECTOR =
+  '[data-slot="composer-editor"], .composer-tiptap, [data-composer-input="true"]';
+
+export function isMacPlatform(): boolean {
+  if (typeof navigator === 'undefined') {
+    return false;
+  }
+  return /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
+}
+
+export function isComposerEditorElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  return Boolean(target.closest(COMPOSER_EDITOR_SELECTOR));
+}
+
+export function resolveComposerShortcutDigit(event: globalThis.KeyboardEvent): number {
+  const mac = isMacPlatform();
+  const hasModifier = mac
+    ? (event.altKey || event.ctrlKey) && !event.metaKey
+    : event.altKey && !event.ctrlKey && !event.metaKey;
+  if (!hasModifier) {
+    return Number.NaN;
+  }
+  const codeMatch = /^Digit([1-9])$/.exec(event.code);
+  if (codeMatch?.[1]) {
+    return Number.parseInt(codeMatch[1], 10);
+  }
+  return Number.parseInt(event.key, 10);
+}
 
 export function shouldIgnoreDigitShortcut(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
