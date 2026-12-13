@@ -90,3 +90,97 @@ func (s *RepoService) ListGitHubRepoMilestones(ctx context.Context, req *connect
 		},
 	}, err), nil
 }
+
+// GetGitHubRepoFileContent fetches one file at a specific Git ref for diff context or large files.
+func (s *RepoService) GetGitHubRepoFileContent(ctx context.Context, req *connect.Request[v1.GetGitHubRepoFileContentRequest]) (*connect.Response[v1.GetGitHubRepoFileContentResponse], error) {
+	msg := req.Msg
+	file, err := s.repos.GetRepoFileContent(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetRef(), msg.GetPath(), int(msg.GetMaxBytes()))
+	return reply.Of(ctx, &v1.GetGitHubRepoFileContentResponse{
+		Data: &v1.GetGitHubRepoFileContentData{
+			File: &v1.GitHubRepoFileContent{
+				Path:      file.Path,
+				Ref:       file.Ref,
+				Content:   file.Content,
+				IsBinary:  file.IsBinary,
+				Truncated: file.Truncated,
+				ByteSize:  file.ByteSize,
+			},
+		},
+	}, err), nil
+}
+
+// ListGitHubRepoBranches lists branches on a GitHub repository.
+func (s *RepoService) ListGitHubRepoBranches(ctx context.Context, req *connect.Request[v1.ListGitHubRepoBranchesRequest]) (*connect.Response[v1.ListGitHubRepoBranchesResponse], error) {
+	msg := req.Msg
+	page, err := s.repos.ListRepoBranches(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetQuery(), msg.GetCursor(), int(msg.GetLimit()))
+	branches := make([]*v1.GitHubBranch, 0, len(page.Branches))
+	for _, b := range page.Branches {
+		branches = append(branches, &v1.GitHubBranch{
+			Name:        b.Name,
+			HeadSha:     b.HeadSHA,
+			IsDefault:   b.IsDefault,
+			IsProtected: b.IsProtected,
+		})
+	}
+	return reply.Of(ctx, &v1.ListGitHubRepoBranchesResponse{
+		Data: &v1.ListGitHubRepoBranchesData{
+			Branches: branches,
+			PageInfo: pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}
+
+// ListGitHubRepoReviewers lists assignable reviewer candidates for a repository or pull request.
+func (s *RepoService) ListGitHubRepoReviewers(ctx context.Context, req *connect.Request[v1.ListGitHubRepoReviewersRequest]) (*connect.Response[v1.ListGitHubRepoReviewersResponse], error) {
+	msg := req.Msg
+	page, err := s.repos.ListRepoReviewers(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), int(msg.GetPrNumber()), msg.GetQuery(), int(msg.GetLimit()))
+	candidates := make([]*v1.GitHubReviewerCandidate, 0, len(page.Candidates))
+	for _, c := range page.Candidates {
+		candidates = append(candidates, &v1.GitHubReviewerCandidate{
+			Kind:             c.Kind,
+			Login:            c.Login,
+			DisplayName:      c.DisplayName,
+			AvatarUrl:        c.AvatarURL,
+			AlreadyRequested: c.AlreadyRequested,
+		})
+	}
+	return reply.Of(ctx, &v1.ListGitHubRepoReviewersResponse{
+		Data: &v1.ListGitHubRepoReviewersData{
+			Candidates: candidates,
+			PageInfo:   pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}
+
+// ListGitHubRepoMentionables lists mentionable users on a GitHub repository.
+func (s *RepoService) ListGitHubRepoMentionables(ctx context.Context, req *connect.Request[v1.ListGitHubRepoMentionablesRequest]) (*connect.Response[v1.ListGitHubRepoMentionablesResponse], error) {
+	msg := req.Msg
+	page, err := s.repos.ListRepoMentionables(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetQuery(), int(msg.GetLimit()))
+	return reply.Of(ctx, &v1.ListGitHubRepoMentionablesResponse{
+		Data: &v1.ListGitHubRepoMentionablesData{
+			Users:    usersToProto(page.Users),
+			PageInfo: pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}
+
+// SearchGitHubRepoReferences searches issues and pull requests in a repository for `#` completion.
+func (s *RepoService) SearchGitHubRepoReferences(ctx context.Context, req *connect.Request[v1.SearchGitHubRepoReferencesRequest]) (*connect.Response[v1.SearchGitHubRepoReferencesResponse], error) {
+	msg := req.Msg
+	page, err := s.repos.SearchRepoReferences(ctx, repoRefFromProto(msg.GetRepo()), accountSelectorFromLogin(msg.GetAccountLogin()), msg.GetQuery(), int(msg.GetLimit()))
+	candidates := make([]*v1.GitHubReferenceCandidate, 0, len(page.Candidates))
+	for _, c := range page.Candidates {
+		candidates = append(candidates, &v1.GitHubReferenceCandidate{
+			Kind:   c.Kind,
+			Number: clampInt32(c.Number),
+			Title:  c.Title,
+			Status: c.Status,
+		})
+	}
+	return reply.Of(ctx, &v1.SearchGitHubRepoReferencesResponse{
+		Data: &v1.SearchGitHubRepoReferencesData{
+			Candidates: candidates,
+			PageInfo:   pageInfoToProto(page.PageInfo),
+		},
+	}, err), nil
+}

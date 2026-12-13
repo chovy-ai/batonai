@@ -16,7 +16,10 @@ import {
   type GitHubPullRequestCommitPage,
   type GitHubPullRequestDiff,
   type GitHubPullRequestFilePage,
+  type GitHubPullRequestFileViewedState,
+  type GitHubPullRequestFileViewedUpdate,
   type GitHubPullRequestPage,
+  type GitHubPullRequestViewedFilesPage,
   type GitHubReview,
   type GitHubReviewPage,
   type GitHubReviewThread,
@@ -35,6 +38,7 @@ import {
 import {
   mapCheckRun,
   mapComment,
+  mapFileViewedState,
   mapGitHubLabel,
   mapGitHubPageInfo,
   mapPullRequest,
@@ -81,6 +85,8 @@ export class GithubPullRequestDataService
         sort: input?.sort ?? 'updated',
         direction: input?.direction ?? 'desc',
         page: toPageInput(input?.page),
+        includeStats: input?.includeStats ?? false,
+        cursor: input?.cursor ?? '',
       },
       { signal, timeoutMs: REQUEST_TIMEOUT_MS },
     );
@@ -433,6 +439,8 @@ export class GithubPullRequestDataService
           line: comment.line,
           side: comment.side,
           body: comment.body,
+          startLine: comment.startLine ?? 0,
+          startSide: comment.startSide ?? '',
         })),
       },
       { signal, timeoutMs: REQUEST_TIMEOUT_MS },
@@ -501,5 +509,55 @@ export class GithubPullRequestDataService
       { signal, timeoutMs: REQUEST_TIMEOUT_MS },
     );
     return mapReviewThread(data?.thread);
+  }
+
+  async listViewedFiles(
+    ref: PullRequestRef,
+    cursor?: string,
+    limit?: number,
+    signal?: AbortSignal,
+  ): Promise<GitHubPullRequestViewedFilesPage> {
+    const client = await this.transport.createClient(GitHubPullRequestService);
+    const data = await client.listGitHubPRViewedFiles(
+      {
+        repo: ref.repo,
+        accountLogin: '',
+        number: ref.number,
+        cursor: cursor ?? '',
+        limit: limit ?? 100,
+      },
+      { signal, timeoutMs: REQUEST_TIMEOUT_MS },
+    );
+    if (!data) {
+      throw new GithubPullRequestDataError('invalid-response', 'Missing viewed files payload');
+    }
+    return {
+      files: data.files.map(mapFileViewedState),
+      pageInfo: mapGitHubPageInfo(data.pageInfo),
+    };
+  }
+
+  async setFilesViewed(
+    ref: PullRequestRef,
+    updates: readonly GitHubPullRequestFileViewedUpdate[],
+    signal?: AbortSignal,
+  ): Promise<readonly GitHubPullRequestFileViewedState[]> {
+    const client = await this.transport.createClient(GitHubPullRequestService);
+    const data = await client.setGitHubPRFilesViewed(
+      {
+        repo: ref.repo,
+        accountLogin: '',
+        number: ref.number,
+        updates: updates.map((u) => ({ path: u.path, viewed: u.viewed })),
+      },
+      { signal, timeoutMs: REQUEST_TIMEOUT_MS },
+    );
+    if (!data) {
+      throw new GithubPullRequestDataError(
+        'invalid-response',
+        'Missing viewed files update payload',
+      );
+    }
+    return data.files.map(mapFileViewedState);
   }
 }

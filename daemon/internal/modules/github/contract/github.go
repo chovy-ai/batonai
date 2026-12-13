@@ -37,6 +37,16 @@ var (
 	ErrIssueNotFound = errs.New(211008, "github_issue_not_found", "GitHub issue not found")
 	// ErrPermissionDenied reports that the authenticated GitHub account lacks permission for the operation.
 	ErrPermissionDenied = errs.New(211009, "github_permission_denied", "GitHub permission denied for requested operation")
+	// ErrFileNotFound reports that the target repository file was not found at the requested ref.
+	ErrFileNotFound = errs.New(211010, "github_file_not_found", "GitHub repository file not found")
+	// ErrCommentNotFound reports that a pull request review comment could not be found.
+	ErrCommentNotFound = errs.New(211011, "github_comment_not_found", "GitHub comment not found")
+	// ErrBranchNotDeletable reports that a pull request head branch cannot be deleted safely.
+	ErrBranchNotDeletable = errs.New(211012, "github_branch_not_deletable", "GitHub branch cannot be deleted")
+	// ErrBranchHeadMoved reports that a branch tip moved past the caller's expected commit SHA.
+	ErrBranchHeadMoved = errs.New(211013, "github_branch_head_moved", "GitHub branch head commit SHA has moved")
+	// ErrFeatureUnsupported reports that the target GitHub host does not support the requested operation.
+	ErrFeatureUnsupported = errs.New(211014, "github_feature_unsupported", "GitHub host does not support this operation")
 )
 
 // Type aliases re-exporting infra/github domain types so callers depend only on modules/github/contract.
@@ -63,6 +73,10 @@ type (
 	IssueStatus = infragh.IssueStatus
 	// IssueStatusReason aliases infragh.IssueStatusReason.
 	IssueStatusReason = infragh.IssueStatusReason
+	// ReactionContent aliases infragh.ReactionContent.
+	ReactionContent = infragh.ReactionContent
+	// FileViewedState aliases infragh.FileViewedState.
+	FileViewedState = infragh.FileViewedState
 
 	// RepoRef aliases infragh.RepoRef.
 	RepoRef = infragh.RepoRef
@@ -156,6 +170,38 @@ type (
 	CreateIssueInput = infragh.CreateIssueInput
 	// UpdateIssuePatch aliases infragh.UpdateIssuePatch.
 	UpdateIssuePatch = infragh.UpdateIssuePatch
+	// ReactionGroup aliases infragh.ReactionGroup.
+	ReactionGroup = infragh.ReactionGroup
+	// RepoFileContent aliases infragh.RepoFileContent.
+	RepoFileContent = infragh.RepoFileContent
+	// Branch aliases infragh.Branch.
+	Branch = infragh.Branch
+	// BranchPage aliases infragh.BranchPage.
+	BranchPage = infragh.BranchPage
+	// ReviewerCandidate aliases infragh.ReviewerCandidate.
+	ReviewerCandidate = infragh.ReviewerCandidate
+	// ReviewerCandidatePage aliases infragh.ReviewerCandidatePage.
+	ReviewerCandidatePage = infragh.ReviewerCandidatePage
+	// UserPage aliases infragh.UserPage.
+	UserPage = infragh.UserPage
+	// ReferenceCandidate aliases infragh.ReferenceCandidate.
+	ReferenceCandidate = infragh.ReferenceCandidate
+	// ReferenceCandidatePage aliases infragh.ReferenceCandidatePage.
+	ReferenceCandidatePage = infragh.ReferenceCandidatePage
+	// SearchPRInput aliases infragh.SearchPRInput.
+	SearchPRInput = infragh.SearchPRInput
+	// PRFileViewedState aliases infragh.PRFileViewedState.
+	PRFileViewedState = infragh.PRFileViewedState
+	// PRViewedFilesPage aliases infragh.PRViewedFilesPage.
+	PRViewedFilesPage = infragh.PRViewedFilesPage
+	// PRFileViewedUpdate aliases infragh.PRFileViewedUpdate.
+	PRFileViewedUpdate = infragh.PRFileViewedUpdate
+	// PRTimelineItem aliases infragh.PRTimelineItem.
+	PRTimelineItem = infragh.PRTimelineItem
+	// PRTimelinePage aliases infragh.PRTimelinePage.
+	PRTimelinePage = infragh.PRTimelinePage
+	// DeleteBranchResult aliases infragh.DeleteBranchResult.
+	DeleteBranchResult = infragh.DeleteBranchResult
 )
 
 // Re-exported enum constants.
@@ -210,6 +256,19 @@ const (
 
 	IssueStatusReasonCompleted  = infragh.IssueStatusReasonCompleted
 	IssueStatusReasonNotPlanned = infragh.IssueStatusReasonNotPlanned
+
+	ReactionThumbsUp   = infragh.ReactionThumbsUp
+	ReactionThumbsDown = infragh.ReactionThumbsDown
+	ReactionLaugh      = infragh.ReactionLaugh
+	ReactionHooray     = infragh.ReactionHooray
+	ReactionConfused   = infragh.ReactionConfused
+	ReactionHeart      = infragh.ReactionHeart
+	ReactionRocket     = infragh.ReactionRocket
+	ReactionEyes       = infragh.ReactionEyes
+
+	FileViewedStateViewed    = infragh.FileViewedStateViewed
+	FileViewedStateUnviewed  = infragh.FileViewedStateUnviewed
+	FileViewedStateDismissed = infragh.FileViewedStateDismissed
 )
 
 // RemoteCandidate describes one Git remote parsed into a GitHub repository reference.
@@ -259,11 +318,17 @@ type RepoService interface {
 	GetRepo(ctx context.Context, ref RepoRef, acct AccountSelector) (Repo, error)
 	ListRepoLabels(ctx context.Context, ref RepoRef, acct AccountSelector, page PageInput) (LabelPage, error)
 	ListRepoMilestones(ctx context.Context, ref RepoRef, acct AccountSelector, status string, page PageInput) (MilestonePage, error)
+	GetRepoFileContent(ctx context.Context, ref RepoRef, acct AccountSelector, gitRef, path string, maxBytes int) (RepoFileContent, error)
+	ListRepoBranches(ctx context.Context, ref RepoRef, acct AccountSelector, query, cursor string, limit int) (BranchPage, error)
+	ListRepoReviewers(ctx context.Context, ref RepoRef, acct AccountSelector, prNumber int, query string, limit int) (ReviewerCandidatePage, error)
+	ListRepoMentionables(ctx context.Context, ref RepoRef, acct AccountSelector, query string, limit int) (UserPage, error)
+	SearchRepoReferences(ctx context.Context, ref RepoRef, acct AccountSelector, query string, limit int) (ReferenceCandidatePage, error)
 }
 
 // PullRequestService exposes validated pull request read and write operations.
 type PullRequestService interface {
 	ListPullRequests(ctx context.Context, ref RepoRef, acct AccountSelector, filter *ListPRFilter) (PullRequestPage, error)
+	SearchPullRequests(ctx context.Context, acct AccountSelector, input *SearchPRInput) (PullRequestPage, error)
 	FindPullRequestByBranch(ctx context.Context, ref RepoRef, acct AccountSelector, input FindPRByBranchInput) (FindPRByBranchResult, error)
 	GetPullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, number int) (PullRequest, error)
 	ListPRCommits(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (PRCommitPage, error)
@@ -274,6 +339,8 @@ type PullRequestService interface {
 	ListPRReviews(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (PRReviewPage, error)
 	ListPRThreads(ctx context.Context, ref RepoRef, acct AccountSelector, number int, cursor string, limit int) (PRThreadPage, error)
 	ListPRComments(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (CommentPage, error)
+	ListPRViewedFiles(ctx context.Context, ref RepoRef, acct AccountSelector, number int, cursor string, limit int) (PRViewedFilesPage, error)
+	ListPRTimeline(ctx context.Context, ref RepoRef, acct AccountSelector, number int, cursor string, limit int) (PRTimelinePage, error)
 
 	CreatePullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, input *CreatePRInput) (PullRequest, error)
 	UpdatePullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, number int, patch UpdatePRPatch) (PullRequest, error)
@@ -289,6 +356,13 @@ type PullRequestService interface {
 	DeletePRComment(ctx context.Context, ref RepoRef, acct AccountSelector, commentID int64) error
 	ReplyPRReviewThread(ctx context.Context, ref RepoRef, acct AccountSelector, number int, threadNativeRef, body string) (PRThreadComment, error)
 	SetPRReviewThreadResolved(ctx context.Context, ref RepoRef, acct AccountSelector, threadNativeRef string, resolved bool) (PRThread, error)
+	UpdatePRReviewComment(ctx context.Context, ref RepoRef, acct AccountSelector, commentNativeRef, body string) (PRThreadComment, error)
+	DeletePRReviewComment(ctx context.Context, ref RepoRef, acct AccountSelector, commentNativeRef string) error
+	SetPRFilesViewed(ctx context.Context, ref RepoRef, acct AccountSelector, number int, updates []PRFileViewedUpdate) ([]PRFileViewedState, error)
+	AddReaction(ctx context.Context, ref RepoRef, acct AccountSelector, subjectNativeRef string, content ReactionContent) (ReactionGroup, error)
+	RemoveReaction(ctx context.Context, ref RepoRef, acct AccountSelector, subjectNativeRef string, content ReactionContent) (ReactionGroup, error)
+	DeletePRBranch(ctx context.Context, ref RepoRef, acct AccountSelector, number int, expectedHeadSHA string) (DeleteBranchResult, error)
+	RevertPullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, number int) (PullRequest, error)
 	RerunPRChecks(ctx context.Context, ref RepoRef, acct AccountSelector, input RerunChecksInput) error
 }
 

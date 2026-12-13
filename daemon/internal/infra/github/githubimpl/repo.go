@@ -1,15 +1,19 @@
 package githubimpl
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github"
 )
+
+const acceptRaw = "application/vnd.github.raw+json"
 
 func repoPath(ref github.RepoRef, suffix string) string {
 	return fmt.Sprintf("/repos/%s/%s%s", url.PathEscape(ref.Owner), url.PathEscape(ref.Repo), suffix)
@@ -65,6 +69,42 @@ func (s *Service) ListRepoMilestones(ctx context.Context, ref github.RepoRef, ac
 	}, nil
 }
 
+// GetRepoFileContent fetches UTF-8 file content at a specific commit SHA or branch ref.
+func (s *Service) GetRepoFileContent(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, gitRef, filePath string, maxBytes int) (github.RepoFileContent, error) {
+	if maxBytes <= 0 {
+		maxBytes = defaultMaxFileContentBytes
+	}
+	if maxBytes > maxFileContentBytes {
+		maxBytes = maxFileContentBytes
+	}
+	cleanPath := strings.TrimPrefix(strings.TrimSpace(filePath), "/")
+	q := url.Values{}
+	if trimmedRef := strings.TrimSpace(gitRef); trimmedRef != "" {
+		q.Set("ref", trimmedRef)
+	}
+	endpointPath := repoPath(ref, "/contents/"+escapeBranchPath(cleanPath))
+	if len(q) > 0 {
+		endpointPath += "?" + q.Encode()
+	}
+	data, truncated, err := s.doRawDownload(ctx, s.httpClient, ref.Host, acct, endpointPath, acceptRaw, maxBytes, false)
+	if err != nil {
+		return github.RepoFileContent{}, err
+	}
+	isBinary := bytes.IndexByte(data, 0) >= 0 || !utf8.Valid(data)
+	content := ""
+	if !isBinary {
+		content = string(data)
+	}
+	return github.RepoFileContent{
+		Path:      cleanPath,
+		Ref:       strings.TrimSpace(gitRef),
+		Content:   content,
+		IsBinary:  isBinary,
+		Truncated: truncated,
+		ByteSize:  int64(len(data)),
+	}, nil
+}
+
 type restUser struct {
 	Login     string `json:"login"`
 	AvatarURL string `json:"avatar_url"`
@@ -87,15 +127,19 @@ type restMilestone struct {
 }
 
 type restRepo struct {
-	NodeID        string `json:"node_id"`
-	Name          string `json:"name"`
-	FullName      string `json:"full_name"`
-	HTMLURL       string `json:"html_url"`
-	Description   string `json:"description"`
-	DefaultBranch string `json:"default_branch"`
-	Private       bool   `json:"private"`
-	Archived      bool   `json:"archived"`
-	Owner         struct {
+	NodeID           string `json:"node_id"`
+	Name             string `json:"name"`
+	FullName         string `json:"full_name"`
+	HTMLURL          string `json:"html_url"`
+	Description      string `json:"description"`
+	DefaultBranch    string `json:"default_branch"`
+	Private          bool   `json:"private"`
+	Archived         bool   `json:"archived"`
+	AllowMergeCommit bool   `json:"allow_merge_commit"`
+	AllowSquashMerge bool   `json:"allow_squash_merge"`
+	AllowRebaseMerge bool   `json:"allow_rebase_merge"`
+	AllowAutoMerge   bool   `json:"allow_auto_merge"`
+	Owner            struct {
 		Login string `json:"login"`
 	} `json:"owner"`
 	Permissions struct {
@@ -148,24 +192,47 @@ func mapRESTMilestone(m *restMilestone) github.Milestone {
 }
 
 func mapRESTRepo(host string, r *restRepo) github.Repo {
+	perms := github.RepoPermissions{
+		Admin:    r.Permissions.Admin,
+		Maintain: r.Permissions.Maintain,
+		Push:     r.Permissions.Push,
+		Triage:   r.Permissions.Triage,
+		Pull:     r.Permissions.Pull,
+	}
 	return github.Repo{
-		Host:          host,
-		Owner:         r.Owner.Login,
-		Name:          r.Name,
-		FullName:      r.FullName,
-		NativeRef:     r.NodeID,
-		HTMLURL:       r.HTMLURL,
-		Description:   r.Description,
-		DefaultBranch: r.DefaultBranch,
-		IsPrivate:     r.Private,
-		IsArchived:    r.Archived,
-		Permissions: github.RepoPermissions{
-			Admin:    r.Permissions.Admin,
-			Maintain: r.Permissions.Maintain,
-			Push:     r.Permissions.Push,
-			Triage:   r.Permissions.Triage,
-			Pull:     r.Permissions.Pull,
-		},
+		Host:               host,
+		Owner:              r.Owner.Login,
+		Name:               r.Name,
+		FullName:           r.FullName,
+		NativeRef:          r.NodeID,
+		HTMLURL:            r.HTMLURL,
+		Description:        r.Description,
+		DefaultBranch:      r.DefaultBranch,
+		IsPrivate:          r.Private,
+		IsArchived:         r.Archived,
+		Permissions:        perms,
+		MergeCommitAllowed: r.AllowMergeCommit,
+		SquashMergeAllowed: r.AllowSquashMerge,
+		RebaseMergeAllowed: r.AllowRebaseMerge,
+		AutoMergeAllowed:   r.AllowAutoMerge,
+		ViewerPermission:   viewerPermissionFromPerms(perms),
+	}
+}
+
+func viewerPermissionFromPerms(p github.RepoPermissions) string {
+	switch {
+	case p.Admin:
+		return "admin"
+	case p.Maintain:
+		return "maintain"
+	case p.Push:
+		return "write"
+	case p.Triage:
+		return "triage"
+	case p.Pull:
+		return "read"
+	default:
+		return ""
 	}
 }
 

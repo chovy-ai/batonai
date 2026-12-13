@@ -129,6 +129,31 @@ const (
 	IssueStatusReasonNotPlanned IssueStatusReason = "not_planned"
 )
 
+// ReactionContent identifies one supported GitHub reaction emoji.
+type ReactionContent string
+
+// GitHub reaction content values.
+const (
+	ReactionThumbsUp   ReactionContent = "thumbs_up"
+	ReactionThumbsDown ReactionContent = "thumbs_down"
+	ReactionLaugh      ReactionContent = "laugh"
+	ReactionHooray     ReactionContent = "hooray"
+	ReactionConfused   ReactionContent = "confused"
+	ReactionHeart      ReactionContent = "heart"
+	ReactionRocket     ReactionContent = "rocket"
+	ReactionEyes       ReactionContent = "eyes"
+)
+
+// FileViewedState describes whether the authenticated viewer has marked a PR file as viewed.
+type FileViewedState string
+
+// PR file viewed state values.
+const (
+	FileViewedStateViewed    FileViewedState = "viewed"
+	FileViewedStateUnviewed  FileViewedState = "unviewed"
+	FileViewedStateDismissed FileViewedState = "dismissed"
+)
+
 var (
 	// ErrGHNotInstalled reports that the gh CLI binary cannot be located in PATH.
 	ErrGHNotInstalled = errs.New(210001, "gh_not_installed", "gh CLI is not installed")
@@ -226,7 +251,16 @@ type User struct {
 	Login     string `json:"login"`
 	AvatarURL string `json:"avatar_url,omitempty"`
 	HTMLURL   string `json:"html_url,omitempty"`
+	Name      string `json:"name,omitempty"`
 	Type      string `json:"type,omitempty"`
+}
+
+// ReactionGroup summarizes reactions of one emoji type on a GitHub subject.
+type ReactionGroup struct {
+	Content          ReactionContent `json:"content"`
+	TotalCount       int             `json:"total_count"`
+	ViewerHasReacted bool            `json:"viewer_has_reacted"`
+	SampleLogins     []string        `json:"sample_logins,omitempty"`
 }
 
 // Label describes a GitHub repository label.
@@ -256,17 +290,81 @@ type RepoPermissions struct {
 
 // Repo holds metadata for one GitHub repository.
 type Repo struct {
-	Host          string          `json:"host"`
-	Owner         string          `json:"owner"`
-	Name          string          `json:"name"`
-	FullName      string          `json:"full_name"`
-	NativeRef     string          `json:"native_ref"`
-	HTMLURL       string          `json:"html_url"`
-	Description   string          `json:"description,omitempty"`
-	DefaultBranch string          `json:"default_branch"`
-	IsPrivate     bool            `json:"is_private"`
-	IsArchived    bool            `json:"is_archived"`
-	Permissions   RepoPermissions `json:"permissions"`
+	Host               string          `json:"host"`
+	Owner              string          `json:"owner"`
+	Name               string          `json:"name"`
+	FullName           string          `json:"full_name"`
+	NativeRef          string          `json:"native_ref"`
+	HTMLURL            string          `json:"html_url"`
+	Description        string          `json:"description,omitempty"`
+	DefaultBranch      string          `json:"default_branch"`
+	IsPrivate          bool            `json:"is_private"`
+	IsArchived         bool            `json:"is_archived"`
+	Permissions        RepoPermissions `json:"permissions"`
+	MergeCommitAllowed bool            `json:"merge_commit_allowed"`
+	SquashMergeAllowed bool            `json:"squash_merge_allowed"`
+	RebaseMergeAllowed bool            `json:"rebase_merge_allowed"`
+	AutoMergeAllowed   bool            `json:"auto_merge_allowed"`
+	ViewerPermission   string          `json:"viewer_permission,omitempty"`
+}
+
+// RepoFileContent holds text metadata for one repository file at a specific ref.
+type RepoFileContent struct {
+	Path      string `json:"path"`
+	Ref       string `json:"ref"`
+	Content   string `json:"content"`
+	IsBinary  bool   `json:"is_binary"`
+	Truncated bool   `json:"truncated"`
+	ByteSize  int64  `json:"byte_size"`
+}
+
+// Branch describes one Git branch on a GitHub repository.
+type Branch struct {
+	Name        string `json:"name"`
+	HeadSHA     string `json:"head_sha"`
+	IsDefault   bool   `json:"is_default"`
+	IsProtected bool   `json:"is_protected"`
+}
+
+// BranchPage is a page of repository branches.
+type BranchPage struct {
+	Branches []Branch `json:"branches"`
+	PageInfo PageInfo `json:"page_info"`
+}
+
+// ReviewerCandidate describes one user, bot, or team that can be requested to review a PR.
+type ReviewerCandidate struct {
+	Kind             string `json:"kind"` // "user", "bot", "team"
+	Login            string `json:"login"`
+	DisplayName      string `json:"display_name,omitempty"`
+	AvatarURL        string `json:"avatar_url,omitempty"`
+	AlreadyRequested bool   `json:"already_requested"`
+}
+
+// ReviewerCandidatePage is a page of reviewer candidates.
+type ReviewerCandidatePage struct {
+	Candidates []ReviewerCandidate `json:"candidates"`
+	PageInfo   PageInfo            `json:"page_info"`
+}
+
+// UserPage is a page of GitHub users.
+type UserPage struct {
+	Users    []User   `json:"users"`
+	PageInfo PageInfo `json:"page_info"`
+}
+
+// ReferenceCandidate describes one issue or pull request matching a `#` reference search.
+type ReferenceCandidate struct {
+	Kind   string `json:"kind"` // "issue", "pull_request"
+	Number int    `json:"number"`
+	Title  string `json:"title"`
+	Status string `json:"status"` // "open", "closed", "merged"
+}
+
+// ReferenceCandidatePage is a page of `#` reference candidates.
+type ReferenceCandidatePage struct {
+	Candidates []ReferenceCandidate `json:"candidates"`
+	PageInfo   PageInfo             `json:"page_info"`
 }
 
 // PageInput specifies REST page-number pagination.
@@ -297,47 +395,76 @@ type MilestonePage struct {
 
 // PullRequest holds aggregated state for one GitHub pull request.
 type PullRequest struct {
-	Host                  string       `json:"host"`
-	Owner                 string       `json:"owner"`
-	Repo                  string       `json:"repo"`
-	Number                int          `json:"number"`
-	NativeRef             string       `json:"native_ref"`
-	HTMLURL               string       `json:"html_url"`
-	Title                 string       `json:"title"`
-	Body                  string       `json:"body"`
-	Author                User         `json:"author"`
-	Status                PRStatus     `json:"status"`
-	IsDraft               bool         `json:"is_draft"`
-	BaseBranch            string       `json:"base_branch"`
-	HeadBranch            string       `json:"head_branch"`
-	HeadSHA               string       `json:"head_sha"`
-	Additions             int          `json:"additions"`
-	Deletions             int          `json:"deletions"`
-	ChangedFiles          int          `json:"changed_files"`
-	Mergeability          Mergeability `json:"mergeability"`
-	MergeStateStatus      string       `json:"merge_state_status,omitempty"`
-	AutoMergeMethod       MergeMethod  `json:"auto_merge_method,omitempty"`
-	ChecksStatus          ChecksStatus `json:"checks_status"`
-	ReviewStatus          ReviewStatus `json:"review_status"`
-	UnresolvedThreadCount int          `json:"unresolved_thread_count"`
-	CommentCount          int          `json:"comment_count"`
-	Labels                []Label      `json:"labels,omitempty"`
-	Assignees             []User       `json:"assignees,omitempty"`
-	RequestedReviewers    []User       `json:"requested_reviewers,omitempty"`
-	MergedAt              *time.Time   `json:"merged_at,omitempty"`
-	ClosedAt              *time.Time   `json:"closed_at,omitempty"`
-	CreatedAt             time.Time    `json:"created_at"`
-	UpdatedAt             time.Time    `json:"updated_at"`
+	Host                  string          `json:"host"`
+	Owner                 string          `json:"owner"`
+	Repo                  string          `json:"repo"`
+	Number                int             `json:"number"`
+	NativeRef             string          `json:"native_ref"`
+	HTMLURL               string          `json:"html_url"`
+	Title                 string          `json:"title"`
+	Body                  string          `json:"body"`
+	Author                User            `json:"author"`
+	Status                PRStatus        `json:"status"`
+	IsDraft               bool            `json:"is_draft"`
+	BaseBranch            string          `json:"base_branch"`
+	HeadBranch            string          `json:"head_branch"`
+	HeadSHA               string          `json:"head_sha"`
+	Additions             int             `json:"additions"`
+	Deletions             int             `json:"deletions"`
+	ChangedFiles          int             `json:"changed_files"`
+	Mergeability          Mergeability    `json:"mergeability"`
+	MergeStateStatus      string          `json:"merge_state_status,omitempty"`
+	AutoMergeMethod       MergeMethod     `json:"auto_merge_method,omitempty"`
+	ChecksStatus          ChecksStatus    `json:"checks_status"`
+	ReviewStatus          ReviewStatus    `json:"review_status"`
+	UnresolvedThreadCount int             `json:"unresolved_thread_count"`
+	CommentCount          int             `json:"comment_count"`
+	Labels                []Label         `json:"labels,omitempty"`
+	Assignees             []User          `json:"assignees,omitempty"`
+	RequestedReviewers    []User          `json:"requested_reviewers,omitempty"`
+	MergedAt              *time.Time      `json:"merged_at,omitempty"`
+	ClosedAt              *time.Time      `json:"closed_at,omitempty"`
+	CreatedAt             time.Time       `json:"created_at"`
+	UpdatedAt             time.Time       `json:"updated_at"`
+	ViewerCanUpdate       bool            `json:"viewer_can_update"`
+	ViewerDidAuthor       bool            `json:"viewer_did_author"`
+	ViewerCanUpdateBranch bool            `json:"viewer_can_update_branch"`
+	BehindBy              int             `json:"behind_by"`
+	HeadBranchDeletable   bool            `json:"head_branch_deletable"`
+	IsCrossRepository     bool            `json:"is_cross_repository"`
+	HeadRepoOwner         string          `json:"head_repo_owner,omitempty"`
+	MergedBy              *User           `json:"merged_by,omitempty"`
+	ReactionGroups        []ReactionGroup `json:"reaction_groups,omitempty"`
 }
 
 // ListPRFilter selects pull requests to list.
 type ListPRFilter struct {
-	Status     string // "open", "closed", "all"
-	HeadBranch string // optional "owner:branch" or "branch"
-	BaseBranch string
-	Sort       string // "created", "updated", "popularity", "long-running"
-	Direction  string // "asc", "desc"
-	Page       PageInput
+	Status       string // "open", "closed", "all"
+	HeadBranch   string // optional "owner:branch" or "branch"
+	BaseBranch   string
+	Sort         string // "created", "updated", "popularity", "long-running"
+	Direction    string // "asc", "desc"
+	Page         PageInput
+	IncludeStats bool
+	Cursor       string
+}
+
+// SearchPRInput configures cross-repository or account-scoped pull request search.
+type SearchPRInput struct {
+	Host         string
+	Repos        []RepoRef
+	Status       string // "open", "closed", "merged", "all"
+	Involvement  string // "", "all", "authored", "review_requested", "involved"
+	Author       string
+	Labels       []string
+	ReviewStatus string
+	Draft        string // "", "all", "draft", "ready"
+	Query        string
+	Sort         string // "updated", "created"
+	Direction    string // "desc", "asc"
+	IncludeStats bool
+	Cursor       string
+	Limit        int
 }
 
 // PullRequestPage is a page of pull requests.
@@ -387,17 +514,20 @@ type PRDiff struct {
 
 // CheckRun represents one GitHub Check Run or Commit Status item.
 type CheckRun struct {
-	Kind         CheckKind  `json:"kind"`
-	NativeRef    string     `json:"native_ref"`
-	JobID        int64      `json:"job_id,omitempty"`
-	CheckSuiteID int64      `json:"check_suite_id,omitempty"`
-	Name         string     `json:"name"`
-	WorkflowName string     `json:"workflow_name,omitempty"`
-	Status       string     `json:"status"`
-	Conclusion   string     `json:"conclusion,omitempty"`
-	DetailsURL   string     `json:"details_url,omitempty"`
-	StartedAt    *time.Time `json:"started_at,omitempty"`
-	CompletedAt  *time.Time `json:"completed_at,omitempty"`
+	Kind          CheckKind  `json:"kind"`
+	NativeRef     string     `json:"native_ref"`
+	JobID         int64      `json:"job_id,omitempty"`
+	CheckSuiteID  int64      `json:"check_suite_id,omitempty"`
+	WorkflowRunID int64      `json:"workflow_run_id,omitempty"`
+	Name          string     `json:"name"`
+	WorkflowName  string     `json:"workflow_name,omitempty"`
+	Status        string     `json:"status"`
+	Conclusion    string     `json:"conclusion,omitempty"`
+	DetailsURL    string     `json:"details_url,omitempty"`
+	Description   string     `json:"description,omitempty"`
+	IsRequired    bool       `json:"is_required"`
+	StartedAt     *time.Time `json:"started_at,omitempty"`
+	CompletedAt   *time.Time `json:"completed_at,omitempty"`
 }
 
 // PRChecksSummary aggregates all check items for a commit SHA.
@@ -416,14 +546,16 @@ type CheckJobLog struct {
 
 // PRReview describes one pull request review.
 type PRReview struct {
-	NativeRef   string         `json:"native_ref"`
-	ID          int64          `json:"id"`
-	Author      User           `json:"author"`
-	Decision    ReviewDecision `json:"decision"`
-	Body        string         `json:"body"`
-	CommitSHA   string         `json:"commit_sha,omitempty"`
-	HTMLURL     string         `json:"html_url,omitempty"`
-	SubmittedAt *time.Time     `json:"submitted_at,omitempty"`
+	NativeRef      string          `json:"native_ref"`
+	ID             int64           `json:"id"`
+	Author         User            `json:"author"`
+	Decision       ReviewDecision  `json:"decision"`
+	Body           string          `json:"body"`
+	CommitSHA      string          `json:"commit_sha,omitempty"`
+	HTMLURL        string          `json:"html_url,omitempty"`
+	SubmittedAt    *time.Time      `json:"submitted_at,omitempty"`
+	IsMinimized    bool            `json:"is_minimized"`
+	ReactionGroups []ReactionGroup `json:"reaction_groups,omitempty"`
 }
 
 // PRReviewPage is a page of pull request reviews.
@@ -434,24 +566,32 @@ type PRReviewPage struct {
 
 // PRThreadComment describes one inline comment inside a review thread.
 type PRThreadComment struct {
-	NativeRef string    `json:"native_ref"`
-	ID        int64     `json:"id,omitempty"`
-	Author    User      `json:"author"`
-	Body      string    `json:"body"`
-	HTMLURL   string    `json:"html_url,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	NativeRef      string          `json:"native_ref"`
+	ID             int64           `json:"id,omitempty"`
+	Author         User            `json:"author"`
+	Body           string          `json:"body"`
+	HTMLURL        string          `json:"html_url,omitempty"`
+	CreatedAt      time.Time       `json:"created_at"`
+	UpdatedAt      time.Time       `json:"updated_at"`
+	IsMinimized    bool            `json:"is_minimized"`
+	ReactionGroups []ReactionGroup `json:"reaction_groups,omitempty"`
 }
 
 // PRThread describes one inline code review thread.
 type PRThread struct {
-	NativeRef  string            `json:"native_ref"`
-	Path       string            `json:"path"`
-	Line       int               `json:"line,omitempty"`
-	Side       string            `json:"side,omitempty"`
-	IsResolved bool              `json:"is_resolved"`
-	IsOutdated bool              `json:"is_outdated"`
-	Comments   []PRThreadComment `json:"comments"`
+	NativeRef         string            `json:"native_ref"`
+	Path              string            `json:"path"`
+	Line              int               `json:"line,omitempty"`
+	Side              string            `json:"side,omitempty"`
+	OriginalLine      int               `json:"original_line,omitempty"`
+	StartLine         int               `json:"start_line,omitempty"`
+	StartSide         string            `json:"start_side,omitempty"`
+	OriginalStartLine int               `json:"original_start_line,omitempty"`
+	DiffHunk          string            `json:"diff_hunk,omitempty"`
+	CommitID          string            `json:"commit_id,omitempty"`
+	IsResolved        bool              `json:"is_resolved"`
+	IsOutdated        bool              `json:"is_outdated"`
+	Comments          []PRThreadComment `json:"comments"`
 }
 
 // PRThreadPage is a cursor-paginated list of inline review threads.
@@ -462,13 +602,63 @@ type PRThreadPage struct {
 
 // Comment describes an issue or pull request timeline comment.
 type Comment struct {
-	ID        int64     `json:"id"`
-	NativeRef string    `json:"native_ref"`
-	Author    User      `json:"author"`
-	Body      string    `json:"body"`
-	HTMLURL   string    `json:"html_url,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID             int64           `json:"id"`
+	NativeRef      string          `json:"native_ref"`
+	Author         User            `json:"author"`
+	Body           string          `json:"body"`
+	HTMLURL        string          `json:"html_url,omitempty"`
+	CreatedAt      time.Time       `json:"created_at"`
+	UpdatedAt      time.Time       `json:"updated_at"`
+	IsMinimized    bool            `json:"is_minimized"`
+	ReactionGroups []ReactionGroup `json:"reaction_groups,omitempty"`
+}
+
+// PRFileViewedState records the viewer's viewed state for one file in a pull request.
+type PRFileViewedState struct {
+	Path        string          `json:"path"`
+	ViewedState FileViewedState `json:"viewed_state"`
+}
+
+// PRViewedFilesPage is a cursor-paginated list of PR file viewed states.
+type PRViewedFilesPage struct {
+	Files    []PRFileViewedState `json:"files"`
+	PageInfo PageInfo            `json:"page_info"`
+}
+
+// PRFileViewedUpdate toggles the viewed state for one file path.
+type PRFileViewedUpdate struct {
+	Path   string
+	Viewed bool
+}
+
+// PRTimelineItem describes one structured event on a pull request timeline.
+type PRTimelineItem struct {
+	NativeRef        string    `json:"native_ref"`
+	Kind             string    `json:"kind"`
+	Actor            User      `json:"actor"`
+	CreatedAt        time.Time `json:"created_at"`
+	Label            *Label    `json:"label,omitempty"`
+	PreviousTitle    string    `json:"previous_title,omitempty"`
+	CurrentTitle     string    `json:"current_title,omitempty"`
+	BeforeSHA        string    `json:"before_sha,omitempty"`
+	AfterSHA         string    `json:"after_sha,omitempty"`
+	PreviousBase     string    `json:"previous_base,omitempty"`
+	CurrentBase      string    `json:"current_base,omitempty"`
+	TargetUser       *User     `json:"target_user,omitempty"`
+	DismissalMessage string    `json:"dismissal_message,omitempty"`
+	ReviewNativeRef  string    `json:"review_native_ref,omitempty"`
+}
+
+// PRTimelinePage is a cursor-paginated list of PR timeline events.
+type PRTimelinePage struct {
+	Items    []PRTimelineItem `json:"items"`
+	PageInfo PageInfo         `json:"page_info"`
+}
+
+// DeleteBranchResult reports the outcome of deleting a pull request head branch.
+type DeleteBranchResult struct {
+	Deleted bool   `json:"deleted"`
+	Branch  string `json:"branch"`
 }
 
 // CommentPage is a page of issue or pull request comments.
@@ -526,10 +716,12 @@ type AutoMergeInput struct {
 
 // ReviewDraftComment specifies one inline comment attached to a review submission.
 type ReviewDraftComment struct {
-	Path string
-	Line int
-	Side string
-	Body string
+	Path      string
+	Line      int
+	Side      string
+	Body      string
+	StartLine int
+	StartSide string
 }
 
 // SubmitReviewInput submits a pull request review.
@@ -627,9 +819,15 @@ type Service interface {
 	GetRepo(ctx context.Context, ref RepoRef, acct AccountSelector) (Repo, error)
 	ListRepoLabels(ctx context.Context, ref RepoRef, acct AccountSelector, page PageInput) (LabelPage, error)
 	ListRepoMilestones(ctx context.Context, ref RepoRef, acct AccountSelector, status string, page PageInput) (MilestonePage, error)
+	GetRepoFileContent(ctx context.Context, ref RepoRef, acct AccountSelector, gitRef, path string, maxBytes int) (RepoFileContent, error)
+	ListRepoBranches(ctx context.Context, ref RepoRef, acct AccountSelector, query, cursor string, limit int) (BranchPage, error)
+	ListRepoReviewers(ctx context.Context, ref RepoRef, acct AccountSelector, prNumber int, query string, limit int) (ReviewerCandidatePage, error)
+	ListRepoMentionables(ctx context.Context, ref RepoRef, acct AccountSelector, query string, limit int) (UserPage, error)
+	SearchRepoReferences(ctx context.Context, ref RepoRef, acct AccountSelector, query string, limit int) (ReferenceCandidatePage, error)
 
 	// Pull request reads.
 	ListPullRequests(ctx context.Context, ref RepoRef, acct AccountSelector, filter *ListPRFilter) (PullRequestPage, error)
+	SearchPullRequests(ctx context.Context, acct AccountSelector, input *SearchPRInput) (PullRequestPage, error)
 	GetPullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, number int) (PullRequest, error)
 	ListPRCommits(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (PRCommitPage, error)
 	ListPRFiles(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (PRFilePage, error)
@@ -639,6 +837,8 @@ type Service interface {
 	ListPRReviews(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (PRReviewPage, error)
 	ListPRThreads(ctx context.Context, ref RepoRef, acct AccountSelector, number int, cursor string, limit int) (PRThreadPage, error)
 	ListPRComments(ctx context.Context, ref RepoRef, acct AccountSelector, number int, page PageInput) (CommentPage, error)
+	ListPRViewedFiles(ctx context.Context, ref RepoRef, acct AccountSelector, number int, cursor string, limit int) (PRViewedFilesPage, error)
+	ListPRTimeline(ctx context.Context, ref RepoRef, acct AccountSelector, number int, cursor string, limit int) (PRTimelinePage, error)
 
 	// Pull request mutations.
 	CreatePullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, input *CreatePRInput) (PullRequest, error)
@@ -655,6 +855,13 @@ type Service interface {
 	DeletePRComment(ctx context.Context, ref RepoRef, acct AccountSelector, commentID int64) error
 	ReplyPRReviewThread(ctx context.Context, ref RepoRef, acct AccountSelector, number int, threadNativeRef, body string) (PRThreadComment, error)
 	SetPRReviewThreadResolved(ctx context.Context, ref RepoRef, acct AccountSelector, threadNativeRef string, resolved bool) (PRThread, error)
+	UpdatePRReviewComment(ctx context.Context, ref RepoRef, acct AccountSelector, commentNativeRef, body string) (PRThreadComment, error)
+	DeletePRReviewComment(ctx context.Context, ref RepoRef, acct AccountSelector, commentNativeRef string) error
+	SetPRFilesViewed(ctx context.Context, ref RepoRef, acct AccountSelector, number int, updates []PRFileViewedUpdate) ([]PRFileViewedState, error)
+	AddReaction(ctx context.Context, ref RepoRef, acct AccountSelector, subjectNativeRef string, content ReactionContent) (ReactionGroup, error)
+	RemoveReaction(ctx context.Context, ref RepoRef, acct AccountSelector, subjectNativeRef string, content ReactionContent) (ReactionGroup, error)
+	DeletePRBranch(ctx context.Context, ref RepoRef, acct AccountSelector, number int, expectedHeadSHA string) (DeleteBranchResult, error)
+	RevertPullRequest(ctx context.Context, ref RepoRef, acct AccountSelector, number int) (PullRequest, error)
 	RerunPRChecks(ctx context.Context, ref RepoRef, acct AccountSelector, input RerunChecksInput) error
 
 	// GitHub issue reads and mutations.

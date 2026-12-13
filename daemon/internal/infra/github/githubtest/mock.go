@@ -41,6 +41,21 @@ func (m *MockService) EXPECT() *MockServiceMockRecorder {
 	return m.recorder
 }
 
+// AddReaction mocks base method.
+func (m *MockService) AddReaction(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, subjectNativeRef string, content github.ReactionContent) (github.ReactionGroup, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddReaction", ctx, ref, acct, subjectNativeRef, content)
+	ret0, _ := ret[0].(github.ReactionGroup)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AddReaction indicates an expected call of AddReaction.
+func (mr *MockServiceMockRecorder) AddReaction(ctx, ref, acct, subjectNativeRef, content any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddReaction", reflect.TypeOf((*MockService)(nil).AddReaction), ctx, ref, acct, subjectNativeRef, content)
+}
+
 // CancelLogin mocks base method.
 func (m *MockService) CancelLogin(ctx context.Context, loginID string) error {
 	m.ctrl.T.Helper()
@@ -144,6 +159,21 @@ func (mr *MockServiceMockRecorder) DeleteIssueComment(ctx, ref, acct, commentID 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteIssueComment", reflect.TypeOf((*MockService)(nil).DeleteIssueComment), ctx, ref, acct, commentID)
 }
 
+// DeletePRBranch mocks base method.
+func (m *MockService) DeletePRBranch(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, expectedHeadSHA string) (github.DeleteBranchResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeletePRBranch", ctx, ref, acct, number, expectedHeadSHA)
+	ret0, _ := ret[0].(github.DeleteBranchResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeletePRBranch indicates an expected call of DeletePRBranch.
+func (mr *MockServiceMockRecorder) DeletePRBranch(ctx, ref, acct, number, expectedHeadSHA any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeletePRBranch", reflect.TypeOf((*MockService)(nil).DeletePRBranch), ctx, ref, acct, number, expectedHeadSHA)
+}
+
 // DeletePRComment mocks base method.
 func (m *MockService) DeletePRComment(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, commentID int64) error {
 	m.ctrl.T.Helper()
@@ -156,6 +186,20 @@ func (m *MockService) DeletePRComment(ctx context.Context, ref github.RepoRef, a
 func (mr *MockServiceMockRecorder) DeletePRComment(ctx, ref, acct, commentID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeletePRComment", reflect.TypeOf((*MockService)(nil).DeletePRComment), ctx, ref, acct, commentID)
+}
+
+// DeletePRReviewComment mocks base method.
+func (m *MockService) DeletePRReviewComment(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, commentNativeRef string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeletePRReviewComment", ctx, ref, acct, commentNativeRef)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeletePRReviewComment indicates an expected call of DeletePRReviewComment.
+func (mr *MockServiceMockRecorder) DeletePRReviewComment(ctx, ref, acct, commentNativeRef any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeletePRReviewComment", reflect.TypeOf((*MockService)(nil).DeletePRReviewComment), ctx, ref, acct, commentNativeRef)
 }
 
 // GetAuthStatus mocks base method.
@@ -261,6 +305,21 @@ func (m *MockService) GetRepo(ctx context.Context, ref github.RepoRef, acct gith
 func (mr *MockServiceMockRecorder) GetRepo(ctx, ref, acct any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRepo", reflect.TypeOf((*MockService)(nil).GetRepo), ctx, ref, acct)
+}
+
+// GetRepoFileContent mocks base method.
+func (m *MockService) GetRepoFileContent(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, gitRef, path string, maxBytes int) (github.RepoFileContent, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetRepoFileContent", ctx, ref, acct, gitRef, path, maxBytes)
+	ret0, _ := ret[0].(github.RepoFileContent)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetRepoFileContent indicates an expected call of GetRepoFileContent.
+func (mr *MockServiceMockRecorder) GetRepoFileContent(ctx, ref, acct, gitRef, path, maxBytes any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRepoFileContent", reflect.TypeOf((*MockService)(nil).GetRepoFileContent), ctx, ref, acct, gitRef, path, maxBytes)
 }
 
 // ListIssueComments mocks base method.
@@ -383,6 +442,36 @@ func (mr *MockServiceMockRecorder) ListPRThreads(ctx, ref, acct, number, cursor,
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPRThreads", reflect.TypeOf((*MockService)(nil).ListPRThreads), ctx, ref, acct, number, cursor, limit)
 }
 
+// ListPRTimeline mocks base method.
+func (m *MockService) ListPRTimeline(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, cursor string, limit int) (github.PRTimelinePage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListPRTimeline", ctx, ref, acct, number, cursor, limit)
+	ret0, _ := ret[0].(github.PRTimelinePage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPRTimeline indicates an expected call of ListPRTimeline.
+func (mr *MockServiceMockRecorder) ListPRTimeline(ctx, ref, acct, number, cursor, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPRTimeline", reflect.TypeOf((*MockService)(nil).ListPRTimeline), ctx, ref, acct, number, cursor, limit)
+}
+
+// ListPRViewedFiles mocks base method.
+func (m *MockService) ListPRViewedFiles(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, cursor string, limit int) (github.PRViewedFilesPage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListPRViewedFiles", ctx, ref, acct, number, cursor, limit)
+	ret0, _ := ret[0].(github.PRViewedFilesPage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPRViewedFiles indicates an expected call of ListPRViewedFiles.
+func (mr *MockServiceMockRecorder) ListPRViewedFiles(ctx, ref, acct, number, cursor, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPRViewedFiles", reflect.TypeOf((*MockService)(nil).ListPRViewedFiles), ctx, ref, acct, number, cursor, limit)
+}
+
 // ListPullRequests mocks base method.
 func (m *MockService) ListPullRequests(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, filter *github.ListPRFilter) (github.PullRequestPage, error) {
 	m.ctrl.T.Helper()
@@ -396,6 +485,21 @@ func (m *MockService) ListPullRequests(ctx context.Context, ref github.RepoRef, 
 func (mr *MockServiceMockRecorder) ListPullRequests(ctx, ref, acct, filter any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPullRequests", reflect.TypeOf((*MockService)(nil).ListPullRequests), ctx, ref, acct, filter)
+}
+
+// ListRepoBranches mocks base method.
+func (m *MockService) ListRepoBranches(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, query, cursor string, limit int) (github.BranchPage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListRepoBranches", ctx, ref, acct, query, cursor, limit)
+	ret0, _ := ret[0].(github.BranchPage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListRepoBranches indicates an expected call of ListRepoBranches.
+func (mr *MockServiceMockRecorder) ListRepoBranches(ctx, ref, acct, query, cursor, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRepoBranches", reflect.TypeOf((*MockService)(nil).ListRepoBranches), ctx, ref, acct, query, cursor, limit)
 }
 
 // ListRepoLabels mocks base method.
@@ -413,6 +517,21 @@ func (mr *MockServiceMockRecorder) ListRepoLabels(ctx, ref, acct, page any) *gom
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRepoLabels", reflect.TypeOf((*MockService)(nil).ListRepoLabels), ctx, ref, acct, page)
 }
 
+// ListRepoMentionables mocks base method.
+func (m *MockService) ListRepoMentionables(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, query string, limit int) (github.UserPage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListRepoMentionables", ctx, ref, acct, query, limit)
+	ret0, _ := ret[0].(github.UserPage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListRepoMentionables indicates an expected call of ListRepoMentionables.
+func (mr *MockServiceMockRecorder) ListRepoMentionables(ctx, ref, acct, query, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRepoMentionables", reflect.TypeOf((*MockService)(nil).ListRepoMentionables), ctx, ref, acct, query, limit)
+}
+
 // ListRepoMilestones mocks base method.
 func (m *MockService) ListRepoMilestones(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, status string, page github.PageInput) (github.MilestonePage, error) {
 	m.ctrl.T.Helper()
@@ -426,6 +545,21 @@ func (m *MockService) ListRepoMilestones(ctx context.Context, ref github.RepoRef
 func (mr *MockServiceMockRecorder) ListRepoMilestones(ctx, ref, acct, status, page any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRepoMilestones", reflect.TypeOf((*MockService)(nil).ListRepoMilestones), ctx, ref, acct, status, page)
+}
+
+// ListRepoReviewers mocks base method.
+func (m *MockService) ListRepoReviewers(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, prNumber int, query string, limit int) (github.ReviewerCandidatePage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListRepoReviewers", ctx, ref, acct, prNumber, query, limit)
+	ret0, _ := ret[0].(github.ReviewerCandidatePage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListRepoReviewers indicates an expected call of ListRepoReviewers.
+func (mr *MockServiceMockRecorder) ListRepoReviewers(ctx, ref, acct, prNumber, query, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRepoReviewers", reflect.TypeOf((*MockService)(nil).ListRepoReviewers), ctx, ref, acct, prNumber, query, limit)
 }
 
 // LoginWithToken mocks base method.
@@ -488,6 +622,21 @@ func (mr *MockServiceMockRecorder) RefreshScopes(ctx, host, scopes, onUpdate any
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RefreshScopes", reflect.TypeOf((*MockService)(nil).RefreshScopes), ctx, host, scopes, onUpdate)
 }
 
+// RemoveReaction mocks base method.
+func (m *MockService) RemoveReaction(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, subjectNativeRef string, content github.ReactionContent) (github.ReactionGroup, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RemoveReaction", ctx, ref, acct, subjectNativeRef, content)
+	ret0, _ := ret[0].(github.ReactionGroup)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RemoveReaction indicates an expected call of RemoveReaction.
+func (mr *MockServiceMockRecorder) RemoveReaction(ctx, ref, acct, subjectNativeRef, content any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveReaction", reflect.TypeOf((*MockService)(nil).RemoveReaction), ctx, ref, acct, subjectNativeRef, content)
+}
+
 // ReopenPullRequest mocks base method.
 func (m *MockService) ReopenPullRequest(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int) (github.PullRequest, error) {
 	m.ctrl.T.Helper()
@@ -532,6 +681,51 @@ func (mr *MockServiceMockRecorder) RerunPRChecks(ctx, ref, acct, input any) *gom
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RerunPRChecks", reflect.TypeOf((*MockService)(nil).RerunPRChecks), ctx, ref, acct, input)
 }
 
+// RevertPullRequest mocks base method.
+func (m *MockService) RevertPullRequest(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int) (github.PullRequest, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RevertPullRequest", ctx, ref, acct, number)
+	ret0, _ := ret[0].(github.PullRequest)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RevertPullRequest indicates an expected call of RevertPullRequest.
+func (mr *MockServiceMockRecorder) RevertPullRequest(ctx, ref, acct, number any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevertPullRequest", reflect.TypeOf((*MockService)(nil).RevertPullRequest), ctx, ref, acct, number)
+}
+
+// SearchPullRequests mocks base method.
+func (m *MockService) SearchPullRequests(ctx context.Context, acct github.AccountSelector, input *github.SearchPRInput) (github.PullRequestPage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SearchPullRequests", ctx, acct, input)
+	ret0, _ := ret[0].(github.PullRequestPage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SearchPullRequests indicates an expected call of SearchPullRequests.
+func (mr *MockServiceMockRecorder) SearchPullRequests(ctx, acct, input any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SearchPullRequests", reflect.TypeOf((*MockService)(nil).SearchPullRequests), ctx, acct, input)
+}
+
+// SearchRepoReferences mocks base method.
+func (m *MockService) SearchRepoReferences(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, query string, limit int) (github.ReferenceCandidatePage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SearchRepoReferences", ctx, ref, acct, query, limit)
+	ret0, _ := ret[0].(github.ReferenceCandidatePage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SearchRepoReferences indicates an expected call of SearchRepoReferences.
+func (mr *MockServiceMockRecorder) SearchRepoReferences(ctx, ref, acct, query, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SearchRepoReferences", reflect.TypeOf((*MockService)(nil).SearchRepoReferences), ctx, ref, acct, query, limit)
+}
+
 // SetIssueAssignees mocks base method.
 func (m *MockService) SetIssueAssignees(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, assignees []string) ([]github.User, error) {
 	m.ctrl.T.Helper()
@@ -560,6 +754,21 @@ func (m *MockService) SetIssueLabels(ctx context.Context, ref github.RepoRef, ac
 func (mr *MockServiceMockRecorder) SetIssueLabels(ctx, ref, acct, number, labels any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetIssueLabels", reflect.TypeOf((*MockService)(nil).SetIssueLabels), ctx, ref, acct, number, labels)
+}
+
+// SetPRFilesViewed mocks base method.
+func (m *MockService) SetPRFilesViewed(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, updates []github.PRFileViewedUpdate) ([]github.PRFileViewedState, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetPRFilesViewed", ctx, ref, acct, number, updates)
+	ret0, _ := ret[0].([]github.PRFileViewedState)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetPRFilesViewed indicates an expected call of SetPRFilesViewed.
+func (mr *MockServiceMockRecorder) SetPRFilesViewed(ctx, ref, acct, number, updates any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPRFilesViewed", reflect.TypeOf((*MockService)(nil).SetPRFilesViewed), ctx, ref, acct, number, updates)
 }
 
 // SetPRReviewThreadResolved mocks base method.
@@ -695,6 +904,21 @@ func (m *MockService) UpdatePRComment(ctx context.Context, ref github.RepoRef, a
 func (mr *MockServiceMockRecorder) UpdatePRComment(ctx, ref, acct, commentID, body any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdatePRComment", reflect.TypeOf((*MockService)(nil).UpdatePRComment), ctx, ref, acct, commentID, body)
+}
+
+// UpdatePRReviewComment mocks base method.
+func (m *MockService) UpdatePRReviewComment(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, commentNativeRef, body string) (github.PRThreadComment, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdatePRReviewComment", ctx, ref, acct, commentNativeRef, body)
+	ret0, _ := ret[0].(github.PRThreadComment)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdatePRReviewComment indicates an expected call of UpdatePRReviewComment.
+func (mr *MockServiceMockRecorder) UpdatePRReviewComment(ctx, ref, acct, commentNativeRef, body any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdatePRReviewComment", reflect.TypeOf((*MockService)(nil).UpdatePRReviewComment), ctx, ref, acct, commentNativeRef, body)
 }
 
 // UpdatePullRequest mocks base method.

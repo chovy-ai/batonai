@@ -32,6 +32,7 @@ const PAGE_SIZE = 50;
 
 interface RepoPageCursor {
   readonly nextPage: number;
+  readonly endCursor: string;
   readonly hasNextPage: boolean;
 }
 
@@ -134,9 +135,10 @@ export class PullRequestListManager extends Disposable {
       if (generation !== this.loadGeneration || this.disposed) {
         return;
       }
+      const isAuthenticated = (status: string) => status === 'logged_in' || status === 'active';
       const activeAccount =
-        auth.accounts.find((account) => account.active && account.status === 'logged_in') ??
-        auth.accounts.find((account) => account.status === 'logged_in');
+        auth.accounts.find((account) => account.active && isAuthenticated(account.status)) ??
+        auth.accounts.find((account) => isAuthenticated(account.status));
       runInAction(() => {
         this.rootModel.authStatus = auth;
         this.rootModel.activeAccountLogin = activeAccount?.login;
@@ -220,7 +222,7 @@ export class PullRequestListManager extends Disposable {
     }
     const targets = this.rootModel.repositories.filter((entry) => {
       const page = this.repoPages.get(entry.key);
-      return page?.hasNextPage === true && page.nextPage > 1;
+      return page?.hasNextPage === true && (page.endCursor !== '' || page.nextPage > 1);
     });
     if (targets.length === 0) {
       runInAction(() => {
@@ -236,13 +238,16 @@ export class PullRequestListManager extends Disposable {
 
     const apiStatus = apiStatusForListState(this.listModel.preferences.state);
     const results = await runWithConcurrency(targets, MAX_CONCURRENCY, async (entry) => {
-      const page = this.repoPages.get(entry.key)?.nextPage ?? 2;
+      const cursor = this.repoPages.get(entry.key);
+      const page = cursor?.nextPage && cursor.nextPage > 1 ? cursor.nextPage : 2;
       const prResult = await Promise.allSettled([
         this.prData.list(entry.repo, {
           status: apiStatus,
           sort: 'updated',
           direction: 'desc',
-          page: { page, perPage: PAGE_SIZE },
+          page: { page: cursor?.endCursor ? 1 : page, perPage: PAGE_SIZE },
+          cursor: cursor?.endCursor || undefined,
+          includeStats: true,
         }),
       ]);
       return { entry, prResult: prResult[0] };
@@ -260,6 +265,7 @@ export class PullRequestListManager extends Disposable {
         appended.push(...prResult.value.pullRequests);
         this.repoPages.set(entry.key, {
           nextPage: prResult.value.pageInfo.nextPage,
+          endCursor: prResult.value.pageInfo.endCursor,
           hasNextPage: prResult.value.pageInfo.hasNextPage,
         });
       } else {
@@ -549,6 +555,7 @@ export class PullRequestListManager extends Disposable {
           sort: 'updated',
           direction: 'desc',
           page: { page: 1, perPage: PAGE_SIZE },
+          includeStats: true,
         }),
         this.repoData.listLabels(entry.repo, { page: 1, perPage: 100 }),
       ]);
@@ -570,6 +577,7 @@ export class PullRequestListManager extends Disposable {
         merged.push(...prResult.value.pullRequests);
         this.repoPages.set(entry.key, {
           nextPage: prResult.value.pageInfo.nextPage,
+          endCursor: prResult.value.pageInfo.endCursor,
           hasNextPage: prResult.value.pageInfo.hasNextPage,
         });
       } else {

@@ -22,10 +22,16 @@ service GitHubRepoService {
   rpc GetGitHubRepo(GetGitHubRepoRequest) returns (GetGitHubRepoResponse);
   rpc ListGitHubRepoLabels(ListGitHubRepoLabelsRequest) returns (ListGitHubRepoLabelsResponse);
   rpc ListGitHubRepoMilestones(ListGitHubRepoMilestonesRequest) returns (ListGitHubRepoMilestonesResponse);
+  rpc GetGitHubRepoFileContent(GetGitHubRepoFileContentRequest) returns (GetGitHubRepoFileContentResponse);
+  rpc ListGitHubRepoBranches(ListGitHubRepoBranchesRequest) returns (ListGitHubRepoBranchesResponse);
+  rpc ListGitHubRepoReviewers(ListGitHubRepoReviewersRequest) returns (ListGitHubRepoReviewersResponse);
+  rpc ListGitHubRepoMentionables(ListGitHubRepoMentionablesRequest) returns (ListGitHubRepoMentionablesResponse);
+  rpc SearchGitHubRepoReferences(SearchGitHubRepoReferencesRequest) returns (SearchGitHubRepoReferencesResponse);
 }
 
 service GitHubPullRequestService {
   rpc ListGitHubPullRequests(ListGitHubPullRequestsRequest) returns (ListGitHubPullRequestsResponse);
+  rpc SearchGitHubPullRequests(SearchGitHubPullRequestsRequest) returns (SearchGitHubPullRequestsResponse);
   rpc FindGitHubPullRequestByBranch(FindGitHubPullRequestByBranchRequest) returns (FindGitHubPullRequestByBranchResponse);
   rpc GetGitHubPullRequest(GetGitHubPullRequestRequest) returns (GetGitHubPullRequestResponse);
   rpc ListGitHubPRCommits(ListGitHubPRCommitsRequest) returns (ListGitHubPRCommitsResponse);
@@ -36,6 +42,8 @@ service GitHubPullRequestService {
   rpc ListGitHubPRReviews(ListGitHubPRReviewsRequest) returns (ListGitHubPRReviewsResponse);
   rpc ListGitHubPRThreads(ListGitHubPRThreadsRequest) returns (ListGitHubPRThreadsResponse);
   rpc ListGitHubPRComments(ListGitHubPRCommentsRequest) returns (ListGitHubPRCommentsResponse);
+  rpc ListGitHubPRViewedFiles(ListGitHubPRViewedFilesRequest) returns (ListGitHubPRViewedFilesResponse);
+  rpc ListGitHubPRTimeline(ListGitHubPRTimelineRequest) returns (ListGitHubPRTimelineResponse);
 
   rpc CreateGitHubPullRequest(CreateGitHubPullRequestRequest) returns (CreateGitHubPullRequestResponse);
   rpc UpdateGitHubPullRequest(UpdateGitHubPullRequestRequest) returns (UpdateGitHubPullRequestResponse);
@@ -51,6 +59,13 @@ service GitHubPullRequestService {
   rpc DeleteGitHubPRComment(DeleteGitHubPRCommentRequest) returns (DeleteGitHubPRCommentResponse);
   rpc ReplyGitHubPRReviewThread(ReplyGitHubPRReviewThreadRequest) returns (ReplyGitHubPRReviewThreadResponse);
   rpc SetGitHubPRReviewThreadResolved(SetGitHubPRReviewThreadResolvedRequest) returns (SetGitHubPRReviewThreadResolvedResponse);
+  rpc UpdateGitHubPRReviewComment(UpdateGitHubPRReviewCommentRequest) returns (UpdateGitHubPRReviewCommentResponse);
+  rpc DeleteGitHubPRReviewComment(DeleteGitHubPRReviewCommentRequest) returns (DeleteGitHubPRReviewCommentResponse);
+  rpc SetGitHubPRFilesViewed(SetGitHubPRFilesViewedRequest) returns (SetGitHubPRFilesViewedResponse);
+  rpc AddGitHubReaction(AddGitHubReactionRequest) returns (AddGitHubReactionResponse);
+  rpc RemoveGitHubReaction(RemoveGitHubReactionRequest) returns (RemoveGitHubReactionResponse);
+  rpc DeleteGitHubPRBranch(DeleteGitHubPRBranchRequest) returns (DeleteGitHubPRBranchResponse);
+  rpc RevertGitHubPullRequest(RevertGitHubPullRequestRequest) returns (RevertGitHubPullRequestResponse);
   rpc RerunGitHubPRChecks(RerunGitHubPRChecksRequest) returns (RerunGitHubPRChecksResponse);
 }
 
@@ -95,6 +110,8 @@ message GitHubUser {
   string login = 1;
   string avatar_url = 2;
   string html_url = 3;
+  string name = 4;
+  string user_type = 5;
 }
 
 message GitHubLabel {
@@ -130,6 +147,11 @@ message GitHubRepo {
   bool is_archived = 8;
   string html_url = 9;
   GitHubRepoPermissions permissions = 10;
+  bool merge_commit_allowed = 11;
+  bool squash_merge_allowed = 12;
+  bool rebase_merge_allowed = 13;
+  bool auto_merge_allowed = 14;
+  string viewer_permission = 15;
 }
 
 message GitHubRemoteCandidate {
@@ -206,6 +228,15 @@ message GitHubPullRequest {
   google.protobuf.Timestamp closed_at = 29;
   google.protobuf.Timestamp created_at = 30;
   google.protobuf.Timestamp updated_at = 31;
+  bool viewer_can_update = 32;
+  bool viewer_did_author = 33;
+  bool viewer_can_update_branch = 34;
+  int32 behind_by = 35;
+  bool head_branch_deletable = 36;
+  bool is_cross_repository = 37;
+  string head_repo_owner = 38;
+  GitHubUser merged_by = 39;
+  repeated GitHubReactionGroup reaction_groups = 40;
 }
 
 message GitHubPRCommit {
@@ -239,6 +270,9 @@ message GitHubCheckRun {
   string details_url = 9;
   google.protobuf.Timestamp started_at = 10;
   google.protobuf.Timestamp completed_at = 11;
+  int64 workflow_run_id = 12;
+  bool is_required = 13;
+  string description = 14;
 }
 
 message GitHubPRReview {
@@ -250,6 +284,8 @@ message GitHubPRReview {
   string commit_sha = 6;
   string html_url = 7;
   google.protobuf.Timestamp submitted_at = 8;
+  bool is_minimized = 9;
+  repeated GitHubReactionGroup reaction_groups = 10;
 }
 
 message GitHubPRThreadComment {
@@ -260,6 +296,8 @@ message GitHubPRThreadComment {
   string html_url = 5;
   google.protobuf.Timestamp created_at = 6;
   google.protobuf.Timestamp updated_at = 7;
+  bool is_minimized = 8;
+  repeated GitHubReactionGroup reaction_groups = 9;
 }
 
 message GitHubPRThread {
@@ -270,6 +308,12 @@ message GitHubPRThread {
   bool is_resolved = 5;
   bool is_outdated = 6;
   repeated GitHubPRThreadComment comments = 7;
+  int32 original_line = 8;
+  int32 start_line = 9;
+  string start_side = 10;
+  int32 original_start_line = 11;
+  string diff_hunk = 12;
+  string commit_id = 13;
 }
 
 message GitHubComment {
@@ -280,6 +324,8 @@ message GitHubComment {
   string html_url = 5;
   google.protobuf.Timestamp created_at = 6;
   google.protobuf.Timestamp updated_at = 7;
+  bool is_minimized = 8;
+  repeated GitHubReactionGroup reaction_groups = 9;
 }
 
 message GitHubReviewDraftComment {
@@ -287,6 +333,73 @@ message GitHubReviewDraftComment {
   int32 line = 2;
   string side = 3;
   string body = 4;
+  int32 start_line = 5;
+  string start_side = 6;
+}
+
+message GitHubReactionGroup {
+  string content = 1;
+  int32 total_count = 2;
+  bool viewer_has_reacted = 3;
+  repeated string sample_logins = 4;
+}
+
+message GitHubRepoFileContent {
+  string path = 1;
+  string ref = 2;
+  string content = 3;
+  bool is_binary = 4;
+  bool truncated = 5;
+  int64 byte_size = 6;
+}
+
+message GitHubPRFileViewedState {
+  string path = 1;
+  string viewed_state = 2;
+}
+
+message GitHubPRFileViewedUpdate {
+  string path = 1;
+  bool viewed = 2;
+}
+
+message GitHubBranch {
+  string name = 1;
+  string head_sha = 2;
+  bool is_default = 3;
+  bool is_protected = 4;
+}
+
+message GitHubReviewerCandidate {
+  string kind = 1;
+  string login = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  bool already_requested = 5;
+}
+
+message GitHubReferenceCandidate {
+  string kind = 1;
+  int32 number = 2;
+  string title = 3;
+  string status = 4;
+}
+
+message GitHubPRTimelineItem {
+  string native_ref = 1;
+  string kind = 2;
+  GitHubUser actor = 3;
+  google.protobuf.Timestamp created_at = 4;
+  GitHubLabel label = 5;
+  string previous_title = 6;
+  string current_title = 7;
+  string before_sha = 8;
+  string after_sha = 9;
+  string previous_base = 10;
+  string current_base = 11;
+  GitHubUser target_user = 12;
+  string dismissal_message = 13;
+  string review_native_ref = 14;
 }
 
 message GitHubIssue {
@@ -503,6 +616,103 @@ message ListGitHubRepoMilestonesData {
   GitHubPageInfo page_info = 2;
 }
 
+message GetGitHubRepoFileContentRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string ref = 3;
+  string path = 4;
+  int32 max_bytes = 5;
+}
+
+message GetGitHubRepoFileContentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetGitHubRepoFileContentData data = 4;
+}
+
+message GetGitHubRepoFileContentData {
+  GitHubRepoFileContent file = 1;
+}
+
+message ListGitHubRepoBranchesRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string query = 3;
+  string cursor = 4;
+  int32 limit = 5;
+}
+
+message ListGitHubRepoBranchesResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListGitHubRepoBranchesData data = 4;
+}
+
+message ListGitHubRepoBranchesData {
+  repeated GitHubBranch branches = 1;
+  GitHubPageInfo page_info = 2;
+}
+
+message ListGitHubRepoReviewersRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  int32 pr_number = 3;
+  string query = 4;
+  int32 limit = 5;
+}
+
+message ListGitHubRepoReviewersResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListGitHubRepoReviewersData data = 4;
+}
+
+message ListGitHubRepoReviewersData {
+  repeated GitHubReviewerCandidate candidates = 1;
+  GitHubPageInfo page_info = 2;
+}
+
+message ListGitHubRepoMentionablesRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string query = 3;
+  int32 limit = 4;
+}
+
+message ListGitHubRepoMentionablesResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListGitHubRepoMentionablesData data = 4;
+}
+
+message ListGitHubRepoMentionablesData {
+  repeated GitHubUser users = 1;
+  GitHubPageInfo page_info = 2;
+}
+
+message SearchGitHubRepoReferencesRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string query = 3;
+  int32 limit = 4;
+}
+
+message SearchGitHubRepoReferencesResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SearchGitHubRepoReferencesData data = 4;
+}
+
+message SearchGitHubRepoReferencesData {
+  repeated GitHubReferenceCandidate candidates = 1;
+  GitHubPageInfo page_info = 2;
+}
+
 // GitHubPullRequestService messages.
 
 message ListGitHubPullRequestsRequest {
@@ -514,6 +724,8 @@ message ListGitHubPullRequestsRequest {
   string sort = 6;
   string direction = 7;
   GitHubPageInput page = 8;
+  bool include_stats = 9;
+  string cursor = 10;
 }
 
 message ListGitHubPullRequestsResponse {
@@ -524,6 +736,36 @@ message ListGitHubPullRequestsResponse {
 }
 
 message ListGitHubPullRequestsData {
+  repeated GitHubPullRequest pull_requests = 1;
+  GitHubPageInfo page_info = 2;
+}
+
+message SearchGitHubPullRequestsRequest {
+  string host = 1;
+  string account_login = 2;
+  repeated GitHubRepoRef repos = 3;
+  string status = 4;
+  string involvement = 5;
+  string author = 6;
+  repeated string labels = 7;
+  string review_status = 8;
+  string draft = 9;
+  string query = 10;
+  string sort = 11;
+  string direction = 12;
+  bool include_stats = 13;
+  string cursor = 14;
+  int32 limit = 15;
+}
+
+message SearchGitHubPullRequestsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SearchGitHubPullRequestsData data = 4;
+}
+
+message SearchGitHubPullRequestsData {
   repeated GitHubPullRequest pull_requests = 1;
   GitHubPageInfo page_info = 2;
 }
@@ -1006,6 +1248,169 @@ message RerunGitHubPRChecksResponse {
 }
 
 message RerunGitHubPRChecksData {}
+
+message ListGitHubPRViewedFilesRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  int32 number = 3;
+  string cursor = 4;
+  int32 limit = 5;
+}
+
+message ListGitHubPRViewedFilesResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListGitHubPRViewedFilesData data = 4;
+}
+
+message ListGitHubPRViewedFilesData {
+  repeated GitHubPRFileViewedState files = 1;
+  GitHubPageInfo page_info = 2;
+}
+
+message SetGitHubPRFilesViewedRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  int32 number = 3;
+  repeated GitHubPRFileViewedUpdate updates = 4;
+}
+
+message SetGitHubPRFilesViewedResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SetGitHubPRFilesViewedData data = 4;
+}
+
+message SetGitHubPRFilesViewedData {
+  repeated GitHubPRFileViewedState files = 1;
+}
+
+message UpdateGitHubPRReviewCommentRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string comment_native_ref = 3;
+  string body = 4;
+}
+
+message UpdateGitHubPRReviewCommentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateGitHubPRReviewCommentData data = 4;
+}
+
+message UpdateGitHubPRReviewCommentData {
+  GitHubPRThreadComment comment = 1;
+}
+
+message DeleteGitHubPRReviewCommentRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string comment_native_ref = 3;
+}
+
+message DeleteGitHubPRReviewCommentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DeleteGitHubPRReviewCommentData data = 4;
+}
+
+message DeleteGitHubPRReviewCommentData {}
+
+message ListGitHubPRTimelineRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  int32 number = 3;
+  string cursor = 4;
+  int32 limit = 5;
+}
+
+message ListGitHubPRTimelineResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListGitHubPRTimelineData data = 4;
+}
+
+message ListGitHubPRTimelineData {
+  repeated GitHubPRTimelineItem items = 1;
+  GitHubPageInfo page_info = 2;
+}
+
+message AddGitHubReactionRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string subject_native_ref = 3;
+  string content = 4;
+}
+
+message AddGitHubReactionResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  AddGitHubReactionData data = 4;
+}
+
+message AddGitHubReactionData {
+  GitHubReactionGroup group = 1;
+}
+
+message RemoveGitHubReactionRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  string subject_native_ref = 3;
+  string content = 4;
+}
+
+message RemoveGitHubReactionResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RemoveGitHubReactionData data = 4;
+}
+
+message RemoveGitHubReactionData {
+  GitHubReactionGroup group = 1;
+}
+
+message DeleteGitHubPRBranchRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  int32 number = 3;
+  string expected_head_sha = 4;
+}
+
+message DeleteGitHubPRBranchResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DeleteGitHubPRBranchData data = 4;
+}
+
+message DeleteGitHubPRBranchData {
+  bool deleted = 1;
+  string branch = 2;
+}
+
+message RevertGitHubPullRequestRequest {
+  GitHubRepoRef repo = 1;
+  string account_login = 2;
+  int32 number = 3;
+}
+
+message RevertGitHubPullRequestResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RevertGitHubPullRequestData data = 4;
+}
+
+message RevertGitHubPullRequestData {
+  GitHubPullRequest revert_pull_request = 1;
+}
 
 // GitHubIssueService messages.
 

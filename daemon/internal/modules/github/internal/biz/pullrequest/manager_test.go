@@ -19,6 +19,50 @@ func (g *stubPRGateway) ListPullRequests(_ context.Context, _ contract.RepoRef, 
 	return g.listResult, nil
 }
 
+func (g *stubPRGateway) SearchPullRequests(_ context.Context, _ contract.AccountSelector, _ *contract.SearchPRInput) (contract.PullRequestPage, error) {
+	return g.listResult, nil
+}
+
+func (g *stubPRGateway) ListPRViewedFiles(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ int, _ string, _ int) (contract.PRViewedFilesPage, error) {
+	return contract.PRViewedFilesPage{}, nil
+}
+
+func (g *stubPRGateway) ListPRTimeline(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ int, _ string, _ int) (contract.PRTimelinePage, error) {
+	return contract.PRTimelinePage{}, nil
+}
+
+func (g *stubPRGateway) UpdatePRReviewComment(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, ref, body string) (contract.PRThreadComment, error) {
+	return contract.PRThreadComment{NativeRef: ref, Body: body}, nil
+}
+
+func (g *stubPRGateway) DeletePRReviewComment(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ string) error {
+	return nil
+}
+
+func (g *stubPRGateway) SetPRFilesViewed(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ int, updates []contract.PRFileViewedUpdate) ([]contract.PRFileViewedState, error) {
+	out := make([]contract.PRFileViewedState, 0, len(updates))
+	for _, u := range updates {
+		out = append(out, contract.PRFileViewedState{Path: u.Path, ViewedState: contract.FileViewedStateViewed})
+	}
+	return out, nil
+}
+
+func (g *stubPRGateway) AddReaction(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ string, c contract.ReactionContent) (contract.ReactionGroup, error) {
+	return contract.ReactionGroup{Content: c, TotalCount: 1, ViewerHasReacted: true}, nil
+}
+
+func (g *stubPRGateway) RemoveReaction(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ string, c contract.ReactionContent) (contract.ReactionGroup, error) {
+	return contract.ReactionGroup{Content: c}, nil
+}
+
+func (g *stubPRGateway) DeletePRBranch(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, _ int, _ string) (contract.DeleteBranchResult, error) {
+	return contract.DeleteBranchResult{Deleted: true, Branch: "feat"}, nil
+}
+
+func (g *stubPRGateway) RevertPullRequest(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, number int) (contract.PullRequest, error) {
+	return contract.PullRequest{Number: number + 1}, nil
+}
+
 func (g *stubPRGateway) GetPullRequest(_ context.Context, _ contract.RepoRef, _ contract.AccountSelector, number int) (contract.PullRequest, error) {
 	return contract.PullRequest{Number: number}, nil
 }

@@ -251,6 +251,8 @@ type GitHubUser struct {
 	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	AvatarUrl     string                 `protobuf:"bytes,2,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
 	HtmlUrl       string                 `protobuf:"bytes,3,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	UserType      string                 `protobuf:"bytes,5,opt,name=user_type,json=userType,proto3" json:"user_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -302,6 +304,20 @@ func (x *GitHubUser) GetAvatarUrl() string {
 func (x *GitHubUser) GetHtmlUrl() string {
 	if x != nil {
 		return x.HtmlUrl
+	}
+	return ""
+}
+
+func (x *GitHubUser) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GitHubUser) GetUserType() string {
+	if x != nil {
+		return x.UserType
 	}
 	return ""
 }
@@ -519,19 +535,24 @@ func (x *GitHubRepoPermissions) GetPull() bool {
 }
 
 type GitHubRepo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
-	Owner         string                 `protobuf:"bytes,2,opt,name=owner,proto3" json:"owner,omitempty"`
-	Repo          string                 `protobuf:"bytes,3,opt,name=repo,proto3" json:"repo,omitempty"`
-	FullName      string                 `protobuf:"bytes,4,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
-	NativeRef     string                 `protobuf:"bytes,5,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
-	DefaultBranch string                 `protobuf:"bytes,6,opt,name=default_branch,json=defaultBranch,proto3" json:"default_branch,omitempty"`
-	IsPrivate     bool                   `protobuf:"varint,7,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
-	IsArchived    bool                   `protobuf:"varint,8,opt,name=is_archived,json=isArchived,proto3" json:"is_archived,omitempty"`
-	HtmlUrl       string                 `protobuf:"bytes,9,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
-	Permissions   *GitHubRepoPermissions `protobuf:"bytes,10,opt,name=permissions,proto3" json:"permissions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Host               string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
+	Owner              string                 `protobuf:"bytes,2,opt,name=owner,proto3" json:"owner,omitempty"`
+	Repo               string                 `protobuf:"bytes,3,opt,name=repo,proto3" json:"repo,omitempty"`
+	FullName           string                 `protobuf:"bytes,4,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	NativeRef          string                 `protobuf:"bytes,5,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
+	DefaultBranch      string                 `protobuf:"bytes,6,opt,name=default_branch,json=defaultBranch,proto3" json:"default_branch,omitempty"`
+	IsPrivate          bool                   `protobuf:"varint,7,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
+	IsArchived         bool                   `protobuf:"varint,8,opt,name=is_archived,json=isArchived,proto3" json:"is_archived,omitempty"`
+	HtmlUrl            string                 `protobuf:"bytes,9,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
+	Permissions        *GitHubRepoPermissions `protobuf:"bytes,10,opt,name=permissions,proto3" json:"permissions,omitempty"`
+	MergeCommitAllowed bool                   `protobuf:"varint,11,opt,name=merge_commit_allowed,json=mergeCommitAllowed,proto3" json:"merge_commit_allowed,omitempty"`
+	SquashMergeAllowed bool                   `protobuf:"varint,12,opt,name=squash_merge_allowed,json=squashMergeAllowed,proto3" json:"squash_merge_allowed,omitempty"`
+	RebaseMergeAllowed bool                   `protobuf:"varint,13,opt,name=rebase_merge_allowed,json=rebaseMergeAllowed,proto3" json:"rebase_merge_allowed,omitempty"`
+	AutoMergeAllowed   bool                   `protobuf:"varint,14,opt,name=auto_merge_allowed,json=autoMergeAllowed,proto3" json:"auto_merge_allowed,omitempty"`
+	ViewerPermission   string                 `protobuf:"bytes,15,opt,name=viewer_permission,json=viewerPermission,proto3" json:"viewer_permission,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GitHubRepo) Reset() {
@@ -632,6 +653,41 @@ func (x *GitHubRepo) GetPermissions() *GitHubRepoPermissions {
 		return x.Permissions
 	}
 	return nil
+}
+
+func (x *GitHubRepo) GetMergeCommitAllowed() bool {
+	if x != nil {
+		return x.MergeCommitAllowed
+	}
+	return false
+}
+
+func (x *GitHubRepo) GetSquashMergeAllowed() bool {
+	if x != nil {
+		return x.SquashMergeAllowed
+	}
+	return false
+}
+
+func (x *GitHubRepo) GetRebaseMergeAllowed() bool {
+	if x != nil {
+		return x.RebaseMergeAllowed
+	}
+	return false
+}
+
+func (x *GitHubRepo) GetAutoMergeAllowed() bool {
+	if x != nil {
+		return x.AutoMergeAllowed
+	}
+	return false
+}
+
+func (x *GitHubRepo) GetViewerPermission() string {
+	if x != nil {
+		return x.ViewerPermission
+	}
+	return ""
 }
 
 type GitHubRemoteCandidate struct {
@@ -1063,6 +1119,15 @@ type GitHubPullRequest struct {
 	ClosedAt              *timestamppb.Timestamp `protobuf:"bytes,29,opt,name=closed_at,json=closedAt,proto3" json:"closed_at,omitempty"`
 	CreatedAt             *timestamppb.Timestamp `protobuf:"bytes,30,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt             *timestamppb.Timestamp `protobuf:"bytes,31,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	ViewerCanUpdate       bool                   `protobuf:"varint,32,opt,name=viewer_can_update,json=viewerCanUpdate,proto3" json:"viewer_can_update,omitempty"`
+	ViewerDidAuthor       bool                   `protobuf:"varint,33,opt,name=viewer_did_author,json=viewerDidAuthor,proto3" json:"viewer_did_author,omitempty"`
+	ViewerCanUpdateBranch bool                   `protobuf:"varint,34,opt,name=viewer_can_update_branch,json=viewerCanUpdateBranch,proto3" json:"viewer_can_update_branch,omitempty"`
+	BehindBy              int32                  `protobuf:"varint,35,opt,name=behind_by,json=behindBy,proto3" json:"behind_by,omitempty"`
+	HeadBranchDeletable   bool                   `protobuf:"varint,36,opt,name=head_branch_deletable,json=headBranchDeletable,proto3" json:"head_branch_deletable,omitempty"`
+	IsCrossRepository     bool                   `protobuf:"varint,37,opt,name=is_cross_repository,json=isCrossRepository,proto3" json:"is_cross_repository,omitempty"`
+	HeadRepoOwner         string                 `protobuf:"bytes,38,opt,name=head_repo_owner,json=headRepoOwner,proto3" json:"head_repo_owner,omitempty"`
+	MergedBy              *GitHubUser            `protobuf:"bytes,39,opt,name=merged_by,json=mergedBy,proto3" json:"merged_by,omitempty"`
+	ReactionGroups        []*GitHubReactionGroup `protobuf:"bytes,40,rep,name=reaction_groups,json=reactionGroups,proto3" json:"reaction_groups,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -1314,6 +1379,69 @@ func (x *GitHubPullRequest) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *GitHubPullRequest) GetViewerCanUpdate() bool {
+	if x != nil {
+		return x.ViewerCanUpdate
+	}
+	return false
+}
+
+func (x *GitHubPullRequest) GetViewerDidAuthor() bool {
+	if x != nil {
+		return x.ViewerDidAuthor
+	}
+	return false
+}
+
+func (x *GitHubPullRequest) GetViewerCanUpdateBranch() bool {
+	if x != nil {
+		return x.ViewerCanUpdateBranch
+	}
+	return false
+}
+
+func (x *GitHubPullRequest) GetBehindBy() int32 {
+	if x != nil {
+		return x.BehindBy
+	}
+	return 0
+}
+
+func (x *GitHubPullRequest) GetHeadBranchDeletable() bool {
+	if x != nil {
+		return x.HeadBranchDeletable
+	}
+	return false
+}
+
+func (x *GitHubPullRequest) GetIsCrossRepository() bool {
+	if x != nil {
+		return x.IsCrossRepository
+	}
+	return false
+}
+
+func (x *GitHubPullRequest) GetHeadRepoOwner() string {
+	if x != nil {
+		return x.HeadRepoOwner
+	}
+	return ""
+}
+
+func (x *GitHubPullRequest) GetMergedBy() *GitHubUser {
+	if x != nil {
+		return x.MergedBy
+	}
+	return nil
+}
+
+func (x *GitHubPullRequest) GetReactionGroups() []*GitHubReactionGroup {
+	if x != nil {
+		return x.ReactionGroups
+	}
+	return nil
+}
+
 type GitHubPRCommit struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Sha           string                 `protobuf:"bytes,1,opt,name=sha,proto3" json:"sha,omitempty"`
@@ -1503,6 +1631,9 @@ type GitHubCheckRun struct {
 	DetailsUrl    string                 `protobuf:"bytes,9,opt,name=details_url,json=detailsUrl,proto3" json:"details_url,omitempty"`
 	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	CompletedAt   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	WorkflowRunId int64                  `protobuf:"varint,12,opt,name=workflow_run_id,json=workflowRunId,proto3" json:"workflow_run_id,omitempty"`
+	IsRequired    bool                   `protobuf:"varint,13,opt,name=is_required,json=isRequired,proto3" json:"is_required,omitempty"`
+	Description   string                 `protobuf:"bytes,14,opt,name=description,proto3" json:"description,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1614,18 +1745,41 @@ func (x *GitHubCheckRun) GetCompletedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *GitHubCheckRun) GetWorkflowRunId() int64 {
+	if x != nil {
+		return x.WorkflowRunId
+	}
+	return 0
+}
+
+func (x *GitHubCheckRun) GetIsRequired() bool {
+	if x != nil {
+		return x.IsRequired
+	}
+	return false
+}
+
+func (x *GitHubCheckRun) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
 type GitHubPRReview struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NativeRef     string                 `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
-	Id            int64                  `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`
-	Author        *GitHubUser            `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
-	Decision      string                 `protobuf:"bytes,4,opt,name=decision,proto3" json:"decision,omitempty"`
-	Body          string                 `protobuf:"bytes,5,opt,name=body,proto3" json:"body,omitempty"`
-	CommitSha     string                 `protobuf:"bytes,6,opt,name=commit_sha,json=commitSha,proto3" json:"commit_sha,omitempty"`
-	HtmlUrl       string                 `protobuf:"bytes,7,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
-	SubmittedAt   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=submitted_at,json=submittedAt,proto3" json:"submitted_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	NativeRef      string                 `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
+	Id             int64                  `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`
+	Author         *GitHubUser            `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
+	Decision       string                 `protobuf:"bytes,4,opt,name=decision,proto3" json:"decision,omitempty"`
+	Body           string                 `protobuf:"bytes,5,opt,name=body,proto3" json:"body,omitempty"`
+	CommitSha      string                 `protobuf:"bytes,6,opt,name=commit_sha,json=commitSha,proto3" json:"commit_sha,omitempty"`
+	HtmlUrl        string                 `protobuf:"bytes,7,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
+	SubmittedAt    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=submitted_at,json=submittedAt,proto3" json:"submitted_at,omitempty"`
+	IsMinimized    bool                   `protobuf:"varint,9,opt,name=is_minimized,json=isMinimized,proto3" json:"is_minimized,omitempty"`
+	ReactionGroups []*GitHubReactionGroup `protobuf:"bytes,10,rep,name=reaction_groups,json=reactionGroups,proto3" json:"reaction_groups,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GitHubPRReview) Reset() {
@@ -1714,17 +1868,33 @@ func (x *GitHubPRReview) GetSubmittedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *GitHubPRReview) GetIsMinimized() bool {
+	if x != nil {
+		return x.IsMinimized
+	}
+	return false
+}
+
+func (x *GitHubPRReview) GetReactionGroups() []*GitHubReactionGroup {
+	if x != nil {
+		return x.ReactionGroups
+	}
+	return nil
+}
+
 type GitHubPRThreadComment struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NativeRef     string                 `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
-	Id            int64                  `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`
-	Author        *GitHubUser            `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
-	Body          string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
-	HtmlUrl       string                 `protobuf:"bytes,5,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	NativeRef      string                 `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
+	Id             int64                  `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`
+	Author         *GitHubUser            `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
+	Body           string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	HtmlUrl        string                 `protobuf:"bytes,5,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	IsMinimized    bool                   `protobuf:"varint,8,opt,name=is_minimized,json=isMinimized,proto3" json:"is_minimized,omitempty"`
+	ReactionGroups []*GitHubReactionGroup `protobuf:"bytes,9,rep,name=reaction_groups,json=reactionGroups,proto3" json:"reaction_groups,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GitHubPRThreadComment) Reset() {
@@ -1806,17 +1976,37 @@ func (x *GitHubPRThreadComment) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *GitHubPRThreadComment) GetIsMinimized() bool {
+	if x != nil {
+		return x.IsMinimized
+	}
+	return false
+}
+
+func (x *GitHubPRThreadComment) GetReactionGroups() []*GitHubReactionGroup {
+	if x != nil {
+		return x.ReactionGroups
+	}
+	return nil
+}
+
 type GitHubPRThread struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	NativeRef     string                   `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
-	Path          string                   `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	Line          int32                    `protobuf:"varint,3,opt,name=line,proto3" json:"line,omitempty"`
-	Side          string                   `protobuf:"bytes,4,opt,name=side,proto3" json:"side,omitempty"`
-	IsResolved    bool                     `protobuf:"varint,5,opt,name=is_resolved,json=isResolved,proto3" json:"is_resolved,omitempty"`
-	IsOutdated    bool                     `protobuf:"varint,6,opt,name=is_outdated,json=isOutdated,proto3" json:"is_outdated,omitempty"`
-	Comments      []*GitHubPRThreadComment `protobuf:"bytes,7,rep,name=comments,proto3" json:"comments,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState   `protogen:"open.v1"`
+	NativeRef         string                   `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
+	Path              string                   `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	Line              int32                    `protobuf:"varint,3,opt,name=line,proto3" json:"line,omitempty"`
+	Side              string                   `protobuf:"bytes,4,opt,name=side,proto3" json:"side,omitempty"`
+	IsResolved        bool                     `protobuf:"varint,5,opt,name=is_resolved,json=isResolved,proto3" json:"is_resolved,omitempty"`
+	IsOutdated        bool                     `protobuf:"varint,6,opt,name=is_outdated,json=isOutdated,proto3" json:"is_outdated,omitempty"`
+	Comments          []*GitHubPRThreadComment `protobuf:"bytes,7,rep,name=comments,proto3" json:"comments,omitempty"`
+	OriginalLine      int32                    `protobuf:"varint,8,opt,name=original_line,json=originalLine,proto3" json:"original_line,omitempty"`
+	StartLine         int32                    `protobuf:"varint,9,opt,name=start_line,json=startLine,proto3" json:"start_line,omitempty"`
+	StartSide         string                   `protobuf:"bytes,10,opt,name=start_side,json=startSide,proto3" json:"start_side,omitempty"`
+	OriginalStartLine int32                    `protobuf:"varint,11,opt,name=original_start_line,json=originalStartLine,proto3" json:"original_start_line,omitempty"`
+	DiffHunk          string                   `protobuf:"bytes,12,opt,name=diff_hunk,json=diffHunk,proto3" json:"diff_hunk,omitempty"`
+	CommitId          string                   `protobuf:"bytes,13,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GitHubPRThread) Reset() {
@@ -1898,17 +2088,61 @@ func (x *GitHubPRThread) GetComments() []*GitHubPRThreadComment {
 	return nil
 }
 
+func (x *GitHubPRThread) GetOriginalLine() int32 {
+	if x != nil {
+		return x.OriginalLine
+	}
+	return 0
+}
+
+func (x *GitHubPRThread) GetStartLine() int32 {
+	if x != nil {
+		return x.StartLine
+	}
+	return 0
+}
+
+func (x *GitHubPRThread) GetStartSide() string {
+	if x != nil {
+		return x.StartSide
+	}
+	return ""
+}
+
+func (x *GitHubPRThread) GetOriginalStartLine() int32 {
+	if x != nil {
+		return x.OriginalStartLine
+	}
+	return 0
+}
+
+func (x *GitHubPRThread) GetDiffHunk() string {
+	if x != nil {
+		return x.DiffHunk
+	}
+	return ""
+}
+
+func (x *GitHubPRThread) GetCommitId() string {
+	if x != nil {
+		return x.CommitId
+	}
+	return ""
+}
+
 type GitHubComment struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	NativeRef     string                 `protobuf:"bytes,2,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
-	Author        *GitHubUser            `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
-	Body          string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
-	HtmlUrl       string                 `protobuf:"bytes,5,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	NativeRef      string                 `protobuf:"bytes,2,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
+	Author         *GitHubUser            `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
+	Body           string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	HtmlUrl        string                 `protobuf:"bytes,5,opt,name=html_url,json=htmlUrl,proto3" json:"html_url,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	IsMinimized    bool                   `protobuf:"varint,8,opt,name=is_minimized,json=isMinimized,proto3" json:"is_minimized,omitempty"`
+	ReactionGroups []*GitHubReactionGroup `protobuf:"bytes,9,rep,name=reaction_groups,json=reactionGroups,proto3" json:"reaction_groups,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GitHubComment) Reset() {
@@ -1990,12 +2224,28 @@ func (x *GitHubComment) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *GitHubComment) GetIsMinimized() bool {
+	if x != nil {
+		return x.IsMinimized
+	}
+	return false
+}
+
+func (x *GitHubComment) GetReactionGroups() []*GitHubReactionGroup {
+	if x != nil {
+		return x.ReactionGroups
+	}
+	return nil
+}
+
 type GitHubReviewDraftComment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
 	Line          int32                  `protobuf:"varint,2,opt,name=line,proto3" json:"line,omitempty"`
 	Side          string                 `protobuf:"bytes,3,opt,name=side,proto3" json:"side,omitempty"`
 	Body          string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	StartLine     int32                  `protobuf:"varint,5,opt,name=start_line,json=startLine,proto3" json:"start_line,omitempty"`
+	StartSide     string                 `protobuf:"bytes,6,opt,name=start_side,json=startSide,proto3" json:"start_side,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2058,6 +2308,636 @@ func (x *GitHubReviewDraftComment) GetBody() string {
 	return ""
 }
 
+func (x *GitHubReviewDraftComment) GetStartLine() int32 {
+	if x != nil {
+		return x.StartLine
+	}
+	return 0
+}
+
+func (x *GitHubReviewDraftComment) GetStartSide() string {
+	if x != nil {
+		return x.StartSide
+	}
+	return ""
+}
+
+type GitHubReactionGroup struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Content          string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	TotalCount       int32                  `protobuf:"varint,2,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`
+	ViewerHasReacted bool                   `protobuf:"varint,3,opt,name=viewer_has_reacted,json=viewerHasReacted,proto3" json:"viewer_has_reacted,omitempty"`
+	SampleLogins     []string               `protobuf:"bytes,4,rep,name=sample_logins,json=sampleLogins,proto3" json:"sample_logins,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GitHubReactionGroup) Reset() {
+	*x = GitHubReactionGroup{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubReactionGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubReactionGroup) ProtoMessage() {}
+
+func (x *GitHubReactionGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubReactionGroup.ProtoReflect.Descriptor instead.
+func (*GitHubReactionGroup) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *GitHubReactionGroup) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *GitHubReactionGroup) GetTotalCount() int32 {
+	if x != nil {
+		return x.TotalCount
+	}
+	return 0
+}
+
+func (x *GitHubReactionGroup) GetViewerHasReacted() bool {
+	if x != nil {
+		return x.ViewerHasReacted
+	}
+	return false
+}
+
+func (x *GitHubReactionGroup) GetSampleLogins() []string {
+	if x != nil {
+		return x.SampleLogins
+	}
+	return nil
+}
+
+type GitHubRepoFileContent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Ref           string                 `protobuf:"bytes,2,opt,name=ref,proto3" json:"ref,omitempty"`
+	Content       string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	IsBinary      bool                   `protobuf:"varint,4,opt,name=is_binary,json=isBinary,proto3" json:"is_binary,omitempty"`
+	Truncated     bool                   `protobuf:"varint,5,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	ByteSize      int64                  `protobuf:"varint,6,opt,name=byte_size,json=byteSize,proto3" json:"byte_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GitHubRepoFileContent) Reset() {
+	*x = GitHubRepoFileContent{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubRepoFileContent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubRepoFileContent) ProtoMessage() {}
+
+func (x *GitHubRepoFileContent) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubRepoFileContent.ProtoReflect.Descriptor instead.
+func (*GitHubRepoFileContent) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GitHubRepoFileContent) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *GitHubRepoFileContent) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *GitHubRepoFileContent) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *GitHubRepoFileContent) GetIsBinary() bool {
+	if x != nil {
+		return x.IsBinary
+	}
+	return false
+}
+
+func (x *GitHubRepoFileContent) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+func (x *GitHubRepoFileContent) GetByteSize() int64 {
+	if x != nil {
+		return x.ByteSize
+	}
+	return 0
+}
+
+type GitHubPRFileViewedState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	ViewedState   string                 `protobuf:"bytes,2,opt,name=viewed_state,json=viewedState,proto3" json:"viewed_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GitHubPRFileViewedState) Reset() {
+	*x = GitHubPRFileViewedState{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubPRFileViewedState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubPRFileViewedState) ProtoMessage() {}
+
+func (x *GitHubPRFileViewedState) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubPRFileViewedState.ProtoReflect.Descriptor instead.
+func (*GitHubPRFileViewedState) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GitHubPRFileViewedState) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *GitHubPRFileViewedState) GetViewedState() string {
+	if x != nil {
+		return x.ViewedState
+	}
+	return ""
+}
+
+type GitHubPRFileViewedUpdate struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Viewed        bool                   `protobuf:"varint,2,opt,name=viewed,proto3" json:"viewed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GitHubPRFileViewedUpdate) Reset() {
+	*x = GitHubPRFileViewedUpdate{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubPRFileViewedUpdate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubPRFileViewedUpdate) ProtoMessage() {}
+
+func (x *GitHubPRFileViewedUpdate) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubPRFileViewedUpdate.ProtoReflect.Descriptor instead.
+func (*GitHubPRFileViewedUpdate) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GitHubPRFileViewedUpdate) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *GitHubPRFileViewedUpdate) GetViewed() bool {
+	if x != nil {
+		return x.Viewed
+	}
+	return false
+}
+
+type GitHubBranch struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	HeadSha       string                 `protobuf:"bytes,2,opt,name=head_sha,json=headSha,proto3" json:"head_sha,omitempty"`
+	IsDefault     bool                   `protobuf:"varint,3,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
+	IsProtected   bool                   `protobuf:"varint,4,opt,name=is_protected,json=isProtected,proto3" json:"is_protected,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GitHubBranch) Reset() {
+	*x = GitHubBranch{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubBranch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubBranch) ProtoMessage() {}
+
+func (x *GitHubBranch) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubBranch.ProtoReflect.Descriptor instead.
+func (*GitHubBranch) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *GitHubBranch) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GitHubBranch) GetHeadSha() string {
+	if x != nil {
+		return x.HeadSha
+	}
+	return ""
+}
+
+func (x *GitHubBranch) GetIsDefault() bool {
+	if x != nil {
+		return x.IsDefault
+	}
+	return false
+}
+
+func (x *GitHubBranch) GetIsProtected() bool {
+	if x != nil {
+		return x.IsProtected
+	}
+	return false
+}
+
+type GitHubReviewerCandidate struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Kind             string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Login            string                 `protobuf:"bytes,2,opt,name=login,proto3" json:"login,omitempty"`
+	DisplayName      string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	AvatarUrl        string                 `protobuf:"bytes,4,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	AlreadyRequested bool                   `protobuf:"varint,5,opt,name=already_requested,json=alreadyRequested,proto3" json:"already_requested,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GitHubReviewerCandidate) Reset() {
+	*x = GitHubReviewerCandidate{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubReviewerCandidate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubReviewerCandidate) ProtoMessage() {}
+
+func (x *GitHubReviewerCandidate) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubReviewerCandidate.ProtoReflect.Descriptor instead.
+func (*GitHubReviewerCandidate) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *GitHubReviewerCandidate) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *GitHubReviewerCandidate) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *GitHubReviewerCandidate) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *GitHubReviewerCandidate) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
+}
+
+func (x *GitHubReviewerCandidate) GetAlreadyRequested() bool {
+	if x != nil {
+		return x.AlreadyRequested
+	}
+	return false
+}
+
+type GitHubReferenceCandidate struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Number        int32                  `protobuf:"varint,2,opt,name=number,proto3" json:"number,omitempty"`
+	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	Status        string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GitHubReferenceCandidate) Reset() {
+	*x = GitHubReferenceCandidate{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubReferenceCandidate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubReferenceCandidate) ProtoMessage() {}
+
+func (x *GitHubReferenceCandidate) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubReferenceCandidate.ProtoReflect.Descriptor instead.
+func (*GitHubReferenceCandidate) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GitHubReferenceCandidate) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *GitHubReferenceCandidate) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *GitHubReferenceCandidate) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *GitHubReferenceCandidate) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type GitHubPRTimelineItem struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	NativeRef        string                 `protobuf:"bytes,1,opt,name=native_ref,json=nativeRef,proto3" json:"native_ref,omitempty"`
+	Kind             string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Actor            *GitHubUser            `protobuf:"bytes,3,opt,name=actor,proto3" json:"actor,omitempty"`
+	CreatedAt        *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Label            *GitHubLabel           `protobuf:"bytes,5,opt,name=label,proto3" json:"label,omitempty"`
+	PreviousTitle    string                 `protobuf:"bytes,6,opt,name=previous_title,json=previousTitle,proto3" json:"previous_title,omitempty"`
+	CurrentTitle     string                 `protobuf:"bytes,7,opt,name=current_title,json=currentTitle,proto3" json:"current_title,omitempty"`
+	BeforeSha        string                 `protobuf:"bytes,8,opt,name=before_sha,json=beforeSha,proto3" json:"before_sha,omitempty"`
+	AfterSha         string                 `protobuf:"bytes,9,opt,name=after_sha,json=afterSha,proto3" json:"after_sha,omitempty"`
+	PreviousBase     string                 `protobuf:"bytes,10,opt,name=previous_base,json=previousBase,proto3" json:"previous_base,omitempty"`
+	CurrentBase      string                 `protobuf:"bytes,11,opt,name=current_base,json=currentBase,proto3" json:"current_base,omitempty"`
+	TargetUser       *GitHubUser            `protobuf:"bytes,12,opt,name=target_user,json=targetUser,proto3" json:"target_user,omitempty"`
+	DismissalMessage string                 `protobuf:"bytes,13,opt,name=dismissal_message,json=dismissalMessage,proto3" json:"dismissal_message,omitempty"`
+	ReviewNativeRef  string                 `protobuf:"bytes,14,opt,name=review_native_ref,json=reviewNativeRef,proto3" json:"review_native_ref,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GitHubPRTimelineItem) Reset() {
+	*x = GitHubPRTimelineItem{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GitHubPRTimelineItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GitHubPRTimelineItem) ProtoMessage() {}
+
+func (x *GitHubPRTimelineItem) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GitHubPRTimelineItem.ProtoReflect.Descriptor instead.
+func (*GitHubPRTimelineItem) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GitHubPRTimelineItem) GetNativeRef() string {
+	if x != nil {
+		return x.NativeRef
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetActor() *GitHubUser {
+	if x != nil {
+		return x.Actor
+	}
+	return nil
+}
+
+func (x *GitHubPRTimelineItem) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *GitHubPRTimelineItem) GetLabel() *GitHubLabel {
+	if x != nil {
+		return x.Label
+	}
+	return nil
+}
+
+func (x *GitHubPRTimelineItem) GetPreviousTitle() string {
+	if x != nil {
+		return x.PreviousTitle
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetCurrentTitle() string {
+	if x != nil {
+		return x.CurrentTitle
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetBeforeSha() string {
+	if x != nil {
+		return x.BeforeSha
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetAfterSha() string {
+	if x != nil {
+		return x.AfterSha
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetPreviousBase() string {
+	if x != nil {
+		return x.PreviousBase
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetCurrentBase() string {
+	if x != nil {
+		return x.CurrentBase
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetTargetUser() *GitHubUser {
+	if x != nil {
+		return x.TargetUser
+	}
+	return nil
+}
+
+func (x *GitHubPRTimelineItem) GetDismissalMessage() string {
+	if x != nil {
+		return x.DismissalMessage
+	}
+	return ""
+}
+
+func (x *GitHubPRTimelineItem) GetReviewNativeRef() string {
+	if x != nil {
+		return x.ReviewNativeRef
+	}
+	return ""
+}
+
 type GitHubIssue struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
@@ -2084,7 +2964,7 @@ type GitHubIssue struct {
 
 func (x *GitHubIssue) Reset() {
 	*x = GitHubIssue{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2096,7 +2976,7 @@ func (x *GitHubIssue) String() string {
 func (*GitHubIssue) ProtoMessage() {}
 
 func (x *GitHubIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2109,7 +2989,7 @@ func (x *GitHubIssue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubIssue.ProtoReflect.Descriptor instead.
 func (*GitHubIssue) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{23}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GitHubIssue) GetHost() string {
@@ -2246,7 +3126,7 @@ type GetGitHubAuthStatusRequest struct {
 
 func (x *GetGitHubAuthStatusRequest) Reset() {
 	*x = GetGitHubAuthStatusRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2258,7 +3138,7 @@ func (x *GetGitHubAuthStatusRequest) String() string {
 func (*GetGitHubAuthStatusRequest) ProtoMessage() {}
 
 func (x *GetGitHubAuthStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2271,7 +3151,7 @@ func (x *GetGitHubAuthStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubAuthStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubAuthStatusRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{24}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{32}
 }
 
 type GetGitHubAuthStatusResponse struct {
@@ -2286,7 +3166,7 @@ type GetGitHubAuthStatusResponse struct {
 
 func (x *GetGitHubAuthStatusResponse) Reset() {
 	*x = GetGitHubAuthStatusResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2298,7 +3178,7 @@ func (x *GetGitHubAuthStatusResponse) String() string {
 func (*GetGitHubAuthStatusResponse) ProtoMessage() {}
 
 func (x *GetGitHubAuthStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2311,7 +3191,7 @@ func (x *GetGitHubAuthStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubAuthStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubAuthStatusResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{25}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetGitHubAuthStatusResponse) GetCode() int32 {
@@ -2351,7 +3231,7 @@ type GetGitHubAuthStatusData struct {
 
 func (x *GetGitHubAuthStatusData) Reset() {
 	*x = GetGitHubAuthStatusData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2363,7 +3243,7 @@ func (x *GetGitHubAuthStatusData) String() string {
 func (*GetGitHubAuthStatusData) ProtoMessage() {}
 
 func (x *GetGitHubAuthStatusData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2376,7 +3256,7 @@ func (x *GetGitHubAuthStatusData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubAuthStatusData.ProtoReflect.Descriptor instead.
 func (*GetGitHubAuthStatusData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{26}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetGitHubAuthStatusData) GetAuth() *GitHubAuthStatus {
@@ -2396,7 +3276,7 @@ type StartGitHubLoginRequest struct {
 
 func (x *StartGitHubLoginRequest) Reset() {
 	*x = StartGitHubLoginRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[27]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2408,7 +3288,7 @@ func (x *StartGitHubLoginRequest) String() string {
 func (*StartGitHubLoginRequest) ProtoMessage() {}
 
 func (x *StartGitHubLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[27]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2421,7 +3301,7 @@ func (x *StartGitHubLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGitHubLoginRequest.ProtoReflect.Descriptor instead.
 func (*StartGitHubLoginRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{27}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *StartGitHubLoginRequest) GetHost() string {
@@ -2450,7 +3330,7 @@ type StartGitHubLoginResponse struct {
 
 func (x *StartGitHubLoginResponse) Reset() {
 	*x = StartGitHubLoginResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[28]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2462,7 +3342,7 @@ func (x *StartGitHubLoginResponse) String() string {
 func (*StartGitHubLoginResponse) ProtoMessage() {}
 
 func (x *StartGitHubLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[28]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2475,7 +3355,7 @@ func (x *StartGitHubLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGitHubLoginResponse.ProtoReflect.Descriptor instead.
 func (*StartGitHubLoginResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{28}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *StartGitHubLoginResponse) GetCode() int32 {
@@ -2515,7 +3395,7 @@ type StartGitHubLoginData struct {
 
 func (x *StartGitHubLoginData) Reset() {
 	*x = StartGitHubLoginData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[29]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2527,7 +3407,7 @@ func (x *StartGitHubLoginData) String() string {
 func (*StartGitHubLoginData) ProtoMessage() {}
 
 func (x *StartGitHubLoginData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[29]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2540,7 +3420,7 @@ func (x *StartGitHubLoginData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGitHubLoginData.ProtoReflect.Descriptor instead.
 func (*StartGitHubLoginData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{29}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *StartGitHubLoginData) GetSession() *GitHubLoginSession {
@@ -2559,7 +3439,7 @@ type GetGitHubLoginSessionRequest struct {
 
 func (x *GetGitHubLoginSessionRequest) Reset() {
 	*x = GetGitHubLoginSessionRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[30]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2571,7 +3451,7 @@ func (x *GetGitHubLoginSessionRequest) String() string {
 func (*GetGitHubLoginSessionRequest) ProtoMessage() {}
 
 func (x *GetGitHubLoginSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[30]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2584,7 +3464,7 @@ func (x *GetGitHubLoginSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubLoginSessionRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubLoginSessionRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{30}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetGitHubLoginSessionRequest) GetLoginId() string {
@@ -2606,7 +3486,7 @@ type GetGitHubLoginSessionResponse struct {
 
 func (x *GetGitHubLoginSessionResponse) Reset() {
 	*x = GetGitHubLoginSessionResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[31]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2618,7 +3498,7 @@ func (x *GetGitHubLoginSessionResponse) String() string {
 func (*GetGitHubLoginSessionResponse) ProtoMessage() {}
 
 func (x *GetGitHubLoginSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[31]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2631,7 +3511,7 @@ func (x *GetGitHubLoginSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubLoginSessionResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubLoginSessionResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{31}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetGitHubLoginSessionResponse) GetCode() int32 {
@@ -2671,7 +3551,7 @@ type GetGitHubLoginSessionData struct {
 
 func (x *GetGitHubLoginSessionData) Reset() {
 	*x = GetGitHubLoginSessionData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[32]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2683,7 +3563,7 @@ func (x *GetGitHubLoginSessionData) String() string {
 func (*GetGitHubLoginSessionData) ProtoMessage() {}
 
 func (x *GetGitHubLoginSessionData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[32]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2696,7 +3576,7 @@ func (x *GetGitHubLoginSessionData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubLoginSessionData.ProtoReflect.Descriptor instead.
 func (*GetGitHubLoginSessionData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{32}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GetGitHubLoginSessionData) GetSession() *GitHubLoginSession {
@@ -2715,7 +3595,7 @@ type CancelGitHubLoginRequest struct {
 
 func (x *CancelGitHubLoginRequest) Reset() {
 	*x = CancelGitHubLoginRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2727,7 +3607,7 @@ func (x *CancelGitHubLoginRequest) String() string {
 func (*CancelGitHubLoginRequest) ProtoMessage() {}
 
 func (x *CancelGitHubLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2740,7 +3620,7 @@ func (x *CancelGitHubLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelGitHubLoginRequest.ProtoReflect.Descriptor instead.
 func (*CancelGitHubLoginRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{33}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CancelGitHubLoginRequest) GetLoginId() string {
@@ -2762,7 +3642,7 @@ type CancelGitHubLoginResponse struct {
 
 func (x *CancelGitHubLoginResponse) Reset() {
 	*x = CancelGitHubLoginResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2774,7 +3654,7 @@ func (x *CancelGitHubLoginResponse) String() string {
 func (*CancelGitHubLoginResponse) ProtoMessage() {}
 
 func (x *CancelGitHubLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2787,7 +3667,7 @@ func (x *CancelGitHubLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelGitHubLoginResponse.ProtoReflect.Descriptor instead.
 func (*CancelGitHubLoginResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{34}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CancelGitHubLoginResponse) GetCode() int32 {
@@ -2826,7 +3706,7 @@ type CancelGitHubLoginData struct {
 
 func (x *CancelGitHubLoginData) Reset() {
 	*x = CancelGitHubLoginData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2838,7 +3718,7 @@ func (x *CancelGitHubLoginData) String() string {
 func (*CancelGitHubLoginData) ProtoMessage() {}
 
 func (x *CancelGitHubLoginData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2851,7 +3731,7 @@ func (x *CancelGitHubLoginData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelGitHubLoginData.ProtoReflect.Descriptor instead.
 func (*CancelGitHubLoginData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{35}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{43}
 }
 
 type LoginGitHubWithTokenRequest struct {
@@ -2864,7 +3744,7 @@ type LoginGitHubWithTokenRequest struct {
 
 func (x *LoginGitHubWithTokenRequest) Reset() {
 	*x = LoginGitHubWithTokenRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2876,7 +3756,7 @@ func (x *LoginGitHubWithTokenRequest) String() string {
 func (*LoginGitHubWithTokenRequest) ProtoMessage() {}
 
 func (x *LoginGitHubWithTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2889,7 +3769,7 @@ func (x *LoginGitHubWithTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginGitHubWithTokenRequest.ProtoReflect.Descriptor instead.
 func (*LoginGitHubWithTokenRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{36}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *LoginGitHubWithTokenRequest) GetHost() string {
@@ -2918,7 +3798,7 @@ type LoginGitHubWithTokenResponse struct {
 
 func (x *LoginGitHubWithTokenResponse) Reset() {
 	*x = LoginGitHubWithTokenResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2930,7 +3810,7 @@ func (x *LoginGitHubWithTokenResponse) String() string {
 func (*LoginGitHubWithTokenResponse) ProtoMessage() {}
 
 func (x *LoginGitHubWithTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2943,7 +3823,7 @@ func (x *LoginGitHubWithTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginGitHubWithTokenResponse.ProtoReflect.Descriptor instead.
 func (*LoginGitHubWithTokenResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{37}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *LoginGitHubWithTokenResponse) GetCode() int32 {
@@ -2983,7 +3863,7 @@ type LoginGitHubWithTokenData struct {
 
 func (x *LoginGitHubWithTokenData) Reset() {
 	*x = LoginGitHubWithTokenData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2995,7 +3875,7 @@ func (x *LoginGitHubWithTokenData) String() string {
 func (*LoginGitHubWithTokenData) ProtoMessage() {}
 
 func (x *LoginGitHubWithTokenData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3008,7 +3888,7 @@ func (x *LoginGitHubWithTokenData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginGitHubWithTokenData.ProtoReflect.Descriptor instead.
 func (*LoginGitHubWithTokenData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{38}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *LoginGitHubWithTokenData) GetAuth() *GitHubAuthStatus {
@@ -3028,7 +3908,7 @@ type SwitchGitHubAccountRequest struct {
 
 func (x *SwitchGitHubAccountRequest) Reset() {
 	*x = SwitchGitHubAccountRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3040,7 +3920,7 @@ func (x *SwitchGitHubAccountRequest) String() string {
 func (*SwitchGitHubAccountRequest) ProtoMessage() {}
 
 func (x *SwitchGitHubAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3053,7 +3933,7 @@ func (x *SwitchGitHubAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SwitchGitHubAccountRequest.ProtoReflect.Descriptor instead.
 func (*SwitchGitHubAccountRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{39}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SwitchGitHubAccountRequest) GetHost() string {
@@ -3082,7 +3962,7 @@ type SwitchGitHubAccountResponse struct {
 
 func (x *SwitchGitHubAccountResponse) Reset() {
 	*x = SwitchGitHubAccountResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[40]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3094,7 +3974,7 @@ func (x *SwitchGitHubAccountResponse) String() string {
 func (*SwitchGitHubAccountResponse) ProtoMessage() {}
 
 func (x *SwitchGitHubAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[40]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3107,7 +3987,7 @@ func (x *SwitchGitHubAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SwitchGitHubAccountResponse.ProtoReflect.Descriptor instead.
 func (*SwitchGitHubAccountResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{40}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SwitchGitHubAccountResponse) GetCode() int32 {
@@ -3147,7 +4027,7 @@ type SwitchGitHubAccountData struct {
 
 func (x *SwitchGitHubAccountData) Reset() {
 	*x = SwitchGitHubAccountData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[41]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3159,7 +4039,7 @@ func (x *SwitchGitHubAccountData) String() string {
 func (*SwitchGitHubAccountData) ProtoMessage() {}
 
 func (x *SwitchGitHubAccountData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[41]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3172,7 +4052,7 @@ func (x *SwitchGitHubAccountData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SwitchGitHubAccountData.ProtoReflect.Descriptor instead.
 func (*SwitchGitHubAccountData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{41}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SwitchGitHubAccountData) GetAuth() *GitHubAuthStatus {
@@ -3192,7 +4072,7 @@ type LogoutGitHubRequest struct {
 
 func (x *LogoutGitHubRequest) Reset() {
 	*x = LogoutGitHubRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[42]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3204,7 +4084,7 @@ func (x *LogoutGitHubRequest) String() string {
 func (*LogoutGitHubRequest) ProtoMessage() {}
 
 func (x *LogoutGitHubRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[42]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3217,7 +4097,7 @@ func (x *LogoutGitHubRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutGitHubRequest.ProtoReflect.Descriptor instead.
 func (*LogoutGitHubRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{42}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *LogoutGitHubRequest) GetHost() string {
@@ -3246,7 +4126,7 @@ type LogoutGitHubResponse struct {
 
 func (x *LogoutGitHubResponse) Reset() {
 	*x = LogoutGitHubResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[43]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3258,7 +4138,7 @@ func (x *LogoutGitHubResponse) String() string {
 func (*LogoutGitHubResponse) ProtoMessage() {}
 
 func (x *LogoutGitHubResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[43]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3271,7 +4151,7 @@ func (x *LogoutGitHubResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutGitHubResponse.ProtoReflect.Descriptor instead.
 func (*LogoutGitHubResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{43}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *LogoutGitHubResponse) GetCode() int32 {
@@ -3311,7 +4191,7 @@ type LogoutGitHubData struct {
 
 func (x *LogoutGitHubData) Reset() {
 	*x = LogoutGitHubData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[44]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3323,7 +4203,7 @@ func (x *LogoutGitHubData) String() string {
 func (*LogoutGitHubData) ProtoMessage() {}
 
 func (x *LogoutGitHubData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[44]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3336,7 +4216,7 @@ func (x *LogoutGitHubData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutGitHubData.ProtoReflect.Descriptor instead.
 func (*LogoutGitHubData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{44}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *LogoutGitHubData) GetAuth() *GitHubAuthStatus {
@@ -3356,7 +4236,7 @@ type RefreshGitHubScopesRequest struct {
 
 func (x *RefreshGitHubScopesRequest) Reset() {
 	*x = RefreshGitHubScopesRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[45]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3368,7 +4248,7 @@ func (x *RefreshGitHubScopesRequest) String() string {
 func (*RefreshGitHubScopesRequest) ProtoMessage() {}
 
 func (x *RefreshGitHubScopesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[45]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3381,7 +4261,7 @@ func (x *RefreshGitHubScopesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshGitHubScopesRequest.ProtoReflect.Descriptor instead.
 func (*RefreshGitHubScopesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{45}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *RefreshGitHubScopesRequest) GetHost() string {
@@ -3410,7 +4290,7 @@ type RefreshGitHubScopesResponse struct {
 
 func (x *RefreshGitHubScopesResponse) Reset() {
 	*x = RefreshGitHubScopesResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[46]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3422,7 +4302,7 @@ func (x *RefreshGitHubScopesResponse) String() string {
 func (*RefreshGitHubScopesResponse) ProtoMessage() {}
 
 func (x *RefreshGitHubScopesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[46]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3435,7 +4315,7 @@ func (x *RefreshGitHubScopesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshGitHubScopesResponse.ProtoReflect.Descriptor instead.
 func (*RefreshGitHubScopesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{46}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *RefreshGitHubScopesResponse) GetCode() int32 {
@@ -3475,7 +4355,7 @@ type RefreshGitHubScopesData struct {
 
 func (x *RefreshGitHubScopesData) Reset() {
 	*x = RefreshGitHubScopesData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[47]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3487,7 +4367,7 @@ func (x *RefreshGitHubScopesData) String() string {
 func (*RefreshGitHubScopesData) ProtoMessage() {}
 
 func (x *RefreshGitHubScopesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[47]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3500,7 +4380,7 @@ func (x *RefreshGitHubScopesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshGitHubScopesData.ProtoReflect.Descriptor instead.
 func (*RefreshGitHubScopesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{47}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *RefreshGitHubScopesData) GetSession() *GitHubLoginSession {
@@ -3519,7 +4399,7 @@ type ResolveLocalGitHubRepoRequest struct {
 
 func (x *ResolveLocalGitHubRepoRequest) Reset() {
 	*x = ResolveLocalGitHubRepoRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[48]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3531,7 +4411,7 @@ func (x *ResolveLocalGitHubRepoRequest) String() string {
 func (*ResolveLocalGitHubRepoRequest) ProtoMessage() {}
 
 func (x *ResolveLocalGitHubRepoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[48]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3544,7 +4424,7 @@ func (x *ResolveLocalGitHubRepoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveLocalGitHubRepoRequest.ProtoReflect.Descriptor instead.
 func (*ResolveLocalGitHubRepoRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{48}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ResolveLocalGitHubRepoRequest) GetPath() string {
@@ -3566,7 +4446,7 @@ type ResolveLocalGitHubRepoResponse struct {
 
 func (x *ResolveLocalGitHubRepoResponse) Reset() {
 	*x = ResolveLocalGitHubRepoResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[49]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3578,7 +4458,7 @@ func (x *ResolveLocalGitHubRepoResponse) String() string {
 func (*ResolveLocalGitHubRepoResponse) ProtoMessage() {}
 
 func (x *ResolveLocalGitHubRepoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[49]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3591,7 +4471,7 @@ func (x *ResolveLocalGitHubRepoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveLocalGitHubRepoResponse.ProtoReflect.Descriptor instead.
 func (*ResolveLocalGitHubRepoResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{49}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *ResolveLocalGitHubRepoResponse) GetCode() int32 {
@@ -3631,7 +4511,7 @@ type ResolveLocalGitHubRepoData struct {
 
 func (x *ResolveLocalGitHubRepoData) Reset() {
 	*x = ResolveLocalGitHubRepoData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[50]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3643,7 +4523,7 @@ func (x *ResolveLocalGitHubRepoData) String() string {
 func (*ResolveLocalGitHubRepoData) ProtoMessage() {}
 
 func (x *ResolveLocalGitHubRepoData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[50]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3656,7 +4536,7 @@ func (x *ResolveLocalGitHubRepoData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveLocalGitHubRepoData.ProtoReflect.Descriptor instead.
 func (*ResolveLocalGitHubRepoData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{50}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *ResolveLocalGitHubRepoData) GetResolution() *LocalGitHubRepoResolution {
@@ -3676,7 +4556,7 @@ type GetGitHubRepoRequest struct {
 
 func (x *GetGitHubRepoRequest) Reset() {
 	*x = GetGitHubRepoRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[51]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3688,7 +4568,7 @@ func (x *GetGitHubRepoRequest) String() string {
 func (*GetGitHubRepoRequest) ProtoMessage() {}
 
 func (x *GetGitHubRepoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[51]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3701,7 +4581,7 @@ func (x *GetGitHubRepoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubRepoRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubRepoRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{51}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetGitHubRepoRequest) GetRepo() *GitHubRepoRef {
@@ -3730,7 +4610,7 @@ type GetGitHubRepoResponse struct {
 
 func (x *GetGitHubRepoResponse) Reset() {
 	*x = GetGitHubRepoResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[52]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3742,7 +4622,7 @@ func (x *GetGitHubRepoResponse) String() string {
 func (*GetGitHubRepoResponse) ProtoMessage() {}
 
 func (x *GetGitHubRepoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[52]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3755,7 +4635,7 @@ func (x *GetGitHubRepoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubRepoResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubRepoResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{52}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetGitHubRepoResponse) GetCode() int32 {
@@ -3795,7 +4675,7 @@ type GetGitHubRepoData struct {
 
 func (x *GetGitHubRepoData) Reset() {
 	*x = GetGitHubRepoData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[53]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3807,7 +4687,7 @@ func (x *GetGitHubRepoData) String() string {
 func (*GetGitHubRepoData) ProtoMessage() {}
 
 func (x *GetGitHubRepoData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[53]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3820,7 +4700,7 @@ func (x *GetGitHubRepoData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubRepoData.ProtoReflect.Descriptor instead.
 func (*GetGitHubRepoData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{53}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GetGitHubRepoData) GetRepo() *GitHubRepo {
@@ -3841,7 +4721,7 @@ type ListGitHubRepoLabelsRequest struct {
 
 func (x *ListGitHubRepoLabelsRequest) Reset() {
 	*x = ListGitHubRepoLabelsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[54]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3853,7 +4733,7 @@ func (x *ListGitHubRepoLabelsRequest) String() string {
 func (*ListGitHubRepoLabelsRequest) ProtoMessage() {}
 
 func (x *ListGitHubRepoLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[54]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3866,7 +4746,7 @@ func (x *ListGitHubRepoLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubRepoLabelsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubRepoLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{54}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ListGitHubRepoLabelsRequest) GetRepo() *GitHubRepoRef {
@@ -3902,7 +4782,7 @@ type ListGitHubRepoLabelsResponse struct {
 
 func (x *ListGitHubRepoLabelsResponse) Reset() {
 	*x = ListGitHubRepoLabelsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[55]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3914,7 +4794,7 @@ func (x *ListGitHubRepoLabelsResponse) String() string {
 func (*ListGitHubRepoLabelsResponse) ProtoMessage() {}
 
 func (x *ListGitHubRepoLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[55]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3927,7 +4807,7 @@ func (x *ListGitHubRepoLabelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubRepoLabelsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubRepoLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{55}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ListGitHubRepoLabelsResponse) GetCode() int32 {
@@ -3968,7 +4848,7 @@ type ListGitHubRepoLabelsData struct {
 
 func (x *ListGitHubRepoLabelsData) Reset() {
 	*x = ListGitHubRepoLabelsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[56]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3980,7 +4860,7 @@ func (x *ListGitHubRepoLabelsData) String() string {
 func (*ListGitHubRepoLabelsData) ProtoMessage() {}
 
 func (x *ListGitHubRepoLabelsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[56]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3993,7 +4873,7 @@ func (x *ListGitHubRepoLabelsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubRepoLabelsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubRepoLabelsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{56}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListGitHubRepoLabelsData) GetLabels() []*GitHubLabel {
@@ -4022,7 +4902,7 @@ type ListGitHubRepoMilestonesRequest struct {
 
 func (x *ListGitHubRepoMilestonesRequest) Reset() {
 	*x = ListGitHubRepoMilestonesRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[57]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4034,7 +4914,7 @@ func (x *ListGitHubRepoMilestonesRequest) String() string {
 func (*ListGitHubRepoMilestonesRequest) ProtoMessage() {}
 
 func (x *ListGitHubRepoMilestonesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[57]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4047,7 +4927,7 @@ func (x *ListGitHubRepoMilestonesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubRepoMilestonesRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubRepoMilestonesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{57}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *ListGitHubRepoMilestonesRequest) GetRepo() *GitHubRepoRef {
@@ -4090,7 +4970,7 @@ type ListGitHubRepoMilestonesResponse struct {
 
 func (x *ListGitHubRepoMilestonesResponse) Reset() {
 	*x = ListGitHubRepoMilestonesResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[58]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4102,7 +4982,7 @@ func (x *ListGitHubRepoMilestonesResponse) String() string {
 func (*ListGitHubRepoMilestonesResponse) ProtoMessage() {}
 
 func (x *ListGitHubRepoMilestonesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[58]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4115,7 +4995,7 @@ func (x *ListGitHubRepoMilestonesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubRepoMilestonesResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubRepoMilestonesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{58}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ListGitHubRepoMilestonesResponse) GetCode() int32 {
@@ -4156,7 +5036,7 @@ type ListGitHubRepoMilestonesData struct {
 
 func (x *ListGitHubRepoMilestonesData) Reset() {
 	*x = ListGitHubRepoMilestonesData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[59]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4168,7 +5048,7 @@ func (x *ListGitHubRepoMilestonesData) String() string {
 func (*ListGitHubRepoMilestonesData) ProtoMessage() {}
 
 func (x *ListGitHubRepoMilestonesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[59]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4181,7 +5061,7 @@ func (x *ListGitHubRepoMilestonesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubRepoMilestonesData.ProtoReflect.Descriptor instead.
 func (*ListGitHubRepoMilestonesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{59}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListGitHubRepoMilestonesData) GetMilestones() []*GitHubMilestone {
@@ -4198,6 +5078,962 @@ func (x *ListGitHubRepoMilestonesData) GetPageInfo() *GitHubPageInfo {
 	return nil
 }
 
+type GetGitHubRepoFileContentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Ref           string                 `protobuf:"bytes,3,opt,name=ref,proto3" json:"ref,omitempty"`
+	Path          string                 `protobuf:"bytes,4,opt,name=path,proto3" json:"path,omitempty"`
+	MaxBytes      int32                  `protobuf:"varint,5,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGitHubRepoFileContentRequest) Reset() {
+	*x = GetGitHubRepoFileContentRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGitHubRepoFileContentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGitHubRepoFileContentRequest) ProtoMessage() {}
+
+func (x *GetGitHubRepoFileContentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGitHubRepoFileContentRequest.ProtoReflect.Descriptor instead.
+func (*GetGitHubRepoFileContentRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *GetGitHubRepoFileContentRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *GetGitHubRepoFileContentRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *GetGitHubRepoFileContentRequest) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *GetGitHubRepoFileContentRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *GetGitHubRepoFileContentRequest) GetMaxBytes() int32 {
+	if x != nil {
+		return x.MaxBytes
+	}
+	return 0
+}
+
+type GetGitHubRepoFileContentResponse struct {
+	state         protoimpl.MessageState        `protogen:"open.v1"`
+	Code          int32                         `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                        `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                        `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *GetGitHubRepoFileContentData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGitHubRepoFileContentResponse) Reset() {
+	*x = GetGitHubRepoFileContentResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGitHubRepoFileContentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGitHubRepoFileContentResponse) ProtoMessage() {}
+
+func (x *GetGitHubRepoFileContentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGitHubRepoFileContentResponse.ProtoReflect.Descriptor instead.
+func (*GetGitHubRepoFileContentResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *GetGitHubRepoFileContentResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetGitHubRepoFileContentResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *GetGitHubRepoFileContentResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *GetGitHubRepoFileContentResponse) GetData() *GetGitHubRepoFileContentData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type GetGitHubRepoFileContentData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	File          *GitHubRepoFileContent `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGitHubRepoFileContentData) Reset() {
+	*x = GetGitHubRepoFileContentData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGitHubRepoFileContentData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGitHubRepoFileContentData) ProtoMessage() {}
+
+func (x *GetGitHubRepoFileContentData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGitHubRepoFileContentData.ProtoReflect.Descriptor instead.
+func (*GetGitHubRepoFileContentData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *GetGitHubRepoFileContentData) GetFile() *GitHubRepoFileContent {
+	if x != nil {
+		return x.File
+	}
+	return nil
+}
+
+type ListGitHubRepoBranchesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Query         string                 `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
+	Cursor        string                 `protobuf:"bytes,4,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	Limit         int32                  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoBranchesRequest) Reset() {
+	*x = ListGitHubRepoBranchesRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoBranchesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoBranchesRequest) ProtoMessage() {}
+
+func (x *ListGitHubRepoBranchesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoBranchesRequest.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoBranchesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *ListGitHubRepoBranchesRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *ListGitHubRepoBranchesRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoBranchesRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoBranchesRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoBranchesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListGitHubRepoBranchesResponse struct {
+	state         protoimpl.MessageState      `protogen:"open.v1"`
+	Code          int32                       `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                      `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                      `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListGitHubRepoBranchesData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoBranchesResponse) Reset() {
+	*x = ListGitHubRepoBranchesResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoBranchesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoBranchesResponse) ProtoMessage() {}
+
+func (x *ListGitHubRepoBranchesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoBranchesResponse.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoBranchesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *ListGitHubRepoBranchesResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListGitHubRepoBranchesResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoBranchesResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoBranchesResponse) GetData() *ListGitHubRepoBranchesData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListGitHubRepoBranchesData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Branches      []*GitHubBranch        `protobuf:"bytes,1,rep,name=branches,proto3" json:"branches,omitempty"`
+	PageInfo      *GitHubPageInfo        `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoBranchesData) Reset() {
+	*x = ListGitHubRepoBranchesData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoBranchesData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoBranchesData) ProtoMessage() {}
+
+func (x *ListGitHubRepoBranchesData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoBranchesData.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoBranchesData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *ListGitHubRepoBranchesData) GetBranches() []*GitHubBranch {
+	if x != nil {
+		return x.Branches
+	}
+	return nil
+}
+
+func (x *ListGitHubRepoBranchesData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
+type ListGitHubRepoReviewersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	PrNumber      int32                  `protobuf:"varint,3,opt,name=pr_number,json=prNumber,proto3" json:"pr_number,omitempty"`
+	Query         string                 `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
+	Limit         int32                  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoReviewersRequest) Reset() {
+	*x = ListGitHubRepoReviewersRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoReviewersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoReviewersRequest) ProtoMessage() {}
+
+func (x *ListGitHubRepoReviewersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoReviewersRequest.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoReviewersRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *ListGitHubRepoReviewersRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *ListGitHubRepoReviewersRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoReviewersRequest) GetPrNumber() int32 {
+	if x != nil {
+		return x.PrNumber
+	}
+	return 0
+}
+
+func (x *ListGitHubRepoReviewersRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoReviewersRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListGitHubRepoReviewersResponse struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Code          int32                        `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                       `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                       `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListGitHubRepoReviewersData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoReviewersResponse) Reset() {
+	*x = ListGitHubRepoReviewersResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoReviewersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoReviewersResponse) ProtoMessage() {}
+
+func (x *ListGitHubRepoReviewersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoReviewersResponse.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoReviewersResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{75}
+}
+
+func (x *ListGitHubRepoReviewersResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListGitHubRepoReviewersResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoReviewersResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoReviewersResponse) GetData() *ListGitHubRepoReviewersData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListGitHubRepoReviewersData struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Candidates    []*GitHubReviewerCandidate `protobuf:"bytes,1,rep,name=candidates,proto3" json:"candidates,omitempty"`
+	PageInfo      *GitHubPageInfo            `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoReviewersData) Reset() {
+	*x = ListGitHubRepoReviewersData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoReviewersData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoReviewersData) ProtoMessage() {}
+
+func (x *ListGitHubRepoReviewersData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoReviewersData.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoReviewersData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{76}
+}
+
+func (x *ListGitHubRepoReviewersData) GetCandidates() []*GitHubReviewerCandidate {
+	if x != nil {
+		return x.Candidates
+	}
+	return nil
+}
+
+func (x *ListGitHubRepoReviewersData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
+type ListGitHubRepoMentionablesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Query         string                 `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
+	Limit         int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoMentionablesRequest) Reset() {
+	*x = ListGitHubRepoMentionablesRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoMentionablesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoMentionablesRequest) ProtoMessage() {}
+
+func (x *ListGitHubRepoMentionablesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoMentionablesRequest.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoMentionablesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *ListGitHubRepoMentionablesRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *ListGitHubRepoMentionablesRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoMentionablesRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoMentionablesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListGitHubRepoMentionablesResponse struct {
+	state         protoimpl.MessageState          `protogen:"open.v1"`
+	Code          int32                           `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                          `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                          `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListGitHubRepoMentionablesData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoMentionablesResponse) Reset() {
+	*x = ListGitHubRepoMentionablesResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoMentionablesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoMentionablesResponse) ProtoMessage() {}
+
+func (x *ListGitHubRepoMentionablesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoMentionablesResponse.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoMentionablesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *ListGitHubRepoMentionablesResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListGitHubRepoMentionablesResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoMentionablesResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListGitHubRepoMentionablesResponse) GetData() *ListGitHubRepoMentionablesData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListGitHubRepoMentionablesData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*GitHubUser          `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	PageInfo      *GitHubPageInfo        `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubRepoMentionablesData) Reset() {
+	*x = ListGitHubRepoMentionablesData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[79]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubRepoMentionablesData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubRepoMentionablesData) ProtoMessage() {}
+
+func (x *ListGitHubRepoMentionablesData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[79]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubRepoMentionablesData.ProtoReflect.Descriptor instead.
+func (*ListGitHubRepoMentionablesData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{79}
+}
+
+func (x *ListGitHubRepoMentionablesData) GetUsers() []*GitHubUser {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
+func (x *ListGitHubRepoMentionablesData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
+type SearchGitHubRepoReferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Query         string                 `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
+	Limit         int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchGitHubRepoReferencesRequest) Reset() {
+	*x = SearchGitHubRepoReferencesRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchGitHubRepoReferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchGitHubRepoReferencesRequest) ProtoMessage() {}
+
+func (x *SearchGitHubRepoReferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchGitHubRepoReferencesRequest.ProtoReflect.Descriptor instead.
+func (*SearchGitHubRepoReferencesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *SearchGitHubRepoReferencesRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *SearchGitHubRepoReferencesRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *SearchGitHubRepoReferencesRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *SearchGitHubRepoReferencesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type SearchGitHubRepoReferencesResponse struct {
+	state         protoimpl.MessageState          `protogen:"open.v1"`
+	Code          int32                           `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                          `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                          `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *SearchGitHubRepoReferencesData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchGitHubRepoReferencesResponse) Reset() {
+	*x = SearchGitHubRepoReferencesResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchGitHubRepoReferencesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchGitHubRepoReferencesResponse) ProtoMessage() {}
+
+func (x *SearchGitHubRepoReferencesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchGitHubRepoReferencesResponse.ProtoReflect.Descriptor instead.
+func (*SearchGitHubRepoReferencesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *SearchGitHubRepoReferencesResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *SearchGitHubRepoReferencesResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *SearchGitHubRepoReferencesResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *SearchGitHubRepoReferencesResponse) GetData() *SearchGitHubRepoReferencesData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type SearchGitHubRepoReferencesData struct {
+	state         protoimpl.MessageState      `protogen:"open.v1"`
+	Candidates    []*GitHubReferenceCandidate `protobuf:"bytes,1,rep,name=candidates,proto3" json:"candidates,omitempty"`
+	PageInfo      *GitHubPageInfo             `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchGitHubRepoReferencesData) Reset() {
+	*x = SearchGitHubRepoReferencesData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchGitHubRepoReferencesData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchGitHubRepoReferencesData) ProtoMessage() {}
+
+func (x *SearchGitHubRepoReferencesData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchGitHubRepoReferencesData.ProtoReflect.Descriptor instead.
+func (*SearchGitHubRepoReferencesData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *SearchGitHubRepoReferencesData) GetCandidates() []*GitHubReferenceCandidate {
+	if x != nil {
+		return x.Candidates
+	}
+	return nil
+}
+
+func (x *SearchGitHubRepoReferencesData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
 type ListGitHubPullRequestsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
@@ -4208,13 +6044,15 @@ type ListGitHubPullRequestsRequest struct {
 	Sort          string                 `protobuf:"bytes,6,opt,name=sort,proto3" json:"sort,omitempty"`
 	Direction     string                 `protobuf:"bytes,7,opt,name=direction,proto3" json:"direction,omitempty"`
 	Page          *GitHubPageInput       `protobuf:"bytes,8,opt,name=page,proto3" json:"page,omitempty"`
+	IncludeStats  bool                   `protobuf:"varint,9,opt,name=include_stats,json=includeStats,proto3" json:"include_stats,omitempty"`
+	Cursor        string                 `protobuf:"bytes,10,opt,name=cursor,proto3" json:"cursor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListGitHubPullRequestsRequest) Reset() {
 	*x = ListGitHubPullRequestsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[60]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4226,7 +6064,7 @@ func (x *ListGitHubPullRequestsRequest) String() string {
 func (*ListGitHubPullRequestsRequest) ProtoMessage() {}
 
 func (x *ListGitHubPullRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[60]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4239,7 +6077,7 @@ func (x *ListGitHubPullRequestsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPullRequestsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPullRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{60}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ListGitHubPullRequestsRequest) GetRepo() *GitHubRepoRef {
@@ -4298,6 +6136,20 @@ func (x *ListGitHubPullRequestsRequest) GetPage() *GitHubPageInput {
 	return nil
 }
 
+func (x *ListGitHubPullRequestsRequest) GetIncludeStats() bool {
+	if x != nil {
+		return x.IncludeStats
+	}
+	return false
+}
+
+func (x *ListGitHubPullRequestsRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
 type ListGitHubPullRequestsResponse struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Code          int32                       `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -4310,7 +6162,7 @@ type ListGitHubPullRequestsResponse struct {
 
 func (x *ListGitHubPullRequestsResponse) Reset() {
 	*x = ListGitHubPullRequestsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[61]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4322,7 +6174,7 @@ func (x *ListGitHubPullRequestsResponse) String() string {
 func (*ListGitHubPullRequestsResponse) ProtoMessage() {}
 
 func (x *ListGitHubPullRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[61]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4335,7 +6187,7 @@ func (x *ListGitHubPullRequestsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPullRequestsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPullRequestsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{61}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *ListGitHubPullRequestsResponse) GetCode() int32 {
@@ -4376,7 +6228,7 @@ type ListGitHubPullRequestsData struct {
 
 func (x *ListGitHubPullRequestsData) Reset() {
 	*x = ListGitHubPullRequestsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[62]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4388,7 +6240,7 @@ func (x *ListGitHubPullRequestsData) String() string {
 func (*ListGitHubPullRequestsData) ProtoMessage() {}
 
 func (x *ListGitHubPullRequestsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[62]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4401,7 +6253,7 @@ func (x *ListGitHubPullRequestsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPullRequestsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPullRequestsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{62}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ListGitHubPullRequestsData) GetPullRequests() []*GitHubPullRequest {
@@ -4412,6 +6264,282 @@ func (x *ListGitHubPullRequestsData) GetPullRequests() []*GitHubPullRequest {
 }
 
 func (x *ListGitHubPullRequestsData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
+type SearchGitHubPullRequestsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Repos         []*GitHubRepoRef       `protobuf:"bytes,3,rep,name=repos,proto3" json:"repos,omitempty"`
+	Status        string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	Involvement   string                 `protobuf:"bytes,5,opt,name=involvement,proto3" json:"involvement,omitempty"`
+	Author        string                 `protobuf:"bytes,6,opt,name=author,proto3" json:"author,omitempty"`
+	Labels        []string               `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty"`
+	ReviewStatus  string                 `protobuf:"bytes,8,opt,name=review_status,json=reviewStatus,proto3" json:"review_status,omitempty"`
+	Draft         string                 `protobuf:"bytes,9,opt,name=draft,proto3" json:"draft,omitempty"`
+	Query         string                 `protobuf:"bytes,10,opt,name=query,proto3" json:"query,omitempty"`
+	Sort          string                 `protobuf:"bytes,11,opt,name=sort,proto3" json:"sort,omitempty"`
+	Direction     string                 `protobuf:"bytes,12,opt,name=direction,proto3" json:"direction,omitempty"`
+	IncludeStats  bool                   `protobuf:"varint,13,opt,name=include_stats,json=includeStats,proto3" json:"include_stats,omitempty"`
+	Cursor        string                 `protobuf:"bytes,14,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	Limit         int32                  `protobuf:"varint,15,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchGitHubPullRequestsRequest) Reset() {
+	*x = SearchGitHubPullRequestsRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchGitHubPullRequestsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchGitHubPullRequestsRequest) ProtoMessage() {}
+
+func (x *SearchGitHubPullRequestsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchGitHubPullRequestsRequest.ProtoReflect.Descriptor instead.
+func (*SearchGitHubPullRequestsRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{86}
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetHost() string {
+	if x != nil {
+		return x.Host
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetRepos() []*GitHubRepoRef {
+	if x != nil {
+		return x.Repos
+	}
+	return nil
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetInvolvement() string {
+	if x != nil {
+		return x.Involvement
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetAuthor() string {
+	if x != nil {
+		return x.Author
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetLabels() []string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetReviewStatus() string {
+	if x != nil {
+		return x.ReviewStatus
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetSort() string {
+	if x != nil {
+		return x.Sort
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetDirection() string {
+	if x != nil {
+		return x.Direction
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetIncludeStats() bool {
+	if x != nil {
+		return x.IncludeStats
+	}
+	return false
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type SearchGitHubPullRequestsResponse struct {
+	state         protoimpl.MessageState        `protogen:"open.v1"`
+	Code          int32                         `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                        `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                        `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *SearchGitHubPullRequestsData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchGitHubPullRequestsResponse) Reset() {
+	*x = SearchGitHubPullRequestsResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[87]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchGitHubPullRequestsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchGitHubPullRequestsResponse) ProtoMessage() {}
+
+func (x *SearchGitHubPullRequestsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[87]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchGitHubPullRequestsResponse.ProtoReflect.Descriptor instead.
+func (*SearchGitHubPullRequestsResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{87}
+}
+
+func (x *SearchGitHubPullRequestsResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *SearchGitHubPullRequestsResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *SearchGitHubPullRequestsResponse) GetData() *SearchGitHubPullRequestsData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type SearchGitHubPullRequestsData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PullRequests  []*GitHubPullRequest   `protobuf:"bytes,1,rep,name=pull_requests,json=pullRequests,proto3" json:"pull_requests,omitempty"`
+	PageInfo      *GitHubPageInfo        `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchGitHubPullRequestsData) Reset() {
+	*x = SearchGitHubPullRequestsData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[88]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchGitHubPullRequestsData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchGitHubPullRequestsData) ProtoMessage() {}
+
+func (x *SearchGitHubPullRequestsData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[88]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchGitHubPullRequestsData.ProtoReflect.Descriptor instead.
+func (*SearchGitHubPullRequestsData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{88}
+}
+
+func (x *SearchGitHubPullRequestsData) GetPullRequests() []*GitHubPullRequest {
+	if x != nil {
+		return x.PullRequests
+	}
+	return nil
+}
+
+func (x *SearchGitHubPullRequestsData) GetPageInfo() *GitHubPageInfo {
 	if x != nil {
 		return x.PageInfo
 	}
@@ -4431,7 +6559,7 @@ type FindGitHubPullRequestByBranchRequest struct {
 
 func (x *FindGitHubPullRequestByBranchRequest) Reset() {
 	*x = FindGitHubPullRequestByBranchRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[63]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4443,7 +6571,7 @@ func (x *FindGitHubPullRequestByBranchRequest) String() string {
 func (*FindGitHubPullRequestByBranchRequest) ProtoMessage() {}
 
 func (x *FindGitHubPullRequestByBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[63]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4456,7 +6584,7 @@ func (x *FindGitHubPullRequestByBranchRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use FindGitHubPullRequestByBranchRequest.ProtoReflect.Descriptor instead.
 func (*FindGitHubPullRequestByBranchRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{63}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *FindGitHubPullRequestByBranchRequest) GetRepo() *GitHubRepoRef {
@@ -4506,7 +6634,7 @@ type FindGitHubPullRequestByBranchResponse struct {
 
 func (x *FindGitHubPullRequestByBranchResponse) Reset() {
 	*x = FindGitHubPullRequestByBranchResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[64]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4518,7 +6646,7 @@ func (x *FindGitHubPullRequestByBranchResponse) String() string {
 func (*FindGitHubPullRequestByBranchResponse) ProtoMessage() {}
 
 func (x *FindGitHubPullRequestByBranchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[64]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4531,7 +6659,7 @@ func (x *FindGitHubPullRequestByBranchResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use FindGitHubPullRequestByBranchResponse.ProtoReflect.Descriptor instead.
 func (*FindGitHubPullRequestByBranchResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{64}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *FindGitHubPullRequestByBranchResponse) GetCode() int32 {
@@ -4572,7 +6700,7 @@ type FindGitHubPullRequestByBranchData struct {
 
 func (x *FindGitHubPullRequestByBranchData) Reset() {
 	*x = FindGitHubPullRequestByBranchData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[65]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4584,7 +6712,7 @@ func (x *FindGitHubPullRequestByBranchData) String() string {
 func (*FindGitHubPullRequestByBranchData) ProtoMessage() {}
 
 func (x *FindGitHubPullRequestByBranchData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[65]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4597,7 +6725,7 @@ func (x *FindGitHubPullRequestByBranchData) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use FindGitHubPullRequestByBranchData.ProtoReflect.Descriptor instead.
 func (*FindGitHubPullRequestByBranchData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{65}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *FindGitHubPullRequestByBranchData) GetFound() bool {
@@ -4625,7 +6753,7 @@ type GetGitHubPullRequestRequest struct {
 
 func (x *GetGitHubPullRequestRequest) Reset() {
 	*x = GetGitHubPullRequestRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[66]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4637,7 +6765,7 @@ func (x *GetGitHubPullRequestRequest) String() string {
 func (*GetGitHubPullRequestRequest) ProtoMessage() {}
 
 func (x *GetGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[66]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4650,7 +6778,7 @@ func (x *GetGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{66}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *GetGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
@@ -4686,7 +6814,7 @@ type GetGitHubPullRequestResponse struct {
 
 func (x *GetGitHubPullRequestResponse) Reset() {
 	*x = GetGitHubPullRequestResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[67]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4698,7 +6826,7 @@ func (x *GetGitHubPullRequestResponse) String() string {
 func (*GetGitHubPullRequestResponse) ProtoMessage() {}
 
 func (x *GetGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[67]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4711,7 +6839,7 @@ func (x *GetGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{67}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GetGitHubPullRequestResponse) GetCode() int32 {
@@ -4751,7 +6879,7 @@ type GetGitHubPullRequestData struct {
 
 func (x *GetGitHubPullRequestData) Reset() {
 	*x = GetGitHubPullRequestData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[68]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4763,7 +6891,7 @@ func (x *GetGitHubPullRequestData) String() string {
 func (*GetGitHubPullRequestData) ProtoMessage() {}
 
 func (x *GetGitHubPullRequestData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[68]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4776,7 +6904,7 @@ func (x *GetGitHubPullRequestData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubPullRequestData.ProtoReflect.Descriptor instead.
 func (*GetGitHubPullRequestData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{68}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GetGitHubPullRequestData) GetPullRequest() *GitHubPullRequest {
@@ -4798,7 +6926,7 @@ type ListGitHubPRCommitsRequest struct {
 
 func (x *ListGitHubPRCommitsRequest) Reset() {
 	*x = ListGitHubPRCommitsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[69]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4810,7 +6938,7 @@ func (x *ListGitHubPRCommitsRequest) String() string {
 func (*ListGitHubPRCommitsRequest) ProtoMessage() {}
 
 func (x *ListGitHubPRCommitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[69]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4823,7 +6951,7 @@ func (x *ListGitHubPRCommitsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRCommitsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRCommitsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{69}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *ListGitHubPRCommitsRequest) GetRepo() *GitHubRepoRef {
@@ -4866,7 +6994,7 @@ type ListGitHubPRCommitsResponse struct {
 
 func (x *ListGitHubPRCommitsResponse) Reset() {
 	*x = ListGitHubPRCommitsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[70]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4878,7 +7006,7 @@ func (x *ListGitHubPRCommitsResponse) String() string {
 func (*ListGitHubPRCommitsResponse) ProtoMessage() {}
 
 func (x *ListGitHubPRCommitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[70]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4891,7 +7019,7 @@ func (x *ListGitHubPRCommitsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRCommitsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRCommitsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{70}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ListGitHubPRCommitsResponse) GetCode() int32 {
@@ -4932,7 +7060,7 @@ type ListGitHubPRCommitsData struct {
 
 func (x *ListGitHubPRCommitsData) Reset() {
 	*x = ListGitHubPRCommitsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[71]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4944,7 +7072,7 @@ func (x *ListGitHubPRCommitsData) String() string {
 func (*ListGitHubPRCommitsData) ProtoMessage() {}
 
 func (x *ListGitHubPRCommitsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[71]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4957,7 +7085,7 @@ func (x *ListGitHubPRCommitsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRCommitsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRCommitsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{71}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListGitHubPRCommitsData) GetCommits() []*GitHubPRCommit {
@@ -4986,7 +7114,7 @@ type ListGitHubPRFilesRequest struct {
 
 func (x *ListGitHubPRFilesRequest) Reset() {
 	*x = ListGitHubPRFilesRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[72]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4998,7 +7126,7 @@ func (x *ListGitHubPRFilesRequest) String() string {
 func (*ListGitHubPRFilesRequest) ProtoMessage() {}
 
 func (x *ListGitHubPRFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[72]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5011,7 +7139,7 @@ func (x *ListGitHubPRFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRFilesRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRFilesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{72}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ListGitHubPRFilesRequest) GetRepo() *GitHubRepoRef {
@@ -5054,7 +7182,7 @@ type ListGitHubPRFilesResponse struct {
 
 func (x *ListGitHubPRFilesResponse) Reset() {
 	*x = ListGitHubPRFilesResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[73]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5066,7 +7194,7 @@ func (x *ListGitHubPRFilesResponse) String() string {
 func (*ListGitHubPRFilesResponse) ProtoMessage() {}
 
 func (x *ListGitHubPRFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[73]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5079,7 +7207,7 @@ func (x *ListGitHubPRFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRFilesResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRFilesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{73}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ListGitHubPRFilesResponse) GetCode() int32 {
@@ -5120,7 +7248,7 @@ type ListGitHubPRFilesData struct {
 
 func (x *ListGitHubPRFilesData) Reset() {
 	*x = ListGitHubPRFilesData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[74]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5132,7 +7260,7 @@ func (x *ListGitHubPRFilesData) String() string {
 func (*ListGitHubPRFilesData) ProtoMessage() {}
 
 func (x *ListGitHubPRFilesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[74]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5145,7 +7273,7 @@ func (x *ListGitHubPRFilesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRFilesData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRFilesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{74}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ListGitHubPRFilesData) GetFiles() []*GitHubPRFile {
@@ -5174,7 +7302,7 @@ type GetGitHubPRDiffRequest struct {
 
 func (x *GetGitHubPRDiffRequest) Reset() {
 	*x = GetGitHubPRDiffRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[75]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5186,7 +7314,7 @@ func (x *GetGitHubPRDiffRequest) String() string {
 func (*GetGitHubPRDiffRequest) ProtoMessage() {}
 
 func (x *GetGitHubPRDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[75]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5199,7 +7327,7 @@ func (x *GetGitHubPRDiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubPRDiffRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubPRDiffRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{75}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *GetGitHubPRDiffRequest) GetRepo() *GitHubRepoRef {
@@ -5242,7 +7370,7 @@ type GetGitHubPRDiffResponse struct {
 
 func (x *GetGitHubPRDiffResponse) Reset() {
 	*x = GetGitHubPRDiffResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[76]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5254,7 +7382,7 @@ func (x *GetGitHubPRDiffResponse) String() string {
 func (*GetGitHubPRDiffResponse) ProtoMessage() {}
 
 func (x *GetGitHubPRDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[76]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5267,7 +7395,7 @@ func (x *GetGitHubPRDiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubPRDiffResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubPRDiffResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{76}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *GetGitHubPRDiffResponse) GetCode() int32 {
@@ -5308,7 +7436,7 @@ type GetGitHubPRDiffData struct {
 
 func (x *GetGitHubPRDiffData) Reset() {
 	*x = GetGitHubPRDiffData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[77]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5320,7 +7448,7 @@ func (x *GetGitHubPRDiffData) String() string {
 func (*GetGitHubPRDiffData) ProtoMessage() {}
 
 func (x *GetGitHubPRDiffData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[77]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5333,7 +7461,7 @@ func (x *GetGitHubPRDiffData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubPRDiffData.ProtoReflect.Descriptor instead.
 func (*GetGitHubPRDiffData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{77}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *GetGitHubPRDiffData) GetDiff() string {
@@ -5362,7 +7490,7 @@ type ListGitHubPRChecksRequest struct {
 
 func (x *ListGitHubPRChecksRequest) Reset() {
 	*x = ListGitHubPRChecksRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[78]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5374,7 +7502,7 @@ func (x *ListGitHubPRChecksRequest) String() string {
 func (*ListGitHubPRChecksRequest) ProtoMessage() {}
 
 func (x *ListGitHubPRChecksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[78]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5387,7 +7515,7 @@ func (x *ListGitHubPRChecksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRChecksRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRChecksRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{78}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ListGitHubPRChecksRequest) GetRepo() *GitHubRepoRef {
@@ -5430,7 +7558,7 @@ type ListGitHubPRChecksResponse struct {
 
 func (x *ListGitHubPRChecksResponse) Reset() {
 	*x = ListGitHubPRChecksResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[79]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5442,7 +7570,7 @@ func (x *ListGitHubPRChecksResponse) String() string {
 func (*ListGitHubPRChecksResponse) ProtoMessage() {}
 
 func (x *ListGitHubPRChecksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[79]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5455,7 +7583,7 @@ func (x *ListGitHubPRChecksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRChecksResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRChecksResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{79}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ListGitHubPRChecksResponse) GetCode() int32 {
@@ -5497,7 +7625,7 @@ type ListGitHubPRChecksData struct {
 
 func (x *ListGitHubPRChecksData) Reset() {
 	*x = ListGitHubPRChecksData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[80]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5509,7 +7637,7 @@ func (x *ListGitHubPRChecksData) String() string {
 func (*ListGitHubPRChecksData) ProtoMessage() {}
 
 func (x *ListGitHubPRChecksData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[80]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5522,7 +7650,7 @@ func (x *ListGitHubPRChecksData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRChecksData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRChecksData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{80}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *ListGitHubPRChecksData) GetHeadSha() string {
@@ -5558,7 +7686,7 @@ type GetGitHubCheckJobLogRequest struct {
 
 func (x *GetGitHubCheckJobLogRequest) Reset() {
 	*x = GetGitHubCheckJobLogRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[81]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5570,7 +7698,7 @@ func (x *GetGitHubCheckJobLogRequest) String() string {
 func (*GetGitHubCheckJobLogRequest) ProtoMessage() {}
 
 func (x *GetGitHubCheckJobLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[81]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5583,7 +7711,7 @@ func (x *GetGitHubCheckJobLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubCheckJobLogRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubCheckJobLogRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{81}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *GetGitHubCheckJobLogRequest) GetRepo() *GitHubRepoRef {
@@ -5626,7 +7754,7 @@ type GetGitHubCheckJobLogResponse struct {
 
 func (x *GetGitHubCheckJobLogResponse) Reset() {
 	*x = GetGitHubCheckJobLogResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[82]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5638,7 +7766,7 @@ func (x *GetGitHubCheckJobLogResponse) String() string {
 func (*GetGitHubCheckJobLogResponse) ProtoMessage() {}
 
 func (x *GetGitHubCheckJobLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[82]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5651,7 +7779,7 @@ func (x *GetGitHubCheckJobLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubCheckJobLogResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubCheckJobLogResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{82}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *GetGitHubCheckJobLogResponse) GetCode() int32 {
@@ -5693,7 +7821,7 @@ type GetGitHubCheckJobLogData struct {
 
 func (x *GetGitHubCheckJobLogData) Reset() {
 	*x = GetGitHubCheckJobLogData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[83]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5705,7 +7833,7 @@ func (x *GetGitHubCheckJobLogData) String() string {
 func (*GetGitHubCheckJobLogData) ProtoMessage() {}
 
 func (x *GetGitHubCheckJobLogData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[83]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5718,7 +7846,7 @@ func (x *GetGitHubCheckJobLogData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubCheckJobLogData.ProtoReflect.Descriptor instead.
 func (*GetGitHubCheckJobLogData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{83}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *GetGitHubCheckJobLogData) GetJobId() int64 {
@@ -5754,7 +7882,7 @@ type ListGitHubPRReviewsRequest struct {
 
 func (x *ListGitHubPRReviewsRequest) Reset() {
 	*x = ListGitHubPRReviewsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[84]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5766,7 +7894,7 @@ func (x *ListGitHubPRReviewsRequest) String() string {
 func (*ListGitHubPRReviewsRequest) ProtoMessage() {}
 
 func (x *ListGitHubPRReviewsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[84]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5779,7 +7907,7 @@ func (x *ListGitHubPRReviewsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRReviewsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRReviewsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{84}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *ListGitHubPRReviewsRequest) GetRepo() *GitHubRepoRef {
@@ -5822,7 +7950,7 @@ type ListGitHubPRReviewsResponse struct {
 
 func (x *ListGitHubPRReviewsResponse) Reset() {
 	*x = ListGitHubPRReviewsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[85]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5834,7 +7962,7 @@ func (x *ListGitHubPRReviewsResponse) String() string {
 func (*ListGitHubPRReviewsResponse) ProtoMessage() {}
 
 func (x *ListGitHubPRReviewsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[85]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5847,7 +7975,7 @@ func (x *ListGitHubPRReviewsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRReviewsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRReviewsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{85}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *ListGitHubPRReviewsResponse) GetCode() int32 {
@@ -5888,7 +8016,7 @@ type ListGitHubPRReviewsData struct {
 
 func (x *ListGitHubPRReviewsData) Reset() {
 	*x = ListGitHubPRReviewsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[86]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5900,7 +8028,7 @@ func (x *ListGitHubPRReviewsData) String() string {
 func (*ListGitHubPRReviewsData) ProtoMessage() {}
 
 func (x *ListGitHubPRReviewsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[86]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5913,7 +8041,7 @@ func (x *ListGitHubPRReviewsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRReviewsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRReviewsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{86}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *ListGitHubPRReviewsData) GetReviews() []*GitHubPRReview {
@@ -5943,7 +8071,7 @@ type ListGitHubPRThreadsRequest struct {
 
 func (x *ListGitHubPRThreadsRequest) Reset() {
 	*x = ListGitHubPRThreadsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[87]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5955,7 +8083,7 @@ func (x *ListGitHubPRThreadsRequest) String() string {
 func (*ListGitHubPRThreadsRequest) ProtoMessage() {}
 
 func (x *ListGitHubPRThreadsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[87]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5968,7 +8096,7 @@ func (x *ListGitHubPRThreadsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRThreadsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRThreadsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{87}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *ListGitHubPRThreadsRequest) GetRepo() *GitHubRepoRef {
@@ -6018,7 +8146,7 @@ type ListGitHubPRThreadsResponse struct {
 
 func (x *ListGitHubPRThreadsResponse) Reset() {
 	*x = ListGitHubPRThreadsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[88]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6030,7 +8158,7 @@ func (x *ListGitHubPRThreadsResponse) String() string {
 func (*ListGitHubPRThreadsResponse) ProtoMessage() {}
 
 func (x *ListGitHubPRThreadsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[88]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6043,7 +8171,7 @@ func (x *ListGitHubPRThreadsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRThreadsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRThreadsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{88}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ListGitHubPRThreadsResponse) GetCode() int32 {
@@ -6084,7 +8212,7 @@ type ListGitHubPRThreadsData struct {
 
 func (x *ListGitHubPRThreadsData) Reset() {
 	*x = ListGitHubPRThreadsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[89]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6096,7 +8224,7 @@ func (x *ListGitHubPRThreadsData) String() string {
 func (*ListGitHubPRThreadsData) ProtoMessage() {}
 
 func (x *ListGitHubPRThreadsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[89]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6109,7 +8237,7 @@ func (x *ListGitHubPRThreadsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRThreadsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRThreadsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{89}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *ListGitHubPRThreadsData) GetThreads() []*GitHubPRThread {
@@ -6138,7 +8266,7 @@ type ListGitHubPRCommentsRequest struct {
 
 func (x *ListGitHubPRCommentsRequest) Reset() {
 	*x = ListGitHubPRCommentsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[90]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6150,7 +8278,7 @@ func (x *ListGitHubPRCommentsRequest) String() string {
 func (*ListGitHubPRCommentsRequest) ProtoMessage() {}
 
 func (x *ListGitHubPRCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[90]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6163,7 +8291,7 @@ func (x *ListGitHubPRCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRCommentsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{90}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *ListGitHubPRCommentsRequest) GetRepo() *GitHubRepoRef {
@@ -6206,7 +8334,7 @@ type ListGitHubPRCommentsResponse struct {
 
 func (x *ListGitHubPRCommentsResponse) Reset() {
 	*x = ListGitHubPRCommentsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[91]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6218,7 +8346,7 @@ func (x *ListGitHubPRCommentsResponse) String() string {
 func (*ListGitHubPRCommentsResponse) ProtoMessage() {}
 
 func (x *ListGitHubPRCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[91]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6231,7 +8359,7 @@ func (x *ListGitHubPRCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{91}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ListGitHubPRCommentsResponse) GetCode() int32 {
@@ -6272,7 +8400,7 @@ type ListGitHubPRCommentsData struct {
 
 func (x *ListGitHubPRCommentsData) Reset() {
 	*x = ListGitHubPRCommentsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[92]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6284,7 +8412,7 @@ func (x *ListGitHubPRCommentsData) String() string {
 func (*ListGitHubPRCommentsData) ProtoMessage() {}
 
 func (x *ListGitHubPRCommentsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[92]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6297,7 +8425,7 @@ func (x *ListGitHubPRCommentsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubPRCommentsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubPRCommentsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{92}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ListGitHubPRCommentsData) GetComments() []*GitHubComment {
@@ -6333,7 +8461,7 @@ type CreateGitHubPullRequestRequest struct {
 
 func (x *CreateGitHubPullRequestRequest) Reset() {
 	*x = CreateGitHubPullRequestRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[93]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6345,7 +8473,7 @@ func (x *CreateGitHubPullRequestRequest) String() string {
 func (*CreateGitHubPullRequestRequest) ProtoMessage() {}
 
 func (x *CreateGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[93]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6358,7 +8486,7 @@ func (x *CreateGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*CreateGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{93}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *CreateGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
@@ -6450,7 +8578,7 @@ type CreateGitHubPullRequestResponse struct {
 
 func (x *CreateGitHubPullRequestResponse) Reset() {
 	*x = CreateGitHubPullRequestResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[94]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6462,7 +8590,7 @@ func (x *CreateGitHubPullRequestResponse) String() string {
 func (*CreateGitHubPullRequestResponse) ProtoMessage() {}
 
 func (x *CreateGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[94]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6475,7 +8603,7 @@ func (x *CreateGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*CreateGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{94}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *CreateGitHubPullRequestResponse) GetCode() int32 {
@@ -6515,7 +8643,7 @@ type CreateGitHubPullRequestData struct {
 
 func (x *CreateGitHubPullRequestData) Reset() {
 	*x = CreateGitHubPullRequestData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[95]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6527,7 +8655,7 @@ func (x *CreateGitHubPullRequestData) String() string {
 func (*CreateGitHubPullRequestData) ProtoMessage() {}
 
 func (x *CreateGitHubPullRequestData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[95]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6540,7 +8668,7 @@ func (x *CreateGitHubPullRequestData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubPullRequestData.ProtoReflect.Descriptor instead.
 func (*CreateGitHubPullRequestData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{95}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *CreateGitHubPullRequestData) GetPullRequest() *GitHubPullRequest {
@@ -6567,7 +8695,7 @@ type UpdateGitHubPullRequestRequest struct {
 
 func (x *UpdateGitHubPullRequestRequest) Reset() {
 	*x = UpdateGitHubPullRequestRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[96]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6579,7 +8707,7 @@ func (x *UpdateGitHubPullRequestRequest) String() string {
 func (*UpdateGitHubPullRequestRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[96]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6592,7 +8720,7 @@ func (x *UpdateGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{96}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *UpdateGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
@@ -6670,7 +8798,7 @@ type UpdateGitHubPullRequestResponse struct {
 
 func (x *UpdateGitHubPullRequestResponse) Reset() {
 	*x = UpdateGitHubPullRequestResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[97]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6682,7 +8810,7 @@ func (x *UpdateGitHubPullRequestResponse) String() string {
 func (*UpdateGitHubPullRequestResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[97]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6695,7 +8823,7 @@ func (x *UpdateGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{97}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *UpdateGitHubPullRequestResponse) GetCode() int32 {
@@ -6735,7 +8863,7 @@ type UpdateGitHubPullRequestData struct {
 
 func (x *UpdateGitHubPullRequestData) Reset() {
 	*x = UpdateGitHubPullRequestData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[98]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6747,7 +8875,7 @@ func (x *UpdateGitHubPullRequestData) String() string {
 func (*UpdateGitHubPullRequestData) ProtoMessage() {}
 
 func (x *UpdateGitHubPullRequestData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[98]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6760,7 +8888,7 @@ func (x *UpdateGitHubPullRequestData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubPullRequestData.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPullRequestData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{98}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *UpdateGitHubPullRequestData) GetPullRequest() *GitHubPullRequest {
@@ -6782,7 +8910,7 @@ type SetGitHubPullRequestDraftRequest struct {
 
 func (x *SetGitHubPullRequestDraftRequest) Reset() {
 	*x = SetGitHubPullRequestDraftRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[99]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6794,7 +8922,7 @@ func (x *SetGitHubPullRequestDraftRequest) String() string {
 func (*SetGitHubPullRequestDraftRequest) ProtoMessage() {}
 
 func (x *SetGitHubPullRequestDraftRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[99]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6807,7 +8935,7 @@ func (x *SetGitHubPullRequestDraftRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubPullRequestDraftRequest.ProtoReflect.Descriptor instead.
 func (*SetGitHubPullRequestDraftRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{99}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *SetGitHubPullRequestDraftRequest) GetRepo() *GitHubRepoRef {
@@ -6850,7 +8978,7 @@ type SetGitHubPullRequestDraftResponse struct {
 
 func (x *SetGitHubPullRequestDraftResponse) Reset() {
 	*x = SetGitHubPullRequestDraftResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[100]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6862,7 +8990,7 @@ func (x *SetGitHubPullRequestDraftResponse) String() string {
 func (*SetGitHubPullRequestDraftResponse) ProtoMessage() {}
 
 func (x *SetGitHubPullRequestDraftResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[100]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6875,7 +9003,7 @@ func (x *SetGitHubPullRequestDraftResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use SetGitHubPullRequestDraftResponse.ProtoReflect.Descriptor instead.
 func (*SetGitHubPullRequestDraftResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{100}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *SetGitHubPullRequestDraftResponse) GetCode() int32 {
@@ -6915,7 +9043,7 @@ type SetGitHubPullRequestDraftData struct {
 
 func (x *SetGitHubPullRequestDraftData) Reset() {
 	*x = SetGitHubPullRequestDraftData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[101]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6927,7 +9055,7 @@ func (x *SetGitHubPullRequestDraftData) String() string {
 func (*SetGitHubPullRequestDraftData) ProtoMessage() {}
 
 func (x *SetGitHubPullRequestDraftData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[101]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6940,7 +9068,7 @@ func (x *SetGitHubPullRequestDraftData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubPullRequestDraftData.ProtoReflect.Descriptor instead.
 func (*SetGitHubPullRequestDraftData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{101}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *SetGitHubPullRequestDraftData) GetPullRequest() *GitHubPullRequest {
@@ -6961,7 +9089,7 @@ type CloseGitHubPullRequestRequest struct {
 
 func (x *CloseGitHubPullRequestRequest) Reset() {
 	*x = CloseGitHubPullRequestRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[102]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6973,7 +9101,7 @@ func (x *CloseGitHubPullRequestRequest) String() string {
 func (*CloseGitHubPullRequestRequest) ProtoMessage() {}
 
 func (x *CloseGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[102]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6986,7 +9114,7 @@ func (x *CloseGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*CloseGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{102}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *CloseGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
@@ -7022,7 +9150,7 @@ type CloseGitHubPullRequestResponse struct {
 
 func (x *CloseGitHubPullRequestResponse) Reset() {
 	*x = CloseGitHubPullRequestResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[103]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7034,7 +9162,7 @@ func (x *CloseGitHubPullRequestResponse) String() string {
 func (*CloseGitHubPullRequestResponse) ProtoMessage() {}
 
 func (x *CloseGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[103]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7047,7 +9175,7 @@ func (x *CloseGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*CloseGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{103}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *CloseGitHubPullRequestResponse) GetCode() int32 {
@@ -7087,7 +9215,7 @@ type CloseGitHubPullRequestData struct {
 
 func (x *CloseGitHubPullRequestData) Reset() {
 	*x = CloseGitHubPullRequestData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[104]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7099,7 +9227,7 @@ func (x *CloseGitHubPullRequestData) String() string {
 func (*CloseGitHubPullRequestData) ProtoMessage() {}
 
 func (x *CloseGitHubPullRequestData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[104]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7112,7 +9240,7 @@ func (x *CloseGitHubPullRequestData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseGitHubPullRequestData.ProtoReflect.Descriptor instead.
 func (*CloseGitHubPullRequestData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{104}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *CloseGitHubPullRequestData) GetPullRequest() *GitHubPullRequest {
@@ -7133,7 +9261,7 @@ type ReopenGitHubPullRequestRequest struct {
 
 func (x *ReopenGitHubPullRequestRequest) Reset() {
 	*x = ReopenGitHubPullRequestRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[105]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7145,7 +9273,7 @@ func (x *ReopenGitHubPullRequestRequest) String() string {
 func (*ReopenGitHubPullRequestRequest) ProtoMessage() {}
 
 func (x *ReopenGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[105]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7158,7 +9286,7 @@ func (x *ReopenGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*ReopenGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{105}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *ReopenGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
@@ -7194,7 +9322,7 @@ type ReopenGitHubPullRequestResponse struct {
 
 func (x *ReopenGitHubPullRequestResponse) Reset() {
 	*x = ReopenGitHubPullRequestResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[106]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7206,7 +9334,7 @@ func (x *ReopenGitHubPullRequestResponse) String() string {
 func (*ReopenGitHubPullRequestResponse) ProtoMessage() {}
 
 func (x *ReopenGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[106]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7219,7 +9347,7 @@ func (x *ReopenGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*ReopenGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{106}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *ReopenGitHubPullRequestResponse) GetCode() int32 {
@@ -7259,7 +9387,7 @@ type ReopenGitHubPullRequestData struct {
 
 func (x *ReopenGitHubPullRequestData) Reset() {
 	*x = ReopenGitHubPullRequestData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[107]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7271,7 +9399,7 @@ func (x *ReopenGitHubPullRequestData) String() string {
 func (*ReopenGitHubPullRequestData) ProtoMessage() {}
 
 func (x *ReopenGitHubPullRequestData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[107]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7284,7 +9412,7 @@ func (x *ReopenGitHubPullRequestData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenGitHubPullRequestData.ProtoReflect.Descriptor instead.
 func (*ReopenGitHubPullRequestData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{107}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *ReopenGitHubPullRequestData) GetPullRequest() *GitHubPullRequest {
@@ -7310,7 +9438,7 @@ type MergeGitHubPullRequestRequest struct {
 
 func (x *MergeGitHubPullRequestRequest) Reset() {
 	*x = MergeGitHubPullRequestRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[108]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7322,7 +9450,7 @@ func (x *MergeGitHubPullRequestRequest) String() string {
 func (*MergeGitHubPullRequestRequest) ProtoMessage() {}
 
 func (x *MergeGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[108]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7335,7 +9463,7 @@ func (x *MergeGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MergeGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*MergeGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{108}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *MergeGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
@@ -7406,7 +9534,7 @@ type MergeGitHubPullRequestResponse struct {
 
 func (x *MergeGitHubPullRequestResponse) Reset() {
 	*x = MergeGitHubPullRequestResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[109]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7418,7 +9546,7 @@ func (x *MergeGitHubPullRequestResponse) String() string {
 func (*MergeGitHubPullRequestResponse) ProtoMessage() {}
 
 func (x *MergeGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[109]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7431,7 +9559,7 @@ func (x *MergeGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MergeGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*MergeGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{109}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *MergeGitHubPullRequestResponse) GetCode() int32 {
@@ -7473,7 +9601,7 @@ type MergeGitHubPullRequestData struct {
 
 func (x *MergeGitHubPullRequestData) Reset() {
 	*x = MergeGitHubPullRequestData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[110]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7485,7 +9613,7 @@ func (x *MergeGitHubPullRequestData) String() string {
 func (*MergeGitHubPullRequestData) ProtoMessage() {}
 
 func (x *MergeGitHubPullRequestData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[110]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7498,7 +9626,7 @@ func (x *MergeGitHubPullRequestData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MergeGitHubPullRequestData.ProtoReflect.Descriptor instead.
 func (*MergeGitHubPullRequestData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{110}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *MergeGitHubPullRequestData) GetMerged() bool {
@@ -7537,7 +9665,7 @@ type SetGitHubPullRequestAutoMergeRequest struct {
 
 func (x *SetGitHubPullRequestAutoMergeRequest) Reset() {
 	*x = SetGitHubPullRequestAutoMergeRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[111]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7549,7 +9677,7 @@ func (x *SetGitHubPullRequestAutoMergeRequest) String() string {
 func (*SetGitHubPullRequestAutoMergeRequest) ProtoMessage() {}
 
 func (x *SetGitHubPullRequestAutoMergeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[111]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7562,7 +9690,7 @@ func (x *SetGitHubPullRequestAutoMergeRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use SetGitHubPullRequestAutoMergeRequest.ProtoReflect.Descriptor instead.
 func (*SetGitHubPullRequestAutoMergeRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{111}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *SetGitHubPullRequestAutoMergeRequest) GetRepo() *GitHubRepoRef {
@@ -7626,7 +9754,7 @@ type SetGitHubPullRequestAutoMergeResponse struct {
 
 func (x *SetGitHubPullRequestAutoMergeResponse) Reset() {
 	*x = SetGitHubPullRequestAutoMergeResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[112]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7638,7 +9766,7 @@ func (x *SetGitHubPullRequestAutoMergeResponse) String() string {
 func (*SetGitHubPullRequestAutoMergeResponse) ProtoMessage() {}
 
 func (x *SetGitHubPullRequestAutoMergeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[112]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7651,7 +9779,7 @@ func (x *SetGitHubPullRequestAutoMergeResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use SetGitHubPullRequestAutoMergeResponse.ProtoReflect.Descriptor instead.
 func (*SetGitHubPullRequestAutoMergeResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{112}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *SetGitHubPullRequestAutoMergeResponse) GetCode() int32 {
@@ -7691,7 +9819,7 @@ type SetGitHubPullRequestAutoMergeData struct {
 
 func (x *SetGitHubPullRequestAutoMergeData) Reset() {
 	*x = SetGitHubPullRequestAutoMergeData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[113]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7703,7 +9831,7 @@ func (x *SetGitHubPullRequestAutoMergeData) String() string {
 func (*SetGitHubPullRequestAutoMergeData) ProtoMessage() {}
 
 func (x *SetGitHubPullRequestAutoMergeData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[113]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7716,7 +9844,7 @@ func (x *SetGitHubPullRequestAutoMergeData) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use SetGitHubPullRequestAutoMergeData.ProtoReflect.Descriptor instead.
 func (*SetGitHubPullRequestAutoMergeData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{113}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *SetGitHubPullRequestAutoMergeData) GetPullRequest() *GitHubPullRequest {
@@ -7738,7 +9866,7 @@ type UpdateGitHubPullRequestBranchRequest struct {
 
 func (x *UpdateGitHubPullRequestBranchRequest) Reset() {
 	*x = UpdateGitHubPullRequestBranchRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[114]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7750,7 +9878,7 @@ func (x *UpdateGitHubPullRequestBranchRequest) String() string {
 func (*UpdateGitHubPullRequestBranchRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubPullRequestBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[114]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7763,7 +9891,7 @@ func (x *UpdateGitHubPullRequestBranchRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use UpdateGitHubPullRequestBranchRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPullRequestBranchRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{114}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *UpdateGitHubPullRequestBranchRequest) GetRepo() *GitHubRepoRef {
@@ -7806,7 +9934,7 @@ type UpdateGitHubPullRequestBranchResponse struct {
 
 func (x *UpdateGitHubPullRequestBranchResponse) Reset() {
 	*x = UpdateGitHubPullRequestBranchResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[115]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7818,7 +9946,7 @@ func (x *UpdateGitHubPullRequestBranchResponse) String() string {
 func (*UpdateGitHubPullRequestBranchResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubPullRequestBranchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[115]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7831,7 +9959,7 @@ func (x *UpdateGitHubPullRequestBranchResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use UpdateGitHubPullRequestBranchResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPullRequestBranchResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{115}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *UpdateGitHubPullRequestBranchResponse) GetCode() int32 {
@@ -7870,7 +9998,7 @@ type UpdateGitHubPullRequestBranchData struct {
 
 func (x *UpdateGitHubPullRequestBranchData) Reset() {
 	*x = UpdateGitHubPullRequestBranchData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[116]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7882,7 +10010,7 @@ func (x *UpdateGitHubPullRequestBranchData) String() string {
 func (*UpdateGitHubPullRequestBranchData) ProtoMessage() {}
 
 func (x *UpdateGitHubPullRequestBranchData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[116]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7895,7 +10023,7 @@ func (x *UpdateGitHubPullRequestBranchData) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use UpdateGitHubPullRequestBranchData.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPullRequestBranchData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{116}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{142}
 }
 
 type SubmitGitHubPRReviewRequest struct {
@@ -7913,7 +10041,7 @@ type SubmitGitHubPRReviewRequest struct {
 
 func (x *SubmitGitHubPRReviewRequest) Reset() {
 	*x = SubmitGitHubPRReviewRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[117]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7925,7 +10053,7 @@ func (x *SubmitGitHubPRReviewRequest) String() string {
 func (*SubmitGitHubPRReviewRequest) ProtoMessage() {}
 
 func (x *SubmitGitHubPRReviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[117]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7938,7 +10066,7 @@ func (x *SubmitGitHubPRReviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitGitHubPRReviewRequest.ProtoReflect.Descriptor instead.
 func (*SubmitGitHubPRReviewRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{117}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *SubmitGitHubPRReviewRequest) GetRepo() *GitHubRepoRef {
@@ -8002,7 +10130,7 @@ type SubmitGitHubPRReviewResponse struct {
 
 func (x *SubmitGitHubPRReviewResponse) Reset() {
 	*x = SubmitGitHubPRReviewResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[118]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8014,7 +10142,7 @@ func (x *SubmitGitHubPRReviewResponse) String() string {
 func (*SubmitGitHubPRReviewResponse) ProtoMessage() {}
 
 func (x *SubmitGitHubPRReviewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[118]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8027,7 +10155,7 @@ func (x *SubmitGitHubPRReviewResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitGitHubPRReviewResponse.ProtoReflect.Descriptor instead.
 func (*SubmitGitHubPRReviewResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{118}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *SubmitGitHubPRReviewResponse) GetCode() int32 {
@@ -8067,7 +10195,7 @@ type SubmitGitHubPRReviewData struct {
 
 func (x *SubmitGitHubPRReviewData) Reset() {
 	*x = SubmitGitHubPRReviewData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[119]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8079,7 +10207,7 @@ func (x *SubmitGitHubPRReviewData) String() string {
 func (*SubmitGitHubPRReviewData) ProtoMessage() {}
 
 func (x *SubmitGitHubPRReviewData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[119]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8092,7 +10220,7 @@ func (x *SubmitGitHubPRReviewData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitGitHubPRReviewData.ProtoReflect.Descriptor instead.
 func (*SubmitGitHubPRReviewData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{119}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *SubmitGitHubPRReviewData) GetReview() *GitHubPRReview {
@@ -8114,7 +10242,7 @@ type CreateGitHubPRCommentRequest struct {
 
 func (x *CreateGitHubPRCommentRequest) Reset() {
 	*x = CreateGitHubPRCommentRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[120]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8126,7 +10254,7 @@ func (x *CreateGitHubPRCommentRequest) String() string {
 func (*CreateGitHubPRCommentRequest) ProtoMessage() {}
 
 func (x *CreateGitHubPRCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[120]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8139,7 +10267,7 @@ func (x *CreateGitHubPRCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubPRCommentRequest.ProtoReflect.Descriptor instead.
 func (*CreateGitHubPRCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{120}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *CreateGitHubPRCommentRequest) GetRepo() *GitHubRepoRef {
@@ -8182,7 +10310,7 @@ type CreateGitHubPRCommentResponse struct {
 
 func (x *CreateGitHubPRCommentResponse) Reset() {
 	*x = CreateGitHubPRCommentResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[121]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8194,7 +10322,7 @@ func (x *CreateGitHubPRCommentResponse) String() string {
 func (*CreateGitHubPRCommentResponse) ProtoMessage() {}
 
 func (x *CreateGitHubPRCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[121]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8207,7 +10335,7 @@ func (x *CreateGitHubPRCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubPRCommentResponse.ProtoReflect.Descriptor instead.
 func (*CreateGitHubPRCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{121}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *CreateGitHubPRCommentResponse) GetCode() int32 {
@@ -8247,7 +10375,7 @@ type CreateGitHubPRCommentData struct {
 
 func (x *CreateGitHubPRCommentData) Reset() {
 	*x = CreateGitHubPRCommentData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[122]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8259,7 +10387,7 @@ func (x *CreateGitHubPRCommentData) String() string {
 func (*CreateGitHubPRCommentData) ProtoMessage() {}
 
 func (x *CreateGitHubPRCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[122]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8272,7 +10400,7 @@ func (x *CreateGitHubPRCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubPRCommentData.ProtoReflect.Descriptor instead.
 func (*CreateGitHubPRCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{122}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{148}
 }
 
 func (x *CreateGitHubPRCommentData) GetComment() *GitHubComment {
@@ -8294,7 +10422,7 @@ type UpdateGitHubPRCommentRequest struct {
 
 func (x *UpdateGitHubPRCommentRequest) Reset() {
 	*x = UpdateGitHubPRCommentRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[123]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8306,7 +10434,7 @@ func (x *UpdateGitHubPRCommentRequest) String() string {
 func (*UpdateGitHubPRCommentRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubPRCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[123]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8319,7 +10447,7 @@ func (x *UpdateGitHubPRCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubPRCommentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPRCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{123}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{149}
 }
 
 func (x *UpdateGitHubPRCommentRequest) GetRepo() *GitHubRepoRef {
@@ -8362,7 +10490,7 @@ type UpdateGitHubPRCommentResponse struct {
 
 func (x *UpdateGitHubPRCommentResponse) Reset() {
 	*x = UpdateGitHubPRCommentResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[124]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8374,7 +10502,7 @@ func (x *UpdateGitHubPRCommentResponse) String() string {
 func (*UpdateGitHubPRCommentResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubPRCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[124]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8387,7 +10515,7 @@ func (x *UpdateGitHubPRCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubPRCommentResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPRCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{124}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{150}
 }
 
 func (x *UpdateGitHubPRCommentResponse) GetCode() int32 {
@@ -8427,7 +10555,7 @@ type UpdateGitHubPRCommentData struct {
 
 func (x *UpdateGitHubPRCommentData) Reset() {
 	*x = UpdateGitHubPRCommentData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[125]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8439,7 +10567,7 @@ func (x *UpdateGitHubPRCommentData) String() string {
 func (*UpdateGitHubPRCommentData) ProtoMessage() {}
 
 func (x *UpdateGitHubPRCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[125]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8452,7 +10580,7 @@ func (x *UpdateGitHubPRCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubPRCommentData.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubPRCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{125}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{151}
 }
 
 func (x *UpdateGitHubPRCommentData) GetComment() *GitHubComment {
@@ -8473,7 +10601,7 @@ type DeleteGitHubPRCommentRequest struct {
 
 func (x *DeleteGitHubPRCommentRequest) Reset() {
 	*x = DeleteGitHubPRCommentRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[126]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8485,7 +10613,7 @@ func (x *DeleteGitHubPRCommentRequest) String() string {
 func (*DeleteGitHubPRCommentRequest) ProtoMessage() {}
 
 func (x *DeleteGitHubPRCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[126]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8498,7 +10626,7 @@ func (x *DeleteGitHubPRCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubPRCommentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubPRCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{126}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{152}
 }
 
 func (x *DeleteGitHubPRCommentRequest) GetRepo() *GitHubRepoRef {
@@ -8534,7 +10662,7 @@ type DeleteGitHubPRCommentResponse struct {
 
 func (x *DeleteGitHubPRCommentResponse) Reset() {
 	*x = DeleteGitHubPRCommentResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[127]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8546,7 +10674,7 @@ func (x *DeleteGitHubPRCommentResponse) String() string {
 func (*DeleteGitHubPRCommentResponse) ProtoMessage() {}
 
 func (x *DeleteGitHubPRCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[127]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8559,7 +10687,7 @@ func (x *DeleteGitHubPRCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubPRCommentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubPRCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{127}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{153}
 }
 
 func (x *DeleteGitHubPRCommentResponse) GetCode() int32 {
@@ -8598,7 +10726,7 @@ type DeleteGitHubPRCommentData struct {
 
 func (x *DeleteGitHubPRCommentData) Reset() {
 	*x = DeleteGitHubPRCommentData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[128]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8610,7 +10738,7 @@ func (x *DeleteGitHubPRCommentData) String() string {
 func (*DeleteGitHubPRCommentData) ProtoMessage() {}
 
 func (x *DeleteGitHubPRCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[128]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8623,7 +10751,7 @@ func (x *DeleteGitHubPRCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubPRCommentData.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubPRCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{128}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{154}
 }
 
 type ReplyGitHubPRReviewThreadRequest struct {
@@ -8639,7 +10767,7 @@ type ReplyGitHubPRReviewThreadRequest struct {
 
 func (x *ReplyGitHubPRReviewThreadRequest) Reset() {
 	*x = ReplyGitHubPRReviewThreadRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[129]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8651,7 +10779,7 @@ func (x *ReplyGitHubPRReviewThreadRequest) String() string {
 func (*ReplyGitHubPRReviewThreadRequest) ProtoMessage() {}
 
 func (x *ReplyGitHubPRReviewThreadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[129]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8664,7 +10792,7 @@ func (x *ReplyGitHubPRReviewThreadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplyGitHubPRReviewThreadRequest.ProtoReflect.Descriptor instead.
 func (*ReplyGitHubPRReviewThreadRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{129}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{155}
 }
 
 func (x *ReplyGitHubPRReviewThreadRequest) GetRepo() *GitHubRepoRef {
@@ -8714,7 +10842,7 @@ type ReplyGitHubPRReviewThreadResponse struct {
 
 func (x *ReplyGitHubPRReviewThreadResponse) Reset() {
 	*x = ReplyGitHubPRReviewThreadResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[130]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8726,7 +10854,7 @@ func (x *ReplyGitHubPRReviewThreadResponse) String() string {
 func (*ReplyGitHubPRReviewThreadResponse) ProtoMessage() {}
 
 func (x *ReplyGitHubPRReviewThreadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[130]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8739,7 +10867,7 @@ func (x *ReplyGitHubPRReviewThreadResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ReplyGitHubPRReviewThreadResponse.ProtoReflect.Descriptor instead.
 func (*ReplyGitHubPRReviewThreadResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{130}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{156}
 }
 
 func (x *ReplyGitHubPRReviewThreadResponse) GetCode() int32 {
@@ -8779,7 +10907,7 @@ type ReplyGitHubPRReviewThreadData struct {
 
 func (x *ReplyGitHubPRReviewThreadData) Reset() {
 	*x = ReplyGitHubPRReviewThreadData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[131]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8791,7 +10919,7 @@ func (x *ReplyGitHubPRReviewThreadData) String() string {
 func (*ReplyGitHubPRReviewThreadData) ProtoMessage() {}
 
 func (x *ReplyGitHubPRReviewThreadData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[131]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8804,7 +10932,7 @@ func (x *ReplyGitHubPRReviewThreadData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplyGitHubPRReviewThreadData.ProtoReflect.Descriptor instead.
 func (*ReplyGitHubPRReviewThreadData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{131}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{157}
 }
 
 func (x *ReplyGitHubPRReviewThreadData) GetComment() *GitHubPRThreadComment {
@@ -8826,7 +10954,7 @@ type SetGitHubPRReviewThreadResolvedRequest struct {
 
 func (x *SetGitHubPRReviewThreadResolvedRequest) Reset() {
 	*x = SetGitHubPRReviewThreadResolvedRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[132]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8838,7 +10966,7 @@ func (x *SetGitHubPRReviewThreadResolvedRequest) String() string {
 func (*SetGitHubPRReviewThreadResolvedRequest) ProtoMessage() {}
 
 func (x *SetGitHubPRReviewThreadResolvedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[132]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8851,7 +10979,7 @@ func (x *SetGitHubPRReviewThreadResolvedRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use SetGitHubPRReviewThreadResolvedRequest.ProtoReflect.Descriptor instead.
 func (*SetGitHubPRReviewThreadResolvedRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{132}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{158}
 }
 
 func (x *SetGitHubPRReviewThreadResolvedRequest) GetRepo() *GitHubRepoRef {
@@ -8894,7 +11022,7 @@ type SetGitHubPRReviewThreadResolvedResponse struct {
 
 func (x *SetGitHubPRReviewThreadResolvedResponse) Reset() {
 	*x = SetGitHubPRReviewThreadResolvedResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[133]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8906,7 +11034,7 @@ func (x *SetGitHubPRReviewThreadResolvedResponse) String() string {
 func (*SetGitHubPRReviewThreadResolvedResponse) ProtoMessage() {}
 
 func (x *SetGitHubPRReviewThreadResolvedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[133]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8919,7 +11047,7 @@ func (x *SetGitHubPRReviewThreadResolvedResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use SetGitHubPRReviewThreadResolvedResponse.ProtoReflect.Descriptor instead.
 func (*SetGitHubPRReviewThreadResolvedResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{133}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{159}
 }
 
 func (x *SetGitHubPRReviewThreadResolvedResponse) GetCode() int32 {
@@ -8959,7 +11087,7 @@ type SetGitHubPRReviewThreadResolvedData struct {
 
 func (x *SetGitHubPRReviewThreadResolvedData) Reset() {
 	*x = SetGitHubPRReviewThreadResolvedData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[134]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8971,7 +11099,7 @@ func (x *SetGitHubPRReviewThreadResolvedData) String() string {
 func (*SetGitHubPRReviewThreadResolvedData) ProtoMessage() {}
 
 func (x *SetGitHubPRReviewThreadResolvedData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[134]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8984,7 +11112,7 @@ func (x *SetGitHubPRReviewThreadResolvedData) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use SetGitHubPRReviewThreadResolvedData.ProtoReflect.Descriptor instead.
 func (*SetGitHubPRReviewThreadResolvedData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{134}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{160}
 }
 
 func (x *SetGitHubPRReviewThreadResolvedData) GetThread() *GitHubPRThread {
@@ -9007,7 +11135,7 @@ type RerunGitHubPRChecksRequest struct {
 
 func (x *RerunGitHubPRChecksRequest) Reset() {
 	*x = RerunGitHubPRChecksRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[135]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9019,7 +11147,7 @@ func (x *RerunGitHubPRChecksRequest) String() string {
 func (*RerunGitHubPRChecksRequest) ProtoMessage() {}
 
 func (x *RerunGitHubPRChecksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[135]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9032,7 +11160,7 @@ func (x *RerunGitHubPRChecksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RerunGitHubPRChecksRequest.ProtoReflect.Descriptor instead.
 func (*RerunGitHubPRChecksRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{135}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{161}
 }
 
 func (x *RerunGitHubPRChecksRequest) GetRepo() *GitHubRepoRef {
@@ -9082,7 +11210,7 @@ type RerunGitHubPRChecksResponse struct {
 
 func (x *RerunGitHubPRChecksResponse) Reset() {
 	*x = RerunGitHubPRChecksResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[136]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9094,7 +11222,7 @@ func (x *RerunGitHubPRChecksResponse) String() string {
 func (*RerunGitHubPRChecksResponse) ProtoMessage() {}
 
 func (x *RerunGitHubPRChecksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[136]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9107,7 +11235,7 @@ func (x *RerunGitHubPRChecksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RerunGitHubPRChecksResponse.ProtoReflect.Descriptor instead.
 func (*RerunGitHubPRChecksResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{136}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{162}
 }
 
 func (x *RerunGitHubPRChecksResponse) GetCode() int32 {
@@ -9146,7 +11274,7 @@ type RerunGitHubPRChecksData struct {
 
 func (x *RerunGitHubPRChecksData) Reset() {
 	*x = RerunGitHubPRChecksData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[137]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9158,7 +11286,7 @@ func (x *RerunGitHubPRChecksData) String() string {
 func (*RerunGitHubPRChecksData) ProtoMessage() {}
 
 func (x *RerunGitHubPRChecksData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[137]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9171,7 +11299,1643 @@ func (x *RerunGitHubPRChecksData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RerunGitHubPRChecksData.ProtoReflect.Descriptor instead.
 func (*RerunGitHubPRChecksData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{137}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{163}
+}
+
+type ListGitHubPRViewedFilesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Number        int32                  `protobuf:"varint,3,opt,name=number,proto3" json:"number,omitempty"`
+	Cursor        string                 `protobuf:"bytes,4,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	Limit         int32                  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubPRViewedFilesRequest) Reset() {
+	*x = ListGitHubPRViewedFilesRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[164]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubPRViewedFilesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubPRViewedFilesRequest) ProtoMessage() {}
+
+func (x *ListGitHubPRViewedFilesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[164]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubPRViewedFilesRequest.ProtoReflect.Descriptor instead.
+func (*ListGitHubPRViewedFilesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{164}
+}
+
+func (x *ListGitHubPRViewedFilesRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *ListGitHubPRViewedFilesRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *ListGitHubPRViewedFilesRequest) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *ListGitHubPRViewedFilesRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
+func (x *ListGitHubPRViewedFilesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListGitHubPRViewedFilesResponse struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Code          int32                        `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                       `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                       `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListGitHubPRViewedFilesData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubPRViewedFilesResponse) Reset() {
+	*x = ListGitHubPRViewedFilesResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[165]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubPRViewedFilesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubPRViewedFilesResponse) ProtoMessage() {}
+
+func (x *ListGitHubPRViewedFilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[165]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubPRViewedFilesResponse.ProtoReflect.Descriptor instead.
+func (*ListGitHubPRViewedFilesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{165}
+}
+
+func (x *ListGitHubPRViewedFilesResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListGitHubPRViewedFilesResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListGitHubPRViewedFilesResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListGitHubPRViewedFilesResponse) GetData() *ListGitHubPRViewedFilesData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListGitHubPRViewedFilesData struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Files         []*GitHubPRFileViewedState `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	PageInfo      *GitHubPageInfo            `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubPRViewedFilesData) Reset() {
+	*x = ListGitHubPRViewedFilesData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[166]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubPRViewedFilesData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubPRViewedFilesData) ProtoMessage() {}
+
+func (x *ListGitHubPRViewedFilesData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[166]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubPRViewedFilesData.ProtoReflect.Descriptor instead.
+func (*ListGitHubPRViewedFilesData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{166}
+}
+
+func (x *ListGitHubPRViewedFilesData) GetFiles() []*GitHubPRFileViewedState {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+func (x *ListGitHubPRViewedFilesData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
+type SetGitHubPRFilesViewedRequest struct {
+	state         protoimpl.MessageState      `protogen:"open.v1"`
+	Repo          *GitHubRepoRef              `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                      `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Number        int32                       `protobuf:"varint,3,opt,name=number,proto3" json:"number,omitempty"`
+	Updates       []*GitHubPRFileViewedUpdate `protobuf:"bytes,4,rep,name=updates,proto3" json:"updates,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetGitHubPRFilesViewedRequest) Reset() {
+	*x = SetGitHubPRFilesViewedRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[167]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetGitHubPRFilesViewedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetGitHubPRFilesViewedRequest) ProtoMessage() {}
+
+func (x *SetGitHubPRFilesViewedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[167]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetGitHubPRFilesViewedRequest.ProtoReflect.Descriptor instead.
+func (*SetGitHubPRFilesViewedRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{167}
+}
+
+func (x *SetGitHubPRFilesViewedRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *SetGitHubPRFilesViewedRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *SetGitHubPRFilesViewedRequest) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *SetGitHubPRFilesViewedRequest) GetUpdates() []*GitHubPRFileViewedUpdate {
+	if x != nil {
+		return x.Updates
+	}
+	return nil
+}
+
+type SetGitHubPRFilesViewedResponse struct {
+	state         protoimpl.MessageState      `protogen:"open.v1"`
+	Code          int32                       `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                      `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                      `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *SetGitHubPRFilesViewedData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetGitHubPRFilesViewedResponse) Reset() {
+	*x = SetGitHubPRFilesViewedResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[168]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetGitHubPRFilesViewedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetGitHubPRFilesViewedResponse) ProtoMessage() {}
+
+func (x *SetGitHubPRFilesViewedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[168]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetGitHubPRFilesViewedResponse.ProtoReflect.Descriptor instead.
+func (*SetGitHubPRFilesViewedResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{168}
+}
+
+func (x *SetGitHubPRFilesViewedResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *SetGitHubPRFilesViewedResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *SetGitHubPRFilesViewedResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *SetGitHubPRFilesViewedResponse) GetData() *SetGitHubPRFilesViewedData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type SetGitHubPRFilesViewedData struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Files         []*GitHubPRFileViewedState `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetGitHubPRFilesViewedData) Reset() {
+	*x = SetGitHubPRFilesViewedData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[169]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetGitHubPRFilesViewedData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetGitHubPRFilesViewedData) ProtoMessage() {}
+
+func (x *SetGitHubPRFilesViewedData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[169]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetGitHubPRFilesViewedData.ProtoReflect.Descriptor instead.
+func (*SetGitHubPRFilesViewedData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{169}
+}
+
+func (x *SetGitHubPRFilesViewedData) GetFiles() []*GitHubPRFileViewedState {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+type UpdateGitHubPRReviewCommentRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Repo             *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin     string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	CommentNativeRef string                 `protobuf:"bytes,3,opt,name=comment_native_ref,json=commentNativeRef,proto3" json:"comment_native_ref,omitempty"`
+	Body             string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *UpdateGitHubPRReviewCommentRequest) Reset() {
+	*x = UpdateGitHubPRReviewCommentRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[170]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGitHubPRReviewCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGitHubPRReviewCommentRequest) ProtoMessage() {}
+
+func (x *UpdateGitHubPRReviewCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[170]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGitHubPRReviewCommentRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGitHubPRReviewCommentRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{170}
+}
+
+func (x *UpdateGitHubPRReviewCommentRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *UpdateGitHubPRReviewCommentRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *UpdateGitHubPRReviewCommentRequest) GetCommentNativeRef() string {
+	if x != nil {
+		return x.CommentNativeRef
+	}
+	return ""
+}
+
+func (x *UpdateGitHubPRReviewCommentRequest) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+type UpdateGitHubPRReviewCommentResponse struct {
+	state         protoimpl.MessageState           `protogen:"open.v1"`
+	Code          int32                            `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                           `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                           `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *UpdateGitHubPRReviewCommentData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGitHubPRReviewCommentResponse) Reset() {
+	*x = UpdateGitHubPRReviewCommentResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[171]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGitHubPRReviewCommentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGitHubPRReviewCommentResponse) ProtoMessage() {}
+
+func (x *UpdateGitHubPRReviewCommentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[171]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGitHubPRReviewCommentResponse.ProtoReflect.Descriptor instead.
+func (*UpdateGitHubPRReviewCommentResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{171}
+}
+
+func (x *UpdateGitHubPRReviewCommentResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *UpdateGitHubPRReviewCommentResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *UpdateGitHubPRReviewCommentResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *UpdateGitHubPRReviewCommentResponse) GetData() *UpdateGitHubPRReviewCommentData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type UpdateGitHubPRReviewCommentData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Comment       *GitHubPRThreadComment `protobuf:"bytes,1,opt,name=comment,proto3" json:"comment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGitHubPRReviewCommentData) Reset() {
+	*x = UpdateGitHubPRReviewCommentData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[172]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGitHubPRReviewCommentData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGitHubPRReviewCommentData) ProtoMessage() {}
+
+func (x *UpdateGitHubPRReviewCommentData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[172]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGitHubPRReviewCommentData.ProtoReflect.Descriptor instead.
+func (*UpdateGitHubPRReviewCommentData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{172}
+}
+
+func (x *UpdateGitHubPRReviewCommentData) GetComment() *GitHubPRThreadComment {
+	if x != nil {
+		return x.Comment
+	}
+	return nil
+}
+
+type DeleteGitHubPRReviewCommentRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Repo             *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin     string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	CommentNativeRef string                 `protobuf:"bytes,3,opt,name=comment_native_ref,json=commentNativeRef,proto3" json:"comment_native_ref,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubPRReviewCommentRequest) Reset() {
+	*x = DeleteGitHubPRReviewCommentRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[173]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubPRReviewCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubPRReviewCommentRequest) ProtoMessage() {}
+
+func (x *DeleteGitHubPRReviewCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[173]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubPRReviewCommentRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubPRReviewCommentRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{173}
+}
+
+func (x *DeleteGitHubPRReviewCommentRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *DeleteGitHubPRReviewCommentRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *DeleteGitHubPRReviewCommentRequest) GetCommentNativeRef() string {
+	if x != nil {
+		return x.CommentNativeRef
+	}
+	return ""
+}
+
+type DeleteGitHubPRReviewCommentResponse struct {
+	state         protoimpl.MessageState           `protogen:"open.v1"`
+	Code          int32                            `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                           `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                           `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *DeleteGitHubPRReviewCommentData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubPRReviewCommentResponse) Reset() {
+	*x = DeleteGitHubPRReviewCommentResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[174]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubPRReviewCommentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubPRReviewCommentResponse) ProtoMessage() {}
+
+func (x *DeleteGitHubPRReviewCommentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[174]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubPRReviewCommentResponse.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubPRReviewCommentResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{174}
+}
+
+func (x *DeleteGitHubPRReviewCommentResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DeleteGitHubPRReviewCommentResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *DeleteGitHubPRReviewCommentResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *DeleteGitHubPRReviewCommentResponse) GetData() *DeleteGitHubPRReviewCommentData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type DeleteGitHubPRReviewCommentData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubPRReviewCommentData) Reset() {
+	*x = DeleteGitHubPRReviewCommentData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[175]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubPRReviewCommentData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubPRReviewCommentData) ProtoMessage() {}
+
+func (x *DeleteGitHubPRReviewCommentData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[175]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubPRReviewCommentData.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubPRReviewCommentData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{175}
+}
+
+type ListGitHubPRTimelineRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Number        int32                  `protobuf:"varint,3,opt,name=number,proto3" json:"number,omitempty"`
+	Cursor        string                 `protobuf:"bytes,4,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	Limit         int32                  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubPRTimelineRequest) Reset() {
+	*x = ListGitHubPRTimelineRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[176]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubPRTimelineRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubPRTimelineRequest) ProtoMessage() {}
+
+func (x *ListGitHubPRTimelineRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[176]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubPRTimelineRequest.ProtoReflect.Descriptor instead.
+func (*ListGitHubPRTimelineRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{176}
+}
+
+func (x *ListGitHubPRTimelineRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *ListGitHubPRTimelineRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *ListGitHubPRTimelineRequest) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *ListGitHubPRTimelineRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
+func (x *ListGitHubPRTimelineRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListGitHubPRTimelineResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Code          int32                     `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                    `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                    `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListGitHubPRTimelineData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubPRTimelineResponse) Reset() {
+	*x = ListGitHubPRTimelineResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[177]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubPRTimelineResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubPRTimelineResponse) ProtoMessage() {}
+
+func (x *ListGitHubPRTimelineResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[177]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubPRTimelineResponse.ProtoReflect.Descriptor instead.
+func (*ListGitHubPRTimelineResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{177}
+}
+
+func (x *ListGitHubPRTimelineResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListGitHubPRTimelineResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListGitHubPRTimelineResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListGitHubPRTimelineResponse) GetData() *ListGitHubPRTimelineData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListGitHubPRTimelineData struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Items         []*GitHubPRTimelineItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	PageInfo      *GitHubPageInfo         `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGitHubPRTimelineData) Reset() {
+	*x = ListGitHubPRTimelineData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[178]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGitHubPRTimelineData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGitHubPRTimelineData) ProtoMessage() {}
+
+func (x *ListGitHubPRTimelineData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[178]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGitHubPRTimelineData.ProtoReflect.Descriptor instead.
+func (*ListGitHubPRTimelineData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{178}
+}
+
+func (x *ListGitHubPRTimelineData) GetItems() []*GitHubPRTimelineItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListGitHubPRTimelineData) GetPageInfo() *GitHubPageInfo {
+	if x != nil {
+		return x.PageInfo
+	}
+	return nil
+}
+
+type AddGitHubReactionRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Repo             *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin     string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	SubjectNativeRef string                 `protobuf:"bytes,3,opt,name=subject_native_ref,json=subjectNativeRef,proto3" json:"subject_native_ref,omitempty"`
+	Content          string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AddGitHubReactionRequest) Reset() {
+	*x = AddGitHubReactionRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[179]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddGitHubReactionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddGitHubReactionRequest) ProtoMessage() {}
+
+func (x *AddGitHubReactionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[179]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddGitHubReactionRequest.ProtoReflect.Descriptor instead.
+func (*AddGitHubReactionRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{179}
+}
+
+func (x *AddGitHubReactionRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *AddGitHubReactionRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *AddGitHubReactionRequest) GetSubjectNativeRef() string {
+	if x != nil {
+		return x.SubjectNativeRef
+	}
+	return ""
+}
+
+func (x *AddGitHubReactionRequest) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+type AddGitHubReactionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *AddGitHubReactionData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddGitHubReactionResponse) Reset() {
+	*x = AddGitHubReactionResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[180]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddGitHubReactionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddGitHubReactionResponse) ProtoMessage() {}
+
+func (x *AddGitHubReactionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[180]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddGitHubReactionResponse.ProtoReflect.Descriptor instead.
+func (*AddGitHubReactionResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{180}
+}
+
+func (x *AddGitHubReactionResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *AddGitHubReactionResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *AddGitHubReactionResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *AddGitHubReactionResponse) GetData() *AddGitHubReactionData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type AddGitHubReactionData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Group         *GitHubReactionGroup   `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddGitHubReactionData) Reset() {
+	*x = AddGitHubReactionData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[181]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddGitHubReactionData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddGitHubReactionData) ProtoMessage() {}
+
+func (x *AddGitHubReactionData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[181]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddGitHubReactionData.ProtoReflect.Descriptor instead.
+func (*AddGitHubReactionData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{181}
+}
+
+func (x *AddGitHubReactionData) GetGroup() *GitHubReactionGroup {
+	if x != nil {
+		return x.Group
+	}
+	return nil
+}
+
+type RemoveGitHubReactionRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Repo             *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin     string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	SubjectNativeRef string                 `protobuf:"bytes,3,opt,name=subject_native_ref,json=subjectNativeRef,proto3" json:"subject_native_ref,omitempty"`
+	Content          string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *RemoveGitHubReactionRequest) Reset() {
+	*x = RemoveGitHubReactionRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[182]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveGitHubReactionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveGitHubReactionRequest) ProtoMessage() {}
+
+func (x *RemoveGitHubReactionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[182]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveGitHubReactionRequest.ProtoReflect.Descriptor instead.
+func (*RemoveGitHubReactionRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{182}
+}
+
+func (x *RemoveGitHubReactionRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *RemoveGitHubReactionRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *RemoveGitHubReactionRequest) GetSubjectNativeRef() string {
+	if x != nil {
+		return x.SubjectNativeRef
+	}
+	return ""
+}
+
+func (x *RemoveGitHubReactionRequest) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+type RemoveGitHubReactionResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Code          int32                     `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                    `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                    `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *RemoveGitHubReactionData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveGitHubReactionResponse) Reset() {
+	*x = RemoveGitHubReactionResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[183]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveGitHubReactionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveGitHubReactionResponse) ProtoMessage() {}
+
+func (x *RemoveGitHubReactionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[183]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveGitHubReactionResponse.ProtoReflect.Descriptor instead.
+func (*RemoveGitHubReactionResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{183}
+}
+
+func (x *RemoveGitHubReactionResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *RemoveGitHubReactionResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *RemoveGitHubReactionResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *RemoveGitHubReactionResponse) GetData() *RemoveGitHubReactionData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type RemoveGitHubReactionData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Group         *GitHubReactionGroup   `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveGitHubReactionData) Reset() {
+	*x = RemoveGitHubReactionData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[184]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveGitHubReactionData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveGitHubReactionData) ProtoMessage() {}
+
+func (x *RemoveGitHubReactionData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[184]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveGitHubReactionData.ProtoReflect.Descriptor instead.
+func (*RemoveGitHubReactionData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{184}
+}
+
+func (x *RemoveGitHubReactionData) GetGroup() *GitHubReactionGroup {
+	if x != nil {
+		return x.Group
+	}
+	return nil
+}
+
+type DeleteGitHubPRBranchRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Repo            *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin    string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Number          int32                  `protobuf:"varint,3,opt,name=number,proto3" json:"number,omitempty"`
+	ExpectedHeadSha string                 `protobuf:"bytes,4,opt,name=expected_head_sha,json=expectedHeadSha,proto3" json:"expected_head_sha,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubPRBranchRequest) Reset() {
+	*x = DeleteGitHubPRBranchRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[185]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubPRBranchRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubPRBranchRequest) ProtoMessage() {}
+
+func (x *DeleteGitHubPRBranchRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[185]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubPRBranchRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubPRBranchRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{185}
+}
+
+func (x *DeleteGitHubPRBranchRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *DeleteGitHubPRBranchRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *DeleteGitHubPRBranchRequest) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *DeleteGitHubPRBranchRequest) GetExpectedHeadSha() string {
+	if x != nil {
+		return x.ExpectedHeadSha
+	}
+	return ""
+}
+
+type DeleteGitHubPRBranchResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Code          int32                     `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                    `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                    `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *DeleteGitHubPRBranchData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubPRBranchResponse) Reset() {
+	*x = DeleteGitHubPRBranchResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[186]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubPRBranchResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubPRBranchResponse) ProtoMessage() {}
+
+func (x *DeleteGitHubPRBranchResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[186]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubPRBranchResponse.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubPRBranchResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{186}
+}
+
+func (x *DeleteGitHubPRBranchResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DeleteGitHubPRBranchResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *DeleteGitHubPRBranchResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *DeleteGitHubPRBranchResponse) GetData() *DeleteGitHubPRBranchData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type DeleteGitHubPRBranchData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Deleted       bool                   `protobuf:"varint,1,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	Branch        string                 `protobuf:"bytes,2,opt,name=branch,proto3" json:"branch,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubPRBranchData) Reset() {
+	*x = DeleteGitHubPRBranchData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[187]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubPRBranchData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubPRBranchData) ProtoMessage() {}
+
+func (x *DeleteGitHubPRBranchData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[187]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubPRBranchData.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubPRBranchData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{187}
+}
+
+func (x *DeleteGitHubPRBranchData) GetDeleted() bool {
+	if x != nil {
+		return x.Deleted
+	}
+	return false
+}
+
+func (x *DeleteGitHubPRBranchData) GetBranch() string {
+	if x != nil {
+		return x.Branch
+	}
+	return ""
+}
+
+type RevertGitHubPullRequestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Repo          *GitHubRepoRef         `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
+	AccountLogin  string                 `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	Number        int32                  `protobuf:"varint,3,opt,name=number,proto3" json:"number,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevertGitHubPullRequestRequest) Reset() {
+	*x = RevertGitHubPullRequestRequest{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[188]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevertGitHubPullRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevertGitHubPullRequestRequest) ProtoMessage() {}
+
+func (x *RevertGitHubPullRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[188]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevertGitHubPullRequestRequest.ProtoReflect.Descriptor instead.
+func (*RevertGitHubPullRequestRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{188}
+}
+
+func (x *RevertGitHubPullRequestRequest) GetRepo() *GitHubRepoRef {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *RevertGitHubPullRequestRequest) GetAccountLogin() string {
+	if x != nil {
+		return x.AccountLogin
+	}
+	return ""
+}
+
+func (x *RevertGitHubPullRequestRequest) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+type RevertGitHubPullRequestResponse struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Code          int32                        `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                       `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                       `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *RevertGitHubPullRequestData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevertGitHubPullRequestResponse) Reset() {
+	*x = RevertGitHubPullRequestResponse{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[189]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevertGitHubPullRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevertGitHubPullRequestResponse) ProtoMessage() {}
+
+func (x *RevertGitHubPullRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[189]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevertGitHubPullRequestResponse.ProtoReflect.Descriptor instead.
+func (*RevertGitHubPullRequestResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{189}
+}
+
+func (x *RevertGitHubPullRequestResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *RevertGitHubPullRequestResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *RevertGitHubPullRequestResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *RevertGitHubPullRequestResponse) GetData() *RevertGitHubPullRequestData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type RevertGitHubPullRequestData struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RevertPullRequest *GitHubPullRequest     `protobuf:"bytes,1,opt,name=revert_pull_request,json=revertPullRequest,proto3" json:"revert_pull_request,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *RevertGitHubPullRequestData) Reset() {
+	*x = RevertGitHubPullRequestData{}
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[190]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevertGitHubPullRequestData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevertGitHubPullRequestData) ProtoMessage() {}
+
+func (x *RevertGitHubPullRequestData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[190]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevertGitHubPullRequestData.ProtoReflect.Descriptor instead.
+func (*RevertGitHubPullRequestData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{190}
+}
+
+func (x *RevertGitHubPullRequestData) GetRevertPullRequest() *GitHubPullRequest {
+	if x != nil {
+		return x.RevertPullRequest
+	}
+	return nil
 }
 
 type ListGitHubIssuesRequest struct {
@@ -9192,7 +12956,7 @@ type ListGitHubIssuesRequest struct {
 
 func (x *ListGitHubIssuesRequest) Reset() {
 	*x = ListGitHubIssuesRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[138]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[191]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9204,7 +12968,7 @@ func (x *ListGitHubIssuesRequest) String() string {
 func (*ListGitHubIssuesRequest) ProtoMessage() {}
 
 func (x *ListGitHubIssuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[138]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[191]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9217,7 +12981,7 @@ func (x *ListGitHubIssuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubIssuesRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubIssuesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{138}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{191}
 }
 
 func (x *ListGitHubIssuesRequest) GetRepo() *GitHubRepoRef {
@@ -9302,7 +13066,7 @@ type ListGitHubIssuesResponse struct {
 
 func (x *ListGitHubIssuesResponse) Reset() {
 	*x = ListGitHubIssuesResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[139]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[192]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9314,7 +13078,7 @@ func (x *ListGitHubIssuesResponse) String() string {
 func (*ListGitHubIssuesResponse) ProtoMessage() {}
 
 func (x *ListGitHubIssuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[139]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[192]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9327,7 +13091,7 @@ func (x *ListGitHubIssuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubIssuesResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubIssuesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{139}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{192}
 }
 
 func (x *ListGitHubIssuesResponse) GetCode() int32 {
@@ -9368,7 +13132,7 @@ type ListGitHubIssuesData struct {
 
 func (x *ListGitHubIssuesData) Reset() {
 	*x = ListGitHubIssuesData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[140]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[193]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9380,7 +13144,7 @@ func (x *ListGitHubIssuesData) String() string {
 func (*ListGitHubIssuesData) ProtoMessage() {}
 
 func (x *ListGitHubIssuesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[140]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[193]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9393,7 +13157,7 @@ func (x *ListGitHubIssuesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubIssuesData.ProtoReflect.Descriptor instead.
 func (*ListGitHubIssuesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{140}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{193}
 }
 
 func (x *ListGitHubIssuesData) GetIssues() []*GitHubIssue {
@@ -9421,7 +13185,7 @@ type GetGitHubIssueRequest struct {
 
 func (x *GetGitHubIssueRequest) Reset() {
 	*x = GetGitHubIssueRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[141]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[194]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9433,7 +13197,7 @@ func (x *GetGitHubIssueRequest) String() string {
 func (*GetGitHubIssueRequest) ProtoMessage() {}
 
 func (x *GetGitHubIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[141]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[194]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9446,7 +13210,7 @@ func (x *GetGitHubIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubIssueRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{141}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{194}
 }
 
 func (x *GetGitHubIssueRequest) GetRepo() *GitHubRepoRef {
@@ -9482,7 +13246,7 @@ type GetGitHubIssueResponse struct {
 
 func (x *GetGitHubIssueResponse) Reset() {
 	*x = GetGitHubIssueResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[142]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[195]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9494,7 +13258,7 @@ func (x *GetGitHubIssueResponse) String() string {
 func (*GetGitHubIssueResponse) ProtoMessage() {}
 
 func (x *GetGitHubIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[142]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[195]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9507,7 +13271,7 @@ func (x *GetGitHubIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubIssueResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{142}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{195}
 }
 
 func (x *GetGitHubIssueResponse) GetCode() int32 {
@@ -9547,7 +13311,7 @@ type GetGitHubIssueData struct {
 
 func (x *GetGitHubIssueData) Reset() {
 	*x = GetGitHubIssueData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[143]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[196]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9559,7 +13323,7 @@ func (x *GetGitHubIssueData) String() string {
 func (*GetGitHubIssueData) ProtoMessage() {}
 
 func (x *GetGitHubIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[143]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[196]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9572,7 +13336,7 @@ func (x *GetGitHubIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubIssueData.ProtoReflect.Descriptor instead.
 func (*GetGitHubIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{143}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{196}
 }
 
 func (x *GetGitHubIssueData) GetIssue() *GitHubIssue {
@@ -9594,7 +13358,7 @@ type ListGitHubIssueCommentsRequest struct {
 
 func (x *ListGitHubIssueCommentsRequest) Reset() {
 	*x = ListGitHubIssueCommentsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[144]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[197]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9606,7 +13370,7 @@ func (x *ListGitHubIssueCommentsRequest) String() string {
 func (*ListGitHubIssueCommentsRequest) ProtoMessage() {}
 
 func (x *ListGitHubIssueCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[144]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[197]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9619,7 +13383,7 @@ func (x *ListGitHubIssueCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubIssueCommentsRequest.ProtoReflect.Descriptor instead.
 func (*ListGitHubIssueCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{144}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{197}
 }
 
 func (x *ListGitHubIssueCommentsRequest) GetRepo() *GitHubRepoRef {
@@ -9662,7 +13426,7 @@ type ListGitHubIssueCommentsResponse struct {
 
 func (x *ListGitHubIssueCommentsResponse) Reset() {
 	*x = ListGitHubIssueCommentsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[145]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[198]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9674,7 +13438,7 @@ func (x *ListGitHubIssueCommentsResponse) String() string {
 func (*ListGitHubIssueCommentsResponse) ProtoMessage() {}
 
 func (x *ListGitHubIssueCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[145]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[198]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9687,7 +13451,7 @@ func (x *ListGitHubIssueCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubIssueCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListGitHubIssueCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{145}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{198}
 }
 
 func (x *ListGitHubIssueCommentsResponse) GetCode() int32 {
@@ -9728,7 +13492,7 @@ type ListGitHubIssueCommentsData struct {
 
 func (x *ListGitHubIssueCommentsData) Reset() {
 	*x = ListGitHubIssueCommentsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[146]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[199]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9740,7 +13504,7 @@ func (x *ListGitHubIssueCommentsData) String() string {
 func (*ListGitHubIssueCommentsData) ProtoMessage() {}
 
 func (x *ListGitHubIssueCommentsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[146]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[199]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9753,7 +13517,7 @@ func (x *ListGitHubIssueCommentsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGitHubIssueCommentsData.ProtoReflect.Descriptor instead.
 func (*ListGitHubIssueCommentsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{146}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{199}
 }
 
 func (x *ListGitHubIssueCommentsData) GetComments() []*GitHubComment {
@@ -9785,7 +13549,7 @@ type CreateGitHubIssueRequest struct {
 
 func (x *CreateGitHubIssueRequest) Reset() {
 	*x = CreateGitHubIssueRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[147]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[200]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9797,7 +13561,7 @@ func (x *CreateGitHubIssueRequest) String() string {
 func (*CreateGitHubIssueRequest) ProtoMessage() {}
 
 func (x *CreateGitHubIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[147]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[200]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9810,7 +13574,7 @@ func (x *CreateGitHubIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubIssueRequest.ProtoReflect.Descriptor instead.
 func (*CreateGitHubIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{147}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{200}
 }
 
 func (x *CreateGitHubIssueRequest) GetRepo() *GitHubRepoRef {
@@ -9874,7 +13638,7 @@ type CreateGitHubIssueResponse struct {
 
 func (x *CreateGitHubIssueResponse) Reset() {
 	*x = CreateGitHubIssueResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[148]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[201]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9886,7 +13650,7 @@ func (x *CreateGitHubIssueResponse) String() string {
 func (*CreateGitHubIssueResponse) ProtoMessage() {}
 
 func (x *CreateGitHubIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[148]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[201]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9899,7 +13663,7 @@ func (x *CreateGitHubIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubIssueResponse.ProtoReflect.Descriptor instead.
 func (*CreateGitHubIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{148}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{201}
 }
 
 func (x *CreateGitHubIssueResponse) GetCode() int32 {
@@ -9939,7 +13703,7 @@ type CreateGitHubIssueData struct {
 
 func (x *CreateGitHubIssueData) Reset() {
 	*x = CreateGitHubIssueData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[149]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[202]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9951,7 +13715,7 @@ func (x *CreateGitHubIssueData) String() string {
 func (*CreateGitHubIssueData) ProtoMessage() {}
 
 func (x *CreateGitHubIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[149]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[202]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9964,7 +13728,7 @@ func (x *CreateGitHubIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubIssueData.ProtoReflect.Descriptor instead.
 func (*CreateGitHubIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{149}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{202}
 }
 
 func (x *CreateGitHubIssueData) GetIssue() *GitHubIssue {
@@ -9993,7 +13757,7 @@ type UpdateGitHubIssueRequest struct {
 
 func (x *UpdateGitHubIssueRequest) Reset() {
 	*x = UpdateGitHubIssueRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[150]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[203]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10005,7 +13769,7 @@ func (x *UpdateGitHubIssueRequest) String() string {
 func (*UpdateGitHubIssueRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[150]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[203]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10018,7 +13782,7 @@ func (x *UpdateGitHubIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubIssueRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{150}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{203}
 }
 
 func (x *UpdateGitHubIssueRequest) GetRepo() *GitHubRepoRef {
@@ -10110,7 +13874,7 @@ type UpdateGitHubIssueResponse struct {
 
 func (x *UpdateGitHubIssueResponse) Reset() {
 	*x = UpdateGitHubIssueResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[151]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[204]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10122,7 +13886,7 @@ func (x *UpdateGitHubIssueResponse) String() string {
 func (*UpdateGitHubIssueResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[151]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[204]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10135,7 +13899,7 @@ func (x *UpdateGitHubIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubIssueResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{151}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{204}
 }
 
 func (x *UpdateGitHubIssueResponse) GetCode() int32 {
@@ -10175,7 +13939,7 @@ type UpdateGitHubIssueData struct {
 
 func (x *UpdateGitHubIssueData) Reset() {
 	*x = UpdateGitHubIssueData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[152]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[205]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10187,7 +13951,7 @@ func (x *UpdateGitHubIssueData) String() string {
 func (*UpdateGitHubIssueData) ProtoMessage() {}
 
 func (x *UpdateGitHubIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[152]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[205]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10200,7 +13964,7 @@ func (x *UpdateGitHubIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubIssueData.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{152}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{205}
 }
 
 func (x *UpdateGitHubIssueData) GetIssue() *GitHubIssue {
@@ -10222,7 +13986,7 @@ type SetGitHubIssueLabelsRequest struct {
 
 func (x *SetGitHubIssueLabelsRequest) Reset() {
 	*x = SetGitHubIssueLabelsRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[153]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[206]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10234,7 +13998,7 @@ func (x *SetGitHubIssueLabelsRequest) String() string {
 func (*SetGitHubIssueLabelsRequest) ProtoMessage() {}
 
 func (x *SetGitHubIssueLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[153]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[206]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10247,7 +14011,7 @@ func (x *SetGitHubIssueLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubIssueLabelsRequest.ProtoReflect.Descriptor instead.
 func (*SetGitHubIssueLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{153}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{206}
 }
 
 func (x *SetGitHubIssueLabelsRequest) GetRepo() *GitHubRepoRef {
@@ -10290,7 +14054,7 @@ type SetGitHubIssueLabelsResponse struct {
 
 func (x *SetGitHubIssueLabelsResponse) Reset() {
 	*x = SetGitHubIssueLabelsResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[154]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[207]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10302,7 +14066,7 @@ func (x *SetGitHubIssueLabelsResponse) String() string {
 func (*SetGitHubIssueLabelsResponse) ProtoMessage() {}
 
 func (x *SetGitHubIssueLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[154]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[207]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10315,7 +14079,7 @@ func (x *SetGitHubIssueLabelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubIssueLabelsResponse.ProtoReflect.Descriptor instead.
 func (*SetGitHubIssueLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{154}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{207}
 }
 
 func (x *SetGitHubIssueLabelsResponse) GetCode() int32 {
@@ -10355,7 +14119,7 @@ type SetGitHubIssueLabelsData struct {
 
 func (x *SetGitHubIssueLabelsData) Reset() {
 	*x = SetGitHubIssueLabelsData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[155]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[208]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10367,7 +14131,7 @@ func (x *SetGitHubIssueLabelsData) String() string {
 func (*SetGitHubIssueLabelsData) ProtoMessage() {}
 
 func (x *SetGitHubIssueLabelsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[155]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[208]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10380,7 +14144,7 @@ func (x *SetGitHubIssueLabelsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubIssueLabelsData.ProtoReflect.Descriptor instead.
 func (*SetGitHubIssueLabelsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{155}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{208}
 }
 
 func (x *SetGitHubIssueLabelsData) GetLabels() []*GitHubLabel {
@@ -10402,7 +14166,7 @@ type SetGitHubIssueAssigneesRequest struct {
 
 func (x *SetGitHubIssueAssigneesRequest) Reset() {
 	*x = SetGitHubIssueAssigneesRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[156]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[209]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10414,7 +14178,7 @@ func (x *SetGitHubIssueAssigneesRequest) String() string {
 func (*SetGitHubIssueAssigneesRequest) ProtoMessage() {}
 
 func (x *SetGitHubIssueAssigneesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[156]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[209]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10427,7 +14191,7 @@ func (x *SetGitHubIssueAssigneesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubIssueAssigneesRequest.ProtoReflect.Descriptor instead.
 func (*SetGitHubIssueAssigneesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{156}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{209}
 }
 
 func (x *SetGitHubIssueAssigneesRequest) GetRepo() *GitHubRepoRef {
@@ -10470,7 +14234,7 @@ type SetGitHubIssueAssigneesResponse struct {
 
 func (x *SetGitHubIssueAssigneesResponse) Reset() {
 	*x = SetGitHubIssueAssigneesResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[157]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[210]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10482,7 +14246,7 @@ func (x *SetGitHubIssueAssigneesResponse) String() string {
 func (*SetGitHubIssueAssigneesResponse) ProtoMessage() {}
 
 func (x *SetGitHubIssueAssigneesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[157]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[210]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10495,7 +14259,7 @@ func (x *SetGitHubIssueAssigneesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubIssueAssigneesResponse.ProtoReflect.Descriptor instead.
 func (*SetGitHubIssueAssigneesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{157}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{210}
 }
 
 func (x *SetGitHubIssueAssigneesResponse) GetCode() int32 {
@@ -10535,7 +14299,7 @@ type SetGitHubIssueAssigneesData struct {
 
 func (x *SetGitHubIssueAssigneesData) Reset() {
 	*x = SetGitHubIssueAssigneesData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[158]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[211]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10547,7 +14311,7 @@ func (x *SetGitHubIssueAssigneesData) String() string {
 func (*SetGitHubIssueAssigneesData) ProtoMessage() {}
 
 func (x *SetGitHubIssueAssigneesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[158]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[211]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10560,7 +14324,7 @@ func (x *SetGitHubIssueAssigneesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGitHubIssueAssigneesData.ProtoReflect.Descriptor instead.
 func (*SetGitHubIssueAssigneesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{158}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{211}
 }
 
 func (x *SetGitHubIssueAssigneesData) GetAssignees() []*GitHubUser {
@@ -10582,7 +14346,7 @@ type CreateGitHubIssueCommentRequest struct {
 
 func (x *CreateGitHubIssueCommentRequest) Reset() {
 	*x = CreateGitHubIssueCommentRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[159]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[212]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10594,7 +14358,7 @@ func (x *CreateGitHubIssueCommentRequest) String() string {
 func (*CreateGitHubIssueCommentRequest) ProtoMessage() {}
 
 func (x *CreateGitHubIssueCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[159]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[212]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10607,7 +14371,7 @@ func (x *CreateGitHubIssueCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubIssueCommentRequest.ProtoReflect.Descriptor instead.
 func (*CreateGitHubIssueCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{159}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{212}
 }
 
 func (x *CreateGitHubIssueCommentRequest) GetRepo() *GitHubRepoRef {
@@ -10650,7 +14414,7 @@ type CreateGitHubIssueCommentResponse struct {
 
 func (x *CreateGitHubIssueCommentResponse) Reset() {
 	*x = CreateGitHubIssueCommentResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[160]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[213]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10662,7 +14426,7 @@ func (x *CreateGitHubIssueCommentResponse) String() string {
 func (*CreateGitHubIssueCommentResponse) ProtoMessage() {}
 
 func (x *CreateGitHubIssueCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[160]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[213]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10675,7 +14439,7 @@ func (x *CreateGitHubIssueCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubIssueCommentResponse.ProtoReflect.Descriptor instead.
 func (*CreateGitHubIssueCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{160}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{213}
 }
 
 func (x *CreateGitHubIssueCommentResponse) GetCode() int32 {
@@ -10715,7 +14479,7 @@ type CreateGitHubIssueCommentData struct {
 
 func (x *CreateGitHubIssueCommentData) Reset() {
 	*x = CreateGitHubIssueCommentData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[161]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[214]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10727,7 +14491,7 @@ func (x *CreateGitHubIssueCommentData) String() string {
 func (*CreateGitHubIssueCommentData) ProtoMessage() {}
 
 func (x *CreateGitHubIssueCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[161]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[214]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10740,7 +14504,7 @@ func (x *CreateGitHubIssueCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGitHubIssueCommentData.ProtoReflect.Descriptor instead.
 func (*CreateGitHubIssueCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{161}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{214}
 }
 
 func (x *CreateGitHubIssueCommentData) GetComment() *GitHubComment {
@@ -10762,7 +14526,7 @@ type UpdateGitHubIssueCommentRequest struct {
 
 func (x *UpdateGitHubIssueCommentRequest) Reset() {
 	*x = UpdateGitHubIssueCommentRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[162]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[215]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10774,7 +14538,7 @@ func (x *UpdateGitHubIssueCommentRequest) String() string {
 func (*UpdateGitHubIssueCommentRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubIssueCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[162]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[215]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10787,7 +14551,7 @@ func (x *UpdateGitHubIssueCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubIssueCommentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubIssueCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{162}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{215}
 }
 
 func (x *UpdateGitHubIssueCommentRequest) GetRepo() *GitHubRepoRef {
@@ -10830,7 +14594,7 @@ type UpdateGitHubIssueCommentResponse struct {
 
 func (x *UpdateGitHubIssueCommentResponse) Reset() {
 	*x = UpdateGitHubIssueCommentResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[163]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[216]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10842,7 +14606,7 @@ func (x *UpdateGitHubIssueCommentResponse) String() string {
 func (*UpdateGitHubIssueCommentResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubIssueCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[163]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[216]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10855,7 +14619,7 @@ func (x *UpdateGitHubIssueCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubIssueCommentResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubIssueCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{163}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{216}
 }
 
 func (x *UpdateGitHubIssueCommentResponse) GetCode() int32 {
@@ -10895,7 +14659,7 @@ type UpdateGitHubIssueCommentData struct {
 
 func (x *UpdateGitHubIssueCommentData) Reset() {
 	*x = UpdateGitHubIssueCommentData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[164]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[217]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10907,7 +14671,7 @@ func (x *UpdateGitHubIssueCommentData) String() string {
 func (*UpdateGitHubIssueCommentData) ProtoMessage() {}
 
 func (x *UpdateGitHubIssueCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[164]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[217]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10920,7 +14684,7 @@ func (x *UpdateGitHubIssueCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubIssueCommentData.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubIssueCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{164}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{217}
 }
 
 func (x *UpdateGitHubIssueCommentData) GetComment() *GitHubComment {
@@ -10941,7 +14705,7 @@ type DeleteGitHubIssueCommentRequest struct {
 
 func (x *DeleteGitHubIssueCommentRequest) Reset() {
 	*x = DeleteGitHubIssueCommentRequest{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[165]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[218]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10953,7 +14717,7 @@ func (x *DeleteGitHubIssueCommentRequest) String() string {
 func (*DeleteGitHubIssueCommentRequest) ProtoMessage() {}
 
 func (x *DeleteGitHubIssueCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[165]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[218]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10966,7 +14730,7 @@ func (x *DeleteGitHubIssueCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubIssueCommentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubIssueCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{165}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{218}
 }
 
 func (x *DeleteGitHubIssueCommentRequest) GetRepo() *GitHubRepoRef {
@@ -11002,7 +14766,7 @@ type DeleteGitHubIssueCommentResponse struct {
 
 func (x *DeleteGitHubIssueCommentResponse) Reset() {
 	*x = DeleteGitHubIssueCommentResponse{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[166]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[219]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11014,7 +14778,7 @@ func (x *DeleteGitHubIssueCommentResponse) String() string {
 func (*DeleteGitHubIssueCommentResponse) ProtoMessage() {}
 
 func (x *DeleteGitHubIssueCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[166]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[219]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11027,7 +14791,7 @@ func (x *DeleteGitHubIssueCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubIssueCommentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubIssueCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{166}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{219}
 }
 
 func (x *DeleteGitHubIssueCommentResponse) GetCode() int32 {
@@ -11066,7 +14830,7 @@ type DeleteGitHubIssueCommentData struct {
 
 func (x *DeleteGitHubIssueCommentData) Reset() {
 	*x = DeleteGitHubIssueCommentData{}
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[167]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[220]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11078,7 +14842,7 @@ func (x *DeleteGitHubIssueCommentData) String() string {
 func (*DeleteGitHubIssueCommentData) ProtoMessage() {}
 
 func (x *DeleteGitHubIssueCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_github_proto_msgTypes[167]
+	mi := &file_batonai_daemon_v1_github_proto_msgTypes[220]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11091,7 +14855,7 @@ func (x *DeleteGitHubIssueCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubIssueCommentData.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubIssueCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{167}
+	return file_batonai_daemon_v1_github_proto_rawDescGZIP(), []int{220}
 }
 
 var File_batonai_daemon_v1_github_proto protoreflect.FileDescriptor
@@ -11114,13 +14878,15 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"end_cursor\x18\x02 \x01(\tR\tendCursor\x12\"\n" +
 	"\rhas_next_page\x18\x03 \x01(\bR\vhasNextPage\x12\x1f\n" +
 	"\vtotal_count\x18\x04 \x01(\x05R\n" +
-	"totalCount\"\\\n" +
+	"totalCount\"\x8d\x01\n" +
 	"\n" +
 	"GitHubUser\x12\x14\n" +
 	"\x05login\x18\x01 \x01(\tR\x05login\x12\x1d\n" +
 	"\n" +
 	"avatar_url\x18\x02 \x01(\tR\tavatarUrl\x12\x19\n" +
-	"\bhtml_url\x18\x03 \x01(\tR\ahtmlUrl\"Y\n" +
+	"\bhtml_url\x18\x03 \x01(\tR\ahtmlUrl\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1b\n" +
+	"\tuser_type\x18\x05 \x01(\tR\buserType\"Y\n" +
 	"\vGitHubLabel\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05color\x18\x02 \x01(\tR\x05color\x12 \n" +
@@ -11136,7 +14902,7 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\bmaintain\x18\x02 \x01(\bR\bmaintain\x12\x12\n" +
 	"\x04push\x18\x03 \x01(\bR\x04push\x12\x16\n" +
 	"\x06triage\x18\x04 \x01(\bR\x06triage\x12\x12\n" +
-	"\x04pull\x18\x05 \x01(\bR\x04pull\"\xd4\x02\n" +
+	"\x04pull\x18\x05 \x01(\bR\x04pull\"\xc5\x04\n" +
 	"\n" +
 	"GitHubRepo\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x14\n" +
@@ -11152,7 +14918,12 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"isArchived\x12\x19\n" +
 	"\bhtml_url\x18\t \x01(\tR\ahtmlUrl\x12J\n" +
 	"\vpermissions\x18\n" +
-	" \x01(\v2(.batonai.daemon.v1.GitHubRepoPermissionsR\vpermissions\"\x8d\x01\n" +
+	" \x01(\v2(.batonai.daemon.v1.GitHubRepoPermissionsR\vpermissions\x120\n" +
+	"\x14merge_commit_allowed\x18\v \x01(\bR\x12mergeCommitAllowed\x120\n" +
+	"\x14squash_merge_allowed\x18\f \x01(\bR\x12squashMergeAllowed\x120\n" +
+	"\x14rebase_merge_allowed\x18\r \x01(\bR\x12rebaseMergeAllowed\x12,\n" +
+	"\x12auto_merge_allowed\x18\x0e \x01(\bR\x10autoMergeAllowed\x12+\n" +
+	"\x11viewer_permission\x18\x0f \x01(\tR\x10viewerPermission\"\x8d\x01\n" +
 	"\x15GitHubRemoteCandidate\x12\x1f\n" +
 	"\vremote_name\x18\x01 \x01(\tR\n" +
 	"remoteName\x12\x1d\n" +
@@ -11191,7 +14962,7 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xc7\t\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x8e\r\n" +
 	"\x11GitHubPullRequest\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x12\n" +
@@ -11229,7 +15000,16 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x1e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x1f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xda\x01\n" +
+	"updated_at\x18\x1f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12*\n" +
+	"\x11viewer_can_update\x18  \x01(\bR\x0fviewerCanUpdate\x12*\n" +
+	"\x11viewer_did_author\x18! \x01(\bR\x0fviewerDidAuthor\x127\n" +
+	"\x18viewer_can_update_branch\x18\" \x01(\bR\x15viewerCanUpdateBranch\x12\x1b\n" +
+	"\tbehind_by\x18# \x01(\x05R\bbehindBy\x122\n" +
+	"\x15head_branch_deletable\x18$ \x01(\bR\x13headBranchDeletable\x12.\n" +
+	"\x13is_cross_repository\x18% \x01(\bR\x11isCrossRepository\x12&\n" +
+	"\x0fhead_repo_owner\x18& \x01(\tR\rheadRepoOwner\x12:\n" +
+	"\tmerged_by\x18' \x01(\v2\x1d.batonai.daemon.v1.GitHubUserR\bmergedBy\x12O\n" +
+	"\x0freaction_groups\x18( \x03(\v2&.batonai.daemon.v1.GitHubReactionGroupR\x0ereactionGroups\"\xda\x01\n" +
 	"\x0eGitHubPRCommit\x12\x10\n" +
 	"\x03sha\x18\x01 \x01(\tR\x03sha\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1f\n" +
@@ -11245,7 +15025,7 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\tadditions\x18\x04 \x01(\x05R\tadditions\x12\x1c\n" +
 	"\tdeletions\x18\x05 \x01(\x05R\tdeletions\x12\x18\n" +
 	"\achanges\x18\x06 \x01(\x05R\achanges\x12\x14\n" +
-	"\x05patch\x18\a \x01(\tR\x05patch\"\x8c\x03\n" +
+	"\x05patch\x18\a \x01(\tR\x05patch\"\xf7\x03\n" +
 	"\x0eGitHubCheckRun\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1d\n" +
 	"\n" +
@@ -11263,7 +15043,11 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"started_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12=\n" +
-	"\fcompleted_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\"\x9f\x02\n" +
+	"\fcompleted_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x12&\n" +
+	"\x0fworkflow_run_id\x18\f \x01(\x03R\rworkflowRunId\x12\x1f\n" +
+	"\vis_required\x18\r \x01(\bR\n" +
+	"isRequired\x12 \n" +
+	"\vdescription\x18\x0e \x01(\tR\vdescription\"\x93\x03\n" +
 	"\x0eGitHubPRReview\x12\x1d\n" +
 	"\n" +
 	"native_ref\x18\x01 \x01(\tR\tnativeRef\x12\x0e\n" +
@@ -11274,7 +15058,10 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"commit_sha\x18\x06 \x01(\tR\tcommitSha\x12\x19\n" +
 	"\bhtml_url\x18\a \x01(\tR\ahtmlUrl\x12=\n" +
-	"\fsubmitted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\"\xa2\x02\n" +
+	"\fsubmitted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vsubmittedAt\x12!\n" +
+	"\fis_minimized\x18\t \x01(\bR\visMinimized\x12O\n" +
+	"\x0freaction_groups\x18\n" +
+	" \x03(\v2&.batonai.daemon.v1.GitHubReactionGroupR\x0ereactionGroups\"\x96\x03\n" +
 	"\x15GitHubPRThreadComment\x12\x1d\n" +
 	"\n" +
 	"native_ref\x18\x01 \x01(\tR\tnativeRef\x12\x0e\n" +
@@ -11285,7 +15072,9 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xf3\x01\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12!\n" +
+	"\fis_minimized\x18\b \x01(\bR\visMinimized\x12O\n" +
+	"\x0freaction_groups\x18\t \x03(\v2&.batonai.daemon.v1.GitHubReactionGroupR\x0ereactionGroups\"\xc0\x03\n" +
 	"\x0eGitHubPRThread\x12\x1d\n" +
 	"\n" +
 	"native_ref\x18\x01 \x01(\tR\tnativeRef\x12\x12\n" +
@@ -11296,7 +15085,16 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"isResolved\x12\x1f\n" +
 	"\vis_outdated\x18\x06 \x01(\bR\n" +
 	"isOutdated\x12D\n" +
-	"\bcomments\x18\a \x03(\v2(.batonai.daemon.v1.GitHubPRThreadCommentR\bcomments\"\x9a\x02\n" +
+	"\bcomments\x18\a \x03(\v2(.batonai.daemon.v1.GitHubPRThreadCommentR\bcomments\x12#\n" +
+	"\roriginal_line\x18\b \x01(\x05R\foriginalLine\x12\x1d\n" +
+	"\n" +
+	"start_line\x18\t \x01(\x05R\tstartLine\x12\x1d\n" +
+	"\n" +
+	"start_side\x18\n" +
+	" \x01(\tR\tstartSide\x12.\n" +
+	"\x13original_start_line\x18\v \x01(\x05R\x11originalStartLine\x12\x1b\n" +
+	"\tdiff_hunk\x18\f \x01(\tR\bdiffHunk\x12\x1b\n" +
+	"\tcommit_id\x18\r \x01(\tR\bcommitId\"\x8e\x03\n" +
 	"\rGitHubComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -11307,12 +15105,75 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"j\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12!\n" +
+	"\fis_minimized\x18\b \x01(\bR\visMinimized\x12O\n" +
+	"\x0freaction_groups\x18\t \x03(\v2&.batonai.daemon.v1.GitHubReactionGroupR\x0ereactionGroups\"\xa8\x01\n" +
 	"\x18GitHubReviewDraftComment\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
 	"\x04line\x18\x02 \x01(\x05R\x04line\x12\x12\n" +
 	"\x04side\x18\x03 \x01(\tR\x04side\x12\x12\n" +
-	"\x04body\x18\x04 \x01(\tR\x04body\"\xc6\x05\n" +
+	"\x04body\x18\x04 \x01(\tR\x04body\x12\x1d\n" +
+	"\n" +
+	"start_line\x18\x05 \x01(\x05R\tstartLine\x12\x1d\n" +
+	"\n" +
+	"start_side\x18\x06 \x01(\tR\tstartSide\"\xa3\x01\n" +
+	"\x13GitHubReactionGroup\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\x12\x1f\n" +
+	"\vtotal_count\x18\x02 \x01(\x05R\n" +
+	"totalCount\x12,\n" +
+	"\x12viewer_has_reacted\x18\x03 \x01(\bR\x10viewerHasReacted\x12#\n" +
+	"\rsample_logins\x18\x04 \x03(\tR\fsampleLogins\"\xaf\x01\n" +
+	"\x15GitHubRepoFileContent\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x10\n" +
+	"\x03ref\x18\x02 \x01(\tR\x03ref\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12\x1b\n" +
+	"\tis_binary\x18\x04 \x01(\bR\bisBinary\x12\x1c\n" +
+	"\ttruncated\x18\x05 \x01(\bR\ttruncated\x12\x1b\n" +
+	"\tbyte_size\x18\x06 \x01(\x03R\bbyteSize\"P\n" +
+	"\x17GitHubPRFileViewedState\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12!\n" +
+	"\fviewed_state\x18\x02 \x01(\tR\vviewedState\"F\n" +
+	"\x18GitHubPRFileViewedUpdate\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
+	"\x06viewed\x18\x02 \x01(\bR\x06viewed\"\x7f\n" +
+	"\fGitHubBranch\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
+	"\bhead_sha\x18\x02 \x01(\tR\aheadSha\x12\x1d\n" +
+	"\n" +
+	"is_default\x18\x03 \x01(\bR\tisDefault\x12!\n" +
+	"\fis_protected\x18\x04 \x01(\bR\visProtected\"\xb2\x01\n" +
+	"\x17GitHubReviewerCandidate\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05login\x18\x02 \x01(\tR\x05login\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x1d\n" +
+	"\n" +
+	"avatar_url\x18\x04 \x01(\tR\tavatarUrl\x12+\n" +
+	"\x11already_requested\x18\x05 \x01(\bR\x10alreadyRequested\"t\n" +
+	"\x18GitHubReferenceCandidate\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
+	"\x06number\x18\x02 \x01(\x05R\x06number\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\"\xd8\x04\n" +
+	"\x14GitHubPRTimelineItem\x12\x1d\n" +
+	"\n" +
+	"native_ref\x18\x01 \x01(\tR\tnativeRef\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x123\n" +
+	"\x05actor\x18\x03 \x01(\v2\x1d.batonai.daemon.v1.GitHubUserR\x05actor\x129\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x124\n" +
+	"\x05label\x18\x05 \x01(\v2\x1e.batonai.daemon.v1.GitHubLabelR\x05label\x12%\n" +
+	"\x0eprevious_title\x18\x06 \x01(\tR\rpreviousTitle\x12#\n" +
+	"\rcurrent_title\x18\a \x01(\tR\fcurrentTitle\x12\x1d\n" +
+	"\n" +
+	"before_sha\x18\b \x01(\tR\tbeforeSha\x12\x1b\n" +
+	"\tafter_sha\x18\t \x01(\tR\bafterSha\x12#\n" +
+	"\rprevious_base\x18\n" +
+	" \x01(\tR\fpreviousBase\x12!\n" +
+	"\fcurrent_base\x18\v \x01(\tR\vcurrentBase\x12>\n" +
+	"\vtarget_user\x18\f \x01(\v2\x1d.batonai.daemon.v1.GitHubUserR\n" +
+	"targetUser\x12+\n" +
+	"\x11dismissal_message\x18\r \x01(\tR\x10dismissalMessage\x12*\n" +
+	"\x11review_native_ref\x18\x0e \x01(\tR\x0freviewNativeRef\"\xc6\x05\n" +
 	"\vGitHubIssue\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x12\n" +
@@ -11458,7 +15319,78 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\n" +
 	"milestones\x18\x01 \x03(\v2\".batonai.daemon.v1.GitHubMilestoneR\n" +
 	"milestones\x12>\n" +
-	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xbe\x02\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xbf\x01\n" +
+	"\x1fGetGitHubRepoFileContentRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x10\n" +
+	"\x03ref\x18\x03 \x01(\tR\x03ref\x12\x12\n" +
+	"\x04path\x18\x04 \x01(\tR\x04path\x12\x1b\n" +
+	"\tmax_bytes\x18\x05 \x01(\x05R\bmaxBytes\"\xa8\x01\n" +
+	" GetGitHubRepoFileContentResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12C\n" +
+	"\x04data\x18\x04 \x01(\v2/.batonai.daemon.v1.GetGitHubRepoFileContentDataR\x04data\"\\\n" +
+	"\x1cGetGitHubRepoFileContentData\x12<\n" +
+	"\x04file\x18\x01 \x01(\v2(.batonai.daemon.v1.GitHubRepoFileContentR\x04file\"\xbe\x01\n" +
+	"\x1dListGitHubRepoBranchesRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x14\n" +
+	"\x05query\x18\x03 \x01(\tR\x05query\x12\x16\n" +
+	"\x06cursor\x18\x04 \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\"\xa4\x01\n" +
+	"\x1eListGitHubRepoBranchesResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12A\n" +
+	"\x04data\x18\x04 \x01(\v2-.batonai.daemon.v1.ListGitHubRepoBranchesDataR\x04data\"\x99\x01\n" +
+	"\x1aListGitHubRepoBranchesData\x12;\n" +
+	"\bbranches\x18\x01 \x03(\v2\x1f.batonai.daemon.v1.GitHubBranchR\bbranches\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xc4\x01\n" +
+	"\x1eListGitHubRepoReviewersRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x1b\n" +
+	"\tpr_number\x18\x03 \x01(\x05R\bprNumber\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\"\xa6\x01\n" +
+	"\x1fListGitHubRepoReviewersResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12B\n" +
+	"\x04data\x18\x04 \x01(\v2..batonai.daemon.v1.ListGitHubRepoReviewersDataR\x04data\"\xa9\x01\n" +
+	"\x1bListGitHubRepoReviewersData\x12J\n" +
+	"\n" +
+	"candidates\x18\x01 \x03(\v2*.batonai.daemon.v1.GitHubReviewerCandidateR\n" +
+	"candidates\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xaa\x01\n" +
+	"!ListGitHubRepoMentionablesRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x14\n" +
+	"\x05query\x18\x03 \x01(\tR\x05query\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\"\xac\x01\n" +
+	"\"ListGitHubRepoMentionablesResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12E\n" +
+	"\x04data\x18\x04 \x01(\v21.batonai.daemon.v1.ListGitHubRepoMentionablesDataR\x04data\"\x95\x01\n" +
+	"\x1eListGitHubRepoMentionablesData\x123\n" +
+	"\x05users\x18\x01 \x03(\v2\x1d.batonai.daemon.v1.GitHubUserR\x05users\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xaa\x01\n" +
+	"!SearchGitHubRepoReferencesRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x14\n" +
+	"\x05query\x18\x03 \x01(\tR\x05query\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\"\xac\x01\n" +
+	"\"SearchGitHubRepoReferencesResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12E\n" +
+	"\x04data\x18\x04 \x01(\v21.batonai.daemon.v1.SearchGitHubRepoReferencesDataR\x04data\"\xad\x01\n" +
+	"\x1eSearchGitHubRepoReferencesData\x12K\n" +
+	"\n" +
+	"candidates\x18\x01 \x03(\v2+.batonai.daemon.v1.GitHubReferenceCandidateR\n" +
+	"candidates\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xfb\x02\n" +
 	"\x1dListGitHubPullRequestsRequest\x124\n" +
 	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
 	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
@@ -11469,13 +15401,41 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"baseBranch\x12\x12\n" +
 	"\x04sort\x18\x06 \x01(\tR\x04sort\x12\x1c\n" +
 	"\tdirection\x18\a \x01(\tR\tdirection\x126\n" +
-	"\x04page\x18\b \x01(\v2\".batonai.daemon.v1.GitHubPageInputR\x04page\"\xa4\x01\n" +
+	"\x04page\x18\b \x01(\v2\".batonai.daemon.v1.GitHubPageInputR\x04page\x12#\n" +
+	"\rinclude_stats\x18\t \x01(\bR\fincludeStats\x12\x16\n" +
+	"\x06cursor\x18\n" +
+	" \x01(\tR\x06cursor\"\xa4\x01\n" +
 	"\x1eListGitHubPullRequestsResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12A\n" +
 	"\x04data\x18\x04 \x01(\v2-.batonai.daemon.v1.ListGitHubPullRequestsDataR\x04data\"\xa7\x01\n" +
 	"\x1aListGitHubPullRequestsData\x12I\n" +
+	"\rpull_requests\x18\x01 \x03(\v2$.batonai.daemon.v1.GitHubPullRequestR\fpullRequests\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xd2\x03\n" +
+	"\x1fSearchGitHubPullRequestsRequest\x12\x12\n" +
+	"\x04host\x18\x01 \x01(\tR\x04host\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x126\n" +
+	"\x05repos\x18\x03 \x03(\v2 .batonai.daemon.v1.GitHubRepoRefR\x05repos\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\x12 \n" +
+	"\vinvolvement\x18\x05 \x01(\tR\vinvolvement\x12\x16\n" +
+	"\x06author\x18\x06 \x01(\tR\x06author\x12\x16\n" +
+	"\x06labels\x18\a \x03(\tR\x06labels\x12#\n" +
+	"\rreview_status\x18\b \x01(\tR\freviewStatus\x12\x14\n" +
+	"\x05draft\x18\t \x01(\tR\x05draft\x12\x14\n" +
+	"\x05query\x18\n" +
+	" \x01(\tR\x05query\x12\x12\n" +
+	"\x04sort\x18\v \x01(\tR\x04sort\x12\x1c\n" +
+	"\tdirection\x18\f \x01(\tR\tdirection\x12#\n" +
+	"\rinclude_stats\x18\r \x01(\bR\fincludeStats\x12\x16\n" +
+	"\x06cursor\x18\x0e \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x0f \x01(\x05R\x05limit\"\xa8\x01\n" +
+	" SearchGitHubPullRequestsResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12C\n" +
+	"\x04data\x18\x04 \x01(\v2/.batonai.daemon.v1.SearchGitHubPullRequestsDataR\x04data\"\xa9\x01\n" +
+	"\x1cSearchGitHubPullRequestsData\x12I\n" +
 	"\rpull_requests\x18\x01 \x03(\v2$.batonai.daemon.v1.GitHubPullRequestR\fpullRequests\x12>\n" +
 	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xdb\x01\n" +
 	"$FindGitHubPullRequestByBranchRequest\x124\n" +
@@ -11823,7 +15783,117 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12>\n" +
 	"\x04data\x18\x04 \x01(\v2*.batonai.daemon.v1.RerunGitHubPRChecksDataR\x04data\"\x19\n" +
-	"\x17RerunGitHubPRChecksData\"\xe2\x02\n" +
+	"\x17RerunGitHubPRChecksData\"\xc1\x01\n" +
+	"\x1eListGitHubPRViewedFilesRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
+	"\x06number\x18\x03 \x01(\x05R\x06number\x12\x16\n" +
+	"\x06cursor\x18\x04 \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\"\xa6\x01\n" +
+	"\x1fListGitHubPRViewedFilesResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12B\n" +
+	"\x04data\x18\x04 \x01(\v2..batonai.daemon.v1.ListGitHubPRViewedFilesDataR\x04data\"\x9f\x01\n" +
+	"\x1bListGitHubPRViewedFilesData\x12@\n" +
+	"\x05files\x18\x01 \x03(\v2*.batonai.daemon.v1.GitHubPRFileViewedStateR\x05files\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xd9\x01\n" +
+	"\x1dSetGitHubPRFilesViewedRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
+	"\x06number\x18\x03 \x01(\x05R\x06number\x12E\n" +
+	"\aupdates\x18\x04 \x03(\v2+.batonai.daemon.v1.GitHubPRFileViewedUpdateR\aupdates\"\xa4\x01\n" +
+	"\x1eSetGitHubPRFilesViewedResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12A\n" +
+	"\x04data\x18\x04 \x01(\v2-.batonai.daemon.v1.SetGitHubPRFilesViewedDataR\x04data\"^\n" +
+	"\x1aSetGitHubPRFilesViewedData\x12@\n" +
+	"\x05files\x18\x01 \x03(\v2*.batonai.daemon.v1.GitHubPRFileViewedStateR\x05files\"\xc1\x01\n" +
+	"\"UpdateGitHubPRReviewCommentRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12,\n" +
+	"\x12comment_native_ref\x18\x03 \x01(\tR\x10commentNativeRef\x12\x12\n" +
+	"\x04body\x18\x04 \x01(\tR\x04body\"\xae\x01\n" +
+	"#UpdateGitHubPRReviewCommentResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12F\n" +
+	"\x04data\x18\x04 \x01(\v22.batonai.daemon.v1.UpdateGitHubPRReviewCommentDataR\x04data\"e\n" +
+	"\x1fUpdateGitHubPRReviewCommentData\x12B\n" +
+	"\acomment\x18\x01 \x01(\v2(.batonai.daemon.v1.GitHubPRThreadCommentR\acomment\"\xad\x01\n" +
+	"\"DeleteGitHubPRReviewCommentRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12,\n" +
+	"\x12comment_native_ref\x18\x03 \x01(\tR\x10commentNativeRef\"\xae\x01\n" +
+	"#DeleteGitHubPRReviewCommentResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12F\n" +
+	"\x04data\x18\x04 \x01(\v22.batonai.daemon.v1.DeleteGitHubPRReviewCommentDataR\x04data\"!\n" +
+	"\x1fDeleteGitHubPRReviewCommentData\"\xbe\x01\n" +
+	"\x1bListGitHubPRTimelineRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
+	"\x06number\x18\x03 \x01(\x05R\x06number\x12\x16\n" +
+	"\x06cursor\x18\x04 \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\"\xa0\x01\n" +
+	"\x1cListGitHubPRTimelineResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12?\n" +
+	"\x04data\x18\x04 \x01(\v2+.batonai.daemon.v1.ListGitHubPRTimelineDataR\x04data\"\x99\x01\n" +
+	"\x18ListGitHubPRTimelineData\x12=\n" +
+	"\x05items\x18\x01 \x03(\v2'.batonai.daemon.v1.GitHubPRTimelineItemR\x05items\x12>\n" +
+	"\tpage_info\x18\x02 \x01(\v2!.batonai.daemon.v1.GitHubPageInfoR\bpageInfo\"\xbd\x01\n" +
+	"\x18AddGitHubReactionRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12,\n" +
+	"\x12subject_native_ref\x18\x03 \x01(\tR\x10subjectNativeRef\x12\x18\n" +
+	"\acontent\x18\x04 \x01(\tR\acontent\"\x9a\x01\n" +
+	"\x19AddGitHubReactionResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12<\n" +
+	"\x04data\x18\x04 \x01(\v2(.batonai.daemon.v1.AddGitHubReactionDataR\x04data\"U\n" +
+	"\x15AddGitHubReactionData\x12<\n" +
+	"\x05group\x18\x01 \x01(\v2&.batonai.daemon.v1.GitHubReactionGroupR\x05group\"\xc0\x01\n" +
+	"\x1bRemoveGitHubReactionRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12,\n" +
+	"\x12subject_native_ref\x18\x03 \x01(\tR\x10subjectNativeRef\x12\x18\n" +
+	"\acontent\x18\x04 \x01(\tR\acontent\"\xa0\x01\n" +
+	"\x1cRemoveGitHubReactionResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12?\n" +
+	"\x04data\x18\x04 \x01(\v2+.batonai.daemon.v1.RemoveGitHubReactionDataR\x04data\"X\n" +
+	"\x18RemoveGitHubReactionData\x12<\n" +
+	"\x05group\x18\x01 \x01(\v2&.batonai.daemon.v1.GitHubReactionGroupR\x05group\"\xbc\x01\n" +
+	"\x1bDeleteGitHubPRBranchRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
+	"\x06number\x18\x03 \x01(\x05R\x06number\x12*\n" +
+	"\x11expected_head_sha\x18\x04 \x01(\tR\x0fexpectedHeadSha\"\xa0\x01\n" +
+	"\x1cDeleteGitHubPRBranchResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12?\n" +
+	"\x04data\x18\x04 \x01(\v2+.batonai.daemon.v1.DeleteGitHubPRBranchDataR\x04data\"L\n" +
+	"\x18DeleteGitHubPRBranchData\x12\x18\n" +
+	"\adeleted\x18\x01 \x01(\bR\adeleted\x12\x16\n" +
+	"\x06branch\x18\x02 \x01(\tR\x06branch\"\x93\x01\n" +
+	"\x1eRevertGitHubPullRequestRequest\x124\n" +
+	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
+	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
+	"\x06number\x18\x03 \x01(\x05R\x06number\"\xa6\x01\n" +
+	"\x1fRevertGitHubPullRequestResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12B\n" +
+	"\x04data\x18\x04 \x01(\v2..batonai.daemon.v1.RevertGitHubPullRequestDataR\x04data\"s\n" +
+	"\x1bRevertGitHubPullRequestData\x12T\n" +
+	"\x13revert_pull_request\x18\x01 \x01(\v2$.batonai.daemon.v1.GitHubPullRequestR\x11revertPullRequest\"\xe2\x02\n" +
 	"\x17ListGitHubIssuesRequest\x124\n" +
 	"\x04repo\x18\x01 \x01(\v2 .batonai.daemon.v1.GitHubRepoRefR\x04repo\x12#\n" +
 	"\raccount_login\x18\x02 \x01(\tR\faccountLogin\x12\x16\n" +
@@ -11979,14 +16049,20 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\x14LoginGitHubWithToken\x12..batonai.daemon.v1.LoginGitHubWithTokenRequest\x1a/.batonai.daemon.v1.LoginGitHubWithTokenResponse\x12t\n" +
 	"\x13SwitchGitHubAccount\x12-.batonai.daemon.v1.SwitchGitHubAccountRequest\x1a..batonai.daemon.v1.SwitchGitHubAccountResponse\x12_\n" +
 	"\fLogoutGitHub\x12&.batonai.daemon.v1.LogoutGitHubRequest\x1a'.batonai.daemon.v1.LogoutGitHubResponse\x12t\n" +
-	"\x13RefreshGitHubScopes\x12-.batonai.daemon.v1.RefreshGitHubScopesRequest\x1a..batonai.daemon.v1.RefreshGitHubScopesResponse2\xf5\x03\n" +
+	"\x13RefreshGitHubScopes\x12-.batonai.daemon.v1.RefreshGitHubScopesRequest\x1a..batonai.daemon.v1.RefreshGitHubScopesResponse2\x95\t\n" +
 	"\x11GitHubRepoService\x12}\n" +
 	"\x16ResolveLocalGitHubRepo\x120.batonai.daemon.v1.ResolveLocalGitHubRepoRequest\x1a1.batonai.daemon.v1.ResolveLocalGitHubRepoResponse\x12b\n" +
 	"\rGetGitHubRepo\x12'.batonai.daemon.v1.GetGitHubRepoRequest\x1a(.batonai.daemon.v1.GetGitHubRepoResponse\x12w\n" +
 	"\x14ListGitHubRepoLabels\x12..batonai.daemon.v1.ListGitHubRepoLabelsRequest\x1a/.batonai.daemon.v1.ListGitHubRepoLabelsResponse\x12\x83\x01\n" +
-	"\x18ListGitHubRepoMilestones\x122.batonai.daemon.v1.ListGitHubRepoMilestonesRequest\x1a3.batonai.daemon.v1.ListGitHubRepoMilestonesResponse2\x89\x1a\n" +
+	"\x18ListGitHubRepoMilestones\x122.batonai.daemon.v1.ListGitHubRepoMilestonesRequest\x1a3.batonai.daemon.v1.ListGitHubRepoMilestonesResponse\x12\x83\x01\n" +
+	"\x18GetGitHubRepoFileContent\x122.batonai.daemon.v1.GetGitHubRepoFileContentRequest\x1a3.batonai.daemon.v1.GetGitHubRepoFileContentResponse\x12}\n" +
+	"\x16ListGitHubRepoBranches\x120.batonai.daemon.v1.ListGitHubRepoBranchesRequest\x1a1.batonai.daemon.v1.ListGitHubRepoBranchesResponse\x12\x80\x01\n" +
+	"\x17ListGitHubRepoReviewers\x121.batonai.daemon.v1.ListGitHubRepoReviewersRequest\x1a2.batonai.daemon.v1.ListGitHubRepoReviewersResponse\x12\x89\x01\n" +
+	"\x1aListGitHubRepoMentionables\x124.batonai.daemon.v1.ListGitHubRepoMentionablesRequest\x1a5.batonai.daemon.v1.ListGitHubRepoMentionablesResponse\x12\x89\x01\n" +
+	"\x1aSearchGitHubRepoReferences\x124.batonai.daemon.v1.SearchGitHubRepoReferencesRequest\x1a5.batonai.daemon.v1.SearchGitHubRepoReferencesResponse2\x8d$\n" +
 	"\x18GitHubPullRequestService\x12}\n" +
-	"\x16ListGitHubPullRequests\x120.batonai.daemon.v1.ListGitHubPullRequestsRequest\x1a1.batonai.daemon.v1.ListGitHubPullRequestsResponse\x12\x92\x01\n" +
+	"\x16ListGitHubPullRequests\x120.batonai.daemon.v1.ListGitHubPullRequestsRequest\x1a1.batonai.daemon.v1.ListGitHubPullRequestsResponse\x12\x83\x01\n" +
+	"\x18SearchGitHubPullRequests\x122.batonai.daemon.v1.SearchGitHubPullRequestsRequest\x1a3.batonai.daemon.v1.SearchGitHubPullRequestsResponse\x12\x92\x01\n" +
 	"\x1dFindGitHubPullRequestByBranch\x127.batonai.daemon.v1.FindGitHubPullRequestByBranchRequest\x1a8.batonai.daemon.v1.FindGitHubPullRequestByBranchResponse\x12w\n" +
 	"\x14GetGitHubPullRequest\x12..batonai.daemon.v1.GetGitHubPullRequestRequest\x1a/.batonai.daemon.v1.GetGitHubPullRequestResponse\x12t\n" +
 	"\x13ListGitHubPRCommits\x12-.batonai.daemon.v1.ListGitHubPRCommitsRequest\x1a..batonai.daemon.v1.ListGitHubPRCommitsResponse\x12n\n" +
@@ -11997,6 +16073,8 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\x13ListGitHubPRReviews\x12-.batonai.daemon.v1.ListGitHubPRReviewsRequest\x1a..batonai.daemon.v1.ListGitHubPRReviewsResponse\x12t\n" +
 	"\x13ListGitHubPRThreads\x12-.batonai.daemon.v1.ListGitHubPRThreadsRequest\x1a..batonai.daemon.v1.ListGitHubPRThreadsResponse\x12w\n" +
 	"\x14ListGitHubPRComments\x12..batonai.daemon.v1.ListGitHubPRCommentsRequest\x1a/.batonai.daemon.v1.ListGitHubPRCommentsResponse\x12\x80\x01\n" +
+	"\x17ListGitHubPRViewedFiles\x121.batonai.daemon.v1.ListGitHubPRViewedFilesRequest\x1a2.batonai.daemon.v1.ListGitHubPRViewedFilesResponse\x12w\n" +
+	"\x14ListGitHubPRTimeline\x12..batonai.daemon.v1.ListGitHubPRTimelineRequest\x1a/.batonai.daemon.v1.ListGitHubPRTimelineResponse\x12\x80\x01\n" +
 	"\x17CreateGitHubPullRequest\x121.batonai.daemon.v1.CreateGitHubPullRequestRequest\x1a2.batonai.daemon.v1.CreateGitHubPullRequestResponse\x12\x80\x01\n" +
 	"\x17UpdateGitHubPullRequest\x121.batonai.daemon.v1.UpdateGitHubPullRequestRequest\x1a2.batonai.daemon.v1.UpdateGitHubPullRequestResponse\x12\x86\x01\n" +
 	"\x19SetGitHubPullRequestDraft\x123.batonai.daemon.v1.SetGitHubPullRequestDraftRequest\x1a4.batonai.daemon.v1.SetGitHubPullRequestDraftResponse\x12}\n" +
@@ -12010,7 +16088,14 @@ const file_batonai_daemon_v1_github_proto_rawDesc = "" +
 	"\x15UpdateGitHubPRComment\x12/.batonai.daemon.v1.UpdateGitHubPRCommentRequest\x1a0.batonai.daemon.v1.UpdateGitHubPRCommentResponse\x12z\n" +
 	"\x15DeleteGitHubPRComment\x12/.batonai.daemon.v1.DeleteGitHubPRCommentRequest\x1a0.batonai.daemon.v1.DeleteGitHubPRCommentResponse\x12\x86\x01\n" +
 	"\x19ReplyGitHubPRReviewThread\x123.batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest\x1a4.batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse\x12\x98\x01\n" +
-	"\x1fSetGitHubPRReviewThreadResolved\x129.batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest\x1a:.batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse\x12t\n" +
+	"\x1fSetGitHubPRReviewThreadResolved\x129.batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest\x1a:.batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse\x12\x8c\x01\n" +
+	"\x1bUpdateGitHubPRReviewComment\x125.batonai.daemon.v1.UpdateGitHubPRReviewCommentRequest\x1a6.batonai.daemon.v1.UpdateGitHubPRReviewCommentResponse\x12\x8c\x01\n" +
+	"\x1bDeleteGitHubPRReviewComment\x125.batonai.daemon.v1.DeleteGitHubPRReviewCommentRequest\x1a6.batonai.daemon.v1.DeleteGitHubPRReviewCommentResponse\x12}\n" +
+	"\x16SetGitHubPRFilesViewed\x120.batonai.daemon.v1.SetGitHubPRFilesViewedRequest\x1a1.batonai.daemon.v1.SetGitHubPRFilesViewedResponse\x12n\n" +
+	"\x11AddGitHubReaction\x12+.batonai.daemon.v1.AddGitHubReactionRequest\x1a,.batonai.daemon.v1.AddGitHubReactionResponse\x12w\n" +
+	"\x14RemoveGitHubReaction\x12..batonai.daemon.v1.RemoveGitHubReactionRequest\x1a/.batonai.daemon.v1.RemoveGitHubReactionResponse\x12w\n" +
+	"\x14DeleteGitHubPRBranch\x12..batonai.daemon.v1.DeleteGitHubPRBranchRequest\x1a/.batonai.daemon.v1.DeleteGitHubPRBranchResponse\x12\x80\x01\n" +
+	"\x17RevertGitHubPullRequest\x121.batonai.daemon.v1.RevertGitHubPullRequestRequest\x1a2.batonai.daemon.v1.RevertGitHubPullRequestResponse\x12t\n" +
 	"\x13RerunGitHubPRChecks\x12-.batonai.daemon.v1.RerunGitHubPRChecksRequest\x1a..batonai.daemon.v1.RerunGitHubPRChecksResponse2\xd9\t\n" +
 	"\x12GitHubIssueService\x12k\n" +
 	"\x10ListGitHubIssues\x12*.batonai.daemon.v1.ListGitHubIssuesRequest\x1a+.batonai.daemon.v1.ListGitHubIssuesResponse\x12e\n" +
@@ -12036,7 +16121,7 @@ func file_batonai_daemon_v1_github_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_github_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_github_proto_msgTypes = make([]protoimpl.MessageInfo, 168)
+var file_batonai_daemon_v1_github_proto_msgTypes = make([]protoimpl.MessageInfo, 221)
 var file_batonai_daemon_v1_github_proto_goTypes = []any{
 	(*GitHubRepoRef)(nil),                           // 0: batonai.daemon.v1.GitHubRepoRef
 	(*GitHubStringList)(nil),                        // 1: batonai.daemon.v1.GitHubStringList
@@ -12061,442 +16146,585 @@ var file_batonai_daemon_v1_github_proto_goTypes = []any{
 	(*GitHubPRThread)(nil),                          // 20: batonai.daemon.v1.GitHubPRThread
 	(*GitHubComment)(nil),                           // 21: batonai.daemon.v1.GitHubComment
 	(*GitHubReviewDraftComment)(nil),                // 22: batonai.daemon.v1.GitHubReviewDraftComment
-	(*GitHubIssue)(nil),                             // 23: batonai.daemon.v1.GitHubIssue
-	(*GetGitHubAuthStatusRequest)(nil),              // 24: batonai.daemon.v1.GetGitHubAuthStatusRequest
-	(*GetGitHubAuthStatusResponse)(nil),             // 25: batonai.daemon.v1.GetGitHubAuthStatusResponse
-	(*GetGitHubAuthStatusData)(nil),                 // 26: batonai.daemon.v1.GetGitHubAuthStatusData
-	(*StartGitHubLoginRequest)(nil),                 // 27: batonai.daemon.v1.StartGitHubLoginRequest
-	(*StartGitHubLoginResponse)(nil),                // 28: batonai.daemon.v1.StartGitHubLoginResponse
-	(*StartGitHubLoginData)(nil),                    // 29: batonai.daemon.v1.StartGitHubLoginData
-	(*GetGitHubLoginSessionRequest)(nil),            // 30: batonai.daemon.v1.GetGitHubLoginSessionRequest
-	(*GetGitHubLoginSessionResponse)(nil),           // 31: batonai.daemon.v1.GetGitHubLoginSessionResponse
-	(*GetGitHubLoginSessionData)(nil),               // 32: batonai.daemon.v1.GetGitHubLoginSessionData
-	(*CancelGitHubLoginRequest)(nil),                // 33: batonai.daemon.v1.CancelGitHubLoginRequest
-	(*CancelGitHubLoginResponse)(nil),               // 34: batonai.daemon.v1.CancelGitHubLoginResponse
-	(*CancelGitHubLoginData)(nil),                   // 35: batonai.daemon.v1.CancelGitHubLoginData
-	(*LoginGitHubWithTokenRequest)(nil),             // 36: batonai.daemon.v1.LoginGitHubWithTokenRequest
-	(*LoginGitHubWithTokenResponse)(nil),            // 37: batonai.daemon.v1.LoginGitHubWithTokenResponse
-	(*LoginGitHubWithTokenData)(nil),                // 38: batonai.daemon.v1.LoginGitHubWithTokenData
-	(*SwitchGitHubAccountRequest)(nil),              // 39: batonai.daemon.v1.SwitchGitHubAccountRequest
-	(*SwitchGitHubAccountResponse)(nil),             // 40: batonai.daemon.v1.SwitchGitHubAccountResponse
-	(*SwitchGitHubAccountData)(nil),                 // 41: batonai.daemon.v1.SwitchGitHubAccountData
-	(*LogoutGitHubRequest)(nil),                     // 42: batonai.daemon.v1.LogoutGitHubRequest
-	(*LogoutGitHubResponse)(nil),                    // 43: batonai.daemon.v1.LogoutGitHubResponse
-	(*LogoutGitHubData)(nil),                        // 44: batonai.daemon.v1.LogoutGitHubData
-	(*RefreshGitHubScopesRequest)(nil),              // 45: batonai.daemon.v1.RefreshGitHubScopesRequest
-	(*RefreshGitHubScopesResponse)(nil),             // 46: batonai.daemon.v1.RefreshGitHubScopesResponse
-	(*RefreshGitHubScopesData)(nil),                 // 47: batonai.daemon.v1.RefreshGitHubScopesData
-	(*ResolveLocalGitHubRepoRequest)(nil),           // 48: batonai.daemon.v1.ResolveLocalGitHubRepoRequest
-	(*ResolveLocalGitHubRepoResponse)(nil),          // 49: batonai.daemon.v1.ResolveLocalGitHubRepoResponse
-	(*ResolveLocalGitHubRepoData)(nil),              // 50: batonai.daemon.v1.ResolveLocalGitHubRepoData
-	(*GetGitHubRepoRequest)(nil),                    // 51: batonai.daemon.v1.GetGitHubRepoRequest
-	(*GetGitHubRepoResponse)(nil),                   // 52: batonai.daemon.v1.GetGitHubRepoResponse
-	(*GetGitHubRepoData)(nil),                       // 53: batonai.daemon.v1.GetGitHubRepoData
-	(*ListGitHubRepoLabelsRequest)(nil),             // 54: batonai.daemon.v1.ListGitHubRepoLabelsRequest
-	(*ListGitHubRepoLabelsResponse)(nil),            // 55: batonai.daemon.v1.ListGitHubRepoLabelsResponse
-	(*ListGitHubRepoLabelsData)(nil),                // 56: batonai.daemon.v1.ListGitHubRepoLabelsData
-	(*ListGitHubRepoMilestonesRequest)(nil),         // 57: batonai.daemon.v1.ListGitHubRepoMilestonesRequest
-	(*ListGitHubRepoMilestonesResponse)(nil),        // 58: batonai.daemon.v1.ListGitHubRepoMilestonesResponse
-	(*ListGitHubRepoMilestonesData)(nil),            // 59: batonai.daemon.v1.ListGitHubRepoMilestonesData
-	(*ListGitHubPullRequestsRequest)(nil),           // 60: batonai.daemon.v1.ListGitHubPullRequestsRequest
-	(*ListGitHubPullRequestsResponse)(nil),          // 61: batonai.daemon.v1.ListGitHubPullRequestsResponse
-	(*ListGitHubPullRequestsData)(nil),              // 62: batonai.daemon.v1.ListGitHubPullRequestsData
-	(*FindGitHubPullRequestByBranchRequest)(nil),    // 63: batonai.daemon.v1.FindGitHubPullRequestByBranchRequest
-	(*FindGitHubPullRequestByBranchResponse)(nil),   // 64: batonai.daemon.v1.FindGitHubPullRequestByBranchResponse
-	(*FindGitHubPullRequestByBranchData)(nil),       // 65: batonai.daemon.v1.FindGitHubPullRequestByBranchData
-	(*GetGitHubPullRequestRequest)(nil),             // 66: batonai.daemon.v1.GetGitHubPullRequestRequest
-	(*GetGitHubPullRequestResponse)(nil),            // 67: batonai.daemon.v1.GetGitHubPullRequestResponse
-	(*GetGitHubPullRequestData)(nil),                // 68: batonai.daemon.v1.GetGitHubPullRequestData
-	(*ListGitHubPRCommitsRequest)(nil),              // 69: batonai.daemon.v1.ListGitHubPRCommitsRequest
-	(*ListGitHubPRCommitsResponse)(nil),             // 70: batonai.daemon.v1.ListGitHubPRCommitsResponse
-	(*ListGitHubPRCommitsData)(nil),                 // 71: batonai.daemon.v1.ListGitHubPRCommitsData
-	(*ListGitHubPRFilesRequest)(nil),                // 72: batonai.daemon.v1.ListGitHubPRFilesRequest
-	(*ListGitHubPRFilesResponse)(nil),               // 73: batonai.daemon.v1.ListGitHubPRFilesResponse
-	(*ListGitHubPRFilesData)(nil),                   // 74: batonai.daemon.v1.ListGitHubPRFilesData
-	(*GetGitHubPRDiffRequest)(nil),                  // 75: batonai.daemon.v1.GetGitHubPRDiffRequest
-	(*GetGitHubPRDiffResponse)(nil),                 // 76: batonai.daemon.v1.GetGitHubPRDiffResponse
-	(*GetGitHubPRDiffData)(nil),                     // 77: batonai.daemon.v1.GetGitHubPRDiffData
-	(*ListGitHubPRChecksRequest)(nil),               // 78: batonai.daemon.v1.ListGitHubPRChecksRequest
-	(*ListGitHubPRChecksResponse)(nil),              // 79: batonai.daemon.v1.ListGitHubPRChecksResponse
-	(*ListGitHubPRChecksData)(nil),                  // 80: batonai.daemon.v1.ListGitHubPRChecksData
-	(*GetGitHubCheckJobLogRequest)(nil),             // 81: batonai.daemon.v1.GetGitHubCheckJobLogRequest
-	(*GetGitHubCheckJobLogResponse)(nil),            // 82: batonai.daemon.v1.GetGitHubCheckJobLogResponse
-	(*GetGitHubCheckJobLogData)(nil),                // 83: batonai.daemon.v1.GetGitHubCheckJobLogData
-	(*ListGitHubPRReviewsRequest)(nil),              // 84: batonai.daemon.v1.ListGitHubPRReviewsRequest
-	(*ListGitHubPRReviewsResponse)(nil),             // 85: batonai.daemon.v1.ListGitHubPRReviewsResponse
-	(*ListGitHubPRReviewsData)(nil),                 // 86: batonai.daemon.v1.ListGitHubPRReviewsData
-	(*ListGitHubPRThreadsRequest)(nil),              // 87: batonai.daemon.v1.ListGitHubPRThreadsRequest
-	(*ListGitHubPRThreadsResponse)(nil),             // 88: batonai.daemon.v1.ListGitHubPRThreadsResponse
-	(*ListGitHubPRThreadsData)(nil),                 // 89: batonai.daemon.v1.ListGitHubPRThreadsData
-	(*ListGitHubPRCommentsRequest)(nil),             // 90: batonai.daemon.v1.ListGitHubPRCommentsRequest
-	(*ListGitHubPRCommentsResponse)(nil),            // 91: batonai.daemon.v1.ListGitHubPRCommentsResponse
-	(*ListGitHubPRCommentsData)(nil),                // 92: batonai.daemon.v1.ListGitHubPRCommentsData
-	(*CreateGitHubPullRequestRequest)(nil),          // 93: batonai.daemon.v1.CreateGitHubPullRequestRequest
-	(*CreateGitHubPullRequestResponse)(nil),         // 94: batonai.daemon.v1.CreateGitHubPullRequestResponse
-	(*CreateGitHubPullRequestData)(nil),             // 95: batonai.daemon.v1.CreateGitHubPullRequestData
-	(*UpdateGitHubPullRequestRequest)(nil),          // 96: batonai.daemon.v1.UpdateGitHubPullRequestRequest
-	(*UpdateGitHubPullRequestResponse)(nil),         // 97: batonai.daemon.v1.UpdateGitHubPullRequestResponse
-	(*UpdateGitHubPullRequestData)(nil),             // 98: batonai.daemon.v1.UpdateGitHubPullRequestData
-	(*SetGitHubPullRequestDraftRequest)(nil),        // 99: batonai.daemon.v1.SetGitHubPullRequestDraftRequest
-	(*SetGitHubPullRequestDraftResponse)(nil),       // 100: batonai.daemon.v1.SetGitHubPullRequestDraftResponse
-	(*SetGitHubPullRequestDraftData)(nil),           // 101: batonai.daemon.v1.SetGitHubPullRequestDraftData
-	(*CloseGitHubPullRequestRequest)(nil),           // 102: batonai.daemon.v1.CloseGitHubPullRequestRequest
-	(*CloseGitHubPullRequestResponse)(nil),          // 103: batonai.daemon.v1.CloseGitHubPullRequestResponse
-	(*CloseGitHubPullRequestData)(nil),              // 104: batonai.daemon.v1.CloseGitHubPullRequestData
-	(*ReopenGitHubPullRequestRequest)(nil),          // 105: batonai.daemon.v1.ReopenGitHubPullRequestRequest
-	(*ReopenGitHubPullRequestResponse)(nil),         // 106: batonai.daemon.v1.ReopenGitHubPullRequestResponse
-	(*ReopenGitHubPullRequestData)(nil),             // 107: batonai.daemon.v1.ReopenGitHubPullRequestData
-	(*MergeGitHubPullRequestRequest)(nil),           // 108: batonai.daemon.v1.MergeGitHubPullRequestRequest
-	(*MergeGitHubPullRequestResponse)(nil),          // 109: batonai.daemon.v1.MergeGitHubPullRequestResponse
-	(*MergeGitHubPullRequestData)(nil),              // 110: batonai.daemon.v1.MergeGitHubPullRequestData
-	(*SetGitHubPullRequestAutoMergeRequest)(nil),    // 111: batonai.daemon.v1.SetGitHubPullRequestAutoMergeRequest
-	(*SetGitHubPullRequestAutoMergeResponse)(nil),   // 112: batonai.daemon.v1.SetGitHubPullRequestAutoMergeResponse
-	(*SetGitHubPullRequestAutoMergeData)(nil),       // 113: batonai.daemon.v1.SetGitHubPullRequestAutoMergeData
-	(*UpdateGitHubPullRequestBranchRequest)(nil),    // 114: batonai.daemon.v1.UpdateGitHubPullRequestBranchRequest
-	(*UpdateGitHubPullRequestBranchResponse)(nil),   // 115: batonai.daemon.v1.UpdateGitHubPullRequestBranchResponse
-	(*UpdateGitHubPullRequestBranchData)(nil),       // 116: batonai.daemon.v1.UpdateGitHubPullRequestBranchData
-	(*SubmitGitHubPRReviewRequest)(nil),             // 117: batonai.daemon.v1.SubmitGitHubPRReviewRequest
-	(*SubmitGitHubPRReviewResponse)(nil),            // 118: batonai.daemon.v1.SubmitGitHubPRReviewResponse
-	(*SubmitGitHubPRReviewData)(nil),                // 119: batonai.daemon.v1.SubmitGitHubPRReviewData
-	(*CreateGitHubPRCommentRequest)(nil),            // 120: batonai.daemon.v1.CreateGitHubPRCommentRequest
-	(*CreateGitHubPRCommentResponse)(nil),           // 121: batonai.daemon.v1.CreateGitHubPRCommentResponse
-	(*CreateGitHubPRCommentData)(nil),               // 122: batonai.daemon.v1.CreateGitHubPRCommentData
-	(*UpdateGitHubPRCommentRequest)(nil),            // 123: batonai.daemon.v1.UpdateGitHubPRCommentRequest
-	(*UpdateGitHubPRCommentResponse)(nil),           // 124: batonai.daemon.v1.UpdateGitHubPRCommentResponse
-	(*UpdateGitHubPRCommentData)(nil),               // 125: batonai.daemon.v1.UpdateGitHubPRCommentData
-	(*DeleteGitHubPRCommentRequest)(nil),            // 126: batonai.daemon.v1.DeleteGitHubPRCommentRequest
-	(*DeleteGitHubPRCommentResponse)(nil),           // 127: batonai.daemon.v1.DeleteGitHubPRCommentResponse
-	(*DeleteGitHubPRCommentData)(nil),               // 128: batonai.daemon.v1.DeleteGitHubPRCommentData
-	(*ReplyGitHubPRReviewThreadRequest)(nil),        // 129: batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest
-	(*ReplyGitHubPRReviewThreadResponse)(nil),       // 130: batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse
-	(*ReplyGitHubPRReviewThreadData)(nil),           // 131: batonai.daemon.v1.ReplyGitHubPRReviewThreadData
-	(*SetGitHubPRReviewThreadResolvedRequest)(nil),  // 132: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest
-	(*SetGitHubPRReviewThreadResolvedResponse)(nil), // 133: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse
-	(*SetGitHubPRReviewThreadResolvedData)(nil),     // 134: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedData
-	(*RerunGitHubPRChecksRequest)(nil),              // 135: batonai.daemon.v1.RerunGitHubPRChecksRequest
-	(*RerunGitHubPRChecksResponse)(nil),             // 136: batonai.daemon.v1.RerunGitHubPRChecksResponse
-	(*RerunGitHubPRChecksData)(nil),                 // 137: batonai.daemon.v1.RerunGitHubPRChecksData
-	(*ListGitHubIssuesRequest)(nil),                 // 138: batonai.daemon.v1.ListGitHubIssuesRequest
-	(*ListGitHubIssuesResponse)(nil),                // 139: batonai.daemon.v1.ListGitHubIssuesResponse
-	(*ListGitHubIssuesData)(nil),                    // 140: batonai.daemon.v1.ListGitHubIssuesData
-	(*GetGitHubIssueRequest)(nil),                   // 141: batonai.daemon.v1.GetGitHubIssueRequest
-	(*GetGitHubIssueResponse)(nil),                  // 142: batonai.daemon.v1.GetGitHubIssueResponse
-	(*GetGitHubIssueData)(nil),                      // 143: batonai.daemon.v1.GetGitHubIssueData
-	(*ListGitHubIssueCommentsRequest)(nil),          // 144: batonai.daemon.v1.ListGitHubIssueCommentsRequest
-	(*ListGitHubIssueCommentsResponse)(nil),         // 145: batonai.daemon.v1.ListGitHubIssueCommentsResponse
-	(*ListGitHubIssueCommentsData)(nil),             // 146: batonai.daemon.v1.ListGitHubIssueCommentsData
-	(*CreateGitHubIssueRequest)(nil),                // 147: batonai.daemon.v1.CreateGitHubIssueRequest
-	(*CreateGitHubIssueResponse)(nil),               // 148: batonai.daemon.v1.CreateGitHubIssueResponse
-	(*CreateGitHubIssueData)(nil),                   // 149: batonai.daemon.v1.CreateGitHubIssueData
-	(*UpdateGitHubIssueRequest)(nil),                // 150: batonai.daemon.v1.UpdateGitHubIssueRequest
-	(*UpdateGitHubIssueResponse)(nil),               // 151: batonai.daemon.v1.UpdateGitHubIssueResponse
-	(*UpdateGitHubIssueData)(nil),                   // 152: batonai.daemon.v1.UpdateGitHubIssueData
-	(*SetGitHubIssueLabelsRequest)(nil),             // 153: batonai.daemon.v1.SetGitHubIssueLabelsRequest
-	(*SetGitHubIssueLabelsResponse)(nil),            // 154: batonai.daemon.v1.SetGitHubIssueLabelsResponse
-	(*SetGitHubIssueLabelsData)(nil),                // 155: batonai.daemon.v1.SetGitHubIssueLabelsData
-	(*SetGitHubIssueAssigneesRequest)(nil),          // 156: batonai.daemon.v1.SetGitHubIssueAssigneesRequest
-	(*SetGitHubIssueAssigneesResponse)(nil),         // 157: batonai.daemon.v1.SetGitHubIssueAssigneesResponse
-	(*SetGitHubIssueAssigneesData)(nil),             // 158: batonai.daemon.v1.SetGitHubIssueAssigneesData
-	(*CreateGitHubIssueCommentRequest)(nil),         // 159: batonai.daemon.v1.CreateGitHubIssueCommentRequest
-	(*CreateGitHubIssueCommentResponse)(nil),        // 160: batonai.daemon.v1.CreateGitHubIssueCommentResponse
-	(*CreateGitHubIssueCommentData)(nil),            // 161: batonai.daemon.v1.CreateGitHubIssueCommentData
-	(*UpdateGitHubIssueCommentRequest)(nil),         // 162: batonai.daemon.v1.UpdateGitHubIssueCommentRequest
-	(*UpdateGitHubIssueCommentResponse)(nil),        // 163: batonai.daemon.v1.UpdateGitHubIssueCommentResponse
-	(*UpdateGitHubIssueCommentData)(nil),            // 164: batonai.daemon.v1.UpdateGitHubIssueCommentData
-	(*DeleteGitHubIssueCommentRequest)(nil),         // 165: batonai.daemon.v1.DeleteGitHubIssueCommentRequest
-	(*DeleteGitHubIssueCommentResponse)(nil),        // 166: batonai.daemon.v1.DeleteGitHubIssueCommentResponse
-	(*DeleteGitHubIssueCommentData)(nil),            // 167: batonai.daemon.v1.DeleteGitHubIssueCommentData
-	(*timestamppb.Timestamp)(nil),                   // 168: google.protobuf.Timestamp
+	(*GitHubReactionGroup)(nil),                     // 23: batonai.daemon.v1.GitHubReactionGroup
+	(*GitHubRepoFileContent)(nil),                   // 24: batonai.daemon.v1.GitHubRepoFileContent
+	(*GitHubPRFileViewedState)(nil),                 // 25: batonai.daemon.v1.GitHubPRFileViewedState
+	(*GitHubPRFileViewedUpdate)(nil),                // 26: batonai.daemon.v1.GitHubPRFileViewedUpdate
+	(*GitHubBranch)(nil),                            // 27: batonai.daemon.v1.GitHubBranch
+	(*GitHubReviewerCandidate)(nil),                 // 28: batonai.daemon.v1.GitHubReviewerCandidate
+	(*GitHubReferenceCandidate)(nil),                // 29: batonai.daemon.v1.GitHubReferenceCandidate
+	(*GitHubPRTimelineItem)(nil),                    // 30: batonai.daemon.v1.GitHubPRTimelineItem
+	(*GitHubIssue)(nil),                             // 31: batonai.daemon.v1.GitHubIssue
+	(*GetGitHubAuthStatusRequest)(nil),              // 32: batonai.daemon.v1.GetGitHubAuthStatusRequest
+	(*GetGitHubAuthStatusResponse)(nil),             // 33: batonai.daemon.v1.GetGitHubAuthStatusResponse
+	(*GetGitHubAuthStatusData)(nil),                 // 34: batonai.daemon.v1.GetGitHubAuthStatusData
+	(*StartGitHubLoginRequest)(nil),                 // 35: batonai.daemon.v1.StartGitHubLoginRequest
+	(*StartGitHubLoginResponse)(nil),                // 36: batonai.daemon.v1.StartGitHubLoginResponse
+	(*StartGitHubLoginData)(nil),                    // 37: batonai.daemon.v1.StartGitHubLoginData
+	(*GetGitHubLoginSessionRequest)(nil),            // 38: batonai.daemon.v1.GetGitHubLoginSessionRequest
+	(*GetGitHubLoginSessionResponse)(nil),           // 39: batonai.daemon.v1.GetGitHubLoginSessionResponse
+	(*GetGitHubLoginSessionData)(nil),               // 40: batonai.daemon.v1.GetGitHubLoginSessionData
+	(*CancelGitHubLoginRequest)(nil),                // 41: batonai.daemon.v1.CancelGitHubLoginRequest
+	(*CancelGitHubLoginResponse)(nil),               // 42: batonai.daemon.v1.CancelGitHubLoginResponse
+	(*CancelGitHubLoginData)(nil),                   // 43: batonai.daemon.v1.CancelGitHubLoginData
+	(*LoginGitHubWithTokenRequest)(nil),             // 44: batonai.daemon.v1.LoginGitHubWithTokenRequest
+	(*LoginGitHubWithTokenResponse)(nil),            // 45: batonai.daemon.v1.LoginGitHubWithTokenResponse
+	(*LoginGitHubWithTokenData)(nil),                // 46: batonai.daemon.v1.LoginGitHubWithTokenData
+	(*SwitchGitHubAccountRequest)(nil),              // 47: batonai.daemon.v1.SwitchGitHubAccountRequest
+	(*SwitchGitHubAccountResponse)(nil),             // 48: batonai.daemon.v1.SwitchGitHubAccountResponse
+	(*SwitchGitHubAccountData)(nil),                 // 49: batonai.daemon.v1.SwitchGitHubAccountData
+	(*LogoutGitHubRequest)(nil),                     // 50: batonai.daemon.v1.LogoutGitHubRequest
+	(*LogoutGitHubResponse)(nil),                    // 51: batonai.daemon.v1.LogoutGitHubResponse
+	(*LogoutGitHubData)(nil),                        // 52: batonai.daemon.v1.LogoutGitHubData
+	(*RefreshGitHubScopesRequest)(nil),              // 53: batonai.daemon.v1.RefreshGitHubScopesRequest
+	(*RefreshGitHubScopesResponse)(nil),             // 54: batonai.daemon.v1.RefreshGitHubScopesResponse
+	(*RefreshGitHubScopesData)(nil),                 // 55: batonai.daemon.v1.RefreshGitHubScopesData
+	(*ResolveLocalGitHubRepoRequest)(nil),           // 56: batonai.daemon.v1.ResolveLocalGitHubRepoRequest
+	(*ResolveLocalGitHubRepoResponse)(nil),          // 57: batonai.daemon.v1.ResolveLocalGitHubRepoResponse
+	(*ResolveLocalGitHubRepoData)(nil),              // 58: batonai.daemon.v1.ResolveLocalGitHubRepoData
+	(*GetGitHubRepoRequest)(nil),                    // 59: batonai.daemon.v1.GetGitHubRepoRequest
+	(*GetGitHubRepoResponse)(nil),                   // 60: batonai.daemon.v1.GetGitHubRepoResponse
+	(*GetGitHubRepoData)(nil),                       // 61: batonai.daemon.v1.GetGitHubRepoData
+	(*ListGitHubRepoLabelsRequest)(nil),             // 62: batonai.daemon.v1.ListGitHubRepoLabelsRequest
+	(*ListGitHubRepoLabelsResponse)(nil),            // 63: batonai.daemon.v1.ListGitHubRepoLabelsResponse
+	(*ListGitHubRepoLabelsData)(nil),                // 64: batonai.daemon.v1.ListGitHubRepoLabelsData
+	(*ListGitHubRepoMilestonesRequest)(nil),         // 65: batonai.daemon.v1.ListGitHubRepoMilestonesRequest
+	(*ListGitHubRepoMilestonesResponse)(nil),        // 66: batonai.daemon.v1.ListGitHubRepoMilestonesResponse
+	(*ListGitHubRepoMilestonesData)(nil),            // 67: batonai.daemon.v1.ListGitHubRepoMilestonesData
+	(*GetGitHubRepoFileContentRequest)(nil),         // 68: batonai.daemon.v1.GetGitHubRepoFileContentRequest
+	(*GetGitHubRepoFileContentResponse)(nil),        // 69: batonai.daemon.v1.GetGitHubRepoFileContentResponse
+	(*GetGitHubRepoFileContentData)(nil),            // 70: batonai.daemon.v1.GetGitHubRepoFileContentData
+	(*ListGitHubRepoBranchesRequest)(nil),           // 71: batonai.daemon.v1.ListGitHubRepoBranchesRequest
+	(*ListGitHubRepoBranchesResponse)(nil),          // 72: batonai.daemon.v1.ListGitHubRepoBranchesResponse
+	(*ListGitHubRepoBranchesData)(nil),              // 73: batonai.daemon.v1.ListGitHubRepoBranchesData
+	(*ListGitHubRepoReviewersRequest)(nil),          // 74: batonai.daemon.v1.ListGitHubRepoReviewersRequest
+	(*ListGitHubRepoReviewersResponse)(nil),         // 75: batonai.daemon.v1.ListGitHubRepoReviewersResponse
+	(*ListGitHubRepoReviewersData)(nil),             // 76: batonai.daemon.v1.ListGitHubRepoReviewersData
+	(*ListGitHubRepoMentionablesRequest)(nil),       // 77: batonai.daemon.v1.ListGitHubRepoMentionablesRequest
+	(*ListGitHubRepoMentionablesResponse)(nil),      // 78: batonai.daemon.v1.ListGitHubRepoMentionablesResponse
+	(*ListGitHubRepoMentionablesData)(nil),          // 79: batonai.daemon.v1.ListGitHubRepoMentionablesData
+	(*SearchGitHubRepoReferencesRequest)(nil),       // 80: batonai.daemon.v1.SearchGitHubRepoReferencesRequest
+	(*SearchGitHubRepoReferencesResponse)(nil),      // 81: batonai.daemon.v1.SearchGitHubRepoReferencesResponse
+	(*SearchGitHubRepoReferencesData)(nil),          // 82: batonai.daemon.v1.SearchGitHubRepoReferencesData
+	(*ListGitHubPullRequestsRequest)(nil),           // 83: batonai.daemon.v1.ListGitHubPullRequestsRequest
+	(*ListGitHubPullRequestsResponse)(nil),          // 84: batonai.daemon.v1.ListGitHubPullRequestsResponse
+	(*ListGitHubPullRequestsData)(nil),              // 85: batonai.daemon.v1.ListGitHubPullRequestsData
+	(*SearchGitHubPullRequestsRequest)(nil),         // 86: batonai.daemon.v1.SearchGitHubPullRequestsRequest
+	(*SearchGitHubPullRequestsResponse)(nil),        // 87: batonai.daemon.v1.SearchGitHubPullRequestsResponse
+	(*SearchGitHubPullRequestsData)(nil),            // 88: batonai.daemon.v1.SearchGitHubPullRequestsData
+	(*FindGitHubPullRequestByBranchRequest)(nil),    // 89: batonai.daemon.v1.FindGitHubPullRequestByBranchRequest
+	(*FindGitHubPullRequestByBranchResponse)(nil),   // 90: batonai.daemon.v1.FindGitHubPullRequestByBranchResponse
+	(*FindGitHubPullRequestByBranchData)(nil),       // 91: batonai.daemon.v1.FindGitHubPullRequestByBranchData
+	(*GetGitHubPullRequestRequest)(nil),             // 92: batonai.daemon.v1.GetGitHubPullRequestRequest
+	(*GetGitHubPullRequestResponse)(nil),            // 93: batonai.daemon.v1.GetGitHubPullRequestResponse
+	(*GetGitHubPullRequestData)(nil),                // 94: batonai.daemon.v1.GetGitHubPullRequestData
+	(*ListGitHubPRCommitsRequest)(nil),              // 95: batonai.daemon.v1.ListGitHubPRCommitsRequest
+	(*ListGitHubPRCommitsResponse)(nil),             // 96: batonai.daemon.v1.ListGitHubPRCommitsResponse
+	(*ListGitHubPRCommitsData)(nil),                 // 97: batonai.daemon.v1.ListGitHubPRCommitsData
+	(*ListGitHubPRFilesRequest)(nil),                // 98: batonai.daemon.v1.ListGitHubPRFilesRequest
+	(*ListGitHubPRFilesResponse)(nil),               // 99: batonai.daemon.v1.ListGitHubPRFilesResponse
+	(*ListGitHubPRFilesData)(nil),                   // 100: batonai.daemon.v1.ListGitHubPRFilesData
+	(*GetGitHubPRDiffRequest)(nil),                  // 101: batonai.daemon.v1.GetGitHubPRDiffRequest
+	(*GetGitHubPRDiffResponse)(nil),                 // 102: batonai.daemon.v1.GetGitHubPRDiffResponse
+	(*GetGitHubPRDiffData)(nil),                     // 103: batonai.daemon.v1.GetGitHubPRDiffData
+	(*ListGitHubPRChecksRequest)(nil),               // 104: batonai.daemon.v1.ListGitHubPRChecksRequest
+	(*ListGitHubPRChecksResponse)(nil),              // 105: batonai.daemon.v1.ListGitHubPRChecksResponse
+	(*ListGitHubPRChecksData)(nil),                  // 106: batonai.daemon.v1.ListGitHubPRChecksData
+	(*GetGitHubCheckJobLogRequest)(nil),             // 107: batonai.daemon.v1.GetGitHubCheckJobLogRequest
+	(*GetGitHubCheckJobLogResponse)(nil),            // 108: batonai.daemon.v1.GetGitHubCheckJobLogResponse
+	(*GetGitHubCheckJobLogData)(nil),                // 109: batonai.daemon.v1.GetGitHubCheckJobLogData
+	(*ListGitHubPRReviewsRequest)(nil),              // 110: batonai.daemon.v1.ListGitHubPRReviewsRequest
+	(*ListGitHubPRReviewsResponse)(nil),             // 111: batonai.daemon.v1.ListGitHubPRReviewsResponse
+	(*ListGitHubPRReviewsData)(nil),                 // 112: batonai.daemon.v1.ListGitHubPRReviewsData
+	(*ListGitHubPRThreadsRequest)(nil),              // 113: batonai.daemon.v1.ListGitHubPRThreadsRequest
+	(*ListGitHubPRThreadsResponse)(nil),             // 114: batonai.daemon.v1.ListGitHubPRThreadsResponse
+	(*ListGitHubPRThreadsData)(nil),                 // 115: batonai.daemon.v1.ListGitHubPRThreadsData
+	(*ListGitHubPRCommentsRequest)(nil),             // 116: batonai.daemon.v1.ListGitHubPRCommentsRequest
+	(*ListGitHubPRCommentsResponse)(nil),            // 117: batonai.daemon.v1.ListGitHubPRCommentsResponse
+	(*ListGitHubPRCommentsData)(nil),                // 118: batonai.daemon.v1.ListGitHubPRCommentsData
+	(*CreateGitHubPullRequestRequest)(nil),          // 119: batonai.daemon.v1.CreateGitHubPullRequestRequest
+	(*CreateGitHubPullRequestResponse)(nil),         // 120: batonai.daemon.v1.CreateGitHubPullRequestResponse
+	(*CreateGitHubPullRequestData)(nil),             // 121: batonai.daemon.v1.CreateGitHubPullRequestData
+	(*UpdateGitHubPullRequestRequest)(nil),          // 122: batonai.daemon.v1.UpdateGitHubPullRequestRequest
+	(*UpdateGitHubPullRequestResponse)(nil),         // 123: batonai.daemon.v1.UpdateGitHubPullRequestResponse
+	(*UpdateGitHubPullRequestData)(nil),             // 124: batonai.daemon.v1.UpdateGitHubPullRequestData
+	(*SetGitHubPullRequestDraftRequest)(nil),        // 125: batonai.daemon.v1.SetGitHubPullRequestDraftRequest
+	(*SetGitHubPullRequestDraftResponse)(nil),       // 126: batonai.daemon.v1.SetGitHubPullRequestDraftResponse
+	(*SetGitHubPullRequestDraftData)(nil),           // 127: batonai.daemon.v1.SetGitHubPullRequestDraftData
+	(*CloseGitHubPullRequestRequest)(nil),           // 128: batonai.daemon.v1.CloseGitHubPullRequestRequest
+	(*CloseGitHubPullRequestResponse)(nil),          // 129: batonai.daemon.v1.CloseGitHubPullRequestResponse
+	(*CloseGitHubPullRequestData)(nil),              // 130: batonai.daemon.v1.CloseGitHubPullRequestData
+	(*ReopenGitHubPullRequestRequest)(nil),          // 131: batonai.daemon.v1.ReopenGitHubPullRequestRequest
+	(*ReopenGitHubPullRequestResponse)(nil),         // 132: batonai.daemon.v1.ReopenGitHubPullRequestResponse
+	(*ReopenGitHubPullRequestData)(nil),             // 133: batonai.daemon.v1.ReopenGitHubPullRequestData
+	(*MergeGitHubPullRequestRequest)(nil),           // 134: batonai.daemon.v1.MergeGitHubPullRequestRequest
+	(*MergeGitHubPullRequestResponse)(nil),          // 135: batonai.daemon.v1.MergeGitHubPullRequestResponse
+	(*MergeGitHubPullRequestData)(nil),              // 136: batonai.daemon.v1.MergeGitHubPullRequestData
+	(*SetGitHubPullRequestAutoMergeRequest)(nil),    // 137: batonai.daemon.v1.SetGitHubPullRequestAutoMergeRequest
+	(*SetGitHubPullRequestAutoMergeResponse)(nil),   // 138: batonai.daemon.v1.SetGitHubPullRequestAutoMergeResponse
+	(*SetGitHubPullRequestAutoMergeData)(nil),       // 139: batonai.daemon.v1.SetGitHubPullRequestAutoMergeData
+	(*UpdateGitHubPullRequestBranchRequest)(nil),    // 140: batonai.daemon.v1.UpdateGitHubPullRequestBranchRequest
+	(*UpdateGitHubPullRequestBranchResponse)(nil),   // 141: batonai.daemon.v1.UpdateGitHubPullRequestBranchResponse
+	(*UpdateGitHubPullRequestBranchData)(nil),       // 142: batonai.daemon.v1.UpdateGitHubPullRequestBranchData
+	(*SubmitGitHubPRReviewRequest)(nil),             // 143: batonai.daemon.v1.SubmitGitHubPRReviewRequest
+	(*SubmitGitHubPRReviewResponse)(nil),            // 144: batonai.daemon.v1.SubmitGitHubPRReviewResponse
+	(*SubmitGitHubPRReviewData)(nil),                // 145: batonai.daemon.v1.SubmitGitHubPRReviewData
+	(*CreateGitHubPRCommentRequest)(nil),            // 146: batonai.daemon.v1.CreateGitHubPRCommentRequest
+	(*CreateGitHubPRCommentResponse)(nil),           // 147: batonai.daemon.v1.CreateGitHubPRCommentResponse
+	(*CreateGitHubPRCommentData)(nil),               // 148: batonai.daemon.v1.CreateGitHubPRCommentData
+	(*UpdateGitHubPRCommentRequest)(nil),            // 149: batonai.daemon.v1.UpdateGitHubPRCommentRequest
+	(*UpdateGitHubPRCommentResponse)(nil),           // 150: batonai.daemon.v1.UpdateGitHubPRCommentResponse
+	(*UpdateGitHubPRCommentData)(nil),               // 151: batonai.daemon.v1.UpdateGitHubPRCommentData
+	(*DeleteGitHubPRCommentRequest)(nil),            // 152: batonai.daemon.v1.DeleteGitHubPRCommentRequest
+	(*DeleteGitHubPRCommentResponse)(nil),           // 153: batonai.daemon.v1.DeleteGitHubPRCommentResponse
+	(*DeleteGitHubPRCommentData)(nil),               // 154: batonai.daemon.v1.DeleteGitHubPRCommentData
+	(*ReplyGitHubPRReviewThreadRequest)(nil),        // 155: batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest
+	(*ReplyGitHubPRReviewThreadResponse)(nil),       // 156: batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse
+	(*ReplyGitHubPRReviewThreadData)(nil),           // 157: batonai.daemon.v1.ReplyGitHubPRReviewThreadData
+	(*SetGitHubPRReviewThreadResolvedRequest)(nil),  // 158: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest
+	(*SetGitHubPRReviewThreadResolvedResponse)(nil), // 159: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse
+	(*SetGitHubPRReviewThreadResolvedData)(nil),     // 160: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedData
+	(*RerunGitHubPRChecksRequest)(nil),              // 161: batonai.daemon.v1.RerunGitHubPRChecksRequest
+	(*RerunGitHubPRChecksResponse)(nil),             // 162: batonai.daemon.v1.RerunGitHubPRChecksResponse
+	(*RerunGitHubPRChecksData)(nil),                 // 163: batonai.daemon.v1.RerunGitHubPRChecksData
+	(*ListGitHubPRViewedFilesRequest)(nil),          // 164: batonai.daemon.v1.ListGitHubPRViewedFilesRequest
+	(*ListGitHubPRViewedFilesResponse)(nil),         // 165: batonai.daemon.v1.ListGitHubPRViewedFilesResponse
+	(*ListGitHubPRViewedFilesData)(nil),             // 166: batonai.daemon.v1.ListGitHubPRViewedFilesData
+	(*SetGitHubPRFilesViewedRequest)(nil),           // 167: batonai.daemon.v1.SetGitHubPRFilesViewedRequest
+	(*SetGitHubPRFilesViewedResponse)(nil),          // 168: batonai.daemon.v1.SetGitHubPRFilesViewedResponse
+	(*SetGitHubPRFilesViewedData)(nil),              // 169: batonai.daemon.v1.SetGitHubPRFilesViewedData
+	(*UpdateGitHubPRReviewCommentRequest)(nil),      // 170: batonai.daemon.v1.UpdateGitHubPRReviewCommentRequest
+	(*UpdateGitHubPRReviewCommentResponse)(nil),     // 171: batonai.daemon.v1.UpdateGitHubPRReviewCommentResponse
+	(*UpdateGitHubPRReviewCommentData)(nil),         // 172: batonai.daemon.v1.UpdateGitHubPRReviewCommentData
+	(*DeleteGitHubPRReviewCommentRequest)(nil),      // 173: batonai.daemon.v1.DeleteGitHubPRReviewCommentRequest
+	(*DeleteGitHubPRReviewCommentResponse)(nil),     // 174: batonai.daemon.v1.DeleteGitHubPRReviewCommentResponse
+	(*DeleteGitHubPRReviewCommentData)(nil),         // 175: batonai.daemon.v1.DeleteGitHubPRReviewCommentData
+	(*ListGitHubPRTimelineRequest)(nil),             // 176: batonai.daemon.v1.ListGitHubPRTimelineRequest
+	(*ListGitHubPRTimelineResponse)(nil),            // 177: batonai.daemon.v1.ListGitHubPRTimelineResponse
+	(*ListGitHubPRTimelineData)(nil),                // 178: batonai.daemon.v1.ListGitHubPRTimelineData
+	(*AddGitHubReactionRequest)(nil),                // 179: batonai.daemon.v1.AddGitHubReactionRequest
+	(*AddGitHubReactionResponse)(nil),               // 180: batonai.daemon.v1.AddGitHubReactionResponse
+	(*AddGitHubReactionData)(nil),                   // 181: batonai.daemon.v1.AddGitHubReactionData
+	(*RemoveGitHubReactionRequest)(nil),             // 182: batonai.daemon.v1.RemoveGitHubReactionRequest
+	(*RemoveGitHubReactionResponse)(nil),            // 183: batonai.daemon.v1.RemoveGitHubReactionResponse
+	(*RemoveGitHubReactionData)(nil),                // 184: batonai.daemon.v1.RemoveGitHubReactionData
+	(*DeleteGitHubPRBranchRequest)(nil),             // 185: batonai.daemon.v1.DeleteGitHubPRBranchRequest
+	(*DeleteGitHubPRBranchResponse)(nil),            // 186: batonai.daemon.v1.DeleteGitHubPRBranchResponse
+	(*DeleteGitHubPRBranchData)(nil),                // 187: batonai.daemon.v1.DeleteGitHubPRBranchData
+	(*RevertGitHubPullRequestRequest)(nil),          // 188: batonai.daemon.v1.RevertGitHubPullRequestRequest
+	(*RevertGitHubPullRequestResponse)(nil),         // 189: batonai.daemon.v1.RevertGitHubPullRequestResponse
+	(*RevertGitHubPullRequestData)(nil),             // 190: batonai.daemon.v1.RevertGitHubPullRequestData
+	(*ListGitHubIssuesRequest)(nil),                 // 191: batonai.daemon.v1.ListGitHubIssuesRequest
+	(*ListGitHubIssuesResponse)(nil),                // 192: batonai.daemon.v1.ListGitHubIssuesResponse
+	(*ListGitHubIssuesData)(nil),                    // 193: batonai.daemon.v1.ListGitHubIssuesData
+	(*GetGitHubIssueRequest)(nil),                   // 194: batonai.daemon.v1.GetGitHubIssueRequest
+	(*GetGitHubIssueResponse)(nil),                  // 195: batonai.daemon.v1.GetGitHubIssueResponse
+	(*GetGitHubIssueData)(nil),                      // 196: batonai.daemon.v1.GetGitHubIssueData
+	(*ListGitHubIssueCommentsRequest)(nil),          // 197: batonai.daemon.v1.ListGitHubIssueCommentsRequest
+	(*ListGitHubIssueCommentsResponse)(nil),         // 198: batonai.daemon.v1.ListGitHubIssueCommentsResponse
+	(*ListGitHubIssueCommentsData)(nil),             // 199: batonai.daemon.v1.ListGitHubIssueCommentsData
+	(*CreateGitHubIssueRequest)(nil),                // 200: batonai.daemon.v1.CreateGitHubIssueRequest
+	(*CreateGitHubIssueResponse)(nil),               // 201: batonai.daemon.v1.CreateGitHubIssueResponse
+	(*CreateGitHubIssueData)(nil),                   // 202: batonai.daemon.v1.CreateGitHubIssueData
+	(*UpdateGitHubIssueRequest)(nil),                // 203: batonai.daemon.v1.UpdateGitHubIssueRequest
+	(*UpdateGitHubIssueResponse)(nil),               // 204: batonai.daemon.v1.UpdateGitHubIssueResponse
+	(*UpdateGitHubIssueData)(nil),                   // 205: batonai.daemon.v1.UpdateGitHubIssueData
+	(*SetGitHubIssueLabelsRequest)(nil),             // 206: batonai.daemon.v1.SetGitHubIssueLabelsRequest
+	(*SetGitHubIssueLabelsResponse)(nil),            // 207: batonai.daemon.v1.SetGitHubIssueLabelsResponse
+	(*SetGitHubIssueLabelsData)(nil),                // 208: batonai.daemon.v1.SetGitHubIssueLabelsData
+	(*SetGitHubIssueAssigneesRequest)(nil),          // 209: batonai.daemon.v1.SetGitHubIssueAssigneesRequest
+	(*SetGitHubIssueAssigneesResponse)(nil),         // 210: batonai.daemon.v1.SetGitHubIssueAssigneesResponse
+	(*SetGitHubIssueAssigneesData)(nil),             // 211: batonai.daemon.v1.SetGitHubIssueAssigneesData
+	(*CreateGitHubIssueCommentRequest)(nil),         // 212: batonai.daemon.v1.CreateGitHubIssueCommentRequest
+	(*CreateGitHubIssueCommentResponse)(nil),        // 213: batonai.daemon.v1.CreateGitHubIssueCommentResponse
+	(*CreateGitHubIssueCommentData)(nil),            // 214: batonai.daemon.v1.CreateGitHubIssueCommentData
+	(*UpdateGitHubIssueCommentRequest)(nil),         // 215: batonai.daemon.v1.UpdateGitHubIssueCommentRequest
+	(*UpdateGitHubIssueCommentResponse)(nil),        // 216: batonai.daemon.v1.UpdateGitHubIssueCommentResponse
+	(*UpdateGitHubIssueCommentData)(nil),            // 217: batonai.daemon.v1.UpdateGitHubIssueCommentData
+	(*DeleteGitHubIssueCommentRequest)(nil),         // 218: batonai.daemon.v1.DeleteGitHubIssueCommentRequest
+	(*DeleteGitHubIssueCommentResponse)(nil),        // 219: batonai.daemon.v1.DeleteGitHubIssueCommentResponse
+	(*DeleteGitHubIssueCommentData)(nil),            // 220: batonai.daemon.v1.DeleteGitHubIssueCommentData
+	(*timestamppb.Timestamp)(nil),                   // 221: google.protobuf.Timestamp
 }
 var file_batonai_daemon_v1_github_proto_depIdxs = []int32{
-	168, // 0: batonai.daemon.v1.GitHubMilestone.due_at:type_name -> google.protobuf.Timestamp
+	221, // 0: batonai.daemon.v1.GitHubMilestone.due_at:type_name -> google.protobuf.Timestamp
 	7,   // 1: batonai.daemon.v1.GitHubRepo.permissions:type_name -> batonai.daemon.v1.GitHubRepoPermissions
 	0,   // 2: batonai.daemon.v1.GitHubRemoteCandidate.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
 	0,   // 3: batonai.daemon.v1.LocalGitHubRepoResolution.primary:type_name -> batonai.daemon.v1.GitHubRepoRef
 	9,   // 4: batonai.daemon.v1.LocalGitHubRepoResolution.candidates:type_name -> batonai.daemon.v1.GitHubRemoteCandidate
 	11,  // 5: batonai.daemon.v1.GitHubAuthStatus.accounts:type_name -> batonai.daemon.v1.GitHubAuthAccount
-	168, // 6: batonai.daemon.v1.GitHubLoginSession.created_at:type_name -> google.protobuf.Timestamp
-	168, // 7: batonai.daemon.v1.GitHubLoginSession.updated_at:type_name -> google.protobuf.Timestamp
+	221, // 6: batonai.daemon.v1.GitHubLoginSession.created_at:type_name -> google.protobuf.Timestamp
+	221, // 7: batonai.daemon.v1.GitHubLoginSession.updated_at:type_name -> google.protobuf.Timestamp
 	4,   // 8: batonai.daemon.v1.GitHubPullRequest.author:type_name -> batonai.daemon.v1.GitHubUser
 	5,   // 9: batonai.daemon.v1.GitHubPullRequest.labels:type_name -> batonai.daemon.v1.GitHubLabel
 	4,   // 10: batonai.daemon.v1.GitHubPullRequest.assignees:type_name -> batonai.daemon.v1.GitHubUser
 	4,   // 11: batonai.daemon.v1.GitHubPullRequest.requested_reviewers:type_name -> batonai.daemon.v1.GitHubUser
-	168, // 12: batonai.daemon.v1.GitHubPullRequest.merged_at:type_name -> google.protobuf.Timestamp
-	168, // 13: batonai.daemon.v1.GitHubPullRequest.closed_at:type_name -> google.protobuf.Timestamp
-	168, // 14: batonai.daemon.v1.GitHubPullRequest.created_at:type_name -> google.protobuf.Timestamp
-	168, // 15: batonai.daemon.v1.GitHubPullRequest.updated_at:type_name -> google.protobuf.Timestamp
-	168, // 16: batonai.daemon.v1.GitHubPRCommit.committed_at:type_name -> google.protobuf.Timestamp
-	168, // 17: batonai.daemon.v1.GitHubCheckRun.started_at:type_name -> google.protobuf.Timestamp
-	168, // 18: batonai.daemon.v1.GitHubCheckRun.completed_at:type_name -> google.protobuf.Timestamp
-	4,   // 19: batonai.daemon.v1.GitHubPRReview.author:type_name -> batonai.daemon.v1.GitHubUser
-	168, // 20: batonai.daemon.v1.GitHubPRReview.submitted_at:type_name -> google.protobuf.Timestamp
-	4,   // 21: batonai.daemon.v1.GitHubPRThreadComment.author:type_name -> batonai.daemon.v1.GitHubUser
-	168, // 22: batonai.daemon.v1.GitHubPRThreadComment.created_at:type_name -> google.protobuf.Timestamp
-	168, // 23: batonai.daemon.v1.GitHubPRThreadComment.updated_at:type_name -> google.protobuf.Timestamp
-	19,  // 24: batonai.daemon.v1.GitHubPRThread.comments:type_name -> batonai.daemon.v1.GitHubPRThreadComment
-	4,   // 25: batonai.daemon.v1.GitHubComment.author:type_name -> batonai.daemon.v1.GitHubUser
-	168, // 26: batonai.daemon.v1.GitHubComment.created_at:type_name -> google.protobuf.Timestamp
-	168, // 27: batonai.daemon.v1.GitHubComment.updated_at:type_name -> google.protobuf.Timestamp
-	4,   // 28: batonai.daemon.v1.GitHubIssue.author:type_name -> batonai.daemon.v1.GitHubUser
-	5,   // 29: batonai.daemon.v1.GitHubIssue.labels:type_name -> batonai.daemon.v1.GitHubLabel
-	4,   // 30: batonai.daemon.v1.GitHubIssue.assignees:type_name -> batonai.daemon.v1.GitHubUser
-	6,   // 31: batonai.daemon.v1.GitHubIssue.milestone:type_name -> batonai.daemon.v1.GitHubMilestone
-	168, // 32: batonai.daemon.v1.GitHubIssue.closed_at:type_name -> google.protobuf.Timestamp
-	168, // 33: batonai.daemon.v1.GitHubIssue.created_at:type_name -> google.protobuf.Timestamp
-	168, // 34: batonai.daemon.v1.GitHubIssue.updated_at:type_name -> google.protobuf.Timestamp
-	26,  // 35: batonai.daemon.v1.GetGitHubAuthStatusResponse.data:type_name -> batonai.daemon.v1.GetGitHubAuthStatusData
-	12,  // 36: batonai.daemon.v1.GetGitHubAuthStatusData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
-	29,  // 37: batonai.daemon.v1.StartGitHubLoginResponse.data:type_name -> batonai.daemon.v1.StartGitHubLoginData
-	13,  // 38: batonai.daemon.v1.StartGitHubLoginData.session:type_name -> batonai.daemon.v1.GitHubLoginSession
-	32,  // 39: batonai.daemon.v1.GetGitHubLoginSessionResponse.data:type_name -> batonai.daemon.v1.GetGitHubLoginSessionData
-	13,  // 40: batonai.daemon.v1.GetGitHubLoginSessionData.session:type_name -> batonai.daemon.v1.GitHubLoginSession
-	35,  // 41: batonai.daemon.v1.CancelGitHubLoginResponse.data:type_name -> batonai.daemon.v1.CancelGitHubLoginData
-	38,  // 42: batonai.daemon.v1.LoginGitHubWithTokenResponse.data:type_name -> batonai.daemon.v1.LoginGitHubWithTokenData
-	12,  // 43: batonai.daemon.v1.LoginGitHubWithTokenData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
-	41,  // 44: batonai.daemon.v1.SwitchGitHubAccountResponse.data:type_name -> batonai.daemon.v1.SwitchGitHubAccountData
-	12,  // 45: batonai.daemon.v1.SwitchGitHubAccountData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
-	44,  // 46: batonai.daemon.v1.LogoutGitHubResponse.data:type_name -> batonai.daemon.v1.LogoutGitHubData
-	12,  // 47: batonai.daemon.v1.LogoutGitHubData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
-	47,  // 48: batonai.daemon.v1.RefreshGitHubScopesResponse.data:type_name -> batonai.daemon.v1.RefreshGitHubScopesData
-	13,  // 49: batonai.daemon.v1.RefreshGitHubScopesData.session:type_name -> batonai.daemon.v1.GitHubLoginSession
-	50,  // 50: batonai.daemon.v1.ResolveLocalGitHubRepoResponse.data:type_name -> batonai.daemon.v1.ResolveLocalGitHubRepoData
-	10,  // 51: batonai.daemon.v1.ResolveLocalGitHubRepoData.resolution:type_name -> batonai.daemon.v1.LocalGitHubRepoResolution
-	0,   // 52: batonai.daemon.v1.GetGitHubRepoRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	53,  // 53: batonai.daemon.v1.GetGitHubRepoResponse.data:type_name -> batonai.daemon.v1.GetGitHubRepoData
-	8,   // 54: batonai.daemon.v1.GetGitHubRepoData.repo:type_name -> batonai.daemon.v1.GitHubRepo
-	0,   // 55: batonai.daemon.v1.ListGitHubRepoLabelsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 56: batonai.daemon.v1.ListGitHubRepoLabelsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	56,  // 57: batonai.daemon.v1.ListGitHubRepoLabelsResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoLabelsData
-	5,   // 58: batonai.daemon.v1.ListGitHubRepoLabelsData.labels:type_name -> batonai.daemon.v1.GitHubLabel
-	3,   // 59: batonai.daemon.v1.ListGitHubRepoLabelsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 60: batonai.daemon.v1.ListGitHubRepoMilestonesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 61: batonai.daemon.v1.ListGitHubRepoMilestonesRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	59,  // 62: batonai.daemon.v1.ListGitHubRepoMilestonesResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoMilestonesData
-	6,   // 63: batonai.daemon.v1.ListGitHubRepoMilestonesData.milestones:type_name -> batonai.daemon.v1.GitHubMilestone
-	3,   // 64: batonai.daemon.v1.ListGitHubRepoMilestonesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 65: batonai.daemon.v1.ListGitHubPullRequestsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 66: batonai.daemon.v1.ListGitHubPullRequestsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	62,  // 67: batonai.daemon.v1.ListGitHubPullRequestsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPullRequestsData
-	14,  // 68: batonai.daemon.v1.ListGitHubPullRequestsData.pull_requests:type_name -> batonai.daemon.v1.GitHubPullRequest
-	3,   // 69: batonai.daemon.v1.ListGitHubPullRequestsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 70: batonai.daemon.v1.FindGitHubPullRequestByBranchRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	65,  // 71: batonai.daemon.v1.FindGitHubPullRequestByBranchResponse.data:type_name -> batonai.daemon.v1.FindGitHubPullRequestByBranchData
-	14,  // 72: batonai.daemon.v1.FindGitHubPullRequestByBranchData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 73: batonai.daemon.v1.GetGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	68,  // 74: batonai.daemon.v1.GetGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.GetGitHubPullRequestData
-	14,  // 75: batonai.daemon.v1.GetGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 76: batonai.daemon.v1.ListGitHubPRCommitsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 77: batonai.daemon.v1.ListGitHubPRCommitsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	71,  // 78: batonai.daemon.v1.ListGitHubPRCommitsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRCommitsData
-	15,  // 79: batonai.daemon.v1.ListGitHubPRCommitsData.commits:type_name -> batonai.daemon.v1.GitHubPRCommit
-	3,   // 80: batonai.daemon.v1.ListGitHubPRCommitsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 81: batonai.daemon.v1.ListGitHubPRFilesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 82: batonai.daemon.v1.ListGitHubPRFilesRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	74,  // 83: batonai.daemon.v1.ListGitHubPRFilesResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRFilesData
-	16,  // 84: batonai.daemon.v1.ListGitHubPRFilesData.files:type_name -> batonai.daemon.v1.GitHubPRFile
-	3,   // 85: batonai.daemon.v1.ListGitHubPRFilesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 86: batonai.daemon.v1.GetGitHubPRDiffRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	77,  // 87: batonai.daemon.v1.GetGitHubPRDiffResponse.data:type_name -> batonai.daemon.v1.GetGitHubPRDiffData
-	0,   // 88: batonai.daemon.v1.ListGitHubPRChecksRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	80,  // 89: batonai.daemon.v1.ListGitHubPRChecksResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRChecksData
-	17,  // 90: batonai.daemon.v1.ListGitHubPRChecksData.checks:type_name -> batonai.daemon.v1.GitHubCheckRun
-	0,   // 91: batonai.daemon.v1.GetGitHubCheckJobLogRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	83,  // 92: batonai.daemon.v1.GetGitHubCheckJobLogResponse.data:type_name -> batonai.daemon.v1.GetGitHubCheckJobLogData
-	0,   // 93: batonai.daemon.v1.ListGitHubPRReviewsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 94: batonai.daemon.v1.ListGitHubPRReviewsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	86,  // 95: batonai.daemon.v1.ListGitHubPRReviewsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRReviewsData
-	18,  // 96: batonai.daemon.v1.ListGitHubPRReviewsData.reviews:type_name -> batonai.daemon.v1.GitHubPRReview
-	3,   // 97: batonai.daemon.v1.ListGitHubPRReviewsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 98: batonai.daemon.v1.ListGitHubPRThreadsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	89,  // 99: batonai.daemon.v1.ListGitHubPRThreadsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRThreadsData
-	20,  // 100: batonai.daemon.v1.ListGitHubPRThreadsData.threads:type_name -> batonai.daemon.v1.GitHubPRThread
-	3,   // 101: batonai.daemon.v1.ListGitHubPRThreadsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 102: batonai.daemon.v1.ListGitHubPRCommentsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 103: batonai.daemon.v1.ListGitHubPRCommentsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	92,  // 104: batonai.daemon.v1.ListGitHubPRCommentsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRCommentsData
-	21,  // 105: batonai.daemon.v1.ListGitHubPRCommentsData.comments:type_name -> batonai.daemon.v1.GitHubComment
-	3,   // 106: batonai.daemon.v1.ListGitHubPRCommentsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 107: batonai.daemon.v1.CreateGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	95,  // 108: batonai.daemon.v1.CreateGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.CreateGitHubPullRequestData
-	14,  // 109: batonai.daemon.v1.CreateGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 110: batonai.daemon.v1.UpdateGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	1,   // 111: batonai.daemon.v1.UpdateGitHubPullRequestRequest.labels:type_name -> batonai.daemon.v1.GitHubStringList
-	1,   // 112: batonai.daemon.v1.UpdateGitHubPullRequestRequest.assignees:type_name -> batonai.daemon.v1.GitHubStringList
-	1,   // 113: batonai.daemon.v1.UpdateGitHubPullRequestRequest.reviewers:type_name -> batonai.daemon.v1.GitHubStringList
-	98,  // 114: batonai.daemon.v1.UpdateGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPullRequestData
-	14,  // 115: batonai.daemon.v1.UpdateGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 116: batonai.daemon.v1.SetGitHubPullRequestDraftRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	101, // 117: batonai.daemon.v1.SetGitHubPullRequestDraftResponse.data:type_name -> batonai.daemon.v1.SetGitHubPullRequestDraftData
-	14,  // 118: batonai.daemon.v1.SetGitHubPullRequestDraftData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 119: batonai.daemon.v1.CloseGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	104, // 120: batonai.daemon.v1.CloseGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.CloseGitHubPullRequestData
-	14,  // 121: batonai.daemon.v1.CloseGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 122: batonai.daemon.v1.ReopenGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	107, // 123: batonai.daemon.v1.ReopenGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.ReopenGitHubPullRequestData
-	14,  // 124: batonai.daemon.v1.ReopenGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 125: batonai.daemon.v1.MergeGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	110, // 126: batonai.daemon.v1.MergeGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.MergeGitHubPullRequestData
-	0,   // 127: batonai.daemon.v1.SetGitHubPullRequestAutoMergeRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	113, // 128: batonai.daemon.v1.SetGitHubPullRequestAutoMergeResponse.data:type_name -> batonai.daemon.v1.SetGitHubPullRequestAutoMergeData
-	14,  // 129: batonai.daemon.v1.SetGitHubPullRequestAutoMergeData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
-	0,   // 130: batonai.daemon.v1.UpdateGitHubPullRequestBranchRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	116, // 131: batonai.daemon.v1.UpdateGitHubPullRequestBranchResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPullRequestBranchData
-	0,   // 132: batonai.daemon.v1.SubmitGitHubPRReviewRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	22,  // 133: batonai.daemon.v1.SubmitGitHubPRReviewRequest.comments:type_name -> batonai.daemon.v1.GitHubReviewDraftComment
-	119, // 134: batonai.daemon.v1.SubmitGitHubPRReviewResponse.data:type_name -> batonai.daemon.v1.SubmitGitHubPRReviewData
-	18,  // 135: batonai.daemon.v1.SubmitGitHubPRReviewData.review:type_name -> batonai.daemon.v1.GitHubPRReview
-	0,   // 136: batonai.daemon.v1.CreateGitHubPRCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	122, // 137: batonai.daemon.v1.CreateGitHubPRCommentResponse.data:type_name -> batonai.daemon.v1.CreateGitHubPRCommentData
-	21,  // 138: batonai.daemon.v1.CreateGitHubPRCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
-	0,   // 139: batonai.daemon.v1.UpdateGitHubPRCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	125, // 140: batonai.daemon.v1.UpdateGitHubPRCommentResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPRCommentData
-	21,  // 141: batonai.daemon.v1.UpdateGitHubPRCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
-	0,   // 142: batonai.daemon.v1.DeleteGitHubPRCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	128, // 143: batonai.daemon.v1.DeleteGitHubPRCommentResponse.data:type_name -> batonai.daemon.v1.DeleteGitHubPRCommentData
-	0,   // 144: batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	131, // 145: batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse.data:type_name -> batonai.daemon.v1.ReplyGitHubPRReviewThreadData
-	19,  // 146: batonai.daemon.v1.ReplyGitHubPRReviewThreadData.comment:type_name -> batonai.daemon.v1.GitHubPRThreadComment
-	0,   // 147: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	134, // 148: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse.data:type_name -> batonai.daemon.v1.SetGitHubPRReviewThreadResolvedData
-	20,  // 149: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedData.thread:type_name -> batonai.daemon.v1.GitHubPRThread
-	0,   // 150: batonai.daemon.v1.RerunGitHubPRChecksRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	137, // 151: batonai.daemon.v1.RerunGitHubPRChecksResponse.data:type_name -> batonai.daemon.v1.RerunGitHubPRChecksData
-	0,   // 152: batonai.daemon.v1.ListGitHubIssuesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 153: batonai.daemon.v1.ListGitHubIssuesRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	140, // 154: batonai.daemon.v1.ListGitHubIssuesResponse.data:type_name -> batonai.daemon.v1.ListGitHubIssuesData
-	23,  // 155: batonai.daemon.v1.ListGitHubIssuesData.issues:type_name -> batonai.daemon.v1.GitHubIssue
-	3,   // 156: batonai.daemon.v1.ListGitHubIssuesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 157: batonai.daemon.v1.GetGitHubIssueRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	143, // 158: batonai.daemon.v1.GetGitHubIssueResponse.data:type_name -> batonai.daemon.v1.GetGitHubIssueData
-	23,  // 159: batonai.daemon.v1.GetGitHubIssueData.issue:type_name -> batonai.daemon.v1.GitHubIssue
-	0,   // 160: batonai.daemon.v1.ListGitHubIssueCommentsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	2,   // 161: batonai.daemon.v1.ListGitHubIssueCommentsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
-	146, // 162: batonai.daemon.v1.ListGitHubIssueCommentsResponse.data:type_name -> batonai.daemon.v1.ListGitHubIssueCommentsData
-	21,  // 163: batonai.daemon.v1.ListGitHubIssueCommentsData.comments:type_name -> batonai.daemon.v1.GitHubComment
-	3,   // 164: batonai.daemon.v1.ListGitHubIssueCommentsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
-	0,   // 165: batonai.daemon.v1.CreateGitHubIssueRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	149, // 166: batonai.daemon.v1.CreateGitHubIssueResponse.data:type_name -> batonai.daemon.v1.CreateGitHubIssueData
-	23,  // 167: batonai.daemon.v1.CreateGitHubIssueData.issue:type_name -> batonai.daemon.v1.GitHubIssue
-	0,   // 168: batonai.daemon.v1.UpdateGitHubIssueRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	1,   // 169: batonai.daemon.v1.UpdateGitHubIssueRequest.labels:type_name -> batonai.daemon.v1.GitHubStringList
-	1,   // 170: batonai.daemon.v1.UpdateGitHubIssueRequest.assignees:type_name -> batonai.daemon.v1.GitHubStringList
-	152, // 171: batonai.daemon.v1.UpdateGitHubIssueResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubIssueData
-	23,  // 172: batonai.daemon.v1.UpdateGitHubIssueData.issue:type_name -> batonai.daemon.v1.GitHubIssue
-	0,   // 173: batonai.daemon.v1.SetGitHubIssueLabelsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	155, // 174: batonai.daemon.v1.SetGitHubIssueLabelsResponse.data:type_name -> batonai.daemon.v1.SetGitHubIssueLabelsData
-	5,   // 175: batonai.daemon.v1.SetGitHubIssueLabelsData.labels:type_name -> batonai.daemon.v1.GitHubLabel
-	0,   // 176: batonai.daemon.v1.SetGitHubIssueAssigneesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	158, // 177: batonai.daemon.v1.SetGitHubIssueAssigneesResponse.data:type_name -> batonai.daemon.v1.SetGitHubIssueAssigneesData
-	4,   // 178: batonai.daemon.v1.SetGitHubIssueAssigneesData.assignees:type_name -> batonai.daemon.v1.GitHubUser
-	0,   // 179: batonai.daemon.v1.CreateGitHubIssueCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	161, // 180: batonai.daemon.v1.CreateGitHubIssueCommentResponse.data:type_name -> batonai.daemon.v1.CreateGitHubIssueCommentData
-	21,  // 181: batonai.daemon.v1.CreateGitHubIssueCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
-	0,   // 182: batonai.daemon.v1.UpdateGitHubIssueCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	164, // 183: batonai.daemon.v1.UpdateGitHubIssueCommentResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubIssueCommentData
-	21,  // 184: batonai.daemon.v1.UpdateGitHubIssueCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
-	0,   // 185: batonai.daemon.v1.DeleteGitHubIssueCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
-	167, // 186: batonai.daemon.v1.DeleteGitHubIssueCommentResponse.data:type_name -> batonai.daemon.v1.DeleteGitHubIssueCommentData
-	24,  // 187: batonai.daemon.v1.GitHubAuthService.GetGitHubAuthStatus:input_type -> batonai.daemon.v1.GetGitHubAuthStatusRequest
-	27,  // 188: batonai.daemon.v1.GitHubAuthService.StartGitHubLogin:input_type -> batonai.daemon.v1.StartGitHubLoginRequest
-	30,  // 189: batonai.daemon.v1.GitHubAuthService.GetGitHubLoginSession:input_type -> batonai.daemon.v1.GetGitHubLoginSessionRequest
-	33,  // 190: batonai.daemon.v1.GitHubAuthService.CancelGitHubLogin:input_type -> batonai.daemon.v1.CancelGitHubLoginRequest
-	36,  // 191: batonai.daemon.v1.GitHubAuthService.LoginGitHubWithToken:input_type -> batonai.daemon.v1.LoginGitHubWithTokenRequest
-	39,  // 192: batonai.daemon.v1.GitHubAuthService.SwitchGitHubAccount:input_type -> batonai.daemon.v1.SwitchGitHubAccountRequest
-	42,  // 193: batonai.daemon.v1.GitHubAuthService.LogoutGitHub:input_type -> batonai.daemon.v1.LogoutGitHubRequest
-	45,  // 194: batonai.daemon.v1.GitHubAuthService.RefreshGitHubScopes:input_type -> batonai.daemon.v1.RefreshGitHubScopesRequest
-	48,  // 195: batonai.daemon.v1.GitHubRepoService.ResolveLocalGitHubRepo:input_type -> batonai.daemon.v1.ResolveLocalGitHubRepoRequest
-	51,  // 196: batonai.daemon.v1.GitHubRepoService.GetGitHubRepo:input_type -> batonai.daemon.v1.GetGitHubRepoRequest
-	54,  // 197: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoLabels:input_type -> batonai.daemon.v1.ListGitHubRepoLabelsRequest
-	57,  // 198: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMilestones:input_type -> batonai.daemon.v1.ListGitHubRepoMilestonesRequest
-	60,  // 199: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPullRequests:input_type -> batonai.daemon.v1.ListGitHubPullRequestsRequest
-	63,  // 200: batonai.daemon.v1.GitHubPullRequestService.FindGitHubPullRequestByBranch:input_type -> batonai.daemon.v1.FindGitHubPullRequestByBranchRequest
-	66,  // 201: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPullRequest:input_type -> batonai.daemon.v1.GetGitHubPullRequestRequest
-	69,  // 202: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRCommits:input_type -> batonai.daemon.v1.ListGitHubPRCommitsRequest
-	72,  // 203: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRFiles:input_type -> batonai.daemon.v1.ListGitHubPRFilesRequest
-	75,  // 204: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPRDiff:input_type -> batonai.daemon.v1.GetGitHubPRDiffRequest
-	78,  // 205: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRChecks:input_type -> batonai.daemon.v1.ListGitHubPRChecksRequest
-	81,  // 206: batonai.daemon.v1.GitHubPullRequestService.GetGitHubCheckJobLog:input_type -> batonai.daemon.v1.GetGitHubCheckJobLogRequest
-	84,  // 207: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRReviews:input_type -> batonai.daemon.v1.ListGitHubPRReviewsRequest
-	87,  // 208: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRThreads:input_type -> batonai.daemon.v1.ListGitHubPRThreadsRequest
-	90,  // 209: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRComments:input_type -> batonai.daemon.v1.ListGitHubPRCommentsRequest
-	93,  // 210: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPullRequest:input_type -> batonai.daemon.v1.CreateGitHubPullRequestRequest
-	96,  // 211: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequest:input_type -> batonai.daemon.v1.UpdateGitHubPullRequestRequest
-	99,  // 212: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestDraft:input_type -> batonai.daemon.v1.SetGitHubPullRequestDraftRequest
-	102, // 213: batonai.daemon.v1.GitHubPullRequestService.CloseGitHubPullRequest:input_type -> batonai.daemon.v1.CloseGitHubPullRequestRequest
-	105, // 214: batonai.daemon.v1.GitHubPullRequestService.ReopenGitHubPullRequest:input_type -> batonai.daemon.v1.ReopenGitHubPullRequestRequest
-	108, // 215: batonai.daemon.v1.GitHubPullRequestService.MergeGitHubPullRequest:input_type -> batonai.daemon.v1.MergeGitHubPullRequestRequest
-	111, // 216: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestAutoMerge:input_type -> batonai.daemon.v1.SetGitHubPullRequestAutoMergeRequest
-	114, // 217: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequestBranch:input_type -> batonai.daemon.v1.UpdateGitHubPullRequestBranchRequest
-	117, // 218: batonai.daemon.v1.GitHubPullRequestService.SubmitGitHubPRReview:input_type -> batonai.daemon.v1.SubmitGitHubPRReviewRequest
-	120, // 219: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPRComment:input_type -> batonai.daemon.v1.CreateGitHubPRCommentRequest
-	123, // 220: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRComment:input_type -> batonai.daemon.v1.UpdateGitHubPRCommentRequest
-	126, // 221: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRComment:input_type -> batonai.daemon.v1.DeleteGitHubPRCommentRequest
-	129, // 222: batonai.daemon.v1.GitHubPullRequestService.ReplyGitHubPRReviewThread:input_type -> batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest
-	132, // 223: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRReviewThreadResolved:input_type -> batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest
-	135, // 224: batonai.daemon.v1.GitHubPullRequestService.RerunGitHubPRChecks:input_type -> batonai.daemon.v1.RerunGitHubPRChecksRequest
-	138, // 225: batonai.daemon.v1.GitHubIssueService.ListGitHubIssues:input_type -> batonai.daemon.v1.ListGitHubIssuesRequest
-	141, // 226: batonai.daemon.v1.GitHubIssueService.GetGitHubIssue:input_type -> batonai.daemon.v1.GetGitHubIssueRequest
-	144, // 227: batonai.daemon.v1.GitHubIssueService.ListGitHubIssueComments:input_type -> batonai.daemon.v1.ListGitHubIssueCommentsRequest
-	147, // 228: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssue:input_type -> batonai.daemon.v1.CreateGitHubIssueRequest
-	150, // 229: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssue:input_type -> batonai.daemon.v1.UpdateGitHubIssueRequest
-	153, // 230: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueLabels:input_type -> batonai.daemon.v1.SetGitHubIssueLabelsRequest
-	156, // 231: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueAssignees:input_type -> batonai.daemon.v1.SetGitHubIssueAssigneesRequest
-	159, // 232: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssueComment:input_type -> batonai.daemon.v1.CreateGitHubIssueCommentRequest
-	162, // 233: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssueComment:input_type -> batonai.daemon.v1.UpdateGitHubIssueCommentRequest
-	165, // 234: batonai.daemon.v1.GitHubIssueService.DeleteGitHubIssueComment:input_type -> batonai.daemon.v1.DeleteGitHubIssueCommentRequest
-	25,  // 235: batonai.daemon.v1.GitHubAuthService.GetGitHubAuthStatus:output_type -> batonai.daemon.v1.GetGitHubAuthStatusResponse
-	28,  // 236: batonai.daemon.v1.GitHubAuthService.StartGitHubLogin:output_type -> batonai.daemon.v1.StartGitHubLoginResponse
-	31,  // 237: batonai.daemon.v1.GitHubAuthService.GetGitHubLoginSession:output_type -> batonai.daemon.v1.GetGitHubLoginSessionResponse
-	34,  // 238: batonai.daemon.v1.GitHubAuthService.CancelGitHubLogin:output_type -> batonai.daemon.v1.CancelGitHubLoginResponse
-	37,  // 239: batonai.daemon.v1.GitHubAuthService.LoginGitHubWithToken:output_type -> batonai.daemon.v1.LoginGitHubWithTokenResponse
-	40,  // 240: batonai.daemon.v1.GitHubAuthService.SwitchGitHubAccount:output_type -> batonai.daemon.v1.SwitchGitHubAccountResponse
-	43,  // 241: batonai.daemon.v1.GitHubAuthService.LogoutGitHub:output_type -> batonai.daemon.v1.LogoutGitHubResponse
-	46,  // 242: batonai.daemon.v1.GitHubAuthService.RefreshGitHubScopes:output_type -> batonai.daemon.v1.RefreshGitHubScopesResponse
-	49,  // 243: batonai.daemon.v1.GitHubRepoService.ResolveLocalGitHubRepo:output_type -> batonai.daemon.v1.ResolveLocalGitHubRepoResponse
-	52,  // 244: batonai.daemon.v1.GitHubRepoService.GetGitHubRepo:output_type -> batonai.daemon.v1.GetGitHubRepoResponse
-	55,  // 245: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoLabels:output_type -> batonai.daemon.v1.ListGitHubRepoLabelsResponse
-	58,  // 246: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMilestones:output_type -> batonai.daemon.v1.ListGitHubRepoMilestonesResponse
-	61,  // 247: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPullRequests:output_type -> batonai.daemon.v1.ListGitHubPullRequestsResponse
-	64,  // 248: batonai.daemon.v1.GitHubPullRequestService.FindGitHubPullRequestByBranch:output_type -> batonai.daemon.v1.FindGitHubPullRequestByBranchResponse
-	67,  // 249: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPullRequest:output_type -> batonai.daemon.v1.GetGitHubPullRequestResponse
-	70,  // 250: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRCommits:output_type -> batonai.daemon.v1.ListGitHubPRCommitsResponse
-	73,  // 251: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRFiles:output_type -> batonai.daemon.v1.ListGitHubPRFilesResponse
-	76,  // 252: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPRDiff:output_type -> batonai.daemon.v1.GetGitHubPRDiffResponse
-	79,  // 253: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRChecks:output_type -> batonai.daemon.v1.ListGitHubPRChecksResponse
-	82,  // 254: batonai.daemon.v1.GitHubPullRequestService.GetGitHubCheckJobLog:output_type -> batonai.daemon.v1.GetGitHubCheckJobLogResponse
-	85,  // 255: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRReviews:output_type -> batonai.daemon.v1.ListGitHubPRReviewsResponse
-	88,  // 256: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRThreads:output_type -> batonai.daemon.v1.ListGitHubPRThreadsResponse
-	91,  // 257: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRComments:output_type -> batonai.daemon.v1.ListGitHubPRCommentsResponse
-	94,  // 258: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPullRequest:output_type -> batonai.daemon.v1.CreateGitHubPullRequestResponse
-	97,  // 259: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequest:output_type -> batonai.daemon.v1.UpdateGitHubPullRequestResponse
-	100, // 260: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestDraft:output_type -> batonai.daemon.v1.SetGitHubPullRequestDraftResponse
-	103, // 261: batonai.daemon.v1.GitHubPullRequestService.CloseGitHubPullRequest:output_type -> batonai.daemon.v1.CloseGitHubPullRequestResponse
-	106, // 262: batonai.daemon.v1.GitHubPullRequestService.ReopenGitHubPullRequest:output_type -> batonai.daemon.v1.ReopenGitHubPullRequestResponse
-	109, // 263: batonai.daemon.v1.GitHubPullRequestService.MergeGitHubPullRequest:output_type -> batonai.daemon.v1.MergeGitHubPullRequestResponse
-	112, // 264: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestAutoMerge:output_type -> batonai.daemon.v1.SetGitHubPullRequestAutoMergeResponse
-	115, // 265: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequestBranch:output_type -> batonai.daemon.v1.UpdateGitHubPullRequestBranchResponse
-	118, // 266: batonai.daemon.v1.GitHubPullRequestService.SubmitGitHubPRReview:output_type -> batonai.daemon.v1.SubmitGitHubPRReviewResponse
-	121, // 267: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPRComment:output_type -> batonai.daemon.v1.CreateGitHubPRCommentResponse
-	124, // 268: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRComment:output_type -> batonai.daemon.v1.UpdateGitHubPRCommentResponse
-	127, // 269: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRComment:output_type -> batonai.daemon.v1.DeleteGitHubPRCommentResponse
-	130, // 270: batonai.daemon.v1.GitHubPullRequestService.ReplyGitHubPRReviewThread:output_type -> batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse
-	133, // 271: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRReviewThreadResolved:output_type -> batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse
-	136, // 272: batonai.daemon.v1.GitHubPullRequestService.RerunGitHubPRChecks:output_type -> batonai.daemon.v1.RerunGitHubPRChecksResponse
-	139, // 273: batonai.daemon.v1.GitHubIssueService.ListGitHubIssues:output_type -> batonai.daemon.v1.ListGitHubIssuesResponse
-	142, // 274: batonai.daemon.v1.GitHubIssueService.GetGitHubIssue:output_type -> batonai.daemon.v1.GetGitHubIssueResponse
-	145, // 275: batonai.daemon.v1.GitHubIssueService.ListGitHubIssueComments:output_type -> batonai.daemon.v1.ListGitHubIssueCommentsResponse
-	148, // 276: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssue:output_type -> batonai.daemon.v1.CreateGitHubIssueResponse
-	151, // 277: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssue:output_type -> batonai.daemon.v1.UpdateGitHubIssueResponse
-	154, // 278: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueLabels:output_type -> batonai.daemon.v1.SetGitHubIssueLabelsResponse
-	157, // 279: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueAssignees:output_type -> batonai.daemon.v1.SetGitHubIssueAssigneesResponse
-	160, // 280: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssueComment:output_type -> batonai.daemon.v1.CreateGitHubIssueCommentResponse
-	163, // 281: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssueComment:output_type -> batonai.daemon.v1.UpdateGitHubIssueCommentResponse
-	166, // 282: batonai.daemon.v1.GitHubIssueService.DeleteGitHubIssueComment:output_type -> batonai.daemon.v1.DeleteGitHubIssueCommentResponse
-	235, // [235:283] is the sub-list for method output_type
-	187, // [187:235] is the sub-list for method input_type
-	187, // [187:187] is the sub-list for extension type_name
-	187, // [187:187] is the sub-list for extension extendee
-	0,   // [0:187] is the sub-list for field type_name
+	221, // 12: batonai.daemon.v1.GitHubPullRequest.merged_at:type_name -> google.protobuf.Timestamp
+	221, // 13: batonai.daemon.v1.GitHubPullRequest.closed_at:type_name -> google.protobuf.Timestamp
+	221, // 14: batonai.daemon.v1.GitHubPullRequest.created_at:type_name -> google.protobuf.Timestamp
+	221, // 15: batonai.daemon.v1.GitHubPullRequest.updated_at:type_name -> google.protobuf.Timestamp
+	4,   // 16: batonai.daemon.v1.GitHubPullRequest.merged_by:type_name -> batonai.daemon.v1.GitHubUser
+	23,  // 17: batonai.daemon.v1.GitHubPullRequest.reaction_groups:type_name -> batonai.daemon.v1.GitHubReactionGroup
+	221, // 18: batonai.daemon.v1.GitHubPRCommit.committed_at:type_name -> google.protobuf.Timestamp
+	221, // 19: batonai.daemon.v1.GitHubCheckRun.started_at:type_name -> google.protobuf.Timestamp
+	221, // 20: batonai.daemon.v1.GitHubCheckRun.completed_at:type_name -> google.protobuf.Timestamp
+	4,   // 21: batonai.daemon.v1.GitHubPRReview.author:type_name -> batonai.daemon.v1.GitHubUser
+	221, // 22: batonai.daemon.v1.GitHubPRReview.submitted_at:type_name -> google.protobuf.Timestamp
+	23,  // 23: batonai.daemon.v1.GitHubPRReview.reaction_groups:type_name -> batonai.daemon.v1.GitHubReactionGroup
+	4,   // 24: batonai.daemon.v1.GitHubPRThreadComment.author:type_name -> batonai.daemon.v1.GitHubUser
+	221, // 25: batonai.daemon.v1.GitHubPRThreadComment.created_at:type_name -> google.protobuf.Timestamp
+	221, // 26: batonai.daemon.v1.GitHubPRThreadComment.updated_at:type_name -> google.protobuf.Timestamp
+	23,  // 27: batonai.daemon.v1.GitHubPRThreadComment.reaction_groups:type_name -> batonai.daemon.v1.GitHubReactionGroup
+	19,  // 28: batonai.daemon.v1.GitHubPRThread.comments:type_name -> batonai.daemon.v1.GitHubPRThreadComment
+	4,   // 29: batonai.daemon.v1.GitHubComment.author:type_name -> batonai.daemon.v1.GitHubUser
+	221, // 30: batonai.daemon.v1.GitHubComment.created_at:type_name -> google.protobuf.Timestamp
+	221, // 31: batonai.daemon.v1.GitHubComment.updated_at:type_name -> google.protobuf.Timestamp
+	23,  // 32: batonai.daemon.v1.GitHubComment.reaction_groups:type_name -> batonai.daemon.v1.GitHubReactionGroup
+	4,   // 33: batonai.daemon.v1.GitHubPRTimelineItem.actor:type_name -> batonai.daemon.v1.GitHubUser
+	221, // 34: batonai.daemon.v1.GitHubPRTimelineItem.created_at:type_name -> google.protobuf.Timestamp
+	5,   // 35: batonai.daemon.v1.GitHubPRTimelineItem.label:type_name -> batonai.daemon.v1.GitHubLabel
+	4,   // 36: batonai.daemon.v1.GitHubPRTimelineItem.target_user:type_name -> batonai.daemon.v1.GitHubUser
+	4,   // 37: batonai.daemon.v1.GitHubIssue.author:type_name -> batonai.daemon.v1.GitHubUser
+	5,   // 38: batonai.daemon.v1.GitHubIssue.labels:type_name -> batonai.daemon.v1.GitHubLabel
+	4,   // 39: batonai.daemon.v1.GitHubIssue.assignees:type_name -> batonai.daemon.v1.GitHubUser
+	6,   // 40: batonai.daemon.v1.GitHubIssue.milestone:type_name -> batonai.daemon.v1.GitHubMilestone
+	221, // 41: batonai.daemon.v1.GitHubIssue.closed_at:type_name -> google.protobuf.Timestamp
+	221, // 42: batonai.daemon.v1.GitHubIssue.created_at:type_name -> google.protobuf.Timestamp
+	221, // 43: batonai.daemon.v1.GitHubIssue.updated_at:type_name -> google.protobuf.Timestamp
+	34,  // 44: batonai.daemon.v1.GetGitHubAuthStatusResponse.data:type_name -> batonai.daemon.v1.GetGitHubAuthStatusData
+	12,  // 45: batonai.daemon.v1.GetGitHubAuthStatusData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
+	37,  // 46: batonai.daemon.v1.StartGitHubLoginResponse.data:type_name -> batonai.daemon.v1.StartGitHubLoginData
+	13,  // 47: batonai.daemon.v1.StartGitHubLoginData.session:type_name -> batonai.daemon.v1.GitHubLoginSession
+	40,  // 48: batonai.daemon.v1.GetGitHubLoginSessionResponse.data:type_name -> batonai.daemon.v1.GetGitHubLoginSessionData
+	13,  // 49: batonai.daemon.v1.GetGitHubLoginSessionData.session:type_name -> batonai.daemon.v1.GitHubLoginSession
+	43,  // 50: batonai.daemon.v1.CancelGitHubLoginResponse.data:type_name -> batonai.daemon.v1.CancelGitHubLoginData
+	46,  // 51: batonai.daemon.v1.LoginGitHubWithTokenResponse.data:type_name -> batonai.daemon.v1.LoginGitHubWithTokenData
+	12,  // 52: batonai.daemon.v1.LoginGitHubWithTokenData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
+	49,  // 53: batonai.daemon.v1.SwitchGitHubAccountResponse.data:type_name -> batonai.daemon.v1.SwitchGitHubAccountData
+	12,  // 54: batonai.daemon.v1.SwitchGitHubAccountData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
+	52,  // 55: batonai.daemon.v1.LogoutGitHubResponse.data:type_name -> batonai.daemon.v1.LogoutGitHubData
+	12,  // 56: batonai.daemon.v1.LogoutGitHubData.auth:type_name -> batonai.daemon.v1.GitHubAuthStatus
+	55,  // 57: batonai.daemon.v1.RefreshGitHubScopesResponse.data:type_name -> batonai.daemon.v1.RefreshGitHubScopesData
+	13,  // 58: batonai.daemon.v1.RefreshGitHubScopesData.session:type_name -> batonai.daemon.v1.GitHubLoginSession
+	58,  // 59: batonai.daemon.v1.ResolveLocalGitHubRepoResponse.data:type_name -> batonai.daemon.v1.ResolveLocalGitHubRepoData
+	10,  // 60: batonai.daemon.v1.ResolveLocalGitHubRepoData.resolution:type_name -> batonai.daemon.v1.LocalGitHubRepoResolution
+	0,   // 61: batonai.daemon.v1.GetGitHubRepoRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	61,  // 62: batonai.daemon.v1.GetGitHubRepoResponse.data:type_name -> batonai.daemon.v1.GetGitHubRepoData
+	8,   // 63: batonai.daemon.v1.GetGitHubRepoData.repo:type_name -> batonai.daemon.v1.GitHubRepo
+	0,   // 64: batonai.daemon.v1.ListGitHubRepoLabelsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 65: batonai.daemon.v1.ListGitHubRepoLabelsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	64,  // 66: batonai.daemon.v1.ListGitHubRepoLabelsResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoLabelsData
+	5,   // 67: batonai.daemon.v1.ListGitHubRepoLabelsData.labels:type_name -> batonai.daemon.v1.GitHubLabel
+	3,   // 68: batonai.daemon.v1.ListGitHubRepoLabelsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 69: batonai.daemon.v1.ListGitHubRepoMilestonesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 70: batonai.daemon.v1.ListGitHubRepoMilestonesRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	67,  // 71: batonai.daemon.v1.ListGitHubRepoMilestonesResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoMilestonesData
+	6,   // 72: batonai.daemon.v1.ListGitHubRepoMilestonesData.milestones:type_name -> batonai.daemon.v1.GitHubMilestone
+	3,   // 73: batonai.daemon.v1.ListGitHubRepoMilestonesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 74: batonai.daemon.v1.GetGitHubRepoFileContentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	70,  // 75: batonai.daemon.v1.GetGitHubRepoFileContentResponse.data:type_name -> batonai.daemon.v1.GetGitHubRepoFileContentData
+	24,  // 76: batonai.daemon.v1.GetGitHubRepoFileContentData.file:type_name -> batonai.daemon.v1.GitHubRepoFileContent
+	0,   // 77: batonai.daemon.v1.ListGitHubRepoBranchesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	73,  // 78: batonai.daemon.v1.ListGitHubRepoBranchesResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoBranchesData
+	27,  // 79: batonai.daemon.v1.ListGitHubRepoBranchesData.branches:type_name -> batonai.daemon.v1.GitHubBranch
+	3,   // 80: batonai.daemon.v1.ListGitHubRepoBranchesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 81: batonai.daemon.v1.ListGitHubRepoReviewersRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	76,  // 82: batonai.daemon.v1.ListGitHubRepoReviewersResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoReviewersData
+	28,  // 83: batonai.daemon.v1.ListGitHubRepoReviewersData.candidates:type_name -> batonai.daemon.v1.GitHubReviewerCandidate
+	3,   // 84: batonai.daemon.v1.ListGitHubRepoReviewersData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 85: batonai.daemon.v1.ListGitHubRepoMentionablesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	79,  // 86: batonai.daemon.v1.ListGitHubRepoMentionablesResponse.data:type_name -> batonai.daemon.v1.ListGitHubRepoMentionablesData
+	4,   // 87: batonai.daemon.v1.ListGitHubRepoMentionablesData.users:type_name -> batonai.daemon.v1.GitHubUser
+	3,   // 88: batonai.daemon.v1.ListGitHubRepoMentionablesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 89: batonai.daemon.v1.SearchGitHubRepoReferencesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	82,  // 90: batonai.daemon.v1.SearchGitHubRepoReferencesResponse.data:type_name -> batonai.daemon.v1.SearchGitHubRepoReferencesData
+	29,  // 91: batonai.daemon.v1.SearchGitHubRepoReferencesData.candidates:type_name -> batonai.daemon.v1.GitHubReferenceCandidate
+	3,   // 92: batonai.daemon.v1.SearchGitHubRepoReferencesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 93: batonai.daemon.v1.ListGitHubPullRequestsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 94: batonai.daemon.v1.ListGitHubPullRequestsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	85,  // 95: batonai.daemon.v1.ListGitHubPullRequestsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPullRequestsData
+	14,  // 96: batonai.daemon.v1.ListGitHubPullRequestsData.pull_requests:type_name -> batonai.daemon.v1.GitHubPullRequest
+	3,   // 97: batonai.daemon.v1.ListGitHubPullRequestsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 98: batonai.daemon.v1.SearchGitHubPullRequestsRequest.repos:type_name -> batonai.daemon.v1.GitHubRepoRef
+	88,  // 99: batonai.daemon.v1.SearchGitHubPullRequestsResponse.data:type_name -> batonai.daemon.v1.SearchGitHubPullRequestsData
+	14,  // 100: batonai.daemon.v1.SearchGitHubPullRequestsData.pull_requests:type_name -> batonai.daemon.v1.GitHubPullRequest
+	3,   // 101: batonai.daemon.v1.SearchGitHubPullRequestsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 102: batonai.daemon.v1.FindGitHubPullRequestByBranchRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	91,  // 103: batonai.daemon.v1.FindGitHubPullRequestByBranchResponse.data:type_name -> batonai.daemon.v1.FindGitHubPullRequestByBranchData
+	14,  // 104: batonai.daemon.v1.FindGitHubPullRequestByBranchData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 105: batonai.daemon.v1.GetGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	94,  // 106: batonai.daemon.v1.GetGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.GetGitHubPullRequestData
+	14,  // 107: batonai.daemon.v1.GetGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 108: batonai.daemon.v1.ListGitHubPRCommitsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 109: batonai.daemon.v1.ListGitHubPRCommitsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	97,  // 110: batonai.daemon.v1.ListGitHubPRCommitsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRCommitsData
+	15,  // 111: batonai.daemon.v1.ListGitHubPRCommitsData.commits:type_name -> batonai.daemon.v1.GitHubPRCommit
+	3,   // 112: batonai.daemon.v1.ListGitHubPRCommitsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 113: batonai.daemon.v1.ListGitHubPRFilesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 114: batonai.daemon.v1.ListGitHubPRFilesRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	100, // 115: batonai.daemon.v1.ListGitHubPRFilesResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRFilesData
+	16,  // 116: batonai.daemon.v1.ListGitHubPRFilesData.files:type_name -> batonai.daemon.v1.GitHubPRFile
+	3,   // 117: batonai.daemon.v1.ListGitHubPRFilesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 118: batonai.daemon.v1.GetGitHubPRDiffRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	103, // 119: batonai.daemon.v1.GetGitHubPRDiffResponse.data:type_name -> batonai.daemon.v1.GetGitHubPRDiffData
+	0,   // 120: batonai.daemon.v1.ListGitHubPRChecksRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	106, // 121: batonai.daemon.v1.ListGitHubPRChecksResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRChecksData
+	17,  // 122: batonai.daemon.v1.ListGitHubPRChecksData.checks:type_name -> batonai.daemon.v1.GitHubCheckRun
+	0,   // 123: batonai.daemon.v1.GetGitHubCheckJobLogRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	109, // 124: batonai.daemon.v1.GetGitHubCheckJobLogResponse.data:type_name -> batonai.daemon.v1.GetGitHubCheckJobLogData
+	0,   // 125: batonai.daemon.v1.ListGitHubPRReviewsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 126: batonai.daemon.v1.ListGitHubPRReviewsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	112, // 127: batonai.daemon.v1.ListGitHubPRReviewsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRReviewsData
+	18,  // 128: batonai.daemon.v1.ListGitHubPRReviewsData.reviews:type_name -> batonai.daemon.v1.GitHubPRReview
+	3,   // 129: batonai.daemon.v1.ListGitHubPRReviewsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 130: batonai.daemon.v1.ListGitHubPRThreadsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	115, // 131: batonai.daemon.v1.ListGitHubPRThreadsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRThreadsData
+	20,  // 132: batonai.daemon.v1.ListGitHubPRThreadsData.threads:type_name -> batonai.daemon.v1.GitHubPRThread
+	3,   // 133: batonai.daemon.v1.ListGitHubPRThreadsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 134: batonai.daemon.v1.ListGitHubPRCommentsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 135: batonai.daemon.v1.ListGitHubPRCommentsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	118, // 136: batonai.daemon.v1.ListGitHubPRCommentsResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRCommentsData
+	21,  // 137: batonai.daemon.v1.ListGitHubPRCommentsData.comments:type_name -> batonai.daemon.v1.GitHubComment
+	3,   // 138: batonai.daemon.v1.ListGitHubPRCommentsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 139: batonai.daemon.v1.CreateGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	121, // 140: batonai.daemon.v1.CreateGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.CreateGitHubPullRequestData
+	14,  // 141: batonai.daemon.v1.CreateGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 142: batonai.daemon.v1.UpdateGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	1,   // 143: batonai.daemon.v1.UpdateGitHubPullRequestRequest.labels:type_name -> batonai.daemon.v1.GitHubStringList
+	1,   // 144: batonai.daemon.v1.UpdateGitHubPullRequestRequest.assignees:type_name -> batonai.daemon.v1.GitHubStringList
+	1,   // 145: batonai.daemon.v1.UpdateGitHubPullRequestRequest.reviewers:type_name -> batonai.daemon.v1.GitHubStringList
+	124, // 146: batonai.daemon.v1.UpdateGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPullRequestData
+	14,  // 147: batonai.daemon.v1.UpdateGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 148: batonai.daemon.v1.SetGitHubPullRequestDraftRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	127, // 149: batonai.daemon.v1.SetGitHubPullRequestDraftResponse.data:type_name -> batonai.daemon.v1.SetGitHubPullRequestDraftData
+	14,  // 150: batonai.daemon.v1.SetGitHubPullRequestDraftData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 151: batonai.daemon.v1.CloseGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	130, // 152: batonai.daemon.v1.CloseGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.CloseGitHubPullRequestData
+	14,  // 153: batonai.daemon.v1.CloseGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 154: batonai.daemon.v1.ReopenGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	133, // 155: batonai.daemon.v1.ReopenGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.ReopenGitHubPullRequestData
+	14,  // 156: batonai.daemon.v1.ReopenGitHubPullRequestData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 157: batonai.daemon.v1.MergeGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	136, // 158: batonai.daemon.v1.MergeGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.MergeGitHubPullRequestData
+	0,   // 159: batonai.daemon.v1.SetGitHubPullRequestAutoMergeRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	139, // 160: batonai.daemon.v1.SetGitHubPullRequestAutoMergeResponse.data:type_name -> batonai.daemon.v1.SetGitHubPullRequestAutoMergeData
+	14,  // 161: batonai.daemon.v1.SetGitHubPullRequestAutoMergeData.pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 162: batonai.daemon.v1.UpdateGitHubPullRequestBranchRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	142, // 163: batonai.daemon.v1.UpdateGitHubPullRequestBranchResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPullRequestBranchData
+	0,   // 164: batonai.daemon.v1.SubmitGitHubPRReviewRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	22,  // 165: batonai.daemon.v1.SubmitGitHubPRReviewRequest.comments:type_name -> batonai.daemon.v1.GitHubReviewDraftComment
+	145, // 166: batonai.daemon.v1.SubmitGitHubPRReviewResponse.data:type_name -> batonai.daemon.v1.SubmitGitHubPRReviewData
+	18,  // 167: batonai.daemon.v1.SubmitGitHubPRReviewData.review:type_name -> batonai.daemon.v1.GitHubPRReview
+	0,   // 168: batonai.daemon.v1.CreateGitHubPRCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	148, // 169: batonai.daemon.v1.CreateGitHubPRCommentResponse.data:type_name -> batonai.daemon.v1.CreateGitHubPRCommentData
+	21,  // 170: batonai.daemon.v1.CreateGitHubPRCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
+	0,   // 171: batonai.daemon.v1.UpdateGitHubPRCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	151, // 172: batonai.daemon.v1.UpdateGitHubPRCommentResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPRCommentData
+	21,  // 173: batonai.daemon.v1.UpdateGitHubPRCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
+	0,   // 174: batonai.daemon.v1.DeleteGitHubPRCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	154, // 175: batonai.daemon.v1.DeleteGitHubPRCommentResponse.data:type_name -> batonai.daemon.v1.DeleteGitHubPRCommentData
+	0,   // 176: batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	157, // 177: batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse.data:type_name -> batonai.daemon.v1.ReplyGitHubPRReviewThreadData
+	19,  // 178: batonai.daemon.v1.ReplyGitHubPRReviewThreadData.comment:type_name -> batonai.daemon.v1.GitHubPRThreadComment
+	0,   // 179: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	160, // 180: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse.data:type_name -> batonai.daemon.v1.SetGitHubPRReviewThreadResolvedData
+	20,  // 181: batonai.daemon.v1.SetGitHubPRReviewThreadResolvedData.thread:type_name -> batonai.daemon.v1.GitHubPRThread
+	0,   // 182: batonai.daemon.v1.RerunGitHubPRChecksRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	163, // 183: batonai.daemon.v1.RerunGitHubPRChecksResponse.data:type_name -> batonai.daemon.v1.RerunGitHubPRChecksData
+	0,   // 184: batonai.daemon.v1.ListGitHubPRViewedFilesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	166, // 185: batonai.daemon.v1.ListGitHubPRViewedFilesResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRViewedFilesData
+	25,  // 186: batonai.daemon.v1.ListGitHubPRViewedFilesData.files:type_name -> batonai.daemon.v1.GitHubPRFileViewedState
+	3,   // 187: batonai.daemon.v1.ListGitHubPRViewedFilesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 188: batonai.daemon.v1.SetGitHubPRFilesViewedRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	26,  // 189: batonai.daemon.v1.SetGitHubPRFilesViewedRequest.updates:type_name -> batonai.daemon.v1.GitHubPRFileViewedUpdate
+	169, // 190: batonai.daemon.v1.SetGitHubPRFilesViewedResponse.data:type_name -> batonai.daemon.v1.SetGitHubPRFilesViewedData
+	25,  // 191: batonai.daemon.v1.SetGitHubPRFilesViewedData.files:type_name -> batonai.daemon.v1.GitHubPRFileViewedState
+	0,   // 192: batonai.daemon.v1.UpdateGitHubPRReviewCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	172, // 193: batonai.daemon.v1.UpdateGitHubPRReviewCommentResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubPRReviewCommentData
+	19,  // 194: batonai.daemon.v1.UpdateGitHubPRReviewCommentData.comment:type_name -> batonai.daemon.v1.GitHubPRThreadComment
+	0,   // 195: batonai.daemon.v1.DeleteGitHubPRReviewCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	175, // 196: batonai.daemon.v1.DeleteGitHubPRReviewCommentResponse.data:type_name -> batonai.daemon.v1.DeleteGitHubPRReviewCommentData
+	0,   // 197: batonai.daemon.v1.ListGitHubPRTimelineRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	178, // 198: batonai.daemon.v1.ListGitHubPRTimelineResponse.data:type_name -> batonai.daemon.v1.ListGitHubPRTimelineData
+	30,  // 199: batonai.daemon.v1.ListGitHubPRTimelineData.items:type_name -> batonai.daemon.v1.GitHubPRTimelineItem
+	3,   // 200: batonai.daemon.v1.ListGitHubPRTimelineData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 201: batonai.daemon.v1.AddGitHubReactionRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	181, // 202: batonai.daemon.v1.AddGitHubReactionResponse.data:type_name -> batonai.daemon.v1.AddGitHubReactionData
+	23,  // 203: batonai.daemon.v1.AddGitHubReactionData.group:type_name -> batonai.daemon.v1.GitHubReactionGroup
+	0,   // 204: batonai.daemon.v1.RemoveGitHubReactionRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	184, // 205: batonai.daemon.v1.RemoveGitHubReactionResponse.data:type_name -> batonai.daemon.v1.RemoveGitHubReactionData
+	23,  // 206: batonai.daemon.v1.RemoveGitHubReactionData.group:type_name -> batonai.daemon.v1.GitHubReactionGroup
+	0,   // 207: batonai.daemon.v1.DeleteGitHubPRBranchRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	187, // 208: batonai.daemon.v1.DeleteGitHubPRBranchResponse.data:type_name -> batonai.daemon.v1.DeleteGitHubPRBranchData
+	0,   // 209: batonai.daemon.v1.RevertGitHubPullRequestRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	190, // 210: batonai.daemon.v1.RevertGitHubPullRequestResponse.data:type_name -> batonai.daemon.v1.RevertGitHubPullRequestData
+	14,  // 211: batonai.daemon.v1.RevertGitHubPullRequestData.revert_pull_request:type_name -> batonai.daemon.v1.GitHubPullRequest
+	0,   // 212: batonai.daemon.v1.ListGitHubIssuesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 213: batonai.daemon.v1.ListGitHubIssuesRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	193, // 214: batonai.daemon.v1.ListGitHubIssuesResponse.data:type_name -> batonai.daemon.v1.ListGitHubIssuesData
+	31,  // 215: batonai.daemon.v1.ListGitHubIssuesData.issues:type_name -> batonai.daemon.v1.GitHubIssue
+	3,   // 216: batonai.daemon.v1.ListGitHubIssuesData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 217: batonai.daemon.v1.GetGitHubIssueRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	196, // 218: batonai.daemon.v1.GetGitHubIssueResponse.data:type_name -> batonai.daemon.v1.GetGitHubIssueData
+	31,  // 219: batonai.daemon.v1.GetGitHubIssueData.issue:type_name -> batonai.daemon.v1.GitHubIssue
+	0,   // 220: batonai.daemon.v1.ListGitHubIssueCommentsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	2,   // 221: batonai.daemon.v1.ListGitHubIssueCommentsRequest.page:type_name -> batonai.daemon.v1.GitHubPageInput
+	199, // 222: batonai.daemon.v1.ListGitHubIssueCommentsResponse.data:type_name -> batonai.daemon.v1.ListGitHubIssueCommentsData
+	21,  // 223: batonai.daemon.v1.ListGitHubIssueCommentsData.comments:type_name -> batonai.daemon.v1.GitHubComment
+	3,   // 224: batonai.daemon.v1.ListGitHubIssueCommentsData.page_info:type_name -> batonai.daemon.v1.GitHubPageInfo
+	0,   // 225: batonai.daemon.v1.CreateGitHubIssueRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	202, // 226: batonai.daemon.v1.CreateGitHubIssueResponse.data:type_name -> batonai.daemon.v1.CreateGitHubIssueData
+	31,  // 227: batonai.daemon.v1.CreateGitHubIssueData.issue:type_name -> batonai.daemon.v1.GitHubIssue
+	0,   // 228: batonai.daemon.v1.UpdateGitHubIssueRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	1,   // 229: batonai.daemon.v1.UpdateGitHubIssueRequest.labels:type_name -> batonai.daemon.v1.GitHubStringList
+	1,   // 230: batonai.daemon.v1.UpdateGitHubIssueRequest.assignees:type_name -> batonai.daemon.v1.GitHubStringList
+	205, // 231: batonai.daemon.v1.UpdateGitHubIssueResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubIssueData
+	31,  // 232: batonai.daemon.v1.UpdateGitHubIssueData.issue:type_name -> batonai.daemon.v1.GitHubIssue
+	0,   // 233: batonai.daemon.v1.SetGitHubIssueLabelsRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	208, // 234: batonai.daemon.v1.SetGitHubIssueLabelsResponse.data:type_name -> batonai.daemon.v1.SetGitHubIssueLabelsData
+	5,   // 235: batonai.daemon.v1.SetGitHubIssueLabelsData.labels:type_name -> batonai.daemon.v1.GitHubLabel
+	0,   // 236: batonai.daemon.v1.SetGitHubIssueAssigneesRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	211, // 237: batonai.daemon.v1.SetGitHubIssueAssigneesResponse.data:type_name -> batonai.daemon.v1.SetGitHubIssueAssigneesData
+	4,   // 238: batonai.daemon.v1.SetGitHubIssueAssigneesData.assignees:type_name -> batonai.daemon.v1.GitHubUser
+	0,   // 239: batonai.daemon.v1.CreateGitHubIssueCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	214, // 240: batonai.daemon.v1.CreateGitHubIssueCommentResponse.data:type_name -> batonai.daemon.v1.CreateGitHubIssueCommentData
+	21,  // 241: batonai.daemon.v1.CreateGitHubIssueCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
+	0,   // 242: batonai.daemon.v1.UpdateGitHubIssueCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	217, // 243: batonai.daemon.v1.UpdateGitHubIssueCommentResponse.data:type_name -> batonai.daemon.v1.UpdateGitHubIssueCommentData
+	21,  // 244: batonai.daemon.v1.UpdateGitHubIssueCommentData.comment:type_name -> batonai.daemon.v1.GitHubComment
+	0,   // 245: batonai.daemon.v1.DeleteGitHubIssueCommentRequest.repo:type_name -> batonai.daemon.v1.GitHubRepoRef
+	220, // 246: batonai.daemon.v1.DeleteGitHubIssueCommentResponse.data:type_name -> batonai.daemon.v1.DeleteGitHubIssueCommentData
+	32,  // 247: batonai.daemon.v1.GitHubAuthService.GetGitHubAuthStatus:input_type -> batonai.daemon.v1.GetGitHubAuthStatusRequest
+	35,  // 248: batonai.daemon.v1.GitHubAuthService.StartGitHubLogin:input_type -> batonai.daemon.v1.StartGitHubLoginRequest
+	38,  // 249: batonai.daemon.v1.GitHubAuthService.GetGitHubLoginSession:input_type -> batonai.daemon.v1.GetGitHubLoginSessionRequest
+	41,  // 250: batonai.daemon.v1.GitHubAuthService.CancelGitHubLogin:input_type -> batonai.daemon.v1.CancelGitHubLoginRequest
+	44,  // 251: batonai.daemon.v1.GitHubAuthService.LoginGitHubWithToken:input_type -> batonai.daemon.v1.LoginGitHubWithTokenRequest
+	47,  // 252: batonai.daemon.v1.GitHubAuthService.SwitchGitHubAccount:input_type -> batonai.daemon.v1.SwitchGitHubAccountRequest
+	50,  // 253: batonai.daemon.v1.GitHubAuthService.LogoutGitHub:input_type -> batonai.daemon.v1.LogoutGitHubRequest
+	53,  // 254: batonai.daemon.v1.GitHubAuthService.RefreshGitHubScopes:input_type -> batonai.daemon.v1.RefreshGitHubScopesRequest
+	56,  // 255: batonai.daemon.v1.GitHubRepoService.ResolveLocalGitHubRepo:input_type -> batonai.daemon.v1.ResolveLocalGitHubRepoRequest
+	59,  // 256: batonai.daemon.v1.GitHubRepoService.GetGitHubRepo:input_type -> batonai.daemon.v1.GetGitHubRepoRequest
+	62,  // 257: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoLabels:input_type -> batonai.daemon.v1.ListGitHubRepoLabelsRequest
+	65,  // 258: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMilestones:input_type -> batonai.daemon.v1.ListGitHubRepoMilestonesRequest
+	68,  // 259: batonai.daemon.v1.GitHubRepoService.GetGitHubRepoFileContent:input_type -> batonai.daemon.v1.GetGitHubRepoFileContentRequest
+	71,  // 260: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoBranches:input_type -> batonai.daemon.v1.ListGitHubRepoBranchesRequest
+	74,  // 261: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoReviewers:input_type -> batonai.daemon.v1.ListGitHubRepoReviewersRequest
+	77,  // 262: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMentionables:input_type -> batonai.daemon.v1.ListGitHubRepoMentionablesRequest
+	80,  // 263: batonai.daemon.v1.GitHubRepoService.SearchGitHubRepoReferences:input_type -> batonai.daemon.v1.SearchGitHubRepoReferencesRequest
+	83,  // 264: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPullRequests:input_type -> batonai.daemon.v1.ListGitHubPullRequestsRequest
+	86,  // 265: batonai.daemon.v1.GitHubPullRequestService.SearchGitHubPullRequests:input_type -> batonai.daemon.v1.SearchGitHubPullRequestsRequest
+	89,  // 266: batonai.daemon.v1.GitHubPullRequestService.FindGitHubPullRequestByBranch:input_type -> batonai.daemon.v1.FindGitHubPullRequestByBranchRequest
+	92,  // 267: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPullRequest:input_type -> batonai.daemon.v1.GetGitHubPullRequestRequest
+	95,  // 268: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRCommits:input_type -> batonai.daemon.v1.ListGitHubPRCommitsRequest
+	98,  // 269: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRFiles:input_type -> batonai.daemon.v1.ListGitHubPRFilesRequest
+	101, // 270: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPRDiff:input_type -> batonai.daemon.v1.GetGitHubPRDiffRequest
+	104, // 271: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRChecks:input_type -> batonai.daemon.v1.ListGitHubPRChecksRequest
+	107, // 272: batonai.daemon.v1.GitHubPullRequestService.GetGitHubCheckJobLog:input_type -> batonai.daemon.v1.GetGitHubCheckJobLogRequest
+	110, // 273: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRReviews:input_type -> batonai.daemon.v1.ListGitHubPRReviewsRequest
+	113, // 274: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRThreads:input_type -> batonai.daemon.v1.ListGitHubPRThreadsRequest
+	116, // 275: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRComments:input_type -> batonai.daemon.v1.ListGitHubPRCommentsRequest
+	164, // 276: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRViewedFiles:input_type -> batonai.daemon.v1.ListGitHubPRViewedFilesRequest
+	176, // 277: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRTimeline:input_type -> batonai.daemon.v1.ListGitHubPRTimelineRequest
+	119, // 278: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPullRequest:input_type -> batonai.daemon.v1.CreateGitHubPullRequestRequest
+	122, // 279: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequest:input_type -> batonai.daemon.v1.UpdateGitHubPullRequestRequest
+	125, // 280: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestDraft:input_type -> batonai.daemon.v1.SetGitHubPullRequestDraftRequest
+	128, // 281: batonai.daemon.v1.GitHubPullRequestService.CloseGitHubPullRequest:input_type -> batonai.daemon.v1.CloseGitHubPullRequestRequest
+	131, // 282: batonai.daemon.v1.GitHubPullRequestService.ReopenGitHubPullRequest:input_type -> batonai.daemon.v1.ReopenGitHubPullRequestRequest
+	134, // 283: batonai.daemon.v1.GitHubPullRequestService.MergeGitHubPullRequest:input_type -> batonai.daemon.v1.MergeGitHubPullRequestRequest
+	137, // 284: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestAutoMerge:input_type -> batonai.daemon.v1.SetGitHubPullRequestAutoMergeRequest
+	140, // 285: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequestBranch:input_type -> batonai.daemon.v1.UpdateGitHubPullRequestBranchRequest
+	143, // 286: batonai.daemon.v1.GitHubPullRequestService.SubmitGitHubPRReview:input_type -> batonai.daemon.v1.SubmitGitHubPRReviewRequest
+	146, // 287: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPRComment:input_type -> batonai.daemon.v1.CreateGitHubPRCommentRequest
+	149, // 288: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRComment:input_type -> batonai.daemon.v1.UpdateGitHubPRCommentRequest
+	152, // 289: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRComment:input_type -> batonai.daemon.v1.DeleteGitHubPRCommentRequest
+	155, // 290: batonai.daemon.v1.GitHubPullRequestService.ReplyGitHubPRReviewThread:input_type -> batonai.daemon.v1.ReplyGitHubPRReviewThreadRequest
+	158, // 291: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRReviewThreadResolved:input_type -> batonai.daemon.v1.SetGitHubPRReviewThreadResolvedRequest
+	170, // 292: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRReviewComment:input_type -> batonai.daemon.v1.UpdateGitHubPRReviewCommentRequest
+	173, // 293: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRReviewComment:input_type -> batonai.daemon.v1.DeleteGitHubPRReviewCommentRequest
+	167, // 294: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRFilesViewed:input_type -> batonai.daemon.v1.SetGitHubPRFilesViewedRequest
+	179, // 295: batonai.daemon.v1.GitHubPullRequestService.AddGitHubReaction:input_type -> batonai.daemon.v1.AddGitHubReactionRequest
+	182, // 296: batonai.daemon.v1.GitHubPullRequestService.RemoveGitHubReaction:input_type -> batonai.daemon.v1.RemoveGitHubReactionRequest
+	185, // 297: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRBranch:input_type -> batonai.daemon.v1.DeleteGitHubPRBranchRequest
+	188, // 298: batonai.daemon.v1.GitHubPullRequestService.RevertGitHubPullRequest:input_type -> batonai.daemon.v1.RevertGitHubPullRequestRequest
+	161, // 299: batonai.daemon.v1.GitHubPullRequestService.RerunGitHubPRChecks:input_type -> batonai.daemon.v1.RerunGitHubPRChecksRequest
+	191, // 300: batonai.daemon.v1.GitHubIssueService.ListGitHubIssues:input_type -> batonai.daemon.v1.ListGitHubIssuesRequest
+	194, // 301: batonai.daemon.v1.GitHubIssueService.GetGitHubIssue:input_type -> batonai.daemon.v1.GetGitHubIssueRequest
+	197, // 302: batonai.daemon.v1.GitHubIssueService.ListGitHubIssueComments:input_type -> batonai.daemon.v1.ListGitHubIssueCommentsRequest
+	200, // 303: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssue:input_type -> batonai.daemon.v1.CreateGitHubIssueRequest
+	203, // 304: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssue:input_type -> batonai.daemon.v1.UpdateGitHubIssueRequest
+	206, // 305: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueLabels:input_type -> batonai.daemon.v1.SetGitHubIssueLabelsRequest
+	209, // 306: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueAssignees:input_type -> batonai.daemon.v1.SetGitHubIssueAssigneesRequest
+	212, // 307: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssueComment:input_type -> batonai.daemon.v1.CreateGitHubIssueCommentRequest
+	215, // 308: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssueComment:input_type -> batonai.daemon.v1.UpdateGitHubIssueCommentRequest
+	218, // 309: batonai.daemon.v1.GitHubIssueService.DeleteGitHubIssueComment:input_type -> batonai.daemon.v1.DeleteGitHubIssueCommentRequest
+	33,  // 310: batonai.daemon.v1.GitHubAuthService.GetGitHubAuthStatus:output_type -> batonai.daemon.v1.GetGitHubAuthStatusResponse
+	36,  // 311: batonai.daemon.v1.GitHubAuthService.StartGitHubLogin:output_type -> batonai.daemon.v1.StartGitHubLoginResponse
+	39,  // 312: batonai.daemon.v1.GitHubAuthService.GetGitHubLoginSession:output_type -> batonai.daemon.v1.GetGitHubLoginSessionResponse
+	42,  // 313: batonai.daemon.v1.GitHubAuthService.CancelGitHubLogin:output_type -> batonai.daemon.v1.CancelGitHubLoginResponse
+	45,  // 314: batonai.daemon.v1.GitHubAuthService.LoginGitHubWithToken:output_type -> batonai.daemon.v1.LoginGitHubWithTokenResponse
+	48,  // 315: batonai.daemon.v1.GitHubAuthService.SwitchGitHubAccount:output_type -> batonai.daemon.v1.SwitchGitHubAccountResponse
+	51,  // 316: batonai.daemon.v1.GitHubAuthService.LogoutGitHub:output_type -> batonai.daemon.v1.LogoutGitHubResponse
+	54,  // 317: batonai.daemon.v1.GitHubAuthService.RefreshGitHubScopes:output_type -> batonai.daemon.v1.RefreshGitHubScopesResponse
+	57,  // 318: batonai.daemon.v1.GitHubRepoService.ResolveLocalGitHubRepo:output_type -> batonai.daemon.v1.ResolveLocalGitHubRepoResponse
+	60,  // 319: batonai.daemon.v1.GitHubRepoService.GetGitHubRepo:output_type -> batonai.daemon.v1.GetGitHubRepoResponse
+	63,  // 320: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoLabels:output_type -> batonai.daemon.v1.ListGitHubRepoLabelsResponse
+	66,  // 321: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMilestones:output_type -> batonai.daemon.v1.ListGitHubRepoMilestonesResponse
+	69,  // 322: batonai.daemon.v1.GitHubRepoService.GetGitHubRepoFileContent:output_type -> batonai.daemon.v1.GetGitHubRepoFileContentResponse
+	72,  // 323: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoBranches:output_type -> batonai.daemon.v1.ListGitHubRepoBranchesResponse
+	75,  // 324: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoReviewers:output_type -> batonai.daemon.v1.ListGitHubRepoReviewersResponse
+	78,  // 325: batonai.daemon.v1.GitHubRepoService.ListGitHubRepoMentionables:output_type -> batonai.daemon.v1.ListGitHubRepoMentionablesResponse
+	81,  // 326: batonai.daemon.v1.GitHubRepoService.SearchGitHubRepoReferences:output_type -> batonai.daemon.v1.SearchGitHubRepoReferencesResponse
+	84,  // 327: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPullRequests:output_type -> batonai.daemon.v1.ListGitHubPullRequestsResponse
+	87,  // 328: batonai.daemon.v1.GitHubPullRequestService.SearchGitHubPullRequests:output_type -> batonai.daemon.v1.SearchGitHubPullRequestsResponse
+	90,  // 329: batonai.daemon.v1.GitHubPullRequestService.FindGitHubPullRequestByBranch:output_type -> batonai.daemon.v1.FindGitHubPullRequestByBranchResponse
+	93,  // 330: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPullRequest:output_type -> batonai.daemon.v1.GetGitHubPullRequestResponse
+	96,  // 331: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRCommits:output_type -> batonai.daemon.v1.ListGitHubPRCommitsResponse
+	99,  // 332: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRFiles:output_type -> batonai.daemon.v1.ListGitHubPRFilesResponse
+	102, // 333: batonai.daemon.v1.GitHubPullRequestService.GetGitHubPRDiff:output_type -> batonai.daemon.v1.GetGitHubPRDiffResponse
+	105, // 334: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRChecks:output_type -> batonai.daemon.v1.ListGitHubPRChecksResponse
+	108, // 335: batonai.daemon.v1.GitHubPullRequestService.GetGitHubCheckJobLog:output_type -> batonai.daemon.v1.GetGitHubCheckJobLogResponse
+	111, // 336: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRReviews:output_type -> batonai.daemon.v1.ListGitHubPRReviewsResponse
+	114, // 337: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRThreads:output_type -> batonai.daemon.v1.ListGitHubPRThreadsResponse
+	117, // 338: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRComments:output_type -> batonai.daemon.v1.ListGitHubPRCommentsResponse
+	165, // 339: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRViewedFiles:output_type -> batonai.daemon.v1.ListGitHubPRViewedFilesResponse
+	177, // 340: batonai.daemon.v1.GitHubPullRequestService.ListGitHubPRTimeline:output_type -> batonai.daemon.v1.ListGitHubPRTimelineResponse
+	120, // 341: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPullRequest:output_type -> batonai.daemon.v1.CreateGitHubPullRequestResponse
+	123, // 342: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequest:output_type -> batonai.daemon.v1.UpdateGitHubPullRequestResponse
+	126, // 343: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestDraft:output_type -> batonai.daemon.v1.SetGitHubPullRequestDraftResponse
+	129, // 344: batonai.daemon.v1.GitHubPullRequestService.CloseGitHubPullRequest:output_type -> batonai.daemon.v1.CloseGitHubPullRequestResponse
+	132, // 345: batonai.daemon.v1.GitHubPullRequestService.ReopenGitHubPullRequest:output_type -> batonai.daemon.v1.ReopenGitHubPullRequestResponse
+	135, // 346: batonai.daemon.v1.GitHubPullRequestService.MergeGitHubPullRequest:output_type -> batonai.daemon.v1.MergeGitHubPullRequestResponse
+	138, // 347: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPullRequestAutoMerge:output_type -> batonai.daemon.v1.SetGitHubPullRequestAutoMergeResponse
+	141, // 348: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPullRequestBranch:output_type -> batonai.daemon.v1.UpdateGitHubPullRequestBranchResponse
+	144, // 349: batonai.daemon.v1.GitHubPullRequestService.SubmitGitHubPRReview:output_type -> batonai.daemon.v1.SubmitGitHubPRReviewResponse
+	147, // 350: batonai.daemon.v1.GitHubPullRequestService.CreateGitHubPRComment:output_type -> batonai.daemon.v1.CreateGitHubPRCommentResponse
+	150, // 351: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRComment:output_type -> batonai.daemon.v1.UpdateGitHubPRCommentResponse
+	153, // 352: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRComment:output_type -> batonai.daemon.v1.DeleteGitHubPRCommentResponse
+	156, // 353: batonai.daemon.v1.GitHubPullRequestService.ReplyGitHubPRReviewThread:output_type -> batonai.daemon.v1.ReplyGitHubPRReviewThreadResponse
+	159, // 354: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRReviewThreadResolved:output_type -> batonai.daemon.v1.SetGitHubPRReviewThreadResolvedResponse
+	171, // 355: batonai.daemon.v1.GitHubPullRequestService.UpdateGitHubPRReviewComment:output_type -> batonai.daemon.v1.UpdateGitHubPRReviewCommentResponse
+	174, // 356: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRReviewComment:output_type -> batonai.daemon.v1.DeleteGitHubPRReviewCommentResponse
+	168, // 357: batonai.daemon.v1.GitHubPullRequestService.SetGitHubPRFilesViewed:output_type -> batonai.daemon.v1.SetGitHubPRFilesViewedResponse
+	180, // 358: batonai.daemon.v1.GitHubPullRequestService.AddGitHubReaction:output_type -> batonai.daemon.v1.AddGitHubReactionResponse
+	183, // 359: batonai.daemon.v1.GitHubPullRequestService.RemoveGitHubReaction:output_type -> batonai.daemon.v1.RemoveGitHubReactionResponse
+	186, // 360: batonai.daemon.v1.GitHubPullRequestService.DeleteGitHubPRBranch:output_type -> batonai.daemon.v1.DeleteGitHubPRBranchResponse
+	189, // 361: batonai.daemon.v1.GitHubPullRequestService.RevertGitHubPullRequest:output_type -> batonai.daemon.v1.RevertGitHubPullRequestResponse
+	162, // 362: batonai.daemon.v1.GitHubPullRequestService.RerunGitHubPRChecks:output_type -> batonai.daemon.v1.RerunGitHubPRChecksResponse
+	192, // 363: batonai.daemon.v1.GitHubIssueService.ListGitHubIssues:output_type -> batonai.daemon.v1.ListGitHubIssuesResponse
+	195, // 364: batonai.daemon.v1.GitHubIssueService.GetGitHubIssue:output_type -> batonai.daemon.v1.GetGitHubIssueResponse
+	198, // 365: batonai.daemon.v1.GitHubIssueService.ListGitHubIssueComments:output_type -> batonai.daemon.v1.ListGitHubIssueCommentsResponse
+	201, // 366: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssue:output_type -> batonai.daemon.v1.CreateGitHubIssueResponse
+	204, // 367: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssue:output_type -> batonai.daemon.v1.UpdateGitHubIssueResponse
+	207, // 368: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueLabels:output_type -> batonai.daemon.v1.SetGitHubIssueLabelsResponse
+	210, // 369: batonai.daemon.v1.GitHubIssueService.SetGitHubIssueAssignees:output_type -> batonai.daemon.v1.SetGitHubIssueAssigneesResponse
+	213, // 370: batonai.daemon.v1.GitHubIssueService.CreateGitHubIssueComment:output_type -> batonai.daemon.v1.CreateGitHubIssueCommentResponse
+	216, // 371: batonai.daemon.v1.GitHubIssueService.UpdateGitHubIssueComment:output_type -> batonai.daemon.v1.UpdateGitHubIssueCommentResponse
+	219, // 372: batonai.daemon.v1.GitHubIssueService.DeleteGitHubIssueComment:output_type -> batonai.daemon.v1.DeleteGitHubIssueCommentResponse
+	310, // [310:373] is the sub-list for method output_type
+	247, // [247:310] is the sub-list for method input_type
+	247, // [247:247] is the sub-list for extension type_name
+	247, // [247:247] is the sub-list for extension extendee
+	0,   // [0:247] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_github_proto_init() }
@@ -12504,17 +16732,17 @@ func file_batonai_daemon_v1_github_proto_init() {
 	if File_batonai_daemon_v1_github_proto != nil {
 		return
 	}
-	file_batonai_daemon_v1_github_proto_msgTypes[93].OneofWrappers = []any{}
-	file_batonai_daemon_v1_github_proto_msgTypes[96].OneofWrappers = []any{}
-	file_batonai_daemon_v1_github_proto_msgTypes[147].OneofWrappers = []any{}
-	file_batonai_daemon_v1_github_proto_msgTypes[150].OneofWrappers = []any{}
+	file_batonai_daemon_v1_github_proto_msgTypes[119].OneofWrappers = []any{}
+	file_batonai_daemon_v1_github_proto_msgTypes[122].OneofWrappers = []any{}
+	file_batonai_daemon_v1_github_proto_msgTypes[200].OneofWrappers = []any{}
+	file_batonai_daemon_v1_github_proto_msgTypes[203].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_github_proto_rawDesc), len(file_batonai_daemon_v1_github_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   168,
+			NumMessages:   221,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

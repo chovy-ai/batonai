@@ -14,12 +14,14 @@ import {
   ListGitHubPRFilesDataSchema,
   ListGitHubPRReviewsDataSchema,
   ListGitHubPRThreadsDataSchema,
+  ListGitHubPRViewedFilesDataSchema,
   ListGitHubPullRequestsDataSchema,
   MergeGitHubPullRequestDataSchema,
   ReopenGitHubPullRequestDataSchema,
   ReplyGitHubPRReviewThreadDataSchema,
   RerunGitHubPRChecksDataSchema,
   SetGitHubIssueLabelsDataSchema,
+  SetGitHubPRFilesViewedDataSchema,
   SetGitHubPRReviewThreadResolvedDataSchema,
   SetGitHubPullRequestAutoMergeDataSchema,
   SetGitHubPullRequestDraftDataSchema,
@@ -257,6 +259,16 @@ it('covers every pull-request read and write RPC method', async () => {
         },
       }),
     ),
+    listGitHubPRViewedFiles: vi.fn(async () =>
+      create(ListGitHubPRViewedFilesDataSchema, {
+        files: [{ path: 'src/a.ts', viewedState: 'viewed' }],
+      }),
+    ),
+    setGitHubPRFilesViewed: vi.fn(async () =>
+      create(SetGitHubPRFilesViewedDataSchema, {
+        files: [{ path: 'src/a.ts', viewedState: 'viewed' }],
+      }),
+    ),
   };
   const issueClient = {
     setGitHubIssueLabels: vi.fn(async () =>
@@ -315,6 +327,10 @@ it('covers every pull-request read and write RPC method', async () => {
     await service.deleteComment(repo, 89);
     expect((await service.replyToReviewThread(ref, 'PRRT_1', 'Fixed')).id).toBe(78);
     expect((await service.setReviewThreadResolved(repo, 'PRRT_1', true)).isResolved).toBe(true);
+    expect((await service.listViewedFiles(ref)).files[0]?.viewedState).toBe('viewed');
+    expect((await service.setFilesViewed(ref, [{ path: 'src/a.ts', viewed: true }]))[0]?.path).toBe(
+      'src/a.ts',
+    );
 
     expect(createClient).toHaveBeenCalledWith(GitHubPullRequestService);
     expect(createClient).toHaveBeenCalledWith(GitHubIssueService);

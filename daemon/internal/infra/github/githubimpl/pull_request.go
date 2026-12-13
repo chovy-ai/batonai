@@ -14,10 +14,19 @@ import (
 )
 
 // ListPullRequests lists pull requests in a repository with optional branch and status filters.
+// Uses GraphQL for rich listing rows (review status, checks rollup, mergeability, optional stats)
+// and falls back to REST only for legacy page-number > 1 or non-GraphQL sort keys.
 func (s *Service) ListPullRequests(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, filter *github.ListPRFilter) (github.PullRequestPage, error) {
 	if filter == nil {
 		filter = &github.ListPRFilter{}
 	}
+	if canUseGraphQLPRList(filter) {
+		return s.listPullRequestsGraphQL(ctx, ref, acct, filter)
+	}
+	return s.listPullRequestsREST(ctx, ref, acct, filter)
+}
+
+func (s *Service) listPullRequestsREST(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, filter *github.ListPRFilter) (github.PullRequestPage, error) {
 	q := url.Values{}
 	curPage := applyPageQuery(q, filter.Page)
 	if st := strings.TrimSpace(filter.Status); st != "" {
@@ -129,7 +138,15 @@ func (s *Service) GetPRDiff(ctx context.Context, ref github.RepoRef, acct github
 }
 
 // ListPRChecks aggregates both Check Runs and legacy Commit Statuses for a pull request head commit.
+// When a pull request number is provided, it uses GraphQL to populate workflow_run_id and is_required.
 func (s *Service) ListPRChecks(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, headSHA string) (github.PRChecksSummary, error) {
+	if number > 0 {
+		return s.listPRChecksGraphQL(ctx, ref, acct, number)
+	}
+	return s.listPRChecksREST(ctx, ref, acct, number, headSHA)
+}
+
+func (s *Service) listPRChecksREST(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, headSHA string) (github.PRChecksSummary, error) {
 	sha := strings.TrimSpace(headSHA)
 	if sha == "" {
 		var pr restPullRequest
@@ -313,37 +330,27 @@ func (s *Service) UpdatePullRequest(ctx context.Context, ref github.RepoRef, acc
 	if patch.BaseBranch != nil {
 		body["base"] = *patch.BaseBranch
 	}
-	var raw restPullRequest
 	if len(body) > 0 {
-		if _, err := s.doREST(ctx, ref.Host, acct, http.MethodPatch, repoPath(ref, fmt.Sprintf("/pulls/%d", number)), nil, body, acceptJSON, &raw); err != nil {
+		if _, err := s.doREST(ctx, ref.Host, acct, http.MethodPatch, repoPath(ref, fmt.Sprintf("/pulls/%d", number)), nil, body, acceptJSON, nil); err != nil {
 			return github.PullRequest{}, err
 		}
 	}
-	extraMutated := false
 	if patch.Labels != nil {
 		if _, err := s.SetIssueLabels(ctx, ref, acct, number, *patch.Labels); err != nil {
 			return github.PullRequest{}, err
 		}
-		extraMutated = true
 	}
 	if patch.Assignees != nil {
 		if _, err := s.SetIssueAssignees(ctx, ref, acct, number, *patch.Assignees); err != nil {
 			return github.PullRequest{}, err
 		}
-		extraMutated = true
 	}
 	if patch.Reviewers != nil {
 		if err := s.requestPRReviewers(ctx, ref, acct, number, *patch.Reviewers); err != nil {
 			return github.PullRequest{}, err
 		}
-		extraMutated = true
 	}
-	if len(body) == 0 || extraMutated {
-		if _, err := s.doREST(ctx, ref.Host, acct, http.MethodGet, repoPath(ref, fmt.Sprintf("/pulls/%d", number)), nil, nil, acceptJSON, &raw); err != nil {
-			return github.PullRequest{}, err
-		}
-	}
-	return mapRESTPullRequest(normalizeHost(ref.Host), ref.Owner, ref.Repo, &raw), nil
+	return s.GetPullRequest(ctx, ref, acct, number)
 }
 
 // ClosePullRequest closes an open pull request without merging.
@@ -357,11 +364,10 @@ func (s *Service) ReopenPullRequest(ctx context.Context, ref github.RepoRef, acc
 }
 
 func (s *Service) setPRState(ctx context.Context, ref github.RepoRef, acct github.AccountSelector, number int, state string) (github.PullRequest, error) {
-	var raw restPullRequest
-	if _, err := s.doREST(ctx, ref.Host, acct, http.MethodPatch, repoPath(ref, fmt.Sprintf("/pulls/%d", number)), nil, map[string]any{"state": state}, acceptJSON, &raw); err != nil {
+	if _, err := s.doREST(ctx, ref.Host, acct, http.MethodPatch, repoPath(ref, fmt.Sprintf("/pulls/%d", number)), nil, map[string]any{"state": state}, acceptJSON, nil); err != nil {
 		return github.PullRequest{}, err
 	}
-	return mapRESTPullRequest(normalizeHost(ref.Host), ref.Owner, ref.Repo, &raw), nil
+	return s.GetPullRequest(ctx, ref, acct, number)
 }
 
 // MergePullRequest merges a pull request and optionally deletes its head branch in the repository.
@@ -429,25 +435,39 @@ func (s *Service) SubmitPRReview(ctx context.Context, ref github.RepoRef, acct g
 		body["commit_id"] = input.CommitSHA
 	}
 	if len(input.Comments) > 0 {
-		comments := make([]map[string]any, 0, len(input.Comments))
-		for _, c := range input.Comments {
-			item := map[string]any{
-				"path": c.Path,
-				"line": c.Line,
-				"body": c.Body,
-			}
-			if c.Side != "" {
-				item["side"] = strings.ToUpper(c.Side)
-			}
-			comments = append(comments, item)
-		}
-		body["comments"] = comments
+		body["comments"] = buildReviewDraftComments(input.Comments)
 	}
 	var raw restPRReview
 	if _, err := s.doREST(ctx, ref.Host, acct, http.MethodPost, repoPath(ref, fmt.Sprintf("/pulls/%d/reviews", number)), nil, body, acceptJSON, &raw); err != nil {
 		return github.PRReview{}, err
 	}
 	return mapRESTReview(&raw), nil
+}
+
+func buildReviewDraftComments(drafts []github.ReviewDraftComment) []map[string]any {
+	comments := make([]map[string]any, 0, len(drafts))
+	for _, c := range drafts {
+		item := map[string]any{
+			"path": c.Path,
+			"line": c.Line,
+			"body": c.Body,
+		}
+		if c.Side != "" {
+			item["side"] = strings.ToUpper(c.Side)
+		}
+		if c.StartLine > 0 {
+			item["start_line"] = c.StartLine
+			startSide := c.StartSide
+			if startSide == "" {
+				startSide = c.Side
+			}
+			if startSide != "" {
+				item["start_side"] = strings.ToUpper(startSide)
+			}
+		}
+		comments = append(comments, item)
+	}
+	return comments
 }
 
 // CreatePRComment creates a timeline conversation comment on a pull request.

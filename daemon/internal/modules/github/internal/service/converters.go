@@ -80,18 +80,50 @@ func pageInfoToProto(p contract.PageInfo) *v1.GitHubPageInfo {
 	}
 }
 
-func userToProto(u contract.User) *v1.GitHubUser {
+func userToProto(u *contract.User) *v1.GitHubUser {
+	if u == nil {
+		return nil
+	}
 	return &v1.GitHubUser{
 		Login:     u.Login,
 		AvatarUrl: u.AvatarURL,
 		HtmlUrl:   u.HTMLURL,
+		Name:      u.Name,
+		UserType:  u.Type,
 	}
+}
+
+func userPtrToProto(u *contract.User) *v1.GitHubUser {
+	if u == nil || u.Login == "" {
+		return nil
+	}
+	return userToProto(u)
+}
+
+func reactionGroupToProto(g contract.ReactionGroup) *v1.GitHubReactionGroup {
+	return &v1.GitHubReactionGroup{
+		Content:          string(g.Content),
+		TotalCount:       clampInt32(g.TotalCount),
+		ViewerHasReacted: g.ViewerHasReacted,
+		SampleLogins:     g.SampleLogins,
+	}
+}
+
+func reactionGroupsToProto(groups []contract.ReactionGroup) []*v1.GitHubReactionGroup {
+	if len(groups) == 0 {
+		return nil
+	}
+	out := make([]*v1.GitHubReactionGroup, 0, len(groups))
+	for _, g := range groups {
+		out = append(out, reactionGroupToProto(g))
+	}
+	return out
 }
 
 func usersToProto(users []contract.User) []*v1.GitHubUser {
 	out := make([]*v1.GitHubUser, 0, len(users))
-	for _, u := range users {
-		out = append(out, userToProto(u))
+	for i := range users {
+		out = append(out, userToProto(&users[i]))
 	}
 	return out
 }
@@ -162,15 +194,20 @@ func loginSessionToProto(s *contract.LoginSession) *v1.GitHubLoginSession {
 
 func repoToProto(r *contract.Repo) *v1.GitHubRepo {
 	return &v1.GitHubRepo{
-		Host:          r.Host,
-		Owner:         r.Owner,
-		Repo:          r.Name,
-		FullName:      r.FullName,
-		NativeRef:     r.NativeRef,
-		DefaultBranch: r.DefaultBranch,
-		IsPrivate:     r.IsPrivate,
-		IsArchived:    r.IsArchived,
-		HtmlUrl:       r.HTMLURL,
+		Host:               r.Host,
+		Owner:              r.Owner,
+		Repo:               r.Name,
+		FullName:           r.FullName,
+		NativeRef:          r.NativeRef,
+		DefaultBranch:      r.DefaultBranch,
+		IsPrivate:          r.IsPrivate,
+		IsArchived:         r.IsArchived,
+		HtmlUrl:            r.HTMLURL,
+		MergeCommitAllowed: r.MergeCommitAllowed,
+		SquashMergeAllowed: r.SquashMergeAllowed,
+		RebaseMergeAllowed: r.RebaseMergeAllowed,
+		AutoMergeAllowed:   r.AutoMergeAllowed,
+		ViewerPermission:   r.ViewerPermission,
 		Permissions: &v1.GitHubRepoPermissions{
 			Admin:    r.Permissions.Admin,
 			Maintain: r.Permissions.Maintain,
@@ -194,7 +231,7 @@ func pullRequestToProto(pr *contract.PullRequest) *v1.GitHubPullRequest {
 		HtmlUrl:               pr.HTMLURL,
 		Title:                 pr.Title,
 		Body:                  pr.Body,
-		Author:                userToProto(pr.Author),
+		Author:                userToProto(&pr.Author),
 		Status:                string(pr.Status),
 		IsDraft:               pr.IsDraft,
 		BaseBranch:            pr.BaseBranch,
@@ -217,18 +254,29 @@ func pullRequestToProto(pr *contract.PullRequest) *v1.GitHubPullRequest {
 		ClosedAt:              timestampPtrOrNil(pr.ClosedAt),
 		CreatedAt:             timestampOrNil(pr.CreatedAt),
 		UpdatedAt:             timestampOrNil(pr.UpdatedAt),
+		ViewerCanUpdate:       pr.ViewerCanUpdate,
+		ViewerDidAuthor:       pr.ViewerDidAuthor,
+		ViewerCanUpdateBranch: pr.ViewerCanUpdateBranch,
+		BehindBy:              clampInt32(pr.BehindBy),
+		HeadBranchDeletable:   pr.HeadBranchDeletable,
+		IsCrossRepository:     pr.IsCrossRepository,
+		HeadRepoOwner:         pr.HeadRepoOwner,
+		MergedBy:              userPtrToProto(pr.MergedBy),
+		ReactionGroups:        reactionGroupsToProto(pr.ReactionGroups),
 	}
 }
 
 func commentToProto(c *contract.Comment) *v1.GitHubComment {
 	return &v1.GitHubComment{
-		Id:        c.ID,
-		NativeRef: c.NativeRef,
-		Author:    userToProto(c.Author),
-		Body:      c.Body,
-		HtmlUrl:   c.HTMLURL,
-		CreatedAt: timestampOrNil(c.CreatedAt),
-		UpdatedAt: timestampOrNil(c.UpdatedAt),
+		Id:             c.ID,
+		NativeRef:      c.NativeRef,
+		Author:         userToProto(&c.Author),
+		Body:           c.Body,
+		HtmlUrl:        c.HTMLURL,
+		CreatedAt:      timestampOrNil(c.CreatedAt),
+		UpdatedAt:      timestampOrNil(c.UpdatedAt),
+		IsMinimized:    c.IsMinimized,
+		ReactionGroups: reactionGroupsToProto(c.ReactionGroups),
 	}
 }
 
@@ -242,26 +290,30 @@ func commentsToProto(comments []contract.Comment) []*v1.GitHubComment {
 
 func prReviewToProto(r *contract.PRReview) *v1.GitHubPRReview {
 	return &v1.GitHubPRReview{
-		NativeRef:   r.NativeRef,
-		Id:          r.ID,
-		Author:      userToProto(r.Author),
-		Decision:    string(r.Decision),
-		Body:        r.Body,
-		CommitSha:   r.CommitSHA,
-		HtmlUrl:     r.HTMLURL,
-		SubmittedAt: timestampPtrOrNil(r.SubmittedAt),
+		NativeRef:      r.NativeRef,
+		Id:             r.ID,
+		Author:         userToProto(&r.Author),
+		Decision:       string(r.Decision),
+		Body:           r.Body,
+		CommitSha:      r.CommitSHA,
+		HtmlUrl:        r.HTMLURL,
+		SubmittedAt:    timestampPtrOrNil(r.SubmittedAt),
+		IsMinimized:    r.IsMinimized,
+		ReactionGroups: reactionGroupsToProto(r.ReactionGroups),
 	}
 }
 
 func prThreadCommentToProto(c *contract.PRThreadComment) *v1.GitHubPRThreadComment {
 	return &v1.GitHubPRThreadComment{
-		NativeRef: c.NativeRef,
-		Id:        c.ID,
-		Author:    userToProto(c.Author),
-		Body:      c.Body,
-		HtmlUrl:   c.HTMLURL,
-		CreatedAt: timestampOrNil(c.CreatedAt),
-		UpdatedAt: timestampOrNil(c.UpdatedAt),
+		NativeRef:      c.NativeRef,
+		Id:             c.ID,
+		Author:         userToProto(&c.Author),
+		Body:           c.Body,
+		HtmlUrl:        c.HTMLURL,
+		CreatedAt:      timestampOrNil(c.CreatedAt),
+		UpdatedAt:      timestampOrNil(c.UpdatedAt),
+		IsMinimized:    c.IsMinimized,
+		ReactionGroups: reactionGroupsToProto(c.ReactionGroups),
 	}
 }
 
@@ -271,14 +323,53 @@ func prThreadToProto(t *contract.PRThread) *v1.GitHubPRThread {
 		comments = append(comments, prThreadCommentToProto(&t.Comments[i]))
 	}
 	return &v1.GitHubPRThread{
-		NativeRef:  t.NativeRef,
-		Path:       t.Path,
-		Line:       clampInt32(t.Line),
-		Side:       t.Side,
-		IsResolved: t.IsResolved,
-		IsOutdated: t.IsOutdated,
-		Comments:   comments,
+		NativeRef:         t.NativeRef,
+		Path:              t.Path,
+		Line:              clampInt32(t.Line),
+		Side:              t.Side,
+		IsResolved:        t.IsResolved,
+		IsOutdated:        t.IsOutdated,
+		Comments:          comments,
+		OriginalLine:      clampInt32(t.OriginalLine),
+		StartLine:         clampInt32(t.StartLine),
+		StartSide:         t.StartSide,
+		OriginalStartLine: clampInt32(t.OriginalStartLine),
+		DiffHunk:          t.DiffHunk,
+		CommitId:          t.CommitID,
 	}
+}
+
+func viewedStatesToProto(files []contract.PRFileViewedState) []*v1.GitHubPRFileViewedState {
+	out := make([]*v1.GitHubPRFileViewedState, 0, len(files))
+	for _, f := range files {
+		out = append(out, &v1.GitHubPRFileViewedState{
+			Path:        f.Path,
+			ViewedState: string(f.ViewedState),
+		})
+	}
+	return out
+}
+
+func timelineItemToProto(item *contract.PRTimelineItem) *v1.GitHubPRTimelineItem {
+	out := &v1.GitHubPRTimelineItem{
+		NativeRef:        item.NativeRef,
+		Kind:             item.Kind,
+		Actor:            userToProto(&item.Actor),
+		CreatedAt:        timestampOrNil(item.CreatedAt),
+		PreviousTitle:    item.PreviousTitle,
+		CurrentTitle:     item.CurrentTitle,
+		BeforeSha:        item.BeforeSHA,
+		AfterSha:         item.AfterSHA,
+		PreviousBase:     item.PreviousBase,
+		CurrentBase:      item.CurrentBase,
+		TargetUser:       userPtrToProto(item.TargetUser),
+		DismissalMessage: item.DismissalMessage,
+		ReviewNativeRef:  item.ReviewNativeRef,
+	}
+	if item.Label != nil {
+		out.Label = labelToProto(*item.Label)
+	}
+	return out
 }
 
 func issueToProto(issue *contract.GitHubIssue) *v1.GitHubIssue {
@@ -291,7 +382,7 @@ func issueToProto(issue *contract.GitHubIssue) *v1.GitHubIssue {
 		HtmlUrl:      issue.HTMLURL,
 		Title:        issue.Title,
 		Body:         issue.Body,
-		Author:       userToProto(issue.Author),
+		Author:       userToProto(&issue.Author),
 		Status:       string(issue.Status),
 		StatusReason: string(issue.StatusReason),
 		Labels:       labelsToProto(issue.Labels),
