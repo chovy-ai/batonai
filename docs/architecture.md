@@ -14,6 +14,7 @@
 - Electron 开发模式、生产 `app://` 页面与 DMG 内的应用均已实测接通 daemon。
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
 - **第一期只做 daemon，不开发 server**（2026-11-19）。daemon 是本机后端，负责执行 agent 和保存本地数据。对渲染进程来说它就是服务端，分为 `app`、`biz`、`platform`、`infra` 四层，见 9.3；面向 agent 的验证能力见 9.7；迁移步骤见[搭建计划](build-plan.md)的阶段 12。
+- **方向调整：agent 改到云端 sandbox 执行**（2026-12-13）。server 成为唯一可信的数据源和决策中心，sandbox 只执行命令、上报事实；技术栈为 nginx + Hertz + Kitex，第一期是 Hertz gateway 加一个后端服务的单体。见 [server 设计](server-design.md)，尚未实现。
 - **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见[搭建计划](build-plan.md)的阶段 8。
 - **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
@@ -163,7 +164,7 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 
 ### 3.1 返回体（2026-11-20 确认）
 
-适用于 daemon（`batonai.daemon.v1`）和 server（`batonai.server.v1`）的所有 Connect 方法。devtools 的 `LabService` 是我们自己包的管理工具接口，不套这层；`batonctl call` 转发的是 daemon 的业务接口，拿到的就是下面的返回体。
+适用于 daemon（`batonai.daemon.v1`）和 server（`batonai.server.v1`）的所有 Connect 方法。云端 server（[server 设计](server-design.md)）的每个公开接口同样返回这个结构，key 用下划线；后端服务之间的 Kitex 调用不包这层，业务错误用 `BizStatusError` 表达（server 设计 §9.2）。devtools 的 `LabService` 是我们自己包的管理工具接口，不套这层；`batonctl call` 转发的是 daemon 的业务接口，拿到的就是下面的返回体。
 
 **结构**
 
@@ -295,7 +296,7 @@ message ReorderQueueResponse {
 
 - 每个 `code` 对应一个 `reason`（小写下划线，“对象_情况”，仓库内唯一）。`reason` 是 `code` 的可读名字，出现在码表和日志里，不出现在返回体里。
 - 模块返回错误时照常用 `%w` 包装。需要记下现场数据时用 `ErrQueueChanged.With("expected_revision", "6", "current_revision", "7")`，它同时记下调用处的文件和行号。
-- 接入层在一处（daemon 是 `shared/rpc/errmap`，server 是 `rpc` 的拦截器）从错误链里取出 `code`。没有定义业务状态码的错误，用通用段的“内部错误”码。
+- 接入层在一处（daemon 是 `shared/rpc/errmap`；云端 server 是 gateway 的 `hertzsuite`，见 [server 设计](server-design.md) §9.3，现有 `rpc` 拦截器属于待替换的骨架）从错误链里取出 `code`。没有定义业务状态码的错误，用通用段的“内部错误”码。
 - 不分类别。前端只判断 `code` 是否为 `0`，daemon 内部也不需要类别：有业务状态码的失败记 `Warn`，内部错误记 `Error`。
 
 **码表**
@@ -1921,7 +1922,7 @@ packages/ui/src/
 
 #### 9.3.1 定位
 
-- **第一期只做 daemon，不开发 server**。server 保持现有骨架（见 9.4）。
+- **第一期只做 daemon，不开发 server**。server 保持现有骨架（见 9.4）。2026-12-13 起方向调整：agent 改为在云端 sandbox 执行，业务逐步迁到 server，见 [server 设计](server-design.md)。
 - **daemon 是本机后端**：负责执行 agent 和保存本地数据，通过 Connect 和 WebSocket 向渲染进程提供接口和推送（见 4.3）。
 - **对渲染进程来说，daemon 就是服务端**，按常规服务端的架构设计。
 - **第一期只支持 macOS**（2026-11-19）：只在 macOS 上设计、实现和测试，不要求 Windows、Linux 能编译；涉及平台差异的地方以后支持其他平台时再定。
@@ -4957,6 +4958,8 @@ MCP 服务名为 `batonai_delegation`，工具为 `delegation_targets`、`delega
 
 ### 9.4 server 的设计（第一版）
 
+> 2026-12-13 起，server 的设计以 [server 设计](server-design.md) 为准：agent 改为在云端 sandbox 执行，server 是唯一的数据源和决策中心，技术栈为 nginx + Hertz + Kitex。本节下面的内容是第一版骨架的现状和 2026-11-18 的旧方向，实现新设计时替换。
+
 - 结构和 daemon 相同：模块有 `config`、`info`、`rpc`（实现 `ServerService`）、`httpserver`。
 - 参数：`--listen`，默认 `:8080`。
 - 第一版只实现 `GetInfo`，不连数据库，没有账号体系。
@@ -5487,6 +5490,28 @@ GitHub 与 Pull Request（2026-12-12，PR 评审页面移植）：
   - `im_turn_delivery.phase`：`pending`、`streaming`、`settled`。
 - **实时推送主题与事件名**（`infra/stream`）：
   - `im`：`im_bot.updated`、`im_bot.deleted`、`im_bot.status_updated`、`im_binding.updated`
+
+**2026-12-13 的补充（server）**
+
+详细设计见 [server-design.md](./server-design.md) §14：
+
+| 意思                                 | 统一的词                                    | 不再用的说法                      |
+| ------------------------------------ | ------------------------------------------- | --------------------------------- |
+| 唯一的对外入口服务（Hertz）          | gateway                                     | API server、BFF、网关服务         |
+| 证书、分流、防护这一层               | nginx 层                                    | 反向代理层、接入层                |
+| 认证后的调用方身份                   | `principal`                                 | `identity`、`caller`、`user_info` |
+| 调用方的种类                         | `principal.kind`：`user`、`host`、`service` | —                                 |
+| 只存在于一个进程的内存里             | 进程内                                      | 本地（指这个意思时）              |
+| 部署在客户自己的机器或机房           | 私有化部署                                  | 本地部署                          |
+| 用户自己的电脑（相对于云端 sandbox） | 本机                                        | 本地（指这个意思时）              |
+| 一个后端进程和它在 `server/internal/` 下的目录 | 后端服务                          | 服务（单独用、有歧义时）          |
+| IDL 里定义、注册到进程里的一组 Kitex 方法 | Kitex 服务                             | 服务（单独用、有歧义时）          |
+| gateway 里所有接口共用的能力         | 公共能力                                    | 平台能力                          |
+| 带 `google.api.http` 注解、经 gateway 暴露的方法 | 公开接口                        | 公开 API、外部接口                |
+| `*_internal.proto` 里只给其他服务调用的方法 | 内部接口                             | 内部 RPC（指这个意思时）          |
+| 和业务无关的框架接入代码（`server/internal/framework`） | framework                | platform、rpc（指这个意思时）     |
+
+“本地”有歧义，在设计和代码里都不单独使用。
 
 ### 9.9 agent 对话的前端（2026-11-21 确认）
 
@@ -6979,3 +7004,10 @@ $BATONAI_SANDBOX_HOME/
 | 2026-11-23 | 子 session（9.3.27）：父子关系在 `platform/agentrun` 闭环，`session` 加 `kind`（`main`、`subagent`、`delegation`）、`parent_session_id`、`parent_item_id`，删掉没用到的 `source_session_id`、`source_turn_id`；`subagent` 只指 provider 自己开的子 agent，改成只读的子 session，owner 沿用父 session（推翻 9.8“只带 `parent_item_id`”）；`delegation` 是 BatonAI 的跨 provider 调用，子任务有自己的对话和队列，`conversation` 加 `parent_conversation_id`；上层直接调 agentrun；只有异步，子任务第一轮结束就算完成，权限复制父 session，只有一层；agentrun 派出时往父 session 插 `delegation` 条目，子任务结束时写它的 `item.completed`，对话模块据此提交唤醒消息（`message.kind = delegation`，结果放在 `Context`）；父对话只显示子任务卡片，委派工具的调用行不显示；停止照 T3 Code，随父对话停下的不唤醒；先做委派（阶段 20），再做 subagent（阶段 21） | 用户逐条确认；参考 T3 Code `322f6544df` 的 `delegate_task`、子任务表、停止和唤醒的实现                                                                                                                                                                                                                |
 | 2026-11-26 | IM 机器人接入（9.3.28、`docs/im-daemon-design.md`）：拆为 `infra/im`（前缀 `210`，常驻长连接与扫码轮询 `Runner` + 按 bot 传入的 `BotSink`）与 `modules/im`（前缀 `211`，业务编排与 6 张 `im_*` 表：`im_bot`/`im_binding`/`im_inbound_dedup`/`im_pending_message`/`im_turn_delivery`/`im_interaction_msg`）；一期只接入飞书并绑定到 `modules/agent` 智能体（同智能体同平台最多启用 1 个 Bot），**同时支持飞书扫码一键创建 `PersonalAgent`（RFC 8628）与手动填自建应用 AppID/Secret**；不做白名单限制，由智能体自身 `permission_mode` 守门；借鉴 `chovy-multica` 采用 `binding_key`（单聊/普通群=`chat_id`，群话题=`chat_id:thread_id`）、按 `message_id` 两阶段认领去重与按 `turn_id` 隔离出站卡片（防桌面端追问误刷飞书群）；`infra/credential` 补齐 `Seal`/`Open`（AES-256-GCM）保护凭据                                                                 | 保持 IM 机器人专注清晰，不与通用连接器混做；主动出站长连接适配本机无公网场景；扫码 + 自建应用兼顾零配置体验与企业自定义；借鉴 `chovy-multica` 规避群聊会话断裂、崩溃丢消息与多轮串卡片问题；用户确认不做白名单限制、双模式接入并一期只接飞书                                                          |
 | 2026-12-13 | 沙箱（9.11）：新的顶层 Go 模块 `sandboxes/`，支持多种 kind（第一种 `agent`）；沙箱通用协议加 kind 自己的协议，用 proto 管理；沙箱 → server 与 server → 沙箱都走 Connect（server 经厂商 URL 调用，请求即可唤醒），WSS 只传流式内容；agent 沙箱在云端扮演 Electron 主进程，拉起并看护不改动的 daemon，把 daemon 反向代理给 server；Claude Code、Codex 在沙箱里登录，登录态由 provider 保管、跟着沙箱走，daemon 只转发登录流程，智能体 HOME 用软链接继承凭据；委派子任务和定时维护算不空闲，agent 后台任务有空闲等待时间（默认 30 分钟）；厂商选 Agent37 + E2B（海外）；server 一侧另行设计                                                                                                                                                                                                                                                                  | 沙箱休眠时 WSS 不可用，指令必须能经普通请求下发并唤醒沙箱；daemon 不改动，云端和本机共用一套 daemon；登录态归 provider，避免 server 和 daemon 持有用户凭据                                                                                                                                            |
+| 2026-12-13 | 方向调整：agent 改到云端 sandbox 执行。server 是唯一可信的数据源和决策中心，sandbox 只执行命令、上报事实；后端会拆成多个独立服务 | 用户确认；参考 dokod 的 server 与 sandbox 分工 |
+| 2026-12-13 | server 技术栈为 nginx 层 + Hertz gateway + Kitex：IDL 统一用 proto，Kitex 走 gRPC 协议；gateway 只认证，授权在拥有数据的服务；负载均衡在 Kitex 调用方，实例列表来自 k8s headless Service，不引入注册中心（[server-design.md](server-design.md)） | 服务之间要治理能力，选 Kitex；Hertz 和 Kitex 同属 CloudWeGo，中间件写法和链路追踪是一套；全部服务在一个 k8s 集群里，不需要注册中心 |
+| 2026-12-13 | 跨服务编排放在拥有这个操作的服务里；第一期是单体（Hertz gateway + 一个后端服务）；单仓库、单 Go module（`server/`），每个服务一个 `cmd`；不提供本机开发环境，`deploy/` 只放 k8s 部署；开发和自测方式暂不考虑 | 用户确认；先单体，边界稳定后再拆；多 module 在单仓库里收益不大 |
+| 2026-12-13 | 页面需要几个领域的数据时，按“组合是谁的业务概念”决定由谁组装（[server-design.md](server-design.md) 5.3）；框架接入集中在 `server/internal/framework`（`principal`、`hertzsuite`、`kitexsuite`），所有后端进程共用 | 用户确认；不一律交给后端服务；`rpc` 这个名字容易被理解成内部接口 |
+| 2026-12-13 | server 的数据库用 PostgreSQL；事务只在 `data` 层的仓储方法里，跨模块的写入按顺序各自提交，不由调用方传入事务（不沿用 daemon 由 `biz` 控制事务的做法）；账号自建（[server-design.md](server-design.md) 6.5、9.1） | 用户确认；多副本、多服务下跨模块事务不可行，改靠每一步按 ID 幂等 |
+| 2026-12-13 | server 的后端服务只有 handler 和 consumer 两种入口，一个入口包只对接一个模块；跨模块的操作写在 `flow`，只涉及一个模块的不经过；分层规则由 `goarch` 的 `GO-SRV-*` 强制（[server-design.md](server-design.md) 6.2、13.2） | 用户确认；队列消息和定时任务也要触发编排，不能放在 Kitex handler 里；单 module 下隔离靠检查 |
+| 2026-12-13 | 公开接口由服务 proto 上的 `google.api.http` 声明、gateway 转发代码生成，对外 JSON 用下划线；Kitex 服务按领域定义，拆分时原服务保留模块的 `contract`、实现换成远程适配器；编排沿用 dokod 的写法；入口把 Principal 的字段作为参数传给模块，由模块授权，服务之间调用由 `kitexsuite.Client` 生成 `kind=service` 的 Principal（[server-design.md](server-design.md) S20–S23） | 用户确认；子代理评审发现原文“flow 换成 Kitex 适配器”违反检查规则、模块拿不到 Principal，按推荐修正 |
