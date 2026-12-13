@@ -4,7 +4,6 @@ import type { Answer, Interaction } from '../common/session-types';
 import type { ProviderModel } from '../provider-data/provider-data.interface';
 
 export interface DelegationOwner {
-  readonly kind: 'agentconversation' | 'agent';
   readonly id: string;
   readonly agentId?: string;
 }
@@ -33,6 +32,9 @@ export interface DelegationTask {
   readonly title: string;
   readonly status: DelegationStatus;
   readonly rounds: number;
+  readonly depth?: number;
+  readonly rootSessionId?: string;
+  readonly runningChildren?: number;
   readonly interaction?: Interaction;
   readonly question?: {
     readonly route: 'parent' | 'user';
@@ -74,7 +76,7 @@ export interface IDelegationDataService extends BrandedService {
     taskId: string,
     interactionId: string,
     status: 'approved' | 'declined',
-    scope: 'once' | 'session' | 'parent_session',
+    scope: 'once' | 'session' | 'root_session',
   ): Promise<void>;
   subscribe(receive: (push: DelegationPush) => void): IDaemonSubscription;
 }

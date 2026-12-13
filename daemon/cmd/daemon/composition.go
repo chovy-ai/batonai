@@ -30,6 +30,7 @@ import (
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
 	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	moddelegation "github.com/chovy-ai/batonai/daemon/internal/modules/delegation"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
 	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
 	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
@@ -146,6 +147,34 @@ func provideMemoryModule(
 	})
 }
 
+func provideDelegationModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	paths home.Paths,
+	conversations *modagentconv.Module,
+	agents *modagent.Module,
+	providers *modprovider.Module,
+	jobs asyncjobqueue.Service,
+	hub stream.Hub,
+	logger *slog.Logger,
+) *moddelegation.Module {
+	return moddelegation.New(&moddelegation.Deps{
+		Store:         storage,
+		Clock:         clk,
+		IDs:           ids,
+		Paths:         paths,
+		Conversations: conversations.Conversations,
+		Queue:         conversations.Queue,
+		Sessions:      conversations.Sessions,
+		Agents:        agents.Definitions,
+		Providers:     providers.Service,
+		Jobs:          jobs,
+		Stream:        hub,
+		Logger:        logger,
+	})
+}
+
 func provideRoutes(
 	system *system.Handler,
 	socket *ws.Handler,
@@ -154,6 +183,7 @@ func provideRoutes(
 	conversations *modagentconv.Module,
 	agents *modagent.Module,
 	memories *modmemory.Module,
+	delegations *moddelegation.Module,
 	files *modfile.Module,
 ) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
@@ -162,10 +192,12 @@ func provideRoutes(
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, memories.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, delegations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
 	var toolRoutes []route.Connect
 	toolRoutes = append(toolRoutes, memories.ToolRoutes...)
+	toolRoutes = append(toolRoutes, delegations.ToolRoutes...)
 	return &server.Routes{
 		Connect: connectRoutes,
 		Tools:   toolRoutes,
@@ -183,6 +215,7 @@ func provideUnits(
 	credentials *credentialimpl.Service,
 	memStore *agentmemoryimpl.Service,
 	conversations *modagentconv.Module,
+	delegations *moddelegation.Module,
 	listener *httpserverimpl.Server,
 	sched *schedulerimpl.Service,
 	// new-module:parameters
@@ -196,6 +229,7 @@ func provideUnits(
 		{Name: "infra/credential", Service: credentials},
 		{Name: "infra/agentmemory", Service: memStore},
 		conversations.Recovery,
+		delegations.Recovery,
 		// new-module:units
 	}
 	return append(units,

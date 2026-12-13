@@ -7,9 +7,10 @@ const names = {
   taskId: 'task_id',
   answeredBy: 'answered_by',
   grantUses: 'grant_uses',
+  rootSessionId: 'root_session_id',
+  runningChildren: 'running_children',
 } as const;
 export const targetKind = z.enum(['provider', 'agent']);
-export const ownerKind = z.enum(['agentconversation', 'agent']);
 export const delegationStatus = z.enum([
   'queued',
   'running',
@@ -25,11 +26,8 @@ export const questionRoute = z.enum(['parent', 'user']);
 export const grantAction = z.enum(['command', 'file_change', 'tool']);
 const count = z.int().nonnegative();
 const owner = z
-  .object({ kind: ownerKind, id: z.string().min(1), [names.agentId]: z.string().optional() })
-  .refine((value) => value.kind !== 'agent' || Boolean(value.agent_id), {
-    message: 'Agent owners need an agent ID',
-  })
-  .transform((value) => ({ kind: value.kind, id: value.id, agentId: value.agent_id || undefined }));
+  .object({ id: z.string().min(1), [names.agentId]: z.string().optional() })
+  .transform((value) => ({ id: value.id, agentId: value.agent_id || undefined }));
 const target = z.object({
   kind: targetKind,
   id: z.string().min(1),
@@ -45,6 +43,9 @@ const taskSchema = z
     title: z.string(),
     status: delegationStatus,
     rounds: count,
+    depth: count.optional(),
+    [names.rootSessionId]: z.string().optional(),
+    [names.runningChildren]: count.optional(),
     interaction: interactionSchema.nullish(),
     question: z
       .object({
@@ -65,6 +66,9 @@ const taskSchema = z
     title: value.title,
     status: value.status,
     rounds: value.rounds,
+    depth: value.depth,
+    rootSessionId: value.root_session_id || undefined,
+    runningChildren: value.running_children,
     interaction: value.interaction ?? undefined,
     question: value.question
       ? {

@@ -153,7 +153,6 @@ func (x *DelegationTarget) GetModels() []*ProviderModel {
 
 type DelegationOwner struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
 	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
 	AgentId       string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -188,13 +187,6 @@ func (x *DelegationOwner) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DelegationOwner.ProtoReflect.Descriptor instead.
 func (*DelegationOwner) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_delegation_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *DelegationOwner) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
 }
 
 func (x *DelegationOwner) GetId() string {
@@ -285,6 +277,9 @@ type DelegationTask struct {
 	LastMessagePreview string                 `protobuf:"bytes,10,opt,name=last_message_preview,json=lastMessagePreview,proto3" json:"last_message_preview,omitempty"`
 	GrantUses          int32                  `protobuf:"varint,11,opt,name=grant_uses,json=grantUses,proto3" json:"grant_uses,omitempty"`
 	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Depth              int32                  `protobuf:"varint,13,opt,name=depth,proto3" json:"depth,omitempty"`
+	RootSessionId      string                 `protobuf:"bytes,14,opt,name=root_session_id,json=rootSessionId,proto3" json:"root_session_id,omitempty"`
+	RunningChildren    int32                  `protobuf:"varint,15,opt,name=running_children,json=runningChildren,proto3" json:"running_children,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -401,6 +396,27 @@ func (x *DelegationTask) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *DelegationTask) GetDepth() int32 {
+	if x != nil {
+		return x.Depth
+	}
+	return 0
+}
+
+func (x *DelegationTask) GetRootSessionId() string {
+	if x != nil {
+		return x.RootSessionId
+	}
+	return ""
+}
+
+func (x *DelegationTask) GetRunningChildren() int32 {
+	if x != nil {
+		return x.RunningChildren
+	}
+	return 0
 }
 
 type DelegationSummary struct {
@@ -790,6 +806,7 @@ func (x *ListTargetsRequest) GetCaller() *DelegationCaller {
 type ListTargetsData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Targets       []*DelegationTarget    `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
+	RecentCwds    []string               `protobuf:"bytes,2,rep,name=recent_cwds,json=recentCwds,proto3" json:"recent_cwds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -831,6 +848,13 @@ func (x *ListTargetsData) GetTargets() []*DelegationTarget {
 	return nil
 }
 
+func (x *ListTargetsData) GetRecentCwds() []string {
+	if x != nil {
+		return x.RecentCwds
+	}
+	return nil
+}
+
 type CreateDelegationRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Caller          *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
@@ -840,6 +864,7 @@ type CreateDelegationRequest struct {
 	Model           string                 `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`
 	ReasoningEffort string                 `protobuf:"bytes,6,opt,name=reasoning_effort,json=reasoningEffort,proto3" json:"reasoning_effort,omitempty"`
 	Paths           []*PathRef             `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
+	Cwd             string                 `protobuf:"bytes,8,opt,name=cwd,proto3" json:"cwd,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -921,6 +946,13 @@ func (x *CreateDelegationRequest) GetPaths() []*PathRef {
 		return x.Paths
 	}
 	return nil
+}
+
+func (x *CreateDelegationRequest) GetCwd() string {
+	if x != nil {
+		return x.Cwd
+	}
+	return ""
 }
 
 type CreateDelegationData struct {
@@ -2758,16 +2790,15 @@ const file_batonai_daemon_v1_delegation_proto_rawDesc = "" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x128\n" +
-	"\x06models\x18\x05 \x03(\v2 .batonai.daemon.v1.ProviderModelR\x06models\"P\n" +
-	"\x0fDelegationOwner\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
+	"\x06models\x18\x05 \x03(\v2 .batonai.daemon.v1.ProviderModelR\x06models\"H\n" +
+	"\x0fDelegationOwner\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x19\n" +
-	"\bagent_id\x18\x03 \x01(\tR\aagentId\"_\n" +
+	"\bagent_id\x18\x03 \x01(\tR\aagentIdJ\x04\b\x01\x10\x02R\x04kind\"_\n" +
 	"\x12DelegationQuestion\x12\x14\n" +
 	"\x05route\x18\x01 \x01(\tR\x05route\x12\x12\n" +
 	"\x04note\x18\x02 \x01(\tR\x04note\x12\x1f\n" +
 	"\vanswered_by\x18\x03 \x01(\tR\n" +
-	"answeredBy\"\xb3\x04\n" +
+	"answeredBy\"\x9c\x05\n" +
 	"\x0eDelegationTask\x12\x17\n" +
 	"\atask_id\x18\x01 \x01(\tR\x06taskId\x12:\n" +
 	"\x06parent\x18\x02 \x01(\v2\".batonai.daemon.v1.DelegationOwnerR\x06parent\x128\n" +
@@ -2783,7 +2814,10 @@ const file_batonai_daemon_v1_delegation_proto_rawDesc = "" +
 	"\n" +
 	"grant_uses\x18\v \x01(\x05R\tgrantUses\x129\n" +
 	"\n" +
-	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x83\x01\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x14\n" +
+	"\x05depth\x18\r \x01(\x05R\x05depth\x12&\n" +
+	"\x0froot_session_id\x18\x0e \x01(\tR\rrootSessionId\x12)\n" +
+	"\x10running_children\x18\x0f \x01(\x05R\x0frunningChildren\"\x83\x01\n" +
 	"\x11DelegationSummary\x12:\n" +
 	"\x06parent\x18\x01 \x01(\v2\".batonai.daemon.v1.DelegationOwnerR\x06parent\x12\x18\n" +
 	"\arunning\x18\x02 \x01(\x05R\arunning\x12\x18\n" +
@@ -2813,9 +2847,11 @@ const file_batonai_daemon_v1_delegation_proto_rawDesc = "" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12#\n" +
 	"\romitted_bytes\x18\x03 \x01(\x05R\fomittedBytes\"Q\n" +
 	"\x12ListTargetsRequest\x12;\n" +
-	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\"P\n" +
+	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\"q\n" +
 	"\x0fListTargetsData\x12=\n" +
-	"\atargets\x18\x01 \x03(\v2#.batonai.daemon.v1.DelegationTargetR\atargets\"\xb0\x02\n" +
+	"\atargets\x18\x01 \x03(\v2#.batonai.daemon.v1.DelegationTargetR\atargets\x12\x1f\n" +
+	"\vrecent_cwds\x18\x02 \x03(\tR\n" +
+	"recentCwds\"\xc2\x02\n" +
 	"\x17CreateDelegationRequest\x12;\n" +
 	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12;\n" +
 	"\x06target\x18\x02 \x01(\v2#.batonai.daemon.v1.DelegationTargetR\x06target\x12\x12\n" +
@@ -2823,7 +2859,8 @@ const file_batonai_daemon_v1_delegation_proto_rawDesc = "" +
 	"\x05title\x18\x04 \x01(\tR\x05title\x12\x14\n" +
 	"\x05model\x18\x05 \x01(\tR\x05model\x12)\n" +
 	"\x10reasoning_effort\x18\x06 \x01(\tR\x0freasoningEffort\x120\n" +
-	"\x05paths\x18\a \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\"M\n" +
+	"\x05paths\x18\a \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\x12\x10\n" +
+	"\x03cwd\x18\b \x01(\tR\x03cwd\"M\n" +
 	"\x14CreateDelegationData\x125\n" +
 	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\xb3\x01\n" +
 	"\x15SendDelegationRequest\x12;\n" +
