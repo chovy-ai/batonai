@@ -28,22 +28,19 @@ type Agent struct {
 	Name                  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description           string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	Avatar                *string                `protobuf:"bytes,4,opt,name=avatar,proto3,oneof" json:"avatar,omitempty"`
-	Provider              string                 `protobuf:"bytes,5,opt,name=provider,proto3" json:"provider,omitempty"`
+	Provider              *string                `protobuf:"bytes,5,opt,name=provider,proto3,oneof" json:"provider,omitempty"`
 	Instructions          string                 `protobuf:"bytes,6,opt,name=instructions,proto3" json:"instructions,omitempty"`
 	Model                 *string                `protobuf:"bytes,7,opt,name=model,proto3,oneof" json:"model,omitempty"`
 	ReasoningEffort       *string                `protobuf:"bytes,8,opt,name=reasoning_effort,json=reasoningEffort,proto3,oneof" json:"reasoning_effort,omitempty"`
 	ServiceTier           *string                `protobuf:"bytes,9,opt,name=service_tier,json=serviceTier,proto3,oneof" json:"service_tier,omitempty"`
-	PermissionMode        string                 `protobuf:"bytes,10,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"`
 	CustomEnv             map[string]string      `protobuf:"bytes,11,rep,name=custom_env,json=customEnv,proto3" json:"custom_env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	CustomArgs            []string               `protobuf:"bytes,12,rep,name=custom_args,json=customArgs,proto3" json:"custom_args,omitempty"`
 	McpConfig             *McpConfig             `protobuf:"bytes,13,opt,name=mcp_config,json=mcpConfig,proto3" json:"mcp_config,omitempty"`
-	ConversationStarters  []*ConversationStarter `protobuf:"bytes,14,rep,name=conversation_starters,json=conversationStarters,proto3" json:"conversation_starters,omitempty"`
 	DisabledRuntimeSkills []string               `protobuf:"bytes,15,rep,name=disabled_runtime_skills,json=disabledRuntimeSkills,proto3" json:"disabled_runtime_skills,omitempty"`
 	ArchivedAt            *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"`
 	CreatedAt             *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt             *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	Skills                []*AgentSkill          `protobuf:"bytes,19,rep,name=skills,proto3" json:"skills,omitempty"`
-	MaxConcurrentTasks    int32                  `protobuf:"varint,20,opt,name=max_concurrent_tasks,json=maxConcurrentTasks,proto3" json:"max_concurrent_tasks,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -107,8 +104,8 @@ func (x *Agent) GetAvatar() string {
 }
 
 func (x *Agent) GetProvider() string {
-	if x != nil {
-		return x.Provider
+	if x != nil && x.Provider != nil {
+		return *x.Provider
 	}
 	return ""
 }
@@ -141,13 +138,6 @@ func (x *Agent) GetServiceTier() string {
 	return ""
 }
 
-func (x *Agent) GetPermissionMode() string {
-	if x != nil {
-		return x.PermissionMode
-	}
-	return ""
-}
-
 func (x *Agent) GetCustomEnv() map[string]string {
 	if x != nil {
 		return x.CustomEnv
@@ -165,13 +155,6 @@ func (x *Agent) GetCustomArgs() []string {
 func (x *Agent) GetMcpConfig() *McpConfig {
 	if x != nil {
 		return x.McpConfig
-	}
-	return nil
-}
-
-func (x *Agent) GetConversationStarters() []*ConversationStarter {
-	if x != nil {
-		return x.ConversationStarters
 	}
 	return nil
 }
@@ -209,13 +192,6 @@ func (x *Agent) GetSkills() []*AgentSkill {
 		return x.Skills
 	}
 	return nil
-}
-
-func (x *Agent) GetMaxConcurrentTasks() int32 {
-	if x != nil {
-		return x.MaxConcurrentTasks
-	}
-	return 0
 }
 
 type AgentSkill struct {
@@ -384,23 +360,20 @@ func (x *McpServer) GetUrl() string {
 
 // Absent fields are preserved by UpdateAgent. Empty supplied values clear optional fields.
 type AgentInput struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Name                 *string                `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
-	Description          *string                `protobuf:"bytes,2,opt,name=description,proto3,oneof" json:"description,omitempty"`
-	Avatar               *string                `protobuf:"bytes,3,opt,name=avatar,proto3,oneof" json:"avatar,omitempty"`
-	Provider             *string                `protobuf:"bytes,4,opt,name=provider,proto3,oneof" json:"provider,omitempty"`
-	Instructions         *string                `protobuf:"bytes,5,opt,name=instructions,proto3,oneof" json:"instructions,omitempty"`
-	Model                *string                `protobuf:"bytes,6,opt,name=model,proto3,oneof" json:"model,omitempty"`
-	ReasoningEffort      *string                `protobuf:"bytes,7,opt,name=reasoning_effort,json=reasoningEffort,proto3,oneof" json:"reasoning_effort,omitempty"`
-	ServiceTier          *string                `protobuf:"bytes,8,opt,name=service_tier,json=serviceTier,proto3,oneof" json:"service_tier,omitempty"`
-	PermissionMode       *string                `protobuf:"bytes,9,opt,name=permission_mode,json=permissionMode,proto3,oneof" json:"permission_mode,omitempty"`
-	CustomEnv            *AgentCustomEnv        `protobuf:"bytes,10,opt,name=custom_env,json=customEnv,proto3" json:"custom_env,omitempty"`
-	CustomArgs           *AgentCustomArgs       `protobuf:"bytes,11,opt,name=custom_args,json=customArgs,proto3" json:"custom_args,omitempty"`
-	McpConfig            *McpConfig             `protobuf:"bytes,12,opt,name=mcp_config,json=mcpConfig,proto3" json:"mcp_config,omitempty"`
-	ConversationStarters *ConversationStarters  `protobuf:"bytes,13,opt,name=conversation_starters,json=conversationStarters,proto3" json:"conversation_starters,omitempty"`
-	MaxConcurrentTasks   *int32                 `protobuf:"varint,14,opt,name=max_concurrent_tasks,json=maxConcurrentTasks,proto3,oneof" json:"max_concurrent_tasks,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Name            *string                `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	Description     *string                `protobuf:"bytes,2,opt,name=description,proto3,oneof" json:"description,omitempty"`
+	Avatar          *string                `protobuf:"bytes,3,opt,name=avatar,proto3,oneof" json:"avatar,omitempty"`
+	Provider        *string                `protobuf:"bytes,4,opt,name=provider,proto3,oneof" json:"provider,omitempty"`
+	Instructions    *string                `protobuf:"bytes,5,opt,name=instructions,proto3,oneof" json:"instructions,omitempty"`
+	Model           *string                `protobuf:"bytes,6,opt,name=model,proto3,oneof" json:"model,omitempty"`
+	ReasoningEffort *string                `protobuf:"bytes,7,opt,name=reasoning_effort,json=reasoningEffort,proto3,oneof" json:"reasoning_effort,omitempty"`
+	ServiceTier     *string                `protobuf:"bytes,8,opt,name=service_tier,json=serviceTier,proto3,oneof" json:"service_tier,omitempty"`
+	CustomEnv       *AgentCustomEnv        `protobuf:"bytes,10,opt,name=custom_env,json=customEnv,proto3" json:"custom_env,omitempty"`
+	CustomArgs      *AgentCustomArgs       `protobuf:"bytes,11,opt,name=custom_args,json=customArgs,proto3" json:"custom_args,omitempty"`
+	McpConfig       *McpConfig             `protobuf:"bytes,12,opt,name=mcp_config,json=mcpConfig,proto3" json:"mcp_config,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *AgentInput) Reset() {
@@ -489,13 +462,6 @@ func (x *AgentInput) GetServiceTier() string {
 	return ""
 }
 
-func (x *AgentInput) GetPermissionMode() string {
-	if x != nil && x.PermissionMode != nil {
-		return *x.PermissionMode
-	}
-	return ""
-}
-
 func (x *AgentInput) GetCustomEnv() *AgentCustomEnv {
 	if x != nil {
 		return x.CustomEnv
@@ -515,20 +481,6 @@ func (x *AgentInput) GetMcpConfig() *McpConfig {
 		return x.McpConfig
 	}
 	return nil
-}
-
-func (x *AgentInput) GetConversationStarters() *ConversationStarters {
-	if x != nil {
-		return x.ConversationStarters
-	}
-	return nil
-}
-
-func (x *AgentInput) GetMaxConcurrentTasks() int32 {
-	if x != nil && x.MaxConcurrentTasks != nil {
-		return *x.MaxConcurrentTasks
-	}
-	return 0
 }
 
 type AgentCustomEnv struct {
@@ -619,104 +571,6 @@ func (x *AgentCustomArgs) GetValues() []string {
 	return nil
 }
 
-// ConversationStarter pairs the visible label with the prompt sent to the agent.
-type ConversationStarter struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
-	Prompt        string                 `protobuf:"bytes,2,opt,name=prompt,proto3" json:"prompt,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ConversationStarter) Reset() {
-	*x = ConversationStarter{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ConversationStarter) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ConversationStarter) ProtoMessage() {}
-
-func (x *ConversationStarter) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ConversationStarter.ProtoReflect.Descriptor instead.
-func (*ConversationStarter) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *ConversationStarter) GetLabel() string {
-	if x != nil {
-		return x.Label
-	}
-	return ""
-}
-
-func (x *ConversationStarter) GetPrompt() string {
-	if x != nil {
-		return x.Prompt
-	}
-	return ""
-}
-
-// An absent wrapper preserves the starters. An empty wrapper clears them.
-type ConversationStarters struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Values        []*ConversationStarter `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ConversationStarters) Reset() {
-	*x = ConversationStarters{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ConversationStarters) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ConversationStarters) ProtoMessage() {}
-
-func (x *ConversationStarters) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ConversationStarters.ProtoReflect.Descriptor instead.
-func (*ConversationStarters) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *ConversationStarters) GetValues() []*ConversationStarter {
-	if x != nil {
-		return x.Values
-	}
-	return nil
-}
-
 type CreateAgentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Agent         *AgentInput            `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
@@ -726,7 +580,7 @@ type CreateAgentRequest struct {
 
 func (x *CreateAgentRequest) Reset() {
 	*x = CreateAgentRequest{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +592,7 @@ func (x *CreateAgentRequest) String() string {
 func (*CreateAgentRequest) ProtoMessage() {}
 
 func (x *CreateAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +605,7 @@ func (x *CreateAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAgentRequest.ProtoReflect.Descriptor instead.
 func (*CreateAgentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{9}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateAgentRequest) GetAgent() *AgentInput {
@@ -773,7 +627,7 @@ type CreateAgentResponse struct {
 
 func (x *CreateAgentResponse) Reset() {
 	*x = CreateAgentResponse{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +639,7 @@ func (x *CreateAgentResponse) String() string {
 func (*CreateAgentResponse) ProtoMessage() {}
 
 func (x *CreateAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -798,7 +652,7 @@ func (x *CreateAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAgentResponse.ProtoReflect.Descriptor instead.
 func (*CreateAgentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateAgentResponse) GetCode() int32 {
@@ -838,7 +692,7 @@ type CreateAgentData struct {
 
 func (x *CreateAgentData) Reset() {
 	*x = CreateAgentData{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -850,7 +704,7 @@ func (x *CreateAgentData) String() string {
 func (*CreateAgentData) ProtoMessage() {}
 
 func (x *CreateAgentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -863,7 +717,7 @@ func (x *CreateAgentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAgentData.ProtoReflect.Descriptor instead.
 func (*CreateAgentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CreateAgentData) GetAgent() *Agent {
@@ -883,7 +737,7 @@ type UpdateAgentRequest struct {
 
 func (x *UpdateAgentRequest) Reset() {
 	*x = UpdateAgentRequest{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -895,7 +749,7 @@ func (x *UpdateAgentRequest) String() string {
 func (*UpdateAgentRequest) ProtoMessage() {}
 
 func (x *UpdateAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -908,7 +762,7 @@ func (x *UpdateAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAgentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAgentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{12}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateAgentRequest) GetAgentId() string {
@@ -937,7 +791,7 @@ type UpdateAgentResponse struct {
 
 func (x *UpdateAgentResponse) Reset() {
 	*x = UpdateAgentResponse{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -949,7 +803,7 @@ func (x *UpdateAgentResponse) String() string {
 func (*UpdateAgentResponse) ProtoMessage() {}
 
 func (x *UpdateAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -962,7 +816,7 @@ func (x *UpdateAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAgentResponse.ProtoReflect.Descriptor instead.
 func (*UpdateAgentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{13}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UpdateAgentResponse) GetCode() int32 {
@@ -1002,7 +856,7 @@ type UpdateAgentData struct {
 
 func (x *UpdateAgentData) Reset() {
 	*x = UpdateAgentData{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1014,7 +868,7 @@ func (x *UpdateAgentData) String() string {
 func (*UpdateAgentData) ProtoMessage() {}
 
 func (x *UpdateAgentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1027,7 +881,7 @@ func (x *UpdateAgentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAgentData.ProtoReflect.Descriptor instead.
 func (*UpdateAgentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{14}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateAgentData) GetAgent() *Agent {
@@ -1046,7 +900,7 @@ type ArchiveAgentRequest struct {
 
 func (x *ArchiveAgentRequest) Reset() {
 	*x = ArchiveAgentRequest{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[15]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1058,7 +912,7 @@ func (x *ArchiveAgentRequest) String() string {
 func (*ArchiveAgentRequest) ProtoMessage() {}
 
 func (x *ArchiveAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[15]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1071,7 +925,7 @@ func (x *ArchiveAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveAgentRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveAgentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{15}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ArchiveAgentRequest) GetAgentId() string {
@@ -1093,7 +947,7 @@ type ArchiveAgentResponse struct {
 
 func (x *ArchiveAgentResponse) Reset() {
 	*x = ArchiveAgentResponse{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[16]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +959,7 @@ func (x *ArchiveAgentResponse) String() string {
 func (*ArchiveAgentResponse) ProtoMessage() {}
 
 func (x *ArchiveAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[16]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +972,7 @@ func (x *ArchiveAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveAgentResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveAgentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{16}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ArchiveAgentResponse) GetCode() int32 {
@@ -1158,7 +1012,7 @@ type ArchiveAgentData struct {
 
 func (x *ArchiveAgentData) Reset() {
 	*x = ArchiveAgentData{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[17]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1170,7 +1024,7 @@ func (x *ArchiveAgentData) String() string {
 func (*ArchiveAgentData) ProtoMessage() {}
 
 func (x *ArchiveAgentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[17]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1183,7 +1037,7 @@ func (x *ArchiveAgentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveAgentData.ProtoReflect.Descriptor instead.
 func (*ArchiveAgentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{17}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ArchiveAgentData) GetAgent() *Agent {
@@ -1202,7 +1056,7 @@ type RestoreAgentRequest struct {
 
 func (x *RestoreAgentRequest) Reset() {
 	*x = RestoreAgentRequest{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[18]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1214,7 +1068,7 @@ func (x *RestoreAgentRequest) String() string {
 func (*RestoreAgentRequest) ProtoMessage() {}
 
 func (x *RestoreAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[18]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1227,7 +1081,7 @@ func (x *RestoreAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreAgentRequest.ProtoReflect.Descriptor instead.
 func (*RestoreAgentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{18}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RestoreAgentRequest) GetAgentId() string {
@@ -1249,7 +1103,7 @@ type RestoreAgentResponse struct {
 
 func (x *RestoreAgentResponse) Reset() {
 	*x = RestoreAgentResponse{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[19]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1261,7 +1115,7 @@ func (x *RestoreAgentResponse) String() string {
 func (*RestoreAgentResponse) ProtoMessage() {}
 
 func (x *RestoreAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[19]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1274,7 +1128,7 @@ func (x *RestoreAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreAgentResponse.ProtoReflect.Descriptor instead.
 func (*RestoreAgentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{19}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RestoreAgentResponse) GetCode() int32 {
@@ -1314,7 +1168,7 @@ type RestoreAgentData struct {
 
 func (x *RestoreAgentData) Reset() {
 	*x = RestoreAgentData{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[20]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1326,7 +1180,7 @@ func (x *RestoreAgentData) String() string {
 func (*RestoreAgentData) ProtoMessage() {}
 
 func (x *RestoreAgentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[20]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1339,7 +1193,7 @@ func (x *RestoreAgentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreAgentData.ProtoReflect.Descriptor instead.
 func (*RestoreAgentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{20}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RestoreAgentData) GetAgent() *Agent {
@@ -1358,7 +1212,7 @@ type GetAgentRequest struct {
 
 func (x *GetAgentRequest) Reset() {
 	*x = GetAgentRequest{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[21]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1370,7 +1224,7 @@ func (x *GetAgentRequest) String() string {
 func (*GetAgentRequest) ProtoMessage() {}
 
 func (x *GetAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[21]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1383,7 +1237,7 @@ func (x *GetAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAgentRequest.ProtoReflect.Descriptor instead.
 func (*GetAgentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{21}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetAgentRequest) GetAgentId() string {
@@ -1405,7 +1259,7 @@ type GetAgentResponse struct {
 
 func (x *GetAgentResponse) Reset() {
 	*x = GetAgentResponse{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[22]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1417,7 +1271,7 @@ func (x *GetAgentResponse) String() string {
 func (*GetAgentResponse) ProtoMessage() {}
 
 func (x *GetAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[22]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1430,7 +1284,7 @@ func (x *GetAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAgentResponse.ProtoReflect.Descriptor instead.
 func (*GetAgentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{22}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetAgentResponse) GetCode() int32 {
@@ -1470,7 +1324,7 @@ type GetAgentData struct {
 
 func (x *GetAgentData) Reset() {
 	*x = GetAgentData{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1482,7 +1336,7 @@ func (x *GetAgentData) String() string {
 func (*GetAgentData) ProtoMessage() {}
 
 func (x *GetAgentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1495,7 +1349,7 @@ func (x *GetAgentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAgentData.ProtoReflect.Descriptor instead.
 func (*GetAgentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{23}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetAgentData) GetAgent() *Agent {
@@ -1514,7 +1368,7 @@ type ListAgentsRequest struct {
 
 func (x *ListAgentsRequest) Reset() {
 	*x = ListAgentsRequest{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1526,7 +1380,7 @@ func (x *ListAgentsRequest) String() string {
 func (*ListAgentsRequest) ProtoMessage() {}
 
 func (x *ListAgentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1539,7 +1393,7 @@ func (x *ListAgentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentsRequest.ProtoReflect.Descriptor instead.
 func (*ListAgentsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{24}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListAgentsRequest) GetArchived() bool {
@@ -1561,7 +1415,7 @@ type ListAgentsResponse struct {
 
 func (x *ListAgentsResponse) Reset() {
 	*x = ListAgentsResponse{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1573,7 +1427,7 @@ func (x *ListAgentsResponse) String() string {
 func (*ListAgentsResponse) ProtoMessage() {}
 
 func (x *ListAgentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1586,7 +1440,7 @@ func (x *ListAgentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentsResponse.ProtoReflect.Descriptor instead.
 func (*ListAgentsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{25}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListAgentsResponse) GetCode() int32 {
@@ -1626,7 +1480,7 @@ type ListAgentsData struct {
 
 func (x *ListAgentsData) Reset() {
 	*x = ListAgentsData{}
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1638,7 +1492,7 @@ func (x *ListAgentsData) String() string {
 func (*ListAgentsData) ProtoMessage() {}
 
 func (x *ListAgentsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_agent_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1651,7 +1505,7 @@ func (x *ListAgentsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentsData.ProtoReflect.Descriptor instead.
 func (*ListAgentsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{26}
+	return file_batonai_daemon_v1_agent_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListAgentsData) GetAgents() []*Agent {
@@ -1665,26 +1519,23 @@ var File_batonai_daemon_v1_agent_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x1dbatonai/daemon/v1/agent.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa1\b\n" +
+	"\x1dbatonai/daemon/v1/agent.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\a\n" +
 	"\x05Agent\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1b\n" +
-	"\x06avatar\x18\x04 \x01(\tH\x00R\x06avatar\x88\x01\x01\x12\x1a\n" +
-	"\bprovider\x18\x05 \x01(\tR\bprovider\x12\"\n" +
+	"\x06avatar\x18\x04 \x01(\tH\x00R\x06avatar\x88\x01\x01\x12\x1f\n" +
+	"\bprovider\x18\x05 \x01(\tH\x01R\bprovider\x88\x01\x01\x12\"\n" +
 	"\finstructions\x18\x06 \x01(\tR\finstructions\x12\x19\n" +
-	"\x05model\x18\a \x01(\tH\x01R\x05model\x88\x01\x01\x12.\n" +
-	"\x10reasoning_effort\x18\b \x01(\tH\x02R\x0freasoningEffort\x88\x01\x01\x12&\n" +
-	"\fservice_tier\x18\t \x01(\tH\x03R\vserviceTier\x88\x01\x01\x12'\n" +
-	"\x0fpermission_mode\x18\n" +
-	" \x01(\tR\x0epermissionMode\x12F\n" +
+	"\x05model\x18\a \x01(\tH\x02R\x05model\x88\x01\x01\x12.\n" +
+	"\x10reasoning_effort\x18\b \x01(\tH\x03R\x0freasoningEffort\x88\x01\x01\x12&\n" +
+	"\fservice_tier\x18\t \x01(\tH\x04R\vserviceTier\x88\x01\x01\x12F\n" +
 	"\n" +
 	"custom_env\x18\v \x03(\v2'.batonai.daemon.v1.Agent.CustomEnvEntryR\tcustomEnv\x12\x1f\n" +
 	"\vcustom_args\x18\f \x03(\tR\n" +
 	"customArgs\x12;\n" +
 	"\n" +
-	"mcp_config\x18\r \x01(\v2\x1c.batonai.daemon.v1.McpConfigR\tmcpConfig\x12[\n" +
-	"\x15conversation_starters\x18\x0e \x03(\v2&.batonai.daemon.v1.ConversationStarterR\x14conversationStarters\x126\n" +
+	"mcp_config\x18\r \x01(\v2\x1c.batonai.daemon.v1.McpConfigR\tmcpConfig\x126\n" +
 	"\x17disabled_runtime_skills\x18\x0f \x03(\tR\x15disabledRuntimeSkills\x12;\n" +
 	"\varchived_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"archivedAt\x129\n" +
@@ -1692,15 +1543,16 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x125\n" +
-	"\x06skills\x18\x13 \x03(\v2\x1d.batonai.daemon.v1.AgentSkillR\x06skills\x120\n" +
-	"\x14max_concurrent_tasks\x18\x14 \x01(\x05R\x12maxConcurrentTasks\x1a<\n" +
+	"\x06skills\x18\x13 \x03(\v2\x1d.batonai.daemon.v1.AgentSkillR\x06skills\x1a<\n" +
 	"\x0eCustomEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\t\n" +
-	"\a_avatarB\b\n" +
+	"\a_avatarB\v\n" +
+	"\t_providerB\b\n" +
 	"\x06_modelB\x13\n" +
 	"\x11_reasoning_effortB\x0f\n" +
-	"\r_service_tier\"A\n" +
+	"\r_service_tierJ\x04\b\n" +
+	"\x10\vJ\x04\b\x0e\x10\x0fJ\x04\b\x14\x10\x15R\x0fpermission_modeR\x15conversation_startersR\x14max_concurrent_tasks\"A\n" +
 	"\n" +
 	"AgentSkill\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x18\n" +
@@ -1718,7 +1570,7 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\x03url\x18\x04 \x01(\tR\x03url\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcc\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xac\x05\n" +
 	"\n" +
 	"AgentInput\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
@@ -1728,17 +1580,14 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\finstructions\x18\x05 \x01(\tH\x04R\finstructions\x88\x01\x01\x12\x19\n" +
 	"\x05model\x18\x06 \x01(\tH\x05R\x05model\x88\x01\x01\x12.\n" +
 	"\x10reasoning_effort\x18\a \x01(\tH\x06R\x0freasoningEffort\x88\x01\x01\x12&\n" +
-	"\fservice_tier\x18\b \x01(\tH\aR\vserviceTier\x88\x01\x01\x12,\n" +
-	"\x0fpermission_mode\x18\t \x01(\tH\bR\x0epermissionMode\x88\x01\x01\x12@\n" +
+	"\fservice_tier\x18\b \x01(\tH\aR\vserviceTier\x88\x01\x01\x12@\n" +
 	"\n" +
 	"custom_env\x18\n" +
 	" \x01(\v2!.batonai.daemon.v1.AgentCustomEnvR\tcustomEnv\x12C\n" +
 	"\vcustom_args\x18\v \x01(\v2\".batonai.daemon.v1.AgentCustomArgsR\n" +
 	"customArgs\x12;\n" +
 	"\n" +
-	"mcp_config\x18\f \x01(\v2\x1c.batonai.daemon.v1.McpConfigR\tmcpConfig\x12\\\n" +
-	"\x15conversation_starters\x18\r \x01(\v2'.batonai.daemon.v1.ConversationStartersR\x14conversationStarters\x125\n" +
-	"\x14max_concurrent_tasks\x18\x0e \x01(\x05H\tR\x12maxConcurrentTasks\x88\x01\x01B\a\n" +
+	"mcp_config\x18\f \x01(\v2\x1c.batonai.daemon.v1.McpConfigR\tmcpConfigB\a\n" +
 	"\x05_nameB\x0e\n" +
 	"\f_descriptionB\t\n" +
 	"\a_avatarB\v\n" +
@@ -1746,21 +1595,15 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\r_instructionsB\b\n" +
 	"\x06_modelB\x13\n" +
 	"\x11_reasoning_effortB\x0f\n" +
-	"\r_service_tierB\x12\n" +
-	"\x10_permission_modeB\x17\n" +
-	"\x15_max_concurrent_tasks\"\x92\x01\n" +
+	"\r_service_tierJ\x04\b\t\x10\n" +
+	"J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x0fpermission_modeR\x15conversation_startersR\x14max_concurrent_tasks\"\x92\x01\n" +
 	"\x0eAgentCustomEnv\x12E\n" +
 	"\x06values\x18\x01 \x03(\v2-.batonai.daemon.v1.AgentCustomEnv.ValuesEntryR\x06values\x1a9\n" +
 	"\vValuesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\")\n" +
 	"\x0fAgentCustomArgs\x12\x16\n" +
-	"\x06values\x18\x01 \x03(\tR\x06values\"C\n" +
-	"\x13ConversationStarter\x12\x14\n" +
-	"\x05label\x18\x01 \x01(\tR\x05label\x12\x16\n" +
-	"\x06prompt\x18\x02 \x01(\tR\x06prompt\"V\n" +
-	"\x14ConversationStarters\x12>\n" +
-	"\x06values\x18\x01 \x03(\v2&.batonai.daemon.v1.ConversationStarterR\x06values\"I\n" +
+	"\x06values\x18\x01 \x03(\tR\x06values\"I\n" +
 	"\x12CreateAgentRequest\x123\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.AgentInputR\x05agent\"\x8e\x01\n" +
 	"\x13CreateAgentResponse\x12\x12\n" +
@@ -1837,7 +1680,7 @@ func file_batonai_daemon_v1_agent_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_agent_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_batonai_daemon_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_batonai_daemon_v1_agent_proto_goTypes = []any{
 	(*Agent)(nil),                 // 0: batonai.daemon.v1.Agent
 	(*AgentSkill)(nil),            // 1: batonai.daemon.v1.AgentSkill
@@ -1846,80 +1689,75 @@ var file_batonai_daemon_v1_agent_proto_goTypes = []any{
 	(*AgentInput)(nil),            // 4: batonai.daemon.v1.AgentInput
 	(*AgentCustomEnv)(nil),        // 5: batonai.daemon.v1.AgentCustomEnv
 	(*AgentCustomArgs)(nil),       // 6: batonai.daemon.v1.AgentCustomArgs
-	(*ConversationStarter)(nil),   // 7: batonai.daemon.v1.ConversationStarter
-	(*ConversationStarters)(nil),  // 8: batonai.daemon.v1.ConversationStarters
-	(*CreateAgentRequest)(nil),    // 9: batonai.daemon.v1.CreateAgentRequest
-	(*CreateAgentResponse)(nil),   // 10: batonai.daemon.v1.CreateAgentResponse
-	(*CreateAgentData)(nil),       // 11: batonai.daemon.v1.CreateAgentData
-	(*UpdateAgentRequest)(nil),    // 12: batonai.daemon.v1.UpdateAgentRequest
-	(*UpdateAgentResponse)(nil),   // 13: batonai.daemon.v1.UpdateAgentResponse
-	(*UpdateAgentData)(nil),       // 14: batonai.daemon.v1.UpdateAgentData
-	(*ArchiveAgentRequest)(nil),   // 15: batonai.daemon.v1.ArchiveAgentRequest
-	(*ArchiveAgentResponse)(nil),  // 16: batonai.daemon.v1.ArchiveAgentResponse
-	(*ArchiveAgentData)(nil),      // 17: batonai.daemon.v1.ArchiveAgentData
-	(*RestoreAgentRequest)(nil),   // 18: batonai.daemon.v1.RestoreAgentRequest
-	(*RestoreAgentResponse)(nil),  // 19: batonai.daemon.v1.RestoreAgentResponse
-	(*RestoreAgentData)(nil),      // 20: batonai.daemon.v1.RestoreAgentData
-	(*GetAgentRequest)(nil),       // 21: batonai.daemon.v1.GetAgentRequest
-	(*GetAgentResponse)(nil),      // 22: batonai.daemon.v1.GetAgentResponse
-	(*GetAgentData)(nil),          // 23: batonai.daemon.v1.GetAgentData
-	(*ListAgentsRequest)(nil),     // 24: batonai.daemon.v1.ListAgentsRequest
-	(*ListAgentsResponse)(nil),    // 25: batonai.daemon.v1.ListAgentsResponse
-	(*ListAgentsData)(nil),        // 26: batonai.daemon.v1.ListAgentsData
-	nil,                           // 27: batonai.daemon.v1.Agent.CustomEnvEntry
-	nil,                           // 28: batonai.daemon.v1.McpConfig.McpServersEntry
-	nil,                           // 29: batonai.daemon.v1.McpServer.EnvEntry
-	nil,                           // 30: batonai.daemon.v1.AgentCustomEnv.ValuesEntry
-	(*timestamppb.Timestamp)(nil), // 31: google.protobuf.Timestamp
+	(*CreateAgentRequest)(nil),    // 7: batonai.daemon.v1.CreateAgentRequest
+	(*CreateAgentResponse)(nil),   // 8: batonai.daemon.v1.CreateAgentResponse
+	(*CreateAgentData)(nil),       // 9: batonai.daemon.v1.CreateAgentData
+	(*UpdateAgentRequest)(nil),    // 10: batonai.daemon.v1.UpdateAgentRequest
+	(*UpdateAgentResponse)(nil),   // 11: batonai.daemon.v1.UpdateAgentResponse
+	(*UpdateAgentData)(nil),       // 12: batonai.daemon.v1.UpdateAgentData
+	(*ArchiveAgentRequest)(nil),   // 13: batonai.daemon.v1.ArchiveAgentRequest
+	(*ArchiveAgentResponse)(nil),  // 14: batonai.daemon.v1.ArchiveAgentResponse
+	(*ArchiveAgentData)(nil),      // 15: batonai.daemon.v1.ArchiveAgentData
+	(*RestoreAgentRequest)(nil),   // 16: batonai.daemon.v1.RestoreAgentRequest
+	(*RestoreAgentResponse)(nil),  // 17: batonai.daemon.v1.RestoreAgentResponse
+	(*RestoreAgentData)(nil),      // 18: batonai.daemon.v1.RestoreAgentData
+	(*GetAgentRequest)(nil),       // 19: batonai.daemon.v1.GetAgentRequest
+	(*GetAgentResponse)(nil),      // 20: batonai.daemon.v1.GetAgentResponse
+	(*GetAgentData)(nil),          // 21: batonai.daemon.v1.GetAgentData
+	(*ListAgentsRequest)(nil),     // 22: batonai.daemon.v1.ListAgentsRequest
+	(*ListAgentsResponse)(nil),    // 23: batonai.daemon.v1.ListAgentsResponse
+	(*ListAgentsData)(nil),        // 24: batonai.daemon.v1.ListAgentsData
+	nil,                           // 25: batonai.daemon.v1.Agent.CustomEnvEntry
+	nil,                           // 26: batonai.daemon.v1.McpConfig.McpServersEntry
+	nil,                           // 27: batonai.daemon.v1.McpServer.EnvEntry
+	nil,                           // 28: batonai.daemon.v1.AgentCustomEnv.ValuesEntry
+	(*timestamppb.Timestamp)(nil), // 29: google.protobuf.Timestamp
 }
 var file_batonai_daemon_v1_agent_proto_depIdxs = []int32{
-	27, // 0: batonai.daemon.v1.Agent.custom_env:type_name -> batonai.daemon.v1.Agent.CustomEnvEntry
+	25, // 0: batonai.daemon.v1.Agent.custom_env:type_name -> batonai.daemon.v1.Agent.CustomEnvEntry
 	2,  // 1: batonai.daemon.v1.Agent.mcp_config:type_name -> batonai.daemon.v1.McpConfig
-	7,  // 2: batonai.daemon.v1.Agent.conversation_starters:type_name -> batonai.daemon.v1.ConversationStarter
-	31, // 3: batonai.daemon.v1.Agent.archived_at:type_name -> google.protobuf.Timestamp
-	31, // 4: batonai.daemon.v1.Agent.created_at:type_name -> google.protobuf.Timestamp
-	31, // 5: batonai.daemon.v1.Agent.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 6: batonai.daemon.v1.Agent.skills:type_name -> batonai.daemon.v1.AgentSkill
-	28, // 7: batonai.daemon.v1.McpConfig.mcp_servers:type_name -> batonai.daemon.v1.McpConfig.McpServersEntry
-	29, // 8: batonai.daemon.v1.McpServer.env:type_name -> batonai.daemon.v1.McpServer.EnvEntry
-	5,  // 9: batonai.daemon.v1.AgentInput.custom_env:type_name -> batonai.daemon.v1.AgentCustomEnv
-	6,  // 10: batonai.daemon.v1.AgentInput.custom_args:type_name -> batonai.daemon.v1.AgentCustomArgs
-	2,  // 11: batonai.daemon.v1.AgentInput.mcp_config:type_name -> batonai.daemon.v1.McpConfig
-	8,  // 12: batonai.daemon.v1.AgentInput.conversation_starters:type_name -> batonai.daemon.v1.ConversationStarters
-	30, // 13: batonai.daemon.v1.AgentCustomEnv.values:type_name -> batonai.daemon.v1.AgentCustomEnv.ValuesEntry
-	7,  // 14: batonai.daemon.v1.ConversationStarters.values:type_name -> batonai.daemon.v1.ConversationStarter
-	4,  // 15: batonai.daemon.v1.CreateAgentRequest.agent:type_name -> batonai.daemon.v1.AgentInput
-	11, // 16: batonai.daemon.v1.CreateAgentResponse.data:type_name -> batonai.daemon.v1.CreateAgentData
-	0,  // 17: batonai.daemon.v1.CreateAgentData.agent:type_name -> batonai.daemon.v1.Agent
-	4,  // 18: batonai.daemon.v1.UpdateAgentRequest.agent:type_name -> batonai.daemon.v1.AgentInput
-	14, // 19: batonai.daemon.v1.UpdateAgentResponse.data:type_name -> batonai.daemon.v1.UpdateAgentData
-	0,  // 20: batonai.daemon.v1.UpdateAgentData.agent:type_name -> batonai.daemon.v1.Agent
-	17, // 21: batonai.daemon.v1.ArchiveAgentResponse.data:type_name -> batonai.daemon.v1.ArchiveAgentData
-	0,  // 22: batonai.daemon.v1.ArchiveAgentData.agent:type_name -> batonai.daemon.v1.Agent
-	20, // 23: batonai.daemon.v1.RestoreAgentResponse.data:type_name -> batonai.daemon.v1.RestoreAgentData
-	0,  // 24: batonai.daemon.v1.RestoreAgentData.agent:type_name -> batonai.daemon.v1.Agent
-	23, // 25: batonai.daemon.v1.GetAgentResponse.data:type_name -> batonai.daemon.v1.GetAgentData
-	0,  // 26: batonai.daemon.v1.GetAgentData.agent:type_name -> batonai.daemon.v1.Agent
-	26, // 27: batonai.daemon.v1.ListAgentsResponse.data:type_name -> batonai.daemon.v1.ListAgentsData
-	0,  // 28: batonai.daemon.v1.ListAgentsData.agents:type_name -> batonai.daemon.v1.Agent
-	3,  // 29: batonai.daemon.v1.McpConfig.McpServersEntry.value:type_name -> batonai.daemon.v1.McpServer
-	9,  // 30: batonai.daemon.v1.AgentService.CreateAgent:input_type -> batonai.daemon.v1.CreateAgentRequest
-	12, // 31: batonai.daemon.v1.AgentService.UpdateAgent:input_type -> batonai.daemon.v1.UpdateAgentRequest
-	15, // 32: batonai.daemon.v1.AgentService.ArchiveAgent:input_type -> batonai.daemon.v1.ArchiveAgentRequest
-	18, // 33: batonai.daemon.v1.AgentService.RestoreAgent:input_type -> batonai.daemon.v1.RestoreAgentRequest
-	21, // 34: batonai.daemon.v1.AgentService.GetAgent:input_type -> batonai.daemon.v1.GetAgentRequest
-	24, // 35: batonai.daemon.v1.AgentService.ListAgents:input_type -> batonai.daemon.v1.ListAgentsRequest
-	10, // 36: batonai.daemon.v1.AgentService.CreateAgent:output_type -> batonai.daemon.v1.CreateAgentResponse
-	13, // 37: batonai.daemon.v1.AgentService.UpdateAgent:output_type -> batonai.daemon.v1.UpdateAgentResponse
-	16, // 38: batonai.daemon.v1.AgentService.ArchiveAgent:output_type -> batonai.daemon.v1.ArchiveAgentResponse
-	19, // 39: batonai.daemon.v1.AgentService.RestoreAgent:output_type -> batonai.daemon.v1.RestoreAgentResponse
-	22, // 40: batonai.daemon.v1.AgentService.GetAgent:output_type -> batonai.daemon.v1.GetAgentResponse
-	25, // 41: batonai.daemon.v1.AgentService.ListAgents:output_type -> batonai.daemon.v1.ListAgentsResponse
-	36, // [36:42] is the sub-list for method output_type
-	30, // [30:36] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	29, // 2: batonai.daemon.v1.Agent.archived_at:type_name -> google.protobuf.Timestamp
+	29, // 3: batonai.daemon.v1.Agent.created_at:type_name -> google.protobuf.Timestamp
+	29, // 4: batonai.daemon.v1.Agent.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 5: batonai.daemon.v1.Agent.skills:type_name -> batonai.daemon.v1.AgentSkill
+	26, // 6: batonai.daemon.v1.McpConfig.mcp_servers:type_name -> batonai.daemon.v1.McpConfig.McpServersEntry
+	27, // 7: batonai.daemon.v1.McpServer.env:type_name -> batonai.daemon.v1.McpServer.EnvEntry
+	5,  // 8: batonai.daemon.v1.AgentInput.custom_env:type_name -> batonai.daemon.v1.AgentCustomEnv
+	6,  // 9: batonai.daemon.v1.AgentInput.custom_args:type_name -> batonai.daemon.v1.AgentCustomArgs
+	2,  // 10: batonai.daemon.v1.AgentInput.mcp_config:type_name -> batonai.daemon.v1.McpConfig
+	28, // 11: batonai.daemon.v1.AgentCustomEnv.values:type_name -> batonai.daemon.v1.AgentCustomEnv.ValuesEntry
+	4,  // 12: batonai.daemon.v1.CreateAgentRequest.agent:type_name -> batonai.daemon.v1.AgentInput
+	9,  // 13: batonai.daemon.v1.CreateAgentResponse.data:type_name -> batonai.daemon.v1.CreateAgentData
+	0,  // 14: batonai.daemon.v1.CreateAgentData.agent:type_name -> batonai.daemon.v1.Agent
+	4,  // 15: batonai.daemon.v1.UpdateAgentRequest.agent:type_name -> batonai.daemon.v1.AgentInput
+	12, // 16: batonai.daemon.v1.UpdateAgentResponse.data:type_name -> batonai.daemon.v1.UpdateAgentData
+	0,  // 17: batonai.daemon.v1.UpdateAgentData.agent:type_name -> batonai.daemon.v1.Agent
+	15, // 18: batonai.daemon.v1.ArchiveAgentResponse.data:type_name -> batonai.daemon.v1.ArchiveAgentData
+	0,  // 19: batonai.daemon.v1.ArchiveAgentData.agent:type_name -> batonai.daemon.v1.Agent
+	18, // 20: batonai.daemon.v1.RestoreAgentResponse.data:type_name -> batonai.daemon.v1.RestoreAgentData
+	0,  // 21: batonai.daemon.v1.RestoreAgentData.agent:type_name -> batonai.daemon.v1.Agent
+	21, // 22: batonai.daemon.v1.GetAgentResponse.data:type_name -> batonai.daemon.v1.GetAgentData
+	0,  // 23: batonai.daemon.v1.GetAgentData.agent:type_name -> batonai.daemon.v1.Agent
+	24, // 24: batonai.daemon.v1.ListAgentsResponse.data:type_name -> batonai.daemon.v1.ListAgentsData
+	0,  // 25: batonai.daemon.v1.ListAgentsData.agents:type_name -> batonai.daemon.v1.Agent
+	3,  // 26: batonai.daemon.v1.McpConfig.McpServersEntry.value:type_name -> batonai.daemon.v1.McpServer
+	7,  // 27: batonai.daemon.v1.AgentService.CreateAgent:input_type -> batonai.daemon.v1.CreateAgentRequest
+	10, // 28: batonai.daemon.v1.AgentService.UpdateAgent:input_type -> batonai.daemon.v1.UpdateAgentRequest
+	13, // 29: batonai.daemon.v1.AgentService.ArchiveAgent:input_type -> batonai.daemon.v1.ArchiveAgentRequest
+	16, // 30: batonai.daemon.v1.AgentService.RestoreAgent:input_type -> batonai.daemon.v1.RestoreAgentRequest
+	19, // 31: batonai.daemon.v1.AgentService.GetAgent:input_type -> batonai.daemon.v1.GetAgentRequest
+	22, // 32: batonai.daemon.v1.AgentService.ListAgents:input_type -> batonai.daemon.v1.ListAgentsRequest
+	8,  // 33: batonai.daemon.v1.AgentService.CreateAgent:output_type -> batonai.daemon.v1.CreateAgentResponse
+	11, // 34: batonai.daemon.v1.AgentService.UpdateAgent:output_type -> batonai.daemon.v1.UpdateAgentResponse
+	14, // 35: batonai.daemon.v1.AgentService.ArchiveAgent:output_type -> batonai.daemon.v1.ArchiveAgentResponse
+	17, // 36: batonai.daemon.v1.AgentService.RestoreAgent:output_type -> batonai.daemon.v1.RestoreAgentResponse
+	20, // 37: batonai.daemon.v1.AgentService.GetAgent:output_type -> batonai.daemon.v1.GetAgentResponse
+	23, // 38: batonai.daemon.v1.AgentService.ListAgents:output_type -> batonai.daemon.v1.ListAgentsResponse
+	33, // [33:39] is the sub-list for method output_type
+	27, // [27:33] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_agent_proto_init() }
@@ -1935,7 +1773,7 @@ func file_batonai_daemon_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_agent_proto_rawDesc), len(file_batonai_daemon_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   31,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

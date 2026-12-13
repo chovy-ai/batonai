@@ -62,8 +62,9 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	githubimplService := githubimpl.New(manager, clock, generator, logger)
 	worktreeimplService := worktreeimpl.New(manager, paths)
 	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
+	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, agentrunimplManager, paths, module, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerModule, githubModule, module, fileModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, githubModule, module, agentModule, fileModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {
