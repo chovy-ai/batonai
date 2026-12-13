@@ -30,7 +30,7 @@ export function formatMentionDisplayLabel(path: string, kind: ComposerMentionKin
 function buildMentionChipClass(kind: ComposerMentionKind): string {
   return cn(
     contextChipVariants({ kind: kind === 'skill' ? 'skill' : 'mention' }),
-    'mx-0.5 max-w-60 gap-1 rounded-md bg-(--context-chip-accent)/10 px-1.5 py-px align-baseline text-xs select-none',
+    'mx-0.5 max-w-60 gap-1 align-baseline text-xs select-none',
   );
 }
 

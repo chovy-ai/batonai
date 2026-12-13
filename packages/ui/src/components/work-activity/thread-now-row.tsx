@@ -42,11 +42,11 @@ export const ThreadNowRow = memo(function ThreadNowRow({
         <div role="alert" data-thread-now-line="waiting" className={LINE_CLASS}>
           <span
             aria-hidden
-            className="flex size-3.5 shrink-0 self-center items-center justify-center text-warning"
+            className="flex size-3.5 shrink-0 self-center items-center justify-center text-info-foreground"
           >
             {waitingSubtask.kind === 'approval' ? <ShieldQuestion /> : <MessageCircleQuestion />}
           </span>
-          <span className="min-w-0 flex-1 truncate text-foreground">{waitingSubtask.title}</span>
+          <span className="min-w-0 flex-1 truncate">{waitingSubtask.title}</span>
           <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">
             <InlineButton onClick={waitingSubtask.onAction}>
               {waitingSubtask.actionLabel}
@@ -59,7 +59,7 @@ export const ThreadNowRow = memo(function ThreadNowRow({
         <div role="status" data-thread-now-line="background" className={LINE_CLASS}>
           <span
             aria-hidden
-            className="flex size-3.5 shrink-0 self-center items-center justify-center text-info"
+            className="flex size-3.5 shrink-0 self-center items-center justify-center"
           >
             <Terminal />
           </span>

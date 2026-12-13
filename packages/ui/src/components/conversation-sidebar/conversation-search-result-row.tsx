@@ -73,13 +73,11 @@ export const ConversationSearchResultRow = memo(function ConversationSearchResul
       onMouseEnter={handleMouseEnter}
       className={cn(
         'flex w-full cursor-pointer flex-col gap-0.5 rounded-lg px-(--baton-sidebar-row-content-inset) py-1.5 text-left transition-colors outline-none',
-        active
-          ? 'bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70'
-          : highlighted
-            ? 'bg-sidebar-row-hover text-sidebar-foreground'
-            : archived
-              ? 'text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground'
-              : 'text-sidebar-foreground/85 hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
+        active || highlighted
+          ? 'bg-sidebar-row-active text-sidebar-foreground'
+          : archived
+            ? 'text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground'
+            : 'text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -99,7 +97,7 @@ export const ConversationSearchResultRow = memo(function ConversationSearchResul
           </span>
         ) : null}
         {timestamp ? (
-          <span className="shrink-0 text-2xs tabular-nums text-sidebar-muted-foreground">
+          <span className="shrink-0 text-xs tabular-nums text-sidebar-muted-foreground dark:text-sidebar-muted-foreground/85">
             {timestamp}
           </span>
         ) : null}

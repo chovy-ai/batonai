@@ -132,7 +132,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
 
   return (
     <div data-slot="embedded-thread-view" className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border/60 bg-background pr-1.5 pl-2.5">
+      <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border pr-1.5 pl-2.5">
         {!isSideChat && props.onBackToSubagents ? (
           <Button
             variant="ghost-muted"
@@ -162,7 +162,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
               </Button>
             </SharedTooltipTrigger>
             <Button
-              variant="ghost-muted"
+              variant="ghost"
               size="icon-xs"
               disabled={deleting}
               aria-label={t('sideChatDelete')}
@@ -173,7 +173,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
           </>
         ) : props.onOpenInMainView ? (
           <Button
-            variant="ghost-muted"
+            variant="ghost"
             size="icon-xs"
             aria-label={t('lineageOpenParent')}
             onClick={props.onOpenInMainView}
@@ -181,12 +181,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Button>
         ) : null}
-        <Button
-          variant="ghost-muted"
-          size="icon-xs"
-          aria-label={t('sideChatClose')}
-          onClick={onClose}
-        >
+        <Button variant="ghost" size="icon-xs" aria-label={t('sideChatClose')} onClick={onClose}>
           <X className="size-3.5" aria-hidden />
         </Button>
       </div>

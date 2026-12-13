@@ -75,7 +75,7 @@ export const ImageLightbox = memo(function ImageLightbox({
             <div
               role="status"
               data-slot="image-lightbox-error"
-              className="flex min-h-40 w-80 max-w-full flex-col items-center justify-center rounded-xl border border-border/70 bg-background/95 px-6 py-8 text-center text-sm text-muted-foreground shadow-2xl"
+              className="flex min-h-40 w-80 max-w-full flex-col items-center justify-center rounded-xl border border-border/70 bg-scrim px-6 py-8 text-center text-sm text-on-solid shadow-2xl"
             >
               <p>This image could not be loaded.</p>
             </div>

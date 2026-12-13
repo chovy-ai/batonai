@@ -97,7 +97,9 @@ export const DetailsTasksSection = memo(function DetailsTasksSection({
     >
       <ul data-thread-details-task-list="" className="m-0 flex list-none flex-col p-0 text-xs">
         {!expanded && !currentStep ? (
-          <li className="px-2.5 py-1 text-muted-foreground">{allDoneLabel}</li>
+          <li className="px-2.5 py-1 text-muted-foreground dark:text-muted-foreground/80">
+            {allDoneLabel}
+          </li>
         ) : null}
         {visibleSteps.map((step, index) => (
           <li
@@ -126,7 +128,11 @@ export const DetailsTasksSection = memo(function DetailsTasksSection({
             <span
               className={cn(
                 'min-w-0 flex-1 wrap-anywhere',
-                step.status === 'in_progress' ? 'text-foreground/90' : 'text-muted-foreground',
+                step.status === 'in_progress'
+                  ? 'text-foreground/90'
+                  : step.status === 'completed'
+                    ? 'text-muted-foreground dark:text-muted-foreground/80'
+                    : 'text-muted-foreground',
               )}
             >
               <span className="sr-only">{`${resolveTodoStatusLabel(step.status)}: `}</span>

@@ -137,7 +137,7 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
                 variant="ghost-muted"
                 size="xs"
                 onClick={handleAddProject}
-                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground [:hover,[data-pressed]]:bg-sidebar-row-hover [:hover,[data-pressed]]:text-sidebar-foreground"
               >
                 <Plus className="size-3" aria-hidden />
                 {t('addProject')}
@@ -150,7 +150,7 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
                 variant="ghost-muted"
                 size="xs"
                 onClick={handleClearFilter}
-                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground [:hover,[data-pressed]]:bg-sidebar-row-hover [:hover,[data-pressed]]:text-sidebar-foreground"
               >
                 {t('showAllProjects')}
               </Button>

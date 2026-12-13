@@ -19,7 +19,7 @@ export interface DetailsUsageRowProps {
 }
 
 const ROW_BASE_CLASS =
-  'col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-foreground/4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-foreground/4 dark:hover:bg-foreground/8 dark:data-popup-open:bg-foreground/8';
+  'col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-details-row-hover! focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-details-row-hover!';
 const TRACK_CLASS =
   'relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline';
 const FILL_BASE_CLASS = 'absolute inset-y-0 left-0 rounded-full forced-colors:bg-[Highlight]';
@@ -71,9 +71,7 @@ export const DetailsUsageRow = memo(function DetailsUsageRow({
   );
   const triggerClassName = cn(
     ROW_BASE_CLASS,
-    onClick
-      ? 'group cursor-pointer active:bg-foreground/8 dark:active:bg-foreground/12'
-      : 'cursor-default',
+    onClick ? 'group cursor-pointer active:bg-details-row-active' : 'cursor-default',
   );
 
   return (

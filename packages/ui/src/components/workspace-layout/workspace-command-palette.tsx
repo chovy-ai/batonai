@@ -109,7 +109,7 @@ export const WorkspaceCommandPalette = memo(function WorkspaceCommandPalette({
           data-slot="workspace-command-palette"
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div className="flex items-center gap-2 border-b border-foreground/7 px-4 py-2">
+          <div className="flex items-center gap-2 px-4 py-2">
             {state.currentView ? (
               <Button
                 variant="ghost-muted"

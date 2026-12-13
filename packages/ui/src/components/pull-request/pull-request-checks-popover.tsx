@@ -43,13 +43,13 @@ export interface PullRequestChecksPopoverProps {
 function renderSummaryIcon(status: PullRequestChecksKind) {
   switch (status) {
     case 'passed':
-      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-success-foreground" />;
+      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-pr-open" />;
     case 'failed':
     case 'cancelled':
       return <CircleX aria-hidden className="size-3.5 shrink-0 text-destructive" />;
     case 'running':
     case 'pending':
-      return <CircleDot aria-hidden className="size-3.5 shrink-0 text-warning-foreground" />;
+      return <CircleDot aria-hidden className="size-3.5 shrink-0 text-pr-check-pending" />;
     default:
       return <CircleDot aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />;
   }

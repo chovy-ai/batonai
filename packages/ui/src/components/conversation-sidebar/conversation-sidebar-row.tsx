@@ -110,7 +110,7 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow(
             ? 'bg-warning/4 text-sidebar-foreground hover:bg-warning/8'
             : 'hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
         !props.active && !hasUnsentDraft && shouldRecede
-          ? 'text-sidebar-foreground/75'
+          ? 'text-sidebar-muted-foreground dark:text-sidebar-muted-foreground/75'
           : 'text-sidebar-foreground',
         dragging && 'opacity-45',
       )}

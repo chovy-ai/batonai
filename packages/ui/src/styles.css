@@ -61,7 +61,38 @@
   --color-diff-deletion: var(--baton-diff-deletion);
   --color-diff-addition-foreground: var(--baton-diff-addition-foreground);
   --color-diff-deletion-foreground: var(--baton-diff-deletion-foreground);
+  --color-diff-modified-icon: var(--baton-diff-modified-icon);
+  --color-diff-separator: var(--baton-diff-separator-bg);
+  --color-diff-separator-hover: var(--baton-diff-separator-hover-bg);
+  --color-diff-separator-foreground: var(--baton-diff-separator-fg);
+  --color-tree-selected: var(--baton-tree-selected-bg);
+  --color-tree-hover: var(--baton-tree-hover-bg);
+  --color-tree-border: var(--baton-tree-border);
+  --color-status-input: var(--baton-status-input);
+  --color-callout-note: var(--baton-callout-note);
+  --color-callout-note-foreground: var(--baton-callout-note-foreground);
+  --color-callout-tip: var(--baton-callout-tip);
+  --color-callout-tip-foreground: var(--baton-callout-tip-foreground);
+  --color-callout-important: var(--baton-callout-important);
+  --color-callout-important-foreground: var(--baton-callout-important-foreground);
+  --color-callout-warning: var(--baton-callout-warning);
+  --color-callout-warning-foreground: var(--baton-callout-warning-foreground);
+  --color-callout-caution: var(--baton-callout-caution);
+  --color-callout-caution-foreground: var(--baton-callout-caution-foreground);
+  --color-pr-open: var(--baton-pr-open);
+  --color-pr-draft: var(--baton-pr-draft);
+  --color-pr-closed: var(--baton-pr-closed);
   --color-pr-merged: var(--baton-pr-merged);
+  --color-pr-changes-requested: var(--baton-pr-changes-requested);
+  --color-pr-check-pending: var(--baton-pr-check-pending);
+  --color-pr-check-running: var(--baton-pr-check-running);
+  --color-pr-approved-ring: var(--baton-pr-approved-ring);
+  --color-pr-approved-stale-ring: var(--baton-pr-approved-stale-ring);
+  --color-pr-changes-requested-stale-ring: var(--baton-pr-changes-requested-stale-ring);
+  --color-pr-dismissed-stale-ring: var(--baton-pr-dismissed-stale-ring);
+  --color-details-row-hover: var(--baton-details-row-hover);
+  --color-details-row-active: var(--baton-details-row-active);
+  --color-details-more-hover: var(--baton-details-more-hover);
   --color-info-foreground: var(--baton-info-foreground);
   --color-info: var(--baton-info);
   --color-info-surface: var(--baton-info-surface);
@@ -225,12 +256,12 @@
 
 @utility dropdown-glass {
   background: var(--baton-dropdown-glass-bg);
-  -webkit-backdrop-filter: blur(var(--baton-glass-blur));
-  backdrop-filter: blur(var(--baton-glass-blur));
+  -webkit-backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
+  backdrop-filter: blur(var(--baton-glass-blur)) saturate(var(--baton-glass-saturation));
   border: 1px solid var(--baton-dropdown-glass-border);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    background: var(--baton-dropdown-glass-surface);
+    background: var(--baton-popover);
   }
 }
 
@@ -493,6 +524,33 @@
   }
 }
 
+/* Unlayered alert-glass background outranks @layer utilities variant bg-* classes without !important. */
+[data-slot="alert"].alert-glass {
+  background: var(--baton-alert-glass-bg);
+}
+
+[data-slot="alert"].alert-glass[data-variant="error"] {
+  background: var(--baton-alert-glass-bg-error);
+}
+
+[data-slot="alert"].alert-glass[data-variant="info"] {
+  background: var(--baton-alert-glass-bg-info);
+}
+
+[data-slot="alert"].alert-glass[data-variant="success"] {
+  background: var(--baton-alert-glass-bg-success);
+}
+
+[data-slot="alert"].alert-glass[data-variant="warning"] {
+  background: var(--baton-alert-glass-bg-warning);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  [data-slot="alert"].alert-glass {
+    background: var(--baton-background);
+  }
+}
+
 /* Suppress all transitions during theme changes (unlayered to outrank utility transitions). */
 .no-transitions,
 .no-transitions *,
@@ -560,7 +618,12 @@
   }
 }
 
-.diff-render-surface diffs-container {
+.diff-render-surface.file-preview-virtualizer {
+  --baton-code-background: inherit;
+}
+
+.diff-render-surface diffs-container,
+.file-preview-virtualizer diffs-container {
   --diffs-bg: var(--baton-code-background);
   --diffs-light-bg: var(--baton-code-background);
   --diffs-dark-bg: var(--baton-code-background);
@@ -577,4 +640,40 @@
   --diffs-search-panel-modified: var(--baton-primary);
   --diffs-header-font-fallback: var(--font-sans);
   --diffs-search-panel-inset-top: 40px;
+}
+
+@keyframes preview-loading-progress {
+  from {
+    transform: scaleX(0.04);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+.preview-loading-progress {
+  opacity: 0;
+  transform: scaleX(1);
+  box-shadow: var(--baton-preview-loading-shadow);
+  transition:
+    transform 150ms ease-out,
+    opacity 150ms ease-out 220ms;
+}
+
+.preview-loading-progress[data-loading="true"] {
+  opacity: 1;
+  animation: preview-loading-progress 5.3s cubic-bezier(0.1, 0.5, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-loading-progress,
+  .preview-loading-progress[data-loading="true"] {
+    transition: none;
+    animation: none;
+  }
+
+  .preview-loading-progress[data-loading="true"] {
+    transform: scaleX(0.9);
+  }
 }

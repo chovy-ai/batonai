@@ -59,7 +59,7 @@ export const DraftHeroHeadline = memo(function DraftHeroHeadline({
           <button
             type="button"
             onClick={onAddProject}
-            className="pointer-events-auto inline-flex min-w-0 max-w-full cursor-pointer items-baseline border-b border-dotted border-muted-foreground/35 align-baseline text-muted-foreground transition-colors hover:border-muted-foreground/65 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="pointer-events-auto inline-flex min-w-0 max-w-full cursor-pointer items-baseline border-b border-dotted border-muted-foreground/35 align-baseline text-muted-foreground/75 transition-colors hover:border-muted-foreground/60 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <DraftHeroProjectName
               value={labels.addProjectToStartAction ?? labels.addProject}

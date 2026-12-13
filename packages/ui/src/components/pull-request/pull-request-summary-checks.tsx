@@ -26,16 +26,16 @@ export interface PullRequestSummaryChecksProps {
 function renderCheckIcon(status: PullRequestCheckStatus) {
   switch (status) {
     case 'passed':
-      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-success-foreground" />;
+      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-pr-open" />;
     case 'failed':
       return <CircleX aria-hidden className="size-3.5 shrink-0 text-destructive" />;
     case 'cancelled':
       return <OctagonX aria-hidden className="size-3.5 shrink-0 text-muted-foreground/70" />;
     case 'running':
     case 'pending':
-      return <Spinner aria-hidden className="size-3.5 shrink-0 text-warning-foreground" />;
+      return <Spinner aria-hidden className="size-3.5 shrink-0 text-pr-check-running" />;
     case 'action-required':
-      return <CircleDot aria-hidden className="size-3.5 shrink-0 text-warning-foreground" />;
+      return <CircleDot aria-hidden className="size-3.5 shrink-0 text-pr-check-pending" />;
     case 'skipped':
       return <CircleSlash aria-hidden className="size-3.5 shrink-0 text-muted-foreground/70" />;
     default:

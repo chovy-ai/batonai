@@ -7,6 +7,7 @@ import {
   webPreviewChannel,
   windowFullscreenChangedChannel,
   windowFullscreenStateChannel,
+  windowSetThemeChannel,
 } from '../ipc-channels';
 import type { DesktopBridgeApi } from '../renderer/desktop-bridge/desktop-bridge.interface';
 
@@ -43,6 +44,7 @@ const bridge: DesktopBridgeApi = {
   getDaemonEndpoint: () => ipcRenderer.invoke(daemonEndpointChannel),
   getPlatform: () => process.platform,
   getWindowFullscreenState: () => ipcRenderer.invoke(windowFullscreenStateChannel),
+  setTheme: (mode) => ipcRenderer.invoke(windowSetThemeChannel, mode),
   onWindowFullscreenStateChange: (listener) => {
     fullscreenListeners.add(listener);
     return () => {

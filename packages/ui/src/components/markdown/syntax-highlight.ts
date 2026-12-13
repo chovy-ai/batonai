@@ -1,10 +1,18 @@
+import {
+  type DiffsHighlighter,
+  getSharedHighlighter,
+  type SupportedLanguages,
+} from '@pierre/diffs';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { BundledLanguage, Highlighter } from 'shiki';
+import {
+  DIFF_THEME_NAMES,
+  PREFERRED_HIGHLIGHTER,
+  resolveDiffThemeName,
+} from '../code-review/diff-theme';
 
 const MAX_CACHE_ENTRIES = 500;
 const highlightCache = new Map<string, string>();
-let highlighterPromise: Promise<Highlighter> | null = null;
-const loadedLangs = new Set<string>();
+const highlighterPromiseCache = new Map<string, Promise<DiffsHighlighter>>();
 
 const SHELL_LANGUAGES = new Set([
   'sh',
@@ -41,38 +49,24 @@ const LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
   pwsh: 'powershell',
 };
 
-const INITIAL_LANGS: BundledLanguage[] = [
-  'typescript',
-  'tsx',
-  'javascript',
-  'jsx',
-  'json',
-  'bash',
-  'css',
-  'html',
-  'markdown',
-  'python',
-  'go',
-  'rust',
-  'yaml',
-  'sql',
-  'diff',
-];
-
-function getHighlighterInstance(): Promise<Highlighter> {
-  if (!highlighterPromise) {
-    highlighterPromise = import('shiki').then(async ({ createHighlighter }) => {
-      const instance = await createHighlighter({
-        themes: ['github-light-high-contrast', 'github-dark-default'],
-        langs: INITIAL_LANGS,
-      });
-      for (const lang of INITIAL_LANGS) {
-        loadedLangs.add(lang);
-      }
-      return instance;
-    });
+function getHighlighterForLanguage(language: string): Promise<DiffsHighlighter> {
+  const cached = highlighterPromiseCache.get(language);
+  if (cached) {
+    return cached;
   }
-  return highlighterPromise;
+  const promise = getSharedHighlighter({
+    themes: Object.values(DIFF_THEME_NAMES),
+    langs: [language as SupportedLanguages],
+    preferredHighlighter: PREFERRED_HIGHLIGHTER,
+  }).catch((error) => {
+    if (language === 'text') {
+      highlighterPromiseCache.delete(language);
+      throw error;
+    }
+    return getHighlighterForLanguage('text');
+  });
+  highlighterPromiseCache.set(language, promise);
+  return promise;
 }
 
 export function normalizeCodeLanguage(raw?: string): string {
@@ -162,8 +156,8 @@ function setCachedHtml(key: string, html: string): void {
 export function useHighlightedCode(code: string, language?: string): string | null {
   const scheme = useResolvedColorScheme();
   const normalized = normalizeCodeLanguage(language);
-  const shikiTheme = scheme === 'dark' ? 'github-dark-default' : 'github-light-high-contrast';
-  const cacheKey = `${shikiTheme}:${normalized}:${code}`;
+  const themeName = resolveDiffThemeName(scheme);
+  const cacheKey = `${themeName}:${normalized}:${code}`;
 
   const [html, setHtml] = useState<string | null>(() => {
     if (isPlaintextLanguage(normalized)) {
@@ -184,36 +178,24 @@ export function useHighlightedCode(code: string, language?: string): string | nu
     }
 
     let cancelled = false;
-    void getHighlighterInstance()
-      .then(async (highlighter) => {
-        let targetLang = normalized;
-        if (!loadedLangs.has(targetLang)) {
-          try {
-            await highlighter.loadLanguage(targetLang as BundledLanguage);
-            loadedLangs.add(targetLang);
-          } catch {
-            targetLang = 'text';
-          }
+    void getHighlighterForLanguage(normalized)
+      .then((highlighter) => {
+        let rendered: string;
+        try {
+          rendered = highlighter.codeToHtml(code, {
+            lang: normalized,
+            theme: themeName,
+          });
+        } catch {
+          rendered = highlighter.codeToHtml(code, {
+            lang: 'text',
+            theme: themeName,
+          });
         }
-        if (targetLang === 'text') {
-          return;
-        }
-        const rendered = highlighter.codeToHtml(code, {
-          lang: targetLang,
-          theme: shikiTheme,
-          transformers: [
-            {
-              pre(node) {
-                if (typeof node.properties.style === 'string') {
-                  node.properties.style = node.properties.style.replace(
-                    /background-color\s*:[^;]+;?/gi,
-                    '',
-                  );
-                }
-              },
-            },
-          ],
-        });
+        rendered = rendered.replace(
+          /(<pre\b[^>]*\bstyle="[^"]*?)\bbackground-color\s*:[^;"]*;?/gi,
+          '$1',
+        );
         setCachedHtml(cacheKey, rendered);
         if (!cancelled) {
           setHtml(rendered);
@@ -226,7 +208,7 @@ export function useHighlightedCode(code: string, language?: string): string | nu
     return () => {
       cancelled = true;
     };
-  }, [cacheKey, code, normalized, shikiTheme]);
+  }, [cacheKey, code, normalized, themeName]);
 
   return html;
 }

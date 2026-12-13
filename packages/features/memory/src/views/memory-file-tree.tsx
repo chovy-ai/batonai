@@ -45,7 +45,7 @@ function TreeBranch({
                 data-path={node.path}
                 onClick={onDirClick}
                 className={cn(
-                  'h-7 w-full justify-start gap-1.5 pr-2 text-left text-xs text-muted-foreground hover:text-foreground',
+                  'h-7 w-full justify-start gap-1.5 pr-2 text-left text-xs text-muted-foreground hover:text-foreground [:hover,[data-pressed]]:bg-tree-hover',
                   indent,
                 )}
               >
@@ -81,7 +81,9 @@ function TreeBranch({
             className={cn(
               'h-7 w-full justify-start gap-1.5 pr-2 text-left text-xs font-normal',
               indent,
-              selected && 'bg-accent text-accent-foreground font-medium',
+              selected
+                ? 'bg-tree-selected text-foreground font-medium [:hover,[data-pressed]]:bg-tree-selected'
+                : '[:hover,[data-pressed]]:bg-tree-hover',
             )}
           >
             <FileText className="size-3.5 shrink-0 text-muted-foreground" />

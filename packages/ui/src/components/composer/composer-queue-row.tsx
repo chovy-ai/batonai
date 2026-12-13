@@ -105,10 +105,10 @@ export const ComposerQueueRow = memo(function ComposerQueueRow({
       aria-posinset={index + 1}
       aria-setsize={total}
       aria-current={isEditing ? 'true' : undefined}
-      className="group/queued flex items-center gap-2 rounded-xl border border-dashed border-muted-foreground/35 bg-background/60 px-2.5 py-1.5 transition-colors hover:border-muted-foreground/50 data-editing:border-solid data-editing:border-primary/60 data-editing:bg-primary/5"
+      className="group/queued flex items-center gap-2 rounded-xl border border-dashed border-muted-foreground/40 px-2.5 py-1.5 text-muted-foreground transition-colors data-editing:border-primary/60 data-editing:text-foreground"
     >
       {renderThumbnails(item.thumbnails ?? [], Boolean(onPreviewImage), handleThumbClick)}
-      <span className="min-w-0 flex-1 truncate text-foreground">
+      <span className="min-w-0 flex-1 truncate">
         {item.text.trim() || `(${item.attachmentCount})`}
       </span>
       {item.attachmentCount > 0 ? (

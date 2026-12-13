@@ -114,7 +114,7 @@ export const WorkspaceFilePreviewBody = memo(function WorkspaceFilePreviewBody({
         role="alert"
         className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-xs leading-relaxed"
       >
-        <p className="text-destructive-foreground">{error}</p>
+        <p className="text-destructive">{error}</p>
         <p className="font-mono text-2xs text-muted-foreground break-all">{filePath}</p>
       </div>
     );
@@ -146,12 +146,12 @@ export const WorkspaceFilePreviewBody = memo(function WorkspaceFilePreviewBody({
   }
   if (content?.kind === 'image') {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-code/40 p-6">
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-background p-6">
         <Button
           variant="ghost"
           aria-label={lightboxLabel}
           onClick={onOpenLightbox}
-          className="h-auto rounded-lg border border-border/70 bg-card p-2"
+          className="h-auto shrink-0 cursor-zoom-in p-0 [:hover,[data-pressed]]:bg-transparent"
         >
           <Image
             src={content.url}

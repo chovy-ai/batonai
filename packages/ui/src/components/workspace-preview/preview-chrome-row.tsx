@@ -169,13 +169,11 @@ export const PreviewChromeRow = memo(function PreviewChromeRow({
 
         {trailingActions}
       </form>
-      {loading ? (
-        <div
-          aria-hidden="true"
-          data-loading="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-0.5 rounded-r-full bg-primary"
-        />
-      ) : null}
+      <div
+        aria-hidden="true"
+        data-loading={loading ? 'true' : undefined}
+        className="preview-loading-progress pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-0.5 origin-left rounded-r-full bg-primary"
+      />
     </div>
   );
 });

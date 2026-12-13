@@ -37,7 +37,7 @@ function renderRow(task: st.SubtaskItemView, selectable: boolean): ReactNode {
     <>
       <span className={st.SUBTASK_UI_CLASSES.avatar}>
         {status.running ? (
-          <Spinner className="size-3.5 text-info-foreground" />
+          <Spinner className="size-3.5 text-info" />
         ) : (
           <Brand className="size-3.5" aria-hidden />
         )}
@@ -59,12 +59,7 @@ function renderRow(task: st.SubtaskItemView, selectable: boolean): ReactNode {
         {detail || task.updatedAtLabel ? (
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
             {detail ? (
-              <span
-                className={cn(
-                  'min-w-0 flex-1 truncate',
-                  status.failed && 'text-destructive-foreground',
-                )}
-              >
+              <span className={cn('min-w-0 flex-1 truncate', status.failed && 'text-destructive')}>
                 {detail}
               </span>
             ) : null}

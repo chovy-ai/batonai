@@ -117,7 +117,7 @@ export const DiffFileTreePane = memo(function DiffFileTreePane({
                     aria-expanded={!isDirCollapsed}
                     data-dir-path={group.dir}
                     onClick={handleToggleDir}
-                    className="flex h-6 w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-2xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
+                    className="flex h-6 w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-2xs text-muted-foreground transition-colors hover:bg-tree-hover hover:text-foreground"
                   >
                     {isDirCollapsed ? (
                       <ChevronRight className="size-3 shrink-0" aria-hidden />
@@ -149,8 +149,8 @@ export const DiffFileTreePane = memo(function DiffFileTreePane({
                               'flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-xs transition-colors',
                               group.dir ? 'pl-5' : 'pl-2',
                               active
-                                ? 'bg-accent font-medium text-foreground'
-                                : 'text-foreground/85 hover:bg-accent/60 hover:text-foreground',
+                                ? 'bg-tree-selected font-medium text-foreground'
+                                : 'text-foreground/85 hover:bg-tree-hover hover:text-foreground',
                             )}
                           >
                             <FileCode

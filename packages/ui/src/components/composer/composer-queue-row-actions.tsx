@@ -132,7 +132,7 @@ export const ComposerQueueRowActions = memo(function ComposerQueueRowActions({
         render={<span className="inline-flex" />}
       >
         <Button
-          variant="ghost-destructive"
+          variant="ghost-muted"
           size="icon-xs"
           disabled={disabled}
           aria-label={labels.remove}

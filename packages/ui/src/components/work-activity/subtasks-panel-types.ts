@@ -95,11 +95,11 @@ export interface SubtaskStatusDisplay {
 export function resolveSubtaskStatusDisplay(status: string): SubtaskStatusDisplay {
   const meta = resolveSubagentStatusMeta(status as SubagentRowStatus);
   const textClass = meta.waiting
-    ? 'font-medium text-warning-foreground'
+    ? 'font-medium text-info-foreground'
     : meta.running
       ? 'text-info-foreground'
       : meta.failed
-        ? 'text-destructive-foreground'
+        ? 'text-destructive'
         : 'text-muted-foreground';
   return {
     label: meta.label,

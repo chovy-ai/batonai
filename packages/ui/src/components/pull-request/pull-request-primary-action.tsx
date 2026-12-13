@@ -46,7 +46,7 @@ function renderStatusBadge(kind: 'merged' | 'closed', labels: PullRequestPrimary
   return (
     <Badge size="control" variant="outline">
       <span
-        className={cn('flex items-center gap-1', isMerged ? 'text-pr-merged' : 'text-destructive')}
+        className={cn('flex items-center gap-1', isMerged ? 'text-pr-merged' : 'text-pr-closed')}
       >
         <Icon aria-hidden className="size-3.5" />
         <span>{isMerged ? labels.mergedLabel : labels.closedLabel}</span>

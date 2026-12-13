@@ -7,7 +7,7 @@ export const COMPOSER_SURFACE_OUTLINE_CLASS =
 
 export const COMPOSER_BANNER_VARIANT_CLASSES: Readonly<Record<ComposerBannerVariant, string>> = {
   default: '',
-  info: '[--baton-composer-attached-outline:var(--baton-composer-attached-info-outline)] [--baton-composer-attached-tint:var(--baton-composer-attached-info-tint)]',
+  info: '',
   success: '',
   warning:
     '[--baton-composer-attached-outline:var(--baton-composer-attached-warning-outline)] [--baton-composer-attached-tint:var(--baton-composer-attached-warning-tint)]',

@@ -83,7 +83,7 @@ export const MarkdownCodeBlockToolbar = memo(function MarkdownCodeBlockToolbar({
 
       <SharedTooltipTrigger label={activeCopyLabel}>
         <Button variant="ghost-muted" size="icon-xs" aria-label={activeCopyLabel} onClick={onCopy}>
-          {copied ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
+          {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
         </Button>
       </SharedTooltipTrigger>
     </div>

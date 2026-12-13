@@ -55,12 +55,7 @@ export const CommandPaletteRow = memo(function CommandPaletteRow({
   const content = (
     <>
       {item.icon ? (
-        <span
-          className={cn(
-            'flex size-4 shrink-0 items-center justify-center',
-            active ? 'text-accent-foreground' : 'text-icon-muted',
-          )}
-        >
+        <span className="flex size-4 shrink-0 items-center justify-center text-icon-muted">
           {item.icon}
         </span>
       ) : item.projectIconDataUrl !== undefined ? (
@@ -79,7 +74,7 @@ export const CommandPaletteRow = memo(function CommandPaletteRow({
               text={item.subtitle}
               query={query}
               active={active}
-              className="max-w-44 shrink-0 truncate text-xs text-muted-foreground"
+              className="max-w-44 shrink-0 truncate text-xs text-muted-foreground dark:text-muted-foreground/85"
             />
           ) : null}
           {item.archived && item.archivedLabel ? (
@@ -93,12 +88,12 @@ export const CommandPaletteRow = memo(function CommandPaletteRow({
             text={item.description}
             query={query}
             active={active}
-            className="truncate text-xs text-muted-foreground"
+            className="truncate text-xs text-muted-foreground dark:text-muted-foreground/85"
           />
         ) : null}
       </div>
       {item.timestamp ? (
-        <span className="min-w-12 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+        <span className="min-w-12 shrink-0 text-right text-xs tabular-nums text-muted-foreground dark:text-muted-foreground/85">
           {item.timestamp}
         </span>
       ) : null}
@@ -106,7 +101,7 @@ export const CommandPaletteRow = memo(function CommandPaletteRow({
       {item.shortcut ? <CommandShortcut>{item.shortcut}</CommandShortcut> : null}
       {item.kind === 'submenu' ? (
         <ChevronRight
-          className="-me-0.5 ms-auto size-4 shrink-0 text-muted-foreground"
+          className="-me-0.5 ms-auto size-4 shrink-0 text-muted-foreground/70"
           aria-hidden
         />
       ) : null}
@@ -124,7 +119,7 @@ export const CommandPaletteRow = memo(function CommandPaletteRow({
         aria-disabled="true"
         data-slot="command-palette-item"
         data-disabled="true"
-        className="flex min-h-8 w-full cursor-not-allowed select-none items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-foreground opacity-60 sm:min-h-7"
+        className="flex min-h-8 w-full cursor-not-allowed select-none items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-foreground opacity-64 sm:min-h-7"
       >
         {content}
       </button>

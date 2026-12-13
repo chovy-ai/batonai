@@ -185,7 +185,7 @@ export const SidebarProvider = memo(function SidebarProvider(props: SidebarProvi
         data-sidebar-state={state}
         style={mergedStyle}
         className={cn(
-          'group/sidebar-wrapper relative flex h-full min-h-0 w-full overflow-hidden bg-background text-foreground',
+          'group/sidebar-wrapper relative flex h-full min-h-0 w-full overflow-hidden text-foreground',
           className,
         )}
         {...rest}

@@ -31,7 +31,7 @@ export const ToastDetailsSection = memo(function ToastDetailsSection({
         {expanded ? t('hideDetails') : t('showDetails')}
       </button>
       {expanded ? (
-        <pre className="mt-1.5 max-h-40 select-text overflow-auto rounded-md border bg-muted/60 p-2 font-mono text-2xs text-foreground">
+        <pre className="mt-1.5 max-h-40 select-text overflow-auto font-mono text-2xs text-muted-foreground">
           {details}
         </pre>
       ) : null}

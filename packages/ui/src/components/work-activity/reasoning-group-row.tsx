@@ -54,7 +54,12 @@ export const ReasoningGroupRow = memo(function ReasoningGroupRow({
       >
         <span className="flex size-6 shrink-0 items-center justify-center" aria-hidden>
           <Brain
-            className={cn('size-4', isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted')}
+            className={cn(
+              'size-4',
+              isFailed
+                ? 'text-tool-error-icon/40'
+                : 'text-icon-muted opacity-70 light:brightness-60',
+            )}
           />
         </span>
         <span className="relative min-w-0 flex-1 overflow-hidden">
@@ -80,14 +85,7 @@ export const ReasoningGroupRow = memo(function ReasoningGroupRow({
           running={isRunning}
           durationMs={durationMs ?? items[0]?.durationMs}
         />
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-4 shrink-0 items-center justify-center',
-            !isExpanded &&
-              'opacity-0 transition-opacity pointer-coarse:opacity-100 group-hover/worklog:opacity-100 group-focus-within/worklog:opacity-100',
-          )}
-        >
+        <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
           <ChevronRight
             className={cn(
               'size-3 shrink-0 text-icon-muted opacity-70 transition-transform duration-200',

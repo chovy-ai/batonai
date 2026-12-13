@@ -25,9 +25,9 @@ export interface ComposerBannerProps {
 
 const ICON_TONE_BY_VARIANT: Readonly<Record<ComposerBannerVariant, string>> = {
   default: 'text-muted-foreground',
-  info: 'text-info-foreground',
-  success: 'text-success-foreground',
-  warning: 'text-warning-foreground',
+  info: 'text-muted-foreground',
+  success: 'text-muted-foreground',
+  warning: 'text-warning',
   error: 'text-error-foreground',
 };
 

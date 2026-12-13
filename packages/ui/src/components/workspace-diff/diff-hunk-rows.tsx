@@ -65,10 +65,10 @@ export const DiffHunkRows = memo(function DiffHunkRows({
   const containerWidth = mode === 'split' || wordWrap ? 'w-full min-w-0' : 'min-w-max';
 
   return (
-    <div className={cn('bg-code font-mono text-xs', containerWidth)}>
+    <div className={cn('bg-background font-mono text-xs', containerWidth)}>
       {hunks.map((hunk, hunkIdx) => (
         <div key={`${fileId}-hunk-${hunkIdx}`}>
-          <div className="flex h-6 items-center border-y border-border/40 bg-muted/40 px-3 text-2xs text-muted-foreground">
+          <div className="flex h-6 items-center border-y border-border/40 bg-diff-separator px-3 text-2xs text-diff-separator-foreground">
             <span className="truncate">{hunk.header}</span>
           </div>
           {mode === 'unified'

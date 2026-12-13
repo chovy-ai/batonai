@@ -108,7 +108,7 @@ export const PreviewEmptyState = memo(function PreviewEmptyState({
                 {labels.recentlyUsed ?? 'Recently used'}
               </h3>
             </div>
-            <div className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/70 bg-card">
+            <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-background">
               {recentEntries.map((entry) => (
                 <div key={entry.url} className="group relative flex w-full items-center">
                   <button
@@ -152,7 +152,7 @@ export const PreviewEmptyState = memo(function PreviewEmptyState({
               <Server className="size-3.5 shrink-0" aria-hidden />
               <h3 className="font-medium text-foreground">{labels.quickLaunch}</h3>
             </div>
-            <div className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/70 bg-card">
+            <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-background">
               {presets.map((preset) => (
                 <button
                   key={preset.url}

@@ -61,15 +61,15 @@ export const FileTreeRow = memo(function FileTreeRow({
       className={cn(
         'relative flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         active
-          ? 'bg-accent font-medium text-foreground'
-          : 'text-foreground/85 hover:bg-accent/60 hover:text-foreground',
+          ? 'bg-tree-selected font-medium text-foreground'
+          : 'text-foreground/85 hover:bg-tree-hover hover:text-foreground',
       )}
     >
       {depth > 0 ? (
         <span
           aria-hidden="true"
           style={{ left: `${(depth - 1) * 14 + 14}px` }}
-          className="pointer-events-none absolute top-0 bottom-0 w-px bg-border/50"
+          className="pointer-events-none absolute top-0 bottom-0 w-px bg-tree-border"
         />
       ) : null}
       {isDirectory ? (

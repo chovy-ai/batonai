@@ -56,7 +56,10 @@ function renderGroupHeaderIcon(
     : getWorkGroupHeaderIcon(items);
   return (
     <HeaderIcon
-      className={cn('size-4', isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted')}
+      className={cn(
+        'size-4',
+        isFailed ? 'text-tool-error-icon/40' : 'text-icon-muted opacity-70 light:brightness-60',
+      )}
       aria-hidden
     />
   );
@@ -168,7 +171,7 @@ export const WorkActivityGroup = memo(function WorkActivityGroup({
         >
           {resolvedSummary}
         </span>
-        {isFailed ? <X className="size-3 shrink-0 text-tool-error-icon" aria-hidden /> : null}
+        {isFailed ? <X className="size-3 shrink-0 text-tool-error-icon/40" aria-hidden /> : null}
         <LiveElapsedText
           startedAt={effectiveStartedAt}
           running={isRunning}

@@ -164,7 +164,6 @@ export const ComposerShell = memo(function ComposerShell({
           'bg-(--baton-composer-glass-surface)/(--baton-glass-opacity) backdrop-blur-(--baton-glass-blur) backdrop-saturate-(--baton-glass-saturation)',
           'not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:bg-(--baton-composer-glass-surface)',
           COMPOSER_SURFACE_OUTLINE_CLASS,
-          'focus-within:after:border-input',
           isDragHighlighted && 'bg-accent/45 ring-1 ring-inset ring-primary/70',
         )}
       >
@@ -182,14 +181,14 @@ export const ComposerShell = memo(function ComposerShell({
       {contextStrip ? (
         <div
           data-slot="composer-context-strip"
-          className="group/composer-context surface-glass relative flex w-full items-center justify-between gap-2 overflow-x-clip px-2 pt-2 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
+          className="group/composer-context surface-glass relative flex w-full items-center justify-between gap-2 overflow-x-clip px-2 pt-2 text-xs font-normal text-muted-foreground"
         >
           {contextStrip}
         </div>
       ) : cwd ? (
         <div
           data-slot="composer-context-strip"
-          className="group/composer-context surface-glass relative flex w-full items-center gap-1.5 overflow-x-clip px-2 pt-2 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
+          className="group/composer-context surface-glass relative flex w-full items-center gap-1.5 overflow-x-clip px-2 pt-2 text-xs font-normal text-muted-foreground"
         >
           <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
           <span className="truncate font-mono">{cwd}</span>

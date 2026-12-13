@@ -28,7 +28,9 @@ export const CommandPaletteListView = memo(function CommandPaletteListView({
         data-slot="command-palette-empty"
         className="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center"
       >
-        {emptyTitle ? <p className="text-sm font-medium text-foreground">{emptyTitle}</p> : null}
+        {emptyTitle ? (
+          <p className="text-sm font-medium text-muted-foreground">{emptyTitle}</p>
+        ) : null}
         {emptyDescription ? (
           <p className="max-w-xs text-xs text-muted-foreground">{emptyDescription}</p>
         ) : null}

@@ -5,10 +5,10 @@ export const THREAD_DETAILS_PANEL_LABEL_CLASS =
 
 const THREAD_DETAILS_RESTING_SURFACE_CLASS = 'bg-transparent shadow-none';
 const THREAD_DETAILS_HOVER_SURFACE_CLASS =
-  'hover:bg-foreground/4 data-pressed:bg-foreground/4 dark:hover:bg-foreground/8 dark:data-pressed:bg-foreground/8';
-const THREAD_DETAILS_HALF_HOVER_SURFACE_CLASS = 'hover:bg-foreground/4 dark:hover:bg-foreground/8';
+  'hover:bg-details-row-hover! data-pressed:bg-details-row-hover!';
+const THREAD_DETAILS_HALF_HOVER_SURFACE_CLASS = 'hover:bg-details-row-hover!';
 const THREAD_DETAILS_ROW_SURFACE_CLASS = `${THREAD_DETAILS_RESTING_SURFACE_CLASS} ${THREAD_DETAILS_HOVER_SURFACE_CLASS}`;
-const THREAD_DETAILS_SPLIT_BUTTON_SURFACE_CLASS = `${THREAD_DETAILS_ROW_SURFACE_CLASS} data-popup-open:bg-foreground/4 dark:data-popup-open:bg-foreground/8`;
+const THREAD_DETAILS_SPLIT_BUTTON_SURFACE_CLASS = `${THREAD_DETAILS_ROW_SURFACE_CLASS} data-popup-open:bg-details-row-hover!`;
 const THREAD_DETAILS_CONTROL_CLASS = `h-8 min-w-0 rounded-lg border-transparent ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} text-[13px] font-medium text-foreground/80`;
 
 export const THREAD_DETAILS_PANEL_ROW_CLASS = `${THREAD_DETAILS_CONTROL_CLASS} w-full justify-start ${THREAD_DETAILS_ROW_SURFACE_CLASS}`;
@@ -29,7 +29,7 @@ export const THREAD_DETAILS_PANEL_ICON_ACTION_CLASS = `size-6 justify-center rou
 
 export const THREAD_DETAILS_PANEL_META_ACTION_CLASS = `h-6 gap-1 rounded-md border-transparent px-1.5 text-xs font-medium text-muted-foreground ${THREAD_DETAILS_ROW_SURFACE_CLASS}`;
 
-export const THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS = `group/details-split flex w-full items-center rounded-lg ${THREAD_DETAILS_HOVER_SURFACE_CLASS} has-[[data-popup-open]]:bg-foreground/4 dark:has-[[data-popup-open]]:bg-foreground/8`;
+export const THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS = `group/details-split flex w-full items-center rounded-lg ${THREAD_DETAILS_HOVER_SURFACE_CLASS} has-[[data-popup-open]]:bg-details-row-hover!`;
 
 export const THREAD_DETAILS_PANEL_SPLIT_PRIMARY_CLASS = `${THREAD_DETAILS_CONTROL_CLASS} flex-1 justify-start rounded-e-none ${THREAD_DETAILS_SPLIT_BUTTON_SURFACE_CLASS}`;
 

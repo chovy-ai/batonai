@@ -79,7 +79,9 @@ export const MemoryStoreList = observer(function MemoryStoreList() {
                   onClick={handleStoreClick}
                   className={cn(
                     'flex h-auto w-full flex-col items-stretch gap-1 rounded-md px-2.5 py-2 text-left font-normal',
-                    selected && 'bg-accent text-accent-foreground',
+                    selected
+                      ? 'bg-accent text-accent-foreground'
+                      : '[:hover,[data-pressed]]:bg-accent/50',
                   )}
                 >
                   <div className="flex items-center gap-2">

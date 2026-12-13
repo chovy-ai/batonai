@@ -110,7 +110,7 @@ export const MarkdownMermaidBlock = memo(function MarkdownMermaidBlock({
           aria-label={copied ? 'Copied' : 'Copy'}
           onClick={handleCopy}
         >
-          {copied ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
+          {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
         </Button>
       </SharedTooltipTrigger>
     </div>
@@ -161,8 +161,8 @@ export const MarkdownMermaidBlock = memo(function MarkdownMermaidBlock({
         data-thread-find-ignore="true"
         className="chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none"
       >
-        <span className="inline-flex items-center gap-1.5 font-mono text-2xs text-muted-foreground">
-          <Workflow className="size-3.5 shrink-0 opacity-80" aria-hidden />
+        <span className="inline-flex items-center gap-1.5 font-mono text-2xs">
+          <Workflow className="size-3.5 shrink-0" aria-hidden />
           <span>mermaid</span>
         </span>
         {toolbarActions}

@@ -40,16 +40,12 @@ function renderProviderIcon(provider?: string) {
     case 'antigravity':
       return <AntigravityLogo size={14} aria-hidden />;
     default:
-      return <Bot className="size-3.5 text-icon-muted" aria-hidden />;
+      return <Bot className="size-3.5 text-muted-foreground" aria-hidden />;
   }
 }
 
 function renderDetailLine(detail: string | undefined, meta: SubagentStatusMeta) {
-  const toneClass = meta.failed
-    ? 'text-destructive'
-    : meta.waiting
-      ? 'text-warning-foreground'
-      : 'text-muted-foreground';
+  const toneClass = meta.failed ? 'text-destructive' : 'text-muted-foreground';
   const isPath = Boolean(detail?.includes('/') && !detail.includes(' '));
   return (
     <span className={cn('block text-2xs leading-relaxed', toneClass)}>
@@ -169,6 +165,7 @@ export const SubagentRow = memo(function SubagentRow({
         <SubagentTooltipContent
           title={title}
           label={meta.label}
+          status={status}
           provider={provider}
           rounds={rounds}
           detail={detail}

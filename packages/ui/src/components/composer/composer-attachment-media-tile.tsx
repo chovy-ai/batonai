@@ -107,7 +107,6 @@ export const ComposerAttachmentMediaTile = memo(function ComposerAttachmentMedia
       className={cn(
         'group/attachment relative h-16 w-16 shrink-0 snap-start overflow-hidden rounded-lg border border-border/80',
         isVideo ? 'bg-scrim' : 'bg-background',
-        item.uploadError && 'border-error/60',
       )}
     >
       {renderMediaVisual(item, canPreview, onPreview)}

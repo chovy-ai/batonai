@@ -35,9 +35,6 @@ export const DIFF_SURFACE_THEME_UNSAFE_CSS = `
   --diffs-dark-bg: var(--baton-code-background) !important;
   --diffs-token-light-bg: transparent;
   --diffs-token-dark-bg: transparent;
-  --diffs-addition-color-override: var(--baton-diff-addition);
-  --diffs-deletion-color-override: var(--baton-diff-deletion);
-  --diffs-modified-color-override: var(--baton-primary);
 
   --diffs-bg-context-override: color-mix(in srgb, var(--baton-code-background) 97%, var(--baton-code-foreground));
   --diffs-bg-hover-override: color-mix(in srgb, var(--baton-code-background) 94%, var(--baton-code-foreground));
@@ -243,11 +240,11 @@ const DIFF_VIEW_EXTRA_CSS = `
 }
 
 [data-diffs-header] [data-additions-count] {
-  color: var(--baton-diff-addition-foreground) !important;
+  color: light-dark(var(--baton-diff-addition-foreground), var(--diffs-addition-base)) !important;
 }
 
 [data-diffs-header] [data-deletions-count] {
-  color: var(--baton-diff-deletion-foreground) !important;
+  color: light-dark(var(--baton-diff-deletion-foreground), var(--diffs-deletion-base)) !important;
 }
 
 [data-diffs-header] [data-change-icon],

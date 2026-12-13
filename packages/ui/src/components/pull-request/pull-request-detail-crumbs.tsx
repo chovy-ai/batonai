@@ -28,15 +28,15 @@ const ROW_CLASS_NAME =
 
 function resolveNumberToneClassName(status: PullRequestStatusKind, isDraft: boolean): string {
   if (status === 'open' && isDraft) {
-    return 'text-muted-foreground';
+    return 'text-pr-draft';
   }
   if (status === 'merged') {
     return 'text-pr-merged';
   }
   if (status === 'closed') {
-    return 'text-destructive';
+    return 'text-pr-closed';
   }
-  return 'text-success-foreground';
+  return 'text-pr-open';
 }
 
 export const PullRequestDetailCrumbs = memo(function PullRequestDetailCrumbs({

@@ -1,4 +1,4 @@
-import { initLocale, initTheme } from '@batonai/ui';
+import { initLocale, initTheme, themeManager } from '@batonai/ui';
 import { configure } from 'mobx';
 import { createRendererServices, rendererJobs } from './services';
 import { AppStartup } from './startup';
@@ -13,6 +13,11 @@ if (!element) {
 
 initLocale();
 const disposeTheme = initTheme();
+const syncNativeTheme = () => {
+  void window.desktopBridge?.setTheme?.(themeManager.getSnapshot().mode)?.catch(() => undefined);
+};
+syncNativeTheme();
+const unsubscribeThemeSync = themeManager.subscribe(syncNativeTheme);
 
 const startup = new AppStartup(
   () => createRendererServices(window.desktopBridge),
@@ -24,6 +29,7 @@ startup.start();
 
 function dispose() {
   window.removeEventListener('beforeunload', dispose);
+  unsubscribeThemeSync();
   disposeTheme();
   startup.dispose();
 }

@@ -85,7 +85,7 @@ function renderErrorAlert(error: WorkItemErrorView) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-lg border border-error/30 bg-error-surface/60 px-2.5 py-2 text-xs text-error-foreground"
+      className="flex items-start gap-2 rounded-lg border border-error/32 bg-error-surface px-2.5 py-2 text-xs text-error-foreground"
     >
       <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -177,7 +177,7 @@ export const WorkItemDetail = memo(function WorkItemDetail({
             <Image
               src={item.imageUrl}
               alt={item.title}
-              className="max-h-48 rounded-lg border border-border/70 object-contain"
+              className="max-h-48 rounded-lg border border-border/40 object-contain"
             />
           </button>
         ) : null}

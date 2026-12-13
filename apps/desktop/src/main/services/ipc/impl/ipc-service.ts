@@ -1,5 +1,12 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import { BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, shell } from 'electron';
+import {
+  BrowserWindow,
+  dialog,
+  type IpcMainInvokeEvent,
+  ipcMain,
+  nativeTheme,
+  shell,
+} from 'electron';
 import {
   chooseDirectoryChannel,
   chooseWorkspaceResourceChannel,
@@ -7,6 +14,7 @@ import {
   openDirectoryInEditorChannel,
   webPreviewChannel,
   windowFullscreenStateChannel,
+  windowSetThemeChannel,
 } from '../../../../ipc-channels';
 import { IDaemonProcessService } from '../../daemon-process/daemon-process.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
@@ -58,6 +66,13 @@ export class IpcService extends Disposable implements IIpcService {
       this.assertTrusted(event);
       return BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
     });
+    ipcMain.handle(windowSetThemeChannel, (event, mode: unknown) => {
+      this.assertTrusted(event);
+      if (mode !== 'system' && mode !== 'light' && mode !== 'dark') {
+        throw new Error('Invalid theme mode');
+      }
+      nativeTheme.themeSource = mode;
+    });
   }
 
   private async choosePath(event: IpcMainInvokeEvent, kind: 'openFile' | 'openDirectory') {
@@ -87,6 +102,7 @@ export class IpcService extends Disposable implements IIpcService {
     ipcMain.removeHandler(chooseWorkspaceResourceChannel);
     ipcMain.removeHandler(webPreviewChannel);
     ipcMain.removeHandler(windowFullscreenStateChannel);
+    ipcMain.removeHandler(windowSetThemeChannel);
     super.dispose();
   }
 }

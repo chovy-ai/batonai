@@ -34,7 +34,7 @@ export function resolveSubagentStatusMeta(status: SubagentRowStatus): SubagentSt
     case 'waiting_answer':
     case 'waiting_parent':
       return {
-        dotClass: 'bg-warning',
+        dotClass: 'bg-info',
         label:
           status === 'waiting_approval'
             ? 'Waiting approval'

@@ -136,14 +136,10 @@
   --baton-dialog-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
   --baton-dialog-glass-shadow: 0 24px 64px -24px rgb(0 0 0 / 65%);
   --baton-dialog-backdrop-bg: color-mix(in srgb, var(--baton-background) 60%, transparent);
-  --baton-dropdown-glass-surface: var(--baton-popover);
-  @supports (color: oklch(from white l c h / 1)) {
-    --baton-dropdown-glass-surface: oklch(from var(--baton-popover) l c h / 1);
-  }
   --baton-dropdown-glass-bg: color-mix(
     in srgb,
-    var(--baton-dropdown-glass-surface) 18%,
-    color-mix(in srgb, var(--baton-dropdown-glass-surface) var(--baton-glass-opacity), transparent)
+    var(--baton-popover) 18%,
+    color-mix(in srgb, var(--baton-popover) var(--baton-glass-opacity), transparent)
   );
   --baton-dropdown-glass-border: color-mix(in srgb, var(--baton-foreground) 10%, transparent);
   --baton-alert-glass-tint: transparent;
@@ -249,6 +245,7 @@
   --baton-secondary: var(--color-zinc-50);
   --baton-secondary-foreground: var(--color-zinc-800);
   --baton-muted: var(--color-zinc-50);
+  /* Lightness tuned below zinc-500 so muted text clears 4.5:1 WCAG AA on tinted/elevated light surfaces. */
   --baton-muted-foreground: oklch(45.5% 0.016 285.938);
   --baton-placeholder: var(--baton-muted-foreground);
   --baton-secondary-label: var(--baton-muted-foreground);
@@ -268,6 +265,7 @@
   --baton-error-foreground: var(--color-red-700);
   --baton-tool-error-icon: var(--baton-error);
   --baton-error-surface: color-mix(in srgb, var(--baton-error) 8%, transparent);
+  /* Keeps white button/badge text above 4.5:1 WCAG AA on light destructive fills while matching red-500 hue. */
   --baton-destructive: oklch(52% 0.215 25.331);
   --baton-border: var(--color-zinc-200);
   --baton-input: var(--color-zinc-300);
@@ -313,7 +311,6 @@
     var(--baton-info-foreground) 50%,
     var(--baton-muted-foreground)
   );
-  --baton-diff-added-icon: var(--baton-success-foreground);
   --baton-diff-separator-bg: color-mix(
     in srgb,
     var(--baton-code-background) 97%,
@@ -324,11 +321,7 @@
     var(--baton-code-background) 92%,
     var(--baton-code-foreground)
   );
-  --baton-diff-separator-fg: color-mix(
-    in srgb,
-    var(--baton-code-foreground) 50%,
-    var(--baton-code-background)
-  );
+  --baton-diff-separator-fg: var(--baton-muted-foreground);
   --baton-diff-header-hover-shadow: inset 3px 0
     color-mix(in srgb, var(--baton-code-foreground) 24%, transparent);
   --baton-diff-selected-line-bg: color-mix(
@@ -336,10 +329,72 @@
     var(--baton-primary) 12%,
     var(--baton-code-background)
   );
+  --baton-code-scrollbar-thumb: color-mix(in srgb, var(--baton-border) 78%, transparent);
   --baton-tree-selected-bg: color-mix(in srgb, currentColor 12%, transparent);
   --baton-tree-hover-bg: color-mix(in srgb, currentColor 7%, transparent);
   --baton-tree-border: color-mix(in srgb, currentColor 14%, transparent);
+  --baton-status-input: var(--color-indigo-600);
+  --baton-callout-note: var(--color-blue-500);
+  --baton-callout-note-foreground: var(--color-blue-700);
+  --baton-callout-tip: var(--color-emerald-500);
+  --baton-callout-tip-foreground: var(--color-emerald-700);
+  --baton-callout-important: var(--color-purple-500);
+  --baton-callout-important-foreground: var(--color-purple-700);
+  --baton-callout-warning: var(--color-amber-500);
+  --baton-callout-warning-foreground: var(--color-amber-700);
+  --baton-callout-caution: var(--color-red-500);
+  --baton-callout-caution-foreground: var(--color-red-700);
+  --baton-pr-open: var(--color-emerald-700);
+  --baton-pr-draft: var(--baton-muted-foreground);
+  --baton-pr-closed: var(--color-red-700);
   --baton-pr-merged: var(--color-violet-600);
+  --baton-pr-changes-requested: var(--color-amber-700);
+  --baton-pr-check-pending: var(--color-amber-700);
+  --baton-pr-check-running: var(--color-amber-500);
+  --baton-pr-approved-ring: var(--color-emerald-500);
+  --baton-pr-approved-stale-ring: color-mix(
+    in srgb,
+    var(--baton-pr-approved-ring) 35%,
+    var(--baton-background)
+  );
+  --baton-pr-changes-requested-stale-ring: color-mix(
+    in srgb,
+    var(--baton-destructive) 35%,
+    var(--baton-background)
+  );
+  --baton-pr-dismissed-stale-ring: color-mix(
+    in srgb,
+    var(--baton-muted-foreground) 30%,
+    var(--baton-background)
+  );
+  --baton-details-row-hover: rgb(0 0 0 / 3.5%);
+  --baton-details-row-active: rgb(0 0 0 / 6%);
+  --baton-details-more-hover: rgb(0 0 0 / 5.5%);
+  --baton-preview-loading-shadow: 0 0 6px 1px var(--baton-ring);
+  --baton-context-chip-image: #006b98;
+  --baton-context-chip-video: #a64800;
+  --baton-context-chip-file: #006b98;
+  --baton-context-chip-mention: #006e81;
+  --baton-context-chip-terminal: #00724f;
+  --baton-context-chip-element: #8d5800;
+  --baton-context-chip-preview-annotation: #8d5800;
+  --baton-context-chip-review-comment: #6d51bb;
+  --baton-context-chip-pull-request: #5358c1;
+  --baton-context-chip-pr-open: #00724f;
+  --baton-context-chip-pr-draft: #5d6470;
+  --baton-context-chip-pr-merged: #6d51bb;
+  --baton-context-chip-pr-closed: #b33749;
+  --baton-context-chip-skill: #9343a0;
+  --baton-context-chip-model: #6d6600;
+  --baton-context-chip-thread: #00706c;
+  --baton-context-chip-environment: #337137;
+  --baton-context-chip-citation: #2461bf;
+  --baton-context-chip-doc-pdf: #b33839;
+  --baton-context-chip-doc-word: #0067ad;
+  --baton-context-chip-doc-spreadsheet: #11732f;
+  --baton-context-chip-doc-slides: #9b5000;
+  --baton-context-chip-doc-epub: #6b52bc;
+  --baton-context-chip-invalid: var(--baton-error-foreground);
 
   @variant dark {
     color-scheme: dark;
@@ -384,7 +439,46 @@
     --baton-search-match-foreground: oklch(0.970151 0 0);
     --baton-search-match-background: oklch(0.55 0.1 85);
     --baton-diff-modified-icon: color-mix(in srgb, var(--baton-info-foreground) 65%, transparent);
-    --baton-pr-merged: var(--color-violet-400);
+    --baton-diff-added-icon: var(--baton-success-foreground);
+    --baton-status-input: var(--color-indigo-300);
+    --baton-callout-note-foreground: var(--color-blue-400);
+    --baton-callout-tip-foreground: var(--color-emerald-400);
+    --baton-callout-important-foreground: var(--color-purple-400);
+    --baton-callout-warning-foreground: var(--color-amber-500);
+    --baton-callout-caution-foreground: var(--color-red-400);
+    --baton-pr-open: color-mix(in srgb, var(--color-emerald-300) 90%, transparent);
+    --baton-pr-draft: color-mix(in srgb, var(--color-zinc-400) 80%, transparent);
+    --baton-pr-closed: color-mix(in srgb, var(--color-red-300) 90%, transparent);
+    --baton-pr-merged: color-mix(in srgb, var(--color-violet-300) 90%, transparent);
+    --baton-pr-changes-requested: color-mix(in srgb, var(--color-amber-400) 80%, transparent);
+    --baton-pr-check-pending: color-mix(in srgb, var(--color-amber-400) 90%, transparent);
+    --baton-pr-approved-ring: var(--color-emerald-400);
+    --baton-details-row-hover: rgb(255 255 255 / 8%);
+    --baton-details-row-active: rgb(255 255 255 / 12%);
+    --baton-details-more-hover: rgb(255 255 255 / 7.5%);
+    --baton-context-chip-image: #0f96d3;
+    --baton-context-chip-video: #dd6e29;
+    --baton-context-chip-file: #0f96d3;
+    --baton-context-chip-mention: #0d9ab4;
+    --baton-context-chip-terminal: #08a170;
+    --baton-context-chip-element: #c27f19;
+    --baton-context-chip-preview-annotation: #c27f19;
+    --baton-context-chip-review-comment: #957bea;
+    --baton-context-chip-pull-request: #7983ef;
+    --baton-context-chip-pr-open: #08a170;
+    --baton-context-chip-pr-draft: #868e99;
+    --baton-context-chip-pr-merged: #957bea;
+    --baton-context-chip-pr-closed: #e46371;
+    --baton-context-chip-skill: #bf6ecc;
+    --baton-context-chip-model: #989016;
+    --baton-context-chip-thread: #009e97;
+    --baton-context-chip-environment: #5c9b5e;
+    --baton-context-chip-citation: #4e8cee;
+    --baton-context-chip-doc-pdf: #e46561;
+    --baton-context-chip-doc-word: #3e92da;
+    --baton-context-chip-doc-spreadsheet: #479e58;
+    --baton-context-chip-doc-slides: #cd7833;
+    --baton-context-chip-doc-epub: #937cea;
   }
 }
 
@@ -440,6 +534,9 @@
       var(--baton-sidebar)
     );
     --baton-secondary-label: #8f8f8f;
+    --baton-live-tool-shine-bg:
+      linear-gradient(to right, transparent, var(--baton-foreground), transparent),
+      linear-gradient(var(--baton-secondary-label), var(--baton-secondary-label));
   }
 }
 

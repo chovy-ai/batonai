@@ -108,8 +108,8 @@ export const MarkdownCodeBlock = memo(function MarkdownCodeBlock({
         className="chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none"
       >
         <SharedTooltipTrigger label={displayLang}>
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground">
-            <LangIcon className="size-3.5 shrink-0 opacity-80" aria-hidden />
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs">
+            <LangIcon className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">{fenceTitle || displayLang}</span>
           </span>
         </SharedTooltipTrigger>

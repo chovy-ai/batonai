@@ -119,7 +119,7 @@ export const WorkspaceFilePreviewPane = observer(function WorkspaceFilePreviewPa
               onClick={handleCopyPath}
             >
               {copied ? (
-                <Check className="size-3.5 text-success-foreground" aria-hidden />
+                <Check className="size-3.5" aria-hidden />
               ) : (
                 <Copy className="size-3.5" aria-hidden />
               )}

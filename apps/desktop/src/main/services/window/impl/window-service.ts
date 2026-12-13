@@ -1,8 +1,15 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import { BrowserWindow, shell } from 'electron';
+import { BrowserWindow, nativeTheme, shell } from 'electron';
 import { windowFullscreenChangedChannel } from '../../../../ipc-channels';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
 import type { IWindowService } from '../window.interface';
+
+const DARK_WINDOW_BACKGROUND = '#000000';
+const LIGHT_WINDOW_BACKGROUND = '#ffffff';
+
+function resolveWindowBackgroundColor(): string {
+  return nativeTheme.shouldUseDarkColors ? DARK_WINDOW_BACKGROUND : LIGHT_WINDOW_BACKGROUND;
+}
 
 export class WindowService extends Disposable implements IWindowService {
   static readonly deps = [IDesktopEnvironmentService] as const;
@@ -11,6 +18,11 @@ export class WindowService extends Disposable implements IWindowService {
   private loaded = false;
   private pendingDestination?: string;
   private quitting = false;
+  private readonly syncWindowTheme = () => {
+    if (this.window && !this.window.isDestroyed()) {
+      this.window.setBackgroundColor(resolveWindowBackgroundColor());
+    }
+  };
   constructor(private readonly environment: IDesktopEnvironmentService) {
     super();
   }
@@ -21,6 +33,7 @@ export class WindowService extends Disposable implements IWindowService {
       height: 820,
       minWidth: 960,
       minHeight: 640,
+      backgroundColor: resolveWindowBackgroundColor(),
       titleBarStyle: isMac ? 'hiddenInset' : 'default',
       ...(isMac ? { trafficLightPosition: { x: 14, y: 13 } } : {}),
       show: false,
@@ -34,6 +47,10 @@ export class WindowService extends Disposable implements IWindowService {
       },
     });
     this.window = window;
+    nativeTheme.on('updated', this.syncWindowTheme);
+    window.once('closed', () => {
+      nativeTheme.off('updated', this.syncWindowTheme);
+    });
     window.on('enter-full-screen', () => {
       if (!window.isDestroyed()) {
         window.webContents.send(windowFullscreenChangedChannel, true);
@@ -85,6 +102,7 @@ export class WindowService extends Disposable implements IWindowService {
   }
   destroy(): void {
     this.quitting = true;
+    nativeTheme.off('updated', this.syncWindowTheme);
     this.window?.destroy();
     this.window = undefined;
     this.loaded = false;
