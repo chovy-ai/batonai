@@ -1,0 +1,98 @@
+# Default values for batonai.
+# Designed per docs/server-design.md:
+#   Cloud LB -> NGINX Gateway Fabric (Gateway API) -> Hertz gateway -> Kitex core (headless Service).
+
+nameOverride: ""
+fullnameOverride: ""
+
+global:
+  # Registry + namespace prefix, e.g. "ccr.ccs.tencentyun.com/<namespace>"
+  # or "<instance>.tencentcloudcr.com/<namespace>".
+  imageRegistry: ""
+  # Shared default image tag when per-service image.tag is empty.
+  imageTag: ""
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets: []
+  #  - name: tcr-secret
+# Layer 1: nginx layer via Kubernetes Gateway API (F5 NGINX Gateway Fabric).
+gateway:
+  enabled: true
+  className: nginx
+  annotations: {}
+  # Leave empty to accept direct HTTP access via CLB public IP (no domain required).
+  # Set to ["api.example.com"] once a domain is ready.
+  hostnames: []
+  httpPort: 80
+  httpsPort: 443
+  tls:
+    enabled: false
+    # When tls.enabled=true, reference a TLS Secret in the same namespace
+    # (issued by cert-manager or uploaded from Tencent Cloud SSL).
+    certificateSecretName: batonai-tls
+    redirectHttp: true
+  # Public API path prefixes routed to Hertz gateway.
+  paths:
+    - /v1
+
+# Layer 2: Hertz gateway (the only public entry; stateless except future WS connections).
+hertzGateway:
+  replicaCount: 2
+  image:
+    registry: ""
+    repository: batonai-gateway
+    tag: ""
+    pullPolicy: ""
+  port: 8080
+  servicePort: 80
+  # Leave empty to auto-target the chart's core headless Service FQDN.
+  coreAddress: ""
+  maxBodyBytes: 1048576
+  requestTimeout: 10s
+  exitWait: 10s
+  preStopSleepSeconds: 15
+  terminationGracePeriodSeconds: 30
+  logLevel: info
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+# Layer 3: Kitex core backend process (Phase 1 monolith registering domain Kitex services).
+core:
+  replicaCount: 2
+  image:
+    registry: ""
+    repository: batonai-core
+    tag: ""
+    pullPolicy: ""
+  port: 8888
+  exitWait: 10s
+  preStopSleepSeconds: 15
+  terminationGracePeriodSeconds: 30
+  logLevel: info
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+# Restricts direct Kitex traffic to core:8888 so only hertz-gateway pods can reach it (server-design.md §9.1).
+networkPolicy:
+  enabled: true

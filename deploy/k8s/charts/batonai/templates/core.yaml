@@ -1,0 +1,131 @@
+{{- $fullName := include "batonai.fullname" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullName }}-core
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 4 }}
+spec:
+  replicas: {{ .Values.core.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "batonai.labels" . | nindent 8 }}
+        {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 8 }}
+      {{- with .Values.core.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # Graceful drain: wait for DNS resolver cache expiry (preStop) + in-flight Kitex RPCs (exitWait).
+      # See docs/server-design.md §10.
+      terminationGracePeriodSeconds: {{ .Values.core.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: core
+          image: {{ include "batonai.image" (dict "global" .Values.global "image" .Values.core.image "appVersion" .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.core.image.pullPolicy | default .Values.global.imagePullPolicy }}
+          args:
+            - {{ printf "--listen=:%d" (int .Values.core.port) | quote }}
+            - {{ printf "--exit-wait=%s" .Values.core.exitWait | quote }}
+            - {{ printf "--log-level=%s" .Values.core.logLevel | quote }}
+          ports:
+            - name: grpc
+              containerPort: {{ .Values.core.port }}
+              protocol: TCP
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sleep
+                  - {{ printf "%d" (int .Values.core.preStopSleepSeconds) | quote }}
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          {{- with .Values.core.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 20 }}
+                topologyKey: kubernetes.io/hostname
+      {{- with .Values.core.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.core.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+# Headless Service: returns every ready pod IP via DNS so Kitex gRPC client-side load balancing
+# distributes requests across all core pods instead of pinning to a single ClusterIP connection (§10).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullName }}-core
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: false
+  selector:
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 4 }}
+  ports:
+    - name: grpc
+      port: {{ .Values.core.port }}
+      targetPort: grpc
+      protocol: TCP
+      appProtocol: kubernetes.io/h2c
+{{- if and .Values.core.pdb.enabled (gt (int .Values.core.replicaCount) 1) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullName }}-core
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.core.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "batonai.selectorLabels" (dict "root" . "component" "core") | nindent 6 }}
+{{- end }}

@@ -1,0 +1,29 @@
+# Helm values for installing F5 NGINX Gateway Fabric on Tencent Cloud TKE.
+# Installed via deploy/scripts/install-tke-addons.sh.
+#
+# By default, TKE automatically provisions a public Tencent Cloud CLB (LoadBalancer Service)
+# for the NGINX data plane, giving the Gateway a public IP immediately.
+
+nginxGateway:
+  replicaCount: 1
+
+nginx:
+  service:
+    type: LoadBalancer
+    # Preserve client source IP where TKE CLB supports it; switch to "Cluster" if health checks fail on GlobalRouter.
+    externalTrafficPolicy: Cluster
+    # Optional Tencent Cloud TKE CLB annotations:
+    # annotations:
+    #   # Reuse an existing public CLB instead of creating a new one:
+    #   service.kubernetes.io/tke-existed-lbid: "lb-xxxxxxxx"
+    #   # Limit public CLB bandwidth (Mbps) for pay-as-you-go traffic:
+    #   service.cloud.tencent.com/pass-through-bandwidth: "10"
+
+# If your TKE cluster cannot reach ghcr.io directly, mirror the NGINX Gateway Fabric images
+# into your TCR repository and uncomment the overrides below:
+# nginxGateway:
+#   image:
+#     repository: ccr.ccs.tencentyun.com/<namespace>/nginx-gateway-fabric
+# nginx:
+#   image:
+#     repository: ccr.ccs.tencentyun.com/<namespace>/nginx-gateway-fabric-nginx

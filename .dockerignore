@@ -1,0 +1,18 @@
+# Exclude everything by default and allowlist only what Go server builds need.
+*
+
+!go.work
+!go.work.sum
+!daemon/go.mod
+!daemon/go.sum
+!devtools/go.mod
+!devtools/go.sum
+!sandboxes/go.mod
+!sandboxes/go.sum
+!server/
+!shared/
+
+# Drop local artifacts and test caches inside allowlisted dirs.
+**/.DS_Store
+**/bin/
+**/.tools/
