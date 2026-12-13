@@ -30,9 +30,13 @@ import (
 const (
 	jobSessionPrefix = "session/"
 	jobCapacity      = "queue-capacity"
+	jobTitle         = "title"
+	jobPurge         = "event-purge"
 )
 
-// Deps are the engine's collaborators. MaxRunningTurns is agents.max_running_turns.
+// Deps are the engine's collaborators. MaxRunningTurns is agents.max_running_turns. Providers
+// lists the registered providers (sessions are created only for these). Workspace returns the
+// fixed cwd of main sessions (B6), creating it when needed; it runs outside transactions.
 type Deps struct {
 	Tx              Transaction
 	Repo            Repository
@@ -43,6 +47,8 @@ type Deps struct {
 	Files           Files
 	Jobs            Jobs
 	MaxRunningTurns int
+	Providers       []contract.Provider
+	Workspace       func() (string, error)
 	Logger          *slog.Logger
 }
 
@@ -57,6 +63,8 @@ type Engine struct {
 	files      Files
 	jobs       Jobs
 	maxRunning int
+	providers  []contract.Provider
+	workspace  func() (string, error)
 	logger     *slog.Logger
 	deltas     *deltas
 
@@ -68,14 +76,18 @@ type Engine struct {
 	title        func(ctx context.Context, sessionID string)
 }
 
-// New builds the engine without IO.
+// New builds the engine without IO. The title job runs on asyncjobqueue key "title" unless
+// SetTitleScheduler replaces it.
 func New(deps *Deps) *Engine {
-	return &Engine{
+	e := &Engine{
 		tx: deps.Tx, repo: deps.Repo, clock: deps.Clock, ids: deps.IDs, runtime: deps.Runtime,
 		publisher: deps.Publisher, files: deps.Files, jobs: deps.Jobs, maxRunning: deps.MaxRunningTurns,
+		providers: append([]contract.Provider(nil), deps.Providers...), workspace: deps.Workspace,
 		logger: deps.Logger.With("module", "agentconversation"), deltas: newDeltas(),
 		sources: map[contract.TurnSlot]contract.TurnSource{},
 	}
+	e.title = e.scheduleTitle
+	return e
 }
 
 // RegisterCreation registers the creation hook; a second registration panics.

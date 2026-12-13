@@ -22,6 +22,8 @@ type (
 	DeltaField = agentrun.DeltaField
 	// ProviderFailureError explains a failed provider turn or session.
 	ProviderFailureError = agentrun.FailureError
+	// UsageScope selects the native session whose account quota is read.
+	UsageScope = agentrun.UsageScope
 )
 
 // Provider event types and delta fields.

@@ -60,7 +60,7 @@ func (u *unit) open(row *queue.Row, trigger contract.TurnTrigger) (contract.Turn
 	if err := u.applySettings(&prepared); err != nil {
 		return contract.Turn{}, false, err
 	}
-	t, native, err := u.startTurn(seq)
+	t, native, err := u.startTurn(seq, "")
 	if err != nil {
 		return contract.Turn{}, false, err
 	}
@@ -92,8 +92,9 @@ func (u *unit) applySettings(prepared *turn.Prepared) error {
 	return err
 }
 
-// startTurn chooses the native session and inserts the running turn.
-func (u *unit) startTurn(seq int64) (TurnRow, nativeChoice, error) {
+// startTurn chooses the native session and inserts the running turn; requestID is the
+// compaction receipt ("" for a normal turn).
+func (u *unit) startTurn(seq int64, requestID string) (TurnRow, nativeChoice, error) {
 	native, err := u.chooseNative()
 	if err != nil {
 		return TurnRow{}, native, err
@@ -102,7 +103,10 @@ func (u *unit) startTurn(seq int64) (TurnRow, nativeChoice, error) {
 	if err != nil {
 		return TurnRow{}, native, err
 	}
-	t := TurnRow{ID: id, SessionID: u.id(), Seq: seq, NativeSessionID: native.id, Status: contract.TurnRunning, StartedAt: u.ms()}
+	t := TurnRow{
+		ID: id, SessionID: u.id(), Seq: seq, NativeSessionID: native.id, Status: contract.TurnRunning,
+		ClientRequestID: requestID, StartedAt: u.ms(),
+	}
 	if err := u.repo.InsertTurn(u.ctx, &t); err != nil {
 		return TurnRow{}, native, fmt.Errorf("insert turn: %w", err)
 	}

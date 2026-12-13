@@ -176,6 +176,36 @@ func (r *Runtime) Models(ctx context.Context, provider agentrun.Provider) ([]age
 	return models, nil
 }
 
+// ReadUsage reads the provider account's quota for a scope.
+func (r *Runtime) ReadUsage(ctx context.Context, provider agentrun.Provider, scope agentrun.UsageScope, force bool) (agentrun.AccountUsage, error) {
+	if store.InWriteTx(ctx) {
+		return agentrun.AccountUsage{}, fmt.Errorf("read provider usage: %w", store.ErrInWriteTx)
+	}
+	usage, err := r.agents.ReadUsage(ctx, provider, scope, force)
+	if err != nil {
+		return agentrun.AccountUsage{}, fmt.Errorf("read provider usage: %w", err)
+	}
+	return usage, nil
+}
+
+// GenerateTitle runs one title request; "" means the provider cannot generate one.
+func (r *Runtime) GenerateTitle(ctx context.Context, provider agentrun.Provider, model, text string) (string, error) {
+	if store.InWriteTx(ctx) {
+		return "", fmt.Errorf("generate session title: %w", store.ErrInWriteTx)
+	}
+	title, err := r.agents.GenerateTitle(ctx, provider, model, text)
+	if err != nil {
+		return "", fmt.Errorf("generate session title: %w", err)
+	}
+	return title, nil
+}
+
+// VerifyToken reports whether token is the daemon's signature of subject; without a credential
+// service every token is rejected.
+func (r *Runtime) VerifyToken(subject, token string) bool {
+	return r.credentials != nil && token != "" && r.credentials.Verify(subject, token)
+}
+
 func (r *Runtime) call(ctx context.Context, nativeID, what string, fn func(handle string) error) error {
 	if store.InWriteTx(ctx) {
 		return fmt.Errorf("%s: %w", what, store.ErrInWriteTx)

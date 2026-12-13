@@ -5,6 +5,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/interaction"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/list"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 )
 
@@ -108,6 +109,22 @@ type ItemLine struct {
 	Payload string
 }
 
+// ResourceFile is one attachment of a message, for the resources panel. File carries the
+// attached ID and name only.
+type ResourceFile struct {
+	Seq       int64
+	TurnID    string
+	MessageID string
+	File      contract.FileRef
+}
+
+// TurnBounds are the first and last turn seq of a session and its turn count.
+type TurnBounds struct {
+	First int64
+	Last  int64
+	Count int64
+}
+
 // SessionRepository reads and writes session rows.
 type SessionRepository interface {
 	// Session reads a session; ok is false when it does not exist.
@@ -120,6 +137,31 @@ type SessionRepository interface {
 	CompletionTurnID(ctx context.Context, sessionID string) (string, error)
 	// WaitingQueues lists sessions whose queue can take a free slot, first come first served.
 	WaitingQueues(ctx context.Context) ([]string, error)
+	// InsertSession inserts a new session row with its settings, title and receipt.
+	InsertSession(ctx context.Context, row *SessionRow) error
+	// SessionForRequest reads the main session created with a client request ID.
+	SessionForRequest(ctx context.Context, requestID string) (row SessionRow, ok bool, err error)
+	// DeleteSession deletes a session row; the module's tables cascade.
+	DeleteSession(ctx context.Context, id string) error
+	// ChildSessions lists direct children by creation time.
+	ChildSessions(ctx context.Context, id string) ([]SessionRow, error)
+	// DescendantSessionIDs lists every session under a root by creation time.
+	DescendantSessionIDs(ctx context.Context, rootID string) ([]string, error)
+	// SessionIDsByAgent lists the sessions of one agent definition by creation time.
+	SessionIDsByAgent(ctx context.Context, agentID string) ([]string, error)
+	// RecentChildCwds lists distinct child cwds, newest first.
+	RecentChildCwds(ctx context.Context, limit int64) ([]string, error)
+	// ListSegment reads one keyset page of a main-list segment after cursor.
+	ListSegment(ctx context.Context, segment list.Segment, after list.Cursor, limit int64) ([]SessionRow, error)
+	// SearchSessions reads one keyset page of main sessions whose title contains query.
+	SearchSessions(ctx context.Context, query string, after list.Cursor, limit int64) ([]SessionRow, error)
+	// RecoverableSessionIDs lists sessions with a running turn, an open background task, a
+	// pending interaction or a queued submission.
+	RecoverableSessionIDs(ctx context.Context) ([]string, error)
+	// ProviderPermissions lists the stored default permission of every provider.
+	ProviderPermissions(ctx context.Context) ([]contract.ProviderPermission, error)
+	// SaveProviderPermission stores a provider's default permission.
+	SaveProviderPermission(ctx context.Context, permission contract.ProviderPermission) error
 }
 
 // NativeRepository reads and writes native sessions.
@@ -127,6 +169,8 @@ type NativeRepository interface {
 	Native(ctx context.Context, id string) (NativeRow, error)
 	InsertNative(ctx context.Context, row *NativeRow) error
 	SaveNative(ctx context.Context, id, nativeRef, status string) error
+	// NativeSessions lists a session's native sessions by creation time.
+	NativeSessions(ctx context.Context, sessionID string) ([]NativeRow, error)
 }
 
 // TurnRepository reads and writes turns.
@@ -139,6 +183,18 @@ type TurnRepository interface {
 	LatestTurn(ctx context.Context, sessionID string) (row TurnRow, ok bool, err error)
 	// CountOtherRunningTurns counts running turns of every other session.
 	CountOtherRunningTurns(ctx context.Context, sessionID string) (int64, error)
+	// TurnForRequest reads the compaction turn opened with a client request ID.
+	TurnForRequest(ctx context.Context, sessionID, requestID string) (row TurnRow, ok bool, err error)
+	// TurnsBefore lists turns with a seq below beforeSeq, newest first.
+	TurnsBefore(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]TurnRow, error)
+	// TurnBounds reads the session's first and last turn seq and its turn count.
+	TurnBounds(ctx context.Context, sessionID string) (TurnBounds, error)
+	// NavigationBefore lists turns below beforeSeq, newest first, with their previews.
+	NavigationBefore(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]contract.TurnNavigationEntry, error)
+	// NavigationAfter lists turns above afterSeq, oldest first, with their previews.
+	NavigationAfter(ctx context.Context, sessionID string, afterSeq, limit int64) ([]contract.TurnNavigationEntry, error)
+	// LatestContext reads the newest stored context measurement; ok is false when none.
+	LatestContext(ctx context.Context, sessionID string) (usage contract.ContextUsage, ok bool, err error)
 }
 
 // ContentRepository reads and writes events, items and messages.
@@ -153,6 +209,32 @@ type ContentRepository interface {
 	RecentMessages(ctx context.Context, sessionID string, throughTurnSeq, limit int64) ([]MessageLine, error)
 	// RecentAssistantTexts lists completed assistant_text items through a turn seq, newest first.
 	RecentAssistantTexts(ctx context.Context, sessionID string, throughTurnSeq, limit int64) ([]ItemLine, error)
+	// Events lists events after a seq in seq order.
+	Events(ctx context.Context, sessionID string, afterSeq, limit int64) ([]contract.Event, error)
+	// Event reads one event; ok is false when it does not exist (or was purged).
+	Event(ctx context.Context, sessionID string, seq int64) (event contract.Event, ok bool, err error)
+	// FirstRetainedSeq is the oldest retained event seq other than the completion event; 0 when none.
+	FirstRetainedSeq(ctx context.Context, sessionID string) (int64, error)
+	// PurgeEvents deletes events created before cutoff (Unix ms), except each session's
+	// completion event, and returns how many it deleted.
+	PurgeEvents(ctx context.Context, cutoff int64) (int64, error)
+	// TurnItems lists the items of the given turns in seq order.
+	TurnItems(ctx context.Context, sessionID string, turnIDs []string) ([]ItemRow, error)
+	// TurnSteps lists a turn's top-level steps after an item seq in seq order.
+	TurnSteps(ctx context.Context, sessionID, turnID string, afterSeq, limit int64) ([]ItemRow, error)
+	// LastAssistantText reads a turn's last non-empty assistant_text item.
+	LastAssistantText(ctx context.Context, sessionID, turnID string) (row ItemRow, ok bool, err error)
+	// ResourceItems lists settled items with file changes or an image before a seq, newest first.
+	ResourceItems(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]ItemRow, error)
+	// IncompleteChanges reports whether any settled item reported incomplete file changes.
+	IncompleteChanges(ctx context.Context, sessionID string) (bool, error)
+	// Messages lists the messages of the given turns in seq order with their files (ID and
+	// attached name only).
+	Messages(ctx context.Context, sessionID string, turnIDs []string) ([]contract.Message, error)
+	// FirstUserMessage reads the text of the first non-steered message; ok is false when none.
+	FirstUserMessage(ctx context.Context, sessionID string) (text string, ok bool, err error)
+	// ResourceFiles lists message attachments before a seq, newest message first.
+	ResourceFiles(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]ResourceFile, error)
 }
 
 // InteractionRepository reads and writes interactions.
@@ -162,6 +244,10 @@ type InteractionRepository interface {
 	SaveInteraction(ctx context.Context, sessionID string, record *interaction.Record) error
 	PendingInteractions(ctx context.Context, sessionID string) ([]interaction.Record, error)
 	TurnInteractions(ctx context.Context, sessionID, turnID string) ([]interaction.Record, error)
+	// InteractionsOfTurns lists the interactions of the given turns by creation time.
+	InteractionsOfTurns(ctx context.Context, sessionID string, turnIDs []string) ([]interaction.Record, error)
+	// ListInteractions lists a session's interactions by creation time, optionally pending only.
+	ListInteractions(ctx context.Context, sessionID string, pendingOnly bool) ([]interaction.Record, error)
 }
 
 // QueueRepository reads and writes a session's queue and submissions.

@@ -96,10 +96,7 @@ func (r *Repo) Native(ctx context.Context, id string) (conversation.NativeRow, e
 	if err != nil {
 		return conversation.NativeRow{}, fmt.Errorf("select native session: %w", err)
 	}
-	return conversation.NativeRow{
-		ID: row.ID, SessionID: row.SessionID, Provider: contract.Provider(row.Provider), Home: row.Home.String,
-		NativeRef: row.NativeRef.String, Status: row.Status, Reason: row.Reason, CreatedAt: row.CreatedAt,
-	}, nil
+	return nativeOf(&row), nil
 }
 
 // InsertNative inserts a pending native session.

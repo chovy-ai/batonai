@@ -167,6 +167,13 @@ type fakeAgents struct {
 	steerErr   error
 	interrupt  func(handle string) error
 	onSteer    func()
+	title      string
+	titleErr   error
+	titles     int
+	usage      agentrun.AccountUsage
+	usageErr   error
+	scopes     []agentrun.UsageScope
+	modes      []call
 }
 
 var _ agentrun.Service = (*fakeAgents)(nil)
@@ -191,12 +198,18 @@ func (f *fakeAgents) RuntimeMCPServers(context.Context, agentrun.Provider) ([]ag
 
 func (f *fakeAgents) ValidateLaunch(agentrun.Provider, *agentrun.Launch) error { return nil }
 
-func (f *fakeAgents) ReadUsage(context.Context, agentrun.Provider, agentrun.UsageScope, bool) (agentrun.AccountUsage, error) {
-	return agentrun.AccountUsage{}, nil
+func (f *fakeAgents) ReadUsage(_ context.Context, _ agentrun.Provider, scope agentrun.UsageScope, _ bool) (agentrun.AccountUsage, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.scopes = append(f.scopes, scope)
+	return f.usage, f.usageErr
 }
 
 func (f *fakeAgents) GenerateTitle(context.Context, agentrun.Provider, string, string) (string, error) {
-	return "", nil
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.titles++
+	return f.title, f.titleErr
 }
 
 func (f *fakeAgents) Start(ctx context.Context, spec *agentrun.Spec, sink agentrun.Sink) (string, error) {
@@ -242,7 +255,10 @@ func (f *fakeAgents) Respond(_ context.Context, _, _ string, r agentrun.Response
 	return nil
 }
 
-func (f *fakeAgents) SetPermissionMode(context.Context, string, agentrun.PermissionMode) error {
+func (f *fakeAgents) SetPermissionMode(ctx context.Context, handle string, mode agentrun.PermissionMode) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.modes = append(f.modes, call{handle: handle, in: agentrun.Input{Text: string(mode)}, inTx: store.InWriteTx(ctx)})
 	return nil
 }
 
@@ -287,11 +303,13 @@ func (f *fakeAgents) sendCount() int {
 	return len(f.sends)
 }
 
-// fakeFiles is an in-memory filestore that records retains and whether Put ran in a write.
+// fakeFiles is an in-memory filestore that records retains, releases and whether Put ran in a
+// write.
 type fakeFiles struct {
 	mu       sync.Mutex
 	files    map[string]filestore.File
 	retained map[string]bool
+	released []string
 	putInTx  []bool
 }
 
@@ -335,7 +353,32 @@ func (f *fakeFiles) Retain(_ context.Context, id string, owner filestore.Owner) 
 	return nil
 }
 
-func (f *fakeFiles) Release(context.Context, filestore.Owner) error { return nil }
+func (f *fakeFiles) Release(ctx context.Context, owner filestore.Owner) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !store.InWriteTx(ctx) {
+		return errors.New("release outside the delete transaction")
+	}
+	f.released = append(f.released, owner.Kind+"/"+owner.ID)
+	return nil
+}
+
+func (f *fakeFiles) releasedOwners() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.released...)
+}
+
+// fakeCredentials signs a subject as "sig:<subject>".
+type fakeCredentials struct{}
+
+func (fakeCredentials) Sign(subject string) string { return "sig:" + subject }
+
+func (fakeCredentials) Verify(subject, token string) bool { return token == "sig:"+subject }
+
+func (fakeCredentials) Seal(string, []byte) ([]byte, error) { return nil, errors.ErrUnsupported }
+
+func (fakeCredentials) Open(string, []byte) ([]byte, error) { return nil, errors.ErrUnsupported }
 
 func (f *fakeFiles) add(id, name string) {
 	f.mu.Lock()
@@ -417,6 +460,9 @@ func (h *fakeHub) all() []published {
 	return append([]published(nil), h.pushes...)
 }
 
+// testWorkspace is the default workspace of main sessions created in tests.
+const testWorkspace = "/workspace"
+
 type harness struct {
 	t       *testing.T
 	store   *testStore
@@ -438,11 +484,13 @@ func newHarness(t *testing.T, maxRunning int) *harness {
 	}
 	logger := slog.New(slog.DiscardHandler)
 	repo := New(h.store)
-	h.runtime = runtime.New(h.agents, nil, nil, "")
+	h.runtime = runtime.New(h.agents, fakeCredentials{}, nil, "")
 	h.engine = conversation.New(&conversation.Deps{
 		Tx: repo, Repo: repo, Clock: h.clock, IDs: idgen.UUIDv7{}, Runtime: h.runtime,
 		Publisher: runtime.NewPublisher(h.hub, logger), Files: runtime.NewFiles(h.files), Jobs: h.jobs,
 		MaxRunningTurns: maxRunning, Logger: logger,
+		Providers: []contract.Provider{contract.ProviderScripted, contract.ProviderClaude, contract.ProviderCodex},
+		Workspace: func() (string, error) { return testWorkspace, nil },
 	})
 	return h
 }

@@ -59,7 +59,7 @@
 | `conversation.updated`                             | 标题、置顶、归档或设置变化。                              | `EventConversationUpdated`                                   |
 | `session.updated`                                  | 会话摘要变化但没有其他事件，例如标记已读。                | `EventSessionUpdated`                                        |
 
-推送主题：`conversations` 带 `conversation.summaries`（完整摘要，以 `last_seq` 为版本）和 `conversation.deleted`；`conversation/<id>` 带 `conversation.events`。`event` 表只是短期变更日志，读取以 `session_item`、`message`、`turn` 为准（B21、B22）。
+推送主题：`conversations` 带 `conversation.summaries`（完整摘要，以 `last_seq` 为版本）和 `conversation.deleted`；`conversation/<id>` 带 `conversation.events`。`event` 表只是短期变更日志，读取以 `session_item`、`message`、`turn` 为准（B21、B22）。事件保留 24 小时，每个会话的 `completion_seq` 事件除外；请求的序号早于保留范围时 `EventPage.Expired` 为真，客户端重读会话。
 
 ## 条目与交互
 

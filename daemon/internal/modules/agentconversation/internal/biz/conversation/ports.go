@@ -63,6 +63,12 @@ type Runtime interface {
 	StopBackgroundTasks(ctx context.Context, nativeID string, refs []string) error
 	// Models lists the provider's models.
 	Models(ctx context.Context, provider contract.Provider) ([]contract.Model, error)
+	// ReadUsage reads the provider account's quota for a scope.
+	ReadUsage(ctx context.Context, provider contract.Provider, scope contract.UsageScope, force bool) (contract.AccountUsage, error)
+	// GenerateTitle runs one title request; "" means the provider cannot generate one.
+	GenerateTitle(ctx context.Context, provider contract.Provider, model, text string) (string, error)
+	// VerifyToken reports whether token is the daemon's signature of subject.
+	VerifyToken(subject, token string) bool
 }
 
 // Publisher pushes committed session changes to subscribers. It never fails: a lost push is

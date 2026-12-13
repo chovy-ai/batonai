@@ -111,3 +111,71 @@ func (r *Repo) CountOtherRunningTurns(ctx context.Context, sessionID string) (in
 	}
 	return n, nil
 }
+
+// TurnForRequest reads the compaction turn opened with a client request ID.
+func (r *Repo) TurnForRequest(ctx context.Context, sessionID, requestID string) (conversation.TurnRow, bool, error) {
+	row, err := r.q(ctx).TurnForRequest(ctx, db.TurnForRequestParams{SessionID: sessionID, ClientRequestID: null(requestID)})
+	return turnOne("compaction turn", &row, err)
+}
+
+// TurnsBefore lists turns with a seq below beforeSeq, newest first.
+func (r *Repo) TurnsBefore(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]conversation.TurnRow, error) {
+	rows, err := r.q(ctx).ListTurnsBefore(ctx, db.ListTurnsBeforeParams{SessionID: sessionID, BeforeSeq: beforeSeq, PageSize: limit})
+	if err != nil {
+		return nil, fmt.Errorf("select turns: %w", err)
+	}
+	out := make([]conversation.TurnRow, 0, len(rows))
+	for i := range rows {
+		out = append(out, turnOf(&rows[i]))
+	}
+	return out, nil
+}
+
+// TurnBounds reads the session's first and last turn seq and its turn count.
+func (r *Repo) TurnBounds(ctx context.Context, sessionID string) (conversation.TurnBounds, error) {
+	row, err := r.q(ctx).TurnSeqBounds(ctx, sessionID)
+	if err != nil {
+		return conversation.TurnBounds{}, fmt.Errorf("select turn bounds: %w", err)
+	}
+	return conversation.TurnBounds{First: row.FirstSeq, Last: row.LastSeq, Count: row.TurnCount}, nil
+}
+
+// NavigationBefore lists turns below beforeSeq, newest first, with their previews.
+func (r *Repo) NavigationBefore(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]contract.TurnNavigationEntry, error) {
+	rows, err := r.q(ctx).NavigationBefore(ctx, db.NavigationBeforeParams{SessionID: sessionID, BeforeSeq: beforeSeq, PageSize: limit})
+	if err != nil {
+		return nil, fmt.Errorf("select earlier turn directory: %w", err)
+	}
+	out := make([]contract.TurnNavigationEntry, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, contract.TurnNavigationEntry{TurnID: row.ID, Index: row.Seq, Preview: row.Preview})
+	}
+	return out, nil
+}
+
+// NavigationAfter lists turns above afterSeq, oldest first, with their previews.
+func (r *Repo) NavigationAfter(ctx context.Context, sessionID string, afterSeq, limit int64) ([]contract.TurnNavigationEntry, error) {
+	rows, err := r.q(ctx).NavigationAfter(ctx, db.NavigationAfterParams{SessionID: sessionID, AfterSeq: afterSeq, PageSize: limit})
+	if err != nil {
+		return nil, fmt.Errorf("select later turn directory: %w", err)
+	}
+	out := make([]contract.TurnNavigationEntry, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, contract.TurnNavigationEntry{TurnID: row.ID, Index: row.Seq, Preview: row.Preview})
+	}
+	return out, nil
+}
+
+// LatestContext reads the newest stored context measurement.
+func (r *Repo) LatestContext(ctx context.Context, sessionID string) (contract.ContextUsage, bool, error) {
+	row, err := r.q(ctx).LatestContextUsage(ctx, sessionID)
+	ok, err := found("latest context usage", err)
+	if !ok {
+		return contract.ContextUsage{}, false, err
+	}
+	out := contract.ContextUsage{UsedTokens: row.ContextTokens.Int64, Model: row.ContextModel.String}
+	if row.ContextLimit.Valid {
+		out.LimitTokens = new(row.ContextLimit.Int64)
+	}
+	return out, true, nil
+}
