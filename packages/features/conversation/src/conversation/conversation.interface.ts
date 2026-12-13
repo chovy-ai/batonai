@@ -77,7 +77,7 @@ export interface IConversationService extends BrandedService {
     taskId: string,
     interactionId: string,
     status: 'approved' | 'declined',
-    scope?: 'once' | 'session' | 'parent_session',
+    scope?: 'once' | 'session' | 'root_session',
   ): Promise<void>;
   answerSubtaskQuestion(taskId: string, interactionId: string, answer: Answer): Promise<void>;
   listWorkspaceDirectory(

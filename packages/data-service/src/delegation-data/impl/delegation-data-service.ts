@@ -55,7 +55,7 @@ export class DelegationDataService extends Disposable implements IDelegationData
     taskId: string,
     interactionId: string,
     status: 'approved' | 'declined',
-    scope: 'once' | 'session' | 'parent_session',
+    scope: 'once' | 'session' | 'root_session',
   ) {
     const client = await this.transport.createClient(DelegationService);
     await client.answerApproval({ taskId, interactionId, status, scope });

@@ -24,12 +24,12 @@ it('uses renderer RPC authentication, serializes answers and propagates transpor
   expect(JSON.parse(answerQuestion.mock.calls[0]?.[0]?.answers ?? '{}')).toMatchObject({
     answers: { choice: ['yes'] },
   });
-  await service.answerApproval('task', 'approval', 'approved', 'parent_session');
+  await service.answerApproval('task', 'approval', 'approved', 'root_session');
   expect(answerApproval).toHaveBeenCalledWith({
     taskId: 'task',
     interactionId: 'approval',
     status: 'approved',
-    scope: 'parent_session',
+    scope: 'root_session',
   });
   const failure = new Error('offline');
   getTasks.mockRejectedValueOnce(failure);

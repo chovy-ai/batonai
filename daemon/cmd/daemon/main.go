@@ -18,6 +18,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
 	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	moddelegation "github.com/chovy-ai/batonai/daemon/internal/modules/delegation"
 	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
@@ -48,7 +49,26 @@ func run() int {
 	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "memory" {
 		return runMemoryMCP()
 	}
+	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "delegation" {
+		return runDelegationMCP()
+	}
 	return runDaemon()
+}
+
+func runDelegationMCP() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	err := moddelegation.RunMCP(ctx, moddelegation.MCPConfig{
+		Endpoint:    os.Getenv(convcontract.ToolEnvEndpoint),
+		Fingerprint: os.Getenv(convcontract.ToolEnvCert),
+		SessionID:   os.Getenv(convcontract.ToolEnvSession),
+		Token:       os.Getenv(convcontract.ToolEnvToken),
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
 }
 
 func runMemoryMCP() int {

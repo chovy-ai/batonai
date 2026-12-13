@@ -484,7 +484,7 @@ export class ConversationService extends Disposable implements IConversationServ
     taskId: string,
     interactionId: string,
     status: 'approved' | 'declined',
-    scope: 'once' | 'session' | 'parent_session' = 'once',
+    scope: 'once' | 'session' | 'root_session' = 'once',
   ): Promise<void> {
     await this.delegationData.answerApproval(taskId, interactionId, status, scope);
   }

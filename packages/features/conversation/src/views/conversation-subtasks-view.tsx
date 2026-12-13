@@ -54,7 +54,7 @@ export const ConversationSubtasksView = observer(function ConversationSubtasksVi
     onOpenSubtask({
       taskId: found.taskId,
       targetId: found.owner.id,
-      ownerKind: found.owner.kind,
+      ownerKind: found.owner.agentId ? 'agent' : 'agentconversation',
       agentId: found.owner.agentId,
       title: found.title || found.target.name,
     });
@@ -64,7 +64,7 @@ export const ConversationSubtasksView = observer(function ConversationSubtasksVi
     (
       taskId: string,
       interactionId: string,
-      scope: 'once' | 'session' | 'parent_session' = 'once',
+      scope: 'once' | 'session' | 'root_session' = 'once',
     ) => {
       void conversation.answerSubtaskApproval(taskId, interactionId, 'approved', scope);
     },

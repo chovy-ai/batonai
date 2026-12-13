@@ -3,11 +3,9 @@
   "task": {
     "task_id": "runtime-child",
     "parent": {
-      "kind": "agentconversation",
       "id": "parent"
     },
     "owner": {
-      "kind": "agent",
       "id": "child-chat",
       "agent_id": "reviewer"
     },
@@ -19,6 +17,9 @@
     "title": "Review changes",
     "status": "waiting_answer",
     "rounds": 2,
+    "depth": 1,
+    "root_session_id": "parent",
+    "running_children": 0,
     "interaction": {
       "interaction_id": "question",
       "turn_id": "turn",

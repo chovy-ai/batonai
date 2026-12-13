@@ -15,13 +15,7 @@ import {
   type DelegationTarget,
   type DelegationTask,
 } from '../delegation-data.interface';
-import {
-  delegationStatus,
-  grantAction,
-  ownerKind,
-  questionRoute,
-  targetKind,
-} from './delegation-data-schema';
+import { delegationStatus, grantAction, questionRoute, targetKind } from './delegation-data-schema';
 
 export function readDelegation<T>(decode: () => T): T {
   try {
@@ -32,10 +26,10 @@ export function readDelegation<T>(decode: () => T): T {
 }
 function mapOwner(value: WireOwner | undefined): DelegationOwner {
   const wire = required(value);
-  if (!wire.id || (wire.kind === 'agent' && !wire.agentId)) {
+  if (!wire.id) {
     throw new DelegationDataError();
   }
-  return { kind: parse(ownerKind, wire.kind), id: wire.id, agentId: wire.agentId || undefined };
+  return { id: wire.id, agentId: wire.agentId || undefined };
 }
 export function mapTarget(wire: WireTarget): DelegationTarget {
   if (!wire.id) {
@@ -73,6 +67,9 @@ export function mapTask(wire: WireTask): DelegationTask {
     title: wire.title,
     status: parse(delegationStatus, wire.status),
     rounds: wire.rounds,
+    depth: wire.depth,
+    rootSessionId: wire.rootSessionId || undefined,
+    runningChildren: wire.runningChildren,
     interaction: wire.interaction && mapInteraction(wire.interaction),
     question: wire.question && {
       route: parse(questionRoute, wire.question.route),

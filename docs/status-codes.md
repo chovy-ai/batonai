@@ -96,6 +96,11 @@
 | `211012` | `github_branch_not_deletable`   | `daemon/internal/modules/github/contract`            | GitHub branch cannot be deleted                                  |
 | `211013` | `github_branch_head_moved`      | `daemon/internal/modules/github/contract`            | GitHub branch head commit SHA has moved                          |
 | `211014` | `github_feature_unsupported`    | `daemon/internal/modules/github/contract`            | GitHub host does not support this operation                      |
+| `214001` | `delegation_task_not_found`     | `daemon/internal/modules/delegation/contract`        | sub-task does not exist or belongs to another parent session     |
+| `214002` | `delegation_caller_invalid`     | `daemon/internal/modules/delegation/contract`        | session cannot delegate or token is invalid                      |
+| `214003` | `delegation_no_running_turn`    | `daemon/internal/modules/delegation/contract`        | parent session has no running turn                               |
+| `214004` | `delegation_target_unavailable` | `daemon/internal/modules/delegation/contract`        | target is unavailable; choose another target                     |
+| `214005` | `delegation_interaction_closed` | `daemon/internal/modules/delegation/contract`        | question or approval is already closed                           |
 | `215001` | `session_turn_not_found`        | `daemon/internal/modules/agentconversation/contract` | session turn was not found                                       |
 | `215002` | `session_step_not_found`        | `daemon/internal/modules/agentconversation/contract` | session step was not found                                       |
 | `216002` | `memory_file_not_found`         | `daemon/internal/modules/memory/contract`            | memory entry not found                                           |

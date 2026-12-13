@@ -47,6 +47,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		provideAgentModule,
 		agentmemoryimpl.ProviderSet,
 		provideMemoryModule,
+		provideDelegationModule,
 		// new-module:providers
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
 		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentrunimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
