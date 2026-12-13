@@ -6510,27 +6510,26 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 
 > 状态：阶段 1–4 已实施并通过 `devtools/internal/sandboxserver` 本机端到端验收；阶段 4.5（provider 登录）、阶段 5–6（镜像与厂商接入）待实施。**server 一侧另行设计**，本节只定沙箱一端，以及沙箱对 server 的期望。协议已移入 `proto/batonai/sandbox/` 并生成代码。
 >
-> 2026-12-13 和 [server 设计](server-design.md) 对齐后修订（server 设计 1.1、S24–S26）：云端的 daemon 只当执行器，业务数据和决策以 server 为准；沙箱是 server 的一种普通客户端，调 server 用生成的 REST 客户端；执行内容由沙箱按 `seq` 上报，server 不再经 WSS 连进沙箱，也不再经代理调 daemon 的业务接口。受影响的是 9.11.2、9.11.3、9.11.6、9.11.13，以及阶段 3 已实施的代理（9.11.12 的阶段 3.5）。
+> 2026-12-13：[server 设计](server-design.md) 确认了两条原则（1.1、S24–S26）：server 不为沙箱做特殊处理，沙箱是普通客户端；云端的 daemon 只当执行器，业务以 server 为准。本节怎么随之调整，等讨论对接沙箱时再定。
 
 #### 9.11.1 定位
 
-云端 agent 的形态是：每个云端工作区一个沙箱（厂商选型：海外，Agent37 + E2B），沙箱里运行 daemon，**云端的 daemon 只当执行器**（2026-12-13 修订）：收到 server 的命令就执行，执行内容由沙箱上报给 server，server 保存后再推给客户端。业务数据和决策都在 server。
+云端 agent 的形态是：每个云端工作区一个沙箱（厂商选型：海外，Agent37 + E2B），沙箱里运行 daemon，daemon 的内容经 server 送到客户端。
 
 - 沙箱里运行的程序放在新的顶层 Go 模块 `sandboxes/`（`github.com/chovy-ai/batonai/sandboxes`），和 `server/`、`daemon/` 平级，加入 `go.work`。
 - **沙箱有多种 `kind`**。第一种是 `agent`，以后会有别的种类。所有种类共用一套沙箱通用协议，每种再加自己的协议。
 - **agent 沙箱在云端扮演 Electron 主进程的角色**：拉起 daemon、读握手、看护进程。daemon 照旧只监听 `127.0.0.1`，不知道自己在沙箱里，转发不需要改 daemon。
 - 唯一要给 daemon 新增的是 **provider 登录的转发**（9.11.9）：登录态由 Claude Code、Codex 自己保管，daemon 只把登录流程和账号状态转给客户端。本机桌面端同样用得上，不是沙箱专属的逻辑。
 
-#### 9.11.2 和 server 的分工（2026-12-12 确认，2026-12-13 修订）
+#### 9.11.2 和 server 的分工（2026-12-12 确认）
 
-| 方向          | 方式                                                                       | 内容                                                                                                            |
-| ------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 沙箱 → server | 生成的 REST 客户端，调 server 各模块的公开接口，和其他客户端一样经 gateway | 启动后注册（kind、版本 → `sandbox_id`）；上报状态和是否空闲；agent 沙箱按 `seq` 上报执行内容，转交原生能力请求  |
-| server → 沙箱 | Connect，沙箱实现，server 的 `sandbox` 模块经厂商给的 URL 调用             | 查状态、`drain`、`shutdown`；agent 沙箱还接收 server 下发的执行命令（执行器协议，待设计）。请求本身就能叫醒沙箱 |
+| 方向          | 方式                                          | 内容                                                                                           |
+| ------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 沙箱 → server | Connect，server 实现                          | 启动后注册（kind、版本 → `sandbox_id`）；上报状态和是否空闲                                    |
+| server → 沙箱 | Connect，沙箱实现，server 经厂商给的 URL 调用 | 查状态、`drain`、`shutdown`；agent 沙箱还把 daemon 的 Connect 接口转出去。请求本身就能叫醒沙箱 |
+| 流式内容      | WSS，server 连进沙箱（与 Connect 同方向）     | 只传流式内容（agent：daemon 的业务 `/stream`），不传指令                                       |
 
-- **沙箱是 server 的普通客户端**（server 设计 S24）：它调用的接口归 server 里各自的模块，gateway 不设沙箱专用的路由、认证和协议。server 调沙箱的代码只在 `sandbox` 模块的适配器里。
 - 指令只走 server → 沙箱的普通调用：沙箱不轮询、不领取指令，沙箱休眠时由 server 先叫醒再调用。
-- 2026-12-13 去掉了“流式内容由 server 用 WSS 连进沙箱”：内容改由沙箱主动上报，server 按 `seq` 去重并保存，沙箱休眠时客户端也能看历史。
 - 两个方向用两份凭据，互不接受：沙箱调 server 用 `BATONAI_SANDBOX_TOKEN`，server 调沙箱用 `BATONAI_SANDBOX_CONTROL_KEY`，都放在 `Authorization: Bearer` 里。
 - 返回体照旧是 `{code, msg, trace_id, data}`（3.1）。
 
@@ -6542,19 +6541,19 @@ sandboxes/
 ├── cmd/
 │   └── agent/                     # agent 沙箱的入口；每个 kind 一个二进制
 └── internal/
-    ├── registry/                  # 通用：调 server 的注册和上报状态接口（失败退避重试）；2026-12-13 起换成生成的 REST 客户端
+    ├── registry/                  # 通用：调用 server 的 SandboxRegistryService（注册、上报状态，失败退避重试）
     ├── httpserver/                # 通用：沙箱的 HTTP 服务，校验 control key，挂 SandboxService 和各 kind 的路由
     ├── runtime/                   # 通用：进程骨架。读配置、组装、优雅退出；定义 Kind 接口
     └── agent/                     # agent kind：实现 Kind
         ├── daemonprocess/         #   拉起 daemon、握手、意外退出时重启
-        └── daemonproxy/           #   执行器的转发：把执行命令交给 daemon，把执行内容按 seq 上报，接住原生能力请求（9.11.6）
+        └── daemonproxy/           #   把 daemon 的 Connect 和 /stream 转给 server，接住原生能力请求
 
 proto/batonai/sandbox/
 ├── v1/                            # 沙箱通用协议
-│   ├── sandbox_registry.proto     #   SandboxRegistryService（server 实现，加 google.api.http，经 gateway 调用）
+│   ├── sandbox_registry.proto     #   SandboxRegistryService（server 实现）
 │   └── sandbox.proto              #   SandboxService（沙箱实现）
 └── agent/v1/
-    └── agent_sandbox.proto        # agent 协议：AgentSandboxReportService（server 实现，加 google.api.http）
+    └── agent_sandbox.proto        # agent 协议：AgentSandboxReportService（server 实现）
 
 deploy/sandboxes/agent/            # 镜像：agent 二进制、daemon 二进制、Node、Claude Code、Codex、git；
                                    # E2B 模板配置、Agent37 模板清单。不是 Go 代码，放在 Go 目录外
@@ -6583,8 +6582,8 @@ type Kind interface {
 
 | 变量                               | 含义                                                                                 |
 | ---------------------------------- | ------------------------------------------------------------------------------------ |
-| `BATONAI_SERVER_URL`               | server 公开接口的地址（经 gateway）                                                  |
-| `BATONAI_SANDBOX_TOKEN`            | 沙箱调 server 的凭据，按沙箱区分，由 server 的 `sandbox` 模块签发                    |
+| `BATONAI_SERVER_URL`               | server 的 Connect 地址                                                               |
+| `BATONAI_SANDBOX_TOKEN`            | 沙箱调 server 的凭据，按沙箱区分                                                     |
 | `BATONAI_SANDBOX_CONTROL_KEY`      | server 调沙箱的凭据，按沙箱区分                                                      |
 | `BATONAI_SANDBOX_LISTEN`           | 沙箱 HTTP 服务的监听地址。TLS 由厂商的公网入口负责（E2B 端口代理、Agent37 实例 URL） |
 | `BATONAI_SANDBOX_HOME`             | 持久数据目录，必须在厂商会保留的磁盘上。agent 沙箱把 daemon 的数据目录放在这里       |
@@ -6612,18 +6611,14 @@ type Kind interface {
 - 子进程的 stdin 一直保持打开，沙箱进程退出时 daemon 跟着退出（`--exit-on-stdin-eof`）。
 - daemon 意外退出时按 `fatal` 的 `reason` 上报 `failed`。`runtime_unrecoverable` 这类原因自动重启，配置和数据库类原因不重启。具体重启策略和桌面端一起定（第 13 节）。
 
-**执行器的转发**（`daemonproxy`，2026-12-13 修订，执行器协议待设计）
+**把 daemon 转给 server**（`daemonproxy`）：沙箱在 `/agent/v1/daemon/` 下做反向代理，不定义新的接口，server 直接用 `proto/batonai/daemon/v1` 的客户端，把基础地址设为 `<沙箱 URL>/agent/v1/daemon`。
 
-云端的 daemon 只当执行器，server 不再经代理直接调 daemon 的业务接口，也不再用 WSS 连进沙箱：
+| 转发的内容     | 沙箱怎么做                                                                                                                                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connect 调用   | 校验 control key 后，换成 daemon 的 Bearer token 转给本机 daemon，原样返回                                                                                                                                                                                           |
+| 业务 `/stream` | server 用 WSS 连 `/agent/v1/daemon/stream`；沙箱向 daemon 换票、带上代理来源连接 daemon，帧原样双向转发。订阅、续传、`ResyncRequired` 端到端保持 4.4 的语义                                                                                                          |
+| 原生能力       | 沙箱以 4.4 的“主进程”客户端身份（不带 `Origin`、带 Bearer token）连 daemon 的 `/stream`，收到 `NativeRequest` 后调 `AgentSandboxReportService.ReportNativeRequest` 转给 server，并回 daemon 一个 `NativeResult`（成功表示已转交）。server 怎么处理由 server 方案决定 |
 
-| 转发的内容 | 沙箱怎么做                                                                                                                                                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 执行命令   | server 经 `/agent/v1/` 下发执行命令（随命令带上提示词、记忆快照、技能），沙箱校验 control key 后交给本机 daemon 执行；不能执行时带原因码拒绝                                     |
-| 执行内容   | 沙箱订阅本机 daemon 的 `/stream`，把执行内容按 `seq` 用生成的 REST 客户端上报给 server 负责对话和轮次的模块；上报失败退避重试，server 按 `seq` 去重                              |
-| 原生能力   | 沙箱以 4.4 的“主进程”客户端身份（不带 `Origin`、带 Bearer token）连 daemon 的 `/stream`，收到 `NativeRequest` 后上报给 server，并回 daemon 一个 `NativeResult`（成功表示已转交） |
-
-- 命令和上报的字段、daemon 一侧怎么只当执行器（不落业务数据，或者只当本地缓存），和 server 的会话模型迁移一起设计（[server 设计](server-design.md) 第 15 节）。
-- 阶段 3 已实施的做法（server 用 `daemon/v1` 的客户端经 `/agent/v1/daemon/` 调 daemon、用 WSS 连 `/agent/v1/daemon/stream`）在执行器协议落地前保留，用于本机验收，之后替换。
 - 代理**不解析** daemon 的业务内容，不做转换（7.1）。
 - 空闲的判断见 9.11.8。
 
@@ -6698,7 +6693,7 @@ $BATONAI_SANDBOX_HOME/
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Claude Code、Codex 的账号 | **在沙箱里登录，登录态跟着沙箱走**（2026-12-13 确认）：凭据由 provider 自己保存在 `home/` 里，server 和 daemon 都不保存。做法见下面的“provider 登录” |
 | GitHub                    | 用 daemon 现有的 `LoginGitHubWithToken` 或设备码登录，经代理调用即可，沙箱一端不用做额外的事                                                         |
-| 沙箱和 server 之间        | `BATONAI_SANDBOX_TOKEN`（由 server 的 `sandbox` 模块签发）、`BATONAI_SANDBOX_CONTROL_KEY`（由 `sandbox` 模块加密保存），见 9.11.2                    |
+| 沙箱和 server 之间        | `BATONAI_SANDBOX_TOKEN`、`BATONAI_SANDBOX_CONTROL_KEY`，见 9.11.2                                                                                    |
 
 **provider 登录**（daemon 新增的转发能力，经代理调用）
 
@@ -6721,9 +6716,9 @@ $BATONAI_SANDBOX_HOME/
 
 #### 9.11.10 安全
 
-- **沙箱里的代码能读到所有凭据**：agent 有执行命令的权限，环境变量、`BATONAI_SANDBOX_TOKEN` 和 control key 都能被读到。所以 server 对这两份凭据的授权只能限于这一个沙箱自己的事，不能用来访问别的沙箱和账号数据。server 一侧由拥有接口的模块按 Principal 判断：调用方是 `kind=sandbox`，而且 `sandbox_id` 就是这个沙箱（server 设计 S23、S24）。
+- **沙箱里的代码能读到所有凭据**：agent 有执行命令的权限，环境变量、`BATONAI_SANDBOX_TOKEN` 和 control key 都能被读到。所以 server 对这两份凭据的授权只能限于这一个沙箱自己的事，不能用来访问别的沙箱和账号数据。
 - daemon 的 token 只在沙箱进程和 daemon 之间使用，不出沙箱。
-- 沙箱只把执行命令交给 daemon，不把 daemon 的接口原样暴露给 server（阶段 3 的代理在替换前同样只转发 daemon 对外的 Connect 服务和业务 `/stream`）。`lab` 这类调试接口和原生能力 `/stream` 不转发。
+- 代理只转发 daemon 对外的 Connect 服务和业务 `/stream`。`lab` 这类调试接口和原生能力 `/stream` 不转发。
 - control key 用定长比较校验。校验失败直接回 HTTP 401，不带返回体（3.1）。
 - 厂商入口自带的鉴权（如 Agent37 的 `X-Agent37-Key`）由 server 处理，沙箱只认自己的 control key。
 
@@ -6746,19 +6741,16 @@ $BATONAI_SANDBOX_HOME/
 | 2    | agent kind：`daemonprocess`                                                                                                               | daemon 被拉起、意外退出能被发现并重启，`GetStatus` 反映出来                          |
 | 3    | agent kind：`daemonproxy` 的 Connect 和业务 `/stream`                                                                                     | 假 server 经代理完成一次对话（创建、提交、收到逐字推送、断线后续传）                 |
 | 4    | 空闲判断、原生能力转交                                                                                                                    | 一轮结束 30 秒后上报 `idle`；任务完成的通知到达假 server                             |
-| 3.5  | 按 2026-12-13 的修订改造：`registry` 换成生成的 REST 客户端；`daemonproxy` 改成执行器的转发（等执行器协议设计完）                         | 假 server 经 REST 收到注册和上报；下发一条执行命令，按 `seq` 收到完整的执行内容      |
 | 4.5  | daemon 的 provider 登录（先在本机桌面端可用）                                                                                             | Codex 设备码、Claude Code 授权码都能走通，凭据落在 `HOME` 下；经沙箱代理同样可用     |
 | 5    | `deploy/sandboxes/agent/` 镜像，先上 E2B                                                                                                  | 在 E2B 里跑通阶段 3 的流程，暂停、恢复后能继续                                       |
 | 6    | 上 Agent37                                                                                                                                | 在 Agent37 标准档（gVisor）里跑通，确认 daemon、git、两个 CLI 都能用；不行就换 VM 档 |
 
-#### 9.11.13 对 server 的期望（2026-12-13 已和 server 方案对齐）
+#### 9.11.13 对 server 的期望（待和 server 方案对齐）
 
-结论见 [server 设计](server-design.md) 1.1 和 S24–S26，要点：
-
-- 沙箱管理是 server `core` 里的普通模块 `sandbox`：创建沙箱时签发 `BATONAI_SANDBOX_TOKEN`、注入 9.11.4 的环境变量；保存厂商给的沙箱 URL 和加密的 `control_key`，经它调用 `SandboxService` 和执行器协议。
-- `SandboxRegistryService`、`AgentSandboxReportService` 由 server 拥有对应接口的模块实现，加 `google.api.http`，和其他公开接口一样经 gateway。gateway 用同一套机制校验沙箱令牌，得到 `kind=sandbox` 的 Principal。
-- 按空闲决定休眠或回收，需要执行时先叫醒再调用。厂商的差别（E2B 的会话时长上限和续期、Agent37 的自动休眠）由 `sandbox` 模块的厂商适配器处理，沙箱一端不感知厂商。
-- daemon 的事件由 server 保存：沙箱按 `seq` 上报，server 去重、保存，再给客户端发推送提示。
+- 实现 `SandboxRegistryService` 和 `AgentSandboxReportService`，按 token 认出沙箱。
+- 创建沙箱时注入 9.11.4 的环境变量；保存厂商给的沙箱 URL，经它调用 `SandboxService` 和 agent 的代理路由。
+- 按空闲决定休眠或回收，需要执行时先叫醒再调用。厂商的差别（E2B 的会话时长上限和续期、Agent37 的自动休眠）由 server 处理，沙箱一端不感知厂商。
+- daemon 的事件是由 server 存一份再推给客户端，还是只经 WSS 实时转发，是 server 方案的一部分。前者在沙箱休眠时客户端也能看历史，代价是 server 要存储并按 `seq` 去重。
 
 #### 9.11.14 新词（2026-12-13 确认，实施时登记到 9.8）
 
@@ -6774,7 +6766,7 @@ $BATONAI_SANDBOX_HOME/
 
 | 事项                                                       | 现状                                                                                                                                                                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| daemon 的事件由 server 存一份，还是只实时转发              | 已定（2026-12-13）：由沙箱按 `seq` 上报，server 保存（9.11.13）；执行器协议的字段待设计                                                                                              |
+| daemon 的事件由 server 存一份，还是只实时转发              | 属于 server 方案（9.11.13）                                                                                                                                                          |
 | 委派的子任务、定时维护能否从 daemon 现有接口看出来         | 已核对并在阶段 4 落地：委派由 `DelegationService.ListSummaries` 与 `delegation` 主题可见；定时维护由 `MemoryService.ListMemoryStores` 新增只读 `dreaming_running` 字段可见（9.11.8） |
 | daemon 意外退出后的重启策略                                | 和桌面端一起定（第 13 节）                                                                                                                                                           |
 | daemon 的 provider 登录接口细节                            | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施                                                                                                                |
@@ -7022,5 +7014,5 @@ $BATONAI_SANDBOX_HOME/
 | 2026-12-13 | server 的数据库用 PostgreSQL；事务只在 `data` 层的仓储方法里，跨模块的写入按顺序各自提交，不由调用方传入事务（不沿用 daemon 由 `biz` 控制事务的做法）；账号自建（[server-design.md](server-design.md) 6.5、9.1）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 用户确认；多副本、多服务下跨模块事务不可行，改靠每一步按 ID 幂等                                                                                                                                                                                                                                      |
 | 2026-12-13 | server 的后端服务只有 handler 和 consumer 两种入口，一个入口包只对接一个模块；跨模块的操作写在 `flow`，只涉及一个模块的不经过；分层规则由 `goarch` 的 `GO-SRV-*` 强制（[server-design.md](server-design.md) 6.2、13.2）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 用户确认；队列消息和定时任务也要触发编排，不能放在 Kitex handler 里；单 module 下隔离靠检查                                                                                                                                                                                                           |
 | 2026-12-13 | 公开接口由服务 proto 上的 `google.api.http` 声明、gateway 转发代码生成，对外 JSON 用下划线；Kitex 服务按领域定义，拆分时原服务保留模块的 `contract`、实现换成远程适配器；编排沿用 dokod 的写法；入口把 Principal 的字段作为参数传给模块，由模块授权，服务之间调用由 `kitexsuite.Client` 生成 `kind=service` 的 Principal（[server-design.md](server-design.md) S20–S23）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 用户确认；子代理评审发现原文“flow 换成 Kitex 适配器”违反检查规则、模块拿不到 Principal，按推荐修正                                                                                                                                                                                                    |
-| 2026-12-13 | server 设计和沙箱方案（9.11）对齐：server 不为沙箱做特殊处理，沙箱管理是 `core` 里的普通模块 `sandbox`，沙箱进程是一种客户端，调用的接口归各自的模块；沙箱调 server 用生成的 REST 客户端，server 调沙箱保留 Connect，只出现在 `sandbox` 模块的适配器里；云端的 daemon 只当执行器，执行内容由沙箱按 `seq` 上报给 server（[server-design.md](server-design.md) 1.1、S24–S26；9.11 已按此修订）                                                                                                                                                                                                                                                                                                                                                                                                                                                              | server 是唯一可信的数据源（S1），沙箱里的 daemon 不能再保存业务数据；给沙箱开专门的路由、认证和协议，会让 gateway 和 server 为一种客户端长出特例                                                                                                                                                      |
+| 2026-12-13 | server 设计和沙箱方案（9.11）对齐：server 不为沙箱做特殊处理，沙箱管理是 `core` 里的普通模块 `sandbox`，沙箱进程是一种客户端，调用的接口归各自的模块；沙箱调 server 用生成的 REST 客户端，server 调沙箱保留 Connect，只出现在 `sandbox` 模块的适配器里；云端的 daemon 只当执行器，执行内容由沙箱按 `seq` 上报给 server（[server-design.md](server-design.md) 1.1、S24–S26；9.11 的调整等讨论对接沙箱时再定）                                                                                                                                                                                                                                                                                                                                                                                                                                              | server 是唯一可信的数据源（S1），沙箱里的 daemon 不能再保存业务数据；给沙箱开专门的路由、认证和协议，会让 gateway 和 server 为一种客户端长出特例                                                                                                                                                      |
 | 2026-12-13 | server 实现时补的工具（[server-design.md](server-design.md) 13.4、S27）：`make gen` 是唯一的生成入口，`pnpm gen:proto` 改为调用它；`google.api.http` 的定义文件放进仓库；server 用 sqlc + goose，迁移文件放在服务的 `migrations/`，由部署时的 k8s Job 执行，不在服务启动时跑；加 Go 的 CI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Kitex 要从磁盘读这两个定义文件；多副本同时启动时不能各自迁移；Go 的检查现在只靠本机 lefthook                                                                                                                                                                                                          |
