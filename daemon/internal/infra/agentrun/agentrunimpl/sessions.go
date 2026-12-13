@@ -36,9 +36,10 @@ type Sessions struct {
 	workspaceRuns   map[string]*workspaceRun
 	processes       process.Manager
 
-	mu        sync.RWMutex
-	observers map[string]agentrun.Observer
-	preparers map[string]agentrun.TurnPreparer
+	mu                sync.RWMutex
+	observers         map[string]agentrun.Observer
+	committedHandlers []func(context.Context, *agentrun.Session, []agentrun.SessionEvent)
+	preparers         map[string]agentrun.TurnPreparer
 }
 
 var _ agentrun.Service = (*Sessions)(nil)
@@ -59,6 +60,16 @@ func (s *Sessions) Observe(kind string, observer agentrun.Observer) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.observers[kind] = observer
+}
+
+// ObserveCommitted registers a post-commit listener notified after session events commit.
+func (s *Sessions) ObserveCommitted(listener func(context.Context, *agentrun.Session, []agentrun.SessionEvent)) {
+	if listener == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.committedHandlers = append(s.committedHandlers, listener)
 }
 
 // Create writes an idle session owned by the given caller.
@@ -284,12 +295,25 @@ func (s *Sessions) finishChange(tx *change, notify bool) error {
 func (s *Sessions) notifyChange(ctx context.Context, tx *change) error {
 	s.mu.RLock()
 	observer := s.observers[tx.row.OwnerKind]
+	committed := make([]func(context.Context, *agentrun.Session, []agentrun.SessionEvent), len(s.committedHandlers))
+	copy(committed, s.committedHandlers)
 	s.mu.RUnlock()
+	session := sessionResource(&tx.row)
 	if observer != nil {
-		session := sessionResource(&tx.row)
 		if err := observer.OnEvents(ctx, &session, tx.events); err != nil {
 			return fmt.Errorf("notify session owner: %w", err)
 		}
+	}
+	if len(committed) > 0 && len(tx.events) > 0 {
+		eventsCopy := make([]agentrun.SessionEvent, len(tx.events))
+		copy(eventsCopy, tx.events)
+		sessCopy := session
+		s.store.AfterCommit(ctx, func() {
+			post := store.WithoutTx(ctx)
+			for _, fn := range committed {
+				fn(post, &sessCopy, eventsCopy)
+			}
+		})
 	}
 	if tx.followup != nil {
 		s.store.AfterCommit(ctx, func() {

@@ -9,6 +9,7 @@ import {
   conversationListJobs,
   conversationListServiceIds,
 } from '@batonai/feature-conversation-list/register';
+import { configureMemoryFeature, memoryServiceIds } from '@batonai/feature-memory/register';
 import {
   configurePullRequestFeature,
   pullRequestJobs,
@@ -51,7 +52,8 @@ export function createRendererServices(
   const withSessionBase = configureSessionBase(withData);
   const withConversationList = configureConversationListFeature(withSessionBase);
   const withConversation = configureConversationFeature(withConversationList);
-  const withPullRequest = configurePullRequestFeature(withConversation);
+  const withMemory = configureMemoryFeature(withConversation);
+  const withPullRequest = configurePullRequestFeature(withMemory);
   const withShell = withPullRequest.register(IShellService, ShellService);
   return new InstantiationService(withShell);
 }
@@ -65,6 +67,7 @@ export const rendererServiceIds = [
   ...sessionBaseServiceIds,
   ...conversationListServiceIds,
   ...conversationServiceIds,
+  ...memoryServiceIds,
   ...pullRequestServiceIds,
   // new:feature:ids
   // new:service:ids

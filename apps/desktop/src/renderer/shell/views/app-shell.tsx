@@ -1,5 +1,6 @@
 import { ConversationPage } from '@batonai/feature-conversation/views';
 import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
+import { MemoryPage } from '@batonai/feature-memory/views';
 import { cn, formatShortcut, useTranslator } from '@batonai/ui';
 import {
   AnchoredToastProvider,
@@ -101,7 +102,11 @@ const ShellContent = observer(function ShellContent() {
       </Sidebar>
       <SidebarInset>
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          {isPullRequestsRoute ? (
+          {state.isMemoryRoute ? (
+            <div className="min-h-0 min-w-0 flex-1">
+              <MemoryPage />
+            </div>
+          ) : isPullRequestsRoute ? (
             <PullRequestsRoute isCompact={isCompact} />
           ) : (
             <>

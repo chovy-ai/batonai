@@ -12,7 +12,15 @@ import {
   useSidebar,
   WorkspaceConnectionBadge,
 } from '@batonai/ui/components';
-import { ArrowLeft, Command, GitPullRequestArrow, Moon, Sun, Undo2 } from '@batonai/ui/icons';
+import {
+  ArrowLeft,
+  Brain,
+  Command,
+  GitPullRequestArrow,
+  Moon,
+  Sun,
+  Undo2,
+} from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
@@ -28,6 +36,7 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebar();
   const isPullRequestsActive = Boolean(useMatch('/pulls'));
+  const isMemoryRoute = Boolean(useMatch('/memory'));
 
   const closeMobileSidebar = usePersistCallback(() => {
     if (isMobile) {
@@ -45,6 +54,10 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const handleOpenCommandPalette = usePersistCallback(() => {
     closeMobileSidebar();
     shell.setCommandPaletteOpen(true);
+  });
+  const handleToggleMemory = usePersistCallback(() => {
+    closeMobileSidebar();
+    void navigate(isMemoryRoute ? '/' : '/memory');
   });
   const handleToggleTheme = usePersistCallback(() => {
     theme.setMode(theme.resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -98,6 +111,18 @@ export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
                   onClick={handleOpenCommandPalette}
                 >
                   <Command className="size-4" />
+                </SidebarMenuButton>
+              </SharedTooltipTrigger>
+            </SidebarMenuItem>
+            <SidebarMenuItem className="shrink-0">
+              <SharedTooltipTrigger label={t('openMemoryTooltip')} side="top">
+                <SidebarMenuButton
+                  size="icon"
+                  isActive={isMemoryRoute}
+                  aria-label={t('openMemory')}
+                  onClick={handleToggleMemory}
+                >
+                  <Brain className="size-4" />
                 </SidebarMenuButton>
               </SharedTooltipTrigger>
             </SidebarMenuItem>

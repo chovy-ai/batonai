@@ -16,6 +16,7 @@
   "213": ["daemon/internal/modules/im/contract"],
   "214": ["daemon/internal/modules/delegation/contract"],
   "215": ["daemon/internal/infra/sessioncontext"],
+  "216": ["daemon/internal/modules/memory/contract"],
   "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"]
 }

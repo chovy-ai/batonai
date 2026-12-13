@@ -24,6 +24,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/data/runtime"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/data/storage"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/service"
+	memorycontract "github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -49,7 +50,7 @@ type Deps struct {
 
 	AgentDefs   agentcontract.DefinitionService
 	AgentSkills agentcontract.SkillService
-	AgentMemory agentcontract.MemoryService
+	Memory      memorycontract.SessionService
 }
 
 // Module exposes task-board project and issue contracts, Connect routes, ToolRoutes, and startup units.
@@ -73,7 +74,7 @@ func New(deps *Deps) *Module {
 	commentRepo := persistence.NewCommentRepo(deps.Store)
 	taskRepo := persistence.NewTaskRepo(deps.Store, issueRepo, commentRepo)
 
-	agentACL := downstream.NewAgentACL(deps.AgentDefs, deps.AgentSkills, deps.AgentMemory)
+	agentACL := downstream.NewAgentACL(deps.AgentDefs, deps.AgentSkills, deps.Memory)
 	prober := runtime.NewProber(deps.Worktrees, deps.Paths)
 	fileStore := storage.NewFileStore(deps.Files)
 	pathValidator := storage.NewPathValidator(deps.Paths)

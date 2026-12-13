@@ -372,7 +372,7 @@ func newFakeSessionGateway() *fakeSessionGateway {
 
 func (g *fakeSessionGateway) EnsureActiveAgent(_ context.Context, _ string) error { return nil }
 
-func (g *fakeSessionGateway) CreateSession(_ context.Context, agentID, _ string) (SessionInfo, error) {
+func (g *fakeSessionGateway) CreateSession(_ context.Context, agentID, _ string, _ bool) (SessionInfo, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.sessSeq++

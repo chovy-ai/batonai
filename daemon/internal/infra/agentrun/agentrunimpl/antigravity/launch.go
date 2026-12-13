@@ -107,8 +107,10 @@ func (a *Adapter) openManagedSession(ctx context.Context, server *acpServer, spe
 }
 
 func (a *Adapter) prepareLaunch(ctx context.Context, root *os.Root, idle bool, proc *process.Spec, spec *adapter.OpenSpec) error {
-	if err := writeInheritedMCP(root, spec.Launch); err != nil {
-		return err
+	if spec.Launch == nil || !spec.Launch.IsolateMCP {
+		if err := writeInheritedMCP(root, spec.Launch); err != nil {
+			return err
+		}
 	}
 	localSkills, _, err := a.localSkills(ctx)
 	if err != nil {
@@ -161,6 +163,24 @@ func (a *Adapter) attachSession(ctx context.Context, s *acpServer, c *acpConn) e
 		return err
 	}
 	return nil
+}
+
+func acpAdditionalDirs(launch *agentrun.Launch) []string {
+	if launch == nil {
+		return nil
+	}
+	seen := make(map[string]bool, len(launch.WritableDirs)+len(launch.ReadOnlyDirs))
+	dirs := make([]string, 0, len(launch.WritableDirs)+len(launch.ReadOnlyDirs))
+	for _, list := range [][]string{launch.WritableDirs, launch.ReadOnlyDirs} {
+		for _, dir := range list {
+			if dir == "" || seen[dir] {
+				continue
+			}
+			seen[dir] = true
+			dirs = append(dirs, dir)
+		}
+	}
+	return dirs
 }
 
 // acpMCPServers converts BatonAI MCPServer specs to ACP's session/new & session/resume mcpServers list.

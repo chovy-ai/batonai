@@ -309,7 +309,7 @@ func (b *Bridge) resolveOrCreateBinding(
 		return existing, nil
 	}
 
-	sess, err := b.sessions.CreateSession(ctx, botRec.AgentID, botRec.DefaultCwd)
+	sess, err := b.sessions.CreateSession(ctx, botRec.AgentID, botRec.DefaultCwd, chatType == ChatTypeGroup)
 	if err != nil {
 		return bizbot.BindingRecord{}, fmt.Errorf("create agent session for im binding: %w", err)
 	}

@@ -360,6 +360,23 @@ func (g *Gateway) buildLaunch(spec conversation.LaunchSpec) *agentrun.Launch {
 	launch := &agentrun.Launch{
 		Instructions:           spec.BaseInstructions,
 		DisableNativeSubagents: true,
+		DisableNativeMemory:    spec.MemoryAttached,
+		WritableDirs:           spec.MemoryDirs,
+	}
+	if spec.MemoryAttached && g.listener != nil && g.listener.Addr().IsValid() && g.executable != "" {
+		addr := g.listener.Addr()
+		fingerprint, _ := g.listener.Certificate()
+		launch.MCPServers = append(launch.MCPServers, agentrun.MCPServer{
+			Name:    "batonai_memory",
+			Command: g.executable,
+			Args:    []string{"mcp", "memory"},
+			Env: map[string]string{
+				"BATONAI_ENDPOINT":       "https://" + addr.String(),
+				"BATONAI_CERT_SHA256":    fingerprint,
+				"BATONAI_MEMORY_SESSION": spec.SessionID,
+			},
+		})
+		launch.AllowedTools = append(launch.AllowedTools, "mcp__batonai_memory__memory_mark")
 	}
 	if !spec.EnableDelegation || g.tools.Name == "" {
 		return launch
@@ -370,14 +387,14 @@ func (g *Gateway) buildLaunch(spec conversation.LaunchSpec) *agentrun.Launch {
 		launch.Instructions += "\n\n"
 	}
 	launch.Instructions += g.tools.Instructions
-	launch.MCPServers = []agentrun.MCPServer{{
+	launch.MCPServers = append(launch.MCPServers, agentrun.MCPServer{
 		Name: g.tools.Name, Command: g.executable, Args: g.tools.Args,
 		Env: map[string]string{
 			"BATONAI_ENDPOINT": "https://" + addr.String(), "BATONAI_CERT_SHA256": fingerprint,
 			"BATONAI_SESSION": spec.SessionID, "BATONAI_TOKEN": g.credentials.Sign(g.tools.TokenPrefix + spec.SessionID),
 		},
-	}}
-	launch.AllowedTools = g.tools.Tools
+	})
+	launch.AllowedTools = append(launch.AllowedTools, g.tools.Tools...)
 	return launch
 }
 

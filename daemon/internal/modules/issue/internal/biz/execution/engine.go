@@ -277,6 +277,12 @@ func (e *Engine) PrepareIssueDeleteInTx(ctx context.Context, issueID string) ([]
 		if followup != nil {
 			followups = append(followups, followup)
 		}
+		deletedSessionID := sid
+		e.tx.AfterCommit(ctx, func(postCtx context.Context) {
+			if e.agents != nil {
+				e.agents.DeleteMemorySession(postCtx, deletedSessionID)
+			}
+		})
 	}
 	return followups, nil
 }
@@ -467,9 +473,8 @@ func (e *Engine) RemoveIssueWorktree(ctx context.Context, issueID string) error 
 }
 
 type optionalAgentContext struct {
-	cfg      *AgentConfig
-	skills   []AgentSkill
-	memIndex string
+	cfg    *AgentConfig
+	skills []AgentSkill
 }
 
 func (e *Engine) boardPort() BoardPort {
@@ -740,9 +745,6 @@ func (e *Engine) loadOptionalAgentContext(ctx context.Context, agentID string) o
 	if skills, skillsErr := e.agents.SkillsForLaunch(ctx, agentID); skillsErr == nil {
 		out.skills = skills
 	}
-	if memIndex, memErr := e.agents.GetMemoryIndex(ctx, agentID); memErr == nil {
-		out.memIndex = memIndex
-	}
 	return out
 }
 
@@ -833,7 +835,12 @@ func (e *Engine) resumeDetachedInteractionsInTx(
 		return contract.ErrIssueAssigneeUnavailable
 	}
 	sendIn := detachedInput(detached)
-	sendIn.Launch = buildRuntimeLaunch(issue.ID, sessionID, agentCtx.cfg, agentCtx.skills, agentCtx.memIndex)
+	mem := e.agents.PrepareMemoryTurn(ctx, sessionID, agentID, rt.Cwd, false)
+	if mem.Commit != nil {
+		e.tx.AfterCommit(ctx, mem.Commit)
+	}
+	sendIn.Context = mem.Reminder
+	sendIn.Launch = buildRuntimeLaunch(issue.ID, sessionID, agentCtx.cfg, agentCtx.skills, mem)
 	sendRes, err := e.runtime.Send(ctx, sessionID, &sendIn)
 	if err != nil {
 		return fmt.Errorf("resume detached interaction on session %s: %w", sessionID, err)

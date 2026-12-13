@@ -252,7 +252,7 @@ type Repo interface {
 // SessionGateway bridges to modules/agent's DefinitionService and SessionService.
 type SessionGateway interface {
 	EnsureActiveAgent(ctx context.Context, agentID string) error
-	CreateSession(ctx context.Context, agentID, cwd string) (SessionInfo, error)
+	CreateSession(ctx context.Context, agentID, cwd string, group bool) (SessionInfo, error)
 	GetSession(ctx context.Context, agentID, sessionID string) (SessionInfo, error)
 	Send(ctx context.Context, agentID, sessionID, text string, files []SessionFileRef) (turnID string, busy bool, err error)
 	Interrupt(ctx context.Context, agentID, sessionID, turnID string) error

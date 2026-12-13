@@ -123,11 +123,16 @@ type stubMemoryContext struct {
 	deleted      []string
 }
 
-func (m *stubMemoryContext) PrepareContext(_ context.Context, _, _ string, _ bool) (string, string, func(context.Context)) {
-	return m.instructions, m.reminder, func(context.Context) { m.committed++ }
+func (m *stubMemoryContext) PrepareTurn(_ context.Context, _, _, _, _ string, _ bool) session.MemoryTurn {
+	return session.MemoryTurn{
+		Attached:     m.instructions != "",
+		Instructions: m.instructions,
+		Reminder:     m.reminder,
+		Commit:       func(context.Context) { m.committed++ },
+	}
 }
 
-func (m *stubMemoryContext) DeleteSnapshot(_ context.Context, _, sessionID string) {
+func (m *stubMemoryContext) DeleteSession(_ context.Context, sessionID string) {
 	m.deleted = append(m.deleted, sessionID)
 }
 

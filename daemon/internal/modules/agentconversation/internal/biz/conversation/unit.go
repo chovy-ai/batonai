@@ -108,11 +108,13 @@ type RuntimeTitleJob struct {
 	Complete  func(context.Context, string) error
 }
 
-// LaunchSpec tells the runtime gateway whether to attach delegation tools for a turn.
+// LaunchSpec tells the runtime gateway whether to attach delegation and memory tools for a turn.
 type LaunchSpec struct {
 	SessionID        string
 	BaseInstructions string
 	EnableDelegation bool
+	MemoryAttached   bool
+	MemoryDirs       []string
 }
 
 // LaunchFor builds the runtime launch spec for a conversation row and its session.

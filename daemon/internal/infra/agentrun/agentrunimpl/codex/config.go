@@ -91,7 +91,37 @@ func applyLaunch(cfg map[string]any, launch *agentrun.Launch, userSkills []agent
 	if len(disabled) != 0 {
 		cfg["skills"] = map[string]any{"config": disabled}
 	}
+	if sw := codexSandboxWorkspaceWrite(launch); len(sw) != 0 {
+		cfg["sandbox_workspace_write"] = sw
+	}
 	return env, nil
+}
+
+func codexSandboxWorkspaceWrite(launch *agentrun.Launch) map[string]any {
+	if launch == nil {
+		return nil
+	}
+	sw := make(map[string]any)
+	if roots := dedupeCodexDirs(launch.WritableDirs); len(roots) != 0 {
+		sw["writable_roots"] = roots
+	}
+	if launch.DisableNetwork {
+		sw["network_access"] = false
+	}
+	return sw
+}
+
+func dedupeCodexDirs(dirs []string) []string {
+	seen := make(map[string]bool, len(dirs))
+	out := make([]string, 0, len(dirs))
+	for _, dir := range dirs {
+		if dir == "" || seen[dir] {
+			continue
+		}
+		seen[dir] = true
+		out = append(out, dir)
+	}
+	return out
 }
 
 func mcpConfig(env map[string]string, server *agentrun.MCPServer, allowed []string) (map[string]any, error) {
@@ -164,13 +194,23 @@ func applyThreadLaunch(params map[string]any, spec *adapter.OpenSpec) error {
 	if spec.Home != "" {
 		servers = nil
 	}
-	if !launch.DisableNativeSubagents && len(servers) == 0 {
+	writableRoots := dedupeCodexDirs(launch.WritableDirs)
+	if !launch.DisableNativeSubagents && !launch.DisableNativeMemory && !launch.DisableNetwork && len(writableRoots) == 0 && len(servers) == 0 {
 		return nil
 	}
 	config := make(map[string]any)
 	if launch.DisableNativeSubagents {
 		config["features.multi_agent"] = false
 		config["features.multi_agent_v2"] = false
+	}
+	if launch.DisableNativeMemory {
+		config["features.memories"] = false
+	}
+	if len(writableRoots) > 0 {
+		config["sandbox_workspace_write.writable_roots"] = writableRoots
+	}
+	if launch.DisableNetwork {
+		config["sandbox_workspace_write.network_access"] = false
 	}
 	for i := range servers {
 		server := &servers[i]

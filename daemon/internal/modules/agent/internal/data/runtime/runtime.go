@@ -265,17 +265,20 @@ func (g *Gateway) buildLaunch(in *bizsession.RuntimeLaunch) *agentrun.Launch {
 	}
 	addr := g.listener.Addr()
 	fingerprint, _ := g.listener.Certificate()
-	servers = append(servers, agentrun.MCPServer{
-		Name:    "batonai_memory",
-		Command: g.executable,
-		Args:    []string{"mcp", "memory"},
-		Env: map[string]string{
-			"BATONAI_ENDPOINT":      "https://" + addr.String(),
-			"BATONAI_CERT_SHA256":   fingerprint,
-			"BATONAI_AGENT_SESSION": in.AgentSessionID,
-			"BATONAI_TOKEN":         g.credentials.Sign(in.AgentSessionID),
-		},
-	})
+	var allowedTools []string
+	if in.MemoryAttached {
+		servers = append(servers, agentrun.MCPServer{
+			Name:    "batonai_memory",
+			Command: g.executable,
+			Args:    []string{"mcp", "memory"},
+			Env: map[string]string{
+				"BATONAI_ENDPOINT":       "https://" + addr.String(),
+				"BATONAI_CERT_SHA256":    fingerprint,
+				"BATONAI_MEMORY_SESSION": in.RuntimeSessionID,
+			},
+		})
+		allowedTools = append(allowedTools, "mcp__batonai_memory__memory_mark")
+	}
 	skills := make([]agentrun.Skill, 0, len(in.Skills))
 	for i := range in.Skills {
 		sk := &in.Skills[i]
@@ -289,19 +292,15 @@ func (g *Gateway) buildLaunch(in *bizsession.RuntimeLaunch) *agentrun.Launch {
 	}
 	launch := &agentrun.Launch{
 		DisableNativeSubagents: true,
+		DisableNativeMemory:    in.MemoryAttached,
+		WritableDirs:           slices.Clone(in.MemoryDirs),
 		Instructions:           in.Instructions,
 		Env:                    in.Env,
 		Args:                   in.Args,
 		MCPServers:             servers,
 		Skills:                 skills,
 		DisabledRuntimeSkills:  in.DisabledRuntimeSkills,
-		AllowedTools: []string{
-			"mcp__batonai_memory__memory_list",
-			"mcp__batonai_memory__memory_read",
-			"mcp__batonai_memory__memory_search",
-			"mcp__batonai_memory__memory_write",
-			"mcp__batonai_memory__memory_delete",
-		},
+		AllowedTools:           allowedTools,
 	}
 	if in.Delegation && g.tools.Name != "" {
 		launch.Instructions += "\n\n" + g.tools.Instructions

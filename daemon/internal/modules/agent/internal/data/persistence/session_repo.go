@@ -8,7 +8,6 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
-	bizmemory "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/memory"
 	bizsession "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/session"
 )
 
@@ -17,10 +16,7 @@ type SessionRepo struct {
 	store store.Store
 }
 
-var (
-	_ bizsession.Repo         = (*SessionRepo)(nil)
-	_ bizmemory.SessionLookup = (*SessionRepo)(nil)
-)
+var _ bizsession.Repo = (*SessionRepo)(nil)
 
 // NewSessionRepo constructs a SessionRepo backed by store.Store.
 func NewSessionRepo(storage store.Store) *SessionRepo {

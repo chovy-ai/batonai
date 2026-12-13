@@ -47,18 +47,18 @@ func (s *AgentSession) PrepareTurn(ctx context.Context, rt *RuntimeSession, requ
 	if err != nil {
 		return TurnPreparation{}, fmt.Errorf("read agent memory generation: %w", err)
 	}
-	instructions, reminder, commit := s.memory.PrepareContext(ctx, rec.AgentID, rec.ID, len(page.Turns) == 0)
-	launch, err := s.buildLaunch(ctx, &rec, &def, rt.Provider, instructions)
+	mem := s.memory.PrepareTurn(ctx, rt.ID, rec.AgentID, rec.Source, rt.Cwd, len(page.Turns) == 0)
+	launch, err := s.buildLaunch(ctx, &rec, &def, rt.Provider, mem)
 	if err != nil {
 		return TurnPreparation{}, err
 	}
-	out := TurnPreparation{Launch: launch, Context: reminder}
+	out := TurnPreparation{Launch: launch, Context: mem.Reminder}
 	if item.PermissionMode != "" {
 		mode := item.PermissionMode
 		out.Settings.PermissionMode = &mode
 	}
-	if commit != nil {
-		s.tx.AfterCommit(ctx, commit)
+	if mem.Commit != nil {
+		s.tx.AfterCommit(ctx, mem.Commit)
 	}
 	return out, nil
 }

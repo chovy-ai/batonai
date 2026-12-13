@@ -219,6 +219,16 @@ type Launch struct {
 	AllowedTools          []string
 	DisabledRuntimeSkills []string
 	Skills                []Skill
+	// WritableDirs opens additional directories outside Cwd for reading and writing (e.g., mounted memory stores).
+	WritableDirs []string `json:",omitempty"`
+	// ReadOnlyDirs opens additional directories outside Cwd for reading (e.g., exported dreaming transcripts).
+	ReadOnlyDirs []string `json:",omitempty"`
+	// DisableNativeMemory disables provider-built-in memory even for sessions without a managed Home.
+	DisableNativeMemory bool `json:",omitempty"`
+	// DisableNetwork disables network tools/sandbox access for restricted background sessions such as dreaming.
+	DisableNetwork bool `json:",omitempty"`
+	// IsolateMCP prevents inheriting user-installed runtime MCP servers.
+	IsolateMCP bool `json:",omitempty"`
 	// DisableNativeSubagents removes the provider's built-in subagent tools for this session.
 	DisableNativeSubagents bool `json:",omitempty"`
 }
@@ -888,6 +898,8 @@ type Service interface {
 	ValidateLaunch(provider Provider, launch *Launch) error
 
 	Observe(ownerKind string, observer Observer)
+	// ObserveCommitted registers a post-commit listener for all sessions across all owner kinds.
+	ObserveCommitted(listener func(context.Context, *Session, []SessionEvent))
 }
 
 // ResourcePage contains file references and provider-reported revisions independent of transcript paging.
