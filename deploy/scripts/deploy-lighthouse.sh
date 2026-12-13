@@ -72,8 +72,8 @@ echo "{compose_b64}" | base64 -d > "{remote_dir}/docker-compose.yml"
 echo "{nginx_b64}" | base64 -d > "{remote_dir}/nginx.conf"
 echo "{env_b64}" | base64 -d > "{remote_dir}/.env"
 cd "{remote_dir}"
-docker compose pull
-docker compose up -d --remove-orphans
+docker compose pull --quiet || (sleep 3 && docker compose pull --quiet)
+docker compose up -d --remove-orphans --quiet-pull
 docker compose ps
 """
 
@@ -91,12 +91,12 @@ resp = tc([
     "--Content", base64.b64encode(remote_script.encode()).decode(),
     "--InstanceIds", json.dumps([instance_id]),
     "--CommandType", "SHELL",
-    "--Timeout", "180",
+    "--Timeout", "300",
 ])
 inv_id = resp["InvocationId"]
 print(f"TAT InvocationId: {inv_id}")
 
-for _ in range(90):
+for _ in range(150):
     time.sleep(2)
     res = tc([
         "tat", "DescribeInvocationTasks",
