@@ -89,10 +89,10 @@ batonai/
 │   └── internal/{app,biz,platform,infra}/…（见 9.3.2）
 ├── devtools/                     # 面向 agent 的验证工具：启动库、batonlab、batonctl（独立 Go module，见 9.7）
 ├── server/                       # github.com/chovy-ai/batonai/server
-│   ├── cmd/server/{main.go,wire.go,wire_gen.go}
-│   └── internal/<module>/{<module>.go, <module>impl/, <module>test/}
+│   ├── cmd/{gateway,core}/{main.go,wire.go,wire_gen.go}
+│   └── internal/{framework,gateway,core,infra}/…（见 server-design.md §13.1）
 ├── sandboxes/                    # github.com/chovy-ai/batonai/sandboxes：沙箱里运行的程序，每种 kind 一个入口（见 9.11）
-├── bin/                          # 编译出的 daemon、server（不提交）
+├── bin/                          # 编译出的 daemon、gateway、core 等（不提交）
 ├── .tools/                       # 项目内安装的 golangci-lint（不提交）
 ├── go.work
 ├── Makefile                      # Go 这边的统一入口
@@ -124,7 +124,7 @@ TS（2026-11-18 修订，见 7.10；箭头指向使用方）：
 | 两端              | 契约                                                                                                     |
 | ----------------- | -------------------------------------------------------------------------------------------------------- |
 | 渲染进程 ↔ daemon | `proto/batonai/daemon/v1/*.proto`                                                                        |
-| daemon ↔ server   | `proto/batonai/server/v1/*.proto`                                                                        |
+| 客户端 ↔ server   | `proto/batonai/<领域>/v1/*_service.proto`（公开接口，见 server-design.md §12）                           |
 | 沙箱 ↔ server     | `proto/batonai/sandbox/v1/*.proto`（沙箱通用协议）+ `proto/batonai/sandbox/<kind>/v1/*.proto`（见 9.11） |
 | 渲染进程 ↔ 主进程 | TS 接口 `IDesktopBridge`：preload 用 `contextBridge` 暴露，主进程实现                                    |
 
@@ -138,20 +138,21 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
                               └─ protoc-gen-es          → packages/proto/  （TS 类型和服务定义）
 ```
 
-- `pnpm gen:proto`：先 lint，再生成代码。
-- `pnpm breaking:proto`：与 git 中上一版对比，检查不兼容变更。**只对 `batonai/server/v1` 严格检查**：daemon 和 server 会各自升级，旧版 daemon 连新版 server 的情况一定会出现。`batonai/daemon/v1` 不做严格检查：daemon 和 Electron 打在同一个安装包里，版本必然一致，可以自由修改（2026-11-18 确认）。
+- `pnpm gen:proto`（即 `make gen`）：先 lint，再生成代码。云端 server 的领域另由 Kitex 和我们的插件生成，见 [server-design.md](server-design.md) §13.4。
+- `pnpm breaking:proto`：与 git 中上一版对比，检查不兼容变更。**只对云端 server 的公开接口严格检查**（`*_internal.proto` 除外）：客户端和 server 会各自升级，旧版客户端连新版 server 的情况一定会出现。`batonai/daemon/v1` 不做严格检查：daemon 和 Electron 打在同一个安装包里，版本必然一致，可以自由修改（2026-11-18 确认）。
 - 生成代码提交进仓库，不跑代码生成也能编译。
 - 渲染进程**只连 daemon**，不直连 server。
 
 **工具细节**
 
 - buf 和 `protoc-gen-es` 是根目录 `package.json` 的开发依赖；Go 的两个插件在 `buf.gen.yaml` 里用 `go tool protoc-gen-go` 等方式调用，版本锁在 `shared/go.mod`。生成代码不需要联网，也不依赖 Buf 的远程服务。
+- server 的 Kitex 用 protoc 模式，要求本机装 protoc 37.0（`make gen` 开头检查版本，CI 安装同一版本；版本不同生成物的文件头会不同）。
 - protobuf-es v2 起，`protoc-gen-es` 一个插件就能生成服务定义，不再需要单独的 Connect 插件。
 
 **proto 约定**
 
-- 包名：`batonai.daemon.v1`、`batonai.server.v1`。
-- 第一版示例接口：`batonai.daemon.v1.DaemonService/GetInfo`（返回版本、进程号、启动时间，用来验证整条链路）、`batonai.server.v1.ServerService/GetInfo`。
+- 包名：`batonai.daemon.v1`；云端 server 按领域分包，如 `batonai.info.v1`。
+- 第一版示例接口：`batonai.daemon.v1.DaemonService/GetInfo`（返回版本、进程号、启动时间，用来验证整条链路）；云端 server 的示例是 `batonai.info.v1.InfoService/GetInfo`（`GET /v1/info`）。
 - WebSocket 的消息不走 Connect，但同样定义在 proto 里（`proto/batonai/daemon/v1/stream.proto` 的 `ClientFrame`、`ServerFrame`），Go 和 TS 共享类型，见 4.4。
 - 换取 WebSocket 票据的接口：`DaemonService/IssueStreamTicket`，见 4.4。
 - 响应消息的结构见 3.1，业务状态码见 3.2。
@@ -164,7 +165,7 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 
 ### 3.1 返回体（2026-11-20 确认）
 
-适用于 daemon（`batonai.daemon.v1`）和 server（`batonai.server.v1`）的所有 Connect 方法。云端 server（[server 设计](server-design.md)）的每个公开接口同样返回这个结构，key 用下划线；后端服务之间的 Kitex 调用不包这层，业务错误用 `BizStatusError` 表达（server 设计 §9.2）。devtools 的 `LabService` 是我们自己包的管理工具接口，不套这层；`batonctl call` 转发的是 daemon 的业务接口，拿到的就是下面的返回体。
+适用于 daemon（`batonai.daemon.v1`）的所有 Connect 方法。云端 server（[server 设计](server-design.md)）的每个公开接口同样返回这个结构，由 gateway 包装，proto 的响应消息只写 `data` 的内容，key 用下划线；后端服务之间的 Kitex 调用不包这层，业务错误用 `BizStatusError` 表达（server 设计 §9.2）。devtools 的 `LabService` 是我们自己包的管理工具接口，不套这层；`batonctl call` 转发的是 daemon 的业务接口，拿到的就是下面的返回体。
 
 **结构**
 
@@ -355,9 +356,9 @@ message ReorderQueueResponse {
   message IssueStreamTicketData { string ticket = 1; }
   ```
 
-  server 的 `GetInfoResponse` 同样处理，资源消息叫 `ServerInfo`。
-- 检查：`shared/envelope` 的测试遍历 `batonai.daemon.v1`、`batonai.server.v1` 两个包里所有 service 的方法，要求输出消息恰好是上面四个字段，并且没有流式方法。`batonai.lab.v1` 不检查。
-- `pnpm breaking:proto` 只检查 server 包，对比的是 `HEAD`。改 server 的 `GetInfoResponse` 时它会报不兼容，这是预期的：server 没有部署过，直接改；提交后再跑一次应当通过，两次的输出都写进 PR。
+  server 的返回体由 gateway 包装，proto 的响应只写 `data` 的内容（例如 `batonai.info.v1.GetInfoResponse { ServerInfo info = 1; }`），见 [server-design.md](server-design.md) 9.2。
+- 检查：`shared/envelope` 的测试遍历 `batonai.daemon.v1` 里所有 service 的方法，要求输出消息恰好是上面四个字段，并且没有流式方法。`batonai.lab.v1` 不检查。
+- `pnpm breaking:proto` 检查 server 各领域的公开接口，对比的是 `HEAD`（CI 里是目标分支）。
 
 **JSON 编码**
 
@@ -1866,7 +1867,7 @@ packages/ui/src/
 | `build:daemon`                | `go build -C daemon -ldflags "<注入版本号>" -o ../bin/ ./cmd/daemon`     |
 | `typecheck` / `lint` / `test` | `turbo run typecheck` / `turbo run lint` / `turbo run test`              |
 | `format`                      | `biome check --write .`                                                  |
-| `gen:proto`                   | `cd proto && buf lint && buf generate`                                   |
+| `gen:proto`                   | `make gen`（`scripts/gen-proto.mjs`）                                    |
 | `breaking:proto`              | `node scripts/proto-breaking.mjs`（默认 HEAD，可用 PROTO_BASE 指定基线） |
 
 - 写明 `packageManager: pnpm@10.x` 和 `engines.node: >=22.12`（electron-vite 6 要求的最低版本）。

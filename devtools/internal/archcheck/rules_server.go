@@ -20,7 +20,6 @@ const (
 	serverFramework
 	serverGateway
 	serverInfra
-	serverLegacy
 	serverService
 )
 
@@ -67,7 +66,7 @@ const (
 type serverLoc struct {
 	Kind   serverKind
 	Part   partKind // modules only
-	Name   string   // gen: kitex or gateway; framework and infra: package; service: service directory
+	Name   string   // gen: kitex_gen or gateway; framework and infra: package; service: service directory
 	Layer  string   // service only: handler, consumer, flow, modules, or an unknown directory
 	Entry  string   // handler and consumer only: the <domain> directory
 	Module string   // modules only
@@ -94,17 +93,6 @@ func (l serverLoc) isLayerOf(service, layer string) bool {
 	return l.Kind == serverService && l.Name == service && l.Layer == layer
 }
 
-// isLegacyServerDir reports the Connect skeleton that predates docs/server-design.md.
-// The GO-SRV-* rules exempt it until the server skeleton replaces it, so these names
-// cannot be used as service names until then.
-func isLegacyServerDir(name string) bool {
-	switch name {
-	case "config", "httpserver", "info", "rpc":
-		return true
-	}
-	return false
-}
-
 func parseServerLoc(dir string) (serverLoc, bool) {
 	parts := strings.Split(dir, "/")
 	if len(parts) < 2 || parts[0] != "server" {
@@ -120,17 +108,15 @@ func parseServerLoc(dir string) (serverLoc, bool) {
 		return serverLoc{Kind: serverOther}, true
 	}
 	name := segment(parts, 2)
-	switch {
-	case name == "":
+	switch name {
+	case "":
 		return serverLoc{Kind: serverOther}, true
-	case name == "framework":
+	case "framework":
 		return serverLoc{Kind: serverFramework, Name: segment(parts, 3)}, true
-	case name == "gateway":
+	case "gateway":
 		return serverLoc{Kind: serverGateway, Name: segment(parts, 3)}, true
-	case name == "infra":
+	case "infra":
 		return serverLoc{Kind: serverInfra, Name: segment(parts, 3)}, true
-	case isLegacyServerDir(name):
-		return serverLoc{Kind: serverLegacy, Name: name}, true
 	}
 	loc := serverLoc{Kind: serverService, Name: name, Layer: segment(parts, 3)}
 	switch loc.Layer {
@@ -252,7 +238,7 @@ func checkServerImport(f *sourceFile, owner serverLoc, imp use) (Violation, bool
 		return checkServerPlatformImport(f, owner, imp)
 	case serverService:
 		return checkServiceImport(f, owner, imp)
-	case serverOther, serverCmd, serverGen, serverLegacy:
+	case serverOther, serverCmd, serverGen:
 	}
 	return Violation{}, false
 }
@@ -271,7 +257,7 @@ func checkServerPlatformImport(f *sourceFile, owner serverLoc, imp use) (Violati
 			f.File,
 			imp.Line,
 			fmt.Sprintf("gateway imports %s; gateway holds no business code and no database access.", imp.Path),
-			"Reach backend services only through their generated Kitex clients in server/gen/kitex.",
+			"Reach backend services only through their generated Kitex clients in server/gen/kitex_gen.",
 		), true
 	}
 	forbidden := target.Kind == serverService || target.Kind == serverGateway || target.Kind == serverGen ||
@@ -337,7 +323,7 @@ func checkServiceBoundary(f *sourceFile, owner, target serverLoc, imp use) (Viol
 			f.File,
 			imp.Line,
 			fmt.Sprintf("service %s imports %s.", owner.Name, imp.Path),
-			"Call another service only through its generated Kitex client in server/gen/kitex, wrapped in a module's data adapter.",
+			"Call another service only through its generated Kitex client in server/gen/kitex_gen, wrapped in a module's data adapter.",
 		), true
 	case target.Kind == serverService && target.Layer == layerModules && target.Part != partContract &&
 		!owner.isModule(target.Name, target.Module):
@@ -364,7 +350,7 @@ func checkServiceBoundary(f *sourceFile, owner, target serverLoc, imp use) (Viol
 func checkEntryImport(f *sourceFile, owner, target serverLoc, isServer bool, imp use) (Violation, bool) {
 	var allowed bool
 	if isServer {
-		allowed = (target.Kind == serverGen && target.Name == "kitex") ||
+		allowed = (target.Kind == serverGen && target.Name == "kitex_gen") ||
 			target.isLayerOf(owner.Name, layerFlow) ||
 			target.isContractOf(owner.Name) ||
 			(target.isLayerOf(owner.Name, owner.Layer) && target.Entry == owner.Entry) ||
@@ -381,7 +367,7 @@ func checkEntryImport(f *sourceFile, owner, target serverLoc, isServer bool, imp
 		f.File,
 		imp.Line,
 		fmt.Sprintf("entry package %s imports %s.", f.ImportPath, imp.Path),
-		"Entries may import gen/kitex, flow, module contracts, framework/principal, and their own entry tree; no database, HTTP framework or shared/gen packages.",
+		"Entries may import gen/kitex_gen, flow, module contracts, framework/principal, and their own entry tree; no database, HTTP framework or shared/gen packages.",
 	), true
 }
 
@@ -418,7 +404,7 @@ func checkModuleLayerImport(f *sourceFile, owner, target serverLoc, isServer boo
 	case partData, partRoot:
 		allowed = !isServer ||
 			target.isModule(owner.Name, owner.Module) || target.isContractOf(owner.Name) ||
-			target.Kind == serverInfra || (owner.Part == partData && target.Kind == serverGen && target.Name == "kitex")
+			target.Kind == serverInfra || (owner.Part == partData && target.Kind == serverGen && target.Name == "kitex_gen")
 	default:
 		return Violation{}, false
 	}
@@ -430,7 +416,7 @@ func checkModuleLayerImport(f *sourceFile, owner, target serverLoc, isServer boo
 		f.File,
 		imp.Line,
 		fmt.Sprintf("module %s (%s) imports %s.", owner.Module, owner.Part, imp.Path),
-		"Follow the module layer allowlist: contract → other contracts; biz → own contract; data and module.go → own module, contracts, infra (data also gen/kitex).",
+		"Follow the module layer allowlist: contract → other contracts; biz → own contract; data and module.go → own module, contracts, infra (data also gen/kitex_gen).",
 	), true
 }
 

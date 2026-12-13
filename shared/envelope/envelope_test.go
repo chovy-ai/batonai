@@ -10,12 +10,11 @@ import (
 
 	"github.com/chovy-ai/batonai/shared/envelope"
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
-	_ "github.com/chovy-ai/batonai/shared/gen/batonai/server/v1"
 )
 
 func TestResponseDescriptors(t *testing.T) {
 	t.Parallel()
-	for _, name := range []protoreflect.FullName{"batonai.daemon.v1", "batonai.server.v1"} {
+	for _, name := range []protoreflect.FullName{"batonai.daemon.v1"} {
 		methods := 0
 		protoregistry.GlobalFiles.RangeFilesByPackage(name, func(file protoreflect.FileDescriptor) bool {
 			for i := range file.Services().Len() {

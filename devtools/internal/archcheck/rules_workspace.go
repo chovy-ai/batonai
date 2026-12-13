@@ -178,7 +178,7 @@ func isMockPackage(rel string) bool {
 }
 
 // isServerMockPackage recognises server/internal/<service>/modules/<m>/contract/<m>test,
-// server/internal/{infra,framework}/<c>/<c>test, and the legacy server/internal/<x>/<x>test.
+// and server/internal/{infra,framework}/<c>/<c>test.
 func isServerMockPackage(segments []string) bool {
 	if len(segments) >= 7 && segments[3] == "modules" && segments[5] == "contract" {
 		return segments[6] == segments[4]+"test"
@@ -186,5 +186,5 @@ func isServerMockPackage(segments []string) bool {
 	if len(segments) >= 5 && (segments[2] == "infra" || segments[2] == "framework") {
 		return segments[4] == segments[3]+"test"
 	}
-	return segments[3] == segments[2]+"test"
+	return false
 }

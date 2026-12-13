@@ -48,7 +48,44 @@ function daemonModuleRows() {
   return out;
 }
 
-const rows = [...daemonModuleRows()];
+// Business modules of each cloud server service: server/internal/<service>/modules/<module>/contract.
+function serverModuleRows() {
+  const root = 'server/internal';
+  if (!existsSync(root)) {
+    return [];
+  }
+  const out = [];
+  for (const service of readdirSync(root, { withFileTypes: true })) {
+    const modulesDir = `${root}/${service.name}/modules`;
+    if (!service.isDirectory() || !existsSync(modulesDir)) {
+      continue;
+    }
+    for (const entry of readdirSync(modulesDir, { withFileTypes: true })) {
+      const contractDir = `${modulesDir}/${entry.name}/contract`;
+      const implDir = `${modulesDir}/${entry.name}/internal`;
+      if (!entry.isDirectory() || !existsSync(contractDir) || !existsSync(implDir)) {
+        continue;
+      }
+      const files = readdirSync(contractDir)
+        .filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
+        .sort();
+      for (const name of files) {
+        const match = readFileSync(`${contractDir}/${name}`, 'utf8').match(
+          /\/\/ Package contract ([^.\n]+)[.。]/,
+        );
+        if (match) {
+          out.push(
+            `| server/${service.name}/${entry.name} | ${contractDir}/ | ${implDir}/ | ${match[1]} |`,
+          );
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+const rows = [...daemonModuleRows(), ...serverModuleRows()];
 for (const module of ['daemon', 'server', 'sandboxes']) {
   for (const file of contracts(`${module}/internal`)) {
     const internalPath = file.slice(`${module}/internal/`.length).split('/');
