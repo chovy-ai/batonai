@@ -159,6 +159,7 @@ jobs:
           "$RUNNER_TEMP/tccli-venv/bin/python" - <<'PY'
           import os, time
           from qcloud_cos import CosConfig, CosS3Client
+          from qcloud_cos.cos_exception import CosClientError
 
           bucket = os.environ["DEPLOY_COS_BUCKET"].strip()
           region = os.environ.get("DEPLOY_COS_REGION", "ap-guangzhou").strip() or "ap-guangzhou"
@@ -171,17 +172,26 @@ jobs:
               SecretId=os.environ["TENCENTCLOUD_SECRET_ID"].strip(),
               SecretKey=os.environ["TENCENTCLOUD_SECRET_KEY"].strip(),
               Scheme="https",
+              Timeout=60,
           )
-          client = CosS3Client(config)
+          client = CosS3Client(config, retry=5)
 
           t0 = time.time()
-          client.upload_file(
-              Bucket=bucket,
-              LocalFilePath=os.environ["BUNDLE_PATH"],
-              Key=key,
-              PartSize=1,
-              MAXThread=4,
-          )
+          for attempt in range(1, 6):
+              try:
+                  client.upload_file(
+                      Bucket=bucket,
+                      LocalFilePath=os.environ["BUNDLE_PATH"],
+                      Key=key,
+                      PartSize=1,
+                      MAXThread=6,
+                  )
+                  break
+              except CosClientError as err:
+                  if attempt == 5:
+                      raise
+                  print(f"Upload attempt {attempt} incomplete ({err}); resuming remaining parts...")
+                  time.sleep(3)
           print(f"Uploaded {key} to {bucket} ({region}) in {time.time() - t0:.1f}s")
 
           url = client.get_presigned_download_url(Bucket=bucket, Key=key, Expired=300)
