@@ -98,6 +98,14 @@
 | `211014` | `github_feature_unsupported`    | `daemon/internal/modules/github/contract`            | GitHub host does not support this operation                      |
 | `215001` | `session_turn_not_found`        | `daemon/internal/modules/agentconversation/contract` | session turn was not found                                       |
 | `215002` | `session_step_not_found`        | `daemon/internal/modules/agentconversation/contract` | session step was not found                                       |
+| `216002` | `memory_file_not_found`         | `daemon/internal/modules/memory/contract`            | memory entry not found                                           |
+| `216003` | `memory_path_invalid`           | `daemon/internal/modules/memory/contract`            | invalid memory path                                              |
+| `216005` | `memory_session_not_attached`   | `daemon/internal/modules/memory/contract`            | session has no memory                                            |
+| `216007` | `memory_exists`                 | `daemon/internal/modules/memory/contract`            | memory entry already exists                                      |
+| `216008` | `memory_conflict`               | `daemon/internal/modules/memory/contract`            | memory entry conflict                                            |
+| `216009` | `memory_too_large`              | `daemon/internal/modules/memory/contract`            | memory body exceeds 8KB                                          |
+| `216010` | `memory_invalid`                | `daemon/internal/modules/memory/contract`            | invalid memory entry                                             |
+| `216011` | `memory_caller_invalid`         | `daemon/internal/modules/memory/contract`            | invalid memory token                                             |
 | `299001` | `example_not_found`             | `daemon/internal/modules/example/contract`           | example record not found                                         |
 | `400001` | `sandbox_not_ready`             | `sandboxes/internal/runtime`                         | sandbox is not ready                                             |
 | `400002` | `sandbox_draining`              | `sandboxes/internal/runtime`                         | sandbox is draining                                              |

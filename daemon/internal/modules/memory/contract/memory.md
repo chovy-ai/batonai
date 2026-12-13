@@ -1,0 +1,9 @@
+# Memory Module Vocabulary
+
+| Term                               | Meaning                                                                                                                                                                                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Memory entry** (`MemoryEntry`)   | A single Markdown document with YAML frontmatter (`title`, `description`, `created_at`, `updated_at`, `source`) stored under `data/agents/<agentID>/memory/` (`feedback/`, `project/general/`, or `reference/`). Body is at most 8 KB. |
+| **Memory index** (`MemoryIndex`)   | The derived `MEMORY.md` summary (newest entries first, capped at 8 KB on whole lines) paired with the absolute directory root for one agent definition.                                                                                |
+| **Memory trash** (`TrashEntry`)    | Deleted memory entries moved into the agent's trash folder, recoverable via `RestoreMemory` and pruned after 30 days.                                                                                                                  |
+| **Memory snapshot**                | Per-session JSON file under `data/agents/<agentID>/sessions/<sessionID>/` storing the frozen first-turn index and the `told` map used to compute incremental `<system-reminder>` diffs on subsequent turns.                            |
+| **Memory access** (`MemoryAccess`) | Either a UI request keyed by `agent_id` (`Tool: false`, source `"user"`) or a session-scoped MCP tool call authenticated via `session_id` + `token` (`Tool: true`, source `<session_id>`).                                             |

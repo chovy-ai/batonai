@@ -19,8 +19,8 @@
 | --- | ---------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------- |
 | 1   | 新基线迁移 `0100`、删除旧业务模块和 im/issue、agentrun 收缩为只调度 provider | 完成，PR 待合并                        | `codex/bl-step1-foundation`，PR #123   |
 | 2   | `modules/agentconversation`（12 张表）                                       | 完成，PR 待合并                        | `codex/bl-step2-conversation`，PR #125 |
-| 3   | `modules/agent`（定义、技能、router、创建钩子、定义 TurnSource）             | 完成，全部检查通过并已用 batonctl 验证 | `codex/bl-step3-agent`                 |
-| 4   | `modules/memory`（dreaming 之前的行为）                                      | 未开始                                 | —                                      |
+| 3   | `modules/agent`（定义、技能、router、创建钩子、定义 TurnSource）             | 完成，PR 待合并                        | `codex/bl-step3-agent`，PR #126        |
+| 4   | `modules/memory`（dreaming 之前的行为）                                      | 完成，全部检查通过并已用 batonctl 验证 | `codex/bl-step4-memory`                |
 | 5   | `modules/delegation`                                                         | 未开始                                 | —                                      |
 | 6   | 前端                                                                         | 未开始                                 | —                                      |
 | 7   | 切换：合回 `main`，按设计 §12.4 清库                                         | 未开始                                 | —                                      |
@@ -76,4 +76,5 @@
 - [step2-brief.md](step2-brief.md)：第 2 步规格（表、契约、流程、旧行为清单、proto、状态码、缺口）。
 - [step2-plan.md](step2-plan.md)：第 2 步的决定、阶段划分和各阶段记录。
 - [step3-plan.md](step3-plan.md)：第 3 步 `modules/agent` 的实现记录。
+- [step4-plan.md](step4-plan.md)：第 4 步 `modules/memory` 的实现记录。
 - [steps345-brief.md](steps345-brief.md)：第 3、4、5 步的规格和对第 2 步的需求。

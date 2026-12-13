@@ -328,7 +328,7 @@ func assertDisallowedProxyRoutes(t *testing.T, listenAddr, ctrlVal string) {
 	t.Helper()
 	for _, blocked := range []string{
 		"/agent/v1/daemon/batonai.lab.v1.LabService/Ping",
-		"/agent/v1/daemon/batonai.daemon.v1.MemoryToolService/MarkMemory",
+		"/agent/v1/daemon/batonai.daemon.v1.MemoryToolService/Write",
 	} {
 		req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "http://"+listenAddr+blocked, strings.NewReader(`{}`))
 		if err != nil {
