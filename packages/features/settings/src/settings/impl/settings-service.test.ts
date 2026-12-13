@@ -1,11 +1,13 @@
 import {
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
+  type IAgentDataService,
   type IConversationPresentationDataService,
   type IGithubAuthDataService,
   type IPreferencesDataService,
   type IProviderDataService,
   type IPullRequestPresentationDataService,
+  type ISkillDataService,
   type PullRequestLayoutPreferences,
   type UserPreferences,
 } from '@batonai/data-service';
@@ -70,12 +72,53 @@ function createMocks() {
     })),
   } as unknown as IGithubAuthDataService;
 
+  const agentData = {
+    _serviceBrand: undefined,
+    listAgents: vi.fn(async (archived = false) =>
+      archived
+        ? []
+        : [
+            {
+              agentId: 'router',
+              name: 'Router',
+              description: 'Built-in assistant',
+              instructions: 'Initial instructions',
+              customEnv: {},
+              customArgs: [],
+              disabledRuntimeSkills: [],
+              createdAt: '2026-12-13T00:00:00Z',
+              updatedAt: '2026-12-13T00:00:00Z',
+              skills: [],
+            },
+          ],
+    ),
+    updateAgent: vi.fn(async (_id, input) => ({
+      agentId: 'router',
+      name: 'Router',
+      description: 'Built-in assistant',
+      instructions: input.instructions ?? '',
+      customEnv: {},
+      customArgs: [],
+      disabledRuntimeSkills: [],
+      createdAt: '2026-12-13T00:00:00Z',
+      updatedAt: '2026-12-13T00:00:00Z',
+      skills: [],
+    })),
+  } as unknown as IAgentDataService;
+
+  const skillData = {
+    _serviceBrand: undefined,
+    listSkills: vi.fn(async () => []),
+  } as unknown as ISkillDataService;
+
   const service = new SettingsService(
     preferencesData,
     conversationPresentation,
     pullRequestPresentation,
     providerData,
     githubAuthData,
+    agentData,
+    skillData,
   );
 
   return {
@@ -84,6 +127,7 @@ function createMocks() {
     conversationPresentation,
     pullRequestPresentation,
     providerData,
+    agentData,
     getPrLayout: () => storedPrLayout,
   };
 }
@@ -125,5 +169,20 @@ describe('SettingsService', () => {
       expect(service.model.providers).toHaveLength(1);
     });
     expect(providerData.listProviders).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads agents lazily and updates router instructions only', async () => {
+    const { service, agentData } = createMocks();
+    service.open('agents');
+    await vi.waitFor(() => {
+      expect(service.model.agents).toHaveLength(1);
+    });
+    expect(service.model.agents[0]?.agentId).toBe('router');
+
+    const ok = await service.updateRouterInstructions('New instructions');
+    expect(ok).toBe(true);
+    expect(agentData.updateAgent).toHaveBeenCalledWith('router', {
+      instructions: 'New instructions',
+    });
   });
 });

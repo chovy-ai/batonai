@@ -46,6 +46,11 @@ function renderRow(task: st.SubtaskItemView, selectable: boolean): ReactNode {
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="min-w-0 truncate text-xs font-medium text-foreground">{title}</span>
+          {task.runningChildren && task.runningChildren > 0 ? (
+            <span className="shrink-0 rounded-sm bg-info/10 px-1 py-0.5 text-2xs font-medium tabular-nums text-info-foreground">
+              {`+${task.runningChildren}`}
+            </span>
+          ) : null}
           {task.isOpenInPanel ? (
             <span className="size-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
           ) : null}
@@ -120,6 +125,7 @@ export const SubtasksPanel = memo(function SubtasksPanel(props: st.SubtasksPanel
                 data-task-id={task.taskId}
                 className={cn(
                   'rounded-md flex flex-col',
+                  (task.depth ?? 1) > 1 && 'ml-4 border-l border-border/60 pl-1.5',
                   pending && st.SUBTASK_UI_CLASSES.itemPending,
                 )}
               >

@@ -1,69 +1,72 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { cn, usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  MarkdownContent,
-  ScrollArea,
-  Spinner,
-} from '@batonai/ui/components';
-import { Check, Copy, FileText } from '@batonai/ui/icons';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { Button, Spinner, Textarea } from '@batonai/ui/components';
+import { Check, RotateCcw, Trash2 } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
-import { IMemoryService } from '../memory/memory.interface';
-import { formatMemoryBytes, formatMemoryTime } from './memory-format';
+import { type ChangeEvent, useEffect, useState } from 'react';
+import { IMemoryService, MEMORY_INDEX_PATH } from '../memory/memory.interface';
+import { MemoryCreateForm } from './memory-create-form';
+import { formatMemoryTime } from './memory-format';
 import { memoryMessages } from './memory-i18n';
 
-function renderMemoryFileBody(
-  file: { readonly binary: boolean; readonly content: string },
-  showRenderedMarkdown: boolean,
-  binaryNotice: string,
-) {
-  if (file.binary) {
-    return (
-      <div className="rounded-md border border-border/70 bg-muted/40 p-4 text-xs text-muted-foreground">
-        {binaryNotice}
-      </div>
-    );
-  }
-  if (showRenderedMarkdown) {
-    return <MarkdownContent text={file.content} allowRawHtml={false} />;
-  }
-  return (
-    <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
-      {file.content}
-    </pre>
-  );
+export interface MemoryFileViewerProps {
+  readonly creating: boolean;
+  readonly onFinishCreate: () => void;
 }
 
-export const MemoryFileViewer = observer(function MemoryFileViewer() {
+export const MemoryFileViewer = observer(function MemoryFileViewer({
+  creating,
+  onFinishCreate,
+}: MemoryFileViewerProps) {
   const memory = useService(IMemoryService);
   const t = useTranslator(memoryMessages);
-  const [rawMode, setRawMode] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { model } = memory;
 
-  const file = memory.model.fileContent;
-  const fullPath =
-    file && memory.model.currentRoot ? `${memory.model.currentRoot}/${file.path}` : '';
+  const [draftDoc, setDraftDoc] = useState('');
+  const [savedNotice, setSavedNotice] = useState(false);
 
-  const handleCopyPath = usePersistCallback(() => {
-    if (!fullPath || typeof navigator === 'undefined' || !navigator.clipboard) {
+  const entry = model.selectedEntry;
+
+  useEffect(() => {
+    setDraftDoc(entry?.document ?? entry?.body ?? '');
+    setSavedNotice(false);
+  }, [entry?.document, entry?.body]);
+
+  const handleDraftChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
+    setDraftDoc(event.target.value);
+    setSavedNotice(false);
+  });
+
+  const handleSave = usePersistCallback(() => {
+    if (!entry || entry.path === MEMORY_INDEX_PATH) {
       return;
     }
-    void navigator.clipboard.writeText(fullPath).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+    void memory.saveDocument(entry.path, draftDoc).then((ok) => {
+      if (ok) {
+        setSavedNotice(true);
+      }
     });
   });
 
-  const handleShowRendered = usePersistCallback(() => setRawMode(false));
-  const handleShowRaw = usePersistCallback(() => setRawMode(true));
+  const handleDelete = usePersistCallback(() => {
+    if (!entry || entry.path === MEMORY_INDEX_PATH) {
+      return;
+    }
+    void memory.deleteEntry(entry.path);
+  });
 
-  if (memory.model.loadingFileContent) {
+  const handleRestore = usePersistCallback(() => {
+    if (!model.selectedTrashPath) {
+      return;
+    }
+    void memory.restoreTrash(model.selectedTrashPath);
+  });
+
+  if (creating) {
+    return <MemoryCreateForm onFinish={onFinishCreate} />;
+  }
+
+  if (model.loadingDocument) {
     return (
       <div className="flex h-full items-center justify-center">
         <Spinner className="size-5 text-muted-foreground" />
@@ -71,66 +74,77 @@ export const MemoryFileViewer = observer(function MemoryFileViewer() {
     );
   }
 
-  if (!file) {
+  if (!entry) {
     return (
-      <div className="flex h-full items-center justify-center p-6">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FileText className="size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{t('selectFileTitle')}</EmptyTitle>
-            <EmptyDescription>{t('selectFileDescription')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      <div className="flex h-full items-center justify-center p-6 text-xs text-muted-foreground">
+        {t('selectFilePrompt')}
       </div>
     );
   }
 
-  const isMarkdown = /\.(?:md|mdx|markdown)$/i.test(file.path);
-  const showRenderedMarkdown = !file.binary && isMarkdown && !rawMode;
-  const showCodeSurface = !file.binary && !showRenderedMarkdown;
+  const isIndex = entry.path === MEMORY_INDEX_PATH;
+  const isTrash = model.viewMode === 'trash';
+  const readOnly = isIndex || isTrash;
+  const originalDoc = entry.document || entry.body;
+  const dirty = !readOnly && draftDoc !== originalDoc;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 bg-background px-4 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 py-2.5">
         <div className="min-w-0">
-          <div className="truncate font-mono text-xs font-medium text-foreground">{file.path}</div>
-          <div className="flex items-center gap-2 text-2xs text-muted-foreground">
-            <span>{formatMemoryBytes(file.size)}</span>
-            <span>·</span>
-            <span>{formatMemoryTime(file.updatedAt)}</span>
+          <div className="truncate text-xs font-semibold">{entry.title || entry.path}</div>
+          <div className="truncate font-mono text-2xs text-muted-foreground">
+            {entry.path}
+            {entry.updatedAt
+              ? ` · ${t('updatedAt', { time: formatMemoryTime(entry.updatedAt) })}`
+              : ''}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {isMarkdown && !file.binary ? (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {isTrash ? (
+            <Button size="sm" variant="default" disabled={model.mutating} onClick={handleRestore}>
+              <RotateCcw className="size-3.5" aria-hidden />
+              <span>{t('restore')}</span>
+            </Button>
+          ) : !isIndex ? (
             <>
-              <Button
-                variant={rawMode ? 'ghost' : 'secondary'}
-                size="xs"
-                onClick={handleShowRendered}
-              >
-                {t('viewRendered')}
+              <Button size="sm" variant="outline" disabled={model.mutating} onClick={handleDelete}>
+                <Trash2 className="size-3.5" aria-hidden />
+                <span>{t('delete')}</span>
               </Button>
-              <Button variant={rawMode ? 'secondary' : 'ghost'} size="xs" onClick={handleShowRaw}>
-                {t('viewRaw')}
+              <Button
+                size="sm"
+                variant="default"
+                disabled={model.mutating || !dirty}
+                onClick={handleSave}
+              >
+                <Check className="size-3.5" aria-hidden />
+                <span>{savedNotice && !dirty ? t('saved') : t('save')}</span>
               </Button>
             </>
-          ) : null}
-          {fullPath ? (
-            <Button variant="ghost" size="xs" onClick={handleCopyPath}>
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              <span>{copied ? t('copiedPath') : t('copyPath')}</span>
-            </Button>
           ) : null}
         </div>
       </div>
 
-      <ScrollArea className={cn('min-h-0 flex-1', showCodeSurface && 'bg-code')}>
-        <div className="p-5">
-          {renderMemoryFileBody(file, showRenderedMarkdown, t('binaryNotice'))}
+      {isIndex ? (
+        <div className="shrink-0 border-b border-border/60 bg-muted/30 px-4 py-1.5 text-2xs text-muted-foreground">
+          {t('indexReadOnlyHint')}
         </div>
-      </ScrollArea>
+      ) : null}
+
+      <div className="min-h-0 flex-1 p-4">
+        {readOnly ? (
+          <pre className="h-full overflow-auto whitespace-pre-wrap rounded-md border border-border/60 bg-muted/20 p-3 font-mono text-xs leading-relaxed">
+            {originalDoc}
+          </pre>
+        ) : (
+          <Textarea
+            value={draftDoc}
+            onChange={handleDraftChange}
+            className="h-full min-h-64 resize-none font-mono text-xs leading-relaxed"
+          />
+        )}
+      </div>
     </div>
   );
 });

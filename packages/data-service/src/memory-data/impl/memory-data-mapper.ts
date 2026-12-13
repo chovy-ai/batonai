@@ -1,86 +1,99 @@
-import { z } from 'zod';
-import { parseAgentResponse, timestamp } from '../../common/agent-response';
-import { MemoryDataError } from '../memory-data.interface';
+import type {
+  GetMemoryIndexData,
+  ListMemoryData,
+  ListTrashData,
+  SearchMemoryData,
+  MemoryEntry as WireMemoryEntry,
+  MemoryHit as WireMemoryHit,
+  MemoryTrashEntry as WireMemoryTrashEntry,
+} from '@batonai/proto/daemon/v1/agent-memory';
+import { type Timestamp, timestampDate, timestampFromDate } from '@bufbuild/protobuf/wkt';
+import { sequence } from '../../common/daemon-response';
+import {
+  MemoryDataError,
+  type MemoryEntry,
+  type MemoryHit,
+  type MemoryIndex,
+  type MemoryTrashEntry,
+} from '../memory-data.interface';
 
-const string = z.string();
-const nonEmpty = string.min(1);
-const ownerKind = z.enum(['user', 'repository', 'agent']);
-const optionalTimestamp = timestamp.optional();
-const byteSize = z.bigint().nonnegative().max(BigInt(Number.MAX_SAFE_INTEGER)).transform(Number);
+function optionalTimestamp(value: Timestamp | undefined): string | undefined {
+  return value ? timestampDate(value).toISOString() : undefined;
+}
 
-const memoryStoreSchema = z.object({
-  ownerKind,
-  ownerId: nonEmpty,
-  root: nonEmpty,
-  fileCount: z.number().int().nonnegative(),
-  totalBytes: byteSize,
-  pendingNotes: z.number().int().nonnegative(),
-  pendingMarks: z.number().int().nonnegative(),
-  lastDreamingAt: optionalTimestamp,
-  lastDreamingStatus: string,
-  lastDreamingError: string,
-});
+export function encodeOptionalTimestamp(iso: string | undefined): Timestamp | undefined {
+  if (!iso) {
+    return undefined;
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return undefined;
+  }
+  return timestampFromDate(date);
+}
 
-const memoryFileSchema = z.object({
-  path: nonEmpty,
-  size: byteSize,
-  updatedAt: optionalTimestamp,
-});
+export function mapMemoryEntry(wire: WireMemoryEntry | undefined): MemoryEntry {
+  if (!wire?.path) {
+    throw new MemoryDataError();
+  }
+  return {
+    path: wire.path,
+    title: wire.title,
+    description: wire.description,
+    body: wire.body,
+    source: wire.source,
+    createdAt: optionalTimestamp(wire.createdAt),
+    updatedAt: optionalTimestamp(wire.updatedAt),
+    document: wire.document,
+    size: sequence(wire.size),
+  };
+}
 
-const memoryFileContentSchema = z.object({
-  path: nonEmpty,
-  content: string,
-  size: byteSize,
-  updatedAt: optionalTimestamp,
-  binary: z.boolean(),
-});
+export function mapMemoryIndexData(wire: GetMemoryIndexData | undefined): MemoryIndex {
+  if (!wire) {
+    throw new MemoryDataError();
+  }
+  return {
+    index: wire.index,
+    root: wire.root,
+  };
+}
 
-const memorySettingsSchema = z.object({
-  dreamingProvider: string,
-  dreamingModel: string,
-  dreamingReasoningEffort: string,
-  dreamingHour: z.number().int().min(0).max(23),
-});
+export function mapMemoryListData(wire: ListMemoryData | undefined): MemoryEntry[] {
+  if (!wire) {
+    throw new MemoryDataError();
+  }
+  return wire.entries.map(mapMemoryEntry);
+}
 
-const dreamingRunSchema = z.object({
-  id: string,
-  startedAt: optionalTimestamp,
-  endedAt: optionalTimestamp,
-  status: string,
-  notesProcessed: z.number().int().nonnegative(),
-  marksProcessed: z.number().int().nonnegative(),
-  sessionsExported: z.number().int().nonnegative(),
-  provider: string,
-  model: string,
-  error: string,
-});
+export function mapMemoryEntryData(
+  wire: { readonly entry?: WireMemoryEntry } | undefined,
+): MemoryEntry {
+  if (!wire?.entry) {
+    throw new MemoryDataError();
+  }
+  return mapMemoryEntry(wire.entry);
+}
 
-export const listMemoryStoresSchema = z.object({
-  stores: z.array(memoryStoreSchema),
-});
+export function mapMemorySearchData(wire: SearchMemoryData | undefined): MemoryHit[] {
+  if (!wire) {
+    throw new MemoryDataError();
+  }
+  return wire.hits.map((hit: WireMemoryHit) => ({
+    path: hit.path,
+    title: hit.title,
+    snippet: hit.snippet,
+  }));
+}
 
-export const listMemoryFilesSchema = z.object({
-  root: nonEmpty,
-  files: z.array(memoryFileSchema),
-});
-
-export const readMemoryFileSchema = z.object({
-  file: memoryFileContentSchema,
-});
-
-export const memorySettingsEnvelopeSchema = z.object({
-  settings: memorySettingsSchema,
-});
-
-export const listDreamingRunsSchema = z.object({
-  lastCutoffAt: optionalTimestamp,
-  runs: z.array(dreamingRunSchema),
-});
-
-export const runDreamingSchema = z.object({
-  queuedStores: z.number().int().nonnegative(),
-});
-
-export function mapMemoryData<T>(schema: z.ZodType<T>, data: unknown): T {
-  return parseAgentResponse(schema, data, MemoryDataError);
+export function mapMemoryTrashListData(wire: ListTrashData | undefined): MemoryTrashEntry[] {
+  if (!wire) {
+    throw new MemoryDataError();
+  }
+  return wire.entries.map((entry: WireMemoryTrashEntry) => ({
+    trashPath: entry.trashPath,
+    originalPath: entry.originalPath,
+    title: entry.title,
+    deletedAt: optionalTimestamp(entry.deletedAt),
+  }));
 }

@@ -1,7 +1,9 @@
 import {
+  type AgentDefinition,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
   type GitHubAuthStatus,
+  type ListedSkill,
   type ProviderRuntime,
   type UserPreferences,
 } from '@batonai/data-service';
@@ -22,6 +24,12 @@ export class SettingsModel implements ISettingsModel {
   providers: readonly ProviderRuntime[] = [];
   providersLoading = false;
   providersError?: string = undefined;
+  agents: readonly AgentDefinition[] = [];
+  archivedAgents: readonly AgentDefinition[] = [];
+  skills: readonly ListedSkill[] = [];
+  agentsLoading = false;
+  agentsMutating = false;
+  agentsError?: string = undefined;
   githubAuth?: GitHubAuthStatus = undefined;
 
   constructor() {

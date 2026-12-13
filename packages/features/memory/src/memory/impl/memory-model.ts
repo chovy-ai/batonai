@@ -1,59 +1,45 @@
-import { makeAutoObservable } from 'mobx';
 import type {
-  DreamingHistory,
-  IMemoryModel,
-  MemoryFile,
-  MemoryFileContent,
-  MemorySettings,
-  MemoryStore,
-  MemoryTreeNode,
-  Provider,
-  ProviderModel,
-  ProviderRuntime,
-} from '../memory.interface';
-import { buildMemoryFileTree, memoryStoreKey } from './memory-tree';
-
-const DEFAULT_MEMORY_SETTINGS: MemorySettings = {
-  dreamingProvider: '',
-  dreamingModel: '',
-  dreamingReasoningEffort: '',
-  dreamingHour: 3,
-};
+  AgentDefinition,
+  MemoryEntry,
+  MemoryHit,
+  MemoryTrashEntry,
+} from '@batonai/data-service';
+import { makeAutoObservable } from 'mobx';
+import type { IMemoryModel, MemoryTreeNode, MemoryViewMode } from '../memory.interface';
+import { buildMemoryFileTree } from './memory-tree';
 
 export class MemoryModel implements IMemoryModel {
-  stores: MemoryStore[] = [];
-  selectedStoreKey: string | null = null;
+  agents: AgentDefinition[] = [];
+  selectedAgentId: string | null = null;
   currentRoot = '';
-  files: MemoryFile[] = [];
-  selectedFilePath: string | null = null;
-  fileContent?: MemoryFileContent = undefined;
-  dreamingHistory?: DreamingHistory = undefined;
-  settings: MemorySettings = DEFAULT_MEMORY_SETTINGS;
-  providers: ProviderRuntime[] = [];
-  modelsByProvider: Partial<Record<Provider, readonly ProviderModel[]>> = {};
-  loadingStores = false;
-  loadingFiles = false;
-  loadingFileContent = false;
-  loadingModels = false;
-  savingSettings = false;
-  runningDreaming = false;
-  lastQueuedStores?: number = undefined;
+  indexDocument = '';
+  viewMode: MemoryViewMode = 'active';
+  entries: MemoryEntry[] = [];
+  trashEntries: MemoryTrashEntry[] = [];
+  searchQuery = '';
+  searchHits: MemoryHit[] = [];
+  searching = false;
+  selectedPath: string | null = null;
+  selectedTrashPath: string | null = null;
+  selectedEntry?: MemoryEntry = undefined;
+  loadingAgents = false;
+  loadingEntries = false;
+  loadingDocument = false;
+  mutating = false;
   error?: string = undefined;
 
   constructor() {
     makeAutoObservable(this);
   }
 
-  get selectedStore(): MemoryStore | undefined {
-    if (!this.selectedStoreKey) {
+  get selectedAgent(): AgentDefinition | undefined {
+    if (!this.selectedAgentId) {
       return undefined;
     }
-    return this.stores.find(
-      (store) => memoryStoreKey(store.ownerKind, store.ownerId) === this.selectedStoreKey,
-    );
+    return this.agents.find((agent) => agent.agentId === this.selectedAgentId);
   }
 
   get fileTree(): readonly MemoryTreeNode[] {
-    return buildMemoryFileTree(this.files);
+    return buildMemoryFileTree(this.entries, this.indexDocument.length > 0);
   }
 }

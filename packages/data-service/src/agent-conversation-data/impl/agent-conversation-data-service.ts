@@ -18,8 +18,11 @@ import {
   AgentConversationDataError,
   type Answer,
   type CompletionPosition,
+  type ConversationListSegment,
   type ConversationPush,
   type ConversationResource,
+  type ConversationSearchPage,
+  type ConversationSegmentPage,
   type ConversationSummary,
   type ConversationUsage,
   type CreateSideConversationInput,
@@ -111,21 +114,78 @@ export class AgentConversationDataService
     await client.stopBackgroundTasks({ conversationId });
   }
 
-  async listConversations(_afterListSeq = 0, signal?: AbortSignal) {
+  async listConversationsSegment(
+    segment: ConversationListSegment,
+    options?: { cursor?: string; limit?: number; signal?: AbortSignal },
+  ): Promise<ConversationSegmentPage> {
     const client = await this.client();
-    const { conversations, providerPermissions } = required(
-      await client.listConversations({ segment: 'recent' }, { signal }),
+    const { conversations, providerPermissions, nextCursor } = required(
+      await client.listConversations(
+        {
+          segment,
+          cursor: options?.cursor ?? '',
+          limit: options?.limit ?? 0,
+        },
+        { signal: options?.signal },
+      ),
     );
     return {
-      listSeq: 0,
       conversations: conversations.map(mapSummary),
-      projects: [],
+      nextCursor: nextCursor || undefined,
       providerPermissions: Object.fromEntries(
         providerPermissions.map(({ provider, permissionMode }) => [
           parse(providerSchema, provider),
           parse(permissionSchema, permissionMode),
         ]),
       ),
+    };
+  }
+
+  async searchConversations(
+    query: string,
+    options?: { cursor?: string; limit?: number; signal?: AbortSignal },
+  ): Promise<ConversationSearchPage> {
+    const client = await this.client();
+    const { conversations, nextCursor } = required(
+      await client.searchConversations(
+        {
+          query,
+          cursor: options?.cursor ?? '',
+          limit: options?.limit ?? 0,
+        },
+        { signal: options?.signal },
+      ),
+    );
+    return {
+      conversations: conversations.map(mapSummary),
+      nextCursor: nextCursor || undefined,
+    };
+  }
+
+  async listConversations(_afterListSeq = 0, signal?: AbortSignal) {
+    const [pinned, recent, archived] = await Promise.all([
+      this.listConversationsSegment('pinned', { signal }),
+      this.listConversationsSegment('recent', { signal }),
+      this.listConversationsSegment('archived', { signal }),
+    ]);
+    const byId = new Map<string, ConversationSummary>();
+    for (const item of [
+      ...pinned.conversations,
+      ...recent.conversations,
+      ...archived.conversations,
+    ]) {
+      byId.set(item.conversationId, item);
+    }
+    return {
+      listSeq: 0,
+      conversations: [...byId.values()],
+      projects: [],
+      providerPermissions: recent.providerPermissions ?? pinned.providerPermissions,
+      nextCursors: {
+        ...(pinned.nextCursor ? { pinned: pinned.nextCursor } : {}),
+        ...(recent.nextCursor ? { recent: recent.nextCursor } : {}),
+        ...(archived.nextCursor ? { archived: archived.nextCursor } : {}),
+      },
     };
   }
 
@@ -240,6 +300,7 @@ export class AgentConversationDataService
     provider: Provider;
     cwd: string;
     settings: Partial<Settings>;
+    item?: SubmitItem;
     clientRequestId?: string;
   }) {
     const client = await this.client();
@@ -248,6 +309,7 @@ export class AgentConversationDataService
         await client.createConversation({
           provider: input.provider,
           settings: input.settings,
+          item: input.item ? encodeItem(input.item) : undefined,
           clientRequestId: input.clientRequestId,
         }),
       ).conversation,

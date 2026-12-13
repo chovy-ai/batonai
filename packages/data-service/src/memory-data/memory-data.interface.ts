@@ -1,98 +1,71 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 
-export type MemoryOwnerKind = 'user' | 'repository' | 'agent';
-
-export interface MemoryStore {
-  readonly ownerKind: MemoryOwnerKind;
-  readonly ownerId: string;
-  readonly root: string;
-  readonly fileCount: number;
-  readonly totalBytes: number;
-  readonly pendingNotes: number;
-  readonly pendingMarks: number;
-  readonly lastDreamingAt?: string;
-  readonly lastDreamingStatus: string;
-  readonly lastDreamingError: string;
-}
-
-export interface MemoryFile {
+export interface MemoryEntry {
   readonly path: string;
-  readonly size: number;
+  readonly title: string;
+  readonly description: string;
+  readonly body: string;
+  readonly source: string;
+  readonly createdAt?: string;
   readonly updatedAt?: string;
+  /** Full Markdown file including YAML frontmatter (returned by read/readTrash/writeDocument). */
+  readonly document: string;
+  readonly size: number;
 }
 
-export interface MemoryFileListing {
+export interface MemoryIndex {
+  readonly index: string;
   readonly root: string;
-  readonly files: readonly MemoryFile[];
 }
 
-export interface MemoryFileContent {
+export interface MemoryHit {
   readonly path: string;
-  readonly content: string;
-  readonly size: number;
-  readonly updatedAt?: string;
-  readonly binary: boolean;
+  readonly title: string;
+  readonly snippet: string;
 }
 
-export interface MemorySettings {
-  readonly dreamingProvider: string;
-  readonly dreamingModel: string;
-  readonly dreamingReasoningEffort: string;
-  readonly dreamingHour: number;
+export interface MemoryTrashEntry {
+  readonly trashPath: string;
+  readonly originalPath: string;
+  readonly title: string;
+  readonly deletedAt?: string;
 }
 
-export interface DreamingRun {
-  readonly id: string;
-  readonly startedAt?: string;
-  readonly endedAt?: string;
-  readonly status: string;
-  readonly notesProcessed: number;
-  readonly marksProcessed: number;
-  readonly sessionsExported: number;
-  readonly provider: string;
-  readonly model: string;
-  readonly error: string;
-}
-
-export interface DreamingHistory {
-  readonly lastCutoffAt?: string;
-  readonly runs: readonly DreamingRun[];
-}
-
-export interface MemoryStoreTarget {
-  readonly ownerKind?: MemoryOwnerKind;
-  readonly ownerId?: string;
+export interface MemoryWriteInput {
+  readonly path: string;
+  readonly title: string;
+  readonly description: string;
+  readonly body: string;
+  readonly update?: boolean;
+  readonly expectedUpdatedAt?: string;
 }
 
 export class MemoryDataError extends Error {
   readonly kind = 'invalid-response';
   constructor(options?: ErrorOptions) {
     super('Invalid memory response', options);
+    this.name = 'MemoryDataError';
   }
 }
 
-/** Reads local memory stores, files, dreaming runs and manages dreaming settings through daemon MemoryService RPCs. Invalid payloads reject with MemoryDataError, and request failures propagate unchanged. */
+/** Reads, searches, edits, trashes, restores, and clears per-agent Markdown memory through daemon AgentMemoryService RPCs. */
 export interface IMemoryDataService extends BrandedService {
-  listStores(signal?: AbortSignal): Promise<readonly MemoryStore[]>;
-  listFiles(
-    ownerKind: MemoryOwnerKind,
-    ownerId: string,
-    signal?: AbortSignal,
-  ): Promise<MemoryFileListing>;
-  readFile(
-    ownerKind: MemoryOwnerKind,
-    ownerId: string,
+  getIndex(agentId: string, signal?: AbortSignal): Promise<MemoryIndex>;
+  list(agentId: string, signal?: AbortSignal): Promise<readonly MemoryEntry[]>;
+  read(agentId: string, path: string, signal?: AbortSignal): Promise<MemoryEntry>;
+  search(agentId: string, query: string, signal?: AbortSignal): Promise<readonly MemoryHit[]>;
+  write(agentId: string, input: MemoryWriteInput): Promise<MemoryEntry>;
+  writeDocument(
+    agentId: string,
     path: string,
-    signal?: AbortSignal,
-  ): Promise<MemoryFileContent>;
-  getSettings(signal?: AbortSignal): Promise<MemorySettings>;
-  updateSettings(settings: MemorySettings): Promise<MemorySettings>;
-  listDreamingRuns(
-    ownerKind: MemoryOwnerKind,
-    ownerId: string,
-    signal?: AbortSignal,
-  ): Promise<DreamingHistory>;
-  runDreaming(target?: MemoryStoreTarget): Promise<number>;
+    document: string,
+    expectedUpdatedAt?: string,
+  ): Promise<MemoryEntry>;
+  delete(agentId: string, path: string): Promise<void>;
+  listTrash(agentId: string, signal?: AbortSignal): Promise<readonly MemoryTrashEntry[]>;
+  readTrash(agentId: string, trashPath: string, signal?: AbortSignal): Promise<MemoryEntry>;
+  restore(agentId: string, trashPath: string): Promise<MemoryEntry>;
+  clear(agentId: string): Promise<void>;
 }
 
 export const IMemoryDataService = createServiceId<IMemoryDataService>()('memoryDataService');

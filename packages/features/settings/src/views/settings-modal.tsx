@@ -17,6 +17,7 @@ import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { ISettingsService, type SettingsSectionId } from '../settings/settings.interface';
 import { SettingsAboutPanel } from './settings-about-panel';
+import { SettingsAgentsPanel } from './settings-agents-panel';
 import { SettingsAppearancePanel } from './settings-appearance-panel';
 import { SettingsChatPanel } from './settings-chat-panel';
 import { SettingsDiffsPanel } from './settings-diffs-panel';
@@ -38,6 +39,8 @@ function renderSectionPanel(section: SettingsSectionId) {
       return <SettingsDiffsPanel />;
     case 'keybindings':
       return <SettingsKeybindingsPanel />;
+    case 'agents':
+      return <SettingsAgentsPanel />;
     case 'providers':
       return <SettingsProvidersPanel />;
     case 'about':

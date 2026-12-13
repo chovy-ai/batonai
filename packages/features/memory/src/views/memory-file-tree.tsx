@@ -1,110 +1,22 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { cn, usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, ScrollArea } from '@batonai/ui/components';
-import { ChevronDown, ChevronRight, FileText, Folder } from '@batonai/ui/icons';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { Button, Input, ScrollArea, Spinner } from '@batonai/ui/components';
+import { Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type MouseEvent, useState } from 'react';
-import { IMemoryService, type MemoryTreeNode } from '../memory/memory.interface';
-import { formatMemoryBytes } from './memory-format';
+import { type ChangeEvent, type MouseEvent, useState } from 'react';
+import { IMemoryService } from '../memory/memory.interface';
+import { formatMemoryTime } from './memory-format';
 import { memoryMessages } from './memory-i18n';
-
-const DEPTH_PADDING = ['pl-2', 'pl-5', 'pl-8', 'pl-11', 'pl-14'] as const;
-
-function depthClass(depth: number): string {
-  return DEPTH_PADDING[Math.min(depth, DEPTH_PADDING.length - 1)] ?? 'pl-14';
-}
-
-interface TreeBranchProps {
-  readonly nodes: readonly MemoryTreeNode[];
-  readonly depth: number;
-  readonly collapsed: ReadonlySet<string>;
-  readonly selectedPath: string | null;
-  readonly onDirClick: (event: MouseEvent<HTMLButtonElement>) => void;
-  readonly onFileClick: (event: MouseEvent<HTMLButtonElement>) => void;
-}
-
-function TreeBranch({
-  nodes,
-  depth,
-  collapsed,
-  selectedPath,
-  onDirClick,
-  onFileClick,
-}: TreeBranchProps) {
-  const indent = depthClass(depth);
-  return (
-    <div className="flex flex-col gap-0.5">
-      {nodes.map((node) => {
-        const isCollapsed = collapsed.has(node.path);
-        if (node.kind === 'directory') {
-          return (
-            <div key={node.path}>
-              <Button
-                variant="ghost"
-                size="xs"
-                data-path={node.path}
-                onClick={onDirClick}
-                className={cn(
-                  'h-7 w-full justify-start gap-1.5 pr-2 text-left text-xs text-muted-foreground hover:text-foreground [:hover,[data-pressed]]:bg-tree-hover',
-                  indent,
-                )}
-              >
-                {isCollapsed ? (
-                  <ChevronRight className="size-3.5 shrink-0" />
-                ) : (
-                  <ChevronDown className="size-3.5 shrink-0" />
-                )}
-                <Folder className="size-3.5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate font-medium">{node.name}</span>
-              </Button>
-              {!isCollapsed && node.children.length > 0 ? (
-                <TreeBranch
-                  nodes={node.children}
-                  depth={depth + 1}
-                  collapsed={collapsed}
-                  selectedPath={selectedPath}
-                  onDirClick={onDirClick}
-                  onFileClick={onFileClick}
-                />
-              ) : null}
-            </div>
-          );
-        }
-        const selected = selectedPath === node.path;
-        return (
-          <Button
-            key={node.path}
-            variant="ghost"
-            size="xs"
-            data-path={node.path}
-            onClick={onFileClick}
-            className={cn(
-              'h-7 w-full justify-start gap-1.5 pr-2 text-left text-xs font-normal',
-              indent,
-              selected
-                ? 'bg-tree-selected text-foreground font-medium [:hover,[data-pressed]]:bg-tree-selected'
-                : '[:hover,[data-pressed]]:bg-tree-hover',
-            )}
-          >
-            <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 truncate">{node.name}</span>
-            <span className="shrink-0 text-2xs text-muted-foreground">
-              {formatMemoryBytes(node.size)}
-            </span>
-          </Button>
-        );
-      })}
-    </div>
-  );
-}
+import { MemoryListPanel } from './memory-list-panel';
+import { MemoryTreeRow } from './memory-tree-row';
 
 export const MemoryFileTree = observer(function MemoryFileTree() {
   const memory = useService(IMemoryService);
   const t = useTranslator(memoryMessages);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
 
-  const handleDirClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const path = event.currentTarget.dataset.path;
+  const handleToggleDir = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const path = event.currentTarget.dataset.dirPath;
     if (!path) {
       return;
     }
@@ -119,31 +31,127 @@ export const MemoryFileTree = observer(function MemoryFileTree() {
     });
   });
 
-  const handleFileClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const path = event.currentTarget.dataset.path;
+  const handleSelectFile = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const path = event.currentTarget.dataset.filePath;
     if (path) {
-      void memory.selectFile(path);
+      void memory.selectPath(path);
     }
   });
 
-  if (memory.model.fileTree.length === 0) {
-    return (
-      <div className="px-3 py-6 text-center text-xs text-muted-foreground">{t('emptyFiles')}</div>
+  const handleSelectTrash = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const trashPath = event.currentTarget.dataset.trashPath;
+    if (trashPath) {
+      void memory.selectTrash(trashPath);
+    }
+  });
+
+  const handleSearchChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
+    void memory.search(event.target.value);
+  });
+
+  const handleShowActive = usePersistCallback(() => {
+    memory.setViewMode('active');
+  });
+
+  const handleShowTrash = usePersistCallback(() => {
+    memory.setViewMode('trash');
+  });
+
+  const formatDeleted = usePersistCallback((iso: string) =>
+    t('deletedAt', { time: formatMemoryTime(iso) }),
+  );
+
+  const { model } = memory;
+  const isTrash = model.viewMode === 'trash';
+  const hasQuery = model.searchQuery.trim().length > 0;
+
+  let content = (
+    <ul className="flex flex-col gap-0.5 p-2">
+      {model.fileTree.map((node) => (
+        <MemoryTreeRow
+          key={node.path}
+          node={node}
+          depth={0}
+          selectedPath={model.selectedPath}
+          collapsed={collapsed}
+          onToggleDir={handleToggleDir}
+          onSelectFile={handleSelectFile}
+        />
+      ))}
+    </ul>
+  );
+
+  if (model.loadingEntries || model.searching) {
+    content = (
+      <div className="flex items-center justify-center p-6">
+        <Spinner className="size-4 text-muted-foreground" />
+      </div>
     );
+  } else if (isTrash) {
+    content = (
+      <MemoryListPanel
+        kind="trash"
+        entries={model.trashEntries}
+        selectedTrashPath={model.selectedTrashPath}
+        emptyLabel={t('emptyTrash')}
+        formatDeleted={formatDeleted}
+        onSelectTrash={handleSelectTrash}
+      />
+    );
+  } else if (hasQuery) {
+    content = (
+      <MemoryListPanel
+        kind="search"
+        hits={model.searchHits}
+        selectedPath={model.selectedPath}
+        emptyLabel={t('noSearchMatches')}
+        onSelectFile={handleSelectFile}
+      />
+    );
+  } else if (model.fileTree.length === 0) {
+    content = <p className="p-4 text-center text-xs text-muted-foreground">{t('emptyFiles')}</p>;
   }
 
   return (
-    <ScrollArea className="h-full">
-      <div className="p-2">
-        <TreeBranch
-          nodes={memory.model.fileTree}
-          depth={0}
-          collapsed={collapsed}
-          selectedPath={memory.model.selectedFilePath}
-          onDirClick={handleDirClick}
-          onFileClick={handleFileClick}
-        />
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center gap-1 border-b border-border/60 p-2">
+        <Button
+          variant={isTrash ? 'ghost' : 'secondary'}
+          size="xs"
+          onClick={handleShowActive}
+          className="flex-1"
+        >
+          {`${t('activeTab')} (${model.entries.length})`}
+        </Button>
+        <Button
+          variant={isTrash ? 'secondary' : 'ghost'}
+          size="xs"
+          onClick={handleShowTrash}
+          className="flex-1"
+        >
+          {`${t('trashTab')} (${model.trashEntries.length})`}
+        </Button>
       </div>
-    </ScrollArea>
+
+      {!isTrash ? (
+        <div className="shrink-0 border-b border-border/60 p-2">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              size="sm"
+              value={model.searchQuery}
+              placeholder={t('searchPlaceholder')}
+              onChange={handleSearchChange}
+              className="pl-7"
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <ScrollArea className="min-h-0 flex-1">{content}</ScrollArea>
+    </div>
   );
 });

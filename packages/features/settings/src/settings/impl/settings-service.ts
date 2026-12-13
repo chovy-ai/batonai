@@ -1,13 +1,18 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import {
+  AGENT_ROUTER_ID,
+  type AgentDefinition,
+  type AgentInput,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
+  IAgentDataService,
   IConversationPresentationDataService,
   IGithubAuthDataService,
   IPreferencesDataService,
   IProviderDataService,
   IPullRequestPresentationDataService,
+  ISkillDataService,
   type UserPreferences,
 } from '@batonai/data-service';
 import { applyUiPreferences, setTimestampFormat, themeManager } from '@batonai/ui';
@@ -31,6 +36,8 @@ export class SettingsService extends Disposable implements ISettingsService {
     IPullRequestPresentationDataService,
     IProviderDataService,
     IGithubAuthDataService,
+    IAgentDataService,
+    ISkillDataService,
   ] as const;
 
   declare readonly _serviceBrand: undefined;
@@ -50,6 +57,8 @@ export class SettingsService extends Disposable implements ISettingsService {
     private readonly pullRequestPresentation: IPullRequestPresentationDataService,
     private readonly providerData: IProviderDataService,
     private readonly githubAuthData: IGithubAuthDataService,
+    private readonly agentData?: IAgentDataService,
+    private readonly skillData?: ISkillDataService,
   ) {
     super();
   }
@@ -81,6 +90,9 @@ export class SettingsService extends Disposable implements ISettingsService {
     if (targetSection === 'providers' && this.state.providers.length === 0) {
       void this.refreshProviders();
     }
+    if (targetSection === 'agents' && this.state.agents.length === 0) {
+      void this.refreshAgents();
+    }
     if (targetSection === 'about' && !this.state.githubAuth) {
       void this.refreshGithubAuth();
     }
@@ -106,6 +118,9 @@ export class SettingsService extends Disposable implements ISettingsService {
     });
     if (section === 'providers' && this.state.providers.length === 0) {
       void this.refreshProviders();
+    }
+    if (section === 'agents' && this.state.agents.length === 0) {
+      void this.refreshAgents();
     }
     if (section === 'about' && !this.state.githubAuth) {
       void this.refreshGithubAuth();
@@ -184,6 +199,192 @@ export class SettingsService extends Disposable implements ISettingsService {
       runInAction(() => {
         this.state.providersLoading = false;
         this.state.providersError = error instanceof Error ? error.message : String(error);
+      });
+    }
+  }
+
+  async refreshAgents(): Promise<void> {
+    if (!this.agentData) {
+      return;
+    }
+    runInAction(() => {
+      this.state.agentsLoading = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      const [active, archived, skills] = await Promise.all([
+        this.agentData.listAgents(false),
+        this.agentData.listAgents(true),
+        this.skillData ? this.skillData.listSkills() : Promise.resolve([]),
+      ]);
+      const sortedActive = [...active].sort((a, b) => {
+        if (a.agentId === AGENT_ROUTER_ID && b.agentId !== AGENT_ROUTER_ID) {
+          return -1;
+        }
+        if (b.agentId === AGENT_ROUTER_ID && a.agentId !== AGENT_ROUTER_ID) {
+          return 1;
+        }
+        return a.name.localeCompare(b.name);
+      });
+      runInAction(() => {
+        this.state.agents = sortedActive;
+        this.state.archivedAgents = archived;
+        this.state.skills = skills;
+        this.state.agentsLoading = false;
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsLoading = false;
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+    }
+  }
+
+  async updateRouterInstructions(instructions: string): Promise<boolean> {
+    const updated = await this.updateAgent(AGENT_ROUTER_ID, { instructions });
+    return Boolean(updated);
+  }
+
+  async createAgent(input: AgentInput): Promise<AgentDefinition | undefined> {
+    if (!this.agentData) {
+      return undefined;
+    }
+    runInAction(() => {
+      this.state.agentsMutating = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      const created = await this.agentData.createAgent(input);
+      await this.refreshAgents();
+      return created;
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+      return undefined;
+    } finally {
+      runInAction(() => {
+        this.state.agentsMutating = false;
+      });
+    }
+  }
+
+  async updateAgent(agentId: string, input: AgentInput): Promise<AgentDefinition | undefined> {
+    if (!this.agentData) {
+      return undefined;
+    }
+    runInAction(() => {
+      this.state.agentsMutating = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      const updated = await this.agentData.updateAgent(agentId, input);
+      await this.refreshAgents();
+      return updated;
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+      return undefined;
+    } finally {
+      runInAction(() => {
+        this.state.agentsMutating = false;
+      });
+    }
+  }
+
+  async archiveAgent(agentId: string): Promise<boolean> {
+    if (!this.agentData) {
+      return false;
+    }
+    runInAction(() => {
+      this.state.agentsMutating = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      await this.agentData.archiveAgent(agentId);
+      await this.refreshAgents();
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+      return false;
+    } finally {
+      runInAction(() => {
+        this.state.agentsMutating = false;
+      });
+    }
+  }
+
+  async restoreAgent(agentId: string): Promise<boolean> {
+    if (!this.agentData) {
+      return false;
+    }
+    runInAction(() => {
+      this.state.agentsMutating = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      await this.agentData.restoreAgent(agentId);
+      await this.refreshAgents();
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+      return false;
+    } finally {
+      runInAction(() => {
+        this.state.agentsMutating = false;
+      });
+    }
+  }
+
+  async setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<boolean> {
+    if (!this.agentData) {
+      return false;
+    }
+    runInAction(() => {
+      this.state.agentsMutating = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      await this.agentData.setAgentSkills(agentId, skillIds);
+      await this.refreshAgents();
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+      return false;
+    } finally {
+      runInAction(() => {
+        this.state.agentsMutating = false;
+      });
+    }
+  }
+
+  async setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<boolean> {
+    if (!this.agentData) {
+      return false;
+    }
+    runInAction(() => {
+      this.state.agentsMutating = true;
+      this.state.agentsError = undefined;
+    });
+    try {
+      await this.agentData.setAgentSkillEnabled(agentId, skillId, enabled);
+      await this.refreshAgents();
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        this.state.agentsError = error instanceof Error ? error.message : String(error);
+      });
+      return false;
+    } finally {
+      runInAction(() => {
+        this.state.agentsMutating = false;
       });
     }
   }

@@ -1,6 +1,8 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { IAgentConversationDataService } from './agent-conversation-data/agent-conversation-data.interface';
 import { AgentConversationDataService } from './agent-conversation-data/impl/agent-conversation-data-service';
+import { IAgentDataService } from './agent-data/agent-data.interface';
+import { AgentDataService } from './agent-data/impl/agent-data-service';
 import { IConversationDraftDataService } from './conversation-draft-data/conversation-draft-data.interface';
 import { ConversationDraftDataService } from './conversation-draft-data/impl/conversation-draft-data-service';
 import { IConversationPresentationDataService } from './conversation-presentation-data/conversation-presentation-data.interface';
@@ -52,6 +54,7 @@ export const configureDataServices: DataRegistration = defineModule(
       .register(IGithubPullRequestDataService, GithubPullRequestDataService)
       .register(IPullRequestPresentationDataService, PullRequestPresentationDataService)
       .register(IProviderDataService, ProviderDataService)
+      .register(IAgentDataService, AgentDataService)
       .register(IAgentConversationDataService, AgentConversationDataService),
 );
 
@@ -69,5 +72,6 @@ export const dataServiceIds = [
   IGithubPullRequestDataService,
   IPullRequestPresentationDataService,
   IProviderDataService,
+  IAgentDataService,
   IAgentConversationDataService,
 ] as const;

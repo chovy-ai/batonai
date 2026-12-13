@@ -54,7 +54,7 @@ export const ConversationSubtasksView = observer(function ConversationSubtasksVi
     onOpenSubtask({
       taskId: found.taskId,
       targetId: found.owner.id,
-      ownerKind: found.owner.agentId ? 'agent' : 'agentconversation',
+      ownerKind: 'agentconversation',
       agentId: found.owner.agentId,
       title: found.title || found.target.name,
     });
@@ -99,6 +99,8 @@ export const ConversationSubtasksView = observer(function ConversationSubtasksVi
       targetName: task.target.name,
       status: task.status,
       preview: task.lastMessagePreview,
+      depth: task.depth,
+      runningChildren: task.runningChildren,
       pendingInteractionId: pending?.interactionId,
       pendingKind: pending?.kind,
       pendingQuestions,
