@@ -6,22 +6,31 @@ package persistence
 
 import (
 	"context"
+	"database/sql"
 )
 
 type Querier interface {
-	DeleteParentGrants(ctx context.Context, parentSessionID string) error
-	DeleteTask(ctx context.Context, childSessionID string) error
-	GetTask(ctx context.Context, childSessionID string) (DelegationTask, error)
+	DeleteGrantUsesByChild(ctx context.Context, childSessionID string) error
+	DeleteGrantsByRoot(ctx context.Context, rootSessionID string) error
+	DeleteQuestionsByChild(ctx context.Context, childSessionID string) error
+	DeleteRoundsByChild(ctx context.Context, childSessionID string) error
+	GetQuestion(ctx context.Context, arg GetQuestionParams) (DelegationQuestion, error)
 	InsertGrant(ctx context.Context, arg InsertGrantParams) error
 	InsertGrantUse(ctx context.Context, arg InsertGrantUseParams) error
-	InsertTask(ctx context.Context, arg InsertTaskParams) error
-	ListGrantUses(ctx context.Context, childSessionID string) ([]DelegationGrantUse, error)
-	ListGrants(ctx context.Context, parentSessionID string) ([]DelegationGrant, error)
-	ListQuestions(ctx context.Context, childSessionID string) ([]DelegationQuestion, error)
-	ListRounds(ctx context.Context, childSessionID string) ([]DelegationRound, error)
-	ListTasks(ctx context.Context) ([]DelegationTask, error)
-	SaveQuestion(ctx context.Context, arg SaveQuestionParams) error
-	SaveRound(ctx context.Context, arg SaveRoundParams) error
+	InsertQuestion(ctx context.Context, arg InsertQuestionParams) error
+	InsertRound(ctx context.Context, arg InsertRoundParams) error
+	ListGrantUsesByChild(ctx context.Context, childSessionID string) ([]DelegationGrantUse, error)
+	ListGrantsByRoot(ctx context.Context, rootSessionID string) ([]DelegationGrant, error)
+	ListOpenQuestions(ctx context.Context) ([]DelegationQuestion, error)
+	ListOpenQuestionsByHolder(ctx context.Context, holderSessionID sql.NullString) ([]DelegationQuestion, error)
+	ListQuestionsByChild(ctx context.Context, childSessionID string) ([]DelegationQuestion, error)
+	ListRoundsByChild(ctx context.Context, childSessionID string) ([]DelegationRound, error)
+	ListRoundsByWake(ctx context.Context, wakeSubmissionID sql.NullString) ([]DelegationRound, error)
+	ListTrackedChildIDs(ctx context.Context) ([]string, error)
+	ListUnreportedRounds(ctx context.Context) ([]DelegationRound, error)
+	ListUnreportedRoundsByChild(ctx context.Context, childSessionID string) ([]DelegationRound, error)
+	UpdateQuestionCompare(ctx context.Context, arg UpdateQuestionCompareParams) (int64, error)
+	UpdateRound(ctx context.Context, arg UpdateRoundParams) error
 }
 
 var _ Querier = (*Queries)(nil)

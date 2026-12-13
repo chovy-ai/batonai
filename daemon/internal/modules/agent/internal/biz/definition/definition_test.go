@@ -13,12 +13,34 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/definition"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-type stubTx struct{}
+type stubTx struct {
+	afterCommits []func(context.Context)
+}
 
-func (stubTx) InTx(ctx context.Context, fn func(context.Context) error) error     { return fn(ctx) }
-func (stubTx) InReadTx(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }
+func (t *stubTx) InTx(ctx context.Context, fn func(context.Context) error) error {
+	t.afterCommits = nil
+	if err := fn(ctx); err != nil {
+		t.afterCommits = nil
+		return err
+	}
+	callbacks := t.afterCommits
+	t.afterCommits = nil
+	for _, cb := range callbacks {
+		cb(ctx)
+	}
+	return nil
+}
+
+func (t *stubTx) InReadTx(ctx context.Context, fn func(context.Context) error) error {
+	return fn(ctx)
+}
+
+func (t *stubTx) AfterCommit(_ context.Context, fn func(context.Context)) {
+	t.afterCommits = append(t.afterCommits, fn)
+}
 
 type stubAgentRepo struct {
 	agents map[string]contract.Agent
@@ -27,8 +49,17 @@ type stubAgentRepo struct {
 
 func newStubAgentRepo() *stubAgentRepo {
 	return &stubAgentRepo{
-		agents: map[string]contract.Agent{},
-		links:  map[string]map[string]bool{},
+		agents: map[string]contract.Agent{
+			contract.RouterID: {
+				ID: contract.RouterID,
+				Config: contract.Config{
+					Name:         "BatonAI Assistant",
+					Description:  "Default main session assistant.",
+					Instructions: "Initial instructions",
+				},
+			},
+		},
+		links: map[string]map[string]bool{},
 	}
 }
 
@@ -116,7 +147,7 @@ func (r *stubAgentRepo) ListAgentSkills(_ context.Context, agentID string) ([]co
 	return r.attached(agentID), nil
 }
 
-func (r *stubAgentRepo) AttachSkill(_ context.Context, agentID, skillID string, _ time.Time) error {
+func (r *stubAgentRepo) AttachSkill(_ context.Context, agentID, skillID string) error {
 	if r.links[agentID] == nil {
 		r.links[agentID] = map[string]bool{}
 	}
@@ -185,13 +216,24 @@ func (s stubLaunchValidator) ValidateLaunch(_ contract.Provider, _ []string, _ m
 	return s.err
 }
 
+type stubHeldDispatcher struct {
+	dispatched []string
+	err        error
+}
+
+func (d *stubHeldDispatcher) DispatchHeld(_ context.Context, agentID string) error {
+	d.dispatched = append(d.dispatched, agentID)
+	return d.err
+}
+
 func TestAgentDefinitionCRUDArchiveAndValidation(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 	repo := newStubAgentRepo()
 	avatars := &stubAvatarStore{known: map[string]bool{"file-1": true}, retained: map[string]string{}}
+	held := &stubHeldDispatcher{}
 	clk := clock.NewManual(time.Unix(1760000000, 0).UTC())
-	svc := definition.New(repo, stubSkillChecker{known: map[string]bool{"sk-1": true, "sk-2": true}}, avatars, stubLaunchValidator{}, stubTx{}, clk, idgen.UUIDv7{})
+	svc := definition.New(repo, stubSkillChecker{known: map[string]bool{"sk-1": true, "sk-2": true}}, avatars, stubLaunchValidator{}, held, &stubTx{}, clk, idgen.UUIDv7{}, nil)
 
 	a1, err := svc.CreateAgent(ctx, &contract.Input{Name: new("  Alpha  "), Provider: new("codex"), Avatar: new("file-1")})
 	if err != nil || a1.Config.Name != "Alpha" || avatars.retained[a1.ID] != "file-1" {
@@ -203,22 +245,18 @@ func TestAgentDefinitionCRUDArchiveAndValidation(t *testing.T) {
 	if _, err := svc.CreateAgent(ctx, &contract.Input{Name: new("BadEmoji"), Provider: new("codex"), Avatar: new("emoji:not-emoji")}); !errors.Is(err, contract.ErrInvalidAgentAvatar) {
 		t.Fatalf("invalid emoji = %v, want %v", err, contract.ErrInvalidAgentAvatar)
 	}
-	if _, err := svc.CreateAgent(ctx, &contract.Input{
-		Name: new("ReservedMCP"), Provider: new("codex"),
-		MCPConfig: &contract.MCPConfig{Servers: map[string]contract.MCPServer{"batonai_memory": {Command: "echo"}}},
-	}); !errors.Is(err, contract.ErrInvalidAgentLaunch) {
-		t.Fatalf("reserved MCP = %v, want %v", err, contract.ErrInvalidAgentLaunch)
+	for _, reserved := range []string{"batonai_memory", "batonai_delegation"} {
+		if _, err := svc.CreateAgent(ctx, &contract.Input{
+			Name: new("Reserved-" + reserved), Provider: new("codex"),
+			MCPConfig: &contract.MCPConfig{Servers: map[string]contract.MCPServer{reserved: {Command: "echo"}}},
+		}); !errors.Is(err, contract.ErrInvalidAgentLaunch) {
+			t.Fatalf("reserved MCP %q = %v, want %v", reserved, err, contract.ErrInvalidAgentLaunch)
+		}
 	}
 	if _, err := svc.CreateAgent(ctx, &contract.Input{
 		Name: new("BadDesc"), Provider: new("codex"), Description: new(strings.Repeat("x", 256)),
 	}); !errors.Is(err, contract.ErrInvalidAgentDescription) {
 		t.Fatalf("long description = %v, want %v", err, contract.ErrInvalidAgentDescription)
-	}
-	if _, err := svc.CreateAgent(ctx, &contract.Input{
-		Name: new("BadStarter"), Provider: new("codex"),
-		ConversationStarters: &[]contract.ConversationStarter{{Label: " ", Prompt: "ok"}},
-	}); !errors.Is(err, contract.ErrInvalidConversationStarter) {
-		t.Fatalf("blank starter = %v, want %v", err, contract.ErrInvalidConversationStarter)
 	}
 
 	// Replace file avatar with emoji releases the old file reference.
@@ -227,7 +265,7 @@ func TestAgentDefinitionCRUDArchiveAndValidation(t *testing.T) {
 		t.Fatalf("replace avatar with emoji = %+v, %v, avatars=%+v", updated, err, avatars)
 	}
 
-	// Archive blocks subsequent writes until restored.
+	// Archive blocks subsequent writes until restored; restore triggers DispatchHeld after commit.
 	archived, err := svc.ArchiveAgent(ctx, a1.ID)
 	if err != nil || archived.ArchivedAt == nil {
 		t.Fatalf("ArchiveAgent = %+v, %v", archived, err)
@@ -239,13 +277,65 @@ func TestAgentDefinitionCRUDArchiveAndValidation(t *testing.T) {
 	if err != nil || restored.ArchivedAt != nil {
 		t.Fatalf("RestoreAgent = %+v, %v", restored, err)
 	}
+	if !slices.Equal(held.dispatched, []string{a1.ID}) {
+		t.Fatalf("DispatchHeld = %v, want [%s]", held.dispatched, a1.ID)
+	}
+}
+
+func TestRouterGuards(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	repo := newStubAgentRepo()
+	svc := definition.New(repo, stubSkillChecker{known: map[string]bool{"sk-1": true}}, &stubAvatarStore{retained: map[string]string{}}, stubLaunchValidator{}, &stubHeldDispatcher{}, &stubTx{}, clock.System{}, idgen.UUIDv7{}, nil)
+
+	// Router instructions can be edited.
+	updated, err := svc.UpdateAgent(ctx, contract.RouterID, &contract.Input{Instructions: new("Be concise.")})
+	if err != nil || updated.Config.Instructions != "Be concise." || updated.Config.Provider != "" {
+		t.Fatalf("UpdateAgent(router instructions) = %+v, %v", updated, err)
+	}
+
+	// Any other field on router returns ErrInvalidArgument (100002).
+	rejected := []*contract.Input{
+		{Name: new("Other")},
+		{Description: new("Other")},
+		{Avatar: new("emoji:🤖")},
+		{Provider: new("codex")},
+		{Settings: contract.SettingsPatch{Model: new("gpt-5")}},
+		{Settings: contract.SettingsPatch{ReasoningEffort: new("high")}},
+		{Settings: contract.SettingsPatch{ServiceTier: new("fast")}},
+		{CustomEnv: &map[string]string{"FOO": "bar"}},
+		{CustomArgs: &[]string{"--flag"}},
+		{MCPConfig: &contract.MCPConfig{Servers: map[string]contract.MCPServer{"srv": {Command: "echo"}}}},
+	}
+	for _, in := range rejected {
+		if _, err := svc.UpdateAgent(ctx, contract.RouterID, in); !errors.Is(err, errs.ErrInvalidArgument) {
+			t.Fatalf("UpdateAgent(router, %+v) = %v, want ErrInvalidArgument", in, err)
+		}
+	}
+
+	// Router cannot be archived, restored, or have skills modified.
+	if _, err := svc.ArchiveAgent(ctx, contract.RouterID); !errors.Is(err, errs.ErrInvalidArgument) {
+		t.Fatalf("ArchiveAgent(router) = %v, want ErrInvalidArgument", err)
+	}
+	if _, err := svc.RestoreAgent(ctx, contract.RouterID); !errors.Is(err, errs.ErrInvalidArgument) {
+		t.Fatalf("RestoreAgent(router) = %v, want ErrInvalidArgument", err)
+	}
+	if _, err := svc.SetAgentSkills(ctx, contract.RouterID, []string{"sk-1"}); !errors.Is(err, errs.ErrInvalidArgument) {
+		t.Fatalf("SetAgentSkills(router) = %v, want ErrInvalidArgument", err)
+	}
+	if _, err := svc.SetAgentSkillEnabled(ctx, contract.RouterID, "sk-1", false); !errors.Is(err, errs.ErrInvalidArgument) {
+		t.Fatalf("SetAgentSkillEnabled(router) = %v, want ErrInvalidArgument", err)
+	}
+	if _, err := svc.SetDisabledRuntimeSkills(ctx, contract.RouterID, []string{"local"}); !errors.Is(err, errs.ErrInvalidArgument) {
+		t.Fatalf("SetDisabledRuntimeSkills(router) = %v, want ErrInvalidArgument", err)
+	}
 }
 
 func TestAgentDefinitionSkillDiffPreservesEnabledState(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 	repo := newStubAgentRepo()
-	svc := definition.New(repo, stubSkillChecker{known: map[string]bool{"sk-1": true, "sk-2": true}}, &stubAvatarStore{retained: map[string]string{}}, stubLaunchValidator{}, stubTx{}, clock.System{}, idgen.UUIDv7{})
+	svc := definition.New(repo, stubSkillChecker{known: map[string]bool{"sk-1": true, "sk-2": true}}, &stubAvatarStore{retained: map[string]string{}}, stubLaunchValidator{}, &stubHeldDispatcher{}, &stubTx{}, clock.System{}, idgen.UUIDv7{}, nil)
 
 	a, err := svc.CreateAgent(ctx, &contract.Input{Name: new("Builder"), Provider: new("claude")})
 	if err != nil {

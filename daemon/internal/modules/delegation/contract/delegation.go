@@ -1,183 +1,266 @@
-// Package contract defines delegated tasks, model tools and committed card state.
-// IDs are runtime session IDs. Commands are transactional; notifications follow commit.
+// Package contract defines delegated tasks, model tools, and committed card state.
+//
+// A task ID is the child session ID, and the 2-level call tree (depth 0 main → depth 1 → depth 2)
+// is derived from session.parent_session_id and session.root_session_id. Commands are
+// transactional; wake notifications and card pushes run after commit via asyncjobqueue.
+//
+// From module.go, the module registers ObserveEvents, BeforeDelete, and its TurnSource at
+// SlotDelegation on agentconversation, and provides a Recovery lifecycle unit that runs after
+// agentconversation-recovery and before httpserver.
+//
+// Vocabulary: delegation.md.
 package contract
 
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strings"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-// Domain errors preserve stable delegation and runtime reason codes.
+// Domain errors preserve stable delegation status codes and reasons.
 var (
-	ErrDaemonRestarted   = agentrun.ErrDaemonRestarted
-	ErrTaskNotFound      = errs.New(214001, "delegation_task_not_found", "sub-task does not exist or belongs to another main session")
-	ErrCallerInvalid     = errs.New(214002, "delegation_caller_invalid", "session cannot delegate or token is invalid")
-	ErrNoRunningTurn     = errs.New(214003, "delegation_no_running_turn", "main session has no running turn")
+	// ErrTaskNotFound reports a missing task or one owned by another parent session.
+	ErrTaskNotFound = errs.New(214001, "delegation_task_not_found", "sub-task does not exist or belongs to another parent session")
+	// ErrCallerInvalid rejects a caller that cannot delegate (e.g. depth 2) or has an invalid token.
+	ErrCallerInvalid = errs.New(214002, "delegation_caller_invalid", "session cannot delegate or token is invalid")
+	// ErrNoRunningTurn requires the calling parent session to have an active running turn.
+	ErrNoRunningTurn = errs.New(214003, "delegation_no_running_turn", "parent session has no running turn")
+	// ErrTargetUnavailable rejects a missing, archived, or unconfigured target.
 	ErrTargetUnavailable = errs.New(214004, "delegation_target_unavailable", "target is unavailable; choose another target")
+	// ErrInteractionClosed rejects answers to an already resolved question or approval.
 	ErrInteractionClosed = errs.New(214005, "delegation_interaction_closed", "question or approval is already closed")
 )
 
-// Topic, tool identity, task status and routing words form the public protocol.
+// Topic, tool identity, round origins, scopes, task statuses, and routing constants.
 const (
 	Topic            = "delegation"
 	EventTaskUpdated = "delegation_task.updated"
 	ServerName       = "batonai_delegation"
-	TokenPrefix      = "delegation:"
-	Queued           = "queued"
-	Running          = "running"
-	WaitingApproval  = "waiting_approval"
-	WaitingAnswer    = "waiting_answer"
-	WaitingParent    = "waiting_parent"
-	Completed        = "completed"
-	Failed           = "failed"
-	Interrupted      = "interrupted"
-	Cancelled        = "cancelled"
-	TargetProvider   = "provider"
-	TargetAgent      = "agent"
-	RouteParent      = "parent"
-	RouteUser        = "user"
+
+	OriginAssigned = "assigned"
+	OriginWoken    = "woken"
+
+	ScopeOnce        = "once"
+	ScopeSession     = "session"
+	ScopeRootSession = "root_session"
+
+	Queued          = "queued"
+	Running         = "running"
+	WaitingApproval = "waiting_approval"
+	WaitingAnswer   = "waiting_answer"
+	WaitingParent   = "waiting_parent"
+	Completed       = "completed"
+	Failed          = "failed"
+	Interrupted     = "interrupted"
+	Cancelled       = "cancelled"
+
+	TargetProvider = "provider"
+	TargetAgent    = "agent"
+
+	RouteParent = "parent"
+	RouteUser   = "user"
 )
 
-// MainInstructions controls model collaboration; code deliberately has no review/rejection count.
-const MainInstructions = `Use batonai_delegation tools to delegate substantial independent work, or a small task when a suitable agent has special expertise. Do small routine work yourself. Only main conversations may delegate; sub-tasks cannot delegate.
-Before delegation, ask together any foreseeable key decisions: changes in goal or scope; irreversible or externally impactful actions; alternatives with a user-visible difference; conflicting requirements or missing essential information; a task still failing after three revision requests. Otherwise begin directly.
-Use delegation_targets to find provider and agent IDs. User mentions include structured target IDs. delegation_create takes target {kind,id}, title, task and optional paths. State the goal, acceptance criteria, decisions already made, and what requires a question. Children share your working directory and branch, but see only the task text and files you pass.
-After dispatching, end your turn. Do not poll or wait: results and questions wake you automatically. Check every result, read its steps or inspect the workspace when useful, and use delegation_send to have the same task continue with its context. After three unsuccessful revision requests ask the user.
-Answer a worker question with delegation_answer if you know the answer. If it is a key decision or uncertain, hand over the original question to the user. Never approve permissions for a child: approvals always go to the user. delegation_cancel cancels only that task's latest assigned round.
-When all tasks finish, perform an overall verification. Summarize: what was done; decisions you made for the user; decisions still needed from the user.`
+// Self-contained value types on the delegation contract surface (no cross-module contract imports).
+type (
+	// Interaction is one persisted approval or question interaction.
+	Interaction struct {
+		ID         string          `json:"interaction_id"`
+		TurnID     string          `json:"turn_id"`
+		ItemID     string          `json:"item_id"`
+		Kind       string          `json:"kind"`
+		Status     string          `json:"status"`
+		Detached   bool            `json:"detached"`
+		CreatedAt  time.Time       `json:"created_at"`
+		Request    json.RawMessage `json:"request"`
+		Answer     json.RawMessage `json:"answer"`
+		ResolvedAt *time.Time      `json:"resolved_at"`
+	}
+	// Approval is the normalized permission request stored on an interaction.
+	Approval struct {
+		Tool    string          `json:"tool,omitempty"`
+		Command string          `json:"command,omitempty"`
+		Input   json.RawMessage `json:"input,omitempty"`
+	}
+	// ReasoningEffort is one reasoning effort option for a model.
+	ReasoningEffort struct {
+		ID          string `json:"id"`
+		Description string `json:"description,omitempty"`
+	}
+	// ServiceTier is one service tier option for a model.
+	ServiceTier struct {
+		ID          string `json:"id"`
+		Name        string `json:"name,omitempty"`
+		Description string `json:"description,omitempty"`
+	}
+	// Model is a model offered by a provider.
+	Model struct {
+		ID                     string            `json:"id"`
+		Name                   string            `json:"name"`
+		Description            string            `json:"description,omitempty"`
+		Default                bool              `json:"is_default,omitempty"`
+		ReasoningEfforts       []ReasoningEffort `json:"reasoning_efforts,omitempty"`
+		DefaultReasoningEffort string            `json:"default_reasoning_effort,omitempty"`
+		ServiceTiers           []ServiceTier     `json:"service_tiers,omitempty"`
+		DefaultServiceTier     string            `json:"default_service_tier,omitempty"`
+	}
+	// PathRef identifies a workspace path passed to a child task.
+	PathRef struct {
+		Path string `json:"path"`
+		Kind string `json:"kind,omitempty"`
+	}
+	// Reason is a persisted failure or stop cause.
+	Reason struct {
+		Code int32  `json:"code"`
+		Msg  string `json:"msg"`
+	}
+	// Result is a turn's outcome and bounded last assistant text.
+	Result struct {
+		Status string  `json:"status"`
+		Error  *Reason `json:"error,omitempty"`
+		Text   string  `json:"text"`
+	}
+	// Step locates one top-level command, file_change, or tool_call item of a turn.
+	Step struct {
+		ID       string   `json:"step_id"`
+		Kind     string   `json:"kind"`
+		Status   string   `json:"status"`
+		Command  string   `json:"command,omitempty"`
+		ExitCode *int     `json:"exit_code,omitempty"`
+		Paths    []string `json:"paths,omitempty"`
+		Tool     string   `json:"tool,omitempty"`
+	}
+	// StepPage pages a turn's top-level steps.
+	StepPage struct {
+		Steps     []Step `json:"steps"`
+		NextAfter string `json:"next_after,omitempty"`
+	}
+	// StepDetail is one step with bounded content.
+	StepDetail struct {
+		Step
+		Output string `json:"output,omitempty"`
+		Input  string `json:"input,omitempty"`
+		Result string `json:"result,omitempty"`
+	}
+)
 
-// WorkerInstructions sets the assigned worker scope and result format.
-const WorkerInstructions = `You are executing a sub-task for a main conversation. Work in its existing directory and branch. Do not delegate further. Follow the stated scope and acceptance criteria. Ask when a required decision is missing. Finish with these headings: Result; Changes; Validation; Decisions made; Unfinished work or decisions needed. Report evidence and limitations accurately.`
-
-// ToolNames returns the fully-qualified allowlist for a main session.
-func ToolNames() []string {
-	return []string{"mcp__batonai_delegation__delegation_targets", "mcp__batonai_delegation__delegation_create", "mcp__batonai_delegation__delegation_send", "mcp__batonai_delegation__delegation_read", "mcp__batonai_delegation__delegation_cancel", "mcp__batonai_delegation__delegation_answer"}
+// Owner identifies a session node in the delegation tree.
+type Owner struct {
+	ID      string `json:"id"`
+	AgentID string `json:"agent_id,omitempty"`
 }
 
-// MentionsContext renders structured targets into provider-only context; existence is checked on creation.
-func MentionsContext(raw json.RawMessage) string {
-	var in struct {
-		Mentions []Target `json:"mentions"`
-	}
-	if json.Unmarshal(raw, &in) != nil || len(in.Mentions) == 0 {
-		return ""
-	}
-	var b strings.Builder
-	b.WriteString("Delegation targets mentioned in this message:\n")
-	for mIndex := range in.Mentions {
-		m := in.Mentions[mIndex]
-		fmt.Fprintf(&b, "- name=%q kind=%q id=%q\n", m.Name, m.Kind, m.ID)
-	}
-	return b.String()
+// Target describes a selectable provider or preset agent definition.
+type Target struct {
+	Kind        string  `json:"kind"`
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Description string  `json:"description,omitempty"`
+	Models      []Model `json:"models,omitempty"`
 }
 
-type (
-	// Owner identifies a navigable session owner.
-	Owner struct {
-		Kind    string `json:"kind"`
-		ID      string `json:"id"`
-		AgentID string `json:"agent_id,omitempty"`
-	}
-	// Target identifies a provider or agent available for assignment.
-	Target struct {
-		Kind        string           `json:"kind"`
-		ID          string           `json:"id"`
-		Name        string           `json:"name"`
-		Description string           `json:"description,omitempty"`
-		Models      []agentrun.Model `json:"models,omitempty"`
-	}
-	// Question describes routing of the original child interaction.
-	Question struct {
-		Route      string `json:"route"`
-		Note       string `json:"note,omitempty"`
-		AnsweredBy string `json:"answered_by,omitempty"`
-	}
-	// TaskState is the full committed snapshot for one task card.
-	TaskState struct {
-		TaskID             string                       `json:"task_id"`
-		Parent             Owner                        `json:"parent"`
-		Owner              Owner                        `json:"owner"`
-		Target             Target                       `json:"target"`
-		Title              string                       `json:"title"`
-		Status             string                       `json:"status"`
-		Rounds             int32                        `json:"rounds"`
-		Interaction        *agentrun.SessionInteraction `json:"interaction,omitempty"`
-		Question           *Question                    `json:"question,omitempty"`
-		LastMessagePreview string                       `json:"last_message_preview"`
-		GrantUses          int32                        `json:"grant_uses"`
-		UpdatedAt          time.Time                    `json:"updated_at"`
-	}
-)
+// ToolTargetsResult returns selectable targets together with recently used child working directories.
+type ToolTargetsResult struct {
+	Targets    []Target `json:"targets"`
+	RecentCwds []string `json:"recent_cwds,omitempty"`
+}
 
-type (
-	// Summary counts active and user-actionable tasks for a parent.
-	Summary struct {
-		Parent  Owner `json:"parent"`
-		Running int32 `json:"running"`
-		Waiting int32 `json:"waiting"`
-	}
-	// GrantUse records one automatic application of a parent grant.
-	GrantUse struct {
-		InteractionID string    `json:"interaction_id"`
-		Action        string    `json:"action"`
-		Pattern       string    `json:"pattern"`
-		CreatedAt     time.Time `json:"created_at"`
-	}
-	// Caller authenticates a main runtime session.
-	Caller struct {
-		SessionID string
-		Token     string
-	}
-	// CreateInput assigns a self-contained task to a target.
-	CreateInput struct {
-		Target          Target
-		Title           string
-		Task            string
-		Paths           []agentrun.PathRef
-		Model           string
-		ReasoningEffort string
-	}
-	// SendInput assigns a further round on the same child.
-	SendInput struct {
-		Text  string
-		Paths []agentrun.PathRef
-	}
-	// ReadInput selects an assigned round and bounded view.
-	ReadInput struct {
-		TaskID string
-		View   string
-		Round  int32
-		StepID string
-		After  string
-	}
-	// ReadResult contains the task snapshot and requested runtime content.
-	ReadResult struct {
-		Task   TaskState
-		Result *sessioncontext.Result
-		Steps  *sessioncontext.StepPage
-		Step   *sessioncontext.StepDetail
-	}
-	// AnswerInput answers or hands over an original question.
-	AnswerInput struct {
-		TaskID        string
-		InteractionID string
-		Answers       string
-		Handover      bool
-		Note          string
-	}
-)
+// Question describes where a child's pending or answered question is routed.
+type Question struct {
+	Route      string `json:"route"`
+	Note       string `json:"note,omitempty"`
+	AnsweredBy string `json:"answered_by,omitempty"`
+}
 
-// Service owns assignment rounds, routing and grants. Calls may run concurrently.
+// TaskState is the committed card state of one delegated child session.
+type TaskState struct {
+	TaskID             string       `json:"task_id"`
+	Parent             Owner        `json:"parent"`
+	Owner              Owner        `json:"owner"`
+	Target             Target       `json:"target"`
+	Title              string       `json:"title"`
+	Status             string       `json:"status"`
+	Rounds             int32        `json:"rounds"`
+	Depth              int32        `json:"depth"`
+	RootSessionID      string       `json:"root_session_id"`
+	RunningChildren    int32        `json:"running_children"`
+	Interaction        *Interaction `json:"interaction,omitempty"`
+	Question           *Question    `json:"question,omitempty"`
+	LastMessagePreview string       `json:"last_message_preview"`
+	GrantUses          int32        `json:"grant_uses"`
+	UpdatedAt          time.Time    `json:"updated_at"`
+}
+
+// Summary counts active and user-actionable tasks across an entire root session tree.
+type Summary struct {
+	Parent  Owner `json:"parent"`
+	Running int32 `json:"running"`
+	Waiting int32 `json:"waiting"`
+}
+
+// GrantUse records one automatic application of a tree-wide root_session approval grant.
+type GrantUse struct {
+	InteractionID string    `json:"interaction_id"`
+	Action        string    `json:"action"`
+	Pattern       string    `json:"pattern"`
+	CreatedAt     time.Time `json:"created_at"`
+}
+
+// Caller authenticates a calling session using its shared session tool token.
+type Caller struct {
+	SessionID string
+	Token     string
+}
+
+// CreateInput assigns a self-contained task to a provider or preset agent target.
+type CreateInput struct {
+	Target          Target
+	Title           string
+	Task            string
+	Paths           []PathRef
+	Model           string
+	ReasoningEffort string
+	Cwd             string
+}
+
+// SendInput assigns a further round on an existing child session.
+type SendInput struct {
+	Text  string
+	Paths []PathRef
+}
+
+// ReadInput selects an assigned round and bounded view.
+type ReadInput struct {
+	TaskID string
+	View   string
+	Round  int32
+	StepID string
+	After  string
+}
+
+// ReadResult contains the task snapshot and requested turn content.
+type ReadResult struct {
+	Task   TaskState
+	Result *Result
+	Steps  *StepPage
+	Step   *StepDetail
+}
+
+// AnswerInput answers or hands over an original child question held by the caller.
+type AnswerInput struct {
+	TaskID        string
+	InteractionID string
+	Answers       string
+	Handover      bool
+	Note          string
+}
+
+// Service owns assignment rounds, question routing, tree-wide grants, and wake notifications.
 type Service interface {
 	Targets(context.Context) ([]Target, error)
-	ToolTargets(context.Context, Caller) ([]Target, error)
+	ToolTargets(context.Context, Caller) (ToolTargetsResult, error)
 	Create(context.Context, Caller, *CreateInput) (TaskState, error)
 	Send(context.Context, Caller, string, *SendInput) (TaskState, error)
 	Read(context.Context, Caller, ReadInput) (ReadResult, error)
@@ -189,49 +272,3 @@ type Service interface {
 	AnswerApproval(context.Context, string, string, string, string) error
 	ListGrantUses(context.Context, string) ([]GrantUse, error)
 }
-
-// Session and runtime-neutral values cross the module's anti-corruption adapters unchanged.
-type (
-	// Session preserves the runtime-neutral contract across module adapters.
-	Session = agentrun.Session
-	// Event preserves the runtime-neutral contract across module adapters.
-	Event = agentrun.SessionEvent
-	// TurnContent preserves the runtime-neutral contract across module adapters.
-	TurnContent = agentrun.TurnContent
-	// TurnPage preserves the runtime-neutral contract across module adapters.
-	TurnPage = agentrun.TurnPage
-	// QueueContent preserves the runtime-neutral contract across module adapters.
-	QueueContent = agentrun.QueueContent
-	// QueueAction preserves the runtime-neutral contract across module adapters.
-	QueueAction = agentrun.QueueAction
-	// Interaction preserves the runtime-neutral contract across module adapters.
-	Interaction = agentrun.SessionInteraction
-	// InteractionRequest preserves the runtime-neutral contract across module adapters.
-	InteractionRequest = agentrun.Interaction
-	// Model preserves the runtime-neutral contract across module adapters.
-	Model = agentrun.Model
-	// PathRef preserves the runtime-neutral contract across module adapters.
-	PathRef = agentrun.PathRef
-	// ContextInput preserves the runtime-neutral contract across module adapters.
-	ContextInput = sessioncontext.SendInput
-	// ContextResult preserves the runtime-neutral contract across module adapters.
-	ContextResult = sessioncontext.SendResult
-	// Result preserves the runtime-neutral contract across module adapters.
-	Result = sessioncontext.Result
-	// StepPage preserves the runtime-neutral contract across module adapters.
-	StepPage = sessioncontext.StepPage
-	// StepDetail preserves the runtime-neutral contract across module adapters.
-	StepDetail = sessioncontext.StepDetail
-)
-
-// Approval is the normalized permission request stored by the runtime.
-type Approval = agentrun.Approval
-
-// Submission identifies queued input when reconciling assigned rounds.
-type Submission = agentrun.Submission
-
-// Reason preserves the runtime's persisted completion cause.
-type Reason = agentrun.Reason
-
-// Message preserves the runtime message identity used to bind an assignment.
-type Message = agentrun.Message

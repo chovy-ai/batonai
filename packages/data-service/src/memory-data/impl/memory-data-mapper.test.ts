@@ -1,140 +1,88 @@
 import {
-  ListDreamingRunsDataSchema,
-  ListMemoryFilesDataSchema,
-  ListMemoryStoresDataSchema,
-  ReadMemoryFileDataSchema,
-  RunDreamingDataSchema,
-  UpdateMemorySettingsDataSchema,
-} from '@batonai/proto/daemon/v1/memory';
+  GetMemoryIndexDataSchema,
+  ListMemoryDataSchema,
+  ListTrashDataSchema,
+  MemoryEntrySchema,
+  SearchMemoryDataSchema,
+} from '@batonai/proto/daemon/v1/agent-memory';
 import { create } from '@bufbuild/protobuf';
-import { TimestampSchema } from '@bufbuild/protobuf/wkt';
+import { timestampFromDate } from '@bufbuild/protobuf/wkt';
 import { describe, expect, it } from 'vitest';
 import { MemoryDataError } from '../memory-data.interface';
 import {
-  listDreamingRunsSchema,
-  listMemoryFilesSchema,
-  listMemoryStoresSchema,
-  mapMemoryData,
-  memorySettingsEnvelopeSchema,
-  readMemoryFileSchema,
-  runDreamingSchema,
+  mapMemoryEntryData,
+  mapMemoryIndexData,
+  mapMemoryListData,
+  mapMemorySearchData,
+  mapMemoryTrashListData,
 } from './memory-data-mapper';
 
-const ts = create(TimestampSchema, { seconds: 1_760_000_000n, nanos: 0 });
+const ts = timestampFromDate(new Date('2026-12-13T10:00:00.000Z'));
 
 describe('memory-data-mapper', () => {
-  it('maps memory stores, files, file contents, settings and dreaming runs', () => {
-    const stores = mapMemoryData(
-      listMemoryStoresSchema,
-      create(ListMemoryStoresDataSchema, {
-        stores: [
-          {
-            ownerKind: 'user',
-            ownerId: 'local',
-            root: '/data/users/local/memory',
-            fileCount: 3,
-            totalBytes: 1024n,
-            pendingNotes: 1,
-            pendingMarks: 2,
-            lastDreamingAt: ts,
-            lastDreamingStatus: 'completed',
-            lastDreamingError: '',
-          },
-        ],
-      }),
+  it('maps memory index, entries, search hits, and trash entries', () => {
+    const index = mapMemoryIndexData(
+      create(GetMemoryIndexDataSchema, { index: '# Memory\n', root: '/tmp/router/memory' }),
     );
-    expect(stores.stores).toHaveLength(1);
-    expect(stores.stores[0]).toMatchObject({
-      ownerKind: 'user',
-      ownerId: 'local',
-      fileCount: 3,
-      totalBytes: 1024,
-      pendingNotes: 1,
-      pendingMarks: 2,
-      lastDreamingStatus: 'completed',
+    expect(index).toEqual({ index: '# Memory\n', root: '/tmp/router/memory' });
+
+    const entryWire = create(MemoryEntrySchema, {
+      path: 'prefs/style.md',
+      title: 'Style',
+      description: 'Code style notes',
+      body: 'Prefer concise functions.',
+      source: 'user',
+      createdAt: ts,
+      updatedAt: ts,
+      document:
+        '---\ntitle: Style\ndescription: Code style notes\n---\n\nPrefer concise functions.\n',
+      size: 96n,
+    });
+    const list = mapMemoryListData(create(ListMemoryDataSchema, { entries: [entryWire] }));
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      path: 'prefs/style.md',
+      title: 'Style',
+      size: 96,
+      updatedAt: '2026-12-13T10:00:00.000Z',
     });
 
-    const files = mapMemoryData(
-      listMemoryFilesSchema,
-      create(ListMemoryFilesDataSchema, {
-        root: '/data/user/memory',
-        files: [{ path: 'MEMORY.md', size: 120n, updatedAt: ts }],
+    const hits = mapMemorySearchData(
+      create(SearchMemoryDataSchema, {
+        hits: [{ path: 'prefs/style.md', title: 'Style', snippet: 'concise functions' }],
       }),
     );
-    expect(files.files[0]).toMatchObject({ path: 'MEMORY.md', size: 120 });
+    expect(hits).toEqual([
+      { path: 'prefs/style.md', title: 'Style', snippet: 'concise functions' },
+    ]);
 
-    const content = mapMemoryData(
-      readMemoryFileSchema,
-      create(ReadMemoryFileDataSchema, {
-        file: {
-          path: 'MEMORY.md',
-          content: '# Memory',
-          size: 8n,
-          updatedAt: ts,
-          binary: false,
-        },
-      }),
-    );
-    expect(content.file).toMatchObject({ path: 'MEMORY.md', content: '# Memory', binary: false });
-
-    const settings = mapMemoryData(
-      memorySettingsEnvelopeSchema,
-      create(UpdateMemorySettingsDataSchema, {
-        settings: {
-          dreamingProvider: 'claude',
-          dreamingModel: 'claude-opus-4-6',
-          dreamingReasoningEffort: 'high',
-          dreamingHour: 3,
-        },
-      }),
-    );
-    expect(settings.settings.dreamingHour).toBe(3);
-
-    const history = mapMemoryData(
-      listDreamingRunsSchema,
-      create(ListDreamingRunsDataSchema, {
-        lastCutoffAt: ts,
-        runs: [
+    const trash = mapMemoryTrashListData(
+      create(ListTrashDataSchema, {
+        entries: [
           {
-            id: 'run-1',
-            startedAt: ts,
-            endedAt: ts,
-            status: 'completed',
-            notesProcessed: 2,
-            marksProcessed: 1,
-            sessionsExported: 3,
-            provider: 'claude',
-            model: 'claude-opus-4-6',
-            error: '',
+            trashPath: '.trash/20261213-style.md',
+            originalPath: 'prefs/style.md',
+            title: 'Style',
+            deletedAt: ts,
           },
         ],
       }),
     );
-    expect(history.runs[0]?.id).toBe('run-1');
-
-    const queued = mapMemoryData(
-      runDreamingSchema,
-      create(RunDreamingDataSchema, { queuedStores: 2 }),
-    );
-    expect(queued.queuedStores).toBe(2);
+    expect(trash).toEqual([
+      {
+        trashPath: '.trash/20261213-style.md',
+        originalPath: 'prefs/style.md',
+        title: 'Style',
+        deletedAt: '2026-12-13T10:00:00.000Z',
+      },
+    ]);
   });
 
-  it('rejects invalid owner kinds or out-of-range dreaming hours with MemoryDataError', () => {
-    expect(() =>
-      mapMemoryData(listMemoryStoresSchema, {
-        stores: [{ ownerKind: 'invalid', ownerId: 'x', root: '/x' }],
-      }),
-    ).toThrow(MemoryDataError);
-
-    expect(() =>
-      mapMemoryData(memorySettingsEnvelopeSchema, {
-        settings: {
-          dreamingProvider: '',
-          dreamingModel: '',
-          dreamingReasoningEffort: '',
-          dreamingHour: 24,
-        },
-      }),
-    ).toThrow(MemoryDataError);
+  it('rejects missing payloads with MemoryDataError', () => {
+    expect(() => mapMemoryIndexData(undefined)).toThrow(MemoryDataError);
+    expect(() => mapMemoryListData(undefined)).toThrow(MemoryDataError);
+    expect(() => mapMemoryEntryData(undefined)).toThrow(MemoryDataError);
+    expect(() => mapMemorySearchData(undefined)).toThrow(MemoryDataError);
+    expect(() => mapMemoryTrashListData(undefined)).toThrow(MemoryDataError);
   });
 });

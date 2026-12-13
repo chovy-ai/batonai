@@ -85,7 +85,7 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 	}
 }
 
-func runScriptedTurn(t *testing.T, provider agentrunimpl.Runtime) {
+func runScriptedTurn(t *testing.T, provider agentrun.Service) {
 	t.Helper()
 	log := &eventLog{ended: make(chan struct{})}
 	session, err := provider.Start(t.Context(), &agentrun.Spec{Provider: agentrun.ProviderScripted, Cwd: t.TempDir()}, log)

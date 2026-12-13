@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"slices"
@@ -18,9 +19,11 @@ import (
 
 	agent "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentruntest"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
@@ -54,25 +57,26 @@ const interactionScenario = `{
   ]
 }`
 
+type conversationEndpoint struct{}
+
+func (conversationEndpoint) Addr() netip.AddrPort          { return netip.MustParseAddrPort("127.0.0.1:12345") }
+func (conversationEndpoint) Certificate() (string, string) { return "fixture-fingerprint", "" }
+
 type conversationServiceFacade struct {
 	biz.ConversationService
 	biz.QueueService
-	biz.BranchService
-	biz.WorkspaceService
-	biz.ImporterService
-	module *modagentconv.Module
-	unit   lifecycle.Unit
+	sessions biz.Sessions
+	module   *modagentconv.Module
+	unit     lifecycle.Unit
 }
 
 func newConversationServiceFacade(mod *modagentconv.Module) *conversationServiceFacade {
 	return &conversationServiceFacade{
 		ConversationService: mod.Conversations,
 		QueueService:        mod.Queue,
-		BranchService:       mod.Branches,
-		WorkspaceService:    mod.Workspace,
-		ImporterService:     mod.Importer,
+		sessions:            mod.Sessions,
 		module:              mod,
-		unit:                mod.Unit,
+		unit:                mod.Recovery,
 	}
 }
 
@@ -84,16 +88,18 @@ func (s *conversationServiceFacade) Starting(ctx context.Context) error {
 }
 
 type conversationFixture struct {
-	service  *conversationServiceFacade
-	keys     *credentialimpl.Service
-	sessions *agentrunimpl.Sessions
-	storage  *storeimpl.Store
-	files    *filestoreimpl.Service
-	hub      *streamimpl.Hub
-	agents   *agentrunimpl.Manager
-	jobs     *asyncjobqueueimpl.Service
-	ctx      context.Context
-	paths    home.Paths
+	service   *conversationServiceFacade
+	keys      *credentialimpl.Service
+	storage   *storeimpl.Store
+	files     *filestoreimpl.Service
+	hub       *streamimpl.Hub
+	agents    *agentrunimpl.Manager
+	jobs      *asyncjobqueueimpl.Service
+	sched     *schedulerimpl.Service
+	ctx       context.Context
+	paths     home.Paths
+	cfg       config.Values
+	providers []biz.Provider
 }
 
 func newConversationFixture(t *testing.T, scenario string) *conversationFixture {
@@ -125,6 +131,11 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	if err != nil {
 		t.Fatal(err)
 	}
+	providers := make([]biz.Provider, 0, len(adapters))
+	for provider := range adapters {
+		providers = append(providers, provider)
+	}
+	slices.Sort(providers)
 	storage, cleanup := storeimpl.New(paths, clk, logger)
 	t.Cleanup(cleanup)
 	if err := storage.Starting(ctx); err != nil {
@@ -133,21 +144,23 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	hub := streamimpl.New(clk, logger)
 	t.Cleanup(hub.Close)
 	jobs := asyncjobqueueimpl.New(logger)
+	sched := schedulerimpl.New(clk, logger)
 	agents := agentrunimpl.NewManager(cfg, adapters, clk, ids, logger)
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
-	sessions := agentrunimpl.NewSessions(cfg, storage, clk, ids, agents, jobs, files, nil, logger)
 	keys := credentialimpl.New(paths)
 	if err := keys.Starting(ctx); err != nil {
 		t.Fatal(err)
 	}
 	mod := modagentconv.New(&modagentconv.Deps{
-		Store: storage, Clock: clk, IDs: ids, Runtime: sessions,
-		Stream: hub, Logger: logger, Paths: paths, Credentials: keys,
-		Listener: fixtureEndpoint{}, Executable: "/test/daemon", Tools: conversationDelegationTools(),
+		Store: storage, Clock: clk, IDs: ids, Agents: agents, Files: files,
+		Stream: hub, Jobs: jobs, Scheduler: sched, Credentials: keys,
+		Listener: conversationEndpoint{}, Executable: "/test/daemon", Paths: paths,
+		Providers: providers, MaxRunningTurns: maxTurns, Logger: logger,
 	})
 	f := &conversationFixture{
-		service:  newConversationServiceFacade(mod),
-		sessions: sessions, storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, ctx: ctx, paths: paths, keys: keys,
+		service: newConversationServiceFacade(mod),
+		storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, sched: sched,
+		ctx: ctx, paths: paths, keys: keys, cfg: cfg, providers: providers,
 	}
 	if err := jobs.Starting(ctx); err != nil {
 		t.Fatal(err)
@@ -155,7 +168,7 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	t.Cleanup(func() {
 		stop, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second)
 		defer cancel()
-		if err := errors.Join(jobs.Stopping(stop, nil), agents.Stopping(stop, nil)); err != nil {
+		if err := errors.Join(jobs.Stopping(stop, nil), f.agents.Stopping(stop, nil)); err != nil {
 			t.Error(err)
 		}
 	})
@@ -174,7 +187,7 @@ func TestDevBuildConversationEventsAndAutomaticQueue(t *testing.T) {
 	}
 	value := f.wait(t, id, client, func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
 	checkPendingResources(t, &value)
-	if value.Conversation.LastTurnSentAt == nil || !value.Conversation.LastTurnSentAt.Equal(value.Turns.Turns[0].Messages[0].CreatedAt) {
+	if !value.Conversation.LastTurnSentAt.Equal(value.Turns.Turns[0].Messages[0].CreatedAt) {
 		t.Fatalf("last turn send time = %v, first user message = %v", value.Conversation.LastTurnSentAt, value.Turns.Turns[0].Messages[0].CreatedAt)
 	}
 	queued := f.submit(t, id, `{"text":"queued","model":"fixture","reasoning_effort":"high","service_tier":"fast"}`)
@@ -189,11 +202,11 @@ func TestDevBuildConversationEventsAndAutomaticQueue(t *testing.T) {
 		return len(value.Turns.Turns) == 2 && value.Turns.Turns[1].Turn.Status == agent.TurnCompleted
 	})
 	checkCompletedResources(t, &value)
-	if value.Conversation.LastTurnSentAt == nil || !value.Conversation.LastTurnSentAt.Equal(value.Turns.Turns[1].Messages[0].CreatedAt) {
+	if !value.Conversation.LastTurnSentAt.Equal(value.Turns.Turns[1].Messages[0].CreatedAt) {
 		t.Fatalf("last turn send time changed after reply: %v", value.Conversation.LastTurnSentAt)
 	}
-	waitForConversationSummary(t, f, summaries, value.Conversation.ListSeq)
-	checkConversationPushes(t, f, id, value.Conversation.Cwd, automaticQueuePushes)
+	waitForConversationSummary(t, f, summaries, value.Conversation.Version)
+	checkConversationPushes(t, f, id, value.Conversation.Cwd, "automatic-queue")
 	checkCompletionReceipts(t, f, id, &value)
 	checkTurnNavigation(t, f, id, &value)
 	if err := f.service.DeleteConversation(f.ctx, id); err != nil {
@@ -231,10 +244,15 @@ func checkCompletionReceipts(t *testing.T, f *conversationFixture, id string, va
 		t.Fatalf("latest unread completion = %+v", value.Conversation)
 	}
 	first := value.Turns.Turns[0]
+	events, err := f.service.ListEvents(f.ctx, id, 0, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
 	older := biz.CompletionPosition{TurnID: first.Turn.ID}
-	for i := range first.Events {
-		if first.Events[i].Type == string(agent.EventTurnCompleted) {
-			older.Seq = first.Events[i].Seq
+	for i := range events.Events {
+		ev := &events.Events[i]
+		if ev.TurnID == first.Turn.ID && ev.Type == biz.EventTurnCompleted {
+			older.Seq = ev.Seq
 		}
 	}
 	bad := biz.CompletionPosition{TurnID: older.TurnID, Seq: latest.Seq}
@@ -265,60 +283,53 @@ func TestDevBuildConversationPinPersistsAndDoesNotCreateSpuriousUpdates(t *testi
 	f := newConversationFixture(t, interactionScenario)
 	id := f.create(t)
 	before, err := f.service.GetConversation(f.ctx, id, 10)
-	if err != nil || before.Conversation.Pinned || before.Conversation.LastTurnSentAt != nil {
+	if err != nil || before.Conversation.Pinned {
 		t.Fatalf("new conversation = %+v, %v", before.Conversation, err)
 	}
 	pinned := true
 	if err := f.service.UpdateConversation(f.ctx, id, biz.ConversationPatch{Pinned: &pinned}); err != nil {
 		t.Fatal(err)
 	}
-	pins, err := f.service.ListConversations(f.ctx, before.Conversation.ListSeq)
+	pins, err := f.service.ListConversations(f.ctx, biz.ListQuery{Segment: biz.SegmentPinned})
 	if err != nil || len(pins.Conversations) != 1 || !pins.Conversations[0].Pinned {
-		t.Fatalf("pinned list delta = %+v, %v", pins, err)
+		t.Fatalf("pinned segment = %+v, %v", pins, err)
 	}
+	pinnedVersion := pins.Conversations[0].Version
 	if err := f.service.UpdateConversation(f.ctx, id, biz.ConversationPatch{Pinned: &pinned}); err != nil {
 		t.Fatal(err)
 	}
-	unchanged, err := f.service.ListConversations(f.ctx, pins.ListSeq)
-	if err != nil || len(unchanged.Conversations) != 0 || unchanged.ListSeq != pins.ListSeq {
-		t.Fatalf("repeated pin changed the list: %+v, %v", unchanged, err)
+	unchanged, err := f.service.GetConversation(f.ctx, id, 10)
+	if err != nil || unchanged.Conversation.Version != pinnedVersion {
+		t.Fatalf("repeated pin bumped version: %+v, %v", unchanged.Conversation, err)
 	}
 	pinned = false
 	if err := f.service.UpdateConversation(f.ctx, id, biz.ConversationPatch{Pinned: &pinned}); err != nil {
 		t.Fatal(err)
 	}
 	unpinned, err := f.service.GetConversation(f.ctx, id, 10)
-	if err != nil || unpinned.Conversation.Pinned || unpinned.Conversation.ListSeq <= pins.ListSeq {
+	if err != nil || unpinned.Conversation.Pinned || unpinned.Conversation.Version <= pinnedVersion {
 		t.Fatalf("unpinned conversation = %+v, %v", unpinned.Conversation, err)
 	}
 }
 
-func TestDevBuildConversationDefaultWorkspaceAndFolderProjects(t *testing.T) {
+func TestDevBuildConversationDefaultWorkspaceAndSearch(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	before, err := f.service.ListConversations(f.ctx, 0)
-	if err != nil || len(before.Projects) != 1 || !before.Projects[0].Default {
-		t.Fatalf("default folder project: %+v, %v", before, err)
+	defaultWorkspace, err := f.paths.DefaultWorkspace()
+	if err != nil {
+		t.Fatal(err)
 	}
-	created, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: "scripted"})
-	if err != nil || created.Cwd != before.Projects[0].Path {
-		t.Fatalf("default working directory: %+v, %v", created, err)
+	created, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agent.ProviderScripted})
+	if err != nil || created.Conversation.Cwd != defaultWorkspace {
+		t.Fatalf("default working directory: %+v, want %q, err %v", created, defaultWorkspace, err)
 	}
-	dir := t.TempDir()
-	project, err := f.service.AddFolderProject(f.ctx, dir)
-	if err != nil || project.Default || project.ID == "" {
-		t.Fatalf("register project: %+v, %v", project, err)
+	title := "Searchable Target"
+	if err := f.service.UpdateConversation(f.ctx, created.Conversation.ID, biz.ConversationPatch{Title: &title}); err != nil {
+		t.Fatal(err)
 	}
-	again, err := f.service.AddFolderProject(f.ctx, dir)
-	if err != nil || project != again {
-		t.Fatalf("register same folder: %+v, %v", again, err)
-	}
-	if _, err := f.service.AddFolderProject(f.ctx, "relative"); !errors.Is(err, errs.ErrInvalidArgument) {
-		t.Fatalf("relative project directory: %v", err)
-	}
-	after, err := f.service.ListConversations(f.ctx, created.ListSeq)
-	if err != nil || len(after.Projects) != 2 || after.Projects[0] != project || len(after.Conversations) != 0 {
-		t.Fatalf("project catalog and list cursor: %+v, %v", after, err)
+	found, err := f.service.SearchConversations(f.ctx, biz.SearchQuery{Query: "target"})
+	if err != nil || len(found.Conversations) != 1 || found.Conversations[0].ID != created.Conversation.ID {
+		t.Fatalf("search conversations = %+v, %v", found, err)
 	}
 }
 
@@ -375,14 +386,11 @@ func TestDevBuildConversationReordersPausedQueueWithoutDispatch(t *testing.T) {
 func checkPendingResources(t *testing.T, value *biz.Snapshot) {
 	t.Helper()
 	turn := value.Turns.Turns[0]
-	if len(turn.Messages) != 1 || len(turn.Messages[0].Paths) != 1 || turn.Messages[0].Role != biz.RoleUser {
+	if len(turn.Messages) != 1 || len(turn.Messages[0].Paths) != 1 {
 		t.Fatalf("user message = %+v", turn.Messages)
 	}
-	for i := range turn.Events {
-		event := &turn.Events[i]
-		if event.Type == string(agent.EventInteractionRequested) && (!event.Final || !json.Valid(event.Payload)) {
-			t.Fatalf("pending interaction event = %+v", event)
-		}
+	if len(turn.Interactions) != 2 || !json.Valid(turn.Interactions[0].Request) {
+		t.Fatalf("pending interactions = %+v", turn.Interactions)
 	}
 }
 
@@ -390,24 +398,15 @@ func checkCompletedResources(t *testing.T, value *biz.Snapshot) {
 	t.Helper()
 	first := &value.Turns.Turns[0]
 	second := &value.Turns.Turns[1]
-	if first.Turn.Status != agent.TurnCompleted || len(first.Messages) != 2 || first.Messages[1].Role != biz.RoleAssistant {
+	if first.Turn.Status != agent.TurnCompleted || len(first.Messages) != 1 ||
+		len(first.Items) != 1 || first.Items[0].Kind != agent.ItemAssistantText {
 		t.Fatalf("first turn resources = %+v", first)
 	}
 	if len(first.Interactions) != 2 || first.Interactions[0].Status != agent.InteractionApproved ||
 		first.Interactions[1].Status != agent.InteractionCancelled {
 		t.Fatalf("final interaction resources = %+v", first.Interactions)
 	}
-	var resolutions int
-	for i := range first.Events {
-		event := &first.Events[i]
-		if !event.Final {
-			t.Fatalf("history included a non-final event: %+v", event)
-		}
-		if event.Type == string(agent.EventInteractionResolved) {
-			resolutions++
-		}
-	}
-	if resolutions != 2 || value.Conversation.PendingInteractionCount != 0 || value.Conversation.QueueCount != 0 ||
+	if value.Conversation.PendingInteractionCount != 0 || value.Conversation.QueueCount != 0 ||
 		second.Turn.Index != 2 || value.Settings.ServiceTier != "fast" {
 		t.Fatalf("end-of-turn state = %+v", value)
 	}
@@ -444,9 +443,6 @@ func TestDevBuildConversationInterruptAndRevisionErrors(t *testing.T) {
 	if _, err := f.service.Steer(f.ctx, id, `{"text":"no running turn"}`); !errors.Is(err, agent.ErrNoRunningTurn) {
 		t.Fatalf("steer idle turn = %v", err)
 	}
-	if err := f.service.SetDirectory(f.ctx, id, "/other"); !errors.Is(err, biz.ErrDirectoryLocked) {
-		t.Fatalf("set directory after a turn = %v", err)
-	}
 }
 
 func TestDevBuildManualStopHoldsAnEmptyQueue(t *testing.T) {
@@ -475,11 +471,10 @@ func TestDevBuildManualStopHoldsAnEmptyQueue(t *testing.T) {
 func TestDevBuildConversationTurnLimitWaitsThenDispatches(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	cwd := t.TempDir()
-	busy := f.createIn(t, cwd)
+	busy := f.create(t)
 	first := f.submit(t, busy, `{"text":"first"}`)
 	f.wait(t, busy, f.subscribe(t, busy), func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
-	id := f.createIn(t, cwd)
+	id := f.create(t)
 	waiting := f.submit(t, id, `{"text":"wait for capacity"}`)
 	if waiting.Turn != nil || waiting.Queue.Paused || waiting.Submission.Status != biz.SubmissionQueued {
 		t.Fatalf("capacity must queue accepted input: %+v", waiting)
@@ -500,7 +495,7 @@ func TestDevBuildConversationInterruptBeforeDispatch(t *testing.T) {
 	client := f.subscribe(t, id)
 	summaries := f.subscribeTopics(t, []string{"conversations"})
 	begin := make(chan struct{})
-	f.jobs.Enqueue("session/"+f.sessionID(t, id), func(ctx context.Context) error {
+	f.jobs.Enqueue("session/"+id, func(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 		case <-begin:
@@ -550,7 +545,7 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 		t.Run(stage, func(t *testing.T) {
 			t.Parallel()
 			f := newConversationFixture(t, interactionScenario)
-			runner := NewMockRuntime(gomock.NewController(t))
+			runner := newMockAgentService(t)
 			f.useAgent(runner)
 			failure := &agent.FailureError{Reason: agent.FailureTransport, Err: errors.New("fixture refused input")}
 			start := runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any())
@@ -579,20 +574,25 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 func TestDevBuildConversationReopensUnknownSession(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	runner := NewMockRuntime(gomock.NewController(t))
+	runner := newMockAgentService(t)
 	f.useAgent(runner)
 	id := f.create(t)
 	client := f.subscribe(t, id)
-	if err := f.storage.InTx(f.ctx, func(ctx context.Context) error {
-		_, err := f.storage.DB(ctx).ExecContext(ctx, "UPDATE session SET handle = 'unknown' WHERE owner_id = ?", id)
-		return err
-	}); err != nil {
-		t.Fatal(err)
-	}
 	var sink agent.Sink
 	gomock.InOrder(
-		runner.EXPECT().SetPermissionMode(gomock.Any(), "unknown", agent.PermissionModeDefault).Return(nil),
-		runner.EXPECT().Send(gomock.Any(), "unknown", gomock.Any()).Return(agent.ErrUnknownSession),
+		runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
+			func(_ context.Context, _ *agent.Spec, callback agent.Sink) (string, error) {
+				sink = callback
+				return "stale-handle", nil
+			},
+		),
+		runner.EXPECT().Send(gomock.Any(), "stale-handle", gomock.Any()).DoAndReturn(
+			func(ctx context.Context, _ string, _ *agent.Input) error {
+				return sink.OnEvent(ctx, &agent.Event{Type: agent.EventTurnCompleted, TurnStatus: agent.TurnCompleted})
+			},
+		),
+		runner.EXPECT().SetPermissionMode(gomock.Any(), "stale-handle", agent.PermissionModeDefault).Return(nil),
+		runner.EXPECT().Send(gomock.Any(), "stale-handle", gomock.Any()).Return(agent.ErrUnknownSession),
 		runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
 			func(_ context.Context, _ *agent.Spec, callback agent.Sink) (string, error) {
 				sink = callback
@@ -605,16 +605,20 @@ func TestDevBuildConversationReopensUnknownSession(t *testing.T) {
 			},
 		),
 	)
+	f.submit(t, id, `{"text":"open handle"}`)
+	_ = f.wait(t, id, client, func(value *biz.Snapshot) bool {
+		return len(value.Turns.Turns) == 1 && value.Turns.Turns[0].Turn.Status == agent.TurnCompleted
+	})
 	f.submit(t, id, `{"text":"relaunch session"}`)
 	_ = f.wait(t, id, client, func(value *biz.Snapshot) bool {
-		return value.Turns.Turns[0].Turn.Status == agent.TurnCompleted
+		return len(value.Turns.Turns) == 2 && value.Turns.Turns[1].Turn.Status == agent.TurnCompleted
 	})
 }
 
 func TestDevBuildConversationClosesSessionStartedAfterDeletion(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	runner := NewMockRuntime(gomock.NewController(t))
+	runner := newMockAgentService(t)
 	f.useAgent(runner)
 	started, allowStart, closed := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	gomock.InOrder(
@@ -652,39 +656,57 @@ func TestDevBuildConversationClosesSessionStartedAfterDeletion(t *testing.T) {
 	}
 }
 
-func (f *conversationFixture) useAgent(runtime agentrunimpl.Runtime) {
+func newMockAgentService(t *testing.T) *agentruntest.MockService {
+	t.Helper()
+	mock := agentruntest.NewMockService(gomock.NewController(t))
+	mock.EXPECT().ValidateLaunch(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+	mock.EXPECT().GenerateTitle(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return("", nil).AnyTimes()
+	return mock
+}
+
+func (f *conversationFixture) useAgent(runtime agent.Service) {
 	logger := slog.New(slog.DiscardHandler)
 	clk, ids := clock.System{}, idgen.UUIDv7{}
-	sessions := agentrunimpl.NewSessions(&config.Config{Agents: config.Agents{MaxRunningTurns: config.DefaultMaxRunningTurns}}, f.storage, clk, ids, runtime, f.jobs, f.files, nil, logger)
-	f.sessions = sessions
 	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
-		Store: f.storage, Clock: clk, IDs: ids, Runtime: sessions,
-		Stream: f.hub, Logger: logger, Paths: f.paths, Credentials: f.keys,
-		Listener: fixtureEndpoint{}, Executable: "/test/daemon", Tools: conversationDelegationTools(),
+		Store: f.storage, Clock: clk, IDs: ids, Agents: runtime, Files: f.files,
+		Stream: f.hub, Jobs: f.jobs, Scheduler: f.sched, Credentials: f.keys,
+		Listener: conversationEndpoint{}, Executable: "/test/daemon", Paths: f.paths,
+		Providers: f.providers, MaxRunningTurns: config.DefaultMaxRunningTurns, Logger: logger,
 	}))
 }
 
-func (f *conversationFixture) sessionID(t *testing.T, id string) string {
+func (f *conversationFixture) restart(t *testing.T) {
 	t.Helper()
-	var session string
-	if err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, "SELECT session_id FROM conversation WHERE id = ?", id).Scan(&session); err != nil {
+	stop, cancel := context.WithTimeout(context.WithoutCancel(f.ctx), time.Second)
+	defer cancel()
+	if err := f.agents.Stopping(stop, nil); err != nil {
 		t.Fatal(err)
 	}
-	return session
+	logger := slog.New(slog.DiscardHandler)
+	clk, ids := clock.System{}, idgen.UUIDv7{}
+	adapters, err := provideAdapters(f.cfg, f.paths, nil, clk, ids, logger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.agents = agentrunimpl.NewManager(f.cfg, adapters, clk, ids, logger)
+	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
+		Store: f.storage, Clock: clk, IDs: ids, Agents: f.agents, Files: f.files,
+		Stream: f.hub, Jobs: f.jobs, Scheduler: f.sched, Credentials: f.keys,
+		Listener: conversationEndpoint{}, Executable: "/test/daemon", Paths: f.paths,
+		Providers: f.providers, MaxRunningTurns: f.cfg.AgentSettings().MaxRunningTurns, Logger: logger,
+	}))
+	if err := f.service.Starting(f.ctx); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func (f *conversationFixture) create(t *testing.T) string {
 	t.Helper()
-	return f.createIn(t, t.TempDir())
-}
-
-func (f *conversationFixture) createIn(t *testing.T, cwd string) string {
-	t.Helper()
-	value, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agent.ProviderScripted, Cwd: cwd})
+	value, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agent.ProviderScripted})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return value.ID
+	return value.Conversation.ID
 }
 
 func (f *conversationFixture) submit(t *testing.T, id, body string) biz.SubmitResult {
@@ -734,7 +756,7 @@ func (f *conversationFixture) wait(t *testing.T, id string, client stream.Client
 func (f *conversationFixture) waitForDispatch(t *testing.T, id string) {
 	t.Helper()
 	done := make(chan struct{})
-	f.jobs.Enqueue("session/"+f.sessionID(t, id), func(context.Context) error {
+	f.jobs.Enqueue("session/"+id, func(context.Context) error {
 		close(done)
 		return nil
 	})

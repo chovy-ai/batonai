@@ -10,6 +10,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/definition"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/launch"
 	bizskill "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/skill"
 )
 
@@ -21,6 +22,7 @@ type SkillRepo struct {
 var (
 	_ bizskill.Repo           = (*SkillRepo)(nil)
 	_ definition.SkillChecker = (*SkillRepo)(nil)
+	_ launch.SkillReader      = (*SkillRepo)(nil)
 )
 
 // NewSkillRepo constructs a SkillRepo backed by store.Store.
@@ -123,10 +125,9 @@ func (r *SkillRepo) ListSkillFiles(ctx context.Context, skillID string) ([]bizsk
 }
 
 // CreateSkillFile inserts one supporting skill file row.
-func (r *SkillRepo) CreateSkillFile(ctx context.Context, fileID, skillID, filePath, content string, now time.Time) error {
-	ts := now.UnixMilli()
+func (r *SkillRepo) CreateSkillFile(ctx context.Context, fileID, skillID, filePath, content string) error {
 	if err := r.queries(ctx).CreateSkillFile(ctx, CreateSkillFileParams{
-		ID: fileID, SkillID: skillID, Path: filePath, Content: content, CreatedAt: ts, UpdatedAt: ts,
+		ID: fileID, SkillID: skillID, Path: filePath, Content: content,
 	}); err != nil {
 		return fmt.Errorf("insert skill file %q: %w", filePath, err)
 	}
@@ -134,9 +135,9 @@ func (r *SkillRepo) CreateSkillFile(ctx context.Context, fileID, skillID, filePa
 }
 
 // UpdateSkillFile updates the content of one supporting skill file row.
-func (r *SkillRepo) UpdateSkillFile(ctx context.Context, fileID, content string, now time.Time) error {
+func (r *SkillRepo) UpdateSkillFile(ctx context.Context, fileID, content string) error {
 	if err := r.queries(ctx).UpdateSkillFile(ctx, UpdateSkillFileParams{
-		ID: fileID, Content: content, UpdatedAt: now.UnixMilli(),
+		ID: fileID, Content: content,
 	}); err != nil {
 		return fmt.Errorf("update skill file %q: %w", fileID, err)
 	}

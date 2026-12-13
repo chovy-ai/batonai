@@ -71,6 +71,9 @@ func TestAgentSandboxStagesE2E(t *testing.T) {
 		testLifecycleAndDaemonRestart(t, sandboxBin, daemonBin)
 	})
 	t.Run("stage3_and_stage4_conversation_stream_resume_and_idle", func(t *testing.T) {
+		// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13):
+		// the daemon has no conversation service until step 2 rebuilds it.
+		t.Skip("business-layer rewrite: conversations return in step 2")
 		t.Parallel()
 		testConversationStreamResumeAndIdle(t, sandboxBin, daemonBin)
 	})
@@ -174,7 +177,6 @@ func testLifecycleAndDaemonRestart(t *testing.T, sandboxBin, daemonBin string) {
 	}
 	createRes, err := ctrl.ConversationService().CreateConversation(t.Context(), connect.NewRequest(&daemonv1.CreateConversationRequest{
 		Provider: "scripted",
-		Cwd:      filepath.Join(homeDir, "workspaces"),
 	}))
 	if err != nil {
 		t.Fatalf("CreateConversation while draining transport error: %v", err)
@@ -214,7 +216,7 @@ func testConversationStreamResumeAndIdle(t *testing.T, sandboxBin, daemonBin str
 
 	ctrl := sandboxserver.NewControlClient("http://"+listenAddr, ctrlVal)
 	assertDisallowedProxyRoutes(t, listenAddr, ctrlVal)
-	runProxiedConversationAndResume(t, ctrl, filepath.Join(homeDir, "workspaces"))
+	runProxiedConversationAndResume(t, ctrl)
 
 	// Stage 4: Once turn 2 is finished and proxied /stream is closed, sandbox must report idle=true.
 	if _, err := fake.WaitForStatus(waitCtx, func(r sandboxserver.StatusReport) bool {
@@ -326,7 +328,7 @@ func assertDisallowedProxyRoutes(t *testing.T, listenAddr, ctrlVal string) {
 	t.Helper()
 	for _, blocked := range []string{
 		"/agent/v1/daemon/batonai.lab.v1.LabService/Ping",
-		"/agent/v1/daemon/batonai.daemon.v1.MemoryToolService/MarkMemory",
+		"/agent/v1/daemon/batonai.daemon.v1.MemoryToolService/Write",
 	} {
 		req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "http://"+listenAddr+blocked, strings.NewReader(`{}`))
 		if err != nil {
@@ -346,11 +348,10 @@ func assertDisallowedProxyRoutes(t *testing.T, listenAddr, ctrlVal string) {
 	}
 }
 
-func runProxiedConversationAndResume(t *testing.T, ctrl *sandboxserver.ControlClient, cwd string) {
+func runProxiedConversationAndResume(t *testing.T, ctrl *sandboxserver.ControlClient) {
 	t.Helper()
 	createRes, err := ctrl.ConversationService().CreateConversation(t.Context(), connect.NewRequest(&daemonv1.CreateConversationRequest{
 		Provider: "scripted",
-		Cwd:      cwd,
 	}))
 	if err != nil || createRes.Msg.GetCode() != 0 {
 		t.Fatalf("CreateConversation failed: err=%v res=%+v", err, createRes)

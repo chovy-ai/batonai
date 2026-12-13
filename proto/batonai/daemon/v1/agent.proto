@@ -20,22 +20,21 @@ message Agent {
   string name = 2;
   string description = 3;
   optional string avatar = 4;
-  string provider = 5;
+  optional string provider = 5;
   string instructions = 6;
   optional string model = 7;
   optional string reasoning_effort = 8;
   optional string service_tier = 9;
-  string permission_mode = 10;
+  reserved 10, 14, 20;
+  reserved "permission_mode", "conversation_starters", "max_concurrent_tasks";
   map<string, string> custom_env = 11;
   repeated string custom_args = 12;
   McpConfig mcp_config = 13;
-  repeated ConversationStarter conversation_starters = 14;
   repeated string disabled_runtime_skills = 15;
   google.protobuf.Timestamp archived_at = 16;
   google.protobuf.Timestamp created_at = 17;
   google.protobuf.Timestamp updated_at = 18;
   repeated AgentSkill skills = 19;
-  int32 max_concurrent_tasks = 20;
 }
 
 message AgentSkill {
@@ -64,12 +63,11 @@ message AgentInput {
   optional string model = 6;
   optional string reasoning_effort = 7;
   optional string service_tier = 8;
-  optional string permission_mode = 9;
+  reserved 9, 13, 14;
+  reserved "permission_mode", "conversation_starters", "max_concurrent_tasks";
   AgentCustomEnv custom_env = 10;
   AgentCustomArgs custom_args = 11;
   McpConfig mcp_config = 12;
-  ConversationStarters conversation_starters = 13;
-  optional int32 max_concurrent_tasks = 14;
 }
 
 message AgentCustomEnv {
@@ -78,17 +76,6 @@ message AgentCustomEnv {
 
 message AgentCustomArgs {
   repeated string values = 1;
-}
-
-// ConversationStarter pairs the visible label with the prompt sent to the agent.
-message ConversationStarter {
-  string label = 1;
-  string prompt = 2;
-}
-
-// An absent wrapper preserves the starters. An empty wrapper clears them.
-message ConversationStarters {
-  repeated ConversationStarter values = 1;
 }
 
 message CreateAgentRequest {

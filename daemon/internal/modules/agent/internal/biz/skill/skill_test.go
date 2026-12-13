@@ -91,13 +91,13 @@ func (r *stubSkillRepo) ListSkillFiles(_ context.Context, skillID string) ([]ski
 	return append([]skill.StoredSkillFile{}, r.files[skillID]...), nil
 }
 
-func (r *stubSkillRepo) CreateSkillFile(_ context.Context, fileID, skillID, filePath, content string, _ time.Time) error {
+func (r *stubSkillRepo) CreateSkillFile(_ context.Context, fileID, skillID, filePath, content string) error {
 	r.createdFiles++
 	r.files[skillID] = append(r.files[skillID], skill.StoredSkillFile{ID: fileID, Path: filePath, Content: content})
 	return nil
 }
 
-func (r *stubSkillRepo) UpdateSkillFile(_ context.Context, fileID, content string, _ time.Time) error {
+func (r *stubSkillRepo) UpdateSkillFile(_ context.Context, fileID, content string) error {
 	r.updatedFiles++
 	for sid, list := range r.files {
 		for i := range list {

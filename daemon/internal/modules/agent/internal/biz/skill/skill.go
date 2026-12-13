@@ -37,8 +37,8 @@ type Repo interface {
 	UpdateSkill(ctx context.Context, id, name, description, content string, now time.Time) (contract.Skill, error)
 	DeleteSkill(ctx context.Context, id string) (int64, error)
 	ListSkillFiles(ctx context.Context, skillID string) ([]StoredSkillFile, error)
-	CreateSkillFile(ctx context.Context, fileID, skillID, filePath, content string, now time.Time) error
-	UpdateSkillFile(ctx context.Context, fileID, content string, now time.Time) error
+	CreateSkillFile(ctx context.Context, fileID, skillID, filePath, content string) error
+	UpdateSkillFile(ctx context.Context, fileID, content string) error
 	DeleteSkillFile(ctx context.Context, fileID string) error
 	ListEnabledSkillsForAgent(ctx context.Context, agentID string) ([]contract.Skill, error)
 }
@@ -108,18 +108,6 @@ func (c *Catalog) UpdateSkill(ctx context.Context, id string, input contract.Ski
 	return value, nil
 }
 
-func validateSkillUpdate(input contract.SkillUpdate) error {
-	if input.Name != nil {
-		if err := validateSkillName(*input.Name); err != nil {
-			return err
-		}
-	}
-	if input.Files != nil {
-		return validateSkillFiles(*input.Files)
-	}
-	return nil
-}
-
 // DeleteSkill removes the skill, its files, and every attachment by cascade.
 func (c *Catalog) DeleteSkill(ctx context.Context, id string) error {
 	err := c.tx.InTx(ctx, func(ctx context.Context) error {
@@ -142,7 +130,7 @@ func (c *Catalog) DeleteSkill(ctx context.Context, id string) error {
 func (c *Catalog) GetSkill(ctx context.Context, id string) (contract.Skill, error) {
 	var value contract.Skill
 	err := c.tx.InReadTx(ctx, func(ctx context.Context) error {
-		row, err := c.repo.GetSkill(ctx, id)
+		item, err := c.repo.GetSkill(ctx, id)
 		if err != nil {
 			return fmt.Errorf("read skill %q: %w", id, err)
 		}
@@ -150,43 +138,43 @@ func (c *Catalog) GetSkill(ctx context.Context, id string) (contract.Skill, erro
 		if err != nil {
 			return fmt.Errorf("read files for skill %q: %w", id, err)
 		}
-		row.Files = toContractFiles(files)
-		value = row
+		item.Files = toContractFiles(files)
+		value = item
 		return nil
 	})
 	if err != nil {
-		return contract.Skill{}, fmt.Errorf("get skill: %w", err)
+		return contract.Skill{}, fmt.Errorf("get skill %q: %w", id, err)
 	}
 	return value, nil
 }
 
-// ListSkills returns definitions with the agents using each skill.
+// ListSkills returns all skills and the agents using each skill.
 func (c *Catalog) ListSkills(ctx context.Context) ([]contract.ListedSkill, error) {
-	var values []contract.ListedSkill
+	var result []contract.ListedSkill
 	err := c.tx.InReadTx(ctx, func(ctx context.Context) error {
-		listed, err := c.repo.ListSkills(ctx)
+		skills, err := c.repo.ListSkills(ctx)
 		if err != nil {
-			return fmt.Errorf("read skills: %w", err)
+			return fmt.Errorf("list skills: %w", err)
 		}
-		values = listed
+		result = skills
 		return nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("list skills: %w", err)
 	}
-	return values, nil
+	return result, nil
 }
 
-// ListRuntimeSkills delegates local skill discovery to the requested provider.
+// ListRuntimeSkills lists skills installed locally for a provider.
 func (c *Catalog) ListRuntimeSkills(ctx context.Context, provider contract.Provider) ([]contract.RuntimeSkill, error) {
 	skills, err := c.probe.ListRuntimeSkills(ctx, provider)
 	if err != nil {
-		return nil, fmt.Errorf("list %s runtime skills: %w", provider, err)
+		return nil, fmt.Errorf("list runtime skills: %w", err)
 	}
 	return skills, nil
 }
 
-// SkillsForLaunch reads the current contents of enabled attachments in one snapshot.
+// SkillsForLaunch returns enabled skills and their supporting files for one agent snapshot.
 func (c *Catalog) SkillsForLaunch(ctx context.Context, agentID string) ([]contract.Skill, error) {
 	var result []contract.Skill
 	err := c.tx.InReadTx(ctx, func(ctx context.Context) error {
@@ -203,6 +191,18 @@ func (c *Catalog) SkillsForLaunch(ctx context.Context, agentID string) ([]contra
 	return result, nil
 }
 
+func validateSkillUpdate(input contract.SkillUpdate) error {
+	if input.Name != nil {
+		if err := validateSkillName(*input.Name); err != nil {
+			return err
+		}
+	}
+	if input.Files != nil {
+		return validateSkillFiles(*input.Files)
+	}
+	return nil
+}
+
 func (c *Catalog) applySkillUpdate(ctx context.Context, id string, input contract.SkillUpdate) (contract.Skill, error) {
 	current, err := c.repo.GetSkill(ctx, id)
 	if err != nil {
@@ -215,13 +215,12 @@ func (c *Catalog) applySkillUpdate(ctx context.Context, id string, input contrac
 	if err := c.ensureNameAvailable(ctx, id, current.Name, name); err != nil {
 		return contract.Skill{}, err
 	}
-	now := c.clock.Now()
-	updated, err := c.repo.UpdateSkill(ctx, id, name, desc, content, now)
+	updated, err := c.repo.UpdateSkill(ctx, id, name, desc, content, c.clock.Now())
 	if err != nil {
 		return contract.Skill{}, fmt.Errorf("save skill definition: %w", err)
 	}
 	if input.Files != nil {
-		if err := c.replaceSkillFiles(ctx, id, *input.Files, now); err != nil {
+		if err := c.replaceSkillFiles(ctx, id, *input.Files); err != nil {
 			return contract.Skill{}, err
 		}
 	}
@@ -247,7 +246,7 @@ func (c *Catalog) ensureNameAvailable(ctx context.Context, id, before, after str
 	return nil
 }
 
-func (c *Catalog) replaceSkillFiles(ctx context.Context, id string, files []contract.SkillFile, now time.Time) error {
+func (c *Catalog) replaceSkillFiles(ctx context.Context, id string, files []contract.SkillFile) error {
 	rows, err := c.repo.ListSkillFiles(ctx, id)
 	if err != nil {
 		return fmt.Errorf("read existing skill files: %w", err)
@@ -264,11 +263,11 @@ func (c *Catalog) replaceSkillFiles(ctx context.Context, id string, files []cont
 			if err != nil {
 				return fmt.Errorf("assign skill file ID: %w", err)
 			}
-			if err := c.repo.CreateSkillFile(ctx, fileID, id, file.Path, file.Content, now); err != nil {
+			if err := c.repo.CreateSkillFile(ctx, fileID, id, file.Path, file.Content); err != nil {
 				return fmt.Errorf("insert skill file %q: %w", file.Path, err)
 			}
 		} else if row.Content != file.Content {
-			if err := c.repo.UpdateSkillFile(ctx, row.ID, file.Content, now); err != nil {
+			if err := c.repo.UpdateSkillFile(ctx, row.ID, file.Content); err != nil {
 				return fmt.Errorf("update skill file %q: %w", file.Path, err)
 			}
 		}

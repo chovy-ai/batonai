@@ -1,4 +1,4 @@
-// Package storage adapts infra/filestore to manage avatar blob references for agents.
+// Package storage adapts infra/filestore to the agent module's avatar storage port.
 package storage
 
 import (
@@ -9,14 +9,14 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/definition"
 )
 
-// AvatarStore retains and releases agent avatar files through filestore.Service.
+// AvatarStore manages avatar file ownership in filestore for agent definitions.
 type AvatarStore struct {
 	files filestore.Service
 }
 
 var _ definition.AvatarStore = (*AvatarStore)(nil)
 
-// NewAvatarStore constructs an AvatarStore adapter around filestore.Service.
+// NewAvatarStore constructs an AvatarStore backed by filestore.Service.
 func NewAvatarStore(files filestore.Service) *AvatarStore {
 	return &AvatarStore{files: files}
 }

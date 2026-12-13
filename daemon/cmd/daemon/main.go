@@ -17,8 +17,8 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	moddelegation "github.com/chovy-ai/batonai/daemon/internal/modules/delegation"
-	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
 	modmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
@@ -52,10 +52,39 @@ func run() int {
 	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "delegation" {
 		return runDelegationMCP()
 	}
-	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "issue" {
-		return runIssueMCP()
-	}
 	return runDaemon()
+}
+
+func runDelegationMCP() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	err := moddelegation.RunMCP(ctx, moddelegation.MCPConfig{
+		Endpoint:    os.Getenv(convcontract.ToolEnvEndpoint),
+		Fingerprint: os.Getenv(convcontract.ToolEnvCert),
+		SessionID:   os.Getenv(convcontract.ToolEnvSession),
+		Token:       os.Getenv(convcontract.ToolEnvToken),
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
+}
+
+func runMemoryMCP() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	err := modmemory.RunMCP(ctx, modmemory.MCPConfig{
+		Endpoint:    os.Getenv(convcontract.ToolEnvEndpoint),
+		Fingerprint: os.Getenv(convcontract.ToolEnvCert),
+		SessionID:   os.Getenv(convcontract.ToolEnvSession),
+		Token:       os.Getenv(convcontract.ToolEnvToken),
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
 }
 
 func runDaemon() int {
@@ -266,50 +295,4 @@ func writeFatal(reason handshake.Reason, cause error) int {
 		fmt.Fprintf(os.Stderr, "write fatal handshake: %v\n", err)
 	}
 	return reason.ExitCode()
-}
-
-func runMemoryMCP() int {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	cfg := modmemory.MCPConfig{
-		Endpoint:    os.Getenv("BATONAI_ENDPOINT"),
-		Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
-		SessionID:   os.Getenv("BATONAI_MEMORY_SESSION"),
-	}
-	if err := modmemory.RunMemoryMCP(ctx, cfg); err != nil && ctx.Err() == nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	return 0
-}
-
-func runDelegationMCP() int {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	cfg := moddelegation.MCPConfig{
-		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
-		SessionID: os.Getenv("BATONAI_SESSION"), Token: os.Getenv("BATONAI_TOKEN"),
-	}
-	if err := moddelegation.RunDelegationMCP(ctx, cfg); err != nil && ctx.Err() == nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	return 0
-}
-
-func runIssueMCP() int {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	cfg := modissue.MCPConfig{
-		Endpoint:    os.Getenv("BATONAI_ENDPOINT"),
-		Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
-		IssueID:     os.Getenv("BATONAI_ISSUE_ID"),
-		SessionID:   os.Getenv("BATONAI_ISSUE_SESSION"),
-		Token:       os.Getenv("BATONAI_ISSUE_TOKEN"),
-	}
-	if err := modissue.RunIssueMCP(ctx, &cfg); err != nil && ctx.Err() == nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	return 0
 }

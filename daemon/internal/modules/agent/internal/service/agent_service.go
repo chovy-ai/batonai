@@ -1,4 +1,4 @@
-// Package service exposes object-oriented Connect RPC services for the agent module.
+// Package service exposes Connect RPC services for agent definitions and skills.
 package service
 
 import (

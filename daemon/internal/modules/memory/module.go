@@ -1,68 +1,51 @@
-// Package memory self-assembles the local memory stores, attachment/injection, memory_mark MCP,
-// usage tracking, and nightly dreaming module.
+// Package memory self-assembles the per-agent persistent memory module.
 package memory
 
 import (
 	"log/slog"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
+	agentcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
+	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
-	bizdreaming "github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/biz/dreaming"
-	bizstore "github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/biz/store"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/data/fsstore"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/data/runtime"
+	bizmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/biz/memory"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/data/downstream"
+	datamemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/data/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/service"
-	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
-	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/route"
 )
 
-// Deps lists the infrastructure capabilities required to assemble modules/memory.
+// Deps lists the infrastructure and downstream contracts required to assemble the memory module.
 type Deps struct {
-	Paths     home.Paths
-	Runtime   agentrun.Service
-	Jobs      asyncjobqueue.Service
-	Scheduler scheduler.Service
-	Clock     clock.Clock
-	IDs       idgen.Generator
-	Logger    *slog.Logger
+	Store         store.Store
+	Memory        agentmemory.Service
+	Agents        agentcontract.DefinitionService
+	Conversations convcontract.Sessions
+	Logger        *slog.Logger
 }
 
-// Module exposes the memory module's narrow contracts and Connect/Tool routes.
+// Module exposes the memory module's narrow contract and Connect routes.
 type Module struct {
-	Sessions      contract.SessionService
-	Browse        contract.BrowseService
-	Tools         contract.ToolService
+	Memory        contract.MemoryService
 	ConnectRoutes []route.Connect
 	ToolRoutes    []route.Connect
 }
 
-// New assembles modules/memory, registers usage observation, dreaming runtime observer, and daily schedule.
+// New assembles the memory module's data, biz, and service layers and registers its conversation hooks.
 func New(deps *Deps) *Module {
-	fs := fsstore.New(deps.Paths)
-	rtGateway := runtime.NewGateway(deps.Runtime, deps.Logger)
-	storeMgr := bizstore.New(fs, fsstore.GitRemoteResolver{}, rtGateway, deps.Clock, deps.Logger)
-	dreamMgr := bizdreaming.New(fs, rtGateway, rtGateway, deps.Jobs, deps.Clock, deps.IDs, deps.Logger)
-	storeMgr.SetDreamingTrigger(dreamMgr)
+	memStore := datamemory.NewStore(deps.Memory)
+	agentACL := downstream.NewAgentACL(deps.Agents)
+	convACL := downstream.NewConversationACL(deps.Conversations, deps.Store)
 
-	if deps.Runtime != nil {
-		deps.Runtime.Observe(runtime.DreamingOwnerKind, rtGateway)
-		deps.Runtime.ObserveCommitted(runtime.ObserveUsage(storeMgr))
-	}
-	if deps.Scheduler != nil {
-		deps.Scheduler.RegisterDaily("memory-dreaming", dreamMgr.ScheduleHour, dreamMgr.CheckAll)
-	}
+	manager := bizmemory.New(memStore, convACL, agentACL, deps.Logger)
+	convACL.RegisterHooks(manager)
 
-	memSvc := service.NewMemoryService(storeMgr)
-	toolSvc := service.NewMemoryToolService(storeMgr)
+	memSvc := service.NewMemoryService(manager)
+	toolSvc := service.NewMemoryToolService(manager)
 
 	return &Module{
-		Sessions:      storeMgr,
-		Browse:        storeMgr,
-		Tools:         storeMgr,
+		Memory:        manager,
 		ConnectRoutes: []route.Connect{memSvc.Route},
 		ToolRoutes:    []route.Connect{toolSvc.Route},
 	}

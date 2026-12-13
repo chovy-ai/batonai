@@ -5,20 +5,23 @@ import (
 	"encoding/json"
 	"log/slog"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
 )
 
+// MaxEventsPush bounds the JSON of one events push; a larger batch is pushed as its seq range
+// only and the client catches up by cursor.
+const MaxEventsPush = 256 * 1024
+
 type summariesPush struct {
 	Type          string                  `json:"type"`
-	ListSeq       int64                   `json:"list_seq"`
 	Conversations []contract.Conversation `json:"conversations"`
 }
 
 type deletedPush struct {
 	Type           string `json:"type"`
-	ListSeq        int64  `json:"list_seq"`
 	ConversationID string `json:"conversation_id"`
 }
 
@@ -30,57 +33,74 @@ type eventsPush struct {
 	Events         []contract.Event `json:"events,omitempty"`
 }
 
-// Publisher pushes committed conversation changes to stream subscribers.
+// deltaPush is a live item.delta. AfterSeq is the session's last committed seq when the delta
+// arrived; deltas are never stored, so a client that reconnects rereads the item snapshot.
+type deltaPush struct {
+	Type           string              `json:"type"`
+	ConversationID string              `json:"conversation_id"`
+	AfterSeq       int64               `json:"after_seq"`
+	ItemID         string              `json:"item_id"`
+	Field          agentrun.DeltaField `json:"field"`
+	Text           string              `json:"text"`
+}
+
+// Publisher pushes committed session changes. Publish failures (a closed hub) are logged; the
+// change log lets clients catch up.
 type Publisher struct {
-	stream stream.Hub
+	hub    stream.Hub
 	logger *slog.Logger
 }
 
 var _ conversation.Publisher = (*Publisher)(nil)
 
-// NewPublisher constructs a stream-backed conversation Publisher.
+// NewPublisher builds a stream-backed publisher.
 func NewPublisher(hub stream.Hub, logger *slog.Logger) *Publisher {
-	return &Publisher{stream: hub, logger: logger.With("module", "agentconversation")}
+	return &Publisher{hub: hub, logger: logger.With("module", "agentconversation")}
 }
 
-// PublishSummaries emits updated conversation summaries onto the list topic.
-func (p *Publisher) PublishSummaries(ctx context.Context, listSeq int64, conversations []contract.Conversation) {
-	p.publish(ctx, contract.TopicConversations, summariesPush{
-		Type: contract.PushSummaries, ListSeq: listSeq, Conversations: conversations,
-	})
+// Summaries pushes changed main-session summaries on the list topic.
+func (p *Publisher) Summaries(ctx context.Context, conversations []contract.Conversation) {
+	if len(conversations) == 0 {
+		return
+	}
+	p.publish(ctx, contract.TopicConversations, summariesPush{Type: contract.PushSummaries, Conversations: conversations})
 }
 
-// PublishDeleted emits a conversation deletion notice onto the list topic.
-func (p *Publisher) PublishDeleted(ctx context.Context, listSeq int64, conversationID string) {
-	p.publish(ctx, contract.TopicConversations, deletedPush{
-		Type: contract.PushDeleted, ListSeq: listSeq, ConversationID: conversationID,
-	})
+// Deleted pushes the removal of a main session on the list topic.
+func (p *Publisher) Deleted(ctx context.Context, conversationID string) {
+	p.publish(ctx, contract.TopicConversations, deletedPush{Type: contract.PushDeleted, ConversationID: conversationID})
 }
 
-// PublishEvents emits appended events on the conversation topic, falling back to a seq-only wakeup if oversized.
-func (p *Publisher) PublishEvents(ctx context.Context, conversationID string, events []contract.Event) {
+// Events pushes committed events on the session topic; a batch over MaxEventsPush becomes a
+// seq-only push carrying to_seq.
+func (p *Publisher) Events(ctx context.Context, sessionID string, events []contract.Event) {
 	if len(events) == 0 {
 		return
 	}
 	push := eventsPush{
-		Type:           contract.PushEvents,
-		ConversationID: conversationID,
-		FromSeq:        events[0].Seq,
-		ToSeq:          events[len(events)-1].Seq,
-		Events:         events,
+		Type: contract.PushEvents, ConversationID: sessionID,
+		FromSeq: events[0].Seq, ToSeq: events[len(events)-1].Seq, Events: events,
 	}
 	data, err := json.Marshal(push)
 	if err != nil {
-		p.logger.ErrorContext(ctx, "encode conversation events push", "conversation_id", conversationID, "error", err)
+		p.logger.ErrorContext(ctx, "encode conversation events push", "conversation_id", sessionID, "error", err)
 	}
-	if err != nil || len(data) > 256*1024 {
+	if err != nil || len(data) > MaxEventsPush {
 		push.FromSeq, push.Events = 0, nil
 	}
-	p.publish(ctx, "conversation/"+conversationID, push)
+	p.publish(ctx, contract.TopicConversationPrefix+sessionID, push)
+}
+
+// Delta pushes a live, unstored item.delta on the session topic.
+func (p *Publisher) Delta(ctx context.Context, sessionID string, afterSeq int64, delta *agentrun.Delta) {
+	p.publish(ctx, contract.TopicConversationPrefix+sessionID, deltaPush{
+		Type: contract.EventItemDelta, ConversationID: sessionID, AfterSeq: afterSeq,
+		ItemID: delta.ID, Field: delta.Field, Text: delta.Text,
+	})
 }
 
 func (p *Publisher) publish(ctx context.Context, topic string, value any) {
-	if err := p.stream.Publish(topic, value); err != nil {
+	if err := p.hub.Publish(topic, value); err != nil {
 		p.logger.WarnContext(ctx, "publish conversation change", "topic", topic, "error", err)
 	}
 }

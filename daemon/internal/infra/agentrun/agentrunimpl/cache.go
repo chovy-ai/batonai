@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 )
 
@@ -57,7 +57,7 @@ func (c *runtimeCache) entry(kind agentrun.Provider) *kindCache {
 	return e
 }
 
-func (c *runtimeCache) probe(ctx context.Context, kind agentrun.Provider, a adapter.Adapter) (agentrun.Runtime, error) {
+func (c *runtimeCache) probe(ctx context.Context, kind agentrun.Provider, a adapterkit.Adapter) (agentrun.Runtime, error) {
 	e := c.entry(kind)
 	e.fetch.Lock()
 	defer e.fetch.Unlock()
@@ -81,7 +81,7 @@ func (c *runtimeCache) fresh(e *kindCache) bool {
 	return stampOf(e.runtime.Path) == e.stamp
 }
 
-func (c *runtimeCache) models(ctx context.Context, kind agentrun.Provider, a adapter.Adapter, rt agentrun.Runtime) ([]agentrun.Model, error) {
+func (c *runtimeCache) models(ctx context.Context, kind agentrun.Provider, a adapterkit.Adapter, rt agentrun.Runtime) ([]agentrun.Model, error) {
 	e := c.entry(kind)
 	e.fetch.Lock()
 	defer e.fetch.Unlock()

@@ -8,7 +8,7 @@ import {
   type SubagentRowStatus,
 } from './subagent-visuals';
 
-export type SubtaskApprovalScope = 'once' | 'session' | 'parent_session';
+export type SubtaskApprovalScope = 'once' | 'session' | 'root_session';
 
 export interface SubtaskItemView {
   readonly taskId: string;
@@ -16,6 +16,8 @@ export interface SubtaskItemView {
   readonly targetName: string;
   readonly status: string;
   readonly preview: string;
+  readonly depth?: number;
+  readonly runningChildren?: number;
   readonly elapsedLabel?: string;
   readonly updatedAtLabel?: string;
   readonly isOpenInPanel?: boolean;
@@ -78,7 +80,7 @@ export function buildSubtaskApprovalScopes(
     scopes.push(['session', labels.approveSession]);
   }
   if (labels.approveParentSession) {
-    scopes.push(['parent_session', labels.approveParentSession]);
+    scopes.push(['root_session', labels.approveParentSession]);
   }
   return scopes;
 }
@@ -154,7 +156,7 @@ export function dispatchSubtaskDecision(
   }
   if (decision === 'decline') {
     onDeclineTask?.(taskId, interactionId);
-  } else if (scope === 'session' || scope === 'parent_session') {
+  } else if (scope === 'session' || scope === 'root_session') {
     onApproveTask?.(taskId, interactionId, scope);
   } else {
     onApproveTask?.(taskId, interactionId);

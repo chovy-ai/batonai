@@ -9,10 +9,9 @@ import (
 )
 
 type DelegationGrant struct {
-	ParentSessionID string
-	Action          string
-	Pattern         string
-	CreatedAt       int64
+	RootSessionID string
+	Action        string
+	Pattern       string
 }
 
 type DelegationGrantUse struct {
@@ -24,37 +23,24 @@ type DelegationGrantUse struct {
 }
 
 type DelegationQuestion struct {
-	ChildSessionID string
-	InteractionID  string
-	Route          string
-	Reason         string
-	SubmissionID   sql.NullString
-	ParentTurnID   sql.NullString
-	Note           string
-	AnsweredBy     sql.NullString
-	CreatedAt      int64
-	UpdatedAt      int64
+	ChildSessionID  string
+	InteractionID   string
+	Route           string
+	HolderSessionID sql.NullString
+	SubmissionID    sql.NullString
+	ParentTurnID    sql.NullString
+	Note            string
+	AnsweredBy      sql.NullString
 }
 
 type DelegationRound struct {
 	ChildSessionID       string
 	Round                int64
+	Origin               string
 	SubmissionID         string
 	TurnID               sql.NullString
-	Status               string
-	Continued            int64
+	Cancelled            int64
 	ContinueSubmissionID sql.NullString
 	WakeSubmissionID     sql.NullString
-	ReportedAt           sql.NullInt64
-	CreatedAt            int64
-	UpdatedAt            int64
-}
-
-type DelegationTask struct {
-	ChildSessionID  string
-	ParentSessionID string
-	TargetKind      string
-	TargetID        string
-	Title           string
-	CreatedAt       int64
+	Reported             int64
 }

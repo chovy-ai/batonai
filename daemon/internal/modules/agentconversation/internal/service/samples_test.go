@@ -19,9 +19,9 @@ func TestProtocolSamples(t *testing.T) {
 	t.Parallel()
 	at := time.Date(2026, time.November, 21, 10, 0, 0, 0, time.UTC)
 	conversation := contract.Conversation{
-		ID: "c1", ListSeq: 12, Provider: "codex", Title: "Check tests", Cwd: "/repo",
-		Status: "idle", Pinned: true, QueueCount: 1, LastMessagePreview: "Done", CreatedAt: at, UpdatedAt: at, LastTurnSentAt: &at,
-		Completion: &contract.CompletionPosition{TurnID: "t3", Seq: 10}, ReadCompletionSeq: 10,
+		ID: "c1", Version: 11, Provider: "codex", AgentID: "router", Title: "Check tests", Cwd: "/workspace",
+		Status: "idle", Pinned: true, QueueCount: 1, CreatedAt: at, LastTurnSentAt: at,
+		Completion: &contract.CompletionPosition{TurnID: "t3", Seq: 8}, ReadCompletionSeq: 8,
 	}
 	settings := contract.Settings{Model: "fixture", ReasoningEffort: "high", ServiceTier: "default", PermissionMode: "auto"}
 	started := contract.Turn{ID: "t3", Index: 3, Status: "running", StartedAt: at}
@@ -29,15 +29,11 @@ func TestProtocolSamples(t *testing.T) {
 	ended.Status, ended.CompletedAt = "completed", new(at.Add(time.Second))
 	ended.Usage = &contract.Usage{InputTokens: 1200, CachedInputTokens: 800, OutputTokens: 300, ReasoningTokens: 10, CostUSD: 0.01}
 	user := contract.Message{
-		ID: "m1", TurnID: "t3", Role: "user", SubmissionID: "s1", Text: "Check tests",
+		ID: "m1", TurnID: "t3", Seq: 1, SubmissionID: "s1", Text: "Check tests",
 		Files: []contract.FileRef{{ID: "f1", Name: "code.png", MimeType: "image/png", Size: 48213}},
 		Paths: []contract.PathRef{{Path: "/repo/tests", Kind: "directory"}}, CreatedAt: at,
 	}
-	assistant := contract.Message{
-		ID: "m2", TurnID: "t3", Role: "assistant", Text: "Done",
-		Files: []contract.FileRef{}, Paths: []contract.PathRef{}, CreatedAt: at,
-	}
-	request := json.RawMessage(`{"tool":"Bash","command":"go test ./...","cwd":"/repo","paths":[],"reason":"","input":{"keep_this_key":true}}`)
+	request := json.RawMessage(`{"tool":"Bash","command":"go test ./...","cwd":"/workspace","paths":[],"reason":"","input":{"keep_this_key":true}}`)
 	question := json.RawMessage(`{"questions":[{"id":"q_key","header":"Scope","text":"Which packages?","options":[{"label":"All","description":""}],"multi_select":false,"allow_other":true,"secret":false}]}`)
 	answer := json.RawMessage(`{"scope":"once","answers":{"q_key":["All"]},"msg":""}`)
 	pending := contract.Interaction{ID: "q1", TurnID: "t3", ItemID: "i3", Kind: "approval", Status: "pending", CreatedAt: at, Request: request}
@@ -50,7 +46,19 @@ func TestProtocolSamples(t *testing.T) {
 		Item: json.RawMessage(`{"text":"Check more tests","files":[],"paths":[],"reasoning_effort":null}`),
 	}
 	q := contract.Queue{Revision: 7, Paused: true, Reason: &contract.Reason{Code: 202021, Msg: "Previous turn failed"}, SubmissionIDs: []string{"s4"}}
-	fixtures := protocolFixtures(t, &sampleResources{conversation, settings, started, ended, user, assistant, pending, resolved, sub, q})
+	items := []contract.SessionItem{
+		{
+			ItemID: "i3", Seq: 3, TurnID: "t3", Kind: contract.ItemCommand, Status: contract.ItemCompleted,
+			Payload:   json.RawMessage(`{"item_id":"i3","kind":"command","status":"completed","command":"go test ./...","output":"ok","result":{"keep_result_key":42}}`),
+			UpdatedAt: at,
+		},
+		{
+			ItemID: "i4", Seq: 7, TurnID: "t3", Kind: contract.ItemAssistantText, Status: contract.ItemCompleted,
+			Payload:   json.RawMessage(`{"item_id":"i4","kind":"assistant_text","status":"completed","text":"Done"}`),
+			UpdatedAt: at,
+		},
+	}
+	fixtures := protocolFixtures(t, &sampleResources{conversation, settings, started, ended, user, items, pending, resolved, sub, q})
 	for name, value := range fixtures {
 		checkSample(t, name, value)
 	}
@@ -60,7 +68,8 @@ type sampleResources struct {
 	conversation      contract.Conversation
 	settings          contract.Settings
 	started, ended    contract.Turn
-	user, assistant   contract.Message
+	user              contract.Message
+	items             []contract.SessionItem
 	pending, resolved contract.Interaction
 	submission        contract.Submission
 	queue             contract.Queue
@@ -69,16 +78,9 @@ type sampleResources struct {
 func protocolFixtures(t *testing.T, sample *sampleResources) map[string]any {
 	t.Helper()
 	events := sampleEvents(t, sample)
-	final := make([]contract.Event, 0, len(events))
-	for i := range events {
-		ev := &events[i]
-		if ev.Final && ev.TurnID != "" {
-			final = append(final, *ev)
-		}
-	}
 	content := contract.TurnContent{
-		Turn: sample.ended, Messages: []contract.Message{sample.user, sample.assistant},
-		Events: final, Interactions: []contract.Interaction{sample.pending, sample.resolved},
+		Turn: sample.ended, Messages: []contract.Message{sample.user},
+		Items: sample.items, Interactions: []contract.Interaction{sample.pending, sample.resolved},
 	}
 	seq := int64(len(events))
 	resource := contract.Snapshot{
@@ -86,64 +88,67 @@ func protocolFixtures(t *testing.T, sample *sampleResources) map[string]any {
 		Turns: contract.TurnPage{Turns: []contract.TurnContent{content}, HasOlderTurns: true},
 		Queue: contract.QueueContent{Queue: sample.queue, Submissions: []contract.Submission{sample.submission}},
 	}
-	fixtures := map[string]any{
-		"conversation-summaries":       map[string]any{"type": contract.PushSummaries, "list_seq": 12, "conversations": []contract.Conversation{sample.conversation}},
-		"conversation-deleted":         map[string]any{"type": contract.PushDeleted, "list_seq": 13, "conversation_id": "c1"},
+	snap, err := snapshot(&resource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tc, err := turnContent(&content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{
+		"conversation-summaries":       map[string]any{"type": contract.PushSummaries, "conversations": []contract.Conversation{sample.conversation}},
+		"conversation-deleted":         map[string]any{"type": contract.PushDeleted, "conversation_id": "c1"},
 		"conversation-events":          map[string]any{"type": contract.PushEvents, "conversation_id": "c1", "from_seq": 1, "to_seq": seq, "events": events},
 		"conversation-events-overflow": map[string]any{"type": contract.PushEvents, "conversation_id": "c1", "to_seq": seq},
 		"request-approval":             sample.pending.Request,
 		"request-question":             sample.resolved.Request,
 		"answer":                       sample.resolved.Answer,
-		"get-conversation-response":    &v1.GetConversationResponse{Msg: "ok", Data: snapshot(&resource)},
-		"list-turns-response":          &v1.ListTurnsResponse{Msg: "ok", Data: &v1.ListTurnsData{Turns: []*v1.TurnContent{turnContent(&content)}, HasOlderTurns: true}},
+		"get-conversation-response":    &v1.GetConversationResponse{Msg: "ok", Data: snap},
+		"list-turns-response":          &v1.ListTurnsResponse{Msg: "ok", Data: &v1.ListTurnsData{Turns: []*v1.TurnContent{tc}, HasOlderTurns: true}},
 		"list-events-response":         &v1.ListEventsResponse{Msg: "ok", Data: &v1.ListEventsData{Events: mapSlice(events, event), LastSeq: seq}},
 		"list-conversations-response": &v1.ListConversationsResponse{Msg: "ok", Data: &v1.ListConversationsData{
-			ListSeq: 12, Conversations: []*v1.Conversation{summary(&sample.conversation)},
-			Projects: []*v1.FolderProject{folderProject(&contract.FolderProject{ID: "unassigned", Path: "/workspace", Default: true})},
+			Conversations: []*v1.Conversation{summary(&sample.conversation)},
+			ProviderPermissions: []*v1.ProviderPermission{
+				{Provider: string(contract.ProviderCodex), PermissionMode: string(contract.PermissionModeAuto)},
+			},
 		}},
 	}
-	return fixtures
 }
 
 func sampleEvents(t *testing.T, sample *sampleResources) []contract.Event {
 	t.Helper()
 	var events []contract.Event
-	var turnSeq int64
 	for _, row := range []struct {
 		typ, turnID, itemID string
-		final               bool
+		firstSeq            int64
 		payload             any
 	}{
-		{"message.created", "t3", "", true, sample.user},
-		{"turn.started", "t3", "", false, sample.started},
-		{"item.started", "t3", "i3", false, json.RawMessage(`{"item_id":"i3","kind":"command","status":"in_progress","command":"go test ./...","input":{"keep_this_key":42}}`)},
-		{"item.delta", "t3", "i3", false, json.RawMessage(`{"field":"output","text":"ok"}`)},
-		{"item.updated", "t3", "i3", false, json.RawMessage(`{"elapsed_ms":1200}`)},
-		{"interaction.requested", "t3", "", true, &sample.pending},
-		{"interaction.resolved", "t3", "", true, &sample.resolved},
-		{"item.completed", "t3", "i3", true, json.RawMessage(`{"item_id":"i3","kind":"command","status":"completed","command":"go test ./...","output":"ok","result":{"keep_result_key":42}}`)},
-		{"message.created", "t3", "", true, sample.assistant},
-		{"turn.completed", "t3", "", true, sample.ended},
-		{"queue.updated", "", "", true, sample.queue},
-		{"submission.updated", "", "", true, sample.submission},
-		{"conversation.updated", "", "", true, map[string]any{"settings": sample.settings}},
+		{contract.EventMessageCreated, "t3", "", 0, sample.user},
+		{contract.EventTurnStarted, "t3", "", 0, sample.started},
+		{contract.EventItemStarted, "t3", "i3", 3, json.RawMessage(`{"item_id":"i3","kind":"command","status":"in_progress","command":"go test ./...","input":{"keep_this_key":42}}`)},
+		{contract.EventInteractionRequested, "t3", "", 0, &sample.pending},
+		{contract.EventInteractionResolved, "t3", "", 0, &sample.resolved},
+		{contract.EventItemCompleted, "t3", "i3", 3, json.RawMessage(`{"item_id":"i3","kind":"command","status":"completed","command":"go test ./...","output":"ok","result":{"keep_result_key":42}}`)},
+		{contract.EventItemCompleted, "t3", "i4", 7, json.RawMessage(`{"item_id":"i4","kind":"assistant_text","status":"completed","text":"Done"}`)},
+		{contract.EventTurnCompleted, "t3", "", 0, sample.ended},
+		{contract.EventQueueUpdated, "", "", 0, sample.queue},
+		{contract.EventSubmissionUpdated, "", "", 0, sample.submission},
+		{contract.EventConversationUpdated, "", "", 0, map[string]any{"settings": sample.settings}},
 	} {
 		payload, err := json.Marshal(row.payload)
 		if err != nil {
 			t.Fatal(err)
 		}
-		ev := contract.Event{
-			Seq: int64(len(events) + 1), TurnID: row.turnID, ItemID: row.itemID, Type: row.typ,
-			Final: row.final, CreatedAt: sample.started.StartedAt, Payload: payload,
-		}
-		if row.turnID != "" {
-			turnSeq++
-			ev.TurnSeq = turnSeq
-		}
-		if row.itemID != "" {
-			ev.FirstSeq, ev.FirstAt = 3, &sample.started.StartedAt
-		}
-		events = append(events, ev)
+		events = append(events, contract.Event{
+			Seq:       int64(len(events) + 1),
+			TurnID:    row.turnID,
+			ItemID:    row.itemID,
+			Type:      row.typ,
+			CreatedAt: sample.started.StartedAt,
+			FirstSeq:  row.firstSeq,
+			Payload:   payload,
+		})
 	}
 	return events
 }

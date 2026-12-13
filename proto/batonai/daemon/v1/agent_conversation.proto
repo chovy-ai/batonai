@@ -10,30 +10,21 @@ option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;da
 
 service AgentConversationService {
   rpc ListConversations(ListConversationsRequest) returns (ListConversationsResponse);
-  rpc AddFolderProject(AddFolderProjectRequest) returns (AddFolderProjectResponse);
+  rpc SearchConversations(SearchConversationsRequest) returns (SearchConversationsResponse);
   rpc GetConversation(GetConversationRequest) returns (GetConversationResponse);
   rpc ListTurns(ListTurnsRequest) returns (ListTurnsResponse);
   rpc GetTurnNavigation(GetTurnNavigationRequest) returns (GetTurnNavigationResponse);
-  rpc ListWorkspaceDirectory(ListWorkspaceDirectoryRequest) returns (ListWorkspaceDirectoryResponse);
-  rpc ReadWorkspaceFile(ReadWorkspaceFileRequest) returns (ReadWorkspaceFileResponse);
-  rpc LocateWorkspaceResource(LocateWorkspaceResourceRequest) returns (LocateWorkspaceResourceResponse);
-  rpc GrantWorkspacePreview(GrantWorkspacePreviewRequest) returns (GrantWorkspacePreviewResponse);
   rpc ListResources(ListResourcesRequest) returns (ListResourcesResponse);
   rpc ReadUsage(ReadUsageRequest) returns (ReadUsageResponse);
   rpc ReadChange(ReadChangeRequest) returns (ReadChangeResponse);
   rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
   rpc GetQueue(GetQueueRequest) returns (GetQueueResponse);
   rpc CreateConversation(CreateConversationRequest) returns (CreateConversationResponse);
-  rpc CreateSideConversation(CreateSideConversationRequest) returns (CreateSideConversationResponse);
-  rpc ForkConversation(ForkConversationRequest) returns (ForkConversationResponse);
   rpc CompactConversation(CompactConversationRequest) returns (CompactConversationResponse);
-  rpc ListNativeHistory(ListNativeHistoryRequest) returns (ListNativeHistoryResponse);
-  rpc ImportNativeHistory(ImportNativeHistoryRequest) returns (ImportNativeHistoryResponse);
   rpc UpdateConversation(UpdateConversationRequest) returns (UpdateConversationResponse);
   rpc MarkCompletionRead(MarkCompletionReadRequest) returns (MarkCompletionReadResponse);
   rpc UpdateSettings(UpdateSettingsRequest) returns (UpdateSettingsResponse);
   rpc SaveProviderPermission(SaveProviderPermissionRequest) returns (SaveProviderPermissionResponse);
-  rpc SetDirectory(SetDirectoryRequest) returns (SetDirectoryResponse);
   rpc DeleteConversation(DeleteConversationRequest) returns (DeleteConversationResponse);
   rpc Submit(SubmitRequest) returns (SubmitResponse);
   rpc Steer(SteerRequest) returns (SteerResponse);
@@ -44,7 +35,11 @@ service AgentConversationService {
 }
 
 message ListConversationsRequest {
-  int64 after_list_seq = 1;
+  reserved 1;
+  reserved "after_list_seq";
+  string segment = 2;
+  string cursor = 3;
+  int32 limit = 4;
 }
 
 message ListConversationsResponse {
@@ -55,10 +50,29 @@ message ListConversationsResponse {
 }
 
 message ListConversationsData {
-  int64 list_seq = 1;
+  reserved 1, 3;
+  reserved "list_seq", "projects";
   repeated Conversation conversations = 2;
-  repeated FolderProject projects = 3;
   repeated ProviderPermission provider_permissions = 4;
+  string next_cursor = 5;
+}
+
+message SearchConversationsRequest {
+  string query = 1;
+  string cursor = 2;
+  int32 limit = 3;
+}
+
+message SearchConversationsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SearchConversationsData data = 4;
+}
+
+message SearchConversationsData {
+  repeated Conversation conversations = 1;
+  string next_cursor = 2;
 }
 
 message ProviderPermission {
@@ -77,29 +91,6 @@ message SaveProviderPermissionResponse {
   string msg = 2;
   string trace_id = 3;
   google.protobuf.Empty data = 4;
-}
-
-message FolderProject {
-  string project_id = 1;
-  string path = 2;
-  string title = 3;
-  bool default_project = 4;
-  string icon_data_url = 5;
-}
-
-message AddFolderProjectRequest {
-  string path = 1;
-}
-
-message AddFolderProjectResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  AddFolderProjectData data = 4;
-}
-
-message AddFolderProjectData {
-  FolderProject project = 1;
 }
 
 message GetConversationRequest {
@@ -131,6 +122,7 @@ message ConversationResource {
   string turn_id = 2;
   FileRef file = 3;
   ChangeRevision change = 4;
+  string item_id = 5;
 }
 
 message ReadUsageRequest {
@@ -180,8 +172,10 @@ message ChangeRevision {
 
 message ReadChangeRequest {
   string conversation_id = 1;
-  int64 seq = 2;
+  reserved 2;
+  reserved "seq";
   int32 index = 3;
+  string item_id = 4;
 }
 
 message ReadChangeResponse {
@@ -264,92 +258,6 @@ message TurnNavigationEntry {
   string preview = 3;
 }
 
-message ListWorkspaceDirectoryRequest {
-  string conversation_id = 1;
-  // A slash-separated path relative to the conversation's working directory.
-  string path = 2;
-  string grant_id = 3;
-}
-
-message ListWorkspaceDirectoryResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  ListWorkspaceDirectoryData data = 4;
-}
-
-message ListWorkspaceDirectoryData {
-  string path = 1;
-  repeated WorkspaceEntry entries = 2;
-  bool truncated = 3;
-}
-
-message WorkspaceEntry {
-  string name = 1;
-  string path = 2;
-  string kind = 3;
-}
-
-message ReadWorkspaceFileRequest {
-  string conversation_id = 1;
-  string path = 2;
-  string grant_id = 3;
-}
-
-message LocateWorkspaceResourceRequest {
-  string conversation_id = 1;
-  string path = 2;
-  string kind = 3;
-  repeated string hints = 4;
-  bool incomplete = 5;
-}
-
-message LocateWorkspaceResourceResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  LocateWorkspaceResourceData data = 4;
-}
-
-message LocateWorkspaceResourceData {
-  GrantWorkspacePreviewData location = 1;
-  string problem = 2;
-}
-
-message GrantWorkspacePreviewRequest {
-  string conversation_id = 1;
-  string path = 2;
-  string kind = 3;
-}
-
-message GrantWorkspacePreviewResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  GrantWorkspacePreviewData data = 4;
-}
-
-message GrantWorkspacePreviewData {
-  string grant_id = 1;
-  string root = 2;
-  string path = 3;
-  string kind = 4;
-}
-
-message ReadWorkspaceFileResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  ReadWorkspaceFileData data = 4;
-}
-
-message ReadWorkspaceFileData {
-  string path = 1;
-  string mime_type = 2;
-  bytes content = 3;
-  bool truncated = 4;
-}
-
 message ListEventsRequest {
   string conversation_id = 1;
   int64 after_seq = 2;
@@ -366,6 +274,7 @@ message ListEventsResponse {
 message ListEventsData {
   repeated ConversationEvent events = 1;
   int64 last_seq = 2;
+  bool expired = 3;
 }
 
 message GetQueueRequest {
@@ -386,9 +295,11 @@ message GetQueueData {
 
 message CreateConversationRequest {
   string provider = 1;
-  string cwd = 2;
+  reserved 2;
+  reserved "cwd";
   SettingsPatch settings = 3;
   string client_request_id = 4;
+  optional string item = 5;
 }
 
 message CreateConversationResponse {
@@ -400,47 +311,9 @@ message CreateConversationResponse {
 
 message CreateConversationData {
   Conversation conversation = 1;
-}
-
-message CreateSideConversationRequest {
-  string source_conversation_id = 1;
-  string source_turn_id = 2;
-  string quote = 3;
-  string client_request_id = 4;
-  SideQueueTransfer queue_transfer = 5;
-}
-
-message SideQueueTransfer {
-  string submission_id = 1;
-  int64 queue_revision = 2;
-}
-
-message CreateSideConversationResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  CreateSideConversationData data = 4;
-}
-
-message CreateSideConversationData {
-  Conversation conversation = 1;
-}
-
-message ForkConversationRequest {
-  string source_conversation_id = 1;
-  string source_turn_id = 2;
-  string client_request_id = 3;
-}
-
-message ForkConversationResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  ForkConversationData data = 4;
-}
-
-message ForkConversationData {
-  Conversation conversation = 1;
+  Submission submission = 2;
+  Queue queue = 3;
+  Turn turn = 4;
 }
 
 message CompactConversationRequest {
@@ -457,57 +330,6 @@ message CompactConversationResponse {
 
 message CompactConversationData {
   string turn_id = 1;
-}
-
-message ListNativeHistoryRequest {
-  string provider = 1;
-  string cursor = 2;
-}
-
-message ListNativeHistoryResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  ListNativeHistoryData data = 4;
-}
-
-message ListNativeHistoryData {
-  repeated NativeHistoryCandidate candidates = 1;
-  string next_cursor = 2;
-}
-
-message NativeHistoryCandidate {
-  string source_id = 1;
-  string provider = 2;
-  string title = 3;
-  string cwd = 4;
-  google.protobuf.Timestamp created_at = 5;
-  google.protobuf.Timestamp updated_at = 6;
-  string imported_id = 7;
-}
-
-message ImportNativeHistoryRequest {
-  string provider = 1;
-  repeated string source_ids = 2;
-  string project_id = 3;
-}
-
-message ImportNativeHistoryResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  ImportNativeHistoryData data = 4;
-}
-
-message ImportNativeHistoryData {
-  repeated ImportOutcome outcomes = 1;
-}
-
-message ImportOutcome {
-  string source_id = 1;
-  string conversation_id = 2;
-  string status = 3;
-  string message = 4;
 }
 
 message UpdateConversationRequest {
@@ -542,18 +364,6 @@ message UpdateSettingsRequest {
 }
 
 message UpdateSettingsResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  google.protobuf.Empty data = 4;
-}
-
-message SetDirectoryRequest {
-  string conversation_id = 1;
-  string cwd = 2;
-}
-
-message SetDirectoryResponse {
   int32 code = 1;
   string msg = 2;
   string trace_id = 3;
@@ -669,7 +479,8 @@ message UpdateQueueData {
 
 message Conversation {
   string conversation_id = 1;
-  int64 list_seq = 2;
+  reserved 2, 10, 12, 17, 18, 19, 21, 22;
+  reserved "list_seq", "last_message_preview", "updated_at", "side", "fork", "project_id", "parent_conversation_id", "running_delegations";
   string provider = 3;
   string title = 4;
   string cwd = 5;
@@ -677,32 +488,16 @@ message Conversation {
   bool archived = 7;
   int32 queue_count = 8;
   int32 pending_interaction_count = 9;
-  string last_message_preview = 10;
   google.protobuf.Timestamp created_at = 11;
-  google.protobuf.Timestamp updated_at = 12;
   bool pinned = 13;
   google.protobuf.Timestamp last_turn_sent_at = 14;
   CompletionPosition completion = 15;
   int64 read_completion_seq = 16;
-  SideLineage side = 17;
-  ForkLineage fork = 18;
-  string project_id = 19;
   int32 background_tasks = 20;
-  reserved 21, 22;
-  reserved "parent_conversation_id", "running_delegations";
   // Runtime parent session, including parents owned by the agent module.
   string parent_session_id = 23;
-}
-
-message ForkLineage {
-  string source_conversation_id = 1;
-  string source_turn_id = 2;
-}
-
-message SideLineage {
-  string source_conversation_id = 1;
-  string source_turn_id = 2;
-  string quote = 3;
+  int64 version = 24;
+  string agent_id = 25;
 }
 
 message CompletionPosition {
@@ -750,14 +545,17 @@ message Turn {
 message TurnContent {
   Turn turn = 1;
   repeated Message messages = 2;
-  repeated ConversationEvent events = 3;
+  reserved 3;
+  reserved "events";
   repeated Interaction interactions = 4;
+  repeated string items = 5;
 }
 
 message Message {
   string message_id = 1;
   string turn_id = 2;
-  string role = 3;
+  reserved 3;
+  reserved "role";
   string submission_id = 4;
   string text = 5;
   repeated FileRef files = 6;
@@ -766,6 +564,7 @@ message Message {
   google.protobuf.Timestamp created_at = 9;
   // Empty for user input; "delegation" for the message that wakes a parent after its delegation.
   string kind = 10;
+  int64 seq = 11;
 }
 
 message PathRef {
@@ -776,13 +575,12 @@ message PathRef {
 message ConversationEvent {
   int64 seq = 1;
   string turn_id = 2;
-  int64 turn_seq = 3;
+  reserved 3, 6, 9;
+  reserved "turn_seq", "final", "first_at";
   string item_id = 4;
   string type = 5;
-  bool final = 6;
   google.protobuf.Timestamp created_at = 7;
   int64 first_seq = 8;
-  google.protobuf.Timestamp first_at = 9;
   string payload = 10;
 }
 
@@ -802,7 +600,8 @@ message Interaction {
 message Submission {
   string submission_id = 1;
   string status = 2;
-  string message_id = 3;
+  reserved 3;
+  reserved "message_id";
   string item = 4;
   google.protobuf.Timestamp created_at = 5;
   string client_request_id = 6;

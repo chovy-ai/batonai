@@ -205,8 +205,65 @@ func checkInfraDirLayout(infraDir string) []Violation {
 		if readErr != nil {
 			continue
 		}
+		if capName == infraProviderGroup {
+			violations = append(violations, checkInfraProviderGroup(capPath, capRel, children)...)
+			continue
+		}
 		for _, child := range children {
 			violations = append(violations, checkInfraChild(capPath, capName, capRel, child)...)
+		}
+	}
+	return violations
+}
+
+// infraProviderGroup is the one infra directory that groups capabilities instead of being one:
+// infra/providers/<provider>/ holds one package per coding-agent provider. Each implements the
+// adapter interface of infra/agentrun and is registered only by the composition root.
+const infraProviderGroup = "providers"
+
+// infraKitDir names the helper package a capability may keep beside its contract, or "" when it
+// has none. infra/agentrun/adapterkit holds what the provider packages share.
+func infraKitDir(capName string) string {
+	if capName == "agentrun" {
+		return "adapterkit"
+	}
+	return ""
+}
+
+func checkInfraProviderGroup(groupPath, groupRel string, providers []os.DirEntry) []Violation {
+	var violations []Violation
+	for _, provider := range providers {
+		name := provider.Name()
+		if strings.HasPrefix(name, ".") {
+			continue
+		}
+		rel := groupRel + "/" + name
+		if !provider.IsDir() {
+			violations = append(violations, formatViolation(
+				"GO-DIR-01",
+				rel,
+				1,
+				rel+" is a file in the provider group.",
+				"Put each provider in its own package under infra/providers/<provider>/.",
+				"§9.3.13",
+			))
+			continue
+		}
+		files, err := os.ReadDir(filepath.Join(groupPath, name))
+		if err != nil {
+			continue
+		}
+		for _, f := range files {
+			if f.IsDir() && !strings.HasPrefix(f.Name(), ".") {
+				violations = append(violations, formatViolation(
+					"GO-DIR-01",
+					rel+"/"+f.Name(),
+					1,
+					fmt.Sprintf("%s/%s is a subdirectory of a provider package.", rel, f.Name()),
+					"Keep each provider a single package; put shared helpers in infra/agentrun/adapterkit.",
+					"§9.3.13",
+				))
+			}
 		}
 	}
 	return violations
@@ -218,7 +275,7 @@ func checkInfraChild(capPath, capName, capRel string, child os.DirEntry) []Viola
 		return nil
 	}
 	if child.IsDir() {
-		if name == capName+"impl" || (capName == "store" && name == "migrations") {
+		if name == capName+"impl" || (capName == "store" && name == "migrations") || name == infraKitDir(capName) {
 			return nil
 		}
 		if name == capName+"test" {

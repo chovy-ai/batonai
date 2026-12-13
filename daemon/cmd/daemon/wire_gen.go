@@ -11,17 +11,16 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext/sessioncontextimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
@@ -48,33 +47,28 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		return nil, nil, err
 	}
 	agentrunimplManager := agentrunimpl.NewManager(cfg, adapters, clock, generator, logger)
-	httpserverimplServer := httpserverimpl.New(cfg, logger)
 	service := asyncjobqueueimpl.New(logger)
-	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
-	sessions := agentrunimpl.NewSessions(cfg, store, clock, generator, agentrunimplManager, service, filestoreimplService, manager, logger)
-	schedulerimplService := schedulerimpl.New(clock, logger)
-	module := provideMemoryModule(paths, sessions, service, schedulerimplService, clock, generator, logger)
 	credentialimplService := credentialimpl.New(paths)
-	agentconversationModule := provideAgentConversationModule(store, clock, generator, sessions, module, hub, logger, paths, credentialimplService, httpserverimplServer, executable)
-	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, sessions, module, credentialimplService, httpserverimplServer, paths, hub, logger, executable)
-	worktreeimplService := worktreeimpl.New(manager, paths)
-	issueModule := provideIssueModule(store, clock, generator, filestoreimplService, sessions, credentialimplService, httpserverimplServer, worktreeimplService, service, paths, hub, logger, executable, agentModule, module)
-	imimplAdapters := provideIMAdapters(clock, logger)
-	imimplManager := imimpl.New(imimplAdapters, clock, logger)
-	imModule := provideIMModule(store, clock, generator, credentialimplService, imimplManager, service, filestoreimplService, hub, agentModule, logger)
-	sessioncontextimplService := sessioncontextimpl.New(sessions, store, logger)
-	delegationModule := provideDelegationModule(store, clock, sessions, sessioncontextimplService, agentconversationModule, agentModule, credentialimplService, service, hub, logger)
-	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, agentconversationModule, agentModule, issueModule, imModule, imimplManager, schedulerimplService, credentialimplService, delegationModule)
+	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
+	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
+	schedulerimplService := schedulerimpl.New(clock, logger)
+	httpserverimplServer := httpserverimpl.New(cfg, logger)
+	module := provideAgentConversationModule(store, clock, generator, agentrunimplManager, adapters, filestoreimplService, hub, service, schedulerimplService, credentialimplService, httpserverimplServer, executable, paths, cfg, logger)
+	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, agentrunimplManager, paths, module, logger)
+	providerModule := provideProviderModule(agentrunimplManager)
+	delegationModule := provideDelegationModule(store, clock, generator, paths, module, agentModule, providerModule, service, hub, logger)
+	v := provideUnits(store, manager, hub, agentrunimplManager, service, credentialimplService, agentmemoryimplService, module, delegationModule, httpserverimplServer, schedulerimplService)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	ticketimplService := ticketimpl.New(clock, logger)
 	handler := system.New(ticketimplService, logger)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, ticketimplService, hub, requester, logger, tracer)
-	providerModule := provideProviderModule(sessions)
 	githubimplService := githubimpl.New(manager, clock, generator, logger)
+	worktreeimplService := worktreeimpl.New(manager, paths)
 	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
+	memoryModule := provideMemoryModule(store, agentmemoryimplService, agentModule, module, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerModule, module, agentModule, issueModule, githubModule, agentconversationModule, fileModule, imModule, delegationModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, githubModule, module, agentModule, memoryModule, delegationModule, fileModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {

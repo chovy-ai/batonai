@@ -8,54 +8,157 @@ import (
 	"database/sql"
 )
 
-type Conversation struct {
-	ID                 string
-	SessionID          string
-	Kind               string
-	Title              string
-	Pinned             int64
-	Archived           int64
-	QueueCount         int64
-	ListSeq            int64
-	LastMessagePreview string
-	CreatedAt          int64
-	UpdatedAt          int64
-	LastTurnSentAt     sql.NullInt64
-	CompletedTurnID    sql.NullString
-	CompletionSeq      int64
-	ReadCompletionSeq  int64
-	SideSourceID       sql.NullString
-	SideSourceTurnID   sql.NullString
-	SideQuote          sql.NullString
-	SideContext        sql.NullString
-	ForkSourceID       sql.NullString
-	ForkSourceTurnID   sql.NullString
-	ProjectID          sql.NullString
-	TitleState         string
-}
-
-type ConversationCreationReceipt struct {
-	ClientRequestID    string
-	ConversationID     string
-	RequestFingerprint string
-}
-
-type ConversationProject struct {
-	ID        string
-	Path      string
-	Title     string
-	CreatedAt int64
-}
-
 type ConversationProviderPermission struct {
 	Provider       string
 	PermissionMode string
 }
 
-type WorkspacePreviewGrant struct {
-	GrantID        string
-	ConversationID string
-	RootPath       string
-	RootIdentity   string
-	FileName       string
+type Event struct {
+	SessionID string
+	Seq       int64
+	TurnID    sql.NullString
+	ItemID    sql.NullString
+	Type      string
+	Payload   string
+	CreatedAt int64
+}
+
+type Interaction struct {
+	ID         string
+	SessionID  string
+	TurnID     string
+	ItemID     sql.NullString
+	Kind       string
+	Payload    string
+	Status     string
+	Detached   int64
+	Answer     sql.NullString
+	CreatedAt  int64
+	ResolvedAt sql.NullInt64
+}
+
+type Message struct {
+	ID           string
+	SessionID    string
+	TurnID       string
+	Kind         string
+	Text         string
+	Paths        string
+	Steered      int64
+	SubmissionID sql.NullString
+	Seq          int64
+	CreatedAt    int64
+}
+
+type MessageFile struct {
+	MessageID string
+	FileID    string
+	Name      string
+	Position  int64
+}
+
+type NativeSession struct {
+	ID        string
+	SessionID string
+	Provider  string
+	Home      sql.NullString
+	NativeRef sql.NullString
+	Status    string
+	Reason    string
+	CreatedAt int64
+}
+
+type Session struct {
+	ID                    string
+	ParentSessionID       sql.NullString
+	RootSessionID         sql.NullString
+	ParentItemID          sql.NullString
+	AgentID               sql.NullString
+	Provider              string
+	Cwd                   string
+	Model                 sql.NullString
+	ReasoningEffort       sql.NullString
+	ServiceTier           sql.NullString
+	PermissionMode        string
+	ActiveNativeSessionID sql.NullString
+	LastSeq               int64
+	Title                 string
+	TitleState            string
+	Pinned                int64
+	Archived              int64
+	LastTurnSentAt        int64
+	CompletionSeq         int64
+	ReadCompletionSeq     int64
+	ClientRequestID       sql.NullString
+	RequestFingerprint    sql.NullString
+	CreatedAt             int64
+}
+
+type SessionBackgroundTask struct {
+	SessionID   string
+	TaskRef     string
+	TurnID      string
+	ItemID      string
+	Description string
+	Summary     string
+	Status      string
+}
+
+type SessionItem struct {
+	SessionID string
+	ItemID    string
+	TurnID    string
+	Seq       int64
+	Kind      string
+	Status    string
+	Payload   string
+	UpdatedAt int64
+}
+
+type SessionQueue struct {
+	SessionID      string
+	Revision       int64
+	Paused         int64
+	ErrorCode      sql.NullInt64
+	ErrorMsg       sql.NullString
+	PriorityTarget sql.NullString
+	PriorityTurn   sql.NullString
+	PriorityReady  int64
+	PriorityResume int64
+}
+
+type SessionSubmission struct {
+	ID                 string
+	SessionID          string
+	Position           int64
+	Item               string
+	Context            string
+	System             int64
+	Status             string
+	ClientRequestID    sql.NullString
+	RequestFingerprint sql.NullString
+	CreatedAt          int64
+}
+
+type Turn struct {
+	ID                   string
+	SessionID            string
+	Seq                  int64
+	NativeSessionID      sql.NullString
+	Status               string
+	ErrorCode            sql.NullInt64
+	ErrorMsg             sql.NullString
+	InterruptRequestedAt sql.NullInt64
+	InterruptCode        sql.NullInt64
+	InputTokens          sql.NullInt64
+	CachedInputTokens    sql.NullInt64
+	OutputTokens         sql.NullInt64
+	ReasoningTokens      sql.NullInt64
+	CostUsd              sql.NullFloat64
+	ContextTokens        sql.NullInt64
+	ContextLimit         sql.NullInt64
+	ContextModel         sql.NullString
+	ClientRequestID      sql.NullString
+	StartedAt            int64
+	EndedAt              sql.NullInt64
 }

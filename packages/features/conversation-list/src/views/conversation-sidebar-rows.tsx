@@ -102,11 +102,6 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
       void navigator.clipboard.writeText(id);
     }
   });
-  const handleFork = usePersistCallback((id: string) => {
-    void list.fork(id).then((forked) => {
-      onSelectConversation(forked.conversationId);
-    });
-  });
 
   return (
     <>
@@ -167,7 +162,6 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
             onCopyPath={item.cwd ? handleCopyPath : undefined}
             onOpenInEditor={item.cwd ? handleOpenInEditor : undefined}
             onCopyId={handleCopyId}
-            onFork={handleFork}
             onRemove={onRequestDelete}
           />
         );

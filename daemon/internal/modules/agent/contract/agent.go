@@ -1,4 +1,11 @@
-// Package contract defines user-created agents, skills, memory entries and managed sessions.
+// Package contract owns user-created agent definitions, the built-in router assistant, skills, and launch hooks.
+//
+// Definitions are archived rather than deleted; the built-in assistant (RouterID) has a NULL
+// provider, allows editing only instructions, and cannot be archived or restored. At assembly time
+// module.go registers the creation hook (agent_id and provider Home) and the definition TurnSource
+// (SlotDefinition) on agentconversation. All service methods may be called concurrently. Business
+// failures carry the 206xxx codes below; other errors wrap their cause with context. Vocabulary:
+// agent.md.
 package contract
 
 import (
@@ -9,6 +16,13 @@ import (
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
+// RouterID is the immutable definition ID of the built-in main assistant.
+const RouterID = "router"
+
+// Retired 206xxx status codes (never reuse):
+//   - 206012–206017, 206020: former agent memory codes (moved to modules/memory, prefix 216)
+//   - 206018, 206019, 206021, 206022, 206025: former agent session codes (retired; sessions live in modules/agentconversation)
+//   - 206023: invalid_conversation_starter (conversation starters removed)
 var (
 	// ErrAgentNotFound reports that the agent does not exist.
 	ErrAgentNotFound = errs.New(206001, "agent_not_found", "agent not found")
@@ -32,13 +46,11 @@ var (
 	ErrInvalidAgentAvatar = errs.New(206010, "invalid_agent_avatar", "invalid agent avatar")
 	// ErrAgentSkillNotFound reports that the skill is missing from the agent.
 	ErrAgentSkillNotFound = errs.New(206011, "agent_skill_not_found", "skill is not attached to the agent")
-	// ErrInvalidConversationStarter rejects an invalid label, prompt or starter count.
-	ErrInvalidConversationStarter = errs.New(206023, "invalid_conversation_starter", "invalid conversation starter")
 	// ErrInvalidAgentDescription rejects invalid descriptions and descriptions over 255 characters.
 	ErrInvalidAgentDescription = errs.New(206024, "invalid_agent_description", "invalid agent description")
 )
 
-// Provider selects the runtime used by an agent.
+// Provider selects the runtime used by a preset worker agent. Empty only for RouterID.
 type Provider = agentrun.Provider
 
 // Known agent providers.
@@ -49,21 +61,37 @@ const (
 	ProviderScripted    Provider = agentrun.ProviderScripted
 )
 
-// PermissionModeDefault is the default permission mode for newly created agents.
-const PermissionModeDefault = agentrun.PermissionModeFullAccess
-
-// Default and valid bounds for per-agent concurrent task execution.
-const (
-	DefaultMaxConcurrentTasks = 6
-	MinMaxConcurrentTasks     = 1
-	MaxMaxConcurrentTasks     = 32
-)
-
-// SettingsPatch updates supplied provider settings.
-type SettingsPatch = agentrun.SettingsPatch
-
 // RuntimeSkill is a skill installed locally for a provider.
 type RuntimeSkill = agentrun.RuntimeSkill
+
+// Settings holds the fixed provider model settings of a preset worker definition.
+// Permission mode is not stored on definitions; child sessions inherit their parent's permission.
+type Settings struct {
+	Model           string
+	ReasoningEffort string
+	ServiceTier     string
+}
+
+// SettingsPatch updates only the supplied settings; a supplied empty string clears the field.
+type SettingsPatch struct {
+	Model           *string
+	ReasoningEffort *string
+	ServiceTier     *string
+}
+
+// WithPatch applies the supplied settings fields.
+func (s Settings) WithPatch(patch SettingsPatch) Settings {
+	if patch.Model != nil {
+		s.Model = *patch.Model
+	}
+	if patch.ReasoningEffort != nil {
+		s.ReasoningEffort = *patch.ReasoningEffort
+	}
+	if patch.ServiceTier != nil {
+		s.ServiceTier = *patch.ServiceTier
+	}
+	return s
+}
 
 // MCPServer is the command or URL configuration stored under a server name in mcp_config.
 type MCPServer struct {
@@ -78,40 +106,31 @@ type MCPConfig struct {
 	Servers map[string]MCPServer `json:"mcpServers"`
 }
 
-// ConversationStarter pairs the displayed label with the prompt sent to the agent.
-type ConversationStarter struct {
-	Label  string `json:"label"`
-	Prompt string `json:"prompt"`
-}
-
-// Config contains the editable definition shared by an agent's sessions.
+// Config contains the editable definition of an agent. Provider is empty only for RouterID.
 type Config struct {
-	Name                 string
-	Description          string
-	Avatar               string
-	Provider             Provider
-	Instructions         string
-	Settings             Settings
-	CustomEnv            map[string]string
-	CustomArgs           []string
-	MCPConfig            MCPConfig
-	ConversationStarters []ConversationStarter
-	MaxConcurrentTasks   int
+	Name         string
+	Description  string
+	Avatar       string
+	Provider     Provider
+	Instructions string
+	Settings     Settings
+	CustomEnv    map[string]string
+	CustomArgs   []string
+	MCPConfig    MCPConfig
 }
 
-// Input applies supplied fields. Empty values clear optional settings. Create requires Name and Provider.
+// Input applies supplied fields. Empty values clear optional settings.
+// CreateAgent requires Name and Provider. UpdateAgent on RouterID accepts only Instructions.
 type Input struct {
-	Name                 *string
-	Description          *string
-	Avatar               *string
-	Provider             *string
-	Instructions         *string
-	Settings             SettingsPatch
-	CustomEnv            *map[string]string
-	CustomArgs           *[]string
-	MCPConfig            *MCPConfig
-	ConversationStarters *[]ConversationStarter
-	MaxConcurrentTasks   *int
+	Name         *string
+	Description  *string
+	Avatar       *string
+	Provider     *string
+	Instructions *string
+	Settings     SettingsPatch
+	CustomEnv    *map[string]string
+	CustomArgs   *[]string
+	MCPConfig    *MCPConfig
 }
 
 // Agent is a stored definition with its attached skills.
@@ -131,7 +150,7 @@ type AttachedSkill struct {
 	Enabled bool
 }
 
-// Skill is a definition with its markdown body and supporting files.
+// Skill is a reusable skill definition with its markdown body and supporting files.
 type Skill struct {
 	ID          string
 	Name        string

@@ -9,33 +9,26 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/safego"
 )
 
-const (
-	forkTimeout       = 2 * time.Minute
-	deliveryQueueSize = 256
-)
-
-// errForkTimeout cancels a fork that did not report a native reference in time.
-var errForkTimeout = errors.New("fork did not finish within 2 minutes")
+const deliveryQueueSize = 256
 
 // session is one daemon session. Fields after mu's comment are guarded by Manager.mu.
 type session struct {
 	id       string
-	adapter  adapter.Adapter
+	adapter  adapterkit.Adapter
 	delivery *delivery
 	ctx      context.Context // carries trace values; canceled after shutdown
 	cancel   context.CancelFunc
 	op       chan struct{} // capacity 1: serialises opening the connection with Send and SetPermissionMode
 
 	// Guarded by Manager.mu.
-	spec       agentrun.Spec       // NativeRef and Permission follow the latest values
-	fork       *adapter.ForkSource // set until the fork reports session.updated
-	conn       adapter.Conn
-	retiring   adapter.Conn // closed before a provider configuration change can take effect
-	connection uint64       // guards against callbacks from a replaced connection
+	spec       agentrun.Spec // NativeRef and Permission follow the latest values
+	conn       adapterkit.Conn
+	retiring   adapterkit.Conn // closed before a provider configuration change can take effect
+	connection uint64          // guards against callbacks from a replaced connection
 	launch     [32]byte
 	cancelOpen context.CancelCauseFunc
 	busy       bool
@@ -59,9 +52,9 @@ func (s *session) lock(ctx context.Context) error {
 
 func (s *session) unlock() { <-s.op }
 
-// open registers a session and opens its connection in the background, so Start and Fork
-// return at once; an open failure is delivered as session.failed.
-func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapter.ForkSource, sink agentrun.Sink) (string, error) {
+// open registers a session and opens its connection in the background, so Start returns at
+// once; an open failure is delivered as session.failed.
+func (m *Manager) open(ctx context.Context, in *agentrun.Spec, sink agentrun.Sink) (string, error) {
 	spec := *in // the session keeps its own copy; defaults are filled in below
 	a, err := m.adapter(spec.Provider)
 	if err != nil {
@@ -91,7 +84,7 @@ func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapter.For
 	sctx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	s := &session{
 		id: uid.String(), adapter: a, ctx: sctx, cancel: cancel,
-		spec: spec, fork: fork, launch: launch, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
+		spec: spec, launch: launch, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
 	}
 	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session_id", s.id), func(err error) {
 		m.failSession(sctx, s, err)
@@ -125,7 +118,7 @@ func (m *Manager) openInBackground(s *session) {
 // session is new, reaped or exited. The caller holds the session lock. Failures are also
 // delivered as session.failed. The open keeps ctx's values but not its cancellation, so a
 // canceled caller does not abort an open the session shares; shutdown cancels it through cancelOpen.
-func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, error) {
+func (m *Manager) ensureConn(ctx context.Context, s *session) (adapterkit.Conn, error) {
 	m.mu.Lock()
 	if s.closed {
 		m.mu.Unlock()
@@ -136,7 +129,7 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, err
 		m.mu.Unlock()
 		return c, nil
 	}
-	spec := &adapter.OpenSpec{Spec: s.spec, Session: s.id, Fork: s.fork}
+	spec := &adapterkit.OpenSpec{Spec: s.spec, Session: s.id}
 	if spec.Launch != nil {
 		spec.Instructions = spec.Launch.Instructions
 		spec.MCPServers = spec.Launch.MCPServers
@@ -147,17 +140,10 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, err
 	s.cancelOpen = cancel
 	m.mu.Unlock()
 	defer cancel(nil)
-	var timer interface{ Stop() bool }
-	if spec.Fork != nil {
-		timer = m.clock.AfterFunc(forkTimeout, func() { cancel(errForkTimeout) })
-	}
-	spec.OnExit = func(c adapter.Conn) { m.connExited(s, c) }
+	spec.OnExit = func(c adapterkit.Conn) { m.connExited(s, c) }
 	c, err := s.adapter.Open(octx, spec, func(ev *agentrun.Event) { m.observe(s, connection, ev) })
-	if timer != nil {
-		timer.Stop()
-	}
 	if err != nil {
-		failure := classifyOpen(spec, err, context.Cause(octx))
+		failure := classifyOpen(err)
 		m.exitSession(s, failure.Reason, failure.Err)
 		return nil, failure
 	}
@@ -175,16 +161,8 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, err
 	return c, nil
 }
 
-// classifyOpen gives an open failure its reason: fork failures become fork_failed or
-// fork_timeout, and errors without a reason become provider failures.
-func classifyOpen(spec *adapter.OpenSpec, err, cause error) *agentrun.FailureError {
-	if spec.Fork != nil {
-		reason := agentrun.FailureForkFailed
-		if errors.Is(cause, errForkTimeout) {
-			reason = agentrun.FailureForkTimeout
-		}
-		return &agentrun.FailureError{Reason: reason, Err: fmt.Errorf("fork session: %w", err)}
-	}
+// classifyOpen gives an open failure its reason; errors without one become provider failures.
+func classifyOpen(err error) *agentrun.FailureError {
 	if failure, ok := errors.AsType[*agentrun.FailureError](err); ok {
 		return failure
 	}
@@ -201,7 +179,6 @@ func (m *Manager) observe(s *session, connection uint64, ev *agentrun.Event) {
 	switch ev.Type {
 	case agentrun.EventSessionUpdated:
 		s.spec.NativeRef = ev.NativeRef
-		s.fork = nil
 	case agentrun.EventTurnCompleted:
 		m.endTurnLocked(s)
 	case agentrun.EventBackgroundTask:
@@ -218,7 +195,7 @@ func (m *Manager) observe(s *session, connection uint64, ev *agentrun.Event) {
 }
 
 // connExited forgets a connection whose process ended; the next Send reopens the session.
-func (m *Manager) connExited(s *session, c adapter.Conn) {
+func (m *Manager) connExited(s *session, c adapterkit.Conn) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if s.conn == c {
@@ -278,8 +255,8 @@ func (m *Manager) endTurnLocked(s *session) {
 }
 
 // escalate signals the session's process group when the interrupted turn is still running
-// after interruptGrace: SIGTERM first, SIGKILL adapter.KillGrace later.
-func (m *Manager) escalate(s *session, c adapter.Conn, seq uint64) {
+// after interruptGrace: SIGTERM first, SIGKILL adapterkit.KillGrace later.
+func (m *Manager) escalate(s *session, c adapterkit.Conn, seq uint64) {
 	still := func() bool {
 		m.mu.Lock()
 		defer m.mu.Unlock()
@@ -290,7 +267,7 @@ func (m *Manager) escalate(s *session, c adapter.Conn, seq uint64) {
 			return
 		}
 		m.terminate(s, c, syscall.SIGTERM)
-		m.clock.AfterFunc(adapter.KillGrace, func() {
+		m.clock.AfterFunc(adapterkit.KillGrace, func() {
 			if still() {
 				m.terminate(s, c, syscall.SIGKILL)
 			}
@@ -298,7 +275,7 @@ func (m *Manager) escalate(s *session, c adapter.Conn, seq uint64) {
 	})
 }
 
-func (m *Manager) terminate(s *session, c adapter.Conn, sig syscall.Signal) {
+func (m *Manager) terminate(s *session, c adapterkit.Conn, sig syscall.Signal) {
 	m.logger.WarnContext(s.ctx, "interrupted turn did not end; signaling provider", "session_id", s.id, "signal", sig.String())
 	if err := c.Terminate(s.ctx, sig); err != nil {
 		m.logger.WarnContext(s.ctx, "signal provider failed", "session_id", s.id, "error", err)
@@ -348,7 +325,7 @@ func (m *Manager) shutdown(ctx context.Context, s *session) error {
 	return errors.Join(errs...)
 }
 
-func (*Manager) closeConn(ctx context.Context, c adapter.Conn) error {
+func (*Manager) closeConn(ctx context.Context, c adapterkit.Conn) error {
 	if err := c.Close(ctx); err != nil {
 		return fmt.Errorf("close agent connection: %w", err)
 	}
@@ -368,7 +345,7 @@ func (m *Manager) reapIdle(ctx context.Context) {
 	m.mu.Lock()
 	now := m.clock.Now()
 	limit := time.Duration(m.limits.IdleTimeoutMinutes) * time.Minute
-	var reap []adapter.Conn
+	var reap []adapterkit.Conn
 	var resident []*session
 	for _, s := range m.sessions {
 		if s.conn == nil || s.busy || len(s.tasks) > 0 {

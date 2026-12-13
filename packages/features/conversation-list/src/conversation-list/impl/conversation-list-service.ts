@@ -38,7 +38,7 @@ export class ConversationListService extends Disposable implements IConversation
   declare readonly _serviceBrand: undefined;
   private readonly state = new ConversationListModel();
   readonly model: IConversationListModel = this.state;
-  private lastListSeq = 0;
+  private searchGeneration = 0;
   private undoTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -77,10 +77,11 @@ export class ConversationListService extends Disposable implements IConversation
     });
     try {
       const snapshot = await this.conversationData.listConversations();
-      this.lastListSeq = snapshot.listSeq;
       runInAction(() => {
         this.state.projects = snapshot.projects.map(normalizeFolderProject);
         this.state.conversations = [...snapshot.conversations];
+        this.state.recentNextCursor = snapshot.nextCursors?.recent;
+        this.state.archivedNextCursor = snapshot.nextCursors?.archived;
         for (const project of snapshot.projects) {
           if (this.state.expandedSections[`project:${project.id}`] === undefined) {
             this.state.expandedSections[`project:${project.id}`] = true;
@@ -159,9 +160,30 @@ export class ConversationListService extends Disposable implements IConversation
   }
 
   setSearchQuery(query: string): void {
+    const gen = ++this.searchGeneration;
     runInAction(() => {
       this.state.searchQuery = query;
+      if (!query.trim()) {
+        this.state.serverSearchResults = [];
+      }
     });
+    const trimmed = query.trim();
+    if (!trimmed || typeof this.conversationData.searchConversations !== 'function') {
+      return;
+    }
+    void this.conversationData
+      .searchConversations(trimmed)
+      .then((page) => {
+        if (gen !== this.searchGeneration) {
+          return;
+        }
+        runInAction(() => {
+          this.state.serverSearchResults = [...page.conversations];
+        });
+      })
+      .catch(() => {
+        // Local search results remain visible if remote search fails.
+      });
   }
 
   setSortPreferences(sort: {
@@ -216,9 +238,30 @@ export class ConversationListService extends Disposable implements IConversation
     });
   }
 
-  showMoreArchived(): void {
+  async showMoreRecent(): Promise<void> {
+    const cursor = this.state.recentNextCursor;
+    if (!cursor || typeof this.conversationData.listConversationsSegment !== 'function') {
+      return;
+    }
+    const page = await this.conversationData.listConversationsSegment('recent', { cursor });
+    runInAction(() => {
+      this.mergeSummaries(page.conversations);
+      this.state.recentNextCursor = page.nextCursor;
+    });
+  }
+
+  async showMoreArchived(): Promise<void> {
     runInAction(() => {
       this.state.archivedVisibleLimit += ARCHIVED_PAGE_SIZE;
+    });
+    const cursor = this.state.archivedNextCursor;
+    if (!cursor || typeof this.conversationData.listConversationsSegment !== 'function') {
+      return;
+    }
+    const page = await this.conversationData.listConversationsSegment('archived', { cursor });
+    runInAction(() => {
+      this.mergeSummaries(page.conversations);
+      this.state.archivedNextCursor = page.nextCursor;
     });
   }
 
@@ -481,18 +524,24 @@ export class ConversationListService extends Disposable implements IConversation
     }
   }
 
+  private mergeSummaries(updates: readonly ConversationSummary[]): void {
+    const map = new Map(this.state.conversations.map((item) => [item.conversationId, item]));
+    for (const update of updates) {
+      const existing = map.get(update.conversationId);
+      if (!existing || update.listSeq >= existing.listSeq) {
+        map.set(update.conversationId, update);
+      }
+    }
+    this.state.conversations = [...map.values()];
+  }
+
   private handleListPush(push: ListPush): void {
-    if (push.type === 'invalid' || push.listSeq <= this.lastListSeq) {
+    if (push.type === 'invalid') {
       return;
     }
-    this.lastListSeq = push.listSeq;
     runInAction(() => {
       if (push.type === 'conversation.summaries') {
-        const map = new Map(this.state.conversations.map((item) => [item.conversationId, item]));
-        for (const update of push.conversations) {
-          map.set(update.conversationId, update);
-        }
-        this.state.conversations = [...map.values()];
+        this.mergeSummaries(push.conversations);
       } else if (push.type === 'conversation.deleted') {
         this.state.conversations = this.state.conversations.filter(
           (item) => item.conversationId !== push.conversationId,

@@ -6,11 +6,11 @@ import (
 	"testing"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 )
 
 type localMCPCatalog struct {
-	adapter.Adapter
+	adapterkit.Adapter
 	servers []agentrun.RuntimeMCPServer
 	err     error
 	reads   int
@@ -28,7 +28,7 @@ func TestMCPInheritanceRefreshAndPrecedence(t *testing.T) {
 		{Server: agentrun.MCPServer{Name: "inherited", URL: "https://example.test", NativeConfig: map[string]any{"url": "https://example.test"}}},
 		{Server: agentrun.MCPServer{Name: "batonai_memory", Command: "untrusted", NativeConfig: map[string]any{"command": "untrusted"}}},
 	}}
-	manager := &Manager{adapters: map[agentrun.Provider]adapter.Adapter{agentrun.ProviderClaude: catalog}}
+	manager := &Manager{adapters: map[agentrun.Provider]adapterkit.Adapter{agentrun.ProviderClaude: catalog}}
 	spec := &agentrun.Spec{Provider: agentrun.ProviderClaude, Home: "/managed"}
 	original := &agentrun.Launch{MCPServers: []agentrun.MCPServer{{Name: "shared", Command: "managed"}}}
 	first, err := manager.inheritMCPServers(t.Context(), spec, original)

@@ -19,12 +19,15 @@ import { delegationPushSchema } from './delegation-data-schema';
 it('maps cross-module task ownership and preserves timestamp precision', () => {
   const wire = create(DelegationTaskSchema, {
     taskId: 'runtime-child',
-    parent: { kind: 'agent', id: 'parent-chat', agentId: 'reviewer' },
-    owner: { kind: 'agentconversation', id: 'child-conversation' },
+    parent: { id: 'parent-chat', agentId: 'reviewer' },
+    owner: { id: 'child-conversation' },
     target: { kind: 'provider', id: 'codex', name: 'Codex' },
     title: 'Verify changes',
     status: 'waiting_approval',
     rounds: 2,
+    depth: 1,
+    rootSessionId: 'parent-chat',
+    runningChildren: 1,
     grantUses: 3,
     updatedAt: { seconds: 1n, nanos: 123456789 },
   });
@@ -34,6 +37,9 @@ it('maps cross-module task ownership and preserves timestamp precision', () => {
     parent: { agentId: 'reviewer' },
     owner: { id: 'child-conversation' },
     rounds: 2,
+    depth: 1,
+    rootSessionId: 'parent-chat',
+    runningChildren: 1,
     grantUses: 3,
     updatedAt: '1970-01-01T00:00:01.123456789Z',
   });
@@ -41,7 +47,7 @@ it('maps cross-module task ownership and preserves timestamp precision', () => {
     DelegationDataError,
   );
   expect(() =>
-    readDelegation(() => mapTask({ ...wire, parent: { ...required(wire.parent), agentId: '' } })),
+    readDelegation(() => mapTask({ ...wire, parent: { ...required(wire.parent), id: '' } })),
   ).toThrow(DelegationDataError);
 });
 
@@ -50,8 +56,8 @@ it('decodes task pushes and rejects corrupt interaction payloads', () => {
     type: 'delegation_task.updated',
     task: {
       [fields.taskId]: 'task',
-      parent: { kind: 'agentconversation', id: 'parent' },
-      owner: { kind: 'agent', id: 'child', [fields.agentId]: 'worker' },
+      parent: { id: 'parent' },
+      owner: { id: 'child', [fields.agentId]: 'worker' },
       target: { kind: 'agent', id: 'worker', name: 'Reviewer' },
       title: 'Check',
       status: 'waiting_parent',

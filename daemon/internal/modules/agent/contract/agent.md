@@ -1,15 +1,8 @@
-# Agents, skills, memory and sessions
+# modules/agent
 
-`DefinitionService` exposes user-created definitions. An agent uses a provider, settings, instructions, skills and one optional avatar. The definition remains readable after archiving. `ListAgents` selects either active or archived definitions. An uploaded avatar is retained under the agent ID in the same transaction that saves the definition. Updating or clearing the avatar replaces the reference in that transaction.
+[agent.go](agent.go) 定义智能体定义与技能目录模块（`modules/agent`）的契约。本模块拥有 `agent`、`skill`、`skill_file`、`agent_skill` 4 张表，不持有会话数据，也不依赖 `memory` 或 `delegation`。
 
-Conversation starters pair a label and prompt. A supplied list replaces the previous list, with up to three entries. Labels allow 1–80 characters and prompts allow 1–4000 characters. Both reject whitespace-only input. Invalid starters return `206023`; invalid agent descriptions return `206024`.
-
-`SkillService` creates an empty skill body, updates the body and supporting files, and manages runtime skill discovery; `DefinitionService` manages the agent's skill attachments and disabled runtime skills. Existing attachments keep their enabled state when the caller replaces the attachment list. Deleting a skill cascades to its files and attachments. `ListSkills` returns the agents using each skill. `GetSkill` returns the supporting files.
-
-Internal launch skill loading reads enabled attachments, skill bodies and files from one SQLite snapshot. Agent sessions use that result on each send. Runtime skill discovery delegates to `infra/agentrun`; saving an agent uses the same infra contract to validate custom launch arguments and environment variables.
-
-`SessionService` creates lazy sessions. A session keeps its original provider and its own settings. Each send uses the agent's current instructions, skills and MCP configuration. The first accepted turn supplies the default title. The session and its runtime record are written or deleted in one transaction. Provider callbacks and startup recovery publish committed events and session list changes.
-
-`MemoryService` manages the agent's Markdown entries and trash. Reads of active and trashed entries return the full Markdown document. `WriteMemoryDocument` edits an existing entry using its YAML title, description and Markdown body. The daemon sets source and timestamps. A supplied version must match the current entry for the write to succeed. Omitting the version overwrites the existing entry. `GetMemoryIndex` returns the complete current `MEMORY.md` and its absolute directory. Each session freezes the same index format on its first send, keeping only the newest entries that fit within 8 KB, and advances its told state only after a send commits. The memory tool route uses a signed session token. The tool's agent is derived from the session and deleting the session revokes access.
-
-Database writes participate in an existing store transaction. Memory writes are serialized by agent. Business failures return a registered status and trace ID.
+- **内置助理 `router`**：固定 ID `router`（由 `0101_agent_router.sql` 写入），`provider` 为 `NULL`。不可归档或恢复（返回 `100002`），`UpdateAgent("router")` 只允许修改 `instructions`，修改其他字段或技能配置返回 `100002`。`ListAgents(false)` 包含它，供设置页编辑；委派模块将其排除出目标列表。
+- **预设工作智能体**：有固定 `provider`、`model`、`reasoning_effort`、`service_tier`、`instructions`、`custom_env`、`custom_args`、`mcp_config` 与技能挂载。只能归档、不能删除；归档后既有子会话仍可读可回答可删除，新委派拒绝（`206002`），新轮次挂起（`Hold`），恢复后经 `Sessions.DispatchHeld` 重新派发挂起的队列。
+- **Home 与会话钩子**：`module.go` 在组装期向 `modules/agentconversation` 注册创建钩子（`RegisterCreation`）与定义槽位 `TurnSource`（`SlotDefinition`）。一期主会话 `Home` 为空（由 `routerHome` 开关控制）；预设工作智能体使用 `<data>/agents/<agentID>/home/<provider>`；通用工作智能体无定义、无 `Home`。
+- **MCP 保留名**：`batonai_memory` 与 `batonai_delegation` 为 daemon 内置工具名，禁止在 `mcp_config` 中声明（`206008`）。

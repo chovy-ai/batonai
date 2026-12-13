@@ -5,27 +5,25 @@
   "data": {
     "conversation": {
       "conversation_id": "c1",
-      "list_seq": "12",
       "provider": "codex",
       "title": "Check tests",
-      "cwd": "/repo",
+      "cwd": "/workspace",
       "status": "idle",
       "archived": false,
       "queue_count": 1,
       "pending_interaction_count": 0,
-      "last_message_preview": "Done",
       "created_at": "2026-11-21T10:00:00Z",
-      "updated_at": "2026-11-21T10:00:00Z",
       "pinned": true,
       "last_turn_sent_at": "2026-11-21T10:00:00Z",
       "completion": {
         "turn_id": "t3",
-        "seq": "10"
+        "seq": "8"
       },
-      "read_completion_seq": "10",
-      "project_id": "",
+      "read_completion_seq": "8",
       "background_tasks": 0,
-      "parent_session_id": ""
+      "parent_session_id": "",
+      "version": "11",
+      "agent_id": "router"
     },
     "settings": {
       "model": "fixture",
@@ -53,7 +51,6 @@
           {
             "message_id": "m1",
             "turn_id": "t3",
-            "role": "user",
             "submission_id": "s1",
             "text": "Check tests",
             "files": [
@@ -72,88 +69,8 @@
             ],
             "steered": false,
             "created_at": "2026-11-21T10:00:00Z",
-            "kind": ""
-          },
-          {
-            "message_id": "m2",
-            "turn_id": "t3",
-            "role": "assistant",
-            "submission_id": "",
-            "text": "Done",
-            "files": [],
-            "paths": [],
-            "steered": false,
-            "created_at": "2026-11-21T10:00:00Z",
-            "kind": ""
-          }
-        ],
-        "events": [
-          {
-            "seq": "1",
-            "turn_id": "t3",
-            "turn_seq": "1",
-            "item_id": "",
-            "type": "message.created",
-            "final": true,
-            "created_at": "2026-11-21T10:00:00Z",
-            "first_seq": "0",
-            "payload": "{\"message_id\":\"m1\",\"turn_id\":\"t3\",\"role\":\"user\",\"submission_id\":\"s1\",\"text\":\"Check tests\",\"files\":[{\"file_id\":\"f1\",\"name\":\"code.png\",\"mime_type\":\"image/png\",\"size\":48213}],\"paths\":[{\"path\":\"/repo/tests\",\"kind\":\"directory\"}],\"steered\":false,\"created_at\":\"2026-11-21T10:00:00Z\"}"
-          },
-          {
-            "seq": "6",
-            "turn_id": "t3",
-            "turn_seq": "6",
-            "item_id": "",
-            "type": "interaction.requested",
-            "final": true,
-            "created_at": "2026-11-21T10:00:00Z",
-            "first_seq": "0",
-            "payload": "{\"interaction_id\":\"q1\",\"turn_id\":\"t3\",\"item_id\":\"i3\",\"kind\":\"approval\",\"status\":\"pending\",\"detached\":false,\"created_at\":\"2026-11-21T10:00:00Z\",\"request\":{\"tool\":\"Bash\",\"command\":\"go test ./...\",\"cwd\":\"/repo\",\"paths\":[],\"reason\":\"\",\"input\":{\"keep_this_key\":true}},\"answer\":null,\"resolved_at\":\"\"}"
-          },
-          {
-            "seq": "7",
-            "turn_id": "t3",
-            "turn_seq": "7",
-            "item_id": "",
-            "type": "interaction.resolved",
-            "final": true,
-            "created_at": "2026-11-21T10:00:00Z",
-            "first_seq": "0",
-            "payload": "{\"interaction_id\":\"q2\",\"turn_id\":\"t3\",\"item_id\":\"\",\"kind\":\"question\",\"status\":\"answered\",\"detached\":true,\"created_at\":\"2026-11-21T10:00:00Z\",\"request\":{\"questions\":[{\"id\":\"q_key\",\"header\":\"Scope\",\"text\":\"Which packages?\",\"options\":[{\"label\":\"All\",\"description\":\"\"}],\"multi_select\":false,\"allow_other\":true,\"secret\":false}]},\"answer\":{\"scope\":\"once\",\"answers\":{\"q_key\":[\"All\"]},\"msg\":\"\"},\"resolved_at\":\"2026-11-21T10:00:00Z\"}"
-          },
-          {
-            "seq": "8",
-            "turn_id": "t3",
-            "turn_seq": "8",
-            "item_id": "i3",
-            "type": "item.completed",
-            "final": true,
-            "created_at": "2026-11-21T10:00:00Z",
-            "first_seq": "3",
-            "first_at": "2026-11-21T10:00:00Z",
-            "payload": "{\"item_id\":\"i3\",\"kind\":\"command\",\"status\":\"completed\",\"command\":\"go test ./...\",\"output\":\"ok\",\"result\":{\"keep_result_key\":42}}"
-          },
-          {
-            "seq": "9",
-            "turn_id": "t3",
-            "turn_seq": "9",
-            "item_id": "",
-            "type": "message.created",
-            "final": true,
-            "created_at": "2026-11-21T10:00:00Z",
-            "first_seq": "0",
-            "payload": "{\"message_id\":\"m2\",\"turn_id\":\"t3\",\"role\":\"assistant\",\"submission_id\":\"\",\"text\":\"Done\",\"files\":[],\"paths\":[],\"steered\":false,\"created_at\":\"2026-11-21T10:00:00Z\"}"
-          },
-          {
-            "seq": "10",
-            "turn_id": "t3",
-            "turn_seq": "10",
-            "item_id": "",
-            "type": "turn.completed",
-            "final": true,
-            "created_at": "2026-11-21T10:00:00Z",
-            "first_seq": "0",
-            "payload": "{\"turn_id\":\"t3\",\"index\":3,\"status\":\"completed\",\"usage\":{\"input_tokens\":1200,\"cached_input_tokens\":800,\"output_tokens\":300,\"reasoning_tokens\":10,\"cost_usd\":0.01},\"started_at\":\"2026-11-21T10:00:00Z\",\"completed_at\":\"2026-11-21T10:00:01Z\"}"
+            "kind": "",
+            "seq": "1"
           }
         ],
         "interactions": [
@@ -165,7 +82,7 @@
             "status": "pending",
             "detached": false,
             "created_at": "2026-11-21T10:00:00Z",
-            "request": "{\"tool\":\"Bash\",\"command\":\"go test ./...\",\"cwd\":\"/repo\",\"paths\":[],\"reason\":\"\",\"input\":{\"keep_this_key\":true}}",
+            "request": "{\"tool\":\"Bash\",\"command\":\"go test ./...\",\"cwd\":\"/workspace\",\"paths\":[],\"reason\":\"\",\"input\":{\"keep_this_key\":true}}",
             "answer": ""
           },
           {
@@ -180,6 +97,10 @@
             "request": "{\"questions\":[{\"id\":\"q_key\",\"header\":\"Scope\",\"text\":\"Which packages?\",\"options\":[{\"label\":\"All\",\"description\":\"\"}],\"multi_select\":false,\"allow_other\":true,\"secret\":false}]}",
             "answer": "{\"scope\":\"once\",\"answers\":{\"q_key\":[\"All\"]},\"msg\":\"\"}"
           }
+        ],
+        "items": [
+          "{\"item_id\":\"i3\",\"seq\":3,\"turn_id\":\"t3\",\"kind\":\"command\",\"status\":\"completed\",\"payload\":{\"item_id\":\"i3\",\"kind\":\"command\",\"status\":\"completed\",\"command\":\"go test ./...\",\"output\":\"ok\",\"result\":{\"keep_result_key\":42}},\"updated_at\":\"2026-11-21T10:00:00Z\"}",
+          "{\"item_id\":\"i4\",\"seq\":7,\"turn_id\":\"t3\",\"kind\":\"assistant_text\",\"status\":\"completed\",\"payload\":{\"item_id\":\"i4\",\"kind\":\"assistant_text\",\"status\":\"completed\",\"text\":\"Done\"},\"updated_at\":\"2026-11-21T10:00:00Z\"}"
         ]
       }
     ],
@@ -199,12 +120,11 @@
       {
         "submission_id": "s4",
         "status": "queued",
-        "message_id": "",
         "item": "{\"text\":\"Check more tests\",\"files\":[],\"paths\":[],\"reasoning_effort\":null}",
         "created_at": "2026-11-21T10:00:00Z",
         "client_request_id": "fixture-submit-4"
       }
     ],
-    "last_seq": "13"
+    "last_seq": "11"
   }
 }

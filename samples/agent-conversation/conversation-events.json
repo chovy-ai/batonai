@@ -4,17 +4,13 @@
     {
       "seq": 1,
       "turn_id": "t3",
-      "turn_seq": 1,
       "item_id": "",
       "type": "message.created",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "message_id": "m1",
         "turn_id": "t3",
-        "role": "user",
+        "seq": 1,
         "submission_id": "s1",
         "text": "Check tests",
         "files": [
@@ -38,13 +34,9 @@
     {
       "seq": 2,
       "turn_id": "t3",
-      "turn_seq": 2,
       "item_id": "",
       "type": "turn.started",
-      "final": false,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "turn_id": "t3",
         "index": 3,
@@ -55,13 +47,10 @@
     {
       "seq": 3,
       "turn_id": "t3",
-      "turn_seq": 3,
       "item_id": "i3",
       "type": "item.started",
-      "final": false,
       "created_at": "2026-11-21T10:00:00Z",
       "first_seq": 3,
-      "first_at": "2026-11-21T10:00:00Z",
       "payload": {
         "item_id": "i3",
         "kind": "command",
@@ -75,42 +64,9 @@
     {
       "seq": 4,
       "turn_id": "t3",
-      "turn_seq": 4,
-      "item_id": "i3",
-      "type": "item.delta",
-      "final": false,
-      "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 3,
-      "first_at": "2026-11-21T10:00:00Z",
-      "payload": {
-        "field": "output",
-        "text": "ok"
-      }
-    },
-    {
-      "seq": 5,
-      "turn_id": "t3",
-      "turn_seq": 5,
-      "item_id": "i3",
-      "type": "item.updated",
-      "final": false,
-      "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 3,
-      "first_at": "2026-11-21T10:00:00Z",
-      "payload": {
-        "elapsed_ms": 1200
-      }
-    },
-    {
-      "seq": 6,
-      "turn_id": "t3",
-      "turn_seq": 6,
       "item_id": "",
       "type": "interaction.requested",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "interaction_id": "q1",
         "turn_id": "t3",
@@ -122,7 +78,7 @@
         "request": {
           "tool": "Bash",
           "command": "go test ./...",
-          "cwd": "/repo",
+          "cwd": "/workspace",
           "paths": [],
           "reason": "",
           "input": {
@@ -134,15 +90,11 @@
       }
     },
     {
-      "seq": 7,
+      "seq": 5,
       "turn_id": "t3",
-      "turn_seq": 7,
       "item_id": "",
       "type": "interaction.resolved",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "interaction_id": "q2",
         "turn_id": "t3",
@@ -180,15 +132,12 @@
       }
     },
     {
-      "seq": 8,
+      "seq": 6,
       "turn_id": "t3",
-      "turn_seq": 8,
       "item_id": "i3",
       "type": "item.completed",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
       "first_seq": 3,
-      "first_at": "2026-11-21T10:00:00Z",
       "payload": {
         "item_id": "i3",
         "kind": "command",
@@ -201,37 +150,25 @@
       }
     },
     {
-      "seq": 9,
+      "seq": 7,
       "turn_id": "t3",
-      "turn_seq": 9,
-      "item_id": "",
-      "type": "message.created",
-      "final": true,
+      "item_id": "i4",
+      "type": "item.completed",
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
+      "first_seq": 7,
       "payload": {
-        "message_id": "m2",
-        "turn_id": "t3",
-        "role": "assistant",
-        "submission_id": "",
-        "text": "Done",
-        "files": [],
-        "paths": [],
-        "steered": false,
-        "created_at": "2026-11-21T10:00:00Z"
+        "item_id": "i4",
+        "kind": "assistant_text",
+        "status": "completed",
+        "text": "Done"
       }
     },
     {
-      "seq": 10,
+      "seq": 8,
       "turn_id": "t3",
-      "turn_seq": 10,
       "item_id": "",
       "type": "turn.completed",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "turn_id": "t3",
         "index": 3,
@@ -248,15 +185,11 @@
       }
     },
     {
-      "seq": 11,
+      "seq": 9,
       "turn_id": "",
-      "turn_seq": 0,
       "item_id": "",
       "type": "queue.updated",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "hidden_count": 0,
         "revision": 7,
@@ -269,19 +202,14 @@
       }
     },
     {
-      "seq": 12,
+      "seq": 10,
       "turn_id": "",
-      "turn_seq": 0,
       "item_id": "",
       "type": "submission.updated",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "submission_id": "s4",
         "status": "queued",
-        "message_id": "",
         "item": {
           "text": "Check more tests",
           "files": [],
@@ -293,15 +221,11 @@
       }
     },
     {
-      "seq": 13,
+      "seq": 11,
       "turn_id": "",
-      "turn_seq": 0,
       "item_id": "",
       "type": "conversation.updated",
-      "final": true,
       "created_at": "2026-11-21T10:00:00Z",
-      "first_seq": 0,
-      "first_at": null,
       "payload": {
         "settings": {
           "model": "fixture",
@@ -313,6 +237,6 @@
     }
   ],
   "from_seq": 1,
-  "to_seq": 13,
+  "to_seq": 11,
   "type": "conversation.events"
 }

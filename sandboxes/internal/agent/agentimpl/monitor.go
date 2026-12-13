@@ -90,9 +90,7 @@ func (m *DaemonMonitor) RefreshMaintenance(ctx context.Context) bool {
 	}
 	checkCtx, cancel := context.WithTimeout(ctx, monitorTimeout)
 	defer cancel()
-	if err := m.syncMemory(checkCtx, inst); err != nil {
-		m.logger.DebugContext(ctx, "refresh memory dreaming state", "error", err)
-	}
+	m.idle.SetDreamingRunning(false)
 	if err := m.syncDelegations(checkCtx, inst); err != nil {
 		m.logger.DebugContext(ctx, "refresh delegation state", "error", err)
 	}
@@ -174,7 +172,7 @@ func (m *DaemonMonitor) observeOnce(ctx context.Context, inst *daemonprocess.Ins
 
 	if err := writeMonitorFrame(conn, &writeMu, &daemonv1.ClientFrame{
 		Kind: &daemonv1.ClientFrame_Subscribe{
-			Subscribe: &daemonv1.Subscribe{Topics: []string{"conversations", "delegation", "agent-sessions"}},
+			Subscribe: &daemonv1.Subscribe{Topics: []string{"conversations", "delegation"}},
 		},
 	}); err != nil {
 		return false, fmt.Errorf("subscribe monitor topics: %w", err)
@@ -229,9 +227,7 @@ func (m *DaemonMonitor) pollMaintenance(ctx context.Context, inst *daemonprocess
 			return
 		case <-ticker.C:
 			checkCtx, cancel := context.WithTimeout(ctx, monitorTimeout)
-			if err := m.syncMemory(checkCtx, inst); err != nil {
-				m.logger.DebugContext(ctx, "poll memory dreaming failed", "error", err)
-			}
+			m.idle.SetDreamingRunning(false)
 			if err := m.syncDelegations(checkCtx, inst); err != nil {
 				m.logger.DebugContext(ctx, "poll delegations failed", "error", err)
 			}
@@ -249,32 +245,37 @@ func (m *DaemonMonitor) syncAll(ctx context.Context, inst *daemonprocess.Instanc
 	if err := m.syncDelegations(syncCtx, inst); err != nil {
 		m.logger.WarnContext(ctx, "sync delegations failed", "error", err)
 	}
-	if err := m.syncAgentSessions(syncCtx, inst); err != nil {
-		m.logger.WarnContext(ctx, "sync agent sessions failed", "error", err)
-	}
-	if err := m.syncMemory(syncCtx, inst); err != nil {
-		m.logger.WarnContext(ctx, "sync memory stores failed", "error", err)
-	}
+	m.idle.SetDreamingRunning(false)
 }
 
 func (m *DaemonMonitor) syncConversations(ctx context.Context, inst *daemonprocess.Instance) error {
 	client := daemonv1connect.NewAgentConversationServiceClient(
 		inst.HTTPClient, inst.BaseURL, connect.WithProtoJSON(),
 	)
-	req := connect.NewRequest(&daemonv1.ListConversationsRequest{})
-	req.Header().Set("Authorization", "Bearer "+inst.Token)
-	res, err := client.ListConversations(ctx, req)
-	if err != nil {
-		return fmt.Errorf("list conversations: %w", err)
-	}
-	if res.Msg.GetCode() != 0 {
-		return fmt.Errorf("list conversations: code=%d msg=%s", res.Msg.GetCode(), res.Msg.GetMsg())
-	}
-	next := make(map[string]convSummaryState, len(res.Msg.GetData().GetConversations()))
-	for _, conv := range res.Msg.GetData().GetConversations() {
-		next[conv.GetConversationId()] = convSummaryState{
-			running: conv.GetStatus() == "running",
-			bgTasks: conv.GetBackgroundTasks(),
+	next := make(map[string]convSummaryState)
+	for _, segment := range []string{"pinned", "recent", "archived"} {
+		cursor := ""
+		for {
+			req := connect.NewRequest(&daemonv1.ListConversationsRequest{Segment: segment, Cursor: cursor})
+			req.Header().Set("Authorization", "Bearer "+inst.Token)
+			res, err := client.ListConversations(ctx, req)
+			if err != nil {
+				return fmt.Errorf("list conversations (%s): %w", segment, err)
+			}
+			if res.Msg.GetCode() != 0 {
+				return fmt.Errorf("list conversations (%s): code=%d msg=%s", segment, res.Msg.GetCode(), res.Msg.GetMsg())
+			}
+			data := res.Msg.GetData()
+			for _, conv := range data.GetConversations() {
+				next[conv.GetConversationId()] = convSummaryState{
+					running: conv.GetStatus() == "running",
+					bgTasks: conv.GetBackgroundTasks(),
+				}
+			}
+			cursor = data.GetNextCursor()
+			if cursor == "" {
+				break
+			}
 		}
 	}
 	m.mu.Lock()
@@ -306,55 +307,6 @@ func (m *DaemonMonitor) syncDelegations(ctx context.Context, inst *daemonprocess
 	return nil
 }
 
-func (m *DaemonMonitor) syncAgentSessions(ctx context.Context, inst *daemonprocess.Instance) error {
-	client := daemonv1connect.NewAgentSessionServiceClient(
-		inst.HTTPClient, inst.BaseURL, connect.WithProtoJSON(),
-	)
-	req := connect.NewRequest(&daemonv1.ListSessionsRequest{})
-	req.Header().Set("Authorization", "Bearer "+inst.Token)
-	res, err := client.ListSessions(ctx, req)
-	if err != nil {
-		return fmt.Errorf("list agent sessions: %w", err)
-	}
-	if res.Msg.GetCode() != 0 {
-		return fmt.Errorf("list agent sessions: code=%d msg=%s", res.Msg.GetCode(), res.Msg.GetMsg())
-	}
-	running := 0
-	for _, sess := range res.Msg.GetData().GetSessions() {
-		if sess.GetActiveTurnId() != "" {
-			running++
-		}
-	}
-	m.idle.SetAgentSessionActivity(running)
-	return nil
-}
-
-func (m *DaemonMonitor) syncMemory(ctx context.Context, inst *daemonprocess.Instance) error {
-	client := daemonv1connect.NewMemoryServiceClient(
-		inst.HTTPClient, inst.BaseURL, connect.WithProtoJSON(),
-	)
-	req := connect.NewRequest(&daemonv1.ListMemoryStoresRequest{})
-	req.Header().Set("Authorization", "Bearer "+inst.Token)
-	res, err := client.ListMemoryStores(ctx, req)
-	if err != nil {
-		return fmt.Errorf("list memory stores: %w", err)
-	}
-	if res.Msg.GetCode() != 0 {
-		return fmt.Errorf("list memory stores: code=%d msg=%s", res.Msg.GetCode(), res.Msg.GetMsg())
-	}
-	running := res.Msg.GetData().GetDreamingRunning()
-	if !running {
-		for _, st := range res.Msg.GetData().GetStores() {
-			if st.GetDreamingRunning() {
-				running = true
-				break
-			}
-		}
-	}
-	m.idle.SetDreamingRunning(running)
-	return nil
-}
-
 func (m *DaemonMonitor) handleEvent(ctx context.Context, inst *daemonprocess.Instance, evt *daemonv1.Event) {
 	switch evt.GetTopic() {
 	case "conversations":
@@ -363,12 +315,6 @@ func (m *DaemonMonitor) handleEvent(ctx context.Context, inst *daemonprocess.Ins
 		syncCtx, cancel := context.WithTimeout(ctx, monitorTimeout)
 		if err := m.syncDelegations(syncCtx, inst); err != nil {
 			m.logger.DebugContext(ctx, "sync delegations on event failed", "error", err)
-		}
-		cancel()
-	case "agent-sessions":
-		syncCtx, cancel := context.WithTimeout(ctx, monitorTimeout)
-		if err := m.syncAgentSessions(syncCtx, inst); err != nil {
-			m.logger.DebugContext(ctx, "sync agent sessions on event failed", "error", err)
 		}
 		cancel()
 	}

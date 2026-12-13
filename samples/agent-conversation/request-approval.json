@@ -1,7 +1,7 @@
 {
   "tool": "Bash",
   "command": "go test ./...",
-  "cwd": "/repo",
+  "cwd": "/workspace",
   "paths": [],
   "reason": "",
   "input": {

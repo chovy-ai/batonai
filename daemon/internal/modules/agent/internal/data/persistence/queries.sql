@@ -1,9 +1,8 @@
 -- name: CreateAgent :one
 INSERT INTO agent (
     id, name, description, avatar, provider, instructions, model, reasoning_effort,
-    service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters,
-    max_concurrent_tasks, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    service_tier, custom_env, custom_args, mcp_config, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(name) DO NOTHING
 RETURNING *;
 
@@ -19,8 +18,8 @@ SELECT EXISTS(SELECT 1 FROM agent WHERE name = sqlc.arg(name) AND id <> sqlc.arg
 
 -- name: UpdateAgent :one
 UPDATE agent SET name = ?, description = ?, avatar = ?, provider = ?, instructions = ?,
-    model = ?, reasoning_effort = ?, service_tier = ?, permission_mode = ?, custom_env = ?,
-    custom_args = ?, mcp_config = ?, conversation_starters = ?, max_concurrent_tasks = ?, updated_at = ?
+    model = ?, reasoning_effort = ?, service_tier = ?, custom_env = ?,
+    custom_args = ?, mcp_config = ?, updated_at = ?
 WHERE id = ?
 RETURNING *;
 
@@ -61,11 +60,11 @@ DELETE FROM skill WHERE id = ?;
 SELECT * FROM skill_file WHERE skill_id = ? ORDER BY path;
 
 -- name: CreateSkillFile :exec
-INSERT INTO skill_file (id, skill_id, path, content, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO skill_file (id, skill_id, path, content)
+VALUES (?, ?, ?, ?);
 
 -- name: UpdateSkillFile :exec
-UPDATE skill_file SET content = ?, updated_at = ? WHERE id = ?;
+UPDATE skill_file SET content = ? WHERE id = ?;
 
 -- name: DeleteSkillFile :exec
 DELETE FROM skill_file WHERE id = ?;
@@ -84,7 +83,7 @@ FROM agent_skill JOIN agent ON agent.id = agent_skill.agent_id
 ORDER BY agent.name, agent.id;
 
 -- name: AttachSkill :exec
-INSERT INTO agent_skill (agent_id, skill_id, created_at) VALUES (?, ?, ?);
+INSERT INTO agent_skill (agent_id, skill_id) VALUES (?, ?);
 
 -- name: DetachSkill :exec
 DELETE FROM agent_skill WHERE agent_id = ? AND skill_id = ?;
@@ -105,34 +104,3 @@ ORDER BY skill_file.skill_id, skill_file.path;
 -- name: TouchAgent :one
 UPDATE agent SET updated_at = ? WHERE id = ?
 RETURNING *;
-
--- name: CreateAgentSession :one
-INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq, source)
-VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *;
-
--- name: GetAgentSession :one
-SELECT * FROM agent_session WHERE id = ? AND agent_id = ?;
-
--- name: GetAgentSessionByID :one
-SELECT * FROM agent_session WHERE id = ?;
-
--- name: ListAgentSessions :many
-SELECT * FROM agent_session WHERE agent_id = ? AND archived = ? AND source = 'chat'
-  AND list_seq > sqlc.arg(after_seq)
-ORDER BY list_seq DESC;
-
--- name: AgentSessionListSeq :one
-SELECT last_seq FROM agent_session_list_counter WHERE id = 1;
-
--- name: NextAgentSessionListSeq :one
-UPDATE agent_session_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq;
-
--- name: SaveAgentSession :exec
-UPDATE agent_session SET title = ?, archived = ?, last_message_preview = ?, updated_at = ?, list_seq = ?
-WHERE id = ?;
-
--- name: DeleteAgentSession :exec
-DELETE FROM agent_session WHERE id = ?;
-
--- name: GetAgentSessionByRuntimeID :one
-SELECT * FROM agent_session WHERE session_id = ?;

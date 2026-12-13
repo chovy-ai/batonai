@@ -111,7 +111,10 @@ export class ConversationService extends Disposable implements IConversationServ
     this._register(
       this.delegationData.subscribe((push) => {
         if (push.type === 'delegation_task.updated' && this.state.conversationId) {
-          if (push.task.parent.id === this.state.conversationId) {
+          const belongsToConversation =
+            push.task.parent.id === this.state.conversationId ||
+            push.task.rootSessionId === this.state.conversationId;
+          if (belongsToConversation) {
             runInAction(() => {
               const idx = this.state.subtasks.findIndex((item) => item.taskId === push.task.taskId);
               if (idx >= 0) {
@@ -269,18 +272,13 @@ export class ConversationService extends Disposable implements IConversationServ
       provider: this.state.provider,
       cwd: this.state.cwd,
       settings: this.state.settings,
-      clientRequestId: crypto.randomUUID(),
-    });
-
-    await this.conversationData.submit(
-      created.conversationId,
-      {
+      item: {
         text: input.text,
         files,
         paths,
       },
-      crypto.randomUUID(),
-    );
+      clientRequestId: crypto.randomUUID(),
+    });
 
     if (this.state.draftId) {
       this.draftData.remove(`draft:${this.state.draftId}`);
@@ -484,7 +482,7 @@ export class ConversationService extends Disposable implements IConversationServ
     taskId: string,
     interactionId: string,
     status: 'approved' | 'declined',
-    scope: 'once' | 'session' | 'parent_session' = 'once',
+    scope: 'once' | 'session' | 'root_session' = 'once',
   ): Promise<void> {
     await this.delegationData.answerApproval(taskId, interactionId, status, scope);
   }

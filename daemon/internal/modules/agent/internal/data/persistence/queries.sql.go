@@ -26,60 +26,44 @@ func (q *Queries) AgentNameUsed(ctx context.Context, arg AgentNameUsedParams) (b
 	return exists, err
 }
 
-const agentSessionListSeq = `-- name: AgentSessionListSeq :one
-SELECT last_seq FROM agent_session_list_counter WHERE id = 1
-`
-
-func (q *Queries) AgentSessionListSeq(ctx context.Context) (int64, error) {
-	row := q.db.QueryRowContext(ctx, agentSessionListSeq)
-	var last_seq int64
-	err := row.Scan(&last_seq)
-	return last_seq, err
-}
-
 const attachSkill = `-- name: AttachSkill :exec
-INSERT INTO agent_skill (agent_id, skill_id, created_at) VALUES (?, ?, ?)
+INSERT INTO agent_skill (agent_id, skill_id) VALUES (?, ?)
 `
 
 type AttachSkillParams struct {
-	AgentID   string
-	SkillID   string
-	CreatedAt int64
+	AgentID string
+	SkillID string
 }
 
 func (q *Queries) AttachSkill(ctx context.Context, arg AttachSkillParams) error {
-	_, err := q.db.ExecContext(ctx, attachSkill, arg.AgentID, arg.SkillID, arg.CreatedAt)
+	_, err := q.db.ExecContext(ctx, attachSkill, arg.AgentID, arg.SkillID)
 	return err
 }
 
 const createAgent = `-- name: CreateAgent :one
 INSERT INTO agent (
     id, name, description, avatar, provider, instructions, model, reasoning_effort,
-    service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters,
-    max_concurrent_tasks, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    service_tier, custom_env, custom_args, mcp_config, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(name) DO NOTHING
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type CreateAgentParams struct {
-	ID                   string
-	Name                 string
-	Description          string
-	Avatar               sql.NullString
-	Provider             string
-	Instructions         string
-	Model                sql.NullString
-	ReasoningEffort      sql.NullString
-	ServiceTier          sql.NullString
-	PermissionMode       string
-	CustomEnv            string
-	CustomArgs           string
-	McpConfig            sql.NullString
-	ConversationStarters string
-	MaxConcurrentTasks   int64
-	CreatedAt            int64
-	UpdatedAt            int64
+	ID              string
+	Name            string
+	Description     string
+	Avatar          sql.NullString
+	Provider        sql.NullString
+	Instructions    string
+	Model           sql.NullString
+	ReasoningEffort sql.NullString
+	ServiceTier     sql.NullString
+	CustomEnv       string
+	CustomArgs      string
+	McpConfig       sql.NullString
+	CreatedAt       int64
+	UpdatedAt       int64
 }
 
 func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent, error) {
@@ -93,12 +77,9 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 		arg.Model,
 		arg.ReasoningEffort,
 		arg.ServiceTier,
-		arg.PermissionMode,
 		arg.CustomEnv,
 		arg.CustomArgs,
 		arg.McpConfig,
-		arg.ConversationStarters,
-		arg.MaxConcurrentTasks,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -113,57 +94,13 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 		&i.Model,
 		&i.ReasoningEffort,
 		&i.ServiceTier,
-		&i.PermissionMode,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
-		&i.ConversationStarters,
 		&i.DisabledRuntimeSkills,
-		&i.MaxConcurrentTasks,
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const createAgentSession = `-- name: CreateAgentSession :one
-INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq, source)
-VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source
-`
-
-type CreateAgentSessionParams struct {
-	ID        string
-	AgentID   string
-	SessionID string
-	CreatedAt int64
-	UpdatedAt int64
-	ListSeq   int64
-	Source    string
-}
-
-func (q *Queries) CreateAgentSession(ctx context.Context, arg CreateAgentSessionParams) (AgentSession, error) {
-	row := q.db.QueryRowContext(ctx, createAgentSession,
-		arg.ID,
-		arg.AgentID,
-		arg.SessionID,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-		arg.ListSeq,
-		arg.Source,
-	)
-	var i AgentSession
-	err := row.Scan(
-		&i.ID,
-		&i.AgentID,
-		&i.SessionID,
-		&i.Title,
-		&i.Archived,
-		&i.LastMessagePreview,
-		&i.CreatedAt,
-		&i.ListSeq,
-		&i.UpdatedAt,
-		&i.Source,
 	)
 	return i, err
 }
@@ -172,7 +109,7 @@ const createSkill = `-- name: CreateSkill :one
 INSERT INTO skill (id, name, description, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?)
 ON CONFLICT(name) DO NOTHING
-RETURNING id, name, description, content, config, created_at, updated_at
+RETURNING id, name, description, content, created_at, updated_at
 `
 
 type CreateSkillParams struct {
@@ -197,7 +134,6 @@ func (q *Queries) CreateSkill(ctx context.Context, arg CreateSkillParams) (Skill
 		&i.Name,
 		&i.Description,
 		&i.Content,
-		&i.Config,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -205,17 +141,15 @@ func (q *Queries) CreateSkill(ctx context.Context, arg CreateSkillParams) (Skill
 }
 
 const createSkillFile = `-- name: CreateSkillFile :exec
-INSERT INTO skill_file (id, skill_id, path, content, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO skill_file (id, skill_id, path, content)
+VALUES (?, ?, ?, ?)
 `
 
 type CreateSkillFileParams struct {
-	ID        string
-	SkillID   string
-	Path      string
-	Content   string
-	CreatedAt int64
-	UpdatedAt int64
+	ID      string
+	SkillID string
+	Path    string
+	Content string
 }
 
 func (q *Queries) CreateSkillFile(ctx context.Context, arg CreateSkillFileParams) error {
@@ -224,18 +158,7 @@ func (q *Queries) CreateSkillFile(ctx context.Context, arg CreateSkillFileParams
 		arg.SkillID,
 		arg.Path,
 		arg.Content,
-		arg.CreatedAt,
-		arg.UpdatedAt,
 	)
-	return err
-}
-
-const deleteAgentSession = `-- name: DeleteAgentSession :exec
-DELETE FROM agent_session WHERE id = ?
-`
-
-func (q *Queries) DeleteAgentSession(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, deleteAgentSession, id)
 	return err
 }
 
@@ -275,7 +198,7 @@ func (q *Queries) DetachSkill(ctx context.Context, arg DetachSkillParams) error 
 }
 
 const getAgent = `-- name: GetAgent :one
-SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at FROM agent WHERE id = ?
+SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at FROM agent WHERE id = ?
 `
 
 func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
@@ -291,13 +214,10 @@ func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
 		&i.Model,
 		&i.ReasoningEffort,
 		&i.ServiceTier,
-		&i.PermissionMode,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
-		&i.ConversationStarters,
 		&i.DisabledRuntimeSkills,
-		&i.MaxConcurrentTasks,
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -305,79 +225,8 @@ func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
 	return i, err
 }
 
-const getAgentSession = `-- name: GetAgentSession :one
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE id = ? AND agent_id = ?
-`
-
-type GetAgentSessionParams struct {
-	ID      string
-	AgentID string
-}
-
-func (q *Queries) GetAgentSession(ctx context.Context, arg GetAgentSessionParams) (AgentSession, error) {
-	row := q.db.QueryRowContext(ctx, getAgentSession, arg.ID, arg.AgentID)
-	var i AgentSession
-	err := row.Scan(
-		&i.ID,
-		&i.AgentID,
-		&i.SessionID,
-		&i.Title,
-		&i.Archived,
-		&i.LastMessagePreview,
-		&i.CreatedAt,
-		&i.ListSeq,
-		&i.UpdatedAt,
-		&i.Source,
-	)
-	return i, err
-}
-
-const getAgentSessionByID = `-- name: GetAgentSessionByID :one
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE id = ?
-`
-
-func (q *Queries) GetAgentSessionByID(ctx context.Context, id string) (AgentSession, error) {
-	row := q.db.QueryRowContext(ctx, getAgentSessionByID, id)
-	var i AgentSession
-	err := row.Scan(
-		&i.ID,
-		&i.AgentID,
-		&i.SessionID,
-		&i.Title,
-		&i.Archived,
-		&i.LastMessagePreview,
-		&i.CreatedAt,
-		&i.ListSeq,
-		&i.UpdatedAt,
-		&i.Source,
-	)
-	return i, err
-}
-
-const getAgentSessionByRuntimeID = `-- name: GetAgentSessionByRuntimeID :one
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE session_id = ?
-`
-
-func (q *Queries) GetAgentSessionByRuntimeID(ctx context.Context, sessionID string) (AgentSession, error) {
-	row := q.db.QueryRowContext(ctx, getAgentSessionByRuntimeID, sessionID)
-	var i AgentSession
-	err := row.Scan(
-		&i.ID,
-		&i.AgentID,
-		&i.SessionID,
-		&i.Title,
-		&i.Archived,
-		&i.LastMessagePreview,
-		&i.CreatedAt,
-		&i.ListSeq,
-		&i.UpdatedAt,
-		&i.Source,
-	)
-	return i, err
-}
-
 const getSkill = `-- name: GetSkill :one
-SELECT id, name, description, content, config, created_at, updated_at FROM skill WHERE id = ?
+SELECT id, name, description, content, created_at, updated_at FROM skill WHERE id = ?
 `
 
 func (q *Queries) GetSkill(ctx context.Context, id string) (Skill, error) {
@@ -388,61 +237,14 @@ func (q *Queries) GetSkill(ctx context.Context, id string) (Skill, error) {
 		&i.Name,
 		&i.Description,
 		&i.Content,
-		&i.Config,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
 	return i, err
 }
 
-const listAgentSessions = `-- name: ListAgentSessions :many
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE agent_id = ? AND archived = ? AND source = 'chat'
-  AND list_seq > ?3
-ORDER BY list_seq DESC
-`
-
-type ListAgentSessionsParams struct {
-	AgentID  string
-	Archived int64
-	AfterSeq int64
-}
-
-func (q *Queries) ListAgentSessions(ctx context.Context, arg ListAgentSessionsParams) ([]AgentSession, error) {
-	rows, err := q.db.QueryContext(ctx, listAgentSessions, arg.AgentID, arg.Archived, arg.AfterSeq)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []AgentSession
-	for rows.Next() {
-		var i AgentSession
-		if err := rows.Scan(
-			&i.ID,
-			&i.AgentID,
-			&i.SessionID,
-			&i.Title,
-			&i.Archived,
-			&i.LastMessagePreview,
-			&i.CreatedAt,
-			&i.ListSeq,
-			&i.UpdatedAt,
-			&i.Source,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listAgentSkills = `-- name: ListAgentSkills :many
-SELECT agent_id, skill_id, enabled, created_at FROM agent_skill WHERE agent_id = ? ORDER BY skill_id
+SELECT agent_id, skill_id, enabled FROM agent_skill WHERE agent_id = ? ORDER BY skill_id
 `
 
 func (q *Queries) ListAgentSkills(ctx context.Context, agentID string) ([]AgentSkill, error) {
@@ -454,12 +256,7 @@ func (q *Queries) ListAgentSkills(ctx context.Context, agentID string) ([]AgentS
 	var items []AgentSkill
 	for rows.Next() {
 		var i AgentSkill
-		if err := rows.Scan(
-			&i.AgentID,
-			&i.SkillID,
-			&i.Enabled,
-			&i.CreatedAt,
-		); err != nil {
+		if err := rows.Scan(&i.AgentID, &i.SkillID, &i.Enabled); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -474,7 +271,7 @@ func (q *Queries) ListAgentSkills(ctx context.Context, agentID string) ([]AgentS
 }
 
 const listAgentSkillsByArchived = `-- name: ListAgentSkillsByArchived :many
-SELECT agent_skill.agent_id, agent_skill.skill_id, agent_skill.enabled, agent_skill.created_at FROM agent_skill JOIN agent ON agent.id = agent_skill.agent_id
+SELECT agent_skill.agent_id, agent_skill.skill_id, agent_skill.enabled FROM agent_skill JOIN agent ON agent.id = agent_skill.agent_id
 WHERE (agent.archived_at IS NOT NULL) = ?1
 ORDER BY agent_skill.agent_id, agent_skill.skill_id
 `
@@ -488,12 +285,7 @@ func (q *Queries) ListAgentSkillsByArchived(ctx context.Context, archived sql.Nu
 	var items []AgentSkill
 	for rows.Next() {
 		var i AgentSkill
-		if err := rows.Scan(
-			&i.AgentID,
-			&i.SkillID,
-			&i.Enabled,
-			&i.CreatedAt,
-		); err != nil {
+		if err := rows.Scan(&i.AgentID, &i.SkillID, &i.Enabled); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -508,7 +300,7 @@ func (q *Queries) ListAgentSkillsByArchived(ctx context.Context, archived sql.Nu
 }
 
 const listAgents = `-- name: ListAgents :many
-SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at FROM agent WHERE (archived_at IS NOT NULL) = ?1
+SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at FROM agent WHERE (archived_at IS NOT NULL) = ?1
 ORDER BY name, id
 `
 
@@ -531,13 +323,10 @@ func (q *Queries) ListAgents(ctx context.Context, archived sql.NullInt64) ([]Age
 			&i.Model,
 			&i.ReasoningEffort,
 			&i.ServiceTier,
-			&i.PermissionMode,
 			&i.CustomEnv,
 			&i.CustomArgs,
 			&i.McpConfig,
-			&i.ConversationStarters,
 			&i.DisabledRuntimeSkills,
-			&i.MaxConcurrentTasks,
 			&i.ArchivedAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -556,7 +345,7 @@ func (q *Queries) ListAgents(ctx context.Context, archived sql.NullInt64) ([]Age
 }
 
 const listEnabledSkillFiles = `-- name: ListEnabledSkillFiles :many
-SELECT skill_file.id, skill_file.skill_id, skill_file.path, skill_file.content, skill_file.created_at, skill_file.updated_at FROM agent_skill JOIN skill_file ON skill_file.skill_id = agent_skill.skill_id
+SELECT skill_file.id, skill_file.skill_id, skill_file.path, skill_file.content FROM agent_skill JOIN skill_file ON skill_file.skill_id = agent_skill.skill_id
 WHERE agent_skill.agent_id = ? AND agent_skill.enabled = 1
 ORDER BY skill_file.skill_id, skill_file.path
 `
@@ -575,8 +364,6 @@ func (q *Queries) ListEnabledSkillFiles(ctx context.Context, agentID string) ([]
 			&i.SkillID,
 			&i.Path,
 			&i.Content,
-			&i.CreatedAt,
-			&i.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -592,7 +379,7 @@ func (q *Queries) ListEnabledSkillFiles(ctx context.Context, agentID string) ([]
 }
 
 const listEnabledSkills = `-- name: ListEnabledSkills :many
-SELECT skill.id, skill.name, skill.description, skill.content, skill.config, skill.created_at, skill.updated_at FROM agent_skill JOIN skill ON skill.id = agent_skill.skill_id
+SELECT skill.id, skill.name, skill.description, skill.content, skill.created_at, skill.updated_at FROM agent_skill JOIN skill ON skill.id = agent_skill.skill_id
 WHERE agent_skill.agent_id = ? AND agent_skill.enabled = 1
 ORDER BY skill.name, skill.id
 `
@@ -611,7 +398,6 @@ func (q *Queries) ListEnabledSkills(ctx context.Context, agentID string) ([]Skil
 			&i.Name,
 			&i.Description,
 			&i.Content,
-			&i.Config,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -664,7 +450,7 @@ func (q *Queries) ListSkillAgents(ctx context.Context) ([]ListSkillAgentsRow, er
 }
 
 const listSkillFiles = `-- name: ListSkillFiles :many
-SELECT id, skill_id, path, content, created_at, updated_at FROM skill_file WHERE skill_id = ? ORDER BY path
+SELECT id, skill_id, path, content FROM skill_file WHERE skill_id = ? ORDER BY path
 `
 
 func (q *Queries) ListSkillFiles(ctx context.Context, skillID string) ([]SkillFile, error) {
@@ -681,8 +467,6 @@ func (q *Queries) ListSkillFiles(ctx context.Context, skillID string) ([]SkillFi
 			&i.SkillID,
 			&i.Path,
 			&i.Content,
-			&i.CreatedAt,
-			&i.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -698,7 +482,7 @@ func (q *Queries) ListSkillFiles(ctx context.Context, skillID string) ([]SkillFi
 }
 
 const listSkills = `-- name: ListSkills :many
-SELECT id, name, description, content, config, created_at, updated_at FROM skill ORDER BY name, id
+SELECT id, name, description, content, created_at, updated_at FROM skill ORDER BY name, id
 `
 
 func (q *Queries) ListSkills(ctx context.Context) ([]Skill, error) {
@@ -715,7 +499,6 @@ func (q *Queries) ListSkills(ctx context.Context) ([]Skill, error) {
 			&i.Name,
 			&i.Description,
 			&i.Content,
-			&i.Config,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -732,47 +515,10 @@ func (q *Queries) ListSkills(ctx context.Context) ([]Skill, error) {
 	return items, nil
 }
 
-const nextAgentSessionListSeq = `-- name: NextAgentSessionListSeq :one
-UPDATE agent_session_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq
-`
-
-func (q *Queries) NextAgentSessionListSeq(ctx context.Context) (int64, error) {
-	row := q.db.QueryRowContext(ctx, nextAgentSessionListSeq)
-	var last_seq int64
-	err := row.Scan(&last_seq)
-	return last_seq, err
-}
-
-const saveAgentSession = `-- name: SaveAgentSession :exec
-UPDATE agent_session SET title = ?, archived = ?, last_message_preview = ?, updated_at = ?, list_seq = ?
-WHERE id = ?
-`
-
-type SaveAgentSessionParams struct {
-	Title              string
-	Archived           int64
-	LastMessagePreview string
-	UpdatedAt          int64
-	ListSeq            int64
-	ID                 string
-}
-
-func (q *Queries) SaveAgentSession(ctx context.Context, arg SaveAgentSessionParams) error {
-	_, err := q.db.ExecContext(ctx, saveAgentSession,
-		arg.Title,
-		arg.Archived,
-		arg.LastMessagePreview,
-		arg.UpdatedAt,
-		arg.ListSeq,
-		arg.ID,
-	)
-	return err
-}
-
 const setAgentArchivedAt = `-- name: SetAgentArchivedAt :one
 UPDATE agent SET archived_at = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type SetAgentArchivedAtParams struct {
@@ -794,13 +540,10 @@ func (q *Queries) SetAgentArchivedAt(ctx context.Context, arg SetAgentArchivedAt
 		&i.Model,
 		&i.ReasoningEffort,
 		&i.ServiceTier,
-		&i.PermissionMode,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
-		&i.ConversationStarters,
 		&i.DisabledRuntimeSkills,
-		&i.MaxConcurrentTasks,
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -829,7 +572,7 @@ func (q *Queries) SetAgentSkillEnabled(ctx context.Context, arg SetAgentSkillEna
 const setDisabledRuntimeSkills = `-- name: SetDisabledRuntimeSkills :one
 UPDATE agent SET disabled_runtime_skills = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type SetDisabledRuntimeSkillsParams struct {
@@ -851,13 +594,10 @@ func (q *Queries) SetDisabledRuntimeSkills(ctx context.Context, arg SetDisabledR
 		&i.Model,
 		&i.ReasoningEffort,
 		&i.ServiceTier,
-		&i.PermissionMode,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
-		&i.ConversationStarters,
 		&i.DisabledRuntimeSkills,
-		&i.MaxConcurrentTasks,
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -883,7 +623,7 @@ func (q *Queries) SkillNameUsed(ctx context.Context, arg SkillNameUsedParams) (b
 
 const touchAgent = `-- name: TouchAgent :one
 UPDATE agent SET updated_at = ? WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type TouchAgentParams struct {
@@ -904,13 +644,10 @@ func (q *Queries) TouchAgent(ctx context.Context, arg TouchAgentParams) (Agent, 
 		&i.Model,
 		&i.ReasoningEffort,
 		&i.ServiceTier,
-		&i.PermissionMode,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
-		&i.ConversationStarters,
 		&i.DisabledRuntimeSkills,
-		&i.MaxConcurrentTasks,
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -920,29 +657,26 @@ func (q *Queries) TouchAgent(ctx context.Context, arg TouchAgentParams) (Agent, 
 
 const updateAgent = `-- name: UpdateAgent :one
 UPDATE agent SET name = ?, description = ?, avatar = ?, provider = ?, instructions = ?,
-    model = ?, reasoning_effort = ?, service_tier = ?, permission_mode = ?, custom_env = ?,
-    custom_args = ?, mcp_config = ?, conversation_starters = ?, max_concurrent_tasks = ?, updated_at = ?
+    model = ?, reasoning_effort = ?, service_tier = ?, custom_env = ?,
+    custom_args = ?, mcp_config = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type UpdateAgentParams struct {
-	Name                 string
-	Description          string
-	Avatar               sql.NullString
-	Provider             string
-	Instructions         string
-	Model                sql.NullString
-	ReasoningEffort      sql.NullString
-	ServiceTier          sql.NullString
-	PermissionMode       string
-	CustomEnv            string
-	CustomArgs           string
-	McpConfig            sql.NullString
-	ConversationStarters string
-	MaxConcurrentTasks   int64
-	UpdatedAt            int64
-	ID                   string
+	Name            string
+	Description     string
+	Avatar          sql.NullString
+	Provider        sql.NullString
+	Instructions    string
+	Model           sql.NullString
+	ReasoningEffort sql.NullString
+	ServiceTier     sql.NullString
+	CustomEnv       string
+	CustomArgs      string
+	McpConfig       sql.NullString
+	UpdatedAt       int64
+	ID              string
 }
 
 func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent, error) {
@@ -955,12 +689,9 @@ func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent
 		arg.Model,
 		arg.ReasoningEffort,
 		arg.ServiceTier,
-		arg.PermissionMode,
 		arg.CustomEnv,
 		arg.CustomArgs,
 		arg.McpConfig,
-		arg.ConversationStarters,
-		arg.MaxConcurrentTasks,
 		arg.UpdatedAt,
 		arg.ID,
 	)
@@ -975,13 +706,10 @@ func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent
 		&i.Model,
 		&i.ReasoningEffort,
 		&i.ServiceTier,
-		&i.PermissionMode,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
-		&i.ConversationStarters,
 		&i.DisabledRuntimeSkills,
-		&i.MaxConcurrentTasks,
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -992,7 +720,7 @@ func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent
 const updateSkill = `-- name: UpdateSkill :one
 UPDATE skill SET name = ?, description = ?, content = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, content, config, created_at, updated_at
+RETURNING id, name, description, content, created_at, updated_at
 `
 
 type UpdateSkillParams struct {
@@ -1017,7 +745,6 @@ func (q *Queries) UpdateSkill(ctx context.Context, arg UpdateSkillParams) (Skill
 		&i.Name,
 		&i.Description,
 		&i.Content,
-		&i.Config,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -1025,16 +752,15 @@ func (q *Queries) UpdateSkill(ctx context.Context, arg UpdateSkillParams) (Skill
 }
 
 const updateSkillFile = `-- name: UpdateSkillFile :exec
-UPDATE skill_file SET content = ?, updated_at = ? WHERE id = ?
+UPDATE skill_file SET content = ? WHERE id = ?
 `
 
 type UpdateSkillFileParams struct {
-	Content   string
-	UpdatedAt int64
-	ID        string
+	Content string
+	ID      string
 }
 
 func (q *Queries) UpdateSkillFile(ctx context.Context, arg UpdateSkillFileParams) error {
-	_, err := q.db.ExecContext(ctx, updateSkillFile, arg.Content, arg.UpdatedAt, arg.ID)
+	_, err := q.db.ExecContext(ctx, updateSkillFile, arg.Content, arg.ID)
 	return err
 }

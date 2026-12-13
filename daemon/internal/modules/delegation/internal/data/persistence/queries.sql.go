@@ -10,65 +10,87 @@ import (
 	"database/sql"
 )
 
-const deleteParentGrants = `-- name: DeleteParentGrants :exec
-DELETE FROM delegation_grant WHERE parent_session_id=?
+const deleteGrantUsesByChild = `-- name: DeleteGrantUsesByChild :exec
+DELETE FROM delegation_grant_use WHERE child_session_id = ?
 `
 
-func (q *Queries) DeleteParentGrants(ctx context.Context, parentSessionID string) error {
-	_, err := q.db.ExecContext(ctx, deleteParentGrants, parentSessionID)
+func (q *Queries) DeleteGrantUsesByChild(ctx context.Context, childSessionID string) error {
+	_, err := q.db.ExecContext(ctx, deleteGrantUsesByChild, childSessionID)
 	return err
 }
 
-const deleteTask = `-- name: DeleteTask :exec
-DELETE FROM delegation_task WHERE child_session_id=?
+const deleteGrantsByRoot = `-- name: DeleteGrantsByRoot :exec
+DELETE FROM delegation_grant WHERE root_session_id = ?
 `
 
-func (q *Queries) DeleteTask(ctx context.Context, childSessionID string) error {
-	_, err := q.db.ExecContext(ctx, deleteTask, childSessionID)
+func (q *Queries) DeleteGrantsByRoot(ctx context.Context, rootSessionID string) error {
+	_, err := q.db.ExecContext(ctx, deleteGrantsByRoot, rootSessionID)
 	return err
 }
 
-const getTask = `-- name: GetTask :one
-SELECT child_session_id, parent_session_id, target_kind, target_id, title, created_at FROM delegation_task WHERE child_session_id=?
+const deleteQuestionsByChild = `-- name: DeleteQuestionsByChild :exec
+DELETE FROM delegation_question WHERE child_session_id = ?
 `
 
-func (q *Queries) GetTask(ctx context.Context, childSessionID string) (DelegationTask, error) {
-	row := q.db.QueryRowContext(ctx, getTask, childSessionID)
-	var i DelegationTask
+func (q *Queries) DeleteQuestionsByChild(ctx context.Context, childSessionID string) error {
+	_, err := q.db.ExecContext(ctx, deleteQuestionsByChild, childSessionID)
+	return err
+}
+
+const deleteRoundsByChild = `-- name: DeleteRoundsByChild :exec
+DELETE FROM delegation_round WHERE child_session_id = ?
+`
+
+func (q *Queries) DeleteRoundsByChild(ctx context.Context, childSessionID string) error {
+	_, err := q.db.ExecContext(ctx, deleteRoundsByChild, childSessionID)
+	return err
+}
+
+const getQuestion = `-- name: GetQuestion :one
+SELECT child_session_id, interaction_id, route, holder_session_id, submission_id, parent_turn_id, note, answered_by FROM delegation_question
+WHERE child_session_id = ? AND interaction_id = ?
+`
+
+type GetQuestionParams struct {
+	ChildSessionID string
+	InteractionID  string
+}
+
+func (q *Queries) GetQuestion(ctx context.Context, arg GetQuestionParams) (DelegationQuestion, error) {
+	row := q.db.QueryRowContext(ctx, getQuestion, arg.ChildSessionID, arg.InteractionID)
+	var i DelegationQuestion
 	err := row.Scan(
 		&i.ChildSessionID,
-		&i.ParentSessionID,
-		&i.TargetKind,
-		&i.TargetID,
-		&i.Title,
-		&i.CreatedAt,
+		&i.InteractionID,
+		&i.Route,
+		&i.HolderSessionID,
+		&i.SubmissionID,
+		&i.ParentTurnID,
+		&i.Note,
+		&i.AnsweredBy,
 	)
 	return i, err
 }
 
 const insertGrant = `-- name: InsertGrant :exec
-INSERT INTO delegation_grant(parent_session_id,action,pattern,created_at)VALUES(?,?,?,?) ON CONFLICT DO NOTHING
+INSERT OR IGNORE INTO delegation_grant (root_session_id, action, pattern)
+VALUES (?, ?, ?)
 `
 
 type InsertGrantParams struct {
-	ParentSessionID string
-	Action          string
-	Pattern         string
-	CreatedAt       int64
+	RootSessionID string
+	Action        string
+	Pattern       string
 }
 
 func (q *Queries) InsertGrant(ctx context.Context, arg InsertGrantParams) error {
-	_, err := q.db.ExecContext(ctx, insertGrant,
-		arg.ParentSessionID,
-		arg.Action,
-		arg.Pattern,
-		arg.CreatedAt,
-	)
+	_, err := q.db.ExecContext(ctx, insertGrant, arg.RootSessionID, arg.Action, arg.Pattern)
 	return err
 }
 
 const insertGrantUse = `-- name: InsertGrantUse :exec
-INSERT INTO delegation_grant_use(child_session_id,interaction_id,action,pattern,created_at)VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING
+INSERT OR IGNORE INTO delegation_grant_use (child_session_id, interaction_id, action, pattern, created_at)
+VALUES (?, ?, ?, ?, ?)
 `
 
 type InsertGrantUseParams struct {
@@ -90,37 +112,80 @@ func (q *Queries) InsertGrantUse(ctx context.Context, arg InsertGrantUseParams) 
 	return err
 }
 
-const insertTask = `-- name: InsertTask :exec
-INSERT INTO delegation_task(child_session_id,parent_session_id,target_kind,target_id,title,created_at) VALUES(?,?,?,?,?,?)
+const insertQuestion = `-- name: InsertQuestion :exec
+INSERT INTO delegation_question (
+    child_session_id, interaction_id, route, holder_session_id,
+    submission_id, parent_turn_id, note, answered_by
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `
 
-type InsertTaskParams struct {
+type InsertQuestionParams struct {
 	ChildSessionID  string
-	ParentSessionID string
-	TargetKind      string
-	TargetID        string
-	Title           string
-	CreatedAt       int64
+	InteractionID   string
+	Route           string
+	HolderSessionID sql.NullString
+	SubmissionID    sql.NullString
+	ParentTurnID    sql.NullString
+	Note            string
+	AnsweredBy      sql.NullString
 }
 
-func (q *Queries) InsertTask(ctx context.Context, arg InsertTaskParams) error {
-	_, err := q.db.ExecContext(ctx, insertTask,
+func (q *Queries) InsertQuestion(ctx context.Context, arg InsertQuestionParams) error {
+	_, err := q.db.ExecContext(ctx, insertQuestion,
 		arg.ChildSessionID,
-		arg.ParentSessionID,
-		arg.TargetKind,
-		arg.TargetID,
-		arg.Title,
-		arg.CreatedAt,
+		arg.InteractionID,
+		arg.Route,
+		arg.HolderSessionID,
+		arg.SubmissionID,
+		arg.ParentTurnID,
+		arg.Note,
+		arg.AnsweredBy,
 	)
 	return err
 }
 
-const listGrantUses = `-- name: ListGrantUses :many
-SELECT child_session_id, interaction_id, "action", pattern, created_at FROM delegation_grant_use WHERE child_session_id=? ORDER BY created_at
+const insertRound = `-- name: InsertRound :exec
+INSERT INTO delegation_round (
+    child_session_id, round, origin, submission_id, turn_id,
+    cancelled, continue_submission_id, wake_submission_id, reported
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
-func (q *Queries) ListGrantUses(ctx context.Context, childSessionID string) ([]DelegationGrantUse, error) {
-	rows, err := q.db.QueryContext(ctx, listGrantUses, childSessionID)
+type InsertRoundParams struct {
+	ChildSessionID       string
+	Round                int64
+	Origin               string
+	SubmissionID         string
+	TurnID               sql.NullString
+	Cancelled            int64
+	ContinueSubmissionID sql.NullString
+	WakeSubmissionID     sql.NullString
+	Reported             int64
+}
+
+func (q *Queries) InsertRound(ctx context.Context, arg InsertRoundParams) error {
+	_, err := q.db.ExecContext(ctx, insertRound,
+		arg.ChildSessionID,
+		arg.Round,
+		arg.Origin,
+		arg.SubmissionID,
+		arg.TurnID,
+		arg.Cancelled,
+		arg.ContinueSubmissionID,
+		arg.WakeSubmissionID,
+		arg.Reported,
+	)
+	return err
+}
+
+const listGrantUsesByChild = `-- name: ListGrantUsesByChild :many
+SELECT child_session_id, interaction_id, "action", pattern, created_at FROM delegation_grant_use
+WHERE child_session_id = ?
+ORDER BY created_at ASC, interaction_id ASC
+`
+
+func (q *Queries) ListGrantUsesByChild(ctx context.Context, childSessionID string) ([]DelegationGrantUse, error) {
+	rows, err := q.db.QueryContext(ctx, listGrantUsesByChild, childSessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -148,12 +213,14 @@ func (q *Queries) ListGrantUses(ctx context.Context, childSessionID string) ([]D
 	return items, nil
 }
 
-const listGrants = `-- name: ListGrants :many
-SELECT parent_session_id, "action", pattern, created_at FROM delegation_grant WHERE parent_session_id=?
+const listGrantsByRoot = `-- name: ListGrantsByRoot :many
+SELECT root_session_id, "action", pattern FROM delegation_grant
+WHERE root_session_id = ?
+ORDER BY action ASC, pattern ASC
 `
 
-func (q *Queries) ListGrants(ctx context.Context, parentSessionID string) ([]DelegationGrant, error) {
-	rows, err := q.db.QueryContext(ctx, listGrants, parentSessionID)
+func (q *Queries) ListGrantsByRoot(ctx context.Context, rootSessionID string) ([]DelegationGrant, error) {
+	rows, err := q.db.QueryContext(ctx, listGrantsByRoot, rootSessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -161,12 +228,7 @@ func (q *Queries) ListGrants(ctx context.Context, parentSessionID string) ([]Del
 	var items []DelegationGrant
 	for rows.Next() {
 		var i DelegationGrant
-		if err := rows.Scan(
-			&i.ParentSessionID,
-			&i.Action,
-			&i.Pattern,
-			&i.CreatedAt,
-		); err != nil {
+		if err := rows.Scan(&i.RootSessionID, &i.Action, &i.Pattern); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -180,12 +242,14 @@ func (q *Queries) ListGrants(ctx context.Context, parentSessionID string) ([]Del
 	return items, nil
 }
 
-const listQuestions = `-- name: ListQuestions :many
-SELECT child_session_id, interaction_id, route, reason, submission_id, parent_turn_id, note, answered_by, created_at, updated_at FROM delegation_question WHERE child_session_id=? ORDER BY created_at,interaction_id
+const listOpenQuestions = `-- name: ListOpenQuestions :many
+SELECT child_session_id, interaction_id, route, holder_session_id, submission_id, parent_turn_id, note, answered_by FROM delegation_question
+WHERE answered_by IS NULL
+ORDER BY child_session_id ASC, interaction_id ASC
 `
 
-func (q *Queries) ListQuestions(ctx context.Context, childSessionID string) ([]DelegationQuestion, error) {
-	rows, err := q.db.QueryContext(ctx, listQuestions, childSessionID)
+func (q *Queries) ListOpenQuestions(ctx context.Context) ([]DelegationQuestion, error) {
+	rows, err := q.db.QueryContext(ctx, listOpenQuestions)
 	if err != nil {
 		return nil, err
 	}
@@ -197,13 +261,11 @@ func (q *Queries) ListQuestions(ctx context.Context, childSessionID string) ([]D
 			&i.ChildSessionID,
 			&i.InteractionID,
 			&i.Route,
-			&i.Reason,
+			&i.HolderSessionID,
 			&i.SubmissionID,
 			&i.ParentTurnID,
 			&i.Note,
 			&i.AnsweredBy,
-			&i.CreatedAt,
-			&i.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -218,12 +280,90 @@ func (q *Queries) ListQuestions(ctx context.Context, childSessionID string) ([]D
 	return items, nil
 }
 
-const listRounds = `-- name: ListRounds :many
-SELECT child_session_id, round, submission_id, turn_id, status, continued, continue_submission_id, wake_submission_id, reported_at, created_at, updated_at FROM delegation_round WHERE child_session_id=? ORDER BY round
+const listOpenQuestionsByHolder = `-- name: ListOpenQuestionsByHolder :many
+SELECT child_session_id, interaction_id, route, holder_session_id, submission_id, parent_turn_id, note, answered_by FROM delegation_question
+WHERE holder_session_id = ? AND route = 'parent' AND answered_by IS NULL
+ORDER BY child_session_id ASC, interaction_id ASC
 `
 
-func (q *Queries) ListRounds(ctx context.Context, childSessionID string) ([]DelegationRound, error) {
-	rows, err := q.db.QueryContext(ctx, listRounds, childSessionID)
+func (q *Queries) ListOpenQuestionsByHolder(ctx context.Context, holderSessionID sql.NullString) ([]DelegationQuestion, error) {
+	rows, err := q.db.QueryContext(ctx, listOpenQuestionsByHolder, holderSessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DelegationQuestion
+	for rows.Next() {
+		var i DelegationQuestion
+		if err := rows.Scan(
+			&i.ChildSessionID,
+			&i.InteractionID,
+			&i.Route,
+			&i.HolderSessionID,
+			&i.SubmissionID,
+			&i.ParentTurnID,
+			&i.Note,
+			&i.AnsweredBy,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listQuestionsByChild = `-- name: ListQuestionsByChild :many
+SELECT child_session_id, interaction_id, route, holder_session_id, submission_id, parent_turn_id, note, answered_by FROM delegation_question
+WHERE child_session_id = ?
+ORDER BY interaction_id ASC
+`
+
+func (q *Queries) ListQuestionsByChild(ctx context.Context, childSessionID string) ([]DelegationQuestion, error) {
+	rows, err := q.db.QueryContext(ctx, listQuestionsByChild, childSessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DelegationQuestion
+	for rows.Next() {
+		var i DelegationQuestion
+		if err := rows.Scan(
+			&i.ChildSessionID,
+			&i.InteractionID,
+			&i.Route,
+			&i.HolderSessionID,
+			&i.SubmissionID,
+			&i.ParentTurnID,
+			&i.Note,
+			&i.AnsweredBy,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRoundsByChild = `-- name: ListRoundsByChild :many
+SELECT child_session_id, round, origin, submission_id, turn_id, cancelled, continue_submission_id, wake_submission_id, reported FROM delegation_round
+WHERE child_session_id = ?
+ORDER BY round ASC
+`
+
+func (q *Queries) ListRoundsByChild(ctx context.Context, childSessionID string) ([]DelegationRound, error) {
+	rows, err := q.db.QueryContext(ctx, listRoundsByChild, childSessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -234,15 +374,13 @@ func (q *Queries) ListRounds(ctx context.Context, childSessionID string) ([]Dele
 		if err := rows.Scan(
 			&i.ChildSessionID,
 			&i.Round,
+			&i.Origin,
 			&i.SubmissionID,
 			&i.TurnID,
-			&i.Status,
-			&i.Continued,
+			&i.Cancelled,
 			&i.ContinueSubmissionID,
 			&i.WakeSubmissionID,
-			&i.ReportedAt,
-			&i.CreatedAt,
-			&i.UpdatedAt,
+			&i.Reported,
 		); err != nil {
 			return nil, err
 		}
@@ -257,26 +395,31 @@ func (q *Queries) ListRounds(ctx context.Context, childSessionID string) ([]Dele
 	return items, nil
 }
 
-const listTasks = `-- name: ListTasks :many
-SELECT child_session_id, parent_session_id, target_kind, target_id, title, created_at FROM delegation_task ORDER BY created_at,child_session_id
+const listRoundsByWake = `-- name: ListRoundsByWake :many
+SELECT child_session_id, round, origin, submission_id, turn_id, cancelled, continue_submission_id, wake_submission_id, reported FROM delegation_round
+WHERE wake_submission_id = ?
+ORDER BY child_session_id ASC, round ASC
 `
 
-func (q *Queries) ListTasks(ctx context.Context) ([]DelegationTask, error) {
-	rows, err := q.db.QueryContext(ctx, listTasks)
+func (q *Queries) ListRoundsByWake(ctx context.Context, wakeSubmissionID sql.NullString) ([]DelegationRound, error) {
+	rows, err := q.db.QueryContext(ctx, listRoundsByWake, wakeSubmissionID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []DelegationTask
+	var items []DelegationRound
 	for rows.Next() {
-		var i DelegationTask
+		var i DelegationRound
 		if err := rows.Scan(
 			&i.ChildSessionID,
-			&i.ParentSessionID,
-			&i.TargetKind,
-			&i.TargetID,
-			&i.Title,
-			&i.CreatedAt,
+			&i.Round,
+			&i.Origin,
+			&i.SubmissionID,
+			&i.TurnID,
+			&i.Cancelled,
+			&i.ContinueSubmissionID,
+			&i.WakeSubmissionID,
+			&i.Reported,
 		); err != nil {
 			return nil, err
 		}
@@ -291,72 +434,187 @@ func (q *Queries) ListTasks(ctx context.Context) ([]DelegationTask, error) {
 	return items, nil
 }
 
-const saveQuestion = `-- name: SaveQuestion :exec
-INSERT INTO delegation_question(child_session_id,interaction_id,route,reason,submission_id,parent_turn_id,note,answered_by,created_at,updated_at)
-VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(child_session_id,interaction_id) DO UPDATE SET route=excluded.route,reason=excluded.reason,submission_id=excluded.submission_id,parent_turn_id=excluded.parent_turn_id,note=excluded.note,answered_by=excluded.answered_by,updated_at=excluded.updated_at
+const listTrackedChildIDs = `-- name: ListTrackedChildIDs :many
+SELECT DISTINCT child_session_id FROM delegation_round
+ORDER BY child_session_id ASC
 `
 
-type SaveQuestionParams struct {
-	ChildSessionID string
-	InteractionID  string
-	Route          string
-	Reason         string
-	SubmissionID   sql.NullString
-	ParentTurnID   sql.NullString
-	Note           string
-	AnsweredBy     sql.NullString
-	CreatedAt      int64
-	UpdatedAt      int64
+func (q *Queries) ListTrackedChildIDs(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, listTrackedChildIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var child_session_id string
+		if err := rows.Scan(&child_session_id); err != nil {
+			return nil, err
+		}
+		items = append(items, child_session_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
-func (q *Queries) SaveQuestion(ctx context.Context, arg SaveQuestionParams) error {
-	_, err := q.db.ExecContext(ctx, saveQuestion,
-		arg.ChildSessionID,
-		arg.InteractionID,
+const listUnreportedRounds = `-- name: ListUnreportedRounds :many
+SELECT child_session_id, round, origin, submission_id, turn_id, cancelled, continue_submission_id, wake_submission_id, reported FROM delegation_round
+WHERE reported = 0
+ORDER BY child_session_id ASC, round ASC
+`
+
+func (q *Queries) ListUnreportedRounds(ctx context.Context) ([]DelegationRound, error) {
+	rows, err := q.db.QueryContext(ctx, listUnreportedRounds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DelegationRound
+	for rows.Next() {
+		var i DelegationRound
+		if err := rows.Scan(
+			&i.ChildSessionID,
+			&i.Round,
+			&i.Origin,
+			&i.SubmissionID,
+			&i.TurnID,
+			&i.Cancelled,
+			&i.ContinueSubmissionID,
+			&i.WakeSubmissionID,
+			&i.Reported,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listUnreportedRoundsByChild = `-- name: ListUnreportedRoundsByChild :many
+SELECT child_session_id, round, origin, submission_id, turn_id, cancelled, continue_submission_id, wake_submission_id, reported FROM delegation_round
+WHERE child_session_id = ? AND reported = 0
+ORDER BY round ASC
+`
+
+func (q *Queries) ListUnreportedRoundsByChild(ctx context.Context, childSessionID string) ([]DelegationRound, error) {
+	rows, err := q.db.QueryContext(ctx, listUnreportedRoundsByChild, childSessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DelegationRound
+	for rows.Next() {
+		var i DelegationRound
+		if err := rows.Scan(
+			&i.ChildSessionID,
+			&i.Round,
+			&i.Origin,
+			&i.SubmissionID,
+			&i.TurnID,
+			&i.Cancelled,
+			&i.ContinueSubmissionID,
+			&i.WakeSubmissionID,
+			&i.Reported,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const updateQuestionCompare = `-- name: UpdateQuestionCompare :execrows
+UPDATE delegation_question
+SET route = ?,
+    holder_session_id = ?,
+    submission_id = ?,
+    parent_turn_id = ?,
+    note = ?,
+    answered_by = ?
+WHERE child_session_id = ?
+  AND interaction_id = ?
+  AND route = ?9
+  AND COALESCE(holder_session_id, '') = ?10
+`
+
+type UpdateQuestionCompareParams struct {
+	Route           string
+	HolderSessionID sql.NullString
+	SubmissionID    sql.NullString
+	ParentTurnID    sql.NullString
+	Note            string
+	AnsweredBy      sql.NullString
+	ChildSessionID  string
+	InteractionID   string
+	ExpectedRoute   string
+	ExpectedHolder  sql.NullString
+}
+
+func (q *Queries) UpdateQuestionCompare(ctx context.Context, arg UpdateQuestionCompareParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, updateQuestionCompare,
 		arg.Route,
-		arg.Reason,
+		arg.HolderSessionID,
 		arg.SubmissionID,
 		arg.ParentTurnID,
 		arg.Note,
 		arg.AnsweredBy,
-		arg.CreatedAt,
-		arg.UpdatedAt,
+		arg.ChildSessionID,
+		arg.InteractionID,
+		arg.ExpectedRoute,
+		arg.ExpectedHolder,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
-const saveRound = `-- name: SaveRound :exec
-INSERT INTO delegation_round(child_session_id,round,submission_id,turn_id,status,continued,continue_submission_id,wake_submission_id,reported_at,created_at,updated_at)
-VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(child_session_id,round) DO UPDATE SET turn_id=excluded.turn_id,status=excluded.status,continued=excluded.continued,continue_submission_id=excluded.continue_submission_id,wake_submission_id=excluded.wake_submission_id,reported_at=excluded.reported_at,updated_at=excluded.updated_at
+const updateRound = `-- name: UpdateRound :exec
+UPDATE delegation_round
+SET turn_id = ?,
+    cancelled = ?,
+    continue_submission_id = ?,
+    wake_submission_id = ?,
+    reported = ?
+WHERE child_session_id = ? AND round = ?
 `
 
-type SaveRoundParams struct {
-	ChildSessionID       string
-	Round                int64
-	SubmissionID         string
+type UpdateRoundParams struct {
 	TurnID               sql.NullString
-	Status               string
-	Continued            int64
+	Cancelled            int64
 	ContinueSubmissionID sql.NullString
 	WakeSubmissionID     sql.NullString
-	ReportedAt           sql.NullInt64
-	CreatedAt            int64
-	UpdatedAt            int64
+	Reported             int64
+	ChildSessionID       string
+	Round                int64
 }
 
-func (q *Queries) SaveRound(ctx context.Context, arg SaveRoundParams) error {
-	_, err := q.db.ExecContext(ctx, saveRound,
-		arg.ChildSessionID,
-		arg.Round,
-		arg.SubmissionID,
+func (q *Queries) UpdateRound(ctx context.Context, arg UpdateRoundParams) error {
+	_, err := q.db.ExecContext(ctx, updateRound,
 		arg.TurnID,
-		arg.Status,
-		arg.Continued,
+		arg.Cancelled,
 		arg.ContinueSubmissionID,
 		arg.WakeSubmissionID,
-		arg.ReportedAt,
-		arg.CreatedAt,
-		arg.UpdatedAt,
+		arg.Reported,
+		arg.ChildSessionID,
+		arg.Round,
 	)
 	return err
 }

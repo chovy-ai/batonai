@@ -1,5 +1,4 @@
-// Package service exposes Connect RPC handlers for read-only memory inspection, dreaming
-// settings/runs, and the unauthenticated local memory_mark tool endpoint.
+// Package service exposes Connect RPC services for agent memory management and session-scoped tools.
 package service
 
 import (
@@ -7,200 +6,103 @@ import (
 	"net/http"
 
 	"connectrpc.com/connect"
-	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
+	bizmemory "github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/biz/memory"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/reply"
 	v1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 	"github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1/daemonv1connect"
 )
 
-// MemoryService handles authenticated Connect requests from the desktop UI and CLI.
+// MemoryService serves user-facing agent memory management RPCs.
 type MemoryService struct {
-	browse contract.BrowseService
+	memory *bizmemory.Manager
 }
 
-var _ daemonv1connect.MemoryServiceHandler = (*MemoryService)(nil)
+var _ daemonv1connect.AgentMemoryServiceHandler = (*MemoryService)(nil)
 
-// NewMemoryService constructs a MemoryService handler.
-func NewMemoryService(browse contract.BrowseService) *MemoryService {
-	return &MemoryService{browse: browse}
+// NewMemoryService constructs a MemoryService backed by memory.Manager.
+func NewMemoryService(memory *bizmemory.Manager) *MemoryService {
+	return &MemoryService{memory: memory}
 }
 
 // Route mounts MemoryService on the Connect mux.
 func (s *MemoryService) Route(opts ...connect.HandlerOption) (string, http.Handler) {
-	return daemonv1connect.NewMemoryServiceHandler(s, opts...)
+	return daemonv1connect.NewAgentMemoryServiceHandler(s, opts...)
 }
 
-// ListMemoryStores returns summaries of all local memory stores.
-func (s *MemoryService) ListMemoryStores(
-	ctx context.Context,
-	_ *connect.Request[v1.ListMemoryStoresRequest],
-) (*connect.Response[v1.ListMemoryStoresResponse], error) {
-	stores, err := s.browse.ListStores(ctx)
-	items := make([]*v1.MemoryStore, 0, len(stores))
-	dreamingRunning := false
-	for i := range stores {
-		if stores[i].DreamingRunning {
-			dreamingRunning = true
-		}
-		items = append(items, mapStoreSummary(&stores[i]))
-	}
-	return reply.Of(ctx, &v1.ListMemoryStoresResponse{Data: &v1.ListMemoryStoresData{
-		Stores:          items,
-		DreamingRunning: dreamingRunning,
-	}}, err), nil
+// GetMemoryIndex returns the current MEMORY.md file and its directory.
+func (s *MemoryService) GetMemoryIndex(ctx context.Context, req *connect.Request[v1.GetMemoryIndexRequest]) (*connect.Response[v1.GetMemoryIndexResponse], error) {
+	value, err := s.memory.GetMemoryIndex(ctx, req.Msg.GetAgentId())
+	return reply.Of(ctx, &v1.GetMemoryIndexResponse{Data: &v1.GetMemoryIndexData{Index: value.Index, Root: value.Root}}, err), nil
 }
 
-// ListMemoryFiles lists all files in one memory store's directory tree.
-func (s *MemoryService) ListMemoryFiles(
-	ctx context.Context,
-	req *connect.Request[v1.ListMemoryFilesRequest],
-) (*connect.Response[v1.ListMemoryFilesResponse], error) {
+// ListMemory lists memory entries.
+func (s *MemoryService) ListMemory(ctx context.Context, req *connect.Request[v1.ListMemoryRequest]) (*connect.Response[v1.ListMemoryResponse], error) {
 	in := req.Msg
-	root, files, err := s.browse.ListFiles(ctx, contract.StoreRef{
-		OwnerKind: contract.OwnerKind(in.GetOwnerKind()),
-		OwnerID:   in.GetOwnerId(),
-	})
-	items := make([]*v1.MemoryFile, 0, len(files))
-	for i := range files {
-		f := &files[i]
-		items = append(items, &v1.MemoryFile{
-			Path:      f.Path,
-			Size:      f.Size,
-			UpdatedAt: timestamppb.New(f.UpdatedAt),
-		})
-	}
-	return reply.Of(ctx, &v1.ListMemoryFilesResponse{Data: &v1.ListMemoryFilesData{Root: root, Files: items}}, err), nil
+	value, err := s.memory.ListMemory(ctx, contract.MemoryAccess{AgentID: in.GetAgentId()})
+	return reply.Of(ctx, &v1.ListMemoryResponse{Data: &v1.ListMemoryData{Entries: mapSlice(value, memoryEntry)}}, err), nil
 }
 
-// ReadMemoryFile reads one file in a memory store.
-func (s *MemoryService) ReadMemoryFile(
-	ctx context.Context,
-	req *connect.Request[v1.ReadMemoryFileRequest],
-) (*connect.Response[v1.ReadMemoryFileResponse], error) {
+// ReadMemory reads one memory entry.
+func (s *MemoryService) ReadMemory(ctx context.Context, req *connect.Request[v1.ReadMemoryRequest]) (*connect.Response[v1.ReadMemoryResponse], error) {
 	in := req.Msg
-	file, err := s.browse.ReadFile(ctx, contract.StoreRef{
-		OwnerKind: contract.OwnerKind(in.GetOwnerKind()),
-		OwnerID:   in.GetOwnerId(),
-	}, in.GetPath())
-	var out *v1.MemoryFileContent
-	if err == nil {
-		out = &v1.MemoryFileContent{
-			Path:      file.Path,
-			Content:   file.Content,
-			Size:      file.Size,
-			UpdatedAt: timestamppb.New(file.UpdatedAt),
-			Binary:    file.Binary,
-		}
-	}
-	return reply.Of(ctx, &v1.ReadMemoryFileResponse{Data: &v1.ReadMemoryFileData{File: out}}, err), nil
+	value, err := s.memory.ReadMemory(ctx, contract.MemoryAccess{AgentID: in.GetAgentId()}, in.GetPath())
+	return reply.Of(ctx, &v1.ReadMemoryResponse{Data: &v1.ReadMemoryData{Entry: memoryDocumentEntry(&value)}}, err), nil
 }
 
-// GetMemorySettings returns global dreaming settings.
-func (s *MemoryService) GetMemorySettings(
-	ctx context.Context,
-	_ *connect.Request[v1.GetMemorySettingsRequest],
-) (*connect.Response[v1.GetMemorySettingsResponse], error) {
-	settings, err := s.browse.GetSettings(ctx)
-	return reply.Of(ctx, &v1.GetMemorySettingsResponse{Data: &v1.GetMemorySettingsData{Settings: mapSettings(settings)}}, err), nil
-}
-
-// UpdateMemorySettings updates global dreaming settings.
-func (s *MemoryService) UpdateMemorySettings(
-	ctx context.Context,
-	req *connect.Request[v1.UpdateMemorySettingsRequest],
-) (*connect.Response[v1.UpdateMemorySettingsResponse], error) {
-	in := req.Msg.GetSettings()
-	updated, err := s.browse.UpdateSettings(ctx, contract.Settings{
-		DreamingProvider:        in.GetDreamingProvider(),
-		DreamingModel:           in.GetDreamingModel(),
-		DreamingReasoningEffort: in.GetDreamingReasoningEffort(),
-		DreamingHour:            in.GetDreamingHour(),
-	})
-	return reply.Of(ctx, &v1.UpdateMemorySettingsResponse{Data: &v1.UpdateMemorySettingsData{Settings: mapSettings(updated)}}, err), nil
-}
-
-// ListDreamingRuns returns dreaming run history for one memory store.
-func (s *MemoryService) ListDreamingRuns(
-	ctx context.Context,
-	req *connect.Request[v1.ListDreamingRunsRequest],
-) (*connect.Response[v1.ListDreamingRunsResponse], error) {
+// SearchMemory searches agent memory.
+func (s *MemoryService) SearchMemory(ctx context.Context, req *connect.Request[v1.SearchMemoryRequest]) (*connect.Response[v1.SearchMemoryResponse], error) {
 	in := req.Msg
-	history, err := s.browse.ListDreamingRuns(ctx, contract.StoreRef{
-		OwnerKind: contract.OwnerKind(in.GetOwnerKind()),
-		OwnerID:   in.GetOwnerId(),
-	})
-	runs := make([]*v1.DreamingRun, 0, len(history.Runs))
-	for i := range history.Runs {
-		runs = append(runs, mapDreamingRun(&history.Runs[i]))
-	}
-	data := &v1.ListDreamingRunsData{Runs: runs}
-	if history.LastCutoffAt != nil {
-		data.LastCutoffAt = timestamppb.New(*history.LastCutoffAt)
-	}
-	return reply.Of(ctx, &v1.ListDreamingRunsResponse{Data: data}, err), nil
+	value, err := s.memory.SearchMemory(ctx, contract.MemoryAccess{AgentID: in.GetAgentId()}, in.GetQuery())
+	return reply.Of(ctx, &v1.SearchMemoryResponse{Data: &v1.SearchMemoryData{Hits: mapSlice(value, memoryHit)}}, err), nil
 }
 
-// RunDreaming enqueues dreaming for one store or all eligible stores.
-func (s *MemoryService) RunDreaming(
-	ctx context.Context,
-	req *connect.Request[v1.RunDreamingRequest],
-) (*connect.Response[v1.RunDreamingResponse], error) {
+// WriteMemory writes an agent memory entry.
+func (s *MemoryService) WriteMemory(ctx context.Context, req *connect.Request[v1.WriteMemoryRequest]) (*connect.Response[v1.WriteMemoryResponse], error) {
 	in := req.Msg
-	var ref *contract.StoreRef
-	if in.GetOwnerKind() != "" || in.GetOwnerId() != "" {
-		ref = &contract.StoreRef{
-			OwnerKind: contract.OwnerKind(in.GetOwnerKind()),
-			OwnerID:   in.GetOwnerId(),
-		}
-	}
-	queued, err := s.browse.RunDreaming(ctx, ref)
-	return reply.Of(ctx, &v1.RunDreamingResponse{Data: &v1.RunDreamingData{QueuedStores: queued}}, err), nil
+	value, err := s.memory.WriteMemory(ctx, contract.MemoryAccess{AgentID: in.GetAgentId()}, memoryWrite(in.GetEntry()))
+	return reply.Of(ctx, &v1.WriteMemoryResponse{Data: &v1.WriteMemoryData{Entry: memoryEntry(&value)}}, err), nil
 }
 
-func mapStoreSummary(st *contract.StoreSummary) *v1.MemoryStore {
-	out := &v1.MemoryStore{
-		OwnerKind:          string(st.OwnerKind),
-		OwnerId:            st.OwnerID,
-		Root:               st.Root,
-		FileCount:          st.FileCount,
-		TotalBytes:         st.TotalBytes,
-		PendingNotes:       st.PendingNotes,
-		PendingMarks:       st.PendingMarks,
-		LastDreamingStatus: st.LastDreamingStatus,
-		LastDreamingError:  st.LastDreamingError,
-		DreamingRunning:    st.DreamingRunning,
-	}
-	if st.LastDreamingAt != nil {
-		out.LastDreamingAt = timestamppb.New(*st.LastDreamingAt)
-	}
-	return out
+// WriteMemoryDocument saves edits to a Markdown memory document.
+func (s *MemoryService) WriteMemoryDocument(ctx context.Context, req *connect.Request[v1.WriteMemoryDocumentRequest]) (*connect.Response[v1.WriteMemoryDocumentResponse], error) {
+	in := req.Msg
+	value, err := s.memory.WriteMemoryDocument(ctx, in.GetAgentId(), in.GetPath(), in.GetDocument(), expectedUpdatedAt(in.GetExpectedUpdatedAt()))
+	return reply.Of(ctx, &v1.WriteMemoryDocumentResponse{Data: &v1.WriteMemoryDocumentData{Entry: memoryDocumentEntry(&value)}}, err), nil
 }
 
-func mapSettings(s contract.Settings) *v1.MemorySettings {
-	return &v1.MemorySettings{
-		DreamingProvider:        s.DreamingProvider,
-		DreamingModel:           s.DreamingModel,
-		DreamingReasoningEffort: s.DreamingReasoningEffort,
-		DreamingHour:            s.DreamingHour,
-	}
+// DeleteMemory moves an entry into trash.
+func (s *MemoryService) DeleteMemory(ctx context.Context, req *connect.Request[v1.DeleteMemoryRequest]) (*connect.Response[v1.DeleteMemoryResponse], error) {
+	in := req.Msg
+	err := s.memory.DeleteMemory(ctx, contract.MemoryAccess{AgentID: in.GetAgentId()}, in.GetPath())
+	return reply.Of(ctx, &v1.DeleteMemoryResponse{}, err), nil
 }
 
-func mapDreamingRun(r *contract.DreamingRun) *v1.DreamingRun {
-	out := &v1.DreamingRun{
-		Id:               r.ID,
-		StartedAt:        timestamppb.New(r.StartedAt),
-		Status:           r.Status,
-		NotesProcessed:   r.NotesProcessed,
-		MarksProcessed:   r.MarksProcessed,
-		SessionsExported: r.SessionsExported,
-		Provider:         r.Provider,
-		Model:            r.Model,
-		Error:            r.Error,
-	}
-	if r.EndedAt != nil {
-		out.EndedAt = timestamppb.New(*r.EndedAt)
-	}
-	return out
+// ListTrash lists deleted memory entries.
+func (s *MemoryService) ListTrash(ctx context.Context, req *connect.Request[v1.ListTrashRequest]) (*connect.Response[v1.ListTrashResponse], error) {
+	in := req.Msg
+	value, err := s.memory.ListTrash(ctx, in.GetAgentId())
+	return reply.Of(ctx, &v1.ListTrashResponse{Data: &v1.ListTrashData{Entries: mapSlice(value, trashEntry)}}, err), nil
+}
+
+// ReadTrash reads a deleted memory entry.
+func (s *MemoryService) ReadTrash(ctx context.Context, req *connect.Request[v1.ReadTrashRequest]) (*connect.Response[v1.ReadTrashResponse], error) {
+	in := req.Msg
+	value, err := s.memory.ReadTrash(ctx, in.GetAgentId(), in.GetTrashPath())
+	return reply.Of(ctx, &v1.ReadTrashResponse{Data: &v1.ReadTrashData{Entry: memoryDocumentEntry(&value)}}, err), nil
+}
+
+// RestoreMemory restores a memory entry.
+func (s *MemoryService) RestoreMemory(ctx context.Context, req *connect.Request[v1.RestoreMemoryRequest]) (*connect.Response[v1.RestoreMemoryResponse], error) {
+	in := req.Msg
+	value, err := s.memory.RestoreMemory(ctx, in.GetAgentId(), in.GetTrashPath())
+	return reply.Of(ctx, &v1.RestoreMemoryResponse{Data: &v1.RestoreMemoryData{Entry: memoryEntry(&value)}}, err), nil
+}
+
+// ClearMemory moves all active memory entries into trash.
+func (s *MemoryService) ClearMemory(ctx context.Context, req *connect.Request[v1.ClearMemoryRequest]) (*connect.Response[v1.ClearMemoryResponse], error) {
+	in := req.Msg
+	err := s.memory.ClearMemory(ctx, in.GetAgentId())
+	return reply.Of(ctx, &v1.ClearMemoryResponse{}, err), nil
 }

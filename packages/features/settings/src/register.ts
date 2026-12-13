@@ -9,7 +9,9 @@ type RequiredServices =
   | 'conversationPresentationDataService'
   | 'pullRequestPresentationDataService'
   | 'providerDataService'
-  | 'githubAuthDataService';
+  | 'githubAuthDataService'
+  | 'agentDataService'
+  | 'skillDataService';
 type ProvidedServices = (typeof settingsServiceIds)[number]['name'];
 type Registration = ReturnType<
   typeof defineModule<RequiredServices, RequiredServices | ProvidedServices, ProvidedServices>

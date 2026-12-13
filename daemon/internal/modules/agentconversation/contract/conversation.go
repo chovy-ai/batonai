@@ -1,224 +1,68 @@
-// Package contract defines the narrow business contracts, DTOs, push topics, and errors of the agentconversation module.
 package contract
 
 import (
 	"context"
 	"time"
-
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-var (
-	// ErrNotFound reports that conversation not found.
-	ErrNotFound = errs.New(201001, "conversation_not_found", "conversation not found")
-	// ErrArchived reports that conversation is archived.
-	ErrArchived = errs.New(201002, "conversation_archived", "conversation is archived")
-	// ErrDirectoryLocked reports that conversation has already started.
-	ErrDirectoryLocked = errs.New(201007, "conversation_directory_locked", "conversation has already started")
-	// ErrInteractionNotPending reports that interaction is no longer pending.
-	ErrInteractionNotPending = errs.New(201008, "interaction_not_pending", "interaction is no longer pending")
-	// ErrInvalidAnswer reports that interaction answer is invalid.
-	ErrInvalidAnswer = errs.New(201009, "invalid_interaction_answer", "interaction answer is invalid")
-	// ErrCompactionUnavailable requires an idle conversation with native history.
-	ErrCompactionUnavailable = errs.New(201011, "compaction_unavailable", "context compaction requires a settled native conversation")
-
-	// ErrInvalidPermission re-exports agentrun.ErrInvalidPermission for module-internal biz packages.
-	ErrInvalidPermission = agentrun.ErrInvalidPermission
-	// ErrNoRunningTurn re-exports agentrun.ErrNoRunningTurn for module-internal biz packages.
-	ErrNoRunningTurn = agentrun.ErrNoRunningTurn
-	// ErrForkFailed re-exports agentrun.ErrForkFailed for module-internal biz packages.
-	ErrForkFailed = agentrun.ErrForkFailed
-	// ErrDaemonRestarted re-exports agentrun.ErrDaemonRestarted for module-internal biz packages.
-	ErrDaemonRestarted = agentrun.ErrDaemonRestarted
-	// ErrCancelledByParent re-exports agentrun.ErrCancelledByParent for module-internal biz packages.
-	ErrCancelledByParent = agentrun.ErrCancelledByParent
-)
-
-// Conversation topics, events, statuses, and roles.
+// List segments of the main list (B15). Pinned and recent exclude archived sessions; archiving
+// clears pinned, so archived is one segment.
 const (
-	EventMessageCreated      = agentrun.EventMessageCreated
-	EventQueueUpdated        = agentrun.EventQueueUpdated
-	EventSubmissionUpdated   = agentrun.EventSubmissionUpdated
-	EventConversationUpdated = "conversation.updated"
-	TopicConversations       = "conversations"
-	PushSummaries            = "conversation.summaries"
-	PushDeleted              = "conversation.deleted"
-	PushEvents               = "conversation.events"
-	StatusIdle               = "idle"
-	StatusRunning            = "running"
-	RoleUser                 = agentrun.RoleUser
-	RoleAssistant            = agentrun.RoleAssistant
+	SegmentPinned   = "pinned"
+	SegmentRecent   = "recent"
+	SegmentArchived = "archived"
 )
 
-type (
-	// Model describes a provider model and its reasoning efforts.
-	Model = agentrun.Model
-	// Provider selects a conversation runtime provider.
-	Provider = agentrun.Provider
-	// PermissionMode selects a provider permission level.
-	PermissionMode = agentrun.PermissionMode
-	// InteractionStatus is the current interaction state.
-	InteractionStatus = agentrun.InteractionStatus
-	// Reason is a persisted business failure.
-	Reason = agentrun.Reason
-	// Settings is the current provider configuration.
-	Settings = agentrun.Settings
-	// SettingsPatch updates only supplied settings.
-	SettingsPatch = agentrun.SettingsPatch
-	// FileRef describes a stored attachment.
-	FileRef = agentrun.FileRef
-	// PathRef describes a path at its original location.
-	PathRef = agentrun.PathRef
-	// Message is a conversation message.
-	Message = agentrun.Message
-	// Usage reports provider token usage.
-	Usage = agentrun.Usage
-	// ProviderUsage combines the latest context measurement and account quota windows.
-	ProviderUsage = agentrun.ProviderUsage
-	// UsageWindow is one provider-reported account period.
-	UsageWindow = agentrun.UsageWindow
-	// ResourcePage is a cursor page of resource references.
-	ResourcePage = agentrun.ResourcePage
-	// SessionResource is an attachment or revision within a persisted turn.
-	SessionResource = agentrun.SessionResource
-	// WorkspaceChange is a persisted provider-reported edit.
-	WorkspaceChange = agentrun.FileEdit
-	// Turn is one round of provider work.
-	Turn = agentrun.Turn
-	// Interaction is the current state of a request for user input.
-	Interaction = agentrun.SessionInteraction
-	// Event carries a cursor and type-specific payload.
-	Event = agentrun.SessionEvent
-	// TurnContent contains a turn and its resources.
-	TurnContent = agentrun.TurnContent
-	// TurnNavigationQuery selects directory entries, optionally with transcript content.
-	TurnNavigationQuery = agentrun.TurnNavigationQuery
-	// TurnNavigationPage is the conversation's indexed history page.
-	TurnNavigationPage = agentrun.TurnNavigationPage
-	// TurnNavigationEntry references one turn.
-	TurnNavigationEntry = agentrun.TurnNavigationEntry
-	// TurnPage contains turns in ascending order.
-	TurnPage = agentrun.TurnPage
-	// EventPage contains events and their snapshot cursor.
-	EventPage = agentrun.EventPage
-	// ItemStatus reports the lifecycle state of an item or delegation.
-	ItemStatus = agentrun.ItemStatus
-	// ItemKind classifies a turn item.
-	ItemKind = agentrun.ItemKind
-	// ReferenceHistory is a bounded message snapshot carried into a side or referenced conversation.
-	ReferenceHistory = agentrun.ReferenceHistory
-	// ReferenceMessage is one saved message inside a ReferenceHistory snapshot.
-	ReferenceMessage = agentrun.ReferenceMessage
-)
-
-// Provider and permission constants re-exported for contract consumers without importing infra/agentrun.
+// List page sizes.
 const (
-	ProviderClaude        = agentrun.ProviderClaude
-	ProviderCodex         = agentrun.ProviderCodex
-	ProviderAntigravity   = agentrun.ProviderAntigravity
-	ProviderScripted      = agentrun.ProviderScripted
-	PermissionModeDefault = agentrun.PermissionModeDefault
-	ItemInProgress        = agentrun.ItemInProgress
-	ItemCompleted         = agentrun.ItemCompleted
-	ItemFailed            = agentrun.ItemFailed
-	ItemCancelled         = agentrun.ItemCancelled
-	ItemDeclined          = agentrun.ItemDeclined
-	ItemBackgroundTask    = agentrun.ItemBackgroundTask
-	ItemDelegation        = agentrun.ItemDelegation
-	TurnRunning           = agentrun.TurnRunning
-	TurnCompleted         = agentrun.TurnCompleted
-	TurnFailed            = agentrun.TurnFailed
-	TurnInterrupted       = agentrun.TurnInterrupted
-	InteractionApproval   = agentrun.InteractionApproval
-	InteractionQuestion   = agentrun.InteractionQuestion
-	InteractionApproved   = agentrun.InteractionApproved
-	InteractionDeclined   = agentrun.InteractionDeclined
-	InteractionAnswered   = agentrun.InteractionAnswered
-	InteractionCancelled  = agentrun.InteractionCancelled
-	ReferenceMessageLimit = agentrun.ReferenceMessageLimit
-	EventTurnStarted      = agentrun.EventTurnStarted
-	EventTurnCompleted    = agentrun.EventTurnCompleted
-	EventItemStarted      = agentrun.EventItemStarted
-	EventItemCompleted    = agentrun.EventItemCompleted
-	EventInteractionReq   = agentrun.EventInteractionRequested
-	EventInteractionRes   = agentrun.EventInteractionResolved
-	EventBackgroundTasks  = agentrun.EventBackgroundTask
+	DefaultListLimit = 50
+	MaxListLimit     = 200
 )
 
-// Conversation is the summary shared by queries and list pushes.
+// Conversation is the summary of a main session used by list pages and pushes. Version is the
+// session's last_seq; a client keeps the summary with the highest version.
 type Conversation struct {
 	ID                      string              `json:"conversation_id"`
-	ListSeq                 int64               `json:"list_seq"`
+	Version                 int64               `json:"version"`
 	Provider                Provider            `json:"provider"`
+	AgentID                 string              `json:"agent_id,omitempty"`
 	Title                   string              `json:"title"`
 	Cwd                     string              `json:"cwd"`
-	Status                  string              `json:"status"`
+	Status                  string              `json:"status"` // StatusIdle | StatusRunning
 	Archived                bool                `json:"archived"`
 	Pinned                  bool                `json:"pinned"`
 	QueueCount              int32               `json:"queue_count"`
 	PendingInteractionCount int32               `json:"pending_interaction_count"`
 	BackgroundTasks         int32               `json:"background_tasks,omitempty"`
-	LastMessagePreview      string              `json:"last_message_preview"`
 	CreatedAt               time.Time           `json:"created_at"`
-	UpdatedAt               time.Time           `json:"updated_at"`
-	LastTurnSentAt          *time.Time          `json:"last_turn_sent_at,omitempty"`
+	LastTurnSentAt          time.Time           `json:"last_turn_sent_at"`
 	Completion              *CompletionPosition `json:"completion,omitempty"`
 	ReadCompletionSeq       int64               `json:"read_completion_seq,omitempty"`
-	Side                    *SideLineage        `json:"side,omitempty"`
-	Fork                    *ForkLineage        `json:"fork,omitempty"`
 	ParentSessionID         string              `json:"parent_session_id,omitempty"`
-	ProjectID               string              `json:"project_id,omitempty"`
 }
 
-// ForkLineage points to the conversation and last turn copied by a native fork.
-type ForkLineage struct {
-	SourceID     string `json:"source_conversation_id"`
-	SourceTurnID string `json:"source_turn_id"`
+// ListQuery selects one segment page; Cursor is the opaque NextCursor of the previous page.
+type ListQuery struct {
+	Segment string
+	Cursor  string
+	Limit   int32
 }
 
-// ForkInput selects a saved boundary and a stable logical request.
-type ForkInput struct {
-	ForkLineage
-	RequestID string
+// SearchQuery finds main sessions whose title contains Query.
+type SearchQuery struct {
+	Query  string
+	Cursor string
+	Limit  int32
 }
 
-// SideLineage identifies the immutable source of an independent side conversation.
-type SideLineage struct {
-	SourceID     string `json:"source_conversation_id"`
-	SourceTurnID string `json:"source_turn_id"`
-	Quote        string `json:"quote"`
+// ConversationPage is one page of summaries. ProviderPermissions is filled on list pages.
+type ConversationPage struct {
+	Conversations       []Conversation
+	NextCursor          string
+	ProviderPermissions []ProviderPermission
 }
 
-// CreateSideInput captures a source boundary and an optional queued message to transfer.
-type CreateSideInput struct {
-	SideLineage
-	RequestID     string
-	QueueTransfer *SideQueueTransfer
-}
-
-// SideQueueTransfer selects an item at an observed revision of the source queue.
-type SideQueueTransfer struct {
-	SubmissionID string `json:"submission_id"`
-	Revision     int64  `json:"queue_revision"`
-}
-
-// CompletionPosition identifies a successful turn and its committed event.
-type CompletionPosition struct {
-	TurnID string `json:"turn_id"`
-	Seq    int64  `json:"seq"`
-}
-
-// Reference identifies the saved conversation behind a visible mention.
-// Offset is its UTF-16 offset in Text for restoring a partially edited submission.
-type Reference struct {
-	Kind   string `json:"kind"`
-	ID     string `json:"id"`
-	Label  string `json:"label"`
-	Offset int    `json:"offset"`
-}
-
-// Snapshot describes a consistent read transaction.
+// Snapshot is a consistent read of a session: summary, settings, recent turns, queue and last seq.
 type Snapshot struct {
 	Conversation Conversation
 	Settings     Settings
@@ -227,56 +71,46 @@ type Snapshot struct {
 	LastSeq      int64
 }
 
-// ConversationList is the snapshot or incremental set of summary upserts.
-type ConversationList struct {
-	ListSeq             int64
-	Conversations       []Conversation
-	Projects            []FolderProject
-	ProviderPermissions []ProviderPermission
-}
-
-// CreateInput supplies the provider, working directory and initial settings.
+// CreateInput creates a main session. First is an optional SubmitItem JSON submitted in the same
+// transaction. RequestID (≤128 characters) makes the command exactly-once (B16).
 type CreateInput struct {
 	Provider  Provider
-	Cwd       string
 	Settings  SettingsPatch
 	RequestID string
+	First     *string
 }
 
-// ConversationPatch updates selected summary attributes.
+// CreateResult is the created (or previously created) session and its first submission.
+type CreateResult struct {
+	Conversation Conversation
+	Submit       *SubmitResult
+}
+
+// ConversationPatch updates summary attributes of a main session.
 type ConversationPatch struct {
 	Title    *string `json:"title,omitempty"`
 	Archived *bool   `json:"archived,omitempty"`
 	Pinned   *bool   `json:"pinned,omitempty"`
 }
 
-// ConversationService queries and mutates core conversation metadata, reads, settings, and resources.
+// ConversationService backs the gateway's conversation reads and commands. Archive, pin, rename
+// and delete apply to main sessions only (a child gets ErrDelegationDeleteNotAllowed).
 type ConversationService interface {
-	ListConversations(context.Context, int64) (ConversationList, error)
-	GetConversation(context.Context, string, int32) (Snapshot, error)
-	ListTurns(context.Context, string, int64, int32) (TurnPage, error)
-	GetTurnNavigation(context.Context, string, TurnNavigationQuery) (TurnNavigationPage, error)
-	ListEvents(context.Context, string, int64, int32) (EventPage, error)
-	CreateConversation(context.Context, *CreateInput) (Conversation, error)
-	ListResources(ctx context.Context, id string, before int64, limit int32) (ResourcePage, error)
+	ListConversations(ctx context.Context, query ListQuery) (ConversationPage, error)
+	SearchConversations(ctx context.Context, query SearchQuery) (ConversationPage, error)
+	GetConversation(ctx context.Context, id string, turnLimit int32) (Snapshot, error)
+	ListTurns(ctx context.Context, id string, beforeIndex int64, limit int32) (TurnPage, error)
+	GetTurnNavigation(ctx context.Context, id string, query TurnNavigationQuery) (TurnNavigationPage, error)
+	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
+	CreateConversation(ctx context.Context, input *CreateInput) (CreateResult, error)
+	UpdateConversation(ctx context.Context, id string, patch ConversationPatch) error
+	MarkCompletionRead(ctx context.Context, id string, shown CompletionPosition) error
+	UpdateSettings(ctx context.Context, id string, patch SettingsPatch) error
+	DeleteConversation(ctx context.Context, id string) error
+	ListResources(ctx context.Context, id string, beforeSeq int64, limit int32) (ResourcePage, error)
 	ReadUsage(ctx context.Context, provider Provider, id string, force bool) (ProviderUsage, error)
 	StopBackgroundTasks(ctx context.Context, id string) error
-	ReadChange(ctx context.Context, id string, seq int64, index int32) (WorkspaceChange, error)
-	UpdateConversation(context.Context, string, ConversationPatch) error
-	MarkCompletionRead(context.Context, string, CompletionPosition) error
-	UpdateSettings(context.Context, string, SettingsPatch) error
-	SetDirectory(context.Context, string, string) error
-	DeleteConversation(context.Context, string) error
-	CreateChild(context.Context, *ChildInput) (Child, error)
-	CancelChild(context.Context, string, string) error
-	DeleteChild(context.Context, string) error
-	ObserveEvents(SessionEventObserver)
-	BeforeDelete(func(context.Context, string) error)
-}
-
-// BranchService creates forked or side conversations and runs context compaction.
-type BranchService interface {
-	CreateSideConversation(context.Context, *CreateSideInput) (Conversation, error)
-	ForkConversation(context.Context, *ForkInput) (Conversation, error)
-	CompactConversation(ctx context.Context, id, requestID string) (string, error)
+	ReadChange(ctx context.Context, id, itemID string, index int32) (FileEdit, error)
+	CompactConversation(ctx context.Context, id, requestID string) (turnID string, err error)
+	SaveProviderPermission(ctx context.Context, conversationID string, permission ProviderPermission) error
 }

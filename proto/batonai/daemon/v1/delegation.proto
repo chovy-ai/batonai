@@ -43,7 +43,8 @@ message DelegationTarget {
 }
 
 message DelegationOwner {
-  string kind = 1;
+  reserved 1;
+  reserved "kind";
   string id = 2;
   string agent_id = 3;
 }
@@ -67,6 +68,9 @@ message DelegationTask {
   string last_message_preview = 10;
   int32 grant_uses = 11;
   google.protobuf.Timestamp updated_at = 12;
+  int32 depth = 13;
+  string root_session_id = 14;
+  int32 running_children = 15;
 }
 
 message DelegationSummary {
@@ -105,7 +109,10 @@ message DelegationStepDetail {
 }
 
 message ListTargetsRequest { DelegationCaller caller = 1; }
-message ListTargetsData { repeated DelegationTarget targets = 1; }
+message ListTargetsData {
+  repeated DelegationTarget targets = 1;
+  repeated string recent_cwds = 2;
+}
 message CreateDelegationRequest {
   DelegationCaller caller = 1;
   DelegationTarget target = 2;
@@ -114,6 +121,7 @@ message CreateDelegationRequest {
   string model = 5;
   string reasoning_effort = 6;
   repeated PathRef paths = 7;
+  string cwd = 8;
 }
 message CreateDelegationData { DelegationTask task = 1; }
 message SendDelegationRequest {

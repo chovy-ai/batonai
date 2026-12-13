@@ -5,11 +5,9 @@ package main
 import (
 	"bytes"
 	"context"
-	"embed"
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"slices"
 	"testing"
 
@@ -21,23 +19,10 @@ import (
 	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
-//go:embed testdata/*-pushes.jsonl
-var conversationBaselines embed.FS
-
 func checkConversationBaseline(t *testing.T, f *conversationFixture, summaries stream.Client, id, name string, snapshot *biz.Snapshot) {
 	t.Helper()
-	waitForConversationSummary(t, f, summaries, snapshot.Conversation.ListSeq)
-	checkConversationPushes(t, f, id, snapshot.Conversation.Cwd, readConversationBaseline(t, name))
-}
-
-func readConversationBaseline(t *testing.T, name string) string {
-	t.Helper()
-	path := filepath.Join("testdata", name+"-pushes.jsonl")
-	want, err := conversationBaselines.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(want)
+	waitForConversationSummary(t, f, summaries, snapshot.Conversation.Version)
+	checkConversationPushes(t, f, id, snapshot.Conversation.Cwd, name)
 }
 
 const answerScenario = `{
@@ -97,17 +82,8 @@ func TestDevBuildConversationAnswersAfterRecovery(t *testing.T) {
 	before := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		return value.Conversation.PendingInteractionCount == 2
 	})
-	waitForConversationSummary(t, f, summaries, before.Conversation.ListSeq)
-	var handle string
-	if err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, "SELECT handle FROM session WHERE owner_id = ?", id).Scan(&handle); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.service.Starting(f.ctx); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.agents.Close(f.ctx, handle); err != nil {
-		t.Fatal(err)
-	}
+	waitForConversationSummary(t, f, summaries, before.Conversation.Version)
+	f.restart(t)
 	after, err := f.service.GetConversation(f.ctx, id, 10)
 	if err != nil {
 		t.Fatal(err)
@@ -154,7 +130,7 @@ func TestDevBuildConversationDeletesRunningTurn(t *testing.T) {
 	running := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		return value.Conversation.PendingInteractionCount == 2
 	})
-	waitForConversationSummary(t, f, summaries, running.Conversation.ListSeq)
+	waitForConversationSummary(t, f, summaries, running.Conversation.Version)
 	f.submit(t, id, `{"text":"queued"}`)
 	if err := f.service.DeleteConversation(f.ctx, id); err != nil {
 		t.Fatal(err)
@@ -162,13 +138,13 @@ func TestDevBuildConversationDeletesRunningTurn(t *testing.T) {
 	if _, err := f.service.GetConversation(f.ctx, id, 10); !errors.Is(err, biz.ErrNotFound) {
 		t.Fatalf("get deleted conversation = %v", err)
 	}
-	checkConversationPushes(t, f, id, running.Conversation.Cwd, readConversationBaseline(t, "delete-running"))
+	checkConversationPushes(t, f, id, running.Conversation.Cwd, "delete-running")
 }
 
 func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
-	runner := NewMockRuntime(gomock.NewController(t))
+	runner := newMockAgentService(t)
 	f.useAgent(runner)
 	png, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9J8AAAAASUVORK5CYII=")
 	if err != nil {
@@ -215,6 +191,30 @@ func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
 func TestDevBuildConversationInterruptWithMissingHandle(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
+	runner := newMockAgentService(t)
+	f.useAgent(runner)
+	var sink agent.Sink
+	gomock.InOrder(
+		runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
+			func(_ context.Context, _ *agent.Spec, callback agent.Sink) (string, error) {
+				sink = callback
+				return "missing-handle", nil
+			},
+		),
+		runner.EXPECT().Send(gomock.Any(), "missing-handle", gomock.Any()).DoAndReturn(
+			func(ctx context.Context, _ string, _ *agent.Input) error {
+				if err := sink.OnEvent(ctx, &agent.Event{Type: agent.EventInteractionRequested, Interaction: &agent.Interaction{
+					ID: "approval", Kind: agent.InteractionApproval, Approval: &agent.Approval{Tool: "Bash"},
+				}}); err != nil {
+					return err
+				}
+				return sink.OnEvent(ctx, &agent.Event{Type: agent.EventInteractionRequested, Interaction: &agent.Interaction{
+					ID: "question", Kind: agent.InteractionQuestion, Questions: []agent.Question{{ID: "fixture", Text: "Continue?"}},
+				}})
+			},
+		),
+		runner.EXPECT().Interrupt(gomock.Any(), "missing-handle").Return(agent.ErrUnknownSession).Times(2),
+	)
 	id := f.create(t)
 	client := f.subscribe(t, id)
 	summaries := f.subscribeTopics(t, []string{"conversations"})
@@ -222,11 +222,8 @@ func TestDevBuildConversationInterruptWithMissingHandle(t *testing.T) {
 	running := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		return value.Conversation.PendingInteractionCount == 2
 	})
-	waitForConversationSummary(t, f, summaries, running.Conversation.ListSeq)
+	waitForConversationSummary(t, f, summaries, running.Conversation.Version)
 	f.waitForDispatch(t, id)
-	runner := NewMockRuntime(gomock.NewController(t))
-	runner.EXPECT().Interrupt(gomock.Any(), gomock.Any()).Return(agent.ErrUnknownSession).Times(2)
-	f.useAgent(runner)
 	if err := f.service.InterruptTurn(f.ctx, id, started.Turn.ID); err != nil {
 		t.Fatal(err)
 	}

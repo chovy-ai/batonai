@@ -1,6 +1,7 @@
 // new:service:exports
 
 export * from './agent-conversation-data/agent-conversation-data.interface';
+export * from './agent-data/agent-data.interface';
 export * from './conversation-draft-data/conversation-draft-data.interface';
 export * from './conversation-presentation-data/conversation-presentation-data.interface';
 export * from './delegation-data/delegation-data.interface';

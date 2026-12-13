@@ -111,11 +111,25 @@ export interface NativeImportOutcome {
   message: string;
 }
 
+export type ConversationListSegment = 'pinned' | 'recent' | 'archived';
+
+export interface ConversationSegmentPage {
+  conversations: ConversationSummary[];
+  nextCursor?: string;
+  providerPermissions?: Readonly<Partial<Record<Provider, PermissionMode>>>;
+}
+
+export interface ConversationSearchPage {
+  conversations: ConversationSummary[];
+  nextCursor?: string;
+}
+
 export interface ConversationListSnapshot {
   listSeq: number;
   conversations: ConversationSummary[];
   projects: FolderProject[];
   providerPermissions?: Readonly<Partial<Record<Provider, PermissionMode>>>;
+  nextCursors?: Readonly<Partial<Record<ConversationListSegment, string>>>;
 }
 
 export interface ConversationSummary {
@@ -243,6 +257,14 @@ export type WorkspacePreview =
 /** Queries daemon resources and validates topic payloads. Request failures propagate unchanged. */
 export interface IAgentConversationDataService extends BrandedService {
   listConversations(afterListSeq?: number, signal?: AbortSignal): Promise<ConversationListSnapshot>;
+  listConversationsSegment(
+    segment: ConversationListSegment,
+    options?: { cursor?: string; limit?: number; signal?: AbortSignal },
+  ): Promise<ConversationSegmentPage>;
+  searchConversations(
+    query: string,
+    options?: { cursor?: string; limit?: number; signal?: AbortSignal },
+  ): Promise<ConversationSearchPage>;
   stopBackgroundTasks(id: string): Promise<void>;
   readUsage(provider: Provider, id: string, force: boolean): Promise<ConversationUsage>;
   addFolderProject(path: string): Promise<FolderProject>;
@@ -300,6 +322,7 @@ export interface IAgentConversationDataService extends BrandedService {
     provider: Provider;
     cwd: string;
     settings: Partial<Settings>;
+    item?: SubmitItem;
     clientRequestId?: string;
   }): Promise<ConversationSummary>;
   createSideConversation(input: CreateSideConversationInput): Promise<ConversationSummary>;

@@ -11,17 +11,16 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	platformfilestoreimpl "github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
-	platformimimpl "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
 	platformschedulerimpl "github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext/sessioncontextimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
@@ -43,16 +42,12 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		githubimpl.ProviderSet,
 		provideProviderModule,
 		provideFileModule,
-		provideMemoryModule,
-		provideAgentModule,
-		provideIssueModule,
 		provideGitHubModule,
 		provideAgentConversationModule,
+		provideAgentModule,
+		agentmemoryimpl.ProviderSet,
+		provideMemoryModule,
 		provideDelegationModule,
-		sessioncontextimpl.ProviderSet,
-		provideIMAdapters,
-		platformimimpl.ProviderSet,
-		provideIMModule,
 		// new-module:providers
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
 		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentrunimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,

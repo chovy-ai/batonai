@@ -182,15 +182,9 @@ func classifyRoute(subPath string) (allowed, forbidden bool) {
 func isTurnCreatingProcedure(subPath string) bool {
 	switch subPath {
 	case "/batonai.daemon.v1.AgentConversationService/CreateConversation",
-		"/batonai.daemon.v1.AgentConversationService/CreateSideConversation",
-		"/batonai.daemon.v1.AgentConversationService/ForkConversation",
 		"/batonai.daemon.v1.AgentConversationService/CompactConversation",
 		"/batonai.daemon.v1.AgentConversationService/Submit",
-		"/batonai.daemon.v1.AgentConversationService/Steer",
-		"/batonai.daemon.v1.AgentSessionService/CreateSession",
-		"/batonai.daemon.v1.AgentSessionService/Submit",
-		"/batonai.daemon.v1.AgentSessionService/SteerSession",
-		"/batonai.daemon.v1.MemoryService/RunDreaming":
+		"/batonai.daemon.v1.AgentConversationService/Steer":
 		return true
 	default:
 		return false

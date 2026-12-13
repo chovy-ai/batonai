@@ -7,12 +7,22 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/memory/internal/service/memorymcp"
 )
 
-// MCPConfig configures the `daemon mcp memory` subprocess.
-type MCPConfig = memorymcp.Config
+// MCPConfig identifies the daemon and session for the stdio memory MCP subcommand.
+type MCPConfig struct {
+	Endpoint    string
+	Fingerprint string
+	SessionID   string
+	Token       string
+}
 
-// RunMemoryMCP serves the `batonai_memory` stdio MCP server (`memory_mark` only).
-func RunMemoryMCP(ctx context.Context, cfg MCPConfig) error {
-	if err := memorymcp.Run(ctx, cfg); err != nil {
+// RunMCP serves the stdio memory MCP bridge against a pinned daemon endpoint.
+func RunMCP(ctx context.Context, cfg MCPConfig) error {
+	if err := memorymcp.Run(ctx, memorymcp.Config{
+		Endpoint:    cfg.Endpoint,
+		Fingerprint: cfg.Fingerprint,
+		SessionID:   cfg.SessionID,
+		Token:       cfg.Token,
+	}); err != nil {
 		return fmt.Errorf("run memory mcp: %w", err)
 	}
 	return nil

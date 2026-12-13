@@ -13,41 +13,24 @@ type Agent struct {
 	Name                  string
 	Description           string
 	Avatar                sql.NullString
-	Provider              string
+	Provider              sql.NullString
 	Instructions          string
 	Model                 sql.NullString
 	ReasoningEffort       sql.NullString
 	ServiceTier           sql.NullString
-	PermissionMode        string
 	CustomEnv             string
 	CustomArgs            string
 	McpConfig             sql.NullString
-	ConversationStarters  string
 	DisabledRuntimeSkills string
-	MaxConcurrentTasks    int64
 	ArchivedAt            sql.NullInt64
 	CreatedAt             int64
 	UpdatedAt             int64
 }
 
-type AgentSession struct {
-	ID                 string
-	AgentID            string
-	SessionID          string
-	Title              string
-	Archived           int64
-	LastMessagePreview string
-	CreatedAt          int64
-	ListSeq            int64
-	UpdatedAt          int64
-	Source             string
-}
-
 type AgentSkill struct {
-	AgentID   string
-	SkillID   string
-	Enabled   int64
-	CreatedAt int64
+	AgentID string
+	SkillID string
+	Enabled int64
 }
 
 type Skill struct {
@@ -55,16 +38,13 @@ type Skill struct {
 	Name        string
 	Description string
 	Content     string
-	Config      string
 	CreatedAt   int64
 	UpdatedAt   int64
 }
 
 type SkillFile struct {
-	ID        string
-	SkillID   string
-	Path      string
-	Content   string
-	CreatedAt int64
-	UpdatedAt int64
+	ID      string
+	SkillID string
+	Path    string
+	Content string
 }

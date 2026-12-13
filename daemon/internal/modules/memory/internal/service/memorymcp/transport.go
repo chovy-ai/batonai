@@ -1,9 +1,7 @@
-// Package memorymcp bridges the `batonai_memory` stdio MCP server (`memory_mark`) to the daemon.
+// Package memorymcp adapts stdio MCP tool calls to a daemon's memory RPC.
 package memorymcp
 
-// Config holds the daemon loopback connection details and runtime session ID (M29: no token auth).
+// Config identifies the daemon and the single session whose memory the tools can access.
 type Config struct {
-	Endpoint    string
-	Fingerprint string
-	SessionID   string
+	Endpoint, Fingerprint, SessionID, Token string
 }

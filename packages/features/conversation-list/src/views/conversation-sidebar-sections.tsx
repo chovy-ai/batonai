@@ -6,7 +6,6 @@ import {
   type ConversationSidebarGroupProps,
   type ConversationSidebarRowLabels,
 } from '@batonai/ui/components';
-import { Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IConversationListService } from '../conversation-list/conversation-list.interface';
 import { conversationListMessages } from './conversation-list-i18n';
@@ -45,11 +44,13 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
   const { model } = list;
 
   const handleToggleSection = usePersistCallback((id: string) => list.toggleSection(id));
-  const handleShowMoreArchived = usePersistCallback(() => list.showMoreArchived());
-  const handleClearFilter = usePersistCallback(() => list.clearProjectFilter());
-  const handleAddProject = usePersistCallback(() => {
-    void list.addProject();
+  const handleShowMoreRecent = usePersistCallback(() => {
+    void list.showMoreRecent();
   });
+  const handleShowMoreArchived = usePersistCallback(() => {
+    void list.showMoreArchived();
+  });
+  const handleClearFilter = usePersistCallback(() => list.clearProjectFilter());
   const handleDropConversation = usePersistCallback(
     (conversationId: string, zone: DropZoneKind) => {
       const target = model.conversations.find((item) => item.conversationId === conversationId);
@@ -80,12 +81,14 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
     onRequestDelete,
   };
 
+  const hasProjects = model.visibleProjects.length > 0;
   const hasActiveRows =
     model.drafts.length > 0 ||
     model.pinnedConversations.length > 0 ||
-    model.projectGroups.some((group) => group.totalCount > 0);
+    (hasProjects
+      ? model.projectGroups.some((group) => group.totalCount > 0)
+      : model.recentConversations.length > 0);
   const hasProjectFilter = model.selectedProjectIds.length > 0;
-  const hasNoProjects = model.visibleProjects.length === 0;
 
   return (
     <>
@@ -105,7 +108,7 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
         <ConversationSidebarRows items={model.pinnedConversations} {...sharedRowProps} />
       </ConversationSidebarGroup>
 
-      {model.projectGroups.length > 0 ? (
+      {hasProjects && model.projectGroups.length > 0 ? (
         <ConversationSidebarProjectGroups
           {...sharedRowProps}
           onNewInProject={onNewInProject}
@@ -113,37 +116,27 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
         />
       ) : (
         <ConversationSidebarGroup
-          id="active-empty"
+          id="working"
           label={t('activeSection')}
-          count={0}
-          expanded={false}
+          count={model.recentConversations.length}
+          expanded={model.expandedSections.working ?? true}
+          hiddenCount={model.hasMoreRecent ? 1 : 0}
+          showMoreLabel={t('showMore', { count: 25 })}
           dropZone="active"
           dropBoundaryLabel={t('activeSection')}
           dropActionBadgeLabel={t('dropActiveAction')}
           hideWhenEmpty
           onToggle={handleToggleSection}
+          onShowMore={model.hasMoreRecent ? handleShowMoreRecent : undefined}
           onDropConversation={handleDropConversation}
         >
-          {null}
+          <ConversationSidebarRows items={model.recentConversations} {...sharedRowProps} />
         </ConversationSidebarGroup>
       )}
 
       {!hasActiveRows ? (
         <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-sidebar-muted-foreground">
-          {hasNoProjects ? (
-            <>
-              <span>{t('noProjectsYet')}</span>
-              <Button
-                variant="ghost-muted"
-                size="xs"
-                onClick={handleAddProject}
-                className="h-auto rounded-md border-sidebar-border px-2.5 py-1 text-2xs sm:h-auto sm:text-2xs text-sidebar-muted-foreground [:hover,[data-pressed]]:bg-sidebar-row-hover [:hover,[data-pressed]]:text-sidebar-foreground"
-              >
-                <Plus className="size-3" aria-hidden />
-                {t('addProject')}
-              </Button>
-            </>
-          ) : hasProjectFilter ? (
+          {hasProjectFilter ? (
             <>
               <span>{t('emptyFiltered')}</span>
               <Button
@@ -167,9 +160,9 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
         label={t('archivedSection')}
         count={model.archivedConversations.length}
         expanded={model.expandedSections.archived ?? false}
-        hiddenCount={model.archivedHiddenCount}
+        hiddenCount={model.hasMoreArchived ? Math.max(1, model.archivedHiddenCount) : 0}
         showMoreLabel={t('showMoreArchived', {
-          count: Math.min(25, model.archivedHiddenCount),
+          count: Math.min(25, Math.max(1, model.archivedHiddenCount || 25)),
         })}
         dropZone="archived"
         dropBoundaryLabel={t('archivedSection')}

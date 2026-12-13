@@ -7,37 +7,24 @@ import (
 	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 )
 
-// ValidateLaunch checks adapter-owned launch arguments and environment variables.
-func (*Sessions) ValidateLaunch(provider agentrun.Provider, launch *agentrun.Launch) error {
-	if err := adapter.ValidateLaunch(provider, launch); err != nil {
+// ValidateLaunch implements agentrun.Service.
+func (*Manager) ValidateLaunch(provider agentrun.Provider, launch *agentrun.Launch) error {
+	if err := adapterkit.ValidateLaunch(provider, launch); err != nil {
 		return fmt.Errorf("validate %s launch: %w", provider, err)
 	}
 	return nil
 }
 
-// RuntimeSkills lists skills from the provider's local runtime directories.
-func (s *Sessions) RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error) {
-	if store.InWriteTx(ctx) {
-		return nil, fmt.Errorf("list %s runtime skills: %w", provider, store.ErrInWriteTx)
-	}
-	skills, err := s.runtime.RuntimeSkills(ctx, provider)
-	if err != nil {
-		return nil, fmt.Errorf("list %s runtime skills: %w", provider, err)
-	}
-	return skills, nil
-}
-
-// RuntimeSkills implements Runtime.
+// RuntimeSkills implements agentrun.Service.
 func (m *Manager) RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error) {
 	a, err := m.adapter(provider)
 	if err != nil {
 		return nil, err
 	}
-	if catalog, ok := a.(adapter.RuntimeSkillLister); ok {
+	if catalog, ok := a.(adapterkit.RuntimeSkillLister); ok {
 		skills, err := catalog.RuntimeSkills(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("read runtime skills: %w", err)

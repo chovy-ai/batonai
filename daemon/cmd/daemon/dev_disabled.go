@@ -7,13 +7,10 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/antigravity"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/claude"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/codex"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/im"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
-	imfeishu "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl/adapter/feishu"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/antigravity"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/claude"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/codex"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -31,10 +28,4 @@ func provideAdapters(cfg config.Values, _ home.Paths, procs *processimpl.Manager
 		agentrun.ProviderCodex:       codex.New(procs, clk, ids, agents.Codex, logger.With("module", "agent", "provider", agentrun.ProviderCodex)),
 		agentrun.ProviderAntigravity: antigravity.New(procs, clk, ids, agents.Antigravity, logger.With("module", "agent", "provider", agentrun.ProviderAntigravity)),
 	}, nil
-}
-
-func provideIMAdapters(clk clock.Clock, logger *slog.Logger) imimpl.Adapters {
-	return imimpl.Adapters{
-		im.PlatformFeishu: imfeishu.New(clk, logger.With("module", "im", "platform", im.PlatformFeishu)),
-	}
 }

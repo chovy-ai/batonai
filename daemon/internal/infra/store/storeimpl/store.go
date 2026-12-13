@@ -24,13 +24,19 @@ import (
 // Location provides the directory for the database and migration backups.
 type Location interface{ Data() string }
 
+type retiredDataPaths interface {
+	Worktrees() string
+	IssueWorkspaces() string
+}
+
 // Store owns the pools for one daemon home.
 type Store struct {
-	dir    string
-	clock  clock.Clock
-	logger *slog.Logger
-	write  *sql.DB
-	read   *sql.DB
+	location Location
+	dir      string
+	clock    clock.Clock
+	logger   *slog.Logger
+	write    *sql.DB
+	read     *sql.DB
 }
 
 var (
@@ -44,7 +50,7 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(store.Store), new(*Store)), wir
 
 // New assembles an unopened store and returns its resource cleanup.
 func New(location Location, clock clock.Clock, logger *slog.Logger) (*Store, func()) {
-	s := &Store{dir: location.Data(), clock: clock, logger: logger.With("module", "store")}
+	s := &Store{location: location, dir: location.Data(), clock: clock, logger: logger.With("module", "store")}
 	return s, s.close
 }
 
@@ -59,9 +65,12 @@ func (s *Store) Starting(ctx context.Context) error {
 	if err != nil {
 		return databaseError(err)
 	}
-	if err := s.upgrade(ctx, write, statErr == nil); err != nil {
-		if closeErr := write.Close(); closeErr != nil {
-			s.logger.ErrorContext(ctx, "close failed database startup", "error", closeErr)
+	write, err = s.upgrade(ctx, path, write, statErr == nil)
+	if err != nil {
+		if write != nil {
+			if closeErr := write.Close(); closeErr != nil {
+				s.logger.ErrorContext(ctx, "close failed database startup", "error", closeErr)
+			}
 		}
 		return err
 	}
@@ -85,29 +94,71 @@ func (s *Store) Stopping(ctx context.Context, _ error) error {
 	return nil
 }
 
-func (s *Store) upgrade(ctx context.Context, write *sql.DB, existing bool) error {
+func (s *Store) upgrade(ctx context.Context, path string, write *sql.DB, existing bool) (*sql.DB, error) {
 	files, err := migrate.Read(migrations.Files)
 	if err != nil {
-		return &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
+		return write, &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
 	}
 	current, err := migrate.Version(ctx, write)
 	if err != nil {
-		return databaseError(err)
+		return write, databaseError(err)
 	}
-	if current > len(files) {
-		err := fmt.Errorf("database version %d exceeds build version %d: %w", current, len(files), migrate.ErrDatabaseNewer)
-		return &handshake.ProcessError{Reason: handshake.DBNewerThanApp, Err: err}
+	latest := migrate.Latest(files)
+	if current > latest {
+		err := fmt.Errorf("database version %d exceeds build version %d: %w", current, latest, migrate.ErrDatabaseNewer)
+		return write, &handshake.ProcessError{Reason: handshake.DBNewerThanApp, Err: err}
 	}
-	if existing && current < len(files) {
+	if migrate.Retired(current, files) {
+		s.logger.WarnContext(ctx, "clearing legacy data from a retired migration history", "version", current, "first", files[0].Version)
+		if closeErr := write.Close(); closeErr != nil {
+			return nil, &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: fmt.Errorf("close retired database: %w", closeErr)}
+		}
+		if wipeErr := s.wipeRetiredData(); wipeErr != nil {
+			return nil, &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: wipeErr}
+		}
+		reopened, openErr := sqlite.Open(ctx, path, false)
+		if openErr != nil {
+			return nil, databaseError(openErr)
+		}
+		write = reopened
+		current = 0
+		existing = false
+	}
+	if existing && current > 0 && current < latest {
 		if err := s.backup(ctx, write, current); err != nil {
-			return &handshake.ProcessError{Reason: handshake.BackupFailed, Err: err}
+			return write, &handshake.ProcessError{Reason: handshake.BackupFailed, Err: err}
 		}
 	}
-	if err := applyMigrations(ctx, write, current, files); err != nil {
+	if err := migrate.Apply(ctx, write, current, files); err != nil {
 		if sqlite.Corrupt(err) {
-			return databaseError(err)
+			return write, databaseError(err)
 		}
-		return &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
+		return write, &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
+	}
+	return write, nil
+}
+
+// wipeRetiredData removes legacy daemon state per design §12.4 without backups:
+// everything under data/ (DB, backups, files/, agents/), worktrees/, and workspaces/issues/,
+// while preserving workspace/, tls/, logs/, run/, and config files.
+func (s *Store) wipeRetiredData() error {
+	if err := os.RemoveAll(s.dir); err != nil {
+		return fmt.Errorf("remove retired data directory: %w", err)
+	}
+	for _, dir := range []string{s.dir, filepath.Join(s.dir, "backups"), filepath.Join(s.dir, "files")} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return fmt.Errorf("recreate data directory %q: %w", dir, err)
+		}
+	}
+	if extra, ok := s.location.(retiredDataPaths); ok {
+		for _, path := range []string{extra.Worktrees(), extra.IssueWorkspaces()} {
+			if path == "" {
+				continue
+			}
+			if err := os.RemoveAll(path); err != nil {
+				return fmt.Errorf("remove retired directory %q: %w", path, err)
+			}
+		}
 	}
 	return nil
 }

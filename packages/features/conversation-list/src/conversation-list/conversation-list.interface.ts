@@ -64,9 +64,12 @@ export interface IConversationListModel {
   readonly archivedVisibleLimit: number;
   readonly undoNotice?: SidebarUndoArchiveNotice;
   readonly pinnedConversations: readonly ConversationSummary[];
+  readonly recentConversations: readonly ConversationSummary[];
+  readonly hasMoreRecent: boolean;
   readonly archivedConversations: readonly ConversationSummary[];
   readonly visibleArchivedConversations: readonly ConversationSummary[];
   readonly archivedHiddenCount: number;
+  readonly hasMoreArchived: boolean;
   readonly projectGroups: readonly ConversationProjectGroup[];
   readonly filteredConversations: readonly ConversationSummary[];
   readonly searchResults: readonly ConversationSearchResult[];
@@ -91,7 +94,8 @@ export interface IConversationListService extends BrandedService {
   toggleSection(sectionId: string): void;
   showMoreInProject(projectId: string): void;
   showLessInProject(projectId: string): void;
-  showMoreArchived(): void;
+  showMoreRecent(): Promise<void>;
+  showMoreArchived(): Promise<void>;
   addProject(): Promise<FolderProject | undefined>;
   addProjectByPath(path: string): Promise<FolderProject | undefined>;
   resolveDroppedFilePath(file: File): string | undefined;

@@ -1,27 +1,23 @@
-// Package agentconversation self-assembles the local agent conversations, queue, branching, delegation, workspace, and import module.
+// Package agentconversation self-assembles the session module: every business session, its
+// queue, turns, items, interactions, list and hooks (see contract/agentconversation.md).
 package agentconversation
 
 import (
-	"context"
 	"log/slog"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/branch"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/importer"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/workspace"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/downstream"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/persistence"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/repository"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/workspacefs"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/service"
-	memorycontract "github.com/chovy-ai/batonai/daemon/internal/modules/memory/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -29,82 +25,53 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/route"
 )
 
-// Deps lists the infrastructure capabilities required to assemble the agentconversation module.
+// Deps lists the capabilities the module is assembled from. Executable is the daemon binary
+// daemon-owned tool servers run; Providers lists the registered providers; MaxRunningTurns is
+// agents.max_running_turns.
 type Deps struct {
-	Store       store.Store
-	Clock       clock.Clock
-	IDs         idgen.Generator
-	Runtime     agentrun.Service
-	Memory      memorycontract.SessionService
-	Stream      stream.Hub
-	Logger      *slog.Logger
-	Paths       home.Paths
-	Credentials credential.Service
-	Listener    httpserver.Server
-	Executable  string
-	Tools       contract.ToolLaunch
+	Store           store.Store
+	Clock           clock.Clock
+	IDs             idgen.Generator
+	Agents          agentrun.Service
+	Files           filestore.Service
+	Stream          stream.Hub
+	Jobs            asyncjobqueue.Service
+	Scheduler       scheduler.Service
+	Credentials     credential.Service
+	Listener        httpserver.Server
+	Executable      string
+	Paths           home.Paths
+	Providers       []contract.Provider
+	MaxRunningTurns int
+	Logger          *slog.Logger
 }
 
-// Module exposes the agentconversation module's narrow contracts, Connect routes, and startup recovery unit.
+// Module exposes the module's contract surface and lifecycle units to the composition root.
+// Recovery must start before any unit that sends provider work (it is a lifecycle.Starter).
 type Module struct {
 	Conversations contract.ConversationService
 	Queue         contract.QueueService
-	Branches      contract.BranchService
-	Workspace     contract.WorkspaceService
-	Importer      contract.ImporterService
+	Sessions      contract.Sessions
 	ConnectRoutes []route.Connect
-	ToolRoutes    []route.Connect
-	Unit          lifecycle.Unit
+	Recovery      lifecycle.Unit
 }
 
-// New assembles the agentconversation module's data, biz, and service layers and registers its runtime observer.
+// New assembles the module without IO. It registers the daily event purge (B21) with the
+// scheduler; the purge runs on asyncjobqueue key "event-purge".
 func New(deps *Deps) *Module {
-	tx := persistence.NewTx(deps.Store)
-	convRepo := persistence.NewConversationRepo(deps.Store)
-	wsRepo := persistence.NewWorkspaceRepo(deps.Store)
-	histRepo := persistence.NewHistoryRepo(deps.Store)
-
-	rtGateway := runtime.NewGateway(deps.Runtime, deps.Credentials, deps.Listener, deps.Executable)
-	rtGateway.ConfigureTools(&deps.Tools)
-	publisher := runtime.NewPublisher(deps.Stream, deps.Logger)
-	localFS := workspacefs.New(deps.Paths)
-
-	conversations := conversation.New(convRepo, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
-	submissionQueue := queue.New(conversations, rtGateway, tx)
-	if deps.Memory != nil {
-		memACL := downstream.NewMemoryACL(deps.Memory, deps.Logger)
-		submissionQueue.SetMemory(memACL)
-		conversations.BeforeDelete(func(ctx context.Context, sessionID string) error {
-			tx.AfterCommit(ctx, func(post context.Context) {
-				memACL.DeleteSession(post, sessionID)
-			})
-			return nil
-		})
-	}
-	branches := branch.New(conversations, convRepo, submissionQueue, histRepo, rtGateway, tx, deps.Clock)
-	explorer := workspace.NewExplorer(conversations, wsRepo, localFS, tx, deps.IDs)
-	projects := workspace.NewProjectCatalog(wsRepo, localFS, localFS, conversations, explorer, tx, deps.Clock, deps.IDs)
-	historyImporter := importer.New(conversations, convRepo, histRepo, rtGateway, deps.Clock, deps.Logger)
-
-	conversations.SetCollaborators(projects, submissionQueue)
-	deps.Runtime.Observe(conversation.OwnerKind, runtime.NewObserver(submissionQueue))
-	deps.Runtime.Prepare(conversation.OwnerKind, runtime.NewPreparer(rtGateway, submissionQueue))
-
-	convSvc := service.NewConversationService(conversations, submissionQueue, branches, projects, historyImporter)
-
+	repo := repository.New(deps.Store)
+	engine := conversation.New(&conversation.Deps{
+		Tx: repo, Repo: repo, Clock: deps.Clock, IDs: deps.IDs,
+		Runtime:   runtime.New(deps.Agents, deps.Credentials, deps.Listener, deps.Executable),
+		Publisher: runtime.NewPublisher(deps.Stream, deps.Logger), Files: runtime.NewFiles(deps.Files),
+		Jobs: deps.Jobs, MaxRunningTurns: deps.MaxRunningTurns, Providers: deps.Providers,
+		Workspace: deps.Paths.DefaultWorkspace, Logger: deps.Logger,
+	})
+	deps.Scheduler.RegisterDaily("agentconversation-event-purge", nil, engine.SchedulePurge)
+	svc := service.NewConversationService(engine)
 	return &Module{
-		Conversations: conversations,
-		Queue:         submissionQueue,
-		Branches:      branches,
-		Workspace:     projects,
-		Importer:      historyImporter,
-		ConnectRoutes: []route.Connect{
-			convSvc.Route,
-		},
-
-		Unit: lifecycle.Unit{
-			Name:    "modules/agentconversation",
-			Service: lifecycle.StarterFunc(submissionQueue.RecoverAll),
-		},
+		Conversations: engine, Queue: engine, Sessions: engine,
+		ConnectRoutes: []route.Connect{svc.Route},
+		Recovery:      lifecycle.Unit{Name: "agentconversation-recovery", Service: lifecycle.StarterFunc(engine.Recover)},
 	}
 }

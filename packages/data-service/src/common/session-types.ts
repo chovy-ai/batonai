@@ -231,6 +231,7 @@ export type ConversationEvent = {
       };
     }
   | { type: 'conversation.resources_changed'; payload: unknown }
+  | { type: 'session.updated'; payload: unknown }
 );
 
 export interface TurnContent {

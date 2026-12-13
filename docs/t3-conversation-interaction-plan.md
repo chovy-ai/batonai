@@ -63,7 +63,7 @@
 
 ### 已核对的 provider 边界
 
-运行中补充有三种已确认的适配行为。Codex 调用 `turn/steer` 并传 `expectedTurnId`；Claude 在运行时向同一个连接写入 user 消息；Antigravity ACP 在当前实现中返回错误。共享 session model 里的 steer 标识仅由 source 是否提供该方法推导，因此它本身不足以决定某个 provider 是否应该显示「补充到当前轮」。验收时分别选择这三个 provider，核对可见动作和消息最终归属的 turn。[Codex](../daemon/internal/infra/agentrun/agentrunimpl/codex/codex.go) · [Claude](../daemon/internal/infra/agentrun/agentrunimpl/claude/conn.go) · [Antigravity](../daemon/internal/infra/agentrun/agentrunimpl/antigravity/conn.go) · [能力计算](../packages/session-base/src/session-base/impl/session-manager.ts)
+运行中补充有三种已确认的适配行为。Codex 调用 `turn/steer` 并传 `expectedTurnId`；Claude 在运行时向同一个连接写入 user 消息；Antigravity ACP 在当前实现中返回错误。共享 session model 里的 steer 标识仅由 source 是否提供该方法推导，因此它本身不足以决定某个 provider 是否应该显示「补充到当前轮」。验收时分别选择这三个 provider，核对可见动作和消息最终归属的 turn。[Codex](../daemon/internal/infra/agentrun/providers/codex/codex.go) · [Claude](../daemon/internal/infra/agentrun/providers/claude/conn.go) · [Antigravity](../daemon/internal/infra/agentrun/providers/antigravity/conn.go) · [能力计算](../packages/session-base/src/session-base/impl/session-manager.ts)
 
 现有 daemon 的 Steer 先向运行中的 provider 送达，再在本地写入消息。两步之间若进程退出，单靠本地队列事务无法证明 provider 是否收到。设计「将队列项补充到当前轮」时，需要把源 submission 与目标 turn 一起登记，对送达结果未知的请求保留核对状态，并验证不会自动重发。T3 队列组件也区分 resume 与 promote；promote 携带 queuedRunId 和 targetRunId。[daemon 送达与落库](../daemon/internal/infra/agentrun/agentrunimpl/session-commands.go) · [T3 队列动作][T3Queue]
 

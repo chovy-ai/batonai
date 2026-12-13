@@ -18,21 +18,27 @@ import {
   AgentConversationDataError,
   type Answer,
   type CompletionPosition,
+  type ConversationListSegment,
   type ConversationPush,
   type ConversationResource,
+  type ConversationSearchPage,
+  type ConversationSegmentPage,
   type ConversationSummary,
   type ConversationUsage,
   type CreateSideConversationInput,
+  type FolderProject,
   type ForkConversationInput,
   type IAgentConversationDataService,
   type ListPush,
   type NativeImportOutcome,
+  type NativeImportPage,
   type PermissionMode,
   type Provider,
   type QueueAction,
   type Settings,
   type SubmitItem,
   type TurnNavigationQuery,
+  type WorkspaceDirectory,
   type WorkspaceLookupResult,
   type WorkspacePreview,
   type WorkspacePreviewGrant,
@@ -42,8 +48,6 @@ import {
   encodeItem,
   mapEvent,
   mapMessage,
-  mapNativeHistory,
-  mapProject,
   mapQueue,
   mapSnapshot,
   mapSubmission,
@@ -54,12 +58,9 @@ import {
 import {
   conversationPush,
   fileEditKind,
-  importStatus,
   itemStatus,
   listPush,
-  pathKind,
   permissionSchema,
-  workspaceLookupProblem,
 } from './agent-conversation-schema';
 
 export class AgentConversationDataService
@@ -113,15 +114,24 @@ export class AgentConversationDataService
     await client.stopBackgroundTasks({ conversationId });
   }
 
-  async listConversations(afterListSeq = 0, signal?: AbortSignal) {
+  async listConversationsSegment(
+    segment: ConversationListSegment,
+    options?: { cursor?: string; limit?: number; signal?: AbortSignal },
+  ): Promise<ConversationSegmentPage> {
     const client = await this.client();
-    const { listSeq, conversations, projects, providerPermissions } = required(
-      await client.listConversations({ afterListSeq: BigInt(afterListSeq) }, { signal }),
+    const { conversations, providerPermissions, nextCursor } = required(
+      await client.listConversations(
+        {
+          segment,
+          cursor: options?.cursor ?? '',
+          limit: options?.limit ?? 0,
+        },
+        { signal: options?.signal },
+      ),
     );
     return {
-      listSeq: sequence(listSeq),
       conversations: conversations.map(mapSummary),
-      projects: projects.map(mapProject),
+      nextCursor: nextCursor || undefined,
       providerPermissions: Object.fromEntries(
         providerPermissions.map(({ provider, permissionMode }) => [
           parse(providerSchema, provider),
@@ -131,9 +141,56 @@ export class AgentConversationDataService
     };
   }
 
-  async addFolderProject(path: string) {
+  async searchConversations(
+    query: string,
+    options?: { cursor?: string; limit?: number; signal?: AbortSignal },
+  ): Promise<ConversationSearchPage> {
     const client = await this.client();
-    return mapProject(required(await client.addFolderProject({ path })).project);
+    const { conversations, nextCursor } = required(
+      await client.searchConversations(
+        {
+          query,
+          cursor: options?.cursor ?? '',
+          limit: options?.limit ?? 0,
+        },
+        { signal: options?.signal },
+      ),
+    );
+    return {
+      conversations: conversations.map(mapSummary),
+      nextCursor: nextCursor || undefined,
+    };
+  }
+
+  async listConversations(_afterListSeq = 0, signal?: AbortSignal) {
+    const [pinned, recent, archived] = await Promise.all([
+      this.listConversationsSegment('pinned', { signal }),
+      this.listConversationsSegment('recent', { signal }),
+      this.listConversationsSegment('archived', { signal }),
+    ]);
+    const byId = new Map<string, ConversationSummary>();
+    for (const item of [
+      ...pinned.conversations,
+      ...recent.conversations,
+      ...archived.conversations,
+    ]) {
+      byId.set(item.conversationId, item);
+    }
+    return {
+      listSeq: 0,
+      conversations: [...byId.values()],
+      projects: [],
+      providerPermissions: recent.providerPermissions ?? pinned.providerPermissions,
+      nextCursors: {
+        ...(pinned.nextCursor ? { pinned: pinned.nextCursor } : {}),
+        ...(recent.nextCursor ? { recent: recent.nextCursor } : {}),
+        ...(archived.nextCursor ? { archived: archived.nextCursor } : {}),
+      },
+    };
+  }
+
+  async addFolderProject(_path: string): Promise<FolderProject> {
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async getConversation(conversationId: string, turnLimit: number, signal?: AbortSignal) {
@@ -190,95 +247,39 @@ export class AgentConversationDataService
   }
 
   async listWorkspaceDirectory(
-    conversationId: string,
-    path: string,
-    signal?: AbortSignal,
-    grantId?: string,
-  ) {
-    const client = await this.client();
-    const folder = required(
-      await client.listWorkspaceDirectory({ conversationId, path, grantId }, { signal }),
-    );
-    return {
-      path: folder.path,
-      truncated: folder.truncated,
-      entries: folder.entries.map((entry) => ({
-        name: entry.name,
-        path: entry.path,
-        kind: parse(pathKind, entry.kind),
-      })),
-    };
+    _conversationId: string,
+    _path: string,
+    _signal?: AbortSignal,
+    _grantId?: string,
+  ): Promise<WorkspaceDirectory> {
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async readWorkspaceFile(
-    conversationId: string,
-    path: string,
-    signal?: AbortSignal,
-    grantId?: string,
+    _conversationId: string,
+    _path: string,
+    _signal?: AbortSignal,
+    _grantId?: string,
   ): Promise<WorkspacePreview> {
-    const client = await this.client();
-    const file = required(
-      await client.readWorkspaceFile({ conversationId, path, grantId }, { signal }),
-    );
-    if (file.mimeType === 'application/pdf') {
-      return {
-        kind: 'pdf',
-        path: file.path,
-        document: new Blob([file.content.slice()], { type: file.mimeType }),
-      };
-    }
-    if (file.mimeType.startsWith('image/')) {
-      return {
-        kind: 'image',
-        path: file.path,
-        image: new Blob([file.content.slice()], { type: file.mimeType }),
-      };
-    }
-    return {
-      kind: file.mimeType === 'text/html' ? 'html' : 'text',
-      path: file.path,
-      text: new TextDecoder().decode(file.content),
-      truncated: file.truncated,
-    };
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async locateWorkspaceResource(
-    conversationId: string,
-    path: string,
-    kind: WorkspacePreviewGrant['kind'],
-    hints: readonly string[] = [],
-    incomplete = false,
+    _conversationId: string,
+    _path: string,
+    _kind: WorkspacePreviewGrant['kind'],
+    _hints: readonly string[] = [],
+    _incomplete = false,
   ): Promise<WorkspaceLookupResult> {
-    const client = await this.client();
-    const result = required(
-      await client.locateWorkspaceResource({
-        conversationId,
-        path,
-        kind,
-        hints: [...hints],
-        incomplete,
-      }),
-    );
-    if (result.location) {
-      const { grantId, root, path } = result.location;
-      return { location: { grantId, root, path, kind: parse(pathKind, result.location.kind) } };
-    }
-    return { problem: parse(workspaceLookupProblem, result.problem) };
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async grantWorkspacePreview(
-    conversationId: string,
-    path: string,
-    kind: WorkspacePreviewGrant['kind'],
+    _conversationId: string,
+    _path: string,
+    _kind: WorkspacePreviewGrant['kind'],
   ): Promise<WorkspacePreviewGrant> {
-    const client = await this.client();
-    const grant = required(await client.grantWorkspacePreview({ conversationId, path, kind }));
-    return {
-      grantId: grant.grantId,
-      root: grant.root,
-      path: grant.path,
-      kind: parse(pathKind, grant.kind),
-    };
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async listEvents(conversationId: string, afterSeq: number, limit: number, signal?: AbortSignal) {
@@ -299,31 +300,28 @@ export class AgentConversationDataService
     provider: Provider;
     cwd: string;
     settings: Partial<Settings>;
+    item?: SubmitItem;
     clientRequestId?: string;
   }) {
     const client = await this.client();
-    return mapSummary(required(await client.createConversation(input)).conversation);
-  }
-
-  async createSideConversation(input: CreateSideConversationInput): Promise<ConversationSummary> {
-    const client = await this.client();
-    const { queueTransfer, ...source } = input;
     return mapSummary(
       required(
-        await client.createSideConversation({
-          ...source,
-          queueTransfer: queueTransfer && {
-            submissionId: queueTransfer.submissionId,
-            queueRevision: BigInt(queueTransfer.queueRevision),
-          },
+        await client.createConversation({
+          provider: input.provider,
+          settings: input.settings,
+          item: input.item ? encodeItem(input.item) : undefined,
+          clientRequestId: input.clientRequestId,
         }),
       ).conversation,
     );
   }
 
-  async forkConversation(input: ForkConversationInput): Promise<ConversationSummary> {
-    const client = await this.client();
-    return mapSummary(required(await client.forkConversation(input)).conversation);
+  async createSideConversation(_input: CreateSideConversationInput): Promise<ConversationSummary> {
+    throw new AgentConversationDataError('invalid-response');
+  }
+
+  async forkConversation(_input: ForkConversationInput): Promise<ConversationSummary> {
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async compactConversation(conversationId: string, clientRequestId: string): Promise<string> {
@@ -331,34 +329,21 @@ export class AgentConversationDataService
     return required(await client.compactConversation({ conversationId, clientRequestId })).turnId;
   }
 
-  async listNativeHistory(provider: Provider, cursor = '', signal?: AbortSignal) {
-    const client = await this.client();
-    const page = required(await client.listNativeHistory({ provider, cursor }, { signal }));
-    return {
-      candidates: page.candidates.map(mapNativeHistory),
-      nextCursor: page.nextCursor || undefined,
-    };
+  async listNativeHistory(
+    _provider: Provider,
+    _cursor = '',
+    _signal?: AbortSignal,
+  ): Promise<NativeImportPage> {
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async importNativeHistory(
-    provider: Provider,
-    sourceIds: readonly string[],
-    projectId: string,
-    signal?: AbortSignal,
-  ) {
-    const client = await this.client();
-    const page = required(
-      await client.importNativeHistory(
-        { provider, sourceIds: [...sourceIds], projectId },
-        { signal },
-      ),
-    );
-    return page.outcomes.map<NativeImportOutcome>((out) => ({
-      sourceId: out.sourceId,
-      status: parse(importStatus, out.status),
-      conversationId: out.conversationId || undefined,
-      message: out.message,
-    }));
+    _provider: Provider,
+    _sourceIds: readonly string[],
+    _projectId: string,
+    _signal?: AbortSignal,
+  ): Promise<NativeImportOutcome[]> {
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async listResources(conversationId: string, before = 0, signal?: AbortSignal) {
@@ -405,7 +390,7 @@ export class AgentConversationDataService
       await client.readChange(
         {
           conversationId,
-          seq: BigInt(seq),
+          itemId: String(seq),
           index,
         },
         { signal },
@@ -449,9 +434,8 @@ export class AgentConversationDataService
     await client.saveProviderPermission({ provider, permissionMode, conversationId });
   }
 
-  async setDirectory(conversationId: string, cwd: string) {
-    const client = await this.client();
-    await client.setDirectory({ conversationId, cwd });
+  async setDirectory(_conversationId: string, _cwd: string) {
+    throw new AgentConversationDataError('invalid-response');
   }
 
   async deleteConversation(conversationId: string) {

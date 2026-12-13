@@ -36,7 +36,8 @@ type File struct {
 	SQL     string
 }
 
-// Read verifies the filename order and loads the embedded migration statements.
+// Read verifies the filename order and loads the embedded migration statements. Versions are
+// consecutive; the first may be greater than one when an earlier history was retired.
 func Read(source fs.FS) ([]File, error) {
 	entries, err := fs.ReadDir(source, ".")
 	if err != nil {
@@ -49,7 +50,7 @@ func Read(source fs.FS) ([]File, error) {
 		}
 		number, _, _ := strings.Cut(entry.Name(), "_")
 		version, err := strconv.Atoi(number)
-		if err != nil || version != len(files)+1 {
+		if err != nil || version < 1 || (len(files) > 0 && version != files[len(files)-1].Version+1) {
 			return nil, fmt.Errorf("invalid migration order at %q", entry.Name())
 		}
 		sql, err := fs.ReadFile(source, entry.Name())
@@ -61,12 +62,33 @@ func Read(source fs.FS) ([]File, error) {
 	return files, nil
 }
 
-// Apply upgrades the database and records each version in the same transaction as its SQL.
-func Apply(ctx context.Context, db *sql.DB, current int, files []File) error {
-	if current > len(files) {
-		return fmt.Errorf("database version %d exceeds build version %d: %w", current, len(files), ErrDatabaseNewer)
+// Latest returns the newest version in files, or zero when there are none.
+func Latest(files []File) int {
+	if len(files) == 0 {
+		return 0
 	}
-	for _, file := range files[current:] {
+	return files[len(files)-1].Version
+}
+
+// Retired reports whether a database at version current belongs to a history this build no
+// longer carries: it has some version, but one below the first file's.
+func Retired(current int, files []File) bool {
+	return len(files) > 0 && current > 0 && current < files[0].Version
+}
+
+// Apply upgrades the database and records each version in the same transaction as its SQL.
+// It applies every file newer than current and rejects a retired history.
+func Apply(ctx context.Context, db *sql.DB, current int, files []File) error {
+	if latest := Latest(files); current > latest {
+		return fmt.Errorf("database version %d exceeds build version %d: %w", current, latest, ErrDatabaseNewer)
+	}
+	if Retired(current, files) {
+		return fmt.Errorf("database version %d predates the first migration %d", current, files[0].Version)
+	}
+	for _, file := range files {
+		if file.Version <= current {
+			continue
+		}
 		if err := apply(ctx, db, file); err != nil {
 			return fmt.Errorf("apply migration %d: %w", file.Version, err)
 		}

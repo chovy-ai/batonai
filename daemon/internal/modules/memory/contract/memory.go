@@ -1,185 +1,91 @@
-// Package contract defines the public types, business error codes, and service interfaces for modules/memory.
+// Package contract defines per-agent persistent memory types, error codes, and MemoryService.
 //
-// Memory stores are plain-file directories scoped by (owner_kind, owner_id) for user, repository,
-// and preset agent owners. Sessions attach stores at start, receive frozen instructions plus
-// per-turn <system-reminder> diffs, write user guidance into notes/, and record uncertain signals
-// into marks/ via memory_mark. Daily dreaming consolidates notes/ and marks/ into MEMORY.md and
-// organized topic files.
+// Each agent definition (including the built-in router) has its own file-backed memory store under
+// data/agents/<agentID>/memory/ with entries, a derived MEMORY.md index, and a recoverable trash.
+// Generic workers (empty agent_id) have no memory.
+//
+// From module.go, the module registers its TurnSource at SlotMemory (frozen index on first turn,
+// incremental <system-reminder> diffs on subsequent turns, instructions-only on compaction) and its
+// BeforeDelete hook (schedules post-commit deletion of the session's snapshot directory).
+//
+// Vocabulary: memory.md.
 package contract
 
 import (
 	"context"
 	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-// OwnerKind classifies who a memory_store belongs to (§5.1).
-type OwnerKind string
-
-// Known memory store owner kinds.
-const (
-	OwnerUser       OwnerKind = "user"
-	OwnerRepository OwnerKind = "repository"
-	OwnerAgent      OwnerKind = "agent"
-)
-
-// LocalUserID is the fixed user owner_id in local single-user mode (§5.1).
-const LocalUserID = "local"
-
-// MCPServerName and MCPToolMark identify the local memory MCP server and its sole tool (§8, M10).
-const (
-	MCPServerName = "batonai_memory"
-	MCPToolMark   = "memory_mark"
-	MCPAllowed    = "mcp__batonai_memory__memory_mark"
-)
-
-// SessionEnvVar passes the daemon runtime session ID to the unauthenticated memory MCP subcommand (M29).
-const SessionEnvVar = "BATONAI_MEMORY_SESSION"
-
-// Dreaming run statuses persisted in .memory/dreaming.json (§7.2).
-const (
-	DreamingStatusCompleted = "completed"
-	DreamingStatusFailed    = "failed"
-	DreamingStatusSkipped   = "skipped"
-)
-
-// DefaultDreamingHour is the default local wall-clock hour for the daily dreaming check (03:00).
-const DefaultDreamingHour = 3
-
+// Retired codes (never reuse):
+//   - 216001 (dreaming memory store)
+//   - 216004 (dreaming owner kind)
+//   - 216006 (dreaming run)
 var (
-	// ErrStoreNotFound reports a missing memory store.
-	ErrStoreNotFound = errs.New(216001, "memory_store_not_found", "memory store not found")
-	// ErrFileNotFound reports a missing file inside a memory store.
-	ErrFileNotFound = errs.New(216002, "memory_file_not_found", "memory file not found")
-	// ErrInvalidPath rejects unsafe or malformed paths inside a memory store.
-	ErrInvalidPath = errs.New(216003, "memory_path_invalid", "memory file path is invalid")
-	// ErrInvalidOwner rejects an unsupported owner_kind or malformed owner_id.
-	ErrInvalidOwner = errs.New(216004, "memory_owner_invalid", "memory store owner is invalid")
-	// ErrSessionNotAttached reports that a session has no attached store for the requested owner_kind.
-	ErrSessionNotAttached = errs.New(216005, "memory_session_not_attached", "session has no attached memory store for that owner kind")
-	// ErrDreamingUnavailable reports that no provider is available to run dreaming.
-	ErrDreamingUnavailable = errs.New(216006, "memory_dreaming_unavailable", "no provider is available to run memory dreaming")
+	// ErrMemoryNotFound reports a missing memory entry.
+	ErrMemoryNotFound = errs.New(216002, "memory_file_not_found", "memory entry not found")
+	// ErrInvalidMemoryPath rejects unsupported memory entry paths.
+	ErrInvalidMemoryPath = errs.New(216003, "memory_path_invalid", "invalid memory path")
+	// ErrMemorySessionNotAttached rejects tool calls from a session with no memory (e.g., generic worker).
+	ErrMemorySessionNotAttached = errs.New(216005, "memory_session_not_attached", "session has no memory")
+	// ErrMemoryExists reports an occupied memory path.
+	ErrMemoryExists = errs.New(216007, "memory_exists", "memory entry already exists")
+	// ErrMemoryConflict requires a reload before saving.
+	ErrMemoryConflict = errs.New(216008, "memory_conflict", "memory entry conflict")
+	// ErrMemoryTooLarge rejects oversized memory bodies.
+	ErrMemoryTooLarge = errs.New(216009, "memory_too_large", "memory body exceeds 8KB")
+	// ErrInvalidMemory rejects malformed memory entry metadata or bodies.
+	ErrInvalidMemory = errs.New(216010, "memory_invalid", "invalid memory entry")
+	// ErrInvalidMemoryToken rejects a bad session token or a deleted session.
+	ErrInvalidMemoryToken = errs.New(216011, "memory_caller_invalid", "invalid memory token")
 )
 
-// StoreRef uniquely identifies one memory_store directory.
-type StoreRef struct {
-	OwnerKind OwnerKind `json:"owner_kind"`
-	OwnerID   string    `json:"owner_id"`
+// MemoryEntry describes a stored memory entry.
+type MemoryEntry = agentmemory.Entry
+
+// MemoryHit is a full-text search result.
+type MemoryHit = agentmemory.Hit
+
+// TrashEntry identifies a recoverable memory entry.
+type TrashEntry = agentmemory.TrashEntry
+
+// MemoryIndex contains the complete current MEMORY.md text and its absolute directory.
+type MemoryIndex struct {
+	Index string
+	Root  string
 }
 
-// MountRequest asks the memory module to attach one store type to a session.
-// For OwnerRepository, an empty OwnerID is resolved from PrepareTurnInput.Cwd (§5.1.1).
-// For OwnerUser, an empty OwnerID defaults to LocalUserID.
-type MountRequest struct {
-	OwnerKind OwnerKind
-	OwnerID   string
+// MemoryWrite supplies validated entry fields and the optional version read by an editor.
+type MemoryWrite struct {
+	Path, Title, Description, Body string
+	Update                         bool
+	ExpectedUpdatedAt              *time.Time
 }
 
-// PrepareTurnInput supplies session-layer attachment policy for one turn.
-type PrepareTurnInput struct {
-	SessionID string
-	Source    string
-	Cwd       string
-	Mounts    []MountRequest
-	FirstTurn bool
+// MemoryAccess identifies an authenticated MCP session or a local user request.
+type MemoryAccess struct {
+	AgentID, SessionID, Token string
+	Tool                      bool
 }
 
-// PrepareTurnOutput returns frozen memory instructions, incremental <system-reminder>,
-// directories to open to the provider, and a post-commit persistence callback.
-type PrepareTurnOutput struct {
-	Attached     bool
-	Instructions string
-	Reminder     string
-	WritableDirs []string
-	SessionID    string
-	Commit       func(context.Context)
+// FormatMemoryIndex renders the Markdown memory index, most recently updated entries first.
+func FormatMemoryIndex(entries []MemoryEntry, limit int) (string, []MemoryEntry) {
+	return agentmemory.FormatIndex(entries, limit)
 }
 
-// MarkResult reports the appended mark file path and formatted line.
-type MarkResult struct {
-	Path string
-	Line string
-}
-
-// StoreSummary summarizes one memory_store for read-only UI listing (§8, M15).
-type StoreSummary struct {
-	OwnerKind          OwnerKind
-	OwnerID            string
-	Root               string
-	FileCount          int32
-	TotalBytes         int64
-	PendingNotes       int32
-	PendingMarks       int32
-	LastDreamingAt     *time.Time
-	LastDreamingStatus string
-	LastDreamingError  string
-	DreamingRunning    bool
-}
-
-// FileEntry describes one file inside a memory_store directory tree.
-type FileEntry struct {
-	Path      string
-	Size      int64
-	UpdatedAt time.Time
-}
-
-// FileContent holds the read-only contents of one file in a memory_store.
-type FileContent struct {
-	Path      string
-	Content   string
-	Size      int64
-	UpdatedAt time.Time
-	Binary    bool
-}
-
-// Settings configures background memory dreaming (M22).
-type Settings struct {
-	DreamingProvider        string `json:"dreaming_provider"`
-	DreamingModel           string `json:"dreaming_model"`
-	DreamingReasoningEffort string `json:"dreaming_reasoning_effort"`
-	DreamingHour            int32  `json:"dreaming_hour"`
-}
-
-// DreamingRun records one dreaming execution in .memory/dreaming.json (§7.2).
-type DreamingRun struct {
-	ID               string     `json:"id"`
-	StartedAt        time.Time  `json:"started_at"`
-	EndedAt          *time.Time `json:"ended_at,omitempty"`
-	Status           string     `json:"status"`
-	NotesProcessed   int32      `json:"notes_processed"`
-	MarksProcessed   int32      `json:"marks_processed"`
-	SessionsExported int32      `json:"sessions_exported"`
-	Provider         string     `json:"provider,omitempty"`
-	Model            string     `json:"model,omitempty"`
-	Error            string     `json:"error,omitempty"`
-}
-
-// DreamingHistory holds the cutoff timestamp and recent runs for one memory_store.
-type DreamingHistory struct {
-	LastCutoffAt *time.Time    `json:"last_cutoff_at,omitempty"`
-	Runs         []DreamingRun `json:"runs"`
-}
-
-// SessionService is called by session layers (agent, agentconversation, issue) during turn
-// preparation and session deletion. It has no knowledge of session sources or delegation rules.
-type SessionService interface {
-	PrepareTurn(ctx context.Context, input *PrepareTurnInput) (PrepareTurnOutput, error)
-	DeleteSession(ctx context.Context, sessionID string)
-}
-
-// BrowseService exposes read-only store inspection and dreaming settings/runs for the UI.
-type BrowseService interface {
-	ListStores(ctx context.Context) ([]StoreSummary, error)
-	ListFiles(ctx context.Context, ref StoreRef) (root string, files []FileEntry, err error)
-	ReadFile(ctx context.Context, ref StoreRef, relPath string) (FileContent, error)
-	GetSettings(ctx context.Context) (Settings, error)
-	UpdateSettings(ctx context.Context, settings Settings) (Settings, error)
-	ListDreamingRuns(ctx context.Context, ref StoreRef) (DreamingHistory, error)
-	RunDreaming(ctx context.Context, ref *StoreRef) (int32, error)
-}
-
-// ToolService handles the unauthenticated local MCP `memory_mark` call (M29).
-type ToolService interface {
-	Mark(ctx context.Context, sessionID string, ownerKind OwnerKind, reason string) (MarkResult, error)
+// MemoryService handles memory rules for both local users and session-scoped tools.
+type MemoryService interface {
+	GetMemoryIndex(ctx context.Context, agentID string) (MemoryIndex, error)
+	WriteMemoryDocument(ctx context.Context, agentID, path, document string, expectedUpdatedAt *time.Time) (MemoryEntry, error)
+	ListMemory(context.Context, MemoryAccess) ([]MemoryEntry, error)
+	ReadMemory(context.Context, MemoryAccess, string) (MemoryEntry, error)
+	SearchMemory(context.Context, MemoryAccess, string) ([]MemoryHit, error)
+	WriteMemory(context.Context, MemoryAccess, *MemoryWrite) (MemoryEntry, error)
+	DeleteMemory(context.Context, MemoryAccess, string) error
+	ListTrash(context.Context, string) ([]TrashEntry, error)
+	ReadTrash(context.Context, string, string) (MemoryEntry, error)
+	RestoreMemory(context.Context, string, string) (MemoryEntry, error)
+	ClearMemory(context.Context, string) error
 }

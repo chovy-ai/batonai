@@ -12,15 +12,11 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/antigravity"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/claude"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/codex"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/scripted"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/im"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
-	imfeishu "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl/adapter/feishu"
-	imscripted "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl/adapter/scripted"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/antigravity"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/claude"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/codex"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/scripted"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -32,11 +28,14 @@ func devRoutes() []route.Connect {
 	reflector := grpcreflect.NewStaticReflector(
 		"batonai.daemon.v1.DaemonService",
 		"batonai.daemon.v1.ProviderService",
+		"batonai.daemon.v1.AgentConversationService",
 		"batonai.daemon.v1.AgentService",
 		"batonai.daemon.v1.SkillService",
-		"batonai.daemon.v1.AgentConversationService",
+		"batonai.daemon.v1.AgentMemoryService",
+		"batonai.daemon.v1.MemoryToolService",
+		"batonai.daemon.v1.DelegationService",
+		"batonai.daemon.v1.DelegationToolService",
 		"batonai.daemon.v1.FileService",
-		"batonai.daemon.v1.ImService",
 	)
 	return []route.Connect{func(opts ...connect.HandlerOption) (string, http.Handler) {
 		return grpcreflect.NewHandlerV1(reflector, opts...)
@@ -66,11 +65,4 @@ func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Man
 		adapters[agentrun.ProviderScripted] = replay
 	}
 	return adapters, nil
-}
-
-func provideIMAdapters(clk clock.Clock, logger *slog.Logger) imimpl.Adapters {
-	return imimpl.Adapters{
-		im.PlatformFeishu:   imfeishu.New(clk, logger.With("module", "im", "platform", im.PlatformFeishu)),
-		im.PlatformScripted: imscripted.New(clk),
-	}
 }

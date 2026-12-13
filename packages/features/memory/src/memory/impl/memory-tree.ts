@@ -1,23 +1,34 @@
-import type { MemoryFile, MemoryOwnerKind, MemoryTreeNode } from '../memory.interface';
+import { MEMORY_INDEX_PATH, type MemoryEntry, type MemoryTreeNode } from '../memory.interface';
 
 interface MutableTreeNode {
   readonly kind: 'directory' | 'file';
   readonly name: string;
   readonly path: string;
+  title?: string;
   size: number;
   updatedAt?: string;
   readonly children: Map<string, MutableTreeNode>;
 }
 
-export function memoryStoreKey(ownerKind: MemoryOwnerKind, ownerId: string): string {
-  return `${ownerKind}:${ownerId}`;
-}
-
-export function buildMemoryFileTree(files: readonly MemoryFile[]): readonly MemoryTreeNode[] {
+export function buildMemoryFileTree(
+  entries: readonly MemoryEntry[],
+  hasIndex: boolean,
+): readonly MemoryTreeNode[] {
   const root = new Map<string, MutableTreeNode>();
 
-  for (const file of files) {
-    const parts = file.path.split('/').filter(Boolean);
+  if (hasIndex) {
+    root.set(MEMORY_INDEX_PATH, {
+      kind: 'file',
+      name: MEMORY_INDEX_PATH,
+      path: MEMORY_INDEX_PATH,
+      title: 'Index',
+      size: 0,
+      children: new Map(),
+    });
+  }
+
+  for (const entry of entries) {
+    const parts = entry.path.split('/').filter(Boolean);
     if (parts.length === 0) {
       continue;
     }
@@ -35,9 +46,10 @@ export function buildMemoryFileTree(files: readonly MemoryFile[]): readonly Memo
         current.set(part, {
           kind: 'file',
           name: part,
-          path: file.path,
-          size: file.size,
-          updatedAt: file.updatedAt,
+          path: entry.path,
+          title: entry.title,
+          size: entry.size,
+          updatedAt: entry.updatedAt,
           children: existing?.children ?? new Map(),
         });
       } else {
@@ -48,7 +60,7 @@ export function buildMemoryFileTree(files: readonly MemoryFile[]): readonly Memo
           size: 0,
           children: new Map(),
         };
-        dirNode.size += file.size;
+        dirNode.size += entry.size;
         current.set(part, dirNode);
         current = dirNode.children;
       }
@@ -64,16 +76,17 @@ function sortNodes(map: Map<string, MutableTreeNode>, isRoot: boolean): MemoryTr
       kind: node.kind,
       name: node.name,
       path: node.path,
+      title: node.title,
       size: node.size,
       updatedAt: node.updatedAt,
       children: sortNodes(node.children, false),
     }))
     .sort((a, b) => {
       if (isRoot) {
-        if (a.path === 'MEMORY.md' && b.path !== 'MEMORY.md') {
+        if (a.path === MEMORY_INDEX_PATH && b.path !== MEMORY_INDEX_PATH) {
           return -1;
         }
-        if (b.path === 'MEMORY.md' && a.path !== 'MEMORY.md') {
+        if (b.path === MEMORY_INDEX_PATH && a.path !== MEMORY_INDEX_PATH) {
           return 1;
         }
       }

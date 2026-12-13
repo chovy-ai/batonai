@@ -1,20 +1,21 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IDaemonTransportService } from '@batonai/infra';
-import { MemoryService } from '@batonai/proto/daemon/v1/memory';
+import { AgentMemoryService } from '@batonai/proto/daemon/v1/agent-memory';
 import type {
   IMemoryDataService,
-  MemoryOwnerKind,
-  MemorySettings,
-  MemoryStoreTarget,
+  MemoryEntry,
+  MemoryHit,
+  MemoryIndex,
+  MemoryTrashEntry,
+  MemoryWriteInput,
 } from '../memory-data.interface';
 import {
-  listDreamingRunsSchema,
-  listMemoryFilesSchema,
-  listMemoryStoresSchema,
-  mapMemoryData,
-  memorySettingsEnvelopeSchema,
-  readMemoryFileSchema,
-  runDreamingSchema,
+  encodeOptionalTimestamp,
+  mapMemoryEntryData,
+  mapMemoryIndexData,
+  mapMemoryListData,
+  mapMemorySearchData,
+  mapMemoryTrashListData,
 } from './memory-data-mapper';
 
 export class MemoryDataService extends Disposable implements IMemoryDataService {
@@ -25,60 +26,90 @@ export class MemoryDataService extends Disposable implements IMemoryDataService 
     super();
   }
 
-  async listStores(signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(listMemoryStoresSchema, await client.listMemoryStores({}, { signal }))
-      .stores;
+  private client() {
+    return this.transport.createClient(AgentMemoryService);
   }
 
-  async listFiles(ownerKind: MemoryOwnerKind, ownerId: string, signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      listMemoryFilesSchema,
-      await client.listMemoryFiles({ ownerKind, ownerId }, { signal }),
-    );
+  async getIndex(agentId: string, signal?: AbortSignal): Promise<MemoryIndex> {
+    const client = await this.client();
+    return mapMemoryIndexData(await client.getMemoryIndex({ agentId }, { signal }));
   }
 
-  async readFile(ownerKind: MemoryOwnerKind, ownerId: string, path: string, signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      readMemoryFileSchema,
-      await client.readMemoryFile({ ownerKind, ownerId, path }, { signal }),
-    ).file;
+  async list(agentId: string, signal?: AbortSignal): Promise<readonly MemoryEntry[]> {
+    const client = await this.client();
+    return mapMemoryListData(await client.listMemory({ agentId }, { signal }));
   }
 
-  async getSettings(signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      memorySettingsEnvelopeSchema,
-      await client.getMemorySettings({}, { signal }),
-    ).settings;
+  async read(agentId: string, path: string, signal?: AbortSignal): Promise<MemoryEntry> {
+    const client = await this.client();
+    return mapMemoryEntryData(await client.readMemory({ agentId, path }, { signal }));
   }
 
-  async updateSettings(settings: MemorySettings) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      memorySettingsEnvelopeSchema,
-      await client.updateMemorySettings({ settings }),
-    ).settings;
+  async search(
+    agentId: string,
+    query: string,
+    signal?: AbortSignal,
+  ): Promise<readonly MemoryHit[]> {
+    const client = await this.client();
+    return mapMemorySearchData(await client.searchMemory({ agentId, query }, { signal }));
   }
 
-  async listDreamingRuns(ownerKind: MemoryOwnerKind, ownerId: string, signal?: AbortSignal) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      listDreamingRunsSchema,
-      await client.listDreamingRuns({ ownerKind, ownerId }, { signal }),
-    );
-  }
-
-  async runDreaming(target?: MemoryStoreTarget) {
-    const client = await this.transport.createClient(MemoryService);
-    return mapMemoryData(
-      runDreamingSchema,
-      await client.runDreaming({
-        ownerKind: target?.ownerKind ?? '',
-        ownerId: target?.ownerId ?? '',
+  async write(agentId: string, input: MemoryWriteInput): Promise<MemoryEntry> {
+    const client = await this.client();
+    return mapMemoryEntryData(
+      await client.writeMemory({
+        agentId,
+        entry: {
+          path: input.path,
+          title: input.title,
+          description: input.description,
+          body: input.body,
+          update: Boolean(input.update),
+          expectedUpdatedAt: encodeOptionalTimestamp(input.expectedUpdatedAt),
+        },
       }),
-    ).queuedStores;
+    );
+  }
+
+  async writeDocument(
+    agentId: string,
+    path: string,
+    document: string,
+    expectedUpdatedAt?: string,
+  ): Promise<MemoryEntry> {
+    const client = await this.client();
+    return mapMemoryEntryData(
+      await client.writeMemoryDocument({
+        agentId,
+        path,
+        document,
+        expectedUpdatedAt: encodeOptionalTimestamp(expectedUpdatedAt),
+      }),
+    );
+  }
+
+  async delete(agentId: string, path: string): Promise<void> {
+    const client = await this.client();
+    await client.deleteMemory({ agentId, path });
+  }
+
+  async listTrash(agentId: string, signal?: AbortSignal): Promise<readonly MemoryTrashEntry[]> {
+    const client = await this.client();
+    return mapMemoryTrashListData(await client.listTrash({ agentId }, { signal }));
+  }
+
+  async readTrash(agentId: string, trashPath: string, signal?: AbortSignal): Promise<MemoryEntry> {
+    const client = await this.client();
+    return mapMemoryEntryData(await client.readTrash({ agentId, trashPath }, { signal }));
+  }
+
+  async restore(agentId: string, trashPath: string): Promise<MemoryEntry> {
+    const client = await this.client();
+    return mapMemoryEntryData(await client.restoreMemory({ agentId, trashPath }));
+  }
+
+  async clear(agentId: string): Promise<void> {
+    const client = await this.client();
+    await client.clearMemory({ agentId });
   }
 }

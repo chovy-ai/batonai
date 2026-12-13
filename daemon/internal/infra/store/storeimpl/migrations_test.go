@@ -1,50 +1,153 @@
 package storeimpl
 
 import (
-	"encoding/json"
+	"context"
+	"database/sql"
+	"errors"
+	"log/slog"
+	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/migrations"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/store/migrate"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/store/sqlite"
 )
 
-func TestConcurrentMigrationHistories(t *testing.T) {
+// baselineTables is the table list of docs/business-layer-design.md §12.3.
+func baselineTables() []string {
+	return []string{
+		"agent", "agent_skill", "conversation_provider_permission", "delegation_grant", "delegation_grant_use",
+		"delegation_question", "delegation_round", "event", "example_records", "file", "file_ref", "interaction",
+		"message", "message_file", "native_session", "schema_migrations", "session", "session_background_task",
+		"session_item", "session_queue", "session_submission", "skill", "skill_file", "turn",
+	}
+}
+
+func TestFreshDatabaseGetsBaseline(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	startStore(t, dir(root))
+	assertBaseline(t, root)
+}
+
+func TestRetiredHistoryWipesLegacyDataAndPreservesUserFiles(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	paths := home.Paths{Root: t.TempDir()}
+
+	// Seed a legacy daemon home with pre-0100 DB, legacy data dirs, and preserved user/system files.
+	for _, d := range []string{
+		paths.Data(),
+		filepath.Join(paths.Data(), "backups"),
+		filepath.Join(paths.Data(), "files"),
+		filepath.Join(paths.Data(), "agents", "legacy-agent", "memory"),
+		paths.Worktrees(),
+		paths.IssueWorkspaces(),
+		filepath.Join(paths.Root, "workspace"),
+		paths.TLS(),
+		paths.Logs(),
+		paths.Run(),
+	} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	legacyFiles := []string{
+		filepath.Join(paths.Data(), "backups", "old-v33.sqlite3"),
+		filepath.Join(paths.Data(), "files", "old-upload"),
+		filepath.Join(paths.Data(), "agents", "legacy-agent", "memory", "MEMORY.md"),
+		filepath.Join(paths.Worktrees(), "wt-1"),
+		filepath.Join(paths.IssueWorkspaces(), "issue-1"),
+	}
+	preservedFiles := []string{
+		filepath.Join(paths.Root, "workspace", "user-note.txt"),
+		filepath.Join(paths.TLS(), "cert.pem"),
+		filepath.Join(paths.Logs(), "daemon.jsonl"),
+		filepath.Join(paths.Run(), "endpoint.json"),
+		filepath.Join(paths.Root, "config.json"),
+	}
+	for _, file := range append(slices.Clone(legacyFiles), preservedFiles...) {
+		if err := os.WriteFile(file, []byte("fixture"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	old, err := sqlite.Open(ctx, filepath.Join(paths.Data(), store.Filename), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, statement := range []string{
+		"CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY)",
+		"INSERT INTO schema_migrations (version) VALUES (32), (33)",
+		"CREATE TABLE conversation (id TEXT PRIMARY KEY)",
+		"CREATE TABLE issue (id TEXT PRIMARY KEY)",
+		"INSERT INTO conversation (id) VALUES ('old')",
+	} {
+		if _, err := old.ExecContext(ctx, statement); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	startStore(t, paths)
+	assertBaseline(t, paths.Data())
+
+	// Legacy files and directories must be gone (no backups retained).
+	for _, removed := range append(legacyFiles,
+		filepath.Join(paths.Data(), "agents"),
+		paths.Worktrees(),
+		paths.IssueWorkspaces(),
+	) {
+		if _, err := os.Stat(removed); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("expected legacy path %q to be removed, stat err = %v", removed, err)
+		}
+	}
+	// User workspace, TLS, logs, run, and config must remain untouched.
+	for _, kept := range preservedFiles {
+		if _, err := os.Stat(kept); err != nil {
+			t.Fatalf("expected preserved path %q to exist, stat err = %v", kept, err)
+		}
+	}
+}
+
+func TestNewerDatabaseIsRejected(t *testing.T) {
 	t.Parallel()
 	files, err := migrate.Read(migrations.Files)
 	if err != nil {
 		t.Fatal(err)
 	}
-	original := previewMigrationHistory(files, 4)
-	intermediate := previewMigrationHistory(files, 5)
-	for name, history := range map[string][]migrate.File{
-		"main before home": files[:4], "main with managed homes": files[:5], "main with agents": files[:6],
-		"original preview first version": original[:5], "original preview last version": original,
-		"preview with managed homes": intermediate,
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			verifyMigrationHistory(t, history, files)
-		})
+	db := openMemory(t)
+	if err := migrate.Apply(t.Context(), db, migrate.Latest(files)+1, files); err == nil {
+		t.Fatal("applying to a newer database succeeded")
+	}
+	if !migrate.Retired(33, files) || migrate.Retired(0, files) || migrate.Retired(migrate.Latest(files), files) {
+		t.Fatal("retired history detection is wrong")
 	}
 }
 
-func previewMigrationHistory(files []migrate.File, base int) []migrate.File {
-	history := append([]migrate.File(nil), files[:base]...)
-	for _, migration := range files[6:19] {
-		migration.Version = len(history) + 1
-		history = append(history, migration)
+func startStore(t *testing.T, loc Location) {
+	t.Helper()
+	s, cleanup := New(loc, clock.System{}, slog.New(slog.DiscardHandler))
+	t.Cleanup(cleanup)
+	if err := s.Starting(t.Context()); err != nil {
+		t.Fatal(err)
 	}
-	return history
+	if err := s.Stopping(context.WithoutCancel(t.Context()), nil); err != nil {
+		t.Fatal(err)
+	}
 }
 
-func verifyMigrationHistory(t *testing.T, history, files []migrate.File) {
+func assertBaseline(t *testing.T, root string) {
 	t.Helper()
 	ctx := t.Context()
-	db, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "fixture.sqlite3"), false)
+	db, err := sqlite.Open(ctx, filepath.Join(root, store.Filename), true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,36 +156,40 @@ func verifyMigrationHistory(t *testing.T, history, files []migrate.File) {
 			t.Error(err)
 		}
 	})
-	if err := migrate.Apply(ctx, db, 0, history); err != nil {
+	var names []string
+	rows, err := db.QueryContext(ctx, "SELECT name FROM sqlite_schema WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY name")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := applyMigrations(ctx, db, len(history), files); err != nil {
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		names = append(names, name)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if want := baselineTables(); !slices.Equal(names, want) {
+		t.Fatalf("tables = %v, want %v", names, want)
+	}
+	files, err := migrate.Read(migrations.Files)
+	if err != nil {
 		t.Fatal(err)
 	}
 	version, err := migrate.Version(ctx, db)
-	if err != nil || version != len(files) {
-		t.Fatalf("unexpected version %d, want %d: %v", version, len(files), err)
-	}
-	rows, err := db.QueryContext(ctx, "SELECT c.last_turn_sent_at, s.home, s.background_tasks, a.name FROM conversation c JOIN session s ON s.id = c.session_id CROSS JOIN agent a")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := rows.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := applyMigrations(ctx, db, version, files); err != nil {
-		t.Fatal(err)
+	if want := migrate.Latest(files); version != want {
+		t.Fatalf("version = %d, want %d", version, want)
 	}
 }
 
-func TestUpgradeConversationStarters(t *testing.T) {
-	t.Parallel()
-	ctx := t.Context()
-	files, err := migrate.Read(migrations.Files)
-	if err != nil {
-		t.Fatal(err)
-	}
-	db, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "starters.sqlite3"), false)
+func openMemory(t *testing.T) *sql.DB {
+	t.Helper()
+	db, err := sql.Open("sqlite", ":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,39 +198,5 @@ func TestUpgradeConversationStarters(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	const previousVersion = 21
-	if err := migrate.Apply(ctx, db, 0, files[:previousVersion]); err != nil {
-		t.Fatal(err)
-	}
-	longPrompt := strings.Repeat("界", 81) + " with a newline\nand \"quotes\""
-	nulPrompt := "before\x00" + strings.Repeat("🙂", 80)
-	legacy, err := json.Marshal([]string{" Explain this ", longPrompt, nulPrompt})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.ExecContext(ctx, `INSERT INTO agent
-		(id, name, provider, conversation_starters, created_at, updated_at)
-		VALUES ('with-starters', 'With starters', 'codex', ?, 1, 2),
-		       ('without-starters', 'Without starters', 'codex', '[]', 1, 2)`, string(legacy)); err != nil {
-		t.Fatal(err)
-	}
-	if err := applyMigrations(ctx, db, previousVersion, files); err != nil {
-		t.Fatal(err)
-	}
-	var encoded, empty string
-	if err := db.QueryRowContext(ctx, `SELECT
-		(SELECT conversation_starters FROM agent WHERE id = 'with-starters'),
-		(SELECT conversation_starters FROM agent WHERE id = 'without-starters')`).Scan(&encoded, &empty); err != nil {
-		t.Fatal(err)
-	}
-	type starter struct{ Label, Prompt string }
-	var got []starter
-	want := []starter{
-		{Label: " Explain this ", Prompt: " Explain this "},
-		{Label: strings.Repeat("界", 80), Prompt: longPrompt},
-		{Label: "before\x00" + strings.Repeat("🙂", 73), Prompt: nulPrompt},
-	}
-	if err := json.Unmarshal([]byte(encoded), &got); err != nil || !slices.Equal(got, want) || empty != "[]" {
-		t.Fatalf("migrated starters = %q, empty = %q, error = %v", encoded, empty, err)
-	}
+	return db
 }

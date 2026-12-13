@@ -8,323 +8,46 @@ package persistence
 import (
 	"context"
 	"database/sql"
+	"strings"
 )
 
-const conversationCreation = `-- name: ConversationCreation :one
-SELECT client_request_id, conversation_id, request_fingerprint FROM conversation_creation_receipt WHERE client_request_id = ?
+const childSessions = `-- name: ChildSessions :many
+SELECT id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd, model, reasoning_effort, service_tier, permission_mode, active_native_session_id, last_seq, title, title_state, pinned, archived, last_turn_sent_at, completion_seq, read_completion_seq, client_request_id, request_fingerprint, created_at FROM session WHERE parent_session_id = ? ORDER BY created_at, id
 `
 
-func (q *Queries) ConversationCreation(ctx context.Context, clientRequestID string) (ConversationCreationReceipt, error) {
-	row := q.db.QueryRowContext(ctx, conversationCreation, clientRequestID)
-	var i ConversationCreationReceipt
-	err := row.Scan(&i.ClientRequestID, &i.ConversationID, &i.RequestFingerprint)
-	return i, err
-}
-
-const deleteConversation = `-- name: DeleteConversation :exec
-DELETE FROM conversation WHERE id = ?
-`
-
-func (q *Queries) DeleteConversation(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, deleteConversation, id)
-	return err
-}
-
-const findCompaction = `-- name: FindCompaction :one
-SELECT turn_id FROM conversation_compaction WHERE conversation_id = ? AND client_request_id = ?
-`
-
-type FindCompactionParams struct {
-	ConversationID  string
-	ClientRequestID string
-}
-
-func (q *Queries) FindCompaction(ctx context.Context, arg FindCompactionParams) (string, error) {
-	row := q.db.QueryRowContext(ctx, findCompaction, arg.ConversationID, arg.ClientRequestID)
-	var turn_id string
-	err := row.Scan(&turn_id)
-	return turn_id, err
-}
-
-const folderProjectByID = `-- name: FolderProjectByID :one
-SELECT id FROM conversation_project WHERE id = ?
-`
-
-func (q *Queries) FolderProjectByID(ctx context.Context, id string) (string, error) {
-	row := q.db.QueryRowContext(ctx, folderProjectByID, id)
-	var id_2 string
-	err := row.Scan(&id_2)
-	return id_2, err
-}
-
-const folderProjectByPath = `-- name: FolderProjectByPath :one
-SELECT id, path, title, created_at FROM conversation_project WHERE path = ?
-`
-
-func (q *Queries) FolderProjectByPath(ctx context.Context, path string) (ConversationProject, error) {
-	row := q.db.QueryRowContext(ctx, folderProjectByPath, path)
-	var i ConversationProject
-	err := row.Scan(
-		&i.ID,
-		&i.Path,
-		&i.Title,
-		&i.CreatedAt,
-	)
-	return i, err
-}
-
-const getConversation = `-- name: GetConversation :one
-SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state FROM conversation WHERE id = ?
-`
-
-func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation, error) {
-	row := q.db.QueryRowContext(ctx, getConversation, id)
-	var i Conversation
-	err := row.Scan(
-		&i.ID,
-		&i.SessionID,
-		&i.Kind,
-		&i.Title,
-		&i.Pinned,
-		&i.Archived,
-		&i.QueueCount,
-		&i.ListSeq,
-		&i.LastMessagePreview,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.LastTurnSentAt,
-		&i.CompletedTurnID,
-		&i.CompletionSeq,
-		&i.ReadCompletionSeq,
-		&i.SideSourceID,
-		&i.SideSourceTurnID,
-		&i.SideQuote,
-		&i.SideContext,
-		&i.ForkSourceID,
-		&i.ForkSourceTurnID,
-		&i.ProjectID,
-		&i.TitleState,
-	)
-	return i, err
-}
-
-const importedConversation = `-- name: ImportedConversation :one
-SELECT conversation_id FROM conversation_import WHERE provider = ? AND source_native_id = ?
-`
-
-type ImportedConversationParams struct {
-	Provider       string
-	SourceNativeID string
-}
-
-func (q *Queries) ImportedConversation(ctx context.Context, arg ImportedConversationParams) (string, error) {
-	row := q.db.QueryRowContext(ctx, importedConversation, arg.Provider, arg.SourceNativeID)
-	var conversation_id string
-	err := row.Scan(&conversation_id)
-	return conversation_id, err
-}
-
-const insertChildConversation = `-- name: InsertChildConversation :exec
-INSERT INTO conversation (id, session_id, kind, title, title_state, created_at, updated_at)
-VALUES (?, ?, 'main', ?, ?, ?, ?)
-`
-
-type InsertChildConversationParams struct {
-	ID         string
-	SessionID  string
-	Title      string
-	TitleState string
-	CreatedAt  int64
-	UpdatedAt  int64
-}
-
-func (q *Queries) InsertChildConversation(ctx context.Context, arg InsertChildConversationParams) error {
-	_, err := q.db.ExecContext(ctx, insertChildConversation,
-		arg.ID,
-		arg.SessionID,
-		arg.Title,
-		arg.TitleState,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-	)
-	return err
-}
-
-const insertConversation = `-- name: InsertConversation :exec
-INSERT INTO conversation (id, session_id, kind, created_at, updated_at)
-VALUES (?, ?, 'main', ?, ?)
-`
-
-type InsertConversationParams struct {
-	ID        string
-	SessionID string
-	CreatedAt int64
-	UpdatedAt int64
-}
-
-func (q *Queries) InsertConversation(ctx context.Context, arg InsertConversationParams) error {
-	_, err := q.db.ExecContext(ctx, insertConversation,
-		arg.ID,
-		arg.SessionID,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-	)
-	return err
-}
-
-const insertFolderProject = `-- name: InsertFolderProject :exec
-INSERT INTO conversation_project (id, path, title, created_at) VALUES (?, ?, ?, ?)
-ON CONFLICT(path) DO NOTHING
-`
-
-type InsertFolderProjectParams struct {
-	ID        string
-	Path      string
-	Title     string
-	CreatedAt int64
-}
-
-func (q *Queries) InsertFolderProject(ctx context.Context, arg InsertFolderProjectParams) error {
-	_, err := q.db.ExecContext(ctx, insertFolderProject,
-		arg.ID,
-		arg.Path,
-		arg.Title,
-		arg.CreatedAt,
-	)
-	return err
-}
-
-const insertForkConversation = `-- name: InsertForkConversation :exec
-INSERT INTO conversation (
-  id, session_id, kind, title, last_message_preview, created_at, updated_at, fork_source_id, fork_source_turn_id
-) VALUES (?, ?, 'fork', ?, ?, ?, ?, ?, ?)
-`
-
-type InsertForkConversationParams struct {
-	ID                 string
-	SessionID          string
-	Title              string
-	LastMessagePreview string
-	CreatedAt          int64
-	UpdatedAt          int64
-	ForkSourceID       sql.NullString
-	ForkSourceTurnID   sql.NullString
-}
-
-func (q *Queries) InsertForkConversation(ctx context.Context, arg InsertForkConversationParams) error {
-	_, err := q.db.ExecContext(ctx, insertForkConversation,
-		arg.ID,
-		arg.SessionID,
-		arg.Title,
-		arg.LastMessagePreview,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-		arg.ForkSourceID,
-		arg.ForkSourceTurnID,
-	)
-	return err
-}
-
-const insertImportedConversation = `-- name: InsertImportedConversation :exec
-INSERT INTO conversation (
-  id, session_id, kind, title, last_message_preview, created_at, updated_at, project_id
-) VALUES (?, ?, 'main', ?, ?, ?, ?, ?)
-`
-
-type InsertImportedConversationParams struct {
-	ID                 string
-	SessionID          string
-	Title              string
-	LastMessagePreview string
-	CreatedAt          int64
-	UpdatedAt          int64
-	ProjectID          sql.NullString
-}
-
-func (q *Queries) InsertImportedConversation(ctx context.Context, arg InsertImportedConversationParams) error {
-	_, err := q.db.ExecContext(ctx, insertImportedConversation,
-		arg.ID,
-		arg.SessionID,
-		arg.Title,
-		arg.LastMessagePreview,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-		arg.ProjectID,
-	)
-	return err
-}
-
-const insertSideConversation = `-- name: InsertSideConversation :exec
-INSERT INTO conversation (
-  id, session_id, kind, title, created_at, updated_at,
-  side_source_id, side_source_turn_id, side_quote, side_context
-) VALUES (?, ?, 'side', ?, ?, ?, ?, ?, ?, ?)
-`
-
-type InsertSideConversationParams struct {
-	ID               string
-	SessionID        string
-	Title            string
-	CreatedAt        int64
-	UpdatedAt        int64
-	SideSourceID     sql.NullString
-	SideSourceTurnID sql.NullString
-	SideQuote        sql.NullString
-	SideContext      sql.NullString
-}
-
-func (q *Queries) InsertSideConversation(ctx context.Context, arg InsertSideConversationParams) error {
-	_, err := q.db.ExecContext(ctx, insertSideConversation,
-		arg.ID,
-		arg.SessionID,
-		arg.Title,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-		arg.SideSourceID,
-		arg.SideSourceTurnID,
-		arg.SideQuote,
-		arg.SideContext,
-	)
-	return err
-}
-
-const listConversations = `-- name: ListConversations :many
-SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state FROM conversation WHERE list_seq > ? ORDER BY list_seq
-`
-
-func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conversation, error) {
-	rows, err := q.db.QueryContext(ctx, listConversations, listSeq)
+func (q *Queries) ChildSessions(ctx context.Context, parentSessionID sql.NullString) ([]Session, error) {
+	rows, err := q.db.QueryContext(ctx, childSessions, parentSessionID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Conversation
+	var items []Session
 	for rows.Next() {
-		var i Conversation
+		var i Session
 		if err := rows.Scan(
 			&i.ID,
-			&i.SessionID,
-			&i.Kind,
+			&i.ParentSessionID,
+			&i.RootSessionID,
+			&i.ParentItemID,
+			&i.AgentID,
+			&i.Provider,
+			&i.Cwd,
+			&i.Model,
+			&i.ReasoningEffort,
+			&i.ServiceTier,
+			&i.PermissionMode,
+			&i.ActiveNativeSessionID,
+			&i.LastSeq,
 			&i.Title,
+			&i.TitleState,
 			&i.Pinned,
 			&i.Archived,
-			&i.QueueCount,
-			&i.ListSeq,
-			&i.LastMessagePreview,
-			&i.CreatedAt,
-			&i.UpdatedAt,
 			&i.LastTurnSentAt,
-			&i.CompletedTurnID,
 			&i.CompletionSeq,
 			&i.ReadCompletionSeq,
-			&i.SideSourceID,
-			&i.SideSourceTurnID,
-			&i.SideQuote,
-			&i.SideContext,
-			&i.ForkSourceID,
-			&i.ForkSourceTurnID,
-			&i.ProjectID,
-			&i.TitleState,
+			&i.ClientRequestID,
+			&i.RequestFingerprint,
+			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -339,24 +62,955 @@ func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conve
 	return items, nil
 }
 
-const listFolderProjects = `-- name: ListFolderProjects :many
-SELECT id, path, title, created_at FROM conversation_project ORDER BY created_at, id
+const completionTurnID = `-- name: CompletionTurnID :one
+SELECT CAST(COALESCE((SELECT e.turn_id FROM event e WHERE e.session_id = s.id AND e.seq = s.completion_seq), '') AS TEXT)
+FROM session s WHERE s.id = ?
 `
 
-func (q *Queries) ListFolderProjects(ctx context.Context) ([]ConversationProject, error) {
-	rows, err := q.db.QueryContext(ctx, listFolderProjects)
+func (q *Queries) CompletionTurnID(ctx context.Context, id string) (string, error) {
+	row := q.db.QueryRowContext(ctx, completionTurnID, id)
+	var column_1 string
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const countOtherRunningTurns = `-- name: CountOtherRunningTurns :one
+SELECT COUNT(*) FROM turn WHERE status = 'running' AND session_id <> ?
+`
+
+// Capacity admission: the write transaction serializes it (old queue-capacity.go).
+func (q *Queries) CountOtherRunningTurns(ctx context.Context, sessionID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countOtherRunningTurns, sessionID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const deleteSession = `-- name: DeleteSession :exec
+DELETE FROM session WHERE id = ?
+`
+
+func (q *Queries) DeleteSession(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteSession, id)
+	return err
+}
+
+const descendantSessionIDs = `-- name: DescendantSessionIDs :many
+SELECT id FROM session WHERE root_session_id = ? ORDER BY created_at, id
+`
+
+func (q *Queries) DescendantSessionIDs(ctx context.Context, rootSessionID sql.NullString) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, descendantSessionIDs, rootSessionID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ConversationProject
+	var items []string
 	for rows.Next() {
-		var i ConversationProject
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const firstRetainedSeq = `-- name: FirstRetainedSeq :one
+SELECT CAST(COALESCE(MIN(e.seq), 0) AS INTEGER) FROM event e JOIN session s ON s.id = e.session_id
+WHERE e.session_id = ? AND e.seq <> s.completion_seq
+`
+
+// The oldest retained event seq other than the kept completion event; 0 when none.
+func (q *Queries) FirstRetainedSeq(ctx context.Context, sessionID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, firstRetainedSeq, sessionID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const firstUserMessage = `-- name: FirstUserMessage :one
+SELECT m.id, m.session_id, m.turn_id, m.kind, m.text, m.paths, m.steered, m.submission_id, m.seq, m.created_at FROM message m JOIN turn t ON t.id = m.turn_id
+WHERE m.session_id = ? AND m.steered = 0
+ORDER BY t.seq, m.seq, m.id LIMIT 1
+`
+
+// The first non-steered user message, for title generation.
+func (q *Queries) FirstUserMessage(ctx context.Context, sessionID string) (Message, error) {
+	row := q.db.QueryRowContext(ctx, firstUserMessage, sessionID)
+	var i Message
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.TurnID,
+		&i.Kind,
+		&i.Text,
+		&i.Paths,
+		&i.Steered,
+		&i.SubmissionID,
+		&i.Seq,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getBackgroundTask = `-- name: GetBackgroundTask :one
+SELECT session_id, task_ref, turn_id, item_id, description, summary, status FROM session_background_task WHERE session_id = ? AND task_ref = ?
+`
+
+type GetBackgroundTaskParams struct {
+	SessionID string
+	TaskRef   string
+}
+
+func (q *Queries) GetBackgroundTask(ctx context.Context, arg GetBackgroundTaskParams) (SessionBackgroundTask, error) {
+	row := q.db.QueryRowContext(ctx, getBackgroundTask, arg.SessionID, arg.TaskRef)
+	var i SessionBackgroundTask
+	err := row.Scan(
+		&i.SessionID,
+		&i.TaskRef,
+		&i.TurnID,
+		&i.ItemID,
+		&i.Description,
+		&i.Summary,
+		&i.Status,
+	)
+	return i, err
+}
+
+const getEvent = `-- name: GetEvent :one
+SELECT session_id, seq, turn_id, item_id, type, payload, created_at FROM event WHERE session_id = ? AND seq = ?
+`
+
+type GetEventParams struct {
+	SessionID string
+	Seq       int64
+}
+
+func (q *Queries) GetEvent(ctx context.Context, arg GetEventParams) (Event, error) {
+	row := q.db.QueryRowContext(ctx, getEvent, arg.SessionID, arg.Seq)
+	var i Event
+	err := row.Scan(
+		&i.SessionID,
+		&i.Seq,
+		&i.TurnID,
+		&i.ItemID,
+		&i.Type,
+		&i.Payload,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getInteraction = `-- name: GetInteraction :one
+SELECT id, session_id, turn_id, item_id, kind, payload, status, detached, answer, created_at, resolved_at FROM interaction WHERE session_id = ? AND id = ?
+`
+
+type GetInteractionParams struct {
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error) {
+	row := q.db.QueryRowContext(ctx, getInteraction, arg.SessionID, arg.ID)
+	var i Interaction
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.TurnID,
+		&i.ItemID,
+		&i.Kind,
+		&i.Payload,
+		&i.Status,
+		&i.Detached,
+		&i.Answer,
+		&i.CreatedAt,
+		&i.ResolvedAt,
+	)
+	return i, err
+}
+
+const getItem = `-- name: GetItem :one
+SELECT session_id, item_id, turn_id, seq, kind, status, payload, updated_at FROM session_item WHERE session_id = ? AND item_id = ?
+`
+
+type GetItemParams struct {
+	SessionID string
+	ItemID    string
+}
+
+func (q *Queries) GetItem(ctx context.Context, arg GetItemParams) (SessionItem, error) {
+	row := q.db.QueryRowContext(ctx, getItem, arg.SessionID, arg.ItemID)
+	var i SessionItem
+	err := row.Scan(
+		&i.SessionID,
+		&i.ItemID,
+		&i.TurnID,
+		&i.Seq,
+		&i.Kind,
+		&i.Status,
+		&i.Payload,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getNativeSession = `-- name: GetNativeSession :one
+SELECT id, session_id, provider, home, native_ref, status, reason, created_at FROM native_session WHERE id = ?
+`
+
+func (q *Queries) GetNativeSession(ctx context.Context, id string) (NativeSession, error) {
+	row := q.db.QueryRowContext(ctx, getNativeSession, id)
+	var i NativeSession
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Provider,
+		&i.Home,
+		&i.NativeRef,
+		&i.Status,
+		&i.Reason,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getQueue = `-- name: GetQueue :one
+SELECT session_id, revision, paused, error_code, error_msg, priority_target, priority_turn, priority_ready, priority_resume FROM session_queue WHERE session_id = ?
+`
+
+func (q *Queries) GetQueue(ctx context.Context, sessionID string) (SessionQueue, error) {
+	row := q.db.QueryRowContext(ctx, getQueue, sessionID)
+	var i SessionQueue
+	err := row.Scan(
+		&i.SessionID,
+		&i.Revision,
+		&i.Paused,
+		&i.ErrorCode,
+		&i.ErrorMsg,
+		&i.PriorityTarget,
+		&i.PriorityTurn,
+		&i.PriorityReady,
+		&i.PriorityResume,
+	)
+	return i, err
+}
+
+const getSession = `-- name: GetSession :one
+SELECT id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd, model, reasoning_effort, service_tier, permission_mode, active_native_session_id, last_seq, title, title_state, pinned, archived, last_turn_sent_at, completion_seq, read_completion_seq, client_request_id, request_fingerprint, created_at FROM session WHERE id = ?
+`
+
+func (q *Queries) GetSession(ctx context.Context, id string) (Session, error) {
+	row := q.db.QueryRowContext(ctx, getSession, id)
+	var i Session
+	err := row.Scan(
+		&i.ID,
+		&i.ParentSessionID,
+		&i.RootSessionID,
+		&i.ParentItemID,
+		&i.AgentID,
+		&i.Provider,
+		&i.Cwd,
+		&i.Model,
+		&i.ReasoningEffort,
+		&i.ServiceTier,
+		&i.PermissionMode,
+		&i.ActiveNativeSessionID,
+		&i.LastSeq,
+		&i.Title,
+		&i.TitleState,
+		&i.Pinned,
+		&i.Archived,
+		&i.LastTurnSentAt,
+		&i.CompletionSeq,
+		&i.ReadCompletionSeq,
+		&i.ClientRequestID,
+		&i.RequestFingerprint,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getSessions = `-- name: GetSessions :many
+SELECT id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd, model, reasoning_effort, service_tier, permission_mode, active_native_session_id, last_seq, title, title_state, pinned, archived, last_turn_sent_at, completion_seq, read_completion_seq, client_request_id, request_fingerprint, created_at FROM session WHERE id IN (/*SLICE:ids*/?)
+`
+
+func (q *Queries) GetSessions(ctx context.Context, ids []string) ([]Session, error) {
+	query := getSessions
+	var queryParams []interface{}
+	if len(ids) > 0 {
+		for _, v := range ids {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:ids*/?", strings.Repeat(",?", len(ids))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Session
+	for rows.Next() {
+		var i Session
 		if err := rows.Scan(
 			&i.ID,
-			&i.Path,
+			&i.ParentSessionID,
+			&i.RootSessionID,
+			&i.ParentItemID,
+			&i.AgentID,
+			&i.Provider,
+			&i.Cwd,
+			&i.Model,
+			&i.ReasoningEffort,
+			&i.ServiceTier,
+			&i.PermissionMode,
+			&i.ActiveNativeSessionID,
+			&i.LastSeq,
 			&i.Title,
+			&i.TitleState,
+			&i.Pinned,
+			&i.Archived,
+			&i.LastTurnSentAt,
+			&i.CompletionSeq,
+			&i.ReadCompletionSeq,
+			&i.ClientRequestID,
+			&i.RequestFingerprint,
 			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getSubmission = `-- name: GetSubmission :one
+SELECT id, session_id, position, item, context, system, status, client_request_id, request_fingerprint, created_at FROM session_submission WHERE session_id = ? AND id = ?
+`
+
+type GetSubmissionParams struct {
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) GetSubmission(ctx context.Context, arg GetSubmissionParams) (SessionSubmission, error) {
+	row := q.db.QueryRowContext(ctx, getSubmission, arg.SessionID, arg.ID)
+	var i SessionSubmission
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Position,
+		&i.Item,
+		&i.Context,
+		&i.System,
+		&i.Status,
+		&i.ClientRequestID,
+		&i.RequestFingerprint,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getTurn = `-- name: GetTurn :one
+SELECT id, session_id, seq, native_session_id, status, error_code, error_msg, interrupt_requested_at, interrupt_code, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, context_tokens, context_limit, context_model, client_request_id, started_at, ended_at FROM turn WHERE session_id = ? AND id = ?
+`
+
+type GetTurnParams struct {
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) GetTurn(ctx context.Context, arg GetTurnParams) (Turn, error) {
+	row := q.db.QueryRowContext(ctx, getTurn, arg.SessionID, arg.ID)
+	var i Turn
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Seq,
+		&i.NativeSessionID,
+		&i.Status,
+		&i.ErrorCode,
+		&i.ErrorMsg,
+		&i.InterruptRequestedAt,
+		&i.InterruptCode,
+		&i.InputTokens,
+		&i.CachedInputTokens,
+		&i.OutputTokens,
+		&i.ReasoningTokens,
+		&i.CostUsd,
+		&i.ContextTokens,
+		&i.ContextLimit,
+		&i.ContextModel,
+		&i.ClientRequestID,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
+const incompleteChanges = `-- name: IncompleteChanges :one
+SELECT EXISTS (
+  SELECT 1 FROM session_item WHERE session_id = ? AND status <> 'in_progress'
+  AND json_extract(payload, '$.changes_incomplete') = 1
+)
+`
+
+func (q *Queries) IncompleteChanges(ctx context.Context, sessionID string) (bool, error) {
+	row := q.db.QueryRowContext(ctx, incompleteChanges, sessionID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const insertEvent = `-- name: InsertEvent :exec
+INSERT INTO event (session_id, seq, turn_id, item_id, type, payload, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+`
+
+type InsertEventParams struct {
+	SessionID string
+	Seq       int64
+	TurnID    sql.NullString
+	ItemID    sql.NullString
+	Type      string
+	Payload   string
+	CreatedAt int64
+}
+
+func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) error {
+	_, err := q.db.ExecContext(ctx, insertEvent,
+		arg.SessionID,
+		arg.Seq,
+		arg.TurnID,
+		arg.ItemID,
+		arg.Type,
+		arg.Payload,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const insertInteraction = `-- name: InsertInteraction :exec
+INSERT INTO interaction (id, session_id, turn_id, item_id, kind, payload, status, created_at)
+VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+`
+
+type InsertInteractionParams struct {
+	ID        string
+	SessionID string
+	TurnID    string
+	ItemID    sql.NullString
+	Kind      string
+	Payload   string
+	CreatedAt int64
+}
+
+func (q *Queries) InsertInteraction(ctx context.Context, arg InsertInteractionParams) error {
+	_, err := q.db.ExecContext(ctx, insertInteraction,
+		arg.ID,
+		arg.SessionID,
+		arg.TurnID,
+		arg.ItemID,
+		arg.Kind,
+		arg.Payload,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const insertItem = `-- name: InsertItem :exec
+INSERT INTO session_item (session_id, item_id, turn_id, seq, kind, status, payload, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+`
+
+type InsertItemParams struct {
+	SessionID string
+	ItemID    string
+	TurnID    string
+	Seq       int64
+	Kind      string
+	Status    string
+	Payload   string
+	UpdatedAt int64
+}
+
+func (q *Queries) InsertItem(ctx context.Context, arg InsertItemParams) error {
+	_, err := q.db.ExecContext(ctx, insertItem,
+		arg.SessionID,
+		arg.ItemID,
+		arg.TurnID,
+		arg.Seq,
+		arg.Kind,
+		arg.Status,
+		arg.Payload,
+		arg.UpdatedAt,
+	)
+	return err
+}
+
+const insertMessage = `-- name: InsertMessage :exec
+INSERT INTO message (id, session_id, turn_id, kind, text, paths, steered, submission_id, seq, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`
+
+type InsertMessageParams struct {
+	ID           string
+	SessionID    string
+	TurnID       string
+	Kind         string
+	Text         string
+	Paths        string
+	Steered      int64
+	SubmissionID sql.NullString
+	Seq          int64
+	CreatedAt    int64
+}
+
+func (q *Queries) InsertMessage(ctx context.Context, arg InsertMessageParams) error {
+	_, err := q.db.ExecContext(ctx, insertMessage,
+		arg.ID,
+		arg.SessionID,
+		arg.TurnID,
+		arg.Kind,
+		arg.Text,
+		arg.Paths,
+		arg.Steered,
+		arg.SubmissionID,
+		arg.Seq,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const insertMessageFile = `-- name: InsertMessageFile :exec
+INSERT INTO message_file (message_id, file_id, name, position) VALUES (?, ?, ?, ?)
+`
+
+type InsertMessageFileParams struct {
+	MessageID string
+	FileID    string
+	Name      string
+	Position  int64
+}
+
+func (q *Queries) InsertMessageFile(ctx context.Context, arg InsertMessageFileParams) error {
+	_, err := q.db.ExecContext(ctx, insertMessageFile,
+		arg.MessageID,
+		arg.FileID,
+		arg.Name,
+		arg.Position,
+	)
+	return err
+}
+
+const insertNativeSession = `-- name: InsertNativeSession :exec
+INSERT INTO native_session (id, session_id, provider, home, status, reason, created_at)
+VALUES (?, ?, ?, ?, 'pending', ?, ?)
+`
+
+type InsertNativeSessionParams struct {
+	ID        string
+	SessionID string
+	Provider  string
+	Home      sql.NullString
+	Reason    string
+	CreatedAt int64
+}
+
+func (q *Queries) InsertNativeSession(ctx context.Context, arg InsertNativeSessionParams) error {
+	_, err := q.db.ExecContext(ctx, insertNativeSession,
+		arg.ID,
+		arg.SessionID,
+		arg.Provider,
+		arg.Home,
+		arg.Reason,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const insertSession = `-- name: InsertSession :exec
+INSERT INTO session (id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd,
+  model, reasoning_effort, service_tier, permission_mode, title, title_state, last_turn_sent_at,
+  client_request_id, request_fingerprint, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`
+
+type InsertSessionParams struct {
+	ID                 string
+	ParentSessionID    sql.NullString
+	RootSessionID      sql.NullString
+	ParentItemID       sql.NullString
+	AgentID            sql.NullString
+	Provider           string
+	Cwd                string
+	Model              sql.NullString
+	ReasoningEffort    sql.NullString
+	ServiceTier        sql.NullString
+	PermissionMode     string
+	Title              string
+	TitleState         string
+	LastTurnSentAt     int64
+	ClientRequestID    sql.NullString
+	RequestFingerprint sql.NullString
+	CreatedAt          int64
+}
+
+func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) error {
+	_, err := q.db.ExecContext(ctx, insertSession,
+		arg.ID,
+		arg.ParentSessionID,
+		arg.RootSessionID,
+		arg.ParentItemID,
+		arg.AgentID,
+		arg.Provider,
+		arg.Cwd,
+		arg.Model,
+		arg.ReasoningEffort,
+		arg.ServiceTier,
+		arg.PermissionMode,
+		arg.Title,
+		arg.TitleState,
+		arg.LastTurnSentAt,
+		arg.ClientRequestID,
+		arg.RequestFingerprint,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const insertSubmission = `-- name: InsertSubmission :exec
+INSERT INTO session_submission (id, session_id, position, item, context, system, status,
+  client_request_id, request_fingerprint, created_at)
+VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)
+`
+
+type InsertSubmissionParams struct {
+	ID                 string
+	SessionID          string
+	Position           int64
+	Item               string
+	Context            string
+	System             int64
+	ClientRequestID    sql.NullString
+	RequestFingerprint sql.NullString
+	CreatedAt          int64
+}
+
+func (q *Queries) InsertSubmission(ctx context.Context, arg InsertSubmissionParams) error {
+	_, err := q.db.ExecContext(ctx, insertSubmission,
+		arg.ID,
+		arg.SessionID,
+		arg.Position,
+		arg.Item,
+		arg.Context,
+		arg.System,
+		arg.ClientRequestID,
+		arg.RequestFingerprint,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const insertTurn = `-- name: InsertTurn :exec
+INSERT INTO turn (id, session_id, seq, native_session_id, status, client_request_id, started_at)
+VALUES (?, ?, ?, ?, 'running', ?, ?)
+`
+
+type InsertTurnParams struct {
+	ID              string
+	SessionID       string
+	Seq             int64
+	NativeSessionID sql.NullString
+	ClientRequestID sql.NullString
+	StartedAt       int64
+}
+
+func (q *Queries) InsertTurn(ctx context.Context, arg InsertTurnParams) error {
+	_, err := q.db.ExecContext(ctx, insertTurn,
+		arg.ID,
+		arg.SessionID,
+		arg.Seq,
+		arg.NativeSessionID,
+		arg.ClientRequestID,
+		arg.StartedAt,
+	)
+	return err
+}
+
+const interactionsOfTurns = `-- name: InteractionsOfTurns :many
+SELECT id, session_id, turn_id, item_id, kind, payload, status, detached, answer, created_at, resolved_at FROM interaction WHERE session_id = ?1 AND turn_id IN (/*SLICE:turn_ids*/?)
+ORDER BY created_at, id
+`
+
+type InteractionsOfTurnsParams struct {
+	SessionID string
+	TurnIds   []string
+}
+
+func (q *Queries) InteractionsOfTurns(ctx context.Context, arg InteractionsOfTurnsParams) ([]Interaction, error) {
+	query := interactionsOfTurns
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.SessionID)
+	if len(arg.TurnIds) > 0 {
+		for _, v := range arg.TurnIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:turn_ids*/?", strings.Repeat(",?", len(arg.TurnIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:turn_ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Interaction
+	for rows.Next() {
+		var i Interaction
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.TurnID,
+			&i.ItemID,
+			&i.Kind,
+			&i.Payload,
+			&i.Status,
+			&i.Detached,
+			&i.Answer,
+			&i.CreatedAt,
+			&i.ResolvedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const itemsOfTurns = `-- name: ItemsOfTurns :many
+SELECT session_id, item_id, turn_id, seq, kind, status, payload, updated_at FROM session_item WHERE session_id = ?1 AND turn_id IN (/*SLICE:turn_ids*/?)
+ORDER BY seq
+`
+
+type ItemsOfTurnsParams struct {
+	SessionID string
+	TurnIds   []string
+}
+
+func (q *Queries) ItemsOfTurns(ctx context.Context, arg ItemsOfTurnsParams) ([]SessionItem, error) {
+	query := itemsOfTurns
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.SessionID)
+	if len(arg.TurnIds) > 0 {
+		for _, v := range arg.TurnIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:turn_ids*/?", strings.Repeat(",?", len(arg.TurnIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:turn_ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SessionItem
+	for rows.Next() {
+		var i SessionItem
+		if err := rows.Scan(
+			&i.SessionID,
+			&i.ItemID,
+			&i.TurnID,
+			&i.Seq,
+			&i.Kind,
+			&i.Status,
+			&i.Payload,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const lastAssistantText = `-- name: LastAssistantText :one
+SELECT session_id, item_id, turn_id, seq, kind, status, payload, updated_at FROM session_item
+WHERE session_id = ? AND turn_id = ? AND kind = 'assistant_text' AND COALESCE(json_extract(payload, '$.text'), '') <> ''
+ORDER BY seq DESC LIMIT 1
+`
+
+type LastAssistantTextParams struct {
+	SessionID string
+	TurnID    string
+}
+
+func (q *Queries) LastAssistantText(ctx context.Context, arg LastAssistantTextParams) (SessionItem, error) {
+	row := q.db.QueryRowContext(ctx, lastAssistantText, arg.SessionID, arg.TurnID)
+	var i SessionItem
+	err := row.Scan(
+		&i.SessionID,
+		&i.ItemID,
+		&i.TurnID,
+		&i.Seq,
+		&i.Kind,
+		&i.Status,
+		&i.Payload,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const latestContextUsage = `-- name: LatestContextUsage :one
+SELECT context_tokens, context_limit, context_model FROM turn
+WHERE session_id = ? AND context_tokens IS NOT NULL ORDER BY seq DESC LIMIT 1
+`
+
+type LatestContextUsageRow struct {
+	ContextTokens sql.NullInt64
+	ContextLimit  sql.NullInt64
+	ContextModel  sql.NullString
+}
+
+func (q *Queries) LatestContextUsage(ctx context.Context, sessionID string) (LatestContextUsageRow, error) {
+	row := q.db.QueryRowContext(ctx, latestContextUsage, sessionID)
+	var i LatestContextUsageRow
+	err := row.Scan(&i.ContextTokens, &i.ContextLimit, &i.ContextModel)
+	return i, err
+}
+
+const latestTurn = `-- name: LatestTurn :one
+SELECT id, session_id, seq, native_session_id, status, error_code, error_msg, interrupt_requested_at, interrupt_code, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, context_tokens, context_limit, context_model, client_request_id, started_at, ended_at FROM turn WHERE session_id = ? ORDER BY seq DESC LIMIT 1
+`
+
+func (q *Queries) LatestTurn(ctx context.Context, sessionID string) (Turn, error) {
+	row := q.db.QueryRowContext(ctx, latestTurn, sessionID)
+	var i Turn
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Seq,
+		&i.NativeSessionID,
+		&i.Status,
+		&i.ErrorCode,
+		&i.ErrorMsg,
+		&i.InterruptRequestedAt,
+		&i.InterruptCode,
+		&i.InputTokens,
+		&i.CachedInputTokens,
+		&i.OutputTokens,
+		&i.ReasoningTokens,
+		&i.CostUsd,
+		&i.ContextTokens,
+		&i.ContextLimit,
+		&i.ContextModel,
+		&i.ClientRequestID,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
+const listEvents = `-- name: ListEvents :many
+SELECT session_id, seq, turn_id, item_id, type, payload, created_at FROM event WHERE session_id = ? AND seq > ? ORDER BY seq LIMIT ?
+`
+
+type ListEventsParams struct {
+	SessionID string
+	Seq       int64
+	Limit     int64
+}
+
+func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error) {
+	rows, err := q.db.QueryContext(ctx, listEvents, arg.SessionID, arg.Seq, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Event
+	for rows.Next() {
+		var i Event
+		if err := rows.Scan(
+			&i.SessionID,
+			&i.Seq,
+			&i.TurnID,
+			&i.ItemID,
+			&i.Type,
+			&i.Payload,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listInteractions = `-- name: ListInteractions :many
+SELECT id, session_id, turn_id, item_id, kind, payload, status, detached, answer, created_at, resolved_at FROM interaction
+WHERE session_id = ?1 AND (CAST(?2 AS INTEGER) = 0 OR status = 'pending')
+ORDER BY created_at, id
+`
+
+type ListInteractionsParams struct {
+	SessionID   string
+	PendingOnly int64
+}
+
+func (q *Queries) ListInteractions(ctx context.Context, arg ListInteractionsParams) ([]Interaction, error) {
+	rows, err := q.db.QueryContext(ctx, listInteractions, arg.SessionID, arg.PendingOnly)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Interaction
+	for rows.Next() {
+		var i Interaction
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.TurnID,
+			&i.ItemID,
+			&i.Kind,
+			&i.Payload,
+			&i.Status,
+			&i.Detached,
+			&i.Answer,
+			&i.CreatedAt,
+			&i.ResolvedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -398,37 +1052,64 @@ func (q *Queries) ListProviderPermissions(ctx context.Context) ([]ConversationPr
 	return items, nil
 }
 
-const listSeq = `-- name: ListSeq :one
-SELECT last_seq FROM conversation_list_counter WHERE id = 1
+const listSegment = `-- name: ListSegment :many
+SELECT id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd, model, reasoning_effort, service_tier, permission_mode, active_native_session_id, last_seq, title, title_state, pinned, archived, last_turn_sent_at, completion_seq, read_completion_seq, client_request_id, request_fingerprint, created_at FROM session
+WHERE parent_session_id IS NULL AND archived = ?1 AND pinned = ?2
+  AND (last_turn_sent_at < ?3
+    OR (last_turn_sent_at = ?3 AND id < ?4))
+ORDER BY last_turn_sent_at DESC, id DESC
+LIMIT ?5
 `
 
-func (q *Queries) ListSeq(ctx context.Context) (int64, error) {
-	row := q.db.QueryRowContext(ctx, listSeq)
-	var last_seq int64
-	err := row.Scan(&last_seq)
-	return last_seq, err
+type ListSegmentParams struct {
+	Archived     int64
+	Pinned       int64
+	CursorSentAt int64
+	CursorID     string
+	PageSize     int64
 }
 
-const listWorkspaceGrants = `-- name: ListWorkspaceGrants :many
-SELECT grant_id, conversation_id, root_path, root_identity, file_name FROM workspace_preview_grant WHERE conversation_id = ?
-ORDER BY length(root_path) DESC, file_name DESC, grant_id LIMIT 129
-`
-
-func (q *Queries) ListWorkspaceGrants(ctx context.Context, conversationID string) ([]WorkspacePreviewGrant, error) {
-	rows, err := q.db.QueryContext(ctx, listWorkspaceGrants, conversationID)
+// One keyset page of a main-list segment (pinned: 0,1; recent: 0,0; archived: 1,0). The first page
+// passes cursor_sent_at = max int64 and cursor_id = ”.
+func (q *Queries) ListSegment(ctx context.Context, arg ListSegmentParams) ([]Session, error) {
+	rows, err := q.db.QueryContext(ctx, listSegment,
+		arg.Archived,
+		arg.Pinned,
+		arg.CursorSentAt,
+		arg.CursorID,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []WorkspacePreviewGrant
+	var items []Session
 	for rows.Next() {
-		var i WorkspacePreviewGrant
+		var i Session
 		if err := rows.Scan(
-			&i.GrantID,
-			&i.ConversationID,
-			&i.RootPath,
-			&i.RootIdentity,
-			&i.FileName,
+			&i.ID,
+			&i.ParentSessionID,
+			&i.RootSessionID,
+			&i.ParentItemID,
+			&i.AgentID,
+			&i.Provider,
+			&i.Cwd,
+			&i.Model,
+			&i.ReasoningEffort,
+			&i.ServiceTier,
+			&i.PermissionMode,
+			&i.ActiveNativeSessionID,
+			&i.LastSeq,
+			&i.Title,
+			&i.TitleState,
+			&i.Pinned,
+			&i.Archived,
+			&i.LastTurnSentAt,
+			&i.CompletionSeq,
+			&i.ReadCompletionSeq,
+			&i.ClientRequestID,
+			&i.RequestFingerprint,
+			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -443,99 +1124,867 @@ func (q *Queries) ListWorkspaceGrants(ctx context.Context, conversationID string
 	return items, nil
 }
 
-const nextListSeq = `-- name: NextListSeq :one
-UPDATE conversation_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq
+const listTurnsBefore = `-- name: ListTurnsBefore :many
+SELECT id, session_id, seq, native_session_id, status, error_code, error_msg, interrupt_requested_at, interrupt_code, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, context_tokens, context_limit, context_model, client_request_id, started_at, ended_at FROM turn WHERE session_id = ?1 AND seq < ?2
+ORDER BY seq DESC LIMIT ?3
 `
 
-func (q *Queries) NextListSeq(ctx context.Context) (int64, error) {
-	row := q.db.QueryRowContext(ctx, nextListSeq)
-	var last_seq int64
-	err := row.Scan(&last_seq)
-	return last_seq, err
+type ListTurnsBeforeParams struct {
+	SessionID string
+	BeforeSeq int64
+	PageSize  int64
 }
 
-const recordCompaction = `-- name: RecordCompaction :exec
-INSERT INTO conversation_compaction (conversation_id, client_request_id, turn_id) VALUES (?, ?, ?)
+func (q *Queries) ListTurnsBefore(ctx context.Context, arg ListTurnsBeforeParams) ([]Turn, error) {
+	rows, err := q.db.QueryContext(ctx, listTurnsBefore, arg.SessionID, arg.BeforeSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Turn
+	for rows.Next() {
+		var i Turn
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.Seq,
+			&i.NativeSessionID,
+			&i.Status,
+			&i.ErrorCode,
+			&i.ErrorMsg,
+			&i.InterruptRequestedAt,
+			&i.InterruptCode,
+			&i.InputTokens,
+			&i.CachedInputTokens,
+			&i.OutputTokens,
+			&i.ReasoningTokens,
+			&i.CostUsd,
+			&i.ContextTokens,
+			&i.ContextLimit,
+			&i.ContextModel,
+			&i.ClientRequestID,
+			&i.StartedAt,
+			&i.EndedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const messageFiles = `-- name: MessageFiles :many
+SELECT message_id, file_id, name, position FROM message_file WHERE message_id IN (/*SLICE:message_ids*/?) ORDER BY message_id, position
 `
 
-type RecordCompactionParams struct {
-	ConversationID  string
-	ClientRequestID string
-	TurnID          string
+func (q *Queries) MessageFiles(ctx context.Context, messageIds []string) ([]MessageFile, error) {
+	query := messageFiles
+	var queryParams []interface{}
+	if len(messageIds) > 0 {
+		for _, v := range messageIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:message_ids*/?", strings.Repeat(",?", len(messageIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:message_ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []MessageFile
+	for rows.Next() {
+		var i MessageFile
+		if err := rows.Scan(
+			&i.MessageID,
+			&i.FileID,
+			&i.Name,
+			&i.Position,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
-func (q *Queries) RecordCompaction(ctx context.Context, arg RecordCompactionParams) error {
-	_, err := q.db.ExecContext(ctx, recordCompaction, arg.ConversationID, arg.ClientRequestID, arg.TurnID)
+const messagesOfTurns = `-- name: MessagesOfTurns :many
+SELECT id, session_id, turn_id, kind, text, paths, steered, submission_id, seq, created_at FROM message WHERE session_id = ?1 AND turn_id IN (/*SLICE:turn_ids*/?)
+ORDER BY seq, id
+`
+
+type MessagesOfTurnsParams struct {
+	SessionID string
+	TurnIds   []string
+}
+
+func (q *Queries) MessagesOfTurns(ctx context.Context, arg MessagesOfTurnsParams) ([]Message, error) {
+	query := messagesOfTurns
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.SessionID)
+	if len(arg.TurnIds) > 0 {
+		for _, v := range arg.TurnIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:turn_ids*/?", strings.Repeat(",?", len(arg.TurnIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:turn_ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Message
+	for rows.Next() {
+		var i Message
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.TurnID,
+			&i.Kind,
+			&i.Text,
+			&i.Paths,
+			&i.Steered,
+			&i.SubmissionID,
+			&i.Seq,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const nativeSessionTurns = `-- name: NativeSessionTurns :many
+SELECT id, session_id, seq, native_session_id, status, error_code, error_msg, interrupt_requested_at, interrupt_code, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, context_tokens, context_limit, context_model, client_request_id, started_at, ended_at FROM turn WHERE session_id = ? AND native_session_id = ? ORDER BY seq
+`
+
+type NativeSessionTurnsParams struct {
+	SessionID       string
+	NativeSessionID sql.NullString
+}
+
+// Turns run under one native session, oldest first, for "what it last saw" and handoff.
+func (q *Queries) NativeSessionTurns(ctx context.Context, arg NativeSessionTurnsParams) ([]Turn, error) {
+	rows, err := q.db.QueryContext(ctx, nativeSessionTurns, arg.SessionID, arg.NativeSessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Turn
+	for rows.Next() {
+		var i Turn
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.Seq,
+			&i.NativeSessionID,
+			&i.Status,
+			&i.ErrorCode,
+			&i.ErrorMsg,
+			&i.InterruptRequestedAt,
+			&i.InterruptCode,
+			&i.InputTokens,
+			&i.CachedInputTokens,
+			&i.OutputTokens,
+			&i.ReasoningTokens,
+			&i.CostUsd,
+			&i.ContextTokens,
+			&i.ContextLimit,
+			&i.ContextModel,
+			&i.ClientRequestID,
+			&i.StartedAt,
+			&i.EndedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const nativeSessions = `-- name: NativeSessions :many
+SELECT id, session_id, provider, home, native_ref, status, reason, created_at FROM native_session WHERE session_id = ? ORDER BY created_at, id
+`
+
+func (q *Queries) NativeSessions(ctx context.Context, sessionID string) ([]NativeSession, error) {
+	rows, err := q.db.QueryContext(ctx, nativeSessions, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []NativeSession
+	for rows.Next() {
+		var i NativeSession
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.Provider,
+			&i.Home,
+			&i.NativeRef,
+			&i.Status,
+			&i.Reason,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const navigationAfter = `-- name: NavigationAfter :many
+SELECT t.id, t.seq, CAST(COALESCE((
+  SELECT substr(m.text, 1, 160) FROM message m
+  WHERE m.turn_id = t.id AND m.steered = 0
+  ORDER BY m.seq, m.id LIMIT 1
+), '') AS TEXT) AS preview
+FROM turn t
+WHERE t.session_id = ?1 AND t.seq > ?2
+ORDER BY t.seq LIMIT ?3
+`
+
+type NavigationAfterParams struct {
+	SessionID string
+	AfterSeq  int64
+	PageSize  int64
+}
+
+type NavigationAfterRow struct {
+	ID      string
+	Seq     int64
+	Preview string
+}
+
+func (q *Queries) NavigationAfter(ctx context.Context, arg NavigationAfterParams) ([]NavigationAfterRow, error) {
+	rows, err := q.db.QueryContext(ctx, navigationAfter, arg.SessionID, arg.AfterSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []NavigationAfterRow
+	for rows.Next() {
+		var i NavigationAfterRow
+		if err := rows.Scan(&i.ID, &i.Seq, &i.Preview); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const navigationBefore = `-- name: NavigationBefore :many
+SELECT t.id, t.seq, CAST(COALESCE((
+  SELECT substr(m.text, 1, 160) FROM message m
+  WHERE m.turn_id = t.id AND m.steered = 0
+  ORDER BY m.seq, m.id LIMIT 1
+), '') AS TEXT) AS preview
+FROM turn t
+WHERE t.session_id = ?1 AND t.seq < ?2
+ORDER BY t.seq DESC LIMIT ?3
+`
+
+type NavigationBeforeParams struct {
+	SessionID string
+	BeforeSeq int64
+	PageSize  int64
+}
+
+type NavigationBeforeRow struct {
+	ID      string
+	Seq     int64
+	Preview string
+}
+
+func (q *Queries) NavigationBefore(ctx context.Context, arg NavigationBeforeParams) ([]NavigationBeforeRow, error) {
+	rows, err := q.db.QueryContext(ctx, navigationBefore, arg.SessionID, arg.BeforeSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []NavigationBeforeRow
+	for rows.Next() {
+		var i NavigationBeforeRow
+		if err := rows.Scan(&i.ID, &i.Seq, &i.Preview); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const nextTurnSeq = `-- name: NextTurnSeq :one
+SELECT CAST(COALESCE(MAX(seq), 0) + 1 AS INTEGER) FROM turn WHERE session_id = ?
+`
+
+func (q *Queries) NextTurnSeq(ctx context.Context, sessionID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, nextTurnSeq, sessionID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const openBackgroundTasks = `-- name: OpenBackgroundTasks :many
+SELECT session_id, task_ref, turn_id, item_id, description, summary, status FROM session_background_task WHERE session_id = ? AND status = 'in_progress' ORDER BY item_id
+`
+
+func (q *Queries) OpenBackgroundTasks(ctx context.Context, sessionID string) ([]SessionBackgroundTask, error) {
+	rows, err := q.db.QueryContext(ctx, openBackgroundTasks, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SessionBackgroundTask
+	for rows.Next() {
+		var i SessionBackgroundTask
+		if err := rows.Scan(
+			&i.SessionID,
+			&i.TaskRef,
+			&i.TurnID,
+			&i.ItemID,
+			&i.Description,
+			&i.Summary,
+			&i.Status,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const openNativeSessions = `-- name: OpenNativeSessions :many
+SELECT id, session_id, provider, home, native_ref, status, reason, created_at FROM native_session WHERE status <> 'retired' ORDER BY session_id, created_at, id
+`
+
+// Native sessions of every session that are not retired, for handle cleanup and recovery.
+func (q *Queries) OpenNativeSessions(ctx context.Context) ([]NativeSession, error) {
+	rows, err := q.db.QueryContext(ctx, openNativeSessions)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []NativeSession
+	for rows.Next() {
+		var i NativeSession
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.Provider,
+			&i.Home,
+			&i.NativeRef,
+			&i.Status,
+			&i.Reason,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const pendingInteractions = `-- name: PendingInteractions :many
+SELECT id, session_id, turn_id, item_id, kind, payload, status, detached, answer, created_at, resolved_at FROM interaction WHERE session_id = ? AND status = 'pending' ORDER BY created_at, id
+`
+
+func (q *Queries) PendingInteractions(ctx context.Context, sessionID string) ([]Interaction, error) {
+	rows, err := q.db.QueryContext(ctx, pendingInteractions, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Interaction
+	for rows.Next() {
+		var i Interaction
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.TurnID,
+			&i.ItemID,
+			&i.Kind,
+			&i.Payload,
+			&i.Status,
+			&i.Detached,
+			&i.Answer,
+			&i.CreatedAt,
+			&i.ResolvedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const purgeEvents = `-- name: PurgeEvents :execrows
+DELETE FROM event WHERE event.created_at < ?1
+  AND NOT EXISTS (SELECT 1 FROM session s WHERE s.id = event.session_id AND s.completion_seq = event.seq)
+`
+
+// Events older than the cutoff, except each session's completion_seq event (brief section 9, gap 3).
+func (q *Queries) PurgeEvents(ctx context.Context, cutoff int64) (int64, error) {
+	result, err := q.db.ExecContext(ctx, purgeEvents, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const queuedSubmissions = `-- name: QueuedSubmissions :many
+SELECT id, session_id, position, item, context, system, status, client_request_id, request_fingerprint, created_at FROM session_submission WHERE session_id = ? AND status = 'queued' ORDER BY position, id
+`
+
+func (q *Queries) QueuedSubmissions(ctx context.Context, sessionID string) ([]SessionSubmission, error) {
+	rows, err := q.db.QueryContext(ctx, queuedSubmissions, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SessionSubmission
+	for rows.Next() {
+		var i SessionSubmission
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.Position,
+			&i.Item,
+			&i.Context,
+			&i.System,
+			&i.Status,
+			&i.ClientRequestID,
+			&i.RequestFingerprint,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const recentAssistantTexts = `-- name: RecentAssistantTexts :many
+SELECT i.seq, t.seq AS turn_seq, i.payload FROM session_item i JOIN turn t ON t.id = i.turn_id
+WHERE i.session_id = ?1 AND i.kind = 'assistant_text' AND i.status = 'completed'
+  AND t.seq <= ?2
+ORDER BY i.seq DESC LIMIT ?3
+`
+
+type RecentAssistantTextsParams struct {
+	SessionID      string
+	ThroughTurnSeq int64
+	PageSize       int64
+}
+
+type RecentAssistantTextsRow struct {
+	Seq     int64
+	TurnSeq int64
+	Payload string
+}
+
+// Completed assistant_text items, newest first, for reference and handoff history.
+func (q *Queries) RecentAssistantTexts(ctx context.Context, arg RecentAssistantTextsParams) ([]RecentAssistantTextsRow, error) {
+	rows, err := q.db.QueryContext(ctx, recentAssistantTexts, arg.SessionID, arg.ThroughTurnSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RecentAssistantTextsRow
+	for rows.Next() {
+		var i RecentAssistantTextsRow
+		if err := rows.Scan(&i.Seq, &i.TurnSeq, &i.Payload); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const recentChildCwds = `-- name: RecentChildCwds :many
+SELECT cwd FROM session WHERE parent_session_id IS NOT NULL
+GROUP BY cwd ORDER BY MAX(created_at) DESC, cwd LIMIT ?
+`
+
+func (q *Queries) RecentChildCwds(ctx context.Context, limit int64) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, recentChildCwds, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var cwd string
+		if err := rows.Scan(&cwd); err != nil {
+			return nil, err
+		}
+		items = append(items, cwd)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const recentMessages = `-- name: RecentMessages :many
+SELECT m.seq, t.seq AS turn_seq, m.text FROM message m JOIN turn t ON t.id = m.turn_id
+WHERE m.session_id = ?1 AND t.seq <= ?2
+ORDER BY m.seq DESC LIMIT ?3
+`
+
+type RecentMessagesParams struct {
+	SessionID      string
+	ThroughTurnSeq int64
+	PageSize       int64
+}
+
+type RecentMessagesRow struct {
+	Seq     int64
+	TurnSeq int64
+	Text    string
+}
+
+// Messages newest first, for reference and handoff history.
+func (q *Queries) RecentMessages(ctx context.Context, arg RecentMessagesParams) ([]RecentMessagesRow, error) {
+	rows, err := q.db.QueryContext(ctx, recentMessages, arg.SessionID, arg.ThroughTurnSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RecentMessagesRow
+	for rows.Next() {
+		var i RecentMessagesRow
+		if err := rows.Scan(&i.Seq, &i.TurnSeq, &i.Text); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const recoverableSessionIDs = `-- name: RecoverableSessionIDs :many
+SELECT id FROM session
+WHERE id IN (SELECT session_id FROM turn WHERE status = 'running')
+  OR id IN (SELECT session_id FROM session_background_task WHERE status = 'in_progress')
+  OR id IN (SELECT session_id FROM interaction WHERE status = 'pending')
+  OR id IN (SELECT session_id FROM session_submission WHERE status = 'queued')
+ORDER BY created_at, id
+`
+
+func (q *Queries) RecoverableSessionIDs(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, recoverableSessionIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const resourceItems = `-- name: ResourceItems :many
+SELECT session_id, item_id, turn_id, seq, kind, status, payload, updated_at FROM session_item
+WHERE session_id = ?1 AND seq < ?2 AND status <> 'in_progress'
+  AND (kind = 'image' OR json_array_length(payload, '$.changes') > 0)
+ORDER BY seq DESC LIMIT ?3
+`
+
+type ResourceItemsParams struct {
+	SessionID string
+	BeforeSeq int64
+	PageSize  int64
+}
+
+// Settled items carrying file changes or an image, newest first, before an item seq.
+func (q *Queries) ResourceItems(ctx context.Context, arg ResourceItemsParams) ([]SessionItem, error) {
+	rows, err := q.db.QueryContext(ctx, resourceItems, arg.SessionID, arg.BeforeSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SessionItem
+	for rows.Next() {
+		var i SessionItem
+		if err := rows.Scan(
+			&i.SessionID,
+			&i.ItemID,
+			&i.TurnID,
+			&i.Seq,
+			&i.Kind,
+			&i.Status,
+			&i.Payload,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const resourceMessageFiles = `-- name: ResourceMessageFiles :many
+SELECT m.seq, m.turn_id, m.id AS message_id, f.file_id, f.name, f.position
+FROM message m JOIN message_file f ON f.message_id = m.id
+WHERE m.session_id = ?1 AND m.seq < ?2
+ORDER BY m.seq DESC, f.position LIMIT ?3
+`
+
+type ResourceMessageFilesParams struct {
+	SessionID string
+	BeforeSeq int64
+	PageSize  int64
+}
+
+type ResourceMessageFilesRow struct {
+	Seq       int64
+	TurnID    string
+	MessageID string
+	FileID    string
+	Name      string
+	Position  int64
+}
+
+// Attachments of messages before a seq, newest message first.
+func (q *Queries) ResourceMessageFiles(ctx context.Context, arg ResourceMessageFilesParams) ([]ResourceMessageFilesRow, error) {
+	rows, err := q.db.QueryContext(ctx, resourceMessageFiles, arg.SessionID, arg.BeforeSeq, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ResourceMessageFilesRow
+	for rows.Next() {
+		var i ResourceMessageFilesRow
+		if err := rows.Scan(
+			&i.Seq,
+			&i.TurnID,
+			&i.MessageID,
+			&i.FileID,
+			&i.Name,
+			&i.Position,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const runningTurn = `-- name: RunningTurn :one
+SELECT id, session_id, seq, native_session_id, status, error_code, error_msg, interrupt_requested_at, interrupt_code, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, context_tokens, context_limit, context_model, client_request_id, started_at, ended_at FROM turn WHERE session_id = ? AND status = 'running'
+`
+
+func (q *Queries) RunningTurn(ctx context.Context, sessionID string) (Turn, error) {
+	row := q.db.QueryRowContext(ctx, runningTurn, sessionID)
+	var i Turn
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Seq,
+		&i.NativeSessionID,
+		&i.Status,
+		&i.ErrorCode,
+		&i.ErrorMsg,
+		&i.InterruptRequestedAt,
+		&i.InterruptCode,
+		&i.InputTokens,
+		&i.CachedInputTokens,
+		&i.OutputTokens,
+		&i.ReasoningTokens,
+		&i.CostUsd,
+		&i.ContextTokens,
+		&i.ContextLimit,
+		&i.ContextModel,
+		&i.ClientRequestID,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
+const saveInteraction = `-- name: SaveInteraction :exec
+UPDATE interaction SET status = ?, detached = ?, answer = ?, resolved_at = ? WHERE session_id = ? AND id = ?
+`
+
+type SaveInteractionParams struct {
+	Status     string
+	Detached   int64
+	Answer     sql.NullString
+	ResolvedAt sql.NullInt64
+	SessionID  string
+	ID         string
+}
+
+func (q *Queries) SaveInteraction(ctx context.Context, arg SaveInteractionParams) error {
+	_, err := q.db.ExecContext(ctx, saveInteraction,
+		arg.Status,
+		arg.Detached,
+		arg.Answer,
+		arg.ResolvedAt,
+		arg.SessionID,
+		arg.ID,
+	)
 	return err
 }
 
-const recordConversationCreation = `-- name: RecordConversationCreation :exec
-INSERT INTO conversation_creation_receipt (client_request_id, conversation_id, request_fingerprint)
-VALUES (?, ?, ?)
+const saveNativeSession = `-- name: SaveNativeSession :exec
+UPDATE native_session SET native_ref = ?, status = ? WHERE id = ?
 `
 
-type RecordConversationCreationParams struct {
-	ClientRequestID    string
-	ConversationID     string
-	RequestFingerprint string
+type SaveNativeSessionParams struct {
+	NativeRef sql.NullString
+	Status    string
+	ID        string
 }
 
-func (q *Queries) RecordConversationCreation(ctx context.Context, arg RecordConversationCreationParams) error {
-	_, err := q.db.ExecContext(ctx, recordConversationCreation, arg.ClientRequestID, arg.ConversationID, arg.RequestFingerprint)
+func (q *Queries) SaveNativeSession(ctx context.Context, arg SaveNativeSessionParams) error {
+	_, err := q.db.ExecContext(ctx, saveNativeSession, arg.NativeRef, arg.Status, arg.ID)
 	return err
 }
 
-const recordImport = `-- name: RecordImport :exec
-INSERT INTO conversation_import (provider, source_native_id, conversation_id) VALUES (?, ?, ?)
-`
-
-type RecordImportParams struct {
-	Provider       string
-	SourceNativeID string
-	ConversationID string
-}
-
-func (q *Queries) RecordImport(ctx context.Context, arg RecordImportParams) error {
-	_, err := q.db.ExecContext(ctx, recordImport, arg.Provider, arg.SourceNativeID, arg.ConversationID)
-	return err
-}
-
-const saveConversation = `-- name: SaveConversation :exec
-UPDATE conversation SET title = ?, title_state = ?, archived = ?, pinned = ?,
-  list_seq = ?,
-  last_message_preview = ?, queue_count = ?, updated_at = ?, last_turn_sent_at = ?,
-  completed_turn_id = ?, completion_seq = ?, read_completion_seq = ?
+const saveSession = `-- name: SaveSession :exec
+UPDATE session SET model = ?, reasoning_effort = ?, service_tier = ?, permission_mode = ?,
+  active_native_session_id = ?, last_seq = ?, title = ?, title_state = ?, pinned = ?, archived = ?,
+  last_turn_sent_at = ?, completion_seq = ?, read_completion_seq = ?
 WHERE id = ?
 `
 
-type SaveConversationParams struct {
-	Title              string
-	TitleState         string
-	Archived           int64
-	Pinned             int64
-	ListSeq            int64
-	LastMessagePreview string
-	QueueCount         int64
-	UpdatedAt          int64
-	LastTurnSentAt     sql.NullInt64
-	CompletedTurnID    sql.NullString
-	CompletionSeq      int64
-	ReadCompletionSeq  int64
-	ID                 string
+type SaveSessionParams struct {
+	Model                 sql.NullString
+	ReasoningEffort       sql.NullString
+	ServiceTier           sql.NullString
+	PermissionMode        string
+	ActiveNativeSessionID sql.NullString
+	LastSeq               int64
+	Title                 string
+	TitleState            string
+	Pinned                int64
+	Archived              int64
+	LastTurnSentAt        int64
+	CompletionSeq         int64
+	ReadCompletionSeq     int64
+	ID                    string
 }
 
-func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationParams) error {
-	_, err := q.db.ExecContext(ctx, saveConversation,
+func (q *Queries) SaveSession(ctx context.Context, arg SaveSessionParams) error {
+	_, err := q.db.ExecContext(ctx, saveSession,
+		arg.Model,
+		arg.ReasoningEffort,
+		arg.ServiceTier,
+		arg.PermissionMode,
+		arg.ActiveNativeSessionID,
+		arg.LastSeq,
 		arg.Title,
 		arg.TitleState,
-		arg.Archived,
 		arg.Pinned,
-		arg.ListSeq,
-		arg.LastMessagePreview,
-		arg.QueueCount,
-		arg.UpdatedAt,
+		arg.Archived,
 		arg.LastTurnSentAt,
-		arg.CompletedTurnID,
 		arg.CompletionSeq,
 		arg.ReadCompletionSeq,
 		arg.ID,
@@ -543,74 +1992,704 @@ func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationPara
 	return err
 }
 
-const saveProviderPermission = `-- name: SaveProviderPermission :exec
+const saveTurn = `-- name: SaveTurn :exec
+UPDATE turn SET status = ?, error_code = ?, error_msg = ?, interrupt_requested_at = ?, interrupt_code = ?,
+  input_tokens = ?, cached_input_tokens = ?, output_tokens = ?, reasoning_tokens = ?, cost_usd = ?,
+  context_tokens = ?, context_limit = ?, context_model = ?, ended_at = ?
+WHERE id = ?
+`
+
+type SaveTurnParams struct {
+	Status               string
+	ErrorCode            sql.NullInt64
+	ErrorMsg             sql.NullString
+	InterruptRequestedAt sql.NullInt64
+	InterruptCode        sql.NullInt64
+	InputTokens          sql.NullInt64
+	CachedInputTokens    sql.NullInt64
+	OutputTokens         sql.NullInt64
+	ReasoningTokens      sql.NullInt64
+	CostUsd              sql.NullFloat64
+	ContextTokens        sql.NullInt64
+	ContextLimit         sql.NullInt64
+	ContextModel         sql.NullString
+	EndedAt              sql.NullInt64
+	ID                   string
+}
+
+func (q *Queries) SaveTurn(ctx context.Context, arg SaveTurnParams) error {
+	_, err := q.db.ExecContext(ctx, saveTurn,
+		arg.Status,
+		arg.ErrorCode,
+		arg.ErrorMsg,
+		arg.InterruptRequestedAt,
+		arg.InterruptCode,
+		arg.InputTokens,
+		arg.CachedInputTokens,
+		arg.OutputTokens,
+		arg.ReasoningTokens,
+		arg.CostUsd,
+		arg.ContextTokens,
+		arg.ContextLimit,
+		arg.ContextModel,
+		arg.EndedAt,
+		arg.ID,
+	)
+	return err
+}
+
+const searchSessions = `-- name: SearchSessions :many
+SELECT id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd, model, reasoning_effort, service_tier, permission_mode, active_native_session_id, last_seq, title, title_state, pinned, archived, last_turn_sent_at, completion_seq, read_completion_seq, client_request_id, request_fingerprint, created_at FROM session
+WHERE parent_session_id IS NULL AND instr(lower(title), lower(?1)) > 0
+  AND (last_turn_sent_at < ?2
+    OR (last_turn_sent_at = ?2 AND id < ?3))
+ORDER BY last_turn_sent_at DESC, id DESC
+LIMIT ?4
+`
+
+type SearchSessionsParams struct {
+	Query        string
+	CursorSentAt int64
+	CursorID     string
+	PageSize     int64
+}
+
+// Main sessions whose title contains the query, ASCII case-insensitively like SQLite's LIKE but
+// without wildcards, newest first, keyset paged.
+func (q *Queries) SearchSessions(ctx context.Context, arg SearchSessionsParams) ([]Session, error) {
+	rows, err := q.db.QueryContext(ctx, searchSessions,
+		arg.Query,
+		arg.CursorSentAt,
+		arg.CursorID,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Session
+	for rows.Next() {
+		var i Session
+		if err := rows.Scan(
+			&i.ID,
+			&i.ParentSessionID,
+			&i.RootSessionID,
+			&i.ParentItemID,
+			&i.AgentID,
+			&i.Provider,
+			&i.Cwd,
+			&i.Model,
+			&i.ReasoningEffort,
+			&i.ServiceTier,
+			&i.PermissionMode,
+			&i.ActiveNativeSessionID,
+			&i.LastSeq,
+			&i.Title,
+			&i.TitleState,
+			&i.Pinned,
+			&i.Archived,
+			&i.LastTurnSentAt,
+			&i.CompletionSeq,
+			&i.ReadCompletionSeq,
+			&i.ClientRequestID,
+			&i.RequestFingerprint,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sessionActivity = `-- name: SessionActivity :one
+SELECT
+  CAST(COALESCE((SELECT t.id FROM turn t WHERE t.session_id = ?1 AND t.status = 'running'), '') AS TEXT) AS running_turn_id,
+  (SELECT COUNT(*) FROM session_submission q WHERE q.session_id = ?1 AND q.status = 'queued' AND q.system = 0) AS queue_count,
+  (SELECT COUNT(*) FROM session_submission q WHERE q.session_id = ?1 AND q.status = 'queued' AND q.system = 1) AS hidden_count,
+  (SELECT COUNT(*) FROM interaction i WHERE i.session_id = ?1 AND i.status = 'pending') AS pending_interactions,
+  (SELECT COUNT(*) FROM session_background_task b WHERE b.session_id = ?1 AND b.status = 'in_progress') AS background_tasks
+`
+
+type SessionActivityRow struct {
+	RunningTurnID       string
+	QueueCount          int64
+	HiddenCount         int64
+	PendingInteractions int64
+	BackgroundTasks     int64
+}
+
+// Counts computed on read (B3 #5, B20) and the derived fields of contract.Session.
+func (q *Queries) SessionActivity(ctx context.Context, sessionID string) (SessionActivityRow, error) {
+	row := q.db.QueryRowContext(ctx, sessionActivity, sessionID)
+	var i SessionActivityRow
+	err := row.Scan(
+		&i.RunningTurnID,
+		&i.QueueCount,
+		&i.HiddenCount,
+		&i.PendingInteractions,
+		&i.BackgroundTasks,
+	)
+	return i, err
+}
+
+const sessionFileIDs = `-- name: SessionFileIDs :many
+SELECT DISTINCT f.file_id FROM message m JOIN message_file f ON f.message_id = m.id WHERE m.session_id = ?
+`
+
+func (q *Queries) SessionFileIDs(ctx context.Context, sessionID string) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, sessionFileIDs, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var file_id string
+		if err := rows.Scan(&file_id); err != nil {
+			return nil, err
+		}
+		items = append(items, file_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sessionForRequest = `-- name: SessionForRequest :one
+SELECT id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd, model, reasoning_effort, service_tier, permission_mode, active_native_session_id, last_seq, title, title_state, pinned, archived, last_turn_sent_at, completion_seq, read_completion_seq, client_request_id, request_fingerprint, created_at FROM session WHERE client_request_id = ?
+`
+
+func (q *Queries) SessionForRequest(ctx context.Context, clientRequestID sql.NullString) (Session, error) {
+	row := q.db.QueryRowContext(ctx, sessionForRequest, clientRequestID)
+	var i Session
+	err := row.Scan(
+		&i.ID,
+		&i.ParentSessionID,
+		&i.RootSessionID,
+		&i.ParentItemID,
+		&i.AgentID,
+		&i.Provider,
+		&i.Cwd,
+		&i.Model,
+		&i.ReasoningEffort,
+		&i.ServiceTier,
+		&i.PermissionMode,
+		&i.ActiveNativeSessionID,
+		&i.LastSeq,
+		&i.Title,
+		&i.TitleState,
+		&i.Pinned,
+		&i.Archived,
+		&i.LastTurnSentAt,
+		&i.CompletionSeq,
+		&i.ReadCompletionSeq,
+		&i.ClientRequestID,
+		&i.RequestFingerprint,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const sessionIDsByAgent = `-- name: SessionIDsByAgent :many
+SELECT id FROM session WHERE agent_id = ? ORDER BY created_at, id
+`
+
+func (q *Queries) SessionIDsByAgent(ctx context.Context, agentID sql.NullString) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, sessionIDsByAgent, agentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const setQueuedItem = `-- name: SetQueuedItem :execrows
+UPDATE session_submission SET item = ?, context = ? WHERE session_id = ? AND id = ? AND status = 'queued'
+`
+
+type SetQueuedItemParams struct {
+	Item      string
+	Context   string
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) SetQueuedItem(ctx context.Context, arg SetQueuedItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, setQueuedItem,
+		arg.Item,
+		arg.Context,
+		arg.SessionID,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const setSubmissionPosition = `-- name: SetSubmissionPosition :exec
+UPDATE session_submission SET position = ? WHERE session_id = ? AND id = ? AND status = 'queued'
+`
+
+type SetSubmissionPositionParams struct {
+	Position  int64
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) SetSubmissionPosition(ctx context.Context, arg SetSubmissionPositionParams) error {
+	_, err := q.db.ExecContext(ctx, setSubmissionPosition, arg.Position, arg.SessionID, arg.ID)
+	return err
+}
+
+const setSubmissionStatus = `-- name: SetSubmissionStatus :exec
+UPDATE session_submission SET status = ? WHERE session_id = ? AND id = ?
+`
+
+type SetSubmissionStatusParams struct {
+	Status    string
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) SetSubmissionStatus(ctx context.Context, arg SetSubmissionStatusParams) error {
+	_, err := q.db.ExecContext(ctx, setSubmissionStatus, arg.Status, arg.SessionID, arg.ID)
+	return err
+}
+
+const submissionForRequest = `-- name: SubmissionForRequest :one
+SELECT id, session_id, position, item, context, system, status, client_request_id, request_fingerprint, created_at FROM session_submission WHERE session_id = ? AND client_request_id = ?
+`
+
+type SubmissionForRequestParams struct {
+	SessionID       string
+	ClientRequestID sql.NullString
+}
+
+func (q *Queries) SubmissionForRequest(ctx context.Context, arg SubmissionForRequestParams) (SessionSubmission, error) {
+	row := q.db.QueryRowContext(ctx, submissionForRequest, arg.SessionID, arg.ClientRequestID)
+	var i SessionSubmission
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Position,
+		&i.Item,
+		&i.Context,
+		&i.System,
+		&i.Status,
+		&i.ClientRequestID,
+		&i.RequestFingerprint,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const turnForRequest = `-- name: TurnForRequest :one
+SELECT id, session_id, seq, native_session_id, status, error_code, error_msg, interrupt_requested_at, interrupt_code, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, context_tokens, context_limit, context_model, client_request_id, started_at, ended_at FROM turn WHERE session_id = ? AND client_request_id = ?
+`
+
+type TurnForRequestParams struct {
+	SessionID       string
+	ClientRequestID sql.NullString
+}
+
+func (q *Queries) TurnForRequest(ctx context.Context, arg TurnForRequestParams) (Turn, error) {
+	row := q.db.QueryRowContext(ctx, turnForRequest, arg.SessionID, arg.ClientRequestID)
+	var i Turn
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.Seq,
+		&i.NativeSessionID,
+		&i.Status,
+		&i.ErrorCode,
+		&i.ErrorMsg,
+		&i.InterruptRequestedAt,
+		&i.InterruptCode,
+		&i.InputTokens,
+		&i.CachedInputTokens,
+		&i.OutputTokens,
+		&i.ReasoningTokens,
+		&i.CostUsd,
+		&i.ContextTokens,
+		&i.ContextLimit,
+		&i.ContextModel,
+		&i.ClientRequestID,
+		&i.StartedAt,
+		&i.EndedAt,
+	)
+	return i, err
+}
+
+const turnInteractions = `-- name: TurnInteractions :many
+SELECT id, session_id, turn_id, item_id, kind, payload, status, detached, answer, created_at, resolved_at FROM interaction WHERE session_id = ? AND turn_id = ? ORDER BY created_at, id
+`
+
+type TurnInteractionsParams struct {
+	SessionID string
+	TurnID    string
+}
+
+func (q *Queries) TurnInteractions(ctx context.Context, arg TurnInteractionsParams) ([]Interaction, error) {
+	rows, err := q.db.QueryContext(ctx, turnInteractions, arg.SessionID, arg.TurnID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Interaction
+	for rows.Next() {
+		var i Interaction
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.TurnID,
+			&i.ItemID,
+			&i.Kind,
+			&i.Payload,
+			&i.Status,
+			&i.Detached,
+			&i.Answer,
+			&i.CreatedAt,
+			&i.ResolvedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const turnItems = `-- name: TurnItems :many
+SELECT session_id, item_id, turn_id, seq, kind, status, payload, updated_at FROM session_item WHERE session_id = ? AND turn_id = ? ORDER BY seq
+`
+
+type TurnItemsParams struct {
+	SessionID string
+	TurnID    string
+}
+
+func (q *Queries) TurnItems(ctx context.Context, arg TurnItemsParams) ([]SessionItem, error) {
+	rows, err := q.db.QueryContext(ctx, turnItems, arg.SessionID, arg.TurnID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SessionItem
+	for rows.Next() {
+		var i SessionItem
+		if err := rows.Scan(
+			&i.SessionID,
+			&i.ItemID,
+			&i.TurnID,
+			&i.Seq,
+			&i.Kind,
+			&i.Status,
+			&i.Payload,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const turnMessages = `-- name: TurnMessages :many
+SELECT id, session_id, turn_id, kind, text, paths, steered, submission_id, seq, created_at FROM message WHERE session_id = ? AND turn_id = ? ORDER BY seq, id
+`
+
+type TurnMessagesParams struct {
+	SessionID string
+	TurnID    string
+}
+
+func (q *Queries) TurnMessages(ctx context.Context, arg TurnMessagesParams) ([]Message, error) {
+	rows, err := q.db.QueryContext(ctx, turnMessages, arg.SessionID, arg.TurnID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Message
+	for rows.Next() {
+		var i Message
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.TurnID,
+			&i.Kind,
+			&i.Text,
+			&i.Paths,
+			&i.Steered,
+			&i.SubmissionID,
+			&i.Seq,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const turnSeqBounds = `-- name: TurnSeqBounds :one
+SELECT CAST(COALESCE(MIN(seq), 0) AS INTEGER) AS first_seq,
+  CAST(COALESCE(MAX(seq), 0) AS INTEGER) AS last_seq, COUNT(*) AS turn_count
+FROM turn WHERE session_id = ?
+`
+
+type TurnSeqBoundsRow struct {
+	FirstSeq  int64
+	LastSeq   int64
+	TurnCount int64
+}
+
+func (q *Queries) TurnSeqBounds(ctx context.Context, sessionID string) (TurnSeqBoundsRow, error) {
+	row := q.db.QueryRowContext(ctx, turnSeqBounds, sessionID)
+	var i TurnSeqBoundsRow
+	err := row.Scan(&i.FirstSeq, &i.LastSeq, &i.TurnCount)
+	return i, err
+}
+
+const turnSteps = `-- name: TurnSteps :many
+SELECT session_id, item_id, turn_id, seq, kind, status, payload, updated_at FROM session_item
+WHERE session_id = ?1 AND turn_id = ?2 AND seq > ?3
+  AND kind IN ('command', 'file_change', 'tool_call') AND json_extract(payload, '$.parent_item_id') IS NULL
+ORDER BY seq LIMIT ?4
+`
+
+type TurnStepsParams struct {
+	SessionID string
+	TurnID    string
+	AfterSeq  int64
+	PageSize  int64
+}
+
+// Top-level command, file_change and tool_call items of a turn after an item seq.
+func (q *Queries) TurnSteps(ctx context.Context, arg TurnStepsParams) ([]SessionItem, error) {
+	rows, err := q.db.QueryContext(ctx, turnSteps,
+		arg.SessionID,
+		arg.TurnID,
+		arg.AfterSeq,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SessionItem
+	for rows.Next() {
+		var i SessionItem
+		if err := rows.Scan(
+			&i.SessionID,
+			&i.ItemID,
+			&i.TurnID,
+			&i.Seq,
+			&i.Kind,
+			&i.Status,
+			&i.Payload,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const upsertBackgroundTask = `-- name: UpsertBackgroundTask :exec
+INSERT INTO session_background_task (session_id, task_ref, turn_id, item_id, description, summary, status)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (session_id, task_ref) DO UPDATE SET
+  description = excluded.description, summary = excluded.summary, status = excluded.status
+`
+
+type UpsertBackgroundTaskParams struct {
+	SessionID   string
+	TaskRef     string
+	TurnID      string
+	ItemID      string
+	Description string
+	Summary     string
+	Status      string
+}
+
+func (q *Queries) UpsertBackgroundTask(ctx context.Context, arg UpsertBackgroundTaskParams) error {
+	_, err := q.db.ExecContext(ctx, upsertBackgroundTask,
+		arg.SessionID,
+		arg.TaskRef,
+		arg.TurnID,
+		arg.ItemID,
+		arg.Description,
+		arg.Summary,
+		arg.Status,
+	)
+	return err
+}
+
+const upsertItem = `-- name: UpsertItem :exec
+INSERT INTO session_item (session_id, item_id, turn_id, seq, kind, status, payload, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (session_id, item_id) DO UPDATE SET
+  status = excluded.status, payload = excluded.payload, updated_at = excluded.updated_at
+`
+
+type UpsertItemParams struct {
+	SessionID string
+	ItemID    string
+	TurnID    string
+	Seq       int64
+	Kind      string
+	Status    string
+	Payload   string
+	UpdatedAt int64
+}
+
+// seq, turn_id and kind keep their first values.
+func (q *Queries) UpsertItem(ctx context.Context, arg UpsertItemParams) error {
+	_, err := q.db.ExecContext(ctx, upsertItem,
+		arg.SessionID,
+		arg.ItemID,
+		arg.TurnID,
+		arg.Seq,
+		arg.Kind,
+		arg.Status,
+		arg.Payload,
+		arg.UpdatedAt,
+	)
+	return err
+}
+
+const upsertProviderPermission = `-- name: UpsertProviderPermission :exec
 INSERT INTO conversation_provider_permission (provider, permission_mode) VALUES (?, ?)
 ON CONFLICT (provider) DO UPDATE SET permission_mode = excluded.permission_mode
 `
 
-type SaveProviderPermissionParams struct {
+type UpsertProviderPermissionParams struct {
 	Provider       string
 	PermissionMode string
 }
 
-func (q *Queries) SaveProviderPermission(ctx context.Context, arg SaveProviderPermissionParams) error {
-	_, err := q.db.ExecContext(ctx, saveProviderPermission, arg.Provider, arg.PermissionMode)
+func (q *Queries) UpsertProviderPermission(ctx context.Context, arg UpsertProviderPermissionParams) error {
+	_, err := q.db.ExecContext(ctx, upsertProviderPermission, arg.Provider, arg.PermissionMode)
 	return err
 }
 
-const upsertWorkspaceGrant = `-- name: UpsertWorkspaceGrant :one
-INSERT INTO workspace_preview_grant(grant_id, conversation_id, root_path, root_identity, file_name)
-VALUES (?, ?, ?, ?, ?)
-ON CONFLICT (conversation_id, root_path, file_name)
-DO UPDATE SET root_identity = excluded.root_identity
-RETURNING grant_id, conversation_id, root_path, root_identity, file_name
+const upsertQueue = `-- name: UpsertQueue :exec
+INSERT INTO session_queue (session_id, revision, paused, error_code, error_msg, priority_target,
+  priority_turn, priority_ready, priority_resume)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (session_id) DO UPDATE SET revision = excluded.revision, paused = excluded.paused,
+  error_code = excluded.error_code, error_msg = excluded.error_msg,
+  priority_target = excluded.priority_target, priority_turn = excluded.priority_turn,
+  priority_ready = excluded.priority_ready, priority_resume = excluded.priority_resume
 `
 
-type UpsertWorkspaceGrantParams struct {
-	GrantID        string
-	ConversationID string
-	RootPath       string
-	RootIdentity   string
-	FileName       string
+type UpsertQueueParams struct {
+	SessionID      string
+	Revision       int64
+	Paused         int64
+	ErrorCode      sql.NullInt64
+	ErrorMsg       sql.NullString
+	PriorityTarget sql.NullString
+	PriorityTurn   sql.NullString
+	PriorityReady  int64
+	PriorityResume int64
 }
 
-func (q *Queries) UpsertWorkspaceGrant(ctx context.Context, arg UpsertWorkspaceGrantParams) (WorkspacePreviewGrant, error) {
-	row := q.db.QueryRowContext(ctx, upsertWorkspaceGrant,
-		arg.GrantID,
-		arg.ConversationID,
-		arg.RootPath,
-		arg.RootIdentity,
-		arg.FileName,
+func (q *Queries) UpsertQueue(ctx context.Context, arg UpsertQueueParams) error {
+	_, err := q.db.ExecContext(ctx, upsertQueue,
+		arg.SessionID,
+		arg.Revision,
+		arg.Paused,
+		arg.ErrorCode,
+		arg.ErrorMsg,
+		arg.PriorityTarget,
+		arg.PriorityTurn,
+		arg.PriorityReady,
+		arg.PriorityResume,
 	)
-	var i WorkspacePreviewGrant
-	err := row.Scan(
-		&i.GrantID,
-		&i.ConversationID,
-		&i.RootPath,
-		&i.RootIdentity,
-		&i.FileName,
-	)
-	return i, err
+	return err
 }
 
-const workspaceGrantByID = `-- name: WorkspaceGrantByID :one
-SELECT grant_id, conversation_id, root_path, root_identity, file_name FROM workspace_preview_grant WHERE grant_id = ? AND conversation_id = ?
+const waitingQueues = `-- name: WaitingQueues :many
+SELECT q.session_id FROM session_submission q
+WHERE q.status = 'queued'
+  AND NOT EXISTS (SELECT 1 FROM session_queue sq WHERE sq.session_id = q.session_id
+    AND (sq.paused = 1 OR sq.priority_target IS NOT NULL))
+  AND NOT EXISTS (SELECT 1 FROM turn t WHERE t.session_id = q.session_id AND t.status = 'running')
+GROUP BY q.session_id ORDER BY MIN(q.created_at), q.session_id
 `
 
-type WorkspaceGrantByIDParams struct {
-	GrantID        string
-	ConversationID string
-}
-
-func (q *Queries) WorkspaceGrantByID(ctx context.Context, arg WorkspaceGrantByIDParams) (WorkspacePreviewGrant, error) {
-	row := q.db.QueryRowContext(ctx, workspaceGrantByID, arg.GrantID, arg.ConversationID)
-	var i WorkspacePreviewGrant
-	err := row.Scan(
-		&i.GrantID,
-		&i.ConversationID,
-		&i.RootPath,
-		&i.RootIdentity,
-		&i.FileName,
-	)
-	return i, err
+// Sessions whose queue can take a free slot: queued items, unpaused, no send-now target and no
+// running turn, first come first served.
+func (q *Queries) WaitingQueues(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, waitingQueues)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var session_id string
+		if err := rows.Scan(&session_id); err != nil {
+			return nil, err
+		}
+		items = append(items, session_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

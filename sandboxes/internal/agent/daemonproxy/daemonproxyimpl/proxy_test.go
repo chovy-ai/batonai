@@ -121,7 +121,7 @@ func assertBlockedRoutes(t *testing.T, ts *httptest.Server) {
 	for _, blocked := range []string{
 		"/agent/v1/daemon/batonai.lab.v1.LabService/Inspect",
 		"/agent/v1/daemon/grpc.reflection.v1.ServerReflection/ServerReflectionInfo",
-		"/agent/v1/daemon/batonai.daemon.v1.MemoryToolService/MarkMemory",
+		"/agent/v1/daemon/batonai.daemon.v1.MemoryToolService/Write",
 		"/agent/v1/daemon/batonai.daemon.v1.DelegationToolService/CreateDelegation",
 	} {
 		req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, ts.URL+blocked, nil)

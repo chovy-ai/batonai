@@ -41,11 +41,11 @@
 
 ### 3.1 分层约束
 
-- 业务模块（`modules/provider`、`modules/agent`、`modules/agentconversation`）只依赖 `infra/agentrun` 契约，不引用 `agentrunimpl/antigravity`。
+- 业务模块（`modules/provider`、`modules/agent`、`modules/agentconversation`）只依赖 `infra/agentrun` 契约，不引用 `providers/antigravity`。
 - 只有组合根 `cmd/daemon`（`dev_disabled.go`、`dev_enabled.go`）装配 `antigravity.New(...)`。
 - 所有子进程经 `infra/process` + `adapter.Child` 启动；所有 goroutine 经 `shared/safego`；时间与 ID 注入 `clock.Clock` / `idgen.Generator`；日志与 stderr 经 `adapter.ProviderRedactor` 脱敏。
 
-### 3.2 `agentrunimpl/antigravity` Adapter 设计
+### 3.2 `providers/antigravity` Adapter 设计
 
 #### 进程与连接模型
 

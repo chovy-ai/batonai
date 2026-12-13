@@ -1,8 +1,6 @@
 package service
 
 import (
-	"math"
-
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
@@ -18,7 +16,7 @@ func agentInput(input *v1.AgentInput) *contract.Input {
 		Provider: input.Provider, Instructions: input.Instructions,
 		Settings: contract.SettingsPatch{
 			Model: input.Model, ReasoningEffort: input.ReasoningEffort,
-			ServiceTier: input.ServiceTier, PermissionMode: input.PermissionMode,
+			ServiceTier: input.ServiceTier,
 		},
 	}
 	if customEnv := input.GetCustomEnv(); customEnv != nil {
@@ -36,17 +34,6 @@ func agentInput(input *v1.AgentInput) *contract.Input {
 		}
 		out.MCPConfig = &contract.MCPConfig{Servers: servers}
 	}
-	if starters := input.GetConversationStarters(); starters != nil {
-		value := make([]contract.ConversationStarter, 0, len(starters.GetValues()))
-		for _, starter := range starters.GetValues() {
-			value = append(value, contract.ConversationStarter{Label: starter.GetLabel(), Prompt: starter.GetPrompt()})
-		}
-		out.ConversationStarters = &value
-	}
-	if input.MaxConcurrentTasks != nil {
-		value := int(input.GetMaxConcurrentTasks())
-		out.MaxConcurrentTasks = &value
-	}
 	return &out
 }
 
@@ -54,11 +41,10 @@ func agentView(value *contract.Agent) *v1.Agent {
 	config := &value.Config
 	out := &v1.Agent{
 		AgentId: value.ID, Name: config.Name, Description: config.Description, Avatar: optionalString(config.Avatar),
-		Provider: string(config.Provider), Instructions: config.Instructions, Model: optionalString(config.Settings.Model),
-		ReasoningEffort: optionalString(config.Settings.ReasoningEffort), ServiceTier: optionalString(config.Settings.ServiceTier),
-		PermissionMode: string(config.Settings.PermissionMode), CustomEnv: config.CustomEnv, CustomArgs: config.CustomArgs,
+		Provider: optionalString(string(config.Provider)), Instructions: config.Instructions,
+		Model: optionalString(config.Settings.Model), ReasoningEffort: optionalString(config.Settings.ReasoningEffort),
+		ServiceTier: optionalString(config.Settings.ServiceTier), CustomEnv: config.CustomEnv, CustomArgs: config.CustomArgs,
 		DisabledRuntimeSkills: value.DisabledRuntimeSkills,
-		MaxConcurrentTasks:    int32(min(max(config.MaxConcurrentTasks, 0), math.MaxInt32)),
 		CreatedAt:             timestamppb.New(value.CreatedAt), UpdatedAt: timestamppb.New(value.UpdatedAt),
 	}
 	if value.ArchivedAt != nil {
@@ -72,9 +58,6 @@ func agentView(value *contract.Agent) *v1.Agent {
 			}
 		}
 	}
-	out.ConversationStarters = mapSlice(config.ConversationStarters, func(starter *contract.ConversationStarter) *v1.ConversationStarter {
-		return &v1.ConversationStarter{Label: starter.Label, Prompt: starter.Prompt}
-	})
 	for _, link := range value.Skills {
 		out.Skills = append(out.Skills, &v1.AgentSkill{SkillId: link.SkillID, Enabled: link.Enabled})
 	}

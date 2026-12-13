@@ -7,11 +7,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/definition"
-	bizsession "github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/session"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/internal/biz/launch"
 )
 
 // AgentRepo persists agent definitions and skill attachments in SQLite.
@@ -20,8 +19,8 @@ type AgentRepo struct {
 }
 
 var (
-	_ definition.AgentRepo   = (*AgentRepo)(nil)
-	_ bizsession.AgentLookup = (*AgentRepo)(nil)
+	_ definition.AgentRepo = (*AgentRepo)(nil)
+	_ launch.AgentReader   = (*AgentRepo)(nil)
 )
 
 // NewAgentRepo constructs an AgentRepo backed by store.Store.
@@ -39,9 +38,8 @@ func (r *AgentRepo) CreateAgent(ctx context.Context, id string, cfg *contract.Co
 	row, err := r.queries(ctx).CreateAgent(ctx, CreateAgentParams{
 		ID: id, Name: params.Name, Description: params.Description, Avatar: params.Avatar,
 		Provider: params.Provider, Instructions: params.Instructions, Model: params.Model,
-		ReasoningEffort: params.ReasoningEffort, ServiceTier: params.ServiceTier, PermissionMode: params.PermissionMode,
+		ReasoningEffort: params.ReasoningEffort, ServiceTier: params.ServiceTier,
 		CustomEnv: params.CustomEnv, CustomArgs: params.CustomArgs, McpConfig: params.McpConfig,
-		ConversationStarters: params.ConversationStarters, MaxConcurrentTasks: params.MaxConcurrentTasks,
 		CreatedAt: ts, UpdatedAt: ts,
 	})
 	if errors.Is(err, sql.ErrNoRows) {
@@ -60,15 +58,6 @@ func (r *AgentRepo) GetAgent(ctx context.Context, id string) (contract.Agent, er
 		return contract.Agent{}, err
 	}
 	return agentFromRow(&row)
-}
-
-// GetAgentStatus reports whether the agent exists and whether it is archived.
-func (r *AgentRepo) GetAgentStatus(ctx context.Context, id string) (bool, error) {
-	row, err := readAgentRow(ctx, r.queries(ctx), id)
-	if err != nil {
-		return false, err
-	}
-	return row.ArchivedAt.Valid, nil
 }
 
 // ListAgents returns active or archived agent definitions together with their skill assignments.
@@ -174,9 +163,9 @@ func (r *AgentRepo) ListAgentSkills(ctx context.Context, agentID string) ([]cont
 }
 
 // AttachSkill attaches a skill to an agent.
-func (r *AgentRepo) AttachSkill(ctx context.Context, agentID, skillID string, now time.Time) error {
+func (r *AgentRepo) AttachSkill(ctx context.Context, agentID, skillID string) error {
 	if err := r.queries(ctx).AttachSkill(ctx, AttachSkillParams{
-		AgentID: agentID, SkillID: skillID, CreatedAt: now.UnixMilli(),
+		AgentID: agentID, SkillID: skillID,
 	}); err != nil {
 		return fmt.Errorf("attach skill %q: %w", skillID, err)
 	}
@@ -222,12 +211,11 @@ func agentFromRow(row *Agent) (contract.Agent, error) {
 		ID: row.ID, CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
 		Config: contract.Config{
 			Name: row.Name, Description: row.Description, Avatar: row.Avatar.String,
-			Provider: contract.Provider(row.Provider), Instructions: row.Instructions,
+			Provider: contract.Provider(row.Provider.String), Instructions: row.Instructions,
 			Settings: contract.Settings{
 				Model: row.Model.String, ReasoningEffort: row.ReasoningEffort.String,
-				ServiceTier: row.ServiceTier.String, PermissionMode: agentrun.PermissionMode(row.PermissionMode),
+				ServiceTier: row.ServiceTier.String,
 			},
-			MaxConcurrentTasks: int(row.MaxConcurrentTasks),
 		},
 	}
 	if row.ArchivedAt.Valid {
@@ -241,7 +229,6 @@ func agentFromRow(row *Agent) (contract.Agent, error) {
 	fields := []fieldValue{
 		{"custom_env", row.CustomEnv, &value.Config.CustomEnv},
 		{"custom_args", row.CustomArgs, &value.Config.CustomArgs},
-		{"conversation_starters", row.ConversationStarters, &value.Config.ConversationStarters},
 		{"disabled_runtime_skills", row.DisabledRuntimeSkills, &value.DisabledRuntimeSkills},
 	}
 	if row.McpConfig.Valid {
@@ -256,15 +243,11 @@ func agentFromRow(row *Agent) (contract.Agent, error) {
 }
 
 func encodeAgent(cfg *contract.Config, id string, now int64) (UpdateAgentParams, error) {
-	maxConcurrent := cfg.MaxConcurrentTasks
-	if maxConcurrent <= 0 {
-		maxConcurrent = contract.DefaultMaxConcurrentTasks
-	}
 	result := UpdateAgentParams{
 		ID: id, UpdatedAt: now, Name: cfg.Name, Description: cfg.Description, Avatar: stringValue(cfg.Avatar),
-		Provider: string(cfg.Provider), Instructions: cfg.Instructions, Model: stringValue(cfg.Settings.Model),
-		ReasoningEffort: stringValue(cfg.Settings.ReasoningEffort), ServiceTier: stringValue(cfg.Settings.ServiceTier),
-		PermissionMode: string(cfg.Settings.PermissionMode), MaxConcurrentTasks: int64(maxConcurrent),
+		Provider: stringValue(string(cfg.Provider)), Instructions: cfg.Instructions,
+		Model: stringValue(cfg.Settings.Model), ReasoningEffort: stringValue(cfg.Settings.ReasoningEffort),
+		ServiceTier: stringValue(cfg.Settings.ServiceTier),
 	}
 	env := cfg.CustomEnv
 	if env == nil {
@@ -277,7 +260,6 @@ func encodeAgent(cfg *contract.Config, id string, now int64) (UpdateAgentParams,
 	}{
 		{"custom_env", env, &result.CustomEnv},
 		{"custom_args", append([]string{}, cfg.CustomArgs...), &result.CustomArgs},
-		{"conversation_starters", append([]contract.ConversationStarter{}, cfg.ConversationStarters...), &result.ConversationStarters},
 	}
 	for _, field := range fields {
 		data, err := encodeJSON(field.value)

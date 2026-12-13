@@ -11,7 +11,7 @@ import (
 	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
-func TestDevBuildQueueReplacementRollsBackWithConversationAndKeepsItsSlot(t *testing.T) {
+func TestDevBuildQueueReplacementRollsBackWithSessionAndKeepsItsSlot(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
 	id := f.create(t)
@@ -27,17 +27,17 @@ func TestDevBuildQueueReplacementRollsBackWithConversationAndKeepsItsSlot(t *tes
 			return err
 		})
 	}
-	if err := execute(`CREATE TRIGGER reject_conversation_save BEFORE UPDATE ON conversation BEGIN SELECT RAISE(ABORT, 'fixture storage failure'); END`); err != nil {
+	if err := execute(`CREATE TRIGGER reject_session_save BEFORE UPDATE ON session BEGIN SELECT RAISE(ABORT, 'fixture storage failure'); END`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := f.service.UpdateQueue(f.ctx, id, action); err == nil {
-		t.Fatal("expected conversation persistence failure")
+		t.Fatal("expected session persistence failure")
 	}
 	unchanged, err := f.service.GetQueue(f.ctx, id)
 	if err != nil || !reflect.DeepEqual(unchanged.Queue, second.Queue) || string(unchanged.Submissions[0].Item) != string(first.Submission.Item) {
 		t.Fatalf("transaction failed to restore original queue: %+v, %v", unchanged, err)
 	}
-	if err := execute(`DROP TRIGGER reject_conversation_save`); err != nil {
+	if err := execute(`DROP TRIGGER reject_session_save`); err != nil {
 		t.Fatal(err)
 	}
 	updated, err := f.service.UpdateQueue(f.ctx, id, action)

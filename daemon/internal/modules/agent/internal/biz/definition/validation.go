@@ -10,6 +10,21 @@ import (
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
+func validateRouterInput(input *contract.Input) error {
+	if input == nil {
+		return nil
+	}
+	if input.Name != nil || input.Description != nil || input.Avatar != nil || input.Provider != nil ||
+		input.Settings.Model != nil || input.Settings.ReasoningEffort != nil || input.Settings.ServiceTier != nil ||
+		input.CustomEnv != nil || input.CustomArgs != nil || input.MCPConfig != nil {
+		return fmt.Errorf("router allows editing instructions only: %w", errs.ErrInvalidArgument)
+	}
+	if input.Instructions != nil && !utf8.ValidString(*input.Instructions) {
+		return fmt.Errorf("router instructions must be valid UTF-8: %w", errs.ErrInvalidArgument)
+	}
+	return nil
+}
+
 func (d *AgentDefinition) applyAgentInput(cfg *contract.Config, input *contract.Input) error {
 	if input == nil {
 		input = &contract.Input{}
@@ -21,14 +36,6 @@ func (d *AgentDefinition) applyAgentInput(cfg *contract.Config, input *contract.
 	apply(&cfg.CustomEnv, input.CustomEnv)
 	apply(&cfg.CustomArgs, input.CustomArgs)
 	apply(&cfg.MCPConfig, input.MCPConfig)
-	apply(&cfg.ConversationStarters, input.ConversationStarters)
-	apply(&cfg.MaxConcurrentTasks, input.MaxConcurrentTasks)
-	if cfg.MaxConcurrentTasks == 0 {
-		cfg.MaxConcurrentTasks = contract.DefaultMaxConcurrentTasks
-	}
-	if cfg.MaxConcurrentTasks < contract.MinMaxConcurrentTasks || cfg.MaxConcurrentTasks > contract.MaxMaxConcurrentTasks {
-		return fmt.Errorf("max_concurrent_tasks must be between %d and %d: %w", contract.MinMaxConcurrentTasks, contract.MaxMaxConcurrentTasks, errs.ErrInvalidArgument)
-	}
 	if input.Provider != nil {
 		cfg.Provider = contract.Provider(*input.Provider)
 	}
@@ -40,54 +47,25 @@ func (d *AgentDefinition) applyAgentInput(cfg *contract.Config, input *contract.
 	if !utf8.ValidString(cfg.Description) || utf8.RuneCountInString(cfg.Description) > 255 {
 		return contract.ErrInvalidAgentDescription
 	}
-	if starters := input.ConversationStarters; starters != nil {
-		if err := validateConversationStarters(*starters); err != nil {
-			return err
-		}
-	}
 	switch cfg.Provider {
 	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderAntigravity, contract.ProviderScripted:
 	default:
 		return fmt.Errorf("unsupported agent provider: %w", errs.ErrInvalidArgument)
 	}
-	settings, ok := cfg.Settings.WithPatch(input.Settings)
-	if !ok {
-		return fmt.Errorf("unsupported permission mode: %w", errs.ErrInvalidArgument)
-	}
-	cfg.Settings = settings
+	cfg.Settings = cfg.Settings.WithPatch(input.Settings)
 
 	if emoji, ok := strings.CutPrefix(cfg.Avatar, "emoji:"); ok && !validEmoji(emoji) {
 		return fmt.Errorf("avatar must specify a single emoji: %w", contract.ErrInvalidAgentAvatar)
 	}
-	if _, reserved := cfg.MCPConfig.Servers["batonai_memory"]; reserved {
-		return fmt.Errorf("MCP server name batonai_memory is reserved: %w", contract.ErrInvalidAgentLaunch)
-	}
-	if _, reserved := cfg.MCPConfig.Servers["batonai_issue"]; reserved {
-		return fmt.Errorf("MCP server name batonai_issue is reserved: %w", contract.ErrInvalidAgentLaunch)
+	for _, reserved := range []string{"batonai_memory", "batonai_delegation"} {
+		if _, used := cfg.MCPConfig.Servers[reserved]; used {
+			return fmt.Errorf("MCP server name %s is reserved: %w", reserved, contract.ErrInvalidAgentLaunch)
+		}
 	}
 	if err := d.launch.ValidateLaunch(cfg.Provider, cfg.CustomArgs, cfg.CustomEnv); err != nil {
 		return fmt.Errorf("validate agent launch: %w: %w", contract.ErrInvalidAgentLaunch, err)
 	}
 	return nil
-}
-
-func validateConversationStarters(starters []contract.ConversationStarter) error {
-	if len(starters) > 3 {
-		return fmt.Errorf("agent can have at most three conversation starters: %w", contract.ErrInvalidConversationStarter)
-	}
-	for i, starter := range starters {
-		if !validStarterField(starter.Label, 80) {
-			return fmt.Errorf("conversation starter %d label must contain 1–80 characters: %w", i+1, contract.ErrInvalidConversationStarter)
-		}
-		if !validStarterField(starter.Prompt, 4000) {
-			return fmt.Errorf("conversation starter %d prompt must contain 1–4000 characters: %w", i+1, contract.ErrInvalidConversationStarter)
-		}
-	}
-	return nil
-}
-
-func validStarterField(value string, limit int) bool {
-	return utf8.ValidString(value) && strings.TrimSpace(value) != "" && utf8.RuneCountInString(value) <= limit
 }
 
 // validEmoji accepts symbol emoji, flags, keycaps and joined emoji sequences.

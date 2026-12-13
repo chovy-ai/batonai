@@ -153,6 +153,12 @@ describe('ConversationService', () => {
 
     const created = await service.submitDraft({ text: 'Hello BatonAI' });
     expect(created?.conversationId).toBe('c-new');
+    expect(conversationData.createConversation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        item: { text: 'Hello BatonAI', files: [], paths: [] },
+      }),
+    );
+    expect(conversationData.submit).not.toHaveBeenCalled();
     expect(service.model.mode).toBe('conversation');
 
     service.dispose();

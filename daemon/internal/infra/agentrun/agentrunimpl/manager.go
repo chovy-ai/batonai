@@ -12,19 +12,19 @@ import (
 	"github.com/goforj/wire"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 )
 
-// ProviderSet provides the process manager and durable session service.
-var ProviderSet = wire.NewSet(NewManager, NewSessions, wire.Bind(new(Runtime), new(*Manager)), wire.Bind(new(agentrun.Service), new(*Sessions)))
+// ProviderSet provides the process manager as agentrun.Service.
+var ProviderSet = wire.NewSet(NewManager, wire.Bind(new(agentrun.Service), new(*Manager)))
 
 // Adapters lists the strategies available in this build, keyed by kind.
-type Adapters map[agentrun.Provider]adapter.Adapter
+type Adapters map[agentrun.Provider]adapterkit.Adapter
 
-// Manager implements Runtime. It owns the session table, the global running-turn limit,
+// Manager implements agentrun.Service. It owns the session table, the global running-turn limit,
 // idle reaping and interrupt escalation; adapters own the provider protocols.
 type Manager struct {
 	clock    clock.Clock
@@ -42,7 +42,7 @@ type Manager struct {
 	stopped  bool
 }
 
-var _ Runtime = (*Manager)(nil)
+var _ agentrun.Service = (*Manager)(nil)
 
 // NewManager constructs a manager. The adapters were built by the composition root.
 func NewManager(cfg config.Values, adapters Adapters, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) *Manager {
@@ -52,7 +52,7 @@ func NewManager(cfg config.Values, adapters Adapters, clk clock.Clock, ids idgen
 	}
 }
 
-// Models implements Runtime.
+// Models implements agentrun.Service.
 func (m *Manager) Models(ctx context.Context, kind agentrun.Provider) ([]agentrun.Model, error) {
 	a, err := m.adapter(kind)
 	if err != nil {
@@ -72,7 +72,7 @@ func (m *Manager) Models(ctx context.Context, kind agentrun.Provider) ([]agentru
 	return models, nil
 }
 
-// Probe implements Runtime.
+// Probe implements agentrun.Service.
 func (m *Manager) Probe(ctx context.Context, kind agentrun.Provider) (agentrun.Runtime, error) {
 	a, err := m.adapter(kind)
 	if err != nil {
@@ -85,22 +85,12 @@ func (m *Manager) Probe(ctx context.Context, kind agentrun.Provider) (agentrun.R
 	return rt, nil
 }
 
-// Start implements Runtime.
+// Start implements agentrun.Service.
 func (m *Manager) Start(ctx context.Context, spec *agentrun.Spec, sink agentrun.Sink) (string, error) {
-	return m.open(ctx, spec, nil, sink)
+	return m.open(ctx, spec, sink)
 }
 
-// Fork implements Runtime.
-func (m *Manager) Fork(ctx context.Context, spec *agentrun.ForkSpec, sink agentrun.Sink) (string, error) {
-	if spec.SourceRef == "" {
-		return "", fmt.Errorf("fork %s session: %w: empty source reference", spec.Provider, agentrun.ErrInvalid)
-	}
-	open := spec.Spec // copied so the caller's spec is not changed
-	open.NativeRef = ""
-	return m.open(ctx, &open, &adapter.ForkSource{Ref: spec.SourceRef, TurnRef: spec.SourceTurnRef}, sink)
-}
-
-// Send implements Runtime. It reopens a reaped or exited session from its NativeRef.
+// Send implements agentrun.Service. It reopens a reaped or exited session from its NativeRef.
 func (m *Manager) Send(ctx context.Context, id string, in *agentrun.Input) error {
 	s, err := m.session(id)
 	if err != nil {
@@ -122,7 +112,7 @@ func (m *Manager) Send(ctx context.Context, id string, in *agentrun.Input) error
 	return nil
 }
 
-// Steer implements Runtime.
+// Steer implements agentrun.Service.
 func (m *Manager) Steer(ctx context.Context, id string, in *agentrun.Input) error {
 	c, err := m.busyConn(id)
 	if err != nil {
@@ -134,7 +124,7 @@ func (m *Manager) Steer(ctx context.Context, id string, in *agentrun.Input) erro
 	return nil
 }
 
-// Respond implements Runtime.
+// Respond implements agentrun.Service.
 func (m *Manager) Respond(ctx context.Context, id, interactionID string, r agentrun.Response) error {
 	c, err := m.busyConn(id)
 	if err != nil {
@@ -146,7 +136,7 @@ func (m *Manager) Respond(ctx context.Context, id, interactionID string, r agent
 	return nil
 }
 
-// SetPermissionMode implements Runtime. A reaped session applies it when it reopens.
+// SetPermissionMode implements agentrun.Service. A reaped session applies it when it reopens.
 func (m *Manager) SetPermissionMode(ctx context.Context, id string, p agentrun.PermissionMode) error {
 	if err := validPermission(p); err != nil {
 		return fmt.Errorf("set session permission: %w", err)
@@ -173,7 +163,7 @@ func (m *Manager) SetPermissionMode(ctx context.Context, id string, p agentrun.P
 	return nil
 }
 
-// Interrupt implements Runtime. It reports ErrNoRunningTurn when idle; when the turn
+// Interrupt implements agentrun.Service. It reports ErrNoRunningTurn when idle; when the turn
 // does not end within interruptGrace the session's process group gets SIGTERM, then SIGKILL.
 func (m *Manager) Interrupt(ctx context.Context, id string) error {
 	s, err := m.session(id)
@@ -193,7 +183,7 @@ func (m *Manager) Interrupt(ctx context.Context, id string) error {
 	return nil
 }
 
-// Close implements Runtime. Queued events are delivered before it returns.
+// Close implements agentrun.Service. Queued events are delivered before it returns.
 func (m *Manager) Close(ctx context.Context, id string) error {
 	m.mu.Lock()
 	s, ok := m.sessions[id]
@@ -250,7 +240,7 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 	}
 	slices.Sort(kinds)
 	for _, kind := range kinds {
-		if st, ok := m.adapters[kind].(adapter.Stopper); ok {
+		if st, ok := m.adapters[kind].(adapterkit.Stopper); ok {
 			if err := st.Stop(ctx); err != nil {
 				errs = append(errs, fmt.Errorf("stop %s adapter: %w", kind, err))
 			}
@@ -275,7 +265,7 @@ func (m *Manager) sendTurn(ctx context.Context, s *session, in *agentrun.Input) 
 	return nil
 }
 
-func (m *Manager) adapter(kind agentrun.Provider) (adapter.Adapter, error) {
+func (m *Manager) adapter(kind agentrun.Provider) (adapterkit.Adapter, error) {
 	a, ok := m.adapters[kind]
 	if !ok {
 		return nil, fmt.Errorf("select %q adapter: %w", kind, agentrun.ErrUnavailable)
@@ -294,7 +284,7 @@ func (m *Manager) session(id string) (*session, error) {
 }
 
 // busyConn returns the connection of a session that is running a turn.
-func (m *Manager) busyConn(id string) (adapter.Conn, error) {
+func (m *Manager) busyConn(id string) (adapterkit.Conn, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	s, ok := m.sessions[id]

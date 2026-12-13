@@ -14,33 +14,32 @@ import (
 func TestDevBuildProviderPermissionIsScopedAndAtomic(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	cwd := t.TempDir()
-	codex, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agentrun.ProviderCodex, Cwd: cwd})
+	codex, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agentrun.ProviderCodex})
 	if err != nil {
 		t.Fatal(err)
 	}
-	claude, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agentrun.ProviderClaude, Cwd: cwd})
+	claude, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agentrun.ProviderClaude})
 	if err != nil {
 		t.Fatal(err)
 	}
 	auto := biz.ProviderPermission{Provider: agentrun.ProviderCodex, Mode: agentrun.PermissionModeAuto}
 	fullAccess := biz.ProviderPermission{Provider: agentrun.ProviderClaude, Mode: agentrun.PermissionModeFullAccess}
-	if err := f.service.SaveProviderPermission(f.ctx, codex.ID, fullAccess); !errors.Is(err, errs.ErrInvalidArgument) {
+	if err := f.service.SaveProviderPermission(f.ctx, codex.Conversation.ID, fullAccess); !errors.Is(err, errs.ErrInvalidArgument) {
 		t.Fatalf("cross-provider update: %v", err)
 	}
-	list, err := f.service.ListConversations(f.ctx, 0)
+	list, err := f.service.ListConversations(f.ctx, biz.ListQuery{Segment: biz.SegmentRecent})
 	if err != nil || len(list.ProviderPermissions) != 0 {
 		t.Fatalf("rejected update created a preference: %+v, %v", list.ProviderPermissions, err)
 	}
-	if err := f.service.SaveProviderPermission(f.ctx, codex.ID, auto); err != nil {
+	if err := f.service.SaveProviderPermission(f.ctx, codex.Conversation.ID, auto); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.service.SaveProviderPermission(f.ctx, "", fullAccess); err != nil {
 		t.Fatal(err)
 	}
-	assertPermission(t, f, codex.ID, agentrun.PermissionModeAuto)
-	assertPermission(t, f, claude.ID, agentrun.PermissionModeDefault)
-	list, err = f.service.ListConversations(f.ctx, 0)
+	assertPermission(t, f, codex.Conversation.ID, agentrun.PermissionModeAuto)
+	assertPermission(t, f, claude.Conversation.ID, agentrun.PermissionModeDefault)
+	list, err = f.service.ListConversations(f.ctx, biz.ListQuery{Segment: biz.SegmentRecent})
 	if err != nil || len(list.ProviderPermissions) != 2 || list.ProviderPermissions[0] != fullAccess || list.ProviderPermissions[1] != auto {
 		t.Fatalf("separate defaults: %+v, %v", list.ProviderPermissions, err)
 	}
