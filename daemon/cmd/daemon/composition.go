@@ -25,6 +25,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/worktree"
+	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
 	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
@@ -104,18 +105,42 @@ func provideAgentConversationModule(
 	})
 }
 
+func provideAgentModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	files filestore.Service,
+	runtime agentrun.Service,
+	paths home.Paths,
+	conversations *modagentconv.Module,
+	logger *slog.Logger,
+) *modagent.Module {
+	return modagent.New(&modagent.Deps{
+		Store:         storage,
+		Clock:         clk,
+		IDs:           ids,
+		Files:         files,
+		Runtime:       runtime,
+		Paths:         paths,
+		Conversations: conversations.Sessions,
+		Logger:        logger,
+	})
+}
+
 func provideRoutes(
 	system *system.Handler,
 	socket *ws.Handler,
 	providers *modprovider.Module,
 	githubMod *modgithub.Module,
 	conversations *modagentconv.Module,
+	agents *modagent.Module,
 	files *modfile.Module,
 ) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, githubMod.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
 	return &server.Routes{

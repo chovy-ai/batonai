@@ -29,6 +29,8 @@ func devRoutes() []route.Connect {
 		"batonai.daemon.v1.DaemonService",
 		"batonai.daemon.v1.ProviderService",
 		"batonai.daemon.v1.AgentConversationService",
+		"batonai.daemon.v1.AgentService",
+		"batonai.daemon.v1.SkillService",
 		"batonai.daemon.v1.FileService",
 	)
 	return []route.Connect{func(opts ...connect.HandlerOption) (string, http.Handler) {

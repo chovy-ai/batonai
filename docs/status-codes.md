@@ -53,6 +53,18 @@
 | `204002` | `stored_file_too_large`         | `daemon/internal/infra/filestore`                    | file exceeds the size limit                                      |
 | `204003` | `invalid_file_source`           | `daemon/internal/infra/filestore`                    | path must point to a regular file                                |
 | `205001` | `unsupported_agent_provider`    | `daemon/internal/modules/provider/contract`          | unsupported agent provider                                       |
+| `206001` | `agent_not_found`               | `daemon/internal/modules/agent/contract`             | agent not found                                                  |
+| `206002` | `agent_archived`                | `daemon/internal/modules/agent/contract`             | agent is archived                                                |
+| `206003` | `agent_name_used`               | `daemon/internal/modules/agent/contract`             | agent name already in use                                        |
+| `206004` | `skill_not_found`               | `daemon/internal/modules/agent/contract`             | skill not found                                                  |
+| `206005` | `skill_name_used`               | `daemon/internal/modules/agent/contract`             | skill name already in use                                        |
+| `206006` | `invalid_skill_name`            | `daemon/internal/modules/agent/contract`             | invalid skill name                                               |
+| `206007` | `invalid_skill_path`            | `daemon/internal/modules/agent/contract`             | invalid skill file path                                          |
+| `206008` | `invalid_agent_launch`          | `daemon/internal/modules/agent/contract`             | invalid agent launch configuration                               |
+| `206009` | `invalid_agent_name`            | `daemon/internal/modules/agent/contract`             | invalid agent name                                               |
+| `206010` | `invalid_agent_avatar`          | `daemon/internal/modules/agent/contract`             | invalid agent avatar                                             |
+| `206011` | `agent_skill_not_found`         | `daemon/internal/modules/agent/contract`             | skill is not attached to the agent                               |
+| `206024` | `invalid_agent_description`     | `daemon/internal/modules/agent/contract`             | invalid agent description                                        |
 | `209001` | `worktree_not_git_repo`         | `daemon/internal/infra/worktree`                     | directory is not a git repository                                |
 | `209002` | `worktree_no_head_commit`       | `daemon/internal/infra/worktree`                     | git repository has no HEAD commit                                |
 | `209003` | `worktree_git_failed`           | `daemon/internal/infra/worktree`                     | git worktree command failed                                      |
