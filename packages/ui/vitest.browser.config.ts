@@ -16,6 +16,7 @@ export default defineConfig({
       headless: true,
       provider: playwright({
         contextOptions: {
+          colorScheme: 'light',
           reducedMotion: 'reduce',
         },
       }),

@@ -137,7 +137,7 @@ export const DiffCommentAnnotation = memo(function DiffCommentAnnotation({
         className="min-h-16 resize-y text-xs"
       />
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
-        <span className="me-auto text-3xs text-muted-foreground/70">
+        <span className="me-auto text-3xs text-muted-foreground">
           {shortcutHint ?? defaultShortcut}
         </span>
         <Button size="xs" variant="ghost-muted" onClick={onCancel}>

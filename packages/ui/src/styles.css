@@ -517,6 +517,9 @@
 }
 
 @layer components {
+  [data-avatar-initial]::before {
+    content: attr(data-avatar-initial);
+  }
   [data-slot="animated-height"] [data-slot="collapsible-panel"] {
     height: auto;
     transition: none;
