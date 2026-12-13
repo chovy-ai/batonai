@@ -176,7 +176,7 @@ IMAGE_TAG="$(git rev-parse --short HEAD)" \
 - 推送到 `main` 且变更涉及 `server/`、`shared/`、`go.work*`、`deploy/docker/`、`deploy/lighthouse/` 或发布脚本时自动构建推送并部署；
 - 在 GitHub Actions 页面手动触发 `workflow_dispatch`，支持指定 `image_tag` 并勾选 `skip_build` 回滚到历史镜像版本。
 
-仓库需要配置以下 Secrets 与 Variables（建议腾讯云密钥使用仅含 `tat:RunCommand`、`tat:DescribeInvocationTasks`、`lighthouse:DescribeInstances` 权限的最小权限 CAM 子账号）：
+仓库需要配置以下 Secrets 与 Variables（建议腾讯云密钥使用仅含 `tat:RunCommand`、`tat:DescribeInvocationTasks`、`lighthouse:DescribeInstances` 及目标 COS 桶 `releases/*` 权限的最小权限 CAM 子账号）：
 
-- **Secrets**：`TCR_USERNAME`、`TCR_PASSWORD`、`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`
-- **Variables**：`TCR_REGISTRY`、`LIGHTHOUSE_INSTANCE_ID`、`LIGHTHOUSE_REGION`、`LIGHTHOUSE_PUBLIC_IP`
+- **Secrets**：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`（若另需直接从 CI 推 TCR 可保留 `TCR_USERNAME`、`TCR_PASSWORD`）
+- **Variables**：`TCR_REGISTRY`、`DEPLOY_COS_BUCKET`、`DEPLOY_COS_REGION`、`LIGHTHOUSE_INSTANCE_ID`、`LIGHTHOUSE_REGION`、`LIGHTHOUSE_PUBLIC_IP`
