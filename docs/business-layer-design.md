@@ -355,10 +355,10 @@ type LaunchTool struct {
 
 ## 11. 待确认
 
-1. **并存的形式**（B13）。讨论时说的是“新模块放在旧模块旁边”，落到代码上发现新旧的包路径、表名、proto 服务名都相同，所以写成了“分支上并存”。如果一定要在同一份代码里并存，要先把旧模块整体移到另一个目录、新实现用单独的数据库文件、proto 在切换前只增不删，成本明显更高。
-2. **`im`、`issue` 的代码删除**（B11、B12）。之前定的是屏蔽入口；换基线之后它们的表不存在，代码只能一起删，以后按新设计重做。
+1. ~~**并存的形式**（B13）~~ 2026-12-13 已定：在集成分支 `codex/business-layer` 上并存，按正文执行。讨论时说的是“新模块放在旧模块旁边”，落到代码上发现新旧的包路径、表名、proto 服务名都相同，所以写成了“分支上并存”。如果一定要在同一份代码里并存，要先把旧模块整体移到另一个目录、新实现用单独的数据库文件、proto 在切换前只增不删，成本明显更高。
+2. ~~**`im`、`issue` 的代码删除**（B11、B12）~~ 2026-12-13 已定：第 1 步直接删除代码和前端入口，以后按新设计重做。之前定的是屏蔽入口；换基线之后它们的表不存在，代码只能一起删，以后按新设计重做。
 3. **钥匙串登录在受管 `Home` 下的实测**（B7）。通过后主会话切到助理的 `Home`。
-4. **新词**（AGENTS.md 要求新增前确认；已按 §9.8 现成规则定下的见 B22，不再列）：模块 `memory`；内置定义的 ID `router`；目录 `infra/providers`、`infra/agentrun/adapterkit`；表名 `native_session`、`session_item`、`session_queue`、`session_submission`、`session_background_task`；`native_session.status` 的取值 `pending`、`active`、`retired`，`native_session.reason` 的取值 `initial`、`fresh_context`、`recovery`、`config_change`；`session` 上的列名 `agent_id`、`root_session_id`、`title_state`、`last_turn_sent_at`、`completion_seq`、`read_completion_seq`；`session_submission.system`；`delegation_round.cancelled`、`delegation_round.reported`（词汇表里轮次被停下用 `interrupted`，这里是“子任务的一轮被上级取消”，对象是委派的轮次而不是 `turn`，沿用现有代码的 `cancelled`）；钩子的类型名 `TurnSource`、`TurnInput`、`TurnPart`、`LaunchPart`、`LaunchTool`（取代方案三里的 `Profile`、`ToolProfile`）。要跟着改或退役的旧词：`agent_session`；授权范围 `parent_session`（改为按根会话）；业务记录 `delegation_task`（表不建了，接口里的 `task_id`、事件 `delegation_task.updated`、错误码名 `delegation_task_not_found` 保留，`task_id` 的值就是子会话 ID）。还有一处冲突：`session.updated` 现在是 agentrun 报告“原生引用变了”的事件，B19 之后这件事由下层自己的事件流报告，`session.updated` 改作“会话摘要变了”（标记已读等），定词时一起确认。确认后补进 architecture.md §9.8 和各模块的说明文件。
+4. ~~**新词**~~ 2026-12-13 已定：下面整张清单按原样确认，实现时随各步补进 architecture.md §9.8。（AGENTS.md 要求新增前确认；已按 §9.8 现成规则定下的见 B22，不再列）：模块 `memory`；内置定义的 ID `router`；目录 `infra/providers`、`infra/agentrun/adapterkit`；表名 `native_session`、`session_item`、`session_queue`、`session_submission`、`session_background_task`；`native_session.status` 的取值 `pending`、`active`、`retired`，`native_session.reason` 的取值 `initial`、`fresh_context`、`recovery`、`config_change`；`session` 上的列名 `agent_id`、`root_session_id`、`title_state`、`last_turn_sent_at`、`completion_seq`、`read_completion_seq`；`session_submission.system`；`delegation_round.cancelled`、`delegation_round.reported`（词汇表里轮次被停下用 `interrupted`，这里是“子任务的一轮被上级取消”，对象是委派的轮次而不是 `turn`，沿用现有代码的 `cancelled`）；钩子的类型名 `TurnSource`、`TurnInput`、`TurnPart`、`LaunchPart`、`LaunchTool`（取代方案三里的 `Profile`、`ToolProfile`）。要跟着改或退役的旧词：`agent_session`；授权范围 `parent_session`（改为按根会话）；业务记录 `delegation_task`（表不建了，接口里的 `task_id`、事件 `delegation_task.updated`、错误码名 `delegation_task_not_found` 保留，`task_id` 的值就是子会话 ID）。还有一处冲突：`session.updated` 现在是 agentrun 报告“原生引用变了”的事件，B19 之后这件事由下层自己的事件流报告，`session.updated` 改作“会话摘要变了”（标记已读等），定词时一起确认。确认后补进 architecture.md §9.8 和各模块的说明文件。
 5. **子会话的用量怎么累加到顶层会话**（product-shape §6）：有了 `session.root_session_id` 和 `ChildSessions`，放在会话模块还是 `delegation`，实现时定。
 6. **项目级的智能体定义**（P8）以后是文件而不是数据库里的记录，`session.agent_id` 到时要能指向它。一期只有数据库里的定义，先不处理。
 7. **记忆的业务状态码**现在登记在 `agent` 的 `206` 段里。已登记的编号不能改，`memory` 是沿用这些编号还是另登记一段，待定。
@@ -367,7 +367,7 @@ type LaunchTool struct {
 10. **`event` 的保留策略**：已定，见 B21。先留一天，实测增长后再调。
 11. **拆服务时的通用 outbox**。现在提交后的动作用 `AfterCommit`，进程在提交后、回调前崩溃会丢；兜底靠各模块自己的状态在启动时核对（如 `delegation_round.reported`）。一期是单体，继续沿用；拆成多个服务后要建通用的待办动作表，做法参考 T3 Code 的 `effect_outbox`。
 12. **下层的并发上限和上层队列怎么配合**（B19）。现在全局并发由 `agentrun` 的队列在补位时控制（`queue-capacity.go`）；拆开后 `agentrun` 满了拒绝开新一轮、有空位时通知，会话模块收到通知后从各会话的队列里挑下一个。挑的顺序（先来先到、立即发送优先）实现时定。
-13. **provider 模块的目录名**（B19）。`infra/providers/*` 和业务模块 `modules/provider`（模型目录）名字接近，如果容易混，可以改叫 `infra/agentrun/...` 之外的别的名字，例如 `infra/runtimes/*`。
+13. ~~**provider 模块的目录名**（B19）~~ 2026-12-13 已定：保留 `infra/providers/*` 和 `infra/agentrun/adapterkit`。`infra/providers/*` 和业务模块 `modules/provider`（模型目录）名字接近，如果容易混，可以改叫 `infra/agentrun/...` 之外的别的名字，例如 `infra/runtimes/*`。
 
 ## 12. 表和契约的范围
 
