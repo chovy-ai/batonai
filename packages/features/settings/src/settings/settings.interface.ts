@@ -1,6 +1,10 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { Event } from '@batonai/bedrock/event';
 import {
+  AGENT_ROUTER_ID,
+  type AgentDefinition,
+  type AgentInput,
+  type AgentProvider,
   type ChatWidthPreference,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
@@ -8,6 +12,7 @@ import {
   type DiffLayoutPreference,
   type GitHubAuthStatus,
   type HtmlPreviewWidthPreference,
+  type ListedSkill,
   type ProviderRuntime,
   type SidebarConversationSortOrder,
   type SidebarProjectSortOrder,
@@ -18,6 +23,10 @@ import {
 } from '@batonai/data-service';
 
 export {
+  AGENT_ROUTER_ID,
+  type AgentDefinition,
+  type AgentInput,
+  type AgentProvider,
   type ChatWidthPreference,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
@@ -25,6 +34,7 @@ export {
   type DiffLayoutPreference,
   type GitHubAuthStatus,
   type HtmlPreviewWidthPreference,
+  type ListedSkill,
   type ProviderRuntime,
   type SidebarConversationSortOrder,
   type SidebarProjectSortOrder,
@@ -40,6 +50,7 @@ export type SettingsSectionId =
   | 'chat'
   | 'diffs'
   | 'keybindings'
+  | 'agents'
   | 'providers'
   | 'about';
 
@@ -56,6 +67,12 @@ export interface ISettingsModel {
   readonly providers: readonly ProviderRuntime[];
   readonly providersLoading: boolean;
   readonly providersError?: string;
+  readonly agents: readonly AgentDefinition[];
+  readonly archivedAgents: readonly AgentDefinition[];
+  readonly skills: readonly ListedSkill[];
+  readonly agentsLoading: boolean;
+  readonly agentsMutating: boolean;
+  readonly agentsError?: string;
   readonly githubAuth?: GitHubAuthStatus;
   readonly hasModifiedDefaults: boolean;
 }
@@ -80,6 +97,14 @@ export interface ISettingsService extends BrandedService {
   resetComposerPreference<K extends keyof ComposerPreferences>(key: K): void;
   restoreDefaults(): void;
   refreshProviders(): Promise<void>;
+  refreshAgents(): Promise<void>;
+  updateRouterInstructions(instructions: string): Promise<boolean>;
+  createAgent(input: AgentInput): Promise<AgentDefinition | undefined>;
+  updateAgent(agentId: string, input: AgentInput): Promise<AgentDefinition | undefined>;
+  archiveAgent(agentId: string): Promise<boolean>;
+  restoreAgent(agentId: string): Promise<boolean>;
+  setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<boolean>;
+  setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<boolean>;
   refreshGithubAuth(): Promise<void>;
 }
 

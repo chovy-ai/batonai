@@ -199,4 +199,105 @@ describe('ConversationListService', () => {
     expect(added?.id).toBe('p3');
     service.dispose();
   });
+
+  it('merges versioned list pushes, paginates recent segment, and runs server search', async () => {
+    let receivePush:
+      | ((
+          push: Parameters<
+            Parameters<IAgentConversationDataService['subscribeConversations']>[0]
+          >[0],
+        ) => void)
+      | undefined;
+    const data = {
+      listConversations: vi.fn().mockResolvedValue({
+        listSeq: 0,
+        projects: [],
+        conversations: [
+          makeSummary({ conversationId: 'c1', listSeq: 2, title: 'First', projectId: undefined }),
+        ],
+        nextCursors: { recent: 'cursor-2' },
+      }),
+      listConversationsSegment: vi.fn().mockResolvedValue({
+        conversations: [
+          makeSummary({ conversationId: 'c2', listSeq: 1, title: 'Second', projectId: undefined }),
+        ],
+        nextCursor: undefined,
+      }),
+      searchConversations: vi.fn().mockResolvedValue({
+        conversations: [
+          makeSummary({
+            conversationId: 'c9',
+            listSeq: 4,
+            title: 'Server Hit',
+            projectId: undefined,
+          }),
+        ],
+      }),
+      subscribeConversations: vi.fn().mockImplementation((cb) => {
+        receivePush = cb;
+        return { dispose: vi.fn() };
+      }),
+    } as unknown as IAgentConversationDataService;
+
+    const hostFile = {
+      chooseDirectory: vi.fn(),
+      openDirectoryInEditor: vi.fn(),
+      getPathForFile: vi.fn(),
+    } as unknown as IHostFileService;
+
+    const presentation = {
+      readSidebarSections: vi.fn().mockReturnValue({}),
+      saveSidebarSections: vi.fn(),
+      readPinnedProjects: vi.fn().mockReturnValue([]),
+      savePinnedProjects: vi.fn(),
+      readHiddenProjects: vi.fn().mockReturnValue([]),
+      saveHiddenProjects: vi.fn(),
+    } as unknown as IConversationPresentationDataService;
+
+    const stream = {
+      onDidChangeStatus: vi.fn().mockReturnValue({ dispose: vi.fn() }),
+    } as unknown as IDaemonStreamService;
+
+    const service = new ConversationListService(data, hostFile, presentation, stream);
+    service.start();
+    await service.refresh();
+
+    expect(service.model.recentConversations.map((c) => c.conversationId)).toEqual(['c1']);
+    expect(service.model.hasMoreRecent).toBe(true);
+
+    // Push with listSeq=0 envelope still merges per-conversation version >= existing.
+    receivePush?.({
+      type: 'conversation.summaries',
+      listSeq: 0,
+      conversations: [
+        makeSummary({ conversationId: 'c1', listSeq: 3, title: 'Updated', projectId: undefined }),
+      ],
+    });
+    expect(service.model.recentConversations[0]?.title).toBe('Updated');
+
+    // Stale version is ignored.
+    receivePush?.({
+      type: 'conversation.summaries',
+      listSeq: 0,
+      conversations: [
+        makeSummary({ conversationId: 'c1', listSeq: 1, title: 'Stale', projectId: undefined }),
+      ],
+    });
+    expect(service.model.recentConversations[0]?.title).toBe('Updated');
+
+    // Segmented recent pagination loads c2 and clears cursor.
+    await service.showMoreRecent();
+    expect(service.model.recentConversations.map((c) => c.conversationId)).toContain('c2');
+    expect(service.model.hasMoreRecent).toBe(false);
+
+    // Server search merges remote match.
+    service.setSearchQuery('Server Hit');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(service.model.searchResults.some((r) => r.conversation.conversationId === 'c9')).toBe(
+      true,
+    );
+
+    service.dispose();
+  });
 });

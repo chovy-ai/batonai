@@ -15,15 +15,15 @@
 
 ## 2. 进度
 
-| 步  | 内容                                                                         | 状态                                   | 分支 / PR                              |
-| --- | ---------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------- |
-| 1   | 新基线迁移 `0100`、删除旧业务模块和 im/issue、agentrun 收缩为只调度 provider | 完成，PR 待合并                        | `codex/bl-step1-foundation`，PR #123   |
-| 2   | `modules/agentconversation`（12 张表）                                       | 完成，PR 待合并                        | `codex/bl-step2-conversation`，PR #125 |
-| 3   | `modules/agent`（定义、技能、router、创建钩子、定义 TurnSource）             | 完成，PR 待合并                        | `codex/bl-step3-agent`，PR #126        |
-| 4   | `modules/memory`（dreaming 之前的行为）                                      | 完成，PR 待合并                        | `codex/bl-step4-memory`，PR #128       |
-| 5   | `modules/delegation`                                                         | 完成，全部检查通过并已用 batonctl 验证 | `codex/bl-step5-delegation`            |
-| 6   | 前端                                                                         | 未开始                                 | —                                      |
-| 7   | 切换：合回 `main`，按设计 §12.4 清库                                         | 未开始                                 | —                                      |
+| 步  | 内容                                                                         | 状态               | 分支 / PR                              |
+| --- | ---------------------------------------------------------------------------- | ------------------ | -------------------------------------- |
+| 1   | 新基线迁移 `0100`、删除旧业务模块和 im/issue、agentrun 收缩为只调度 provider | 完成，PR 待合并    | `codex/bl-step1-foundation`，PR #123   |
+| 2   | `modules/agentconversation`（12 张表）                                       | 完成，PR 待合并    | `codex/bl-step2-conversation`，PR #125 |
+| 3   | `modules/agent`（定义、技能、router、创建钩子、定义 TurnSource）             | 完成，PR 待合并    | `codex/bl-step3-agent`，PR #126        |
+| 4   | `modules/memory`（dreaming 之前的行为）                                      | 完成，PR 待合并    | `codex/bl-step4-memory`，PR #128       |
+| 5   | `modules/delegation`                                                         | 完成，PR 待合并    | `codex/bl-step5-delegation`，PR #129   |
+| 6   | 前端                                                                         | 完成，全部检查通过 | `codex/bl-step6-frontend`              |
+| 7   | 切换：合回 `main`，按设计 §12.4 清库                                         | 未开始             | —                                      |
 
 依赖顺序：2 → 3 → 4 和 5（可并行）→ 6 → 7。
 
@@ -78,4 +78,5 @@
 - [step3-plan.md](step3-plan.md)：第 3 步 `modules/agent` 的实现记录。
 - [step4-plan.md](step4-plan.md)：第 4 步 `modules/memory` 的实现记录。
 - [step5-plan.md](step5-plan.md)：第 5 步 `modules/delegation` 的实现记录。
+- [step6-plan.md](step6-plan.md)：第 6 步前端重构的实现记录。
 - [steps345-brief.md](steps345-brief.md)：第 3、4、5 步的规格和对第 2 步的需求。

@@ -38,6 +38,9 @@ export class ConversationListModel implements IConversationListModel {
   };
   projectLimits: Record<string, number> = {};
   archivedVisibleLimit = ARCHIVED_INITIAL_LIMIT;
+  recentNextCursor?: string = undefined;
+  archivedNextCursor?: string = undefined;
+  serverSearchResults: ConversationSummary[] = [];
   undoNotice?: SidebarUndoArchiveNotice = undefined;
   projectSortOrder: SidebarProjectSortOrder = 'updated_at';
   conversationSortOrder: SidebarConversationSortOrder = 'updated_at';
@@ -60,8 +63,23 @@ export class ConversationListModel implements IConversationListModel {
   }
 
   get searchResults(): readonly ConversationSearchResult[] {
+    if (this.serverSearchResults.length === 0) {
+      return buildSearchResults(
+        this.conversations,
+        this.projects,
+        this.searchQuery,
+        this.selectedProjectIds,
+      );
+    }
+    const merged = new Map<string, ConversationSummary>();
+    for (const item of this.conversations) {
+      merged.set(item.conversationId, item);
+    }
+    for (const item of this.serverSearchResults) {
+      merged.set(item.conversationId, item);
+    }
     return buildSearchResults(
-      this.conversations,
+      [...merged.values()],
       this.projects,
       this.searchQuery,
       this.selectedProjectIds,
@@ -73,6 +91,17 @@ export class ConversationListModel implements IConversationListModel {
       this.filteredConversations.filter((item) => item.pinned && !item.archived),
       this.conversationSortOrder,
     );
+  }
+
+  get recentConversations(): readonly ConversationSummary[] {
+    return sortConversations(
+      this.filteredConversations.filter((item) => !item.pinned && !item.archived),
+      this.conversationSortOrder,
+    );
+  }
+
+  get hasMoreRecent(): boolean {
+    return Boolean(this.recentNextCursor);
   }
 
   get archivedConversations(): readonly ConversationSummary[] {
@@ -88,6 +117,10 @@ export class ConversationListModel implements IConversationListModel {
 
   get archivedHiddenCount(): number {
     return Math.max(0, this.archivedConversations.length - this.archivedVisibleLimit);
+  }
+
+  get hasMoreArchived(): boolean {
+    return this.archivedHiddenCount > 0 || Boolean(this.archivedNextCursor);
   }
 
   get projectGroups(): readonly ConversationProjectGroup[] {
@@ -122,11 +155,17 @@ export class ConversationListModel implements IConversationListModel {
         items.push({ kind: 'conversation', id: conversation.conversationId });
       }
     }
-    for (const group of this.projectGroups) {
-      if (this.expandedSections[`project:${group.project.id}`] ?? true) {
-        for (const conversation of group.conversations) {
-          items.push({ kind: 'conversation', id: conversation.conversationId });
+    if (this.projectGroups.length > 0) {
+      for (const group of this.projectGroups) {
+        if (this.expandedSections[`project:${group.project.id}`] ?? true) {
+          for (const conversation of group.conversations) {
+            items.push({ kind: 'conversation', id: conversation.conversationId });
+          }
         }
+      }
+    } else if (this.expandedSections.working ?? true) {
+      for (const conversation of this.recentConversations) {
+        items.push({ kind: 'conversation', id: conversation.conversationId });
       }
     }
     if (this.expandedSections.archived ?? false) {

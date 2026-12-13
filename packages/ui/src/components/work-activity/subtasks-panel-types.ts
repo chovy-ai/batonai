@@ -16,6 +16,8 @@ export interface SubtaskItemView {
   readonly targetName: string;
   readonly status: string;
   readonly preview: string;
+  readonly depth?: number;
+  readonly runningChildren?: number;
   readonly elapsedLabel?: string;
   readonly updatedAtLabel?: string;
   readonly isOpenInPanel?: boolean;

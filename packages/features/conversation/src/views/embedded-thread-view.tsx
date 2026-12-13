@@ -6,14 +6,7 @@ import {
   SessionTimeline,
 } from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  Button,
-  Empty,
-  EmptyDescription,
-  EmptyTitle,
-  SharedTooltipTrigger,
-  Spinner,
-} from '@batonai/ui/components';
+import { Button, SharedTooltipTrigger, Spinner } from '@batonai/ui/components';
 import { ArrowLeft, ArrowUpRight, Bot, Trash2, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
@@ -35,7 +28,7 @@ export interface EmbeddedThreadViewProps {
 export const EmbeddedThreadView = observer(function EmbeddedThreadView(
   props: EmbeddedThreadViewProps,
 ) {
-  const { targetId, threadKind, ownerKind = 'agentconversation', title, status, onClose } = props;
+  const { targetId, threadKind, title, status, onClose } = props;
   const conversation = useService(IConversationService);
   const t = useTranslator(conversationMessages);
   const [state, setState] = useState<{ key?: string; loading: boolean; error?: string }>({
@@ -46,10 +39,6 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
   const isRunning = status === 'running' || status === 'queued' || status === 'in_progress';
 
   useEffect(() => {
-    if (ownerKind === 'agent') {
-      setState({ loading: false });
-      return;
-    }
     let active = true;
     setState({ loading: true });
     void conversation.openEmbeddedSession(targetId).then(
@@ -61,7 +50,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
     return () => {
       active = false;
     };
-  }, [conversation, ownerKind, targetId]);
+  }, [conversation, targetId]);
 
   const handleAdd = usePersistCallback(() => conversation.addSideChatToMainDraft(targetId, title));
   const handleDelete = usePersistCallback(() => {
@@ -90,16 +79,8 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
     [state.key],
   );
 
-  const isUnavailable = ownerKind === 'agent';
   let body: ReactNode = null;
-  if (isUnavailable) {
-    body = (
-      <Empty className="h-full">
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{t('embeddedUnavailable')}</EmptyDescription>
-      </Empty>
-    );
-  } else if (state.loading || state.error) {
+  if (state.loading || state.error) {
     body = state.loading ? (
       <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
         <Spinner className="size-4" />

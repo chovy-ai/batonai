@@ -7,6 +7,7 @@ import {
   MessageSquareText,
   Palette,
   Settings2,
+  Sparkles,
 } from '@batonai/ui/icons';
 import type { SettingsSectionId } from '../settings/settings.interface';
 import type { settingsMessages } from './settings-i18n';
@@ -65,6 +66,12 @@ export function buildSettingsNavGroups(t: typeof settingsMessages.t): readonly S
       label: t('groupWorkspace'),
       items: [
         {
+          id: 'agents',
+          label: t('navAgents'),
+          icon: <Sparkles />,
+          keywords: ['agent', 'router', 'assistant', 'skill', '智能体', '助理', '技能'],
+        },
+        {
           id: 'providers',
           label: t('navProviders'),
           icon: <Bot />,
@@ -97,6 +104,7 @@ export function buildSettingsSectionLabels(
     chat: t('navChat'),
     diffs: t('navDiffs'),
     keybindings: t('navKeybindings'),
+    agents: t('navAgents'),
     providers: t('navProviders'),
     about: t('navAbout'),
   };
