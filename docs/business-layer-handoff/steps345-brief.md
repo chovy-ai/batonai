@@ -53,6 +53,7 @@ built in parallel; BL §10 lists them serially.
 ## A. `modules/agent` (step 3)
 
 ### A.1 Responsibility (BL §3)
+
 Agent definitions (including the built-in assistant `router`), skills, the `Home` of each
 definition and provider, the creation hook, and the "definition" TurnSource. It owns no session data
 and does not depend on `memory` or `delegation`. Its callers are the frontend (settings),
@@ -60,22 +61,24 @@ and does not depend on `memory` or `delegation`. Its callers are the frontend (s
 creation hook (`Home`) and `memory` (does the definition exist, is it archived).
 
 ### A.2 Tables (BL §4.4, §12.6; already in `0100_baseline.sql`)
+
 `agent`
-| column | meaning |
-| --- | --- |
-| `id` | definition ID; `router` for the assistant (ID constant, no "built-in" column) |
-| `name` UNIQUE | display name; trimmed, valid UTF-8, no NUL (`206009`), unique (`206003`) |
-| `description` ≤255 | "what to hand to me"; shown in `targets` (`206024`) |
-| `avatar` | `emoji:<one emoji>` or a file ID retained in filestore as owner `{Kind:"agent", ID}` in the same tx (`206010`) |
-| `provider` NULL | runtime for preset workers; NULL **only** on `router` (B22) |
-| `instructions` | the definition's prompt; `router`'s is user-editable |
-| `model`, `reasoning_effort`, `service_tier` | fixed settings for preset workers (P16), copied into the child session at creation |
-| `custom_env` JSON `{}` | env for launch; validated with `agentrun.ValidateLaunch` (`206008`) |
-| `custom_args` JSON `[]` | args for launch; applied **only when the session provider equals the definition provider** (old `commands.go` rule) |
-| `mcp_config` JSON | `{"mcpServers":{name:{command,args,env,url}}}`; names `batonai_memory` and `batonai_delegation` are reserved (`206008`; old code reserved `batonai_issue`, which goes away) |
-| `disabled_runtime_skills` JSON `[]` | provider-installed skills hidden for this definition |
-| `archived_at` | archive time; definitions can only be archived, never deleted |
-| `created_at`, `updated_at` | ms timestamps |
+
+| column                                      | meaning                                                                                                                                                                     |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                        | definition ID; `router` for the assistant (ID constant, no "built-in" column)                                                                                               |
+| `name` UNIQUE                               | display name; trimmed, valid UTF-8, no NUL (`206009`), unique (`206003`)                                                                                                    |
+| `description` ≤255                          | "what to hand to me"; shown in `targets` (`206024`)                                                                                                                         |
+| `avatar`                                    | `emoji:<one emoji>` or a file ID retained in filestore as owner `{Kind:"agent", ID}` in the same tx (`206010`)                                                              |
+| `provider` NULL                             | runtime for preset workers; NULL **only** on `router` (B22)                                                                                                                 |
+| `instructions`                              | the definition's prompt; `router`'s is user-editable                                                                                                                        |
+| `model`, `reasoning_effort`, `service_tier` | fixed settings for preset workers (P16), copied into the child session at creation                                                                                          |
+| `custom_env` JSON `{}`                      | env for launch; validated with `agentrun.ValidateLaunch` (`206008`)                                                                                                         |
+| `custom_args` JSON `[]`                     | args for launch; applied **only when the session provider equals the definition provider** (old `commands.go` rule)                                                         |
+| `mcp_config` JSON                           | `{"mcpServers":{name:{command,args,env,url}}}`; names `batonai_memory` and `batonai_delegation` are reserved (`206008`; old code reserved `batonai_issue`, which goes away) |
+| `disabled_runtime_skills` JSON `[]`         | provider-installed skills hidden for this definition                                                                                                                        |
+| `archived_at`                               | archive time; definitions can only be archived, never deleted                                                                                                               |
+| `created_at`, `updated_at`                  | ms timestamps                                                                                                                                                               |
 
 Removed: `conversation_starters`, `max_concurrent_tasks`, `permission_mode` (children take the
 parent's current permission level, E9).
@@ -93,6 +96,7 @@ delegation usage text stays in delegation (DT §8). Pick a `name` that a user ca
 with, since `name` is UNIQUE.
 
 ### A.3 `router` rules (BL §5.1)
+
 - It cannot be archived or restored: return `100002 invalid_argument` (no new code, following DT
   T8's spirit). It cannot be deleted, and nothing can delete a definition anyway.
 - `UpdateAgent("router")` changes `instructions` only. Reject `provider`/`model`/`reasoning_effort`/
@@ -104,6 +108,7 @@ with, since `name` is UNIQUE.
 - Its memory is stored under ID `router` like any other definition's.
 
 ### A.4 `Home`, creation hook, archive
+
 - `Home(agentID, provider) = <paths.Data()>/agents/<agentID>/home/<provider>` (old
   `data/runtime/runtime.go:75`). It is wiped by §12.4 together with `data/agents/*`.
 - Creation hook (registered on agentconversation; in tx, read-only). Input `{Kind: main|delegation,
@@ -129,19 +134,22 @@ with, since `name` is UNIQUE.
   a capability to step 2.
 
 ### A.5 Definition TurnSource (BL §6 table)
+
 Input: `TurnInput.Session` (agent_id, provider, current native `Home`). Read the definition, its
 enabled skills and their files from **one SQLite snapshot** (old `SkillsForLaunch`).
-| session | output |
-| --- | --- |
-| `agent_id` empty (generic worker) | empty part |
-| `router` | `Launch.Instructions = router.instructions`. No skills, env, args or MCP, because Home is empty (B7) |
-| preset | `Hold = archived_at != nil`; `Instructions`; `Skills` (enabled attachments + files); `DisabledRuntimeSkills`; `MCPServers` from `mcp_config`, sorted by name; `Env = custom_env`; `Args = custom_args` only if `Session.Provider == agent.provider` |
-General rule: when `Session.Home == ""`, omit `Skills`, because providers reject skills without a
-`Home` (BL §5). The part never sets `Context`, `Tools` or `AfterCommit`. `DisableNativeSubagents` is
-the conversation module's job, not agent's. Memory instructions are no longer concatenated here
-(the old `buildLaunch` did that): memory contributes its own part.
+
+| session                                                                                              | output                                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent_id` empty (generic worker)                                                                    | empty part                                                                                                                                                                                                                                          |
+| `router`                                                                                             | `Launch.Instructions = router.instructions`. No skills, env, args or MCP, because Home is empty (B7)                                                                                                                                                |
+| preset                                                                                               | `Hold = archived_at != nil`; `Instructions`; `Skills` (enabled attachments + files); `DisabledRuntimeSkills`; `MCPServers` from `mcp_config`, sorted by name; `Env = custom_env`; `Args = custom_args` only if `Session.Provider == agent.provider` |
+| General rule: when `Session.Home == ""`, omit `Skills`, because providers reject skills without a    |
+| `Home` (BL §5). The part never sets `Context`, `Tools` or `AfterCommit`. `DisableNativeSubagents` is |
+| the conversation module's job, not agent's. Memory instructions are no longer concatenated here      |
+| (the old `buildLaunch` did that): memory contributes its own part.                                   |
 
 ### A.6 Contract (BL §12.5)
+
 Keep from `787a1bb6:contract/agent.go`: the `206xxx` errors listed below, `Provider` and its
 constants (alias of `agentrun`), `SettingsPatch`, `RuntimeSkill`, `MCPServer`, `MCPConfig`,
 `Config`/`Input`/`Agent`/`AttachedSkill`, `Skill`/`SkillFile`/`SkillInput`/`SkillUpdate`/`SkillAgent`/
@@ -160,6 +168,7 @@ internal and expose it only through the hook, which is enough for BL; delegation
 describes memory and sessions. Run `make gen-index`.
 
 ### A.7 Proto
+
 Keep `AgentService` (CreateAgent, UpdateAgent, ArchiveAgent, RestoreAgent, GetAgent, ListAgents) and
 `SkillService` (CreateSkill, UpdateSkill, DeleteSkill, GetSkill, ListSkills, SetAgentSkills,
 SetAgentSkillEnabled, SetDisabledRuntimeSkills, ListRuntimeSkills). In `agent.proto`, remove
@@ -169,6 +178,7 @@ SetAgentSkillEnabled, SetDisabledRuntimeSkills, ListRuntimeSkills). In `agent.pr
 already done so. Run `pnpm gen:proto` and `pnpm breaking:proto` (breaking on purpose, per BL §12.5).
 
 ### A.8 Status codes (`206`)
+
 Keep: `206001 agent_not_found`, `206002 agent_archived`, `206003 agent_name_used`,
 `206004 skill_not_found`, `206005 skill_name_used`, `206006 invalid_skill_name`,
 `206007 invalid_skill_path`, `206008 invalid_agent_launch`, `206009 invalid_agent_name`,
@@ -179,6 +189,7 @@ numbers in `contract/agent.go`. `docs/status-codes.md` is generated and would ot
 Run `make gen-codes`.
 
 ### A.9 Needs from step-2 agentconversation
+
 - `RegisterCreateHook(func(ctx, CreateHookInput{Kind, AgentID, Provider}) (CreateHookResult{AgentID, Home}, error))`:
   called inside the create/CreateChild tx and whenever a new native session is opened.
 - `RegisterTurnSource(TurnSource)`, with `TurnInput.Session` carrying `ID`, `ParentSessionID`,
@@ -188,34 +199,37 @@ Run `make gen-codes`.
 - Nothing else: agent does not observe events or read sessions.
 
 ### A.10 Old → new file map (787a1bb6 `daemon/internal/modules/agent/`)
-| old | action |
-| --- | --- |
-| `contract/agent.go` | port (A.6) |
-| `contract/agent.md` | rewrite |
-| `contract/session.go` | drop |
-| `internal/biz/definition/definition.go` (+`_test`) | port; add router guards and nullable provider |
-| `internal/biz/definition/validation.go` | port; drop starters, max-concurrent and permission validation; reserved MCP names become `batonai_memory`, `batonai_delegation` |
-| `internal/biz/skill/skill.go` (+`_test`) | port as is |
-| `internal/biz/session/*` (+`session_test`) | drop. Move two pieces into a new `biz/launch` (definition TurnSource + pure test): the `buildLaunch` rules (`commands.go:73-107`) and the archived→Hold rule (`queue.go:29-65`) |
-| `internal/data/downstream/memory_acl.go` | drop (agent no longer depends on memory) |
-| `internal/data/persistence/{agent_repo,skill_repo,tx,db,models,querier}.go`, `queries.sql(.go)` | port; delete the `*AgentSession*` queries (lines 109+) and the removed columns; regenerate sqlc |
-| `internal/data/persistence/session_repo.go` | drop |
-| `internal/data/runtime/runtime.go` | shrink to an adapter over `agentrun.Service` keeping only `ValidateLaunch` and `RuntimeSkills`; the rest is dropped |
-| `internal/data/runtime/{observer,publisher,queue}.go` | drop |
-| `internal/data/storage/avatar.go` | port |
-| `internal/service/{agent_service,skill_service,mapping}.go` | port; drop the removed fields in `mapping` |
-| `internal/service/{session_service,session_view}.go` | drop |
-| `module.go` | rewrite. Deps: Store, Clock, IDs, Files, Runtime (agentrun, for launch validation and skill discovery only), Paths, Conversations (registration contract), Logger. Expose `Definitions` and `Skills`; no lifecycle unit |
-| `daemon/cmd/daemon/agent_definitions_test.go` | rewrite and enable |
-| `agent_starters_test.go`, `agent_sessions_test.go` | drop; the session behaviours are step 2's |
+
+| old                                                                                             | action                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contract/agent.go`                                                                             | port (A.6)                                                                                                                                                                                                              |
+| `contract/agent.md`                                                                             | rewrite                                                                                                                                                                                                                 |
+| `contract/session.go`                                                                           | drop                                                                                                                                                                                                                    |
+| `internal/biz/definition/definition.go` (+`_test`)                                              | port; add router guards and nullable provider                                                                                                                                                                           |
+| `internal/biz/definition/validation.go`                                                         | port; drop starters, max-concurrent and permission validation; reserved MCP names become `batonai_memory`, `batonai_delegation`                                                                                         |
+| `internal/biz/skill/skill.go` (+`_test`)                                                        | port as is                                                                                                                                                                                                              |
+| `internal/biz/session/*` (+`session_test`)                                                      | drop. Move two pieces into a new `biz/launch` (definition TurnSource + pure test): the `buildLaunch` rules (`commands.go:73-107`) and the archived→Hold rule (`queue.go:29-65`)                                         |
+| `internal/data/downstream/memory_acl.go`                                                        | drop (agent no longer depends on memory)                                                                                                                                                                                |
+| `internal/data/persistence/{agent_repo,skill_repo,tx,db,models,querier}.go`, `queries.sql(.go)` | port; delete the `*AgentSession*` queries (lines 109+) and the removed columns; regenerate sqlc                                                                                                                         |
+| `internal/data/persistence/session_repo.go`                                                     | drop                                                                                                                                                                                                                    |
+| `internal/data/runtime/runtime.go`                                                              | shrink to an adapter over `agentrun.Service` keeping only `ValidateLaunch` and `RuntimeSkills`; the rest is dropped                                                                                                     |
+| `internal/data/runtime/{observer,publisher,queue}.go`                                           | drop                                                                                                                                                                                                                    |
+| `internal/data/storage/avatar.go`                                                               | port                                                                                                                                                                                                                    |
+| `internal/service/{agent_service,skill_service,mapping}.go`                                     | port; drop the removed fields in `mapping`                                                                                                                                                                              |
+| `internal/service/{session_service,session_view}.go`                                            | drop                                                                                                                                                                                                                    |
+| `module.go`                                                                                     | rewrite. Deps: Store, Clock, IDs, Files, Runtime (agentrun, for launch validation and skill discovery only), Paths, Conversations (registration contract), Logger. Expose `Definitions` and `Skills`; no lifecycle unit |
+| `daemon/cmd/daemon/agent_definitions_test.go`                                                   | rewrite and enable                                                                                                                                                                                                      |
+| `agent_starters_test.go`, `agent_sessions_test.go`                                              | drop; the session behaviours are step 2's                                                                                                                                                                               |
 
 ### A.11 Verification (BL §10 step 3)
+
 The main session carries the router instructions. A preset worker session (created through a test
 call to `CreateChild`, since delegation does not exist yet) carries the definition's skills. After
 archiving, that session's next turn is held, and `resume` still dispatches. Add unit tests for the
 TurnSource and hook tables; `make check`.
 
 ### A.12 Build order
+
 Needs the step-2 hook and TurnSource registration. Blocks steps 4 and 5 (both read definitions).
 
 ---
@@ -223,6 +237,7 @@ Needs the step-2 hook and TurnSource registration. Blocks steps 4 and 5 (both re
 ## B. `modules/memory` (step 4)
 
 ### B.1 Responsibility (BL §3, §4.6, B8, P22, P26)
+
 One memory per definition ID (each preset agent has one, `router` has one; a generic worker has
 none). It owns entries, the derived `MEMORY.md` index, the trash, the model memory tool (MCP),
 per-session memory state, the "memory" TurnSource and session cleanup before delete. Behaviour is
@@ -231,6 +246,7 @@ changes arrive as `<system-reminder>` diffs, and a session writes only the memor
 `agent_id`.
 
 ### B.2 Storage (files, no tables)
+
 - `data/agents/<agentID>/memory/`: entries (`feedback/…`, `project/general/…`, `reference/…`)
   as Markdown with YAML frontmatter (title, description, created_at, updated_at, source); body ≤ 8 KB
   (`memoryLimit = 8192`); `MEMORY.md` is derived and repaired on read; there is a trash folder.
@@ -241,6 +257,7 @@ changes arrive as `<system-reminder>` diffs, and a session writes only the memor
   behaviours are in the infra implementation.
 
 ### B.3 Relation to `infra/agentmemory`
+
 BL keeps it as the file layer (§1 diagram, §4.2). **Restore `daemon/internal/infra/agentmemory/`
 verbatim from `c40b4650^`**: `agentmemory.go` (Entry, Write, Hit, TrashEntry, the Service interface
 with Root/ReadIndex/ParseDocument/List/Read/Search/Write/Delete/ListTrash/ReadTrash/Restore/Clear/
@@ -249,9 +266,10 @@ trash,snapshot}.go` plus `service_test.go`. `modules/memory` is its only caller.
 `modules/memory/internal/data` would also be valid, but it contradicts BL.
 
 ### B.4 Memory TurnSource
-| session | output |
-| --- | --- |
-| `agent_id` empty | empty part |
+
+| session           | output                                                                                                                                                                                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent_id` empty  | empty part                                                                                                                                                                                                                                                                                                                                          |
 | `router` / preset | `Launch.Instructions` = memory instructions (old `context.go` text, with the root path and the frozen index); `Launch.Tools = [{Name:"batonai_memory", Args:["mcp","memory"], Tools: mcp__batonai_memory__memory_{list,read,search,write,delete}}]`; `Context` = reminder; `AfterCommit` = on the first turn, freeze the snapshot, then save `told` |
 - `FirstTurn`: build the index from the current entries and send no reminder. Freeze it after commit.
 - Later turns: read the frozen snapshot, diff `told` against the current entries to build the
@@ -263,6 +281,7 @@ trash,snapshot}.go` plus `service_test.go`. `modules/memory` is its only caller.
   ours. Do not set `Launch.DisableNativeMemory` (it is not in `LaunchPart` anyway).
 
 ### B.5 Memory tool and authentication
+
 - The `batonai mcp memory` stdio subcommand (old `modules/agent/mcp.go` + `service/memorymcp`) reads
   `BATONAI_ENDPOINT`, `BATONAI_CERT_SHA256`, `BATONAI_SESSION`, `BATONAI_TOKEN` (renamed from
   `BATONAI_AGENT_SESSION`) and calls `MemoryToolService` over the pinned TLS endpoint.
@@ -275,6 +294,7 @@ trash,snapshot}.go` plus `service_test.go`. `modules/memory` is its only caller.
 - The UI path (`AgentMemoryService`) takes `agent_id` and checks that it exists (`206001`).
 
 ### B.6 Cleanup before session delete
+
 Register `BeforeDelete` on agentconversation. Inside the delete tx, read nothing else and write
 nothing. Register `AfterCommit(DeleteSnapshot(agentID, sessionID))`, which removes
 `data/agents/<agentID>/sessions/<sessionID>/`. Log a warning on failure. This needs the session's
@@ -282,6 +302,7 @@ nothing. Register `AfterCommit(DeleteSnapshot(agentID, sessionID))`, which remov
 are never removed except by the §12.4 wipe.
 
 ### B.7 Contract and proto
+
 Contract, rebuilt in `modules/memory/contract` from `c40b4650^:modules/agent/contract/memory.go`:
 `MemoryEntry`/`MemoryHit`/`TrashEntry` (aliases of agentmemory), `MemoryIndex{Index, Root}`,
 `MemoryWrite`, `MemoryAccess{AgentID, SessionID, Token, Tool}`, `FormatMemoryIndex`, and
@@ -297,6 +318,7 @@ retired, BL §11 item 4). **Delete the dreaming `memory.proto`** (MemoryService 
 `MemoryToolService.MarkMemory`). Both services keep the names BL lists.
 
 ### B.8 Status codes: BL §11 item 7. Recommendation: use segment `216`, not `206`
+
 Two options. (A) Reuse the `206` codes: add `modules/memory/contract` to `206` in
 `prefixes.json` and re-declare `206012–206017` and `206020` with the same reasons. (B) Keep `216`,
 which is already registered to `modules/memory/contract` at HEAD.
@@ -318,6 +340,7 @@ frontmatter or body), `216011 memory_caller_invalid` (bad token or session gone;
 confirmation (AGENTS.md vocabulary rule). Run `make gen-codes`.
 
 ### B.9 Needs from step-2 agentconversation
+
 - `RegisterTurnSource`, with `TurnInput{Session.ID, Session.AgentID, FirstTurn, Compact}` and
   `TurnPart.AfterCommit` (run after the turn's tx commits; must not run when the tx rolls back).
 - `LaunchTool` fill-in of the four env vars (finding 8).
@@ -329,29 +352,32 @@ confirmation (AGENTS.md vocabulary rule). Run `make gen-codes`.
 - No event subscription is needed in phase 1, although BL §3 mentions "订阅事件" for memory.
 
 ### B.10 Old → new file map
+
 From `c40b4650^` (port):
-| old | new |
-| --- | --- |
-| `infra/agentmemory/**` (+test) | `infra/agentmemory/**` verbatim |
-| `modules/agent/contract/memory.go` | `modules/memory/contract/memory.go` (B.7; errors per B.8) |
-| `modules/agent/internal/biz/memory/{memory,document,context}.go` (+`memory_test`, `context_test`) | `modules/memory/internal/biz/memory/` (access rules, document edit, index/snapshot/reminder) |
-| `modules/agent/internal/data/memory/store.go` | `modules/memory/internal/data/` (adapter over `infra/agentmemory`) |
-| new | `modules/memory/internal/data/downstream/{conversation_acl,agent_acl}.go` (VerifyToken; GetAgent) |
-| `modules/agent/internal/service/{memory_service,memory_tool_service,memory_view}.go` | `modules/memory/internal/service/` |
-| `modules/agent/internal/service/memorymcp/{tools,transport}.go`, `modules/agent/mcp.go` | `modules/memory/internal/service/memorymcp/`, `modules/memory/mcp.go` (env renamed) |
-| `proto/.../agent_memory.proto` | restore (B.7) |
-| `daemon/cmd/daemon/agent_memory_document_test.go` (deleted in c40b4650) | restore and rewrite |
-From 787a1bb6 `modules/memory/` (drop; only `module.go` serves as a template for wiring):
-`biz/dreaming/*` (+test), `biz/store/{manager,prompt,repo_id}.go` (+test), `data/fsstore/{fsstore,
-gitremote}.go` (+test), `data/runtime/{runtime,usage}.go`, `service/memory_service.go`,
-`service/memory_tool_service.go` (memory_mark), `service/memorymcp/*`, `mcp.go`, `contract/*`
-(replace), and `daemon/cmd/daemon/memory_module_test.go` (dreaming RPCs; replace it with tests for
-the restored services). Dropped concepts: owner kinds `user`/`repository`, `notes/`, `marks/`,
-`memory_mark`, daily dreaming and its settings and runs, redaction, git remote IDs, exported
-transcripts, and the `WritableDirs` mounting of memory. Leave `infra/scheduler` and the dreaming
-`Launch` fields untouched (finding 5).
+
+| old                                                                                                | new                                                                                               |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `infra/agentmemory/**` (+test)                                                                     | `infra/agentmemory/**` verbatim                                                                   |
+| `modules/agent/contract/memory.go`                                                                 | `modules/memory/contract/memory.go` (B.7; errors per B.8)                                         |
+| `modules/agent/internal/biz/memory/{memory,document,context}.go` (+`memory_test`, `context_test`)  | `modules/memory/internal/biz/memory/` (access rules, document edit, index/snapshot/reminder)      |
+| `modules/agent/internal/data/memory/store.go`                                                      | `modules/memory/internal/data/` (adapter over `infra/agentmemory`)                                |
+| new                                                                                                | `modules/memory/internal/data/downstream/{conversation_acl,agent_acl}.go` (VerifyToken; GetAgent) |
+| `modules/agent/internal/service/{memory_service,memory_tool_service,memory_view}.go`               | `modules/memory/internal/service/`                                                                |
+| `modules/agent/internal/service/memorymcp/{tools,transport}.go`, `modules/agent/mcp.go`            | `modules/memory/internal/service/memorymcp/`, `modules/memory/mcp.go` (env renamed)               |
+| `proto/.../agent_memory.proto`                                                                     | restore (B.7)                                                                                     |
+| `daemon/cmd/daemon/agent_memory_document_test.go` (deleted in c40b4650)                            | restore and rewrite                                                                               |
+| From 787a1bb6 `modules/memory/` (drop; only `module.go` serves as a template for wiring):          |
+| `biz/dreaming/*` (+test), `biz/store/{manager,prompt,repo_id}.go` (+test), `data/fsstore/{fsstore, |
+| gitremote}.go`(+test),`data/runtime/{runtime,usage}.go`, `service/memory_service.go`,              |
+| `service/memory_tool_service.go` (memory_mark), `service/memorymcp/*`, `mcp.go`, `contract/*`      |
+| (replace), and `daemon/cmd/daemon/memory_module_test.go` (dreaming RPCs; replace it with tests for |
+| the restored services). Dropped concepts: owner kinds `user`/`repository`, `notes/`, `marks/`,     |
+| `memory_mark`, daily dreaming and its settings and runs, redaction, git remote IDs, exported       |
+| transcripts, and the `WritableDirs` mounting of memory. Leave `infra/scheduler` and the dreaming   |
+| `Launch` fields untouched (finding 5).                                                             |
 
 ### B.11 Verification (BL §10 step 4)
+
 The main session reads and writes the router's memory through the tool. A second session receives
 the new entry as a reminder on its next turn. Compaction neither adds a reminder nor advances.
 Deleting a session removes its snapshot directory after commit, and its token stops working. A
@@ -359,6 +385,7 @@ generic worker gets no memory part and is rejected by the tool RPCs. Writes on a
 definition return `206002`.
 
 ### B.12 Build order
+
 After step 2 (TurnSource, VerifyToken, BeforeDelete) and step 3 (definition lookup). Independent
 of step 5.
 
@@ -367,6 +394,7 @@ of step 5.
 ## C. `modules/delegation` (step 5)
 
 ### C.1 Responsibility (BL §3, §8; DT)
+
 The call tree: tasks and rounds, automatic report-back and wake-up, question forwarding up the tree,
 grants, cards and summaries, the model delegation tools, the spec used to create child sessions,
 and the per-depth "delegation" TurnSource. There is no `delegation_task` table. A task ID is the
@@ -374,31 +402,34 @@ child session ID (B18), and tree position comes from `session.parent_session_id`
 Depth is derived: no parent → 0; parent == root → 1; otherwise 2.
 
 ### C.2 Tables (BL §12.2; already in baseline, no FK to `session`)
+
 `delegation_round` PK `(child_session_id, round)`: one row per round that delegation tracks.
-| column | meaning |
-| --- | --- |
-| `round` | from 1; `woken` rows continue numbering after the task's current maximum. Card `rounds` and "第 N 条" count `assigned` only |
-| `origin` | `assigned` (a message from the parent) or `woken` (a depth-1 turn opened by a wake from its own child, P17) |
-| `submission_id` | the queue record that opened the round (for `woken`: the wake submission) |
-| `turn_id` | the turn being tracked; NULL until it starts; after a continuation it is the continuation's turn |
-| `cancelled` | the parent stopped it with `cancel` (reason `202016`). Every other status is derived from the submission and turn |
-| `continue_submission_id` | the automatic "上一轮被重启打断，请继续" after a restart; non-NULL means it already continued (only `assigned` continues) |
-| `wake_submission_id` | the parent wake that carries this round's result (merge target) |
-| `reported` | the wake reached the parent: dispatched immediately, or its `message.created` seen in the parent |
-Indexes: `delegation_round_unreported` (startup reconciliation), `delegation_round_wake`.
+
+| column                                                                                    | meaning                                                                                                                     |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `round`                                                                                   | from 1; `woken` rows continue numbering after the task's current maximum. Card `rounds` and "第 N 条" count `assigned` only |
+| `origin`                                                                                  | `assigned` (a message from the parent) or `woken` (a depth-1 turn opened by a wake from its own child, P17)                 |
+| `submission_id`                                                                           | the queue record that opened the round (for `woken`: the wake submission)                                                   |
+| `turn_id`                                                                                 | the turn being tracked; NULL until it starts; after a continuation it is the continuation's turn                            |
+| `cancelled`                                                                               | the parent stopped it with `cancel` (reason `202016`). Every other status is derived from the submission and turn           |
+| `continue_submission_id`                                                                  | the automatic "上一轮被重启打断，请继续" after a restart; non-NULL means it already continued (only `assigned` continues)   |
+| `wake_submission_id`                                                                      | the parent wake that carries this round's result (merge target)                                                             |
+| `reported`                                                                                | the wake reached the parent: dispatched immediately, or its `message.created` seen in the parent                            |
+| Indexes: `delegation_round_unreported` (startup reconciliation), `delegation_round_wake`. |
 
 `delegation_question` PK `(child_session_id, interaction_id)`:
-| column | meaning |
-| --- | --- |
-| `route` | `parent` or `user` |
-| `holder_session_id` | when `route='parent'`, the ancestor currently holding the question (T5); NULL for `user` |
-| `submission_id`, `parent_turn_id` | the question message sent to the holder, and the turn it opened (used for the `no_answer` fallback) |
-| `note` | handover notes, appended at each hop |
-| `answered_by` | `parent` / `user` / NULL |
-`reason` was dropped (B20). The reason for sending a question to the user (`secret`, `parent_busy`,
-`queue_paused`, `archived`, `handed_over`, `no_answer`) goes only to the log and the question
-message, not to the card.
-Index `delegation_question_holder` (open questions per holder).
+
+| column                                                                                              | meaning                                                                                             |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `route`                                                                                             | `parent` or `user`                                                                                  |
+| `holder_session_id`                                                                                 | when `route='parent'`, the ancestor currently holding the question (T5); NULL for `user`            |
+| `submission_id`, `parent_turn_id`                                                                   | the question message sent to the holder, and the turn it opened (used for the `no_answer` fallback) |
+| `note`                                                                                              | handover notes, appended at each hop                                                                |
+| `answered_by`                                                                                       | `parent` / `user` / NULL                                                                            |
+| `reason` was dropped (B20). The reason for sending a question to the user (`secret`, `parent_busy`, |
+| `queue_paused`, `archived`, `handed_over`, `no_answer`) goes only to the log and the question       |
+| message, not to the card.                                                                           |
+| Index `delegation_question_holder` (open questions per holder).                                     |
 
 `delegation_grant` PK `(root_session_id, action, pattern)`: "allow this class for every sub-task" for
 the whole tree (T6). `action ∈ {command, file_change, tool}`; `pattern` is the program plus
@@ -409,6 +440,7 @@ Delete: in `BeforeDelete(child)` remove the round, question and grant_use rows f
 the deleted session is a root, remove its `delegation_grant` rows.
 
 ### C.3 Plan: one level first, then the second (DT §10 sub-steps; BL §10 step 5)
+
 1. **One level** (rebuild 方案二 on the new contracts): `targets` (+ reasoning efforts, recent
    directories), `create` (T7: an `agent` target with `model`/`reasoning_effort` → `invalid_argument`;
    a `provider` target validates effort against the model catalog outside the tx; optional `cwd`,
@@ -445,6 +477,7 @@ the deleted session is a root, remove its `delegation_grant` rows.
    `BeforeDelete` → `DeleteChild` → `BeforeDelete` again.
 
 ### C.4 Wake-up and report contents (DT §5.3; old `wake.go`)
+
 Notifications are processed post-commit through `asyncjobqueue`, keyed by the **parent** session ID
 (not the root). A wake reads the recipient's `State`: if its root is archived, do nothing. Collect
 the unreported, finished rounds of the recipient's direct children (from `ChildSessions`) that are
@@ -458,17 +491,19 @@ a restart or an abnormal turn end, delegation resumes the paused queues of child
 (BL §7.4), because no user will click "continue" there.
 
 ### C.5 Delegation TurnSource (DT §4.2, §8)
-| depth | `Launch.Tools` | `Launch.Instructions` | `Context` |
-| --- | --- | --- | --- |
-| 0 (router) | `{Name:"batonai_delegation", Args:[mcp delegation], Tools: 6 names}` | router text (DT §8) | targets the user @-mentioned in this submission (old `MentionsContext` over the submission item's `mentions`) |
-| 1 | same | depth-1 text | same |
-| 2 | none | depth-2 text | empty |
-Depth is computed only from `TurnInput.Session` (no reads of delegation's tables). Generic and preset
-workers are treated alike. The prompt texts are internal (they replace the contract constants
-`MainInstructions`/`WorkerInstructions`) and are tuned during implementation. The tool list only
-marks the tools as needing no confirmation; authorization is the server-side check in DT §4.1.
+
+| depth                                                                                                 | `Launch.Tools`                                                       | `Launch.Instructions` | `Context`                                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 0 (router)                                                                                            | `{Name:"batonai_delegation", Args:[mcp delegation], Tools: 6 names}` | router text (DT §8)   | targets the user @-mentioned in this submission (old `MentionsContext` over the submission item's `mentions`) |
+| 1                                                                                                     | same                                                                 | depth-1 text          | same                                                                                                          |
+| 2                                                                                                     | none                                                                 | depth-2 text          | empty                                                                                                         |
+| Depth is computed only from `TurnInput.Session` (no reads of delegation's tables). Generic and preset |
+| workers are treated alike. The prompt texts are internal (they replace the contract constants         |
+| `MainInstructions`/`WorkerInstructions`) and are tuned during implementation. The tool list only      |
+| marks the tools as needing no confirmation; authorization is the server-side check in DT §4.1.        |
 
 ### C.6 MCP tool surface (`batonai_delegation`, prefix `delegation_`)
+
 `targets`: depths 0 and 1. Returns active presets (ID, name, description; `router` excluded),
 installed providers with models and their efforts and defaults, and recently used directories
 (child-session cwds, deduplicated; the count is decided during implementation).
@@ -484,6 +519,7 @@ and an `after` cursor.
 All tools require a valid token and the caller in a running turn (`214003` otherwise).
 
 ### C.7 Contract (BL §12.5; base `787a1bb6:contract/delegation.go`)
+
 Keep: errors `214001–214005`; `Topic="delegation"`, `EventTaskUpdated="delegation_task.updated"`,
 `ServerName="batonai_delegation"`; statuses `queued, running, waiting_approval, waiting_answer,
 waiting_parent, completed, failed, interrupted, cancelled`; `TargetProvider`/`TargetAgent`;
@@ -510,6 +546,7 @@ AnswerQuestion, AnswerApproval, ListGrantUses). Add `CreateDelegationRequest.cwd
 simplify `DelegationOwner`.
 
 ### C.8 Status codes (`214`)
+
 Keep `214001 delegation_task_not_found`, `214002 delegation_caller_invalid`,
 `214003 delegation_no_running_turn`, `214004 delegation_target_unavailable`,
 `214005 delegation_interaction_closed`. No new codes (T8): bad parameters use `100002`. The messages
@@ -519,6 +556,7 @@ the conversation module's turn-not-found and step-not-found codes (the old `2150
 re-homed by step 2). Cancel uses agentrun's `202016`. The restart hold reason is `202014`.
 
 ### C.9 Needs from step-2 agentconversation (concrete calls)
+
 - `CreateChild(ctx, ChildInput{SessionID (delegation-generated), ParentSessionID, RootSessionID,
   AgentID, Provider, Model, ReasoningEffort, ServiceTier, PermissionMode, Cwd, Title, ParentItemID?})`
   joins delegation's tx. The parent may be a depth-1 child with a running turn (B3). The conversation
@@ -549,12 +587,13 @@ re-homed by step 2). Cancel uses agentrun's `202016`. The restart hold reason is
   so the source can read `mentions`).
 - (proposed) `RecentChildCwds(ctx, limit)` for `targets`, or a generic
   "children ordered by created_at" list. Old code had no equivalent; decide in step 2.
-From **agent**: `ListAgents(false)` (minus `router`) and `GetAgent(id)` (provider, model, effort,
-service_tier, name, description, avatar, archived). From **provider**: `ListProviders` and
-`ListModels(provider)` (efforts) for `targets` and the T7 check. No dependency on `agentrun`,
-`sessioncontext` or `memory`.
+  From **agent**: `ListAgents(false)` (minus `router`) and `GetAgent(id)` (provider, model, effort,
+  service_tier, name, description, avatar, archived). From **provider**: `ListProviders` and
+  `ListModels(provider)` (efforts) for `targets` and the T7 check. No dependency on `agentrun`,
+  `sessioncontext` or `memory`.
 
 ### C.10 Internal packages (BL §8)
+
 `biz/tree` (depth, root, eligibility, owned) ← `biz/task` (round state: assigned, woken, cancel,
 results unreported while cancelled) ← `biz/report` (whom to wake, content, merge, HoldReason only at
 depth 0); `biz/question` and `biz/grant` depend only on `tree`; `biz/delegation` orchestrates
@@ -562,26 +601,28 @@ depth 0); `biz/question` and `biz/grant` depend only on `tree`; `biz/delegation`
 conversation ACL with no owner-kind branches.
 
 ### C.11 Old → new file map (787a1bb6 `daemon/internal/modules/delegation/`)
-| old | action |
-| --- | --- |
-| `contract/delegation.go`, `.md` | port and rewrite (C.7) |
-| `biz/task/caller.go` | rewrite → `biz/tree` (VerifyToken plus depth instead of `rt.Kind=="main"`) |
-| `biz/task/task.go` | rewrite: Record and Round types without `delegation_task`; Create/Send → `biz/delegation`; ports reshaped to C.9 |
-| `biz/task/events.go` | port → `biz/delegation` (observe, recover, continue) + `biz/task` (derived status); add `woken` binding |
-| `biz/task/wake.go` | port → `biz/report` (wake, reports, writeReport, writeOutstanding, deliverWake, restarted); Cancel and BeforeDelete → orchestration with Withdraw and the cascade |
-| `biz/task/questions.go` | port → `biz/question` with holder, handover chain, compare-before-write |
-| `biz/task/grants.go` | port → `biz/grant` (keep `ApprovalClass`; scope = root; `applySiblingGrants` over the tree) |
-| `biz/task/read.go` | port: GetTasks/state (+depth, root, running_children), ListSummaries per root, Read, ListGrantUses |
-| `biz/task/errors.go`, `*_test.go` | port and extend for DT §10 |
-| `data/downstream/owners.go` | rewrite: one conversation ACL + agent ACL + provider ACL (no `Owner.Kind` switch) |
-| `data/downstream/{publisher,errors}.go` | port |
-| `data/persistence/*` (`queries.sql` + sqlc) | rewrite for the four new tables; no `delegation_task`; add queries by root and for unreported rounds |
-| `service/{delegation_service,delegation_tool_service,mapping,errors}.go`, `samples_test.go` | port; map the new fields |
-| `service/delegationmcp/*` (+test), `mcp.go` | port; add `cwd` to the create schema; one shared token env |
-| `module.go` | rewrite: Deps = Store, Clock, IDs, Conversations, Agents, Providers, Jobs, Stream, Logger (no Runtime, no Credentials); register ObserveEvents, BeforeDelete, TurnSource; lifecycle unit `Recover` after the conversation module's own recovery (BL §7.7) |
-| `cmd/daemon/delegation_{test,question_test,fixture_test}.go` | rewrite and enable |
+
+| old                                                                                         | action                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contract/delegation.go`, `.md`                                                             | port and rewrite (C.7)                                                                                                                                                                                                                                    |
+| `biz/task/caller.go`                                                                        | rewrite → `biz/tree` (VerifyToken plus depth instead of `rt.Kind=="main"`)                                                                                                                                                                                |
+| `biz/task/task.go`                                                                          | rewrite: Record and Round types without `delegation_task`; Create/Send → `biz/delegation`; ports reshaped to C.9                                                                                                                                          |
+| `biz/task/events.go`                                                                        | port → `biz/delegation` (observe, recover, continue) + `biz/task` (derived status); add `woken` binding                                                                                                                                                   |
+| `biz/task/wake.go`                                                                          | port → `biz/report` (wake, reports, writeReport, writeOutstanding, deliverWake, restarted); Cancel and BeforeDelete → orchestration with Withdraw and the cascade                                                                                         |
+| `biz/task/questions.go`                                                                     | port → `biz/question` with holder, handover chain, compare-before-write                                                                                                                                                                                   |
+| `biz/task/grants.go`                                                                        | port → `biz/grant` (keep `ApprovalClass`; scope = root; `applySiblingGrants` over the tree)                                                                                                                                                               |
+| `biz/task/read.go`                                                                          | port: GetTasks/state (+depth, root, running_children), ListSummaries per root, Read, ListGrantUses                                                                                                                                                        |
+| `biz/task/errors.go`, `*_test.go`                                                           | port and extend for DT §10                                                                                                                                                                                                                                |
+| `data/downstream/owners.go`                                                                 | rewrite: one conversation ACL + agent ACL + provider ACL (no `Owner.Kind` switch)                                                                                                                                                                         |
+| `data/downstream/{publisher,errors}.go`                                                     | port                                                                                                                                                                                                                                                      |
+| `data/persistence/*` (`queries.sql` + sqlc)                                                 | rewrite for the four new tables; no `delegation_task`; add queries by root and for unreported rounds                                                                                                                                                      |
+| `service/{delegation_service,delegation_tool_service,mapping,errors}.go`, `samples_test.go` | port; map the new fields                                                                                                                                                                                                                                  |
+| `service/delegationmcp/*` (+test), `mcp.go`                                                 | port; add `cwd` to the create schema; one shared token env                                                                                                                                                                                                |
+| `module.go`                                                                                 | rewrite: Deps = Store, Clock, IDs, Conversations, Agents, Providers, Jobs, Stream, Logger (no Runtime, no Credentials); register ObserveEvents, BeforeDelete, TurnSource; lifecycle unit `Recover` after the conversation module's own recovery (BL §7.7) |
+| `cmd/daemon/delegation_{test,question_test,fixture_test}.go`                                | rewrite and enable                                                                                                                                                                                                                                        |
 
 ### C.12 Verification (DT §10)
+
 1. Unit tests for parameter validation. In a `batonctl` instance, the router delegates to a generic
    worker with model and effort, and a preset agent with a model parameter errors.
 2. Unit tests for depth. In the instance, depth 1 can delegate; depth 2 cannot (the tool is absent,
@@ -594,12 +635,13 @@ conversation ACL with no owner-kind branches.
    over to the user, the user answers, depth 2 continues.
 5. Unit tests. In the instance, deleting the top-level session empties all three levels and the
    delegation tables.
-Also re-run the old 方案二 cases (`TestDevBuildDelegationWakesParentWithResult`,
-`ParentStopLeavesChildRunningAndWakePaused`, `ContinuationMergesWake`,
-`ModelCancellationDoesNotWake`, `ArchivedAgentChildCanAnswerAndDelete`,
-`AnswersOriginalChildQuestion`).
+   Also re-run the old 方案二 cases (`TestDevBuildDelegationWakesParentWithResult`,
+   `ParentStopLeavesChildRunningAndWakePaused`, `ContinuationMergesWake`,
+   `ModelCancellationDoesNotWake`, `ArchivedAgentChildCanAnswerAndDelete`,
+   `AnswersOriginalChildQuestion`).
 
 ### C.13 Build order
+
 After step 2 (all of C.9, including depth-2 `CreateChild`, `State`, `ChildSessions`) and step 3
 (definitions). Inside step 5, follow DT §10 sub-steps 1 → 5; sub-steps 2–5 could land as separate PRs
 into the integration branch. It does not need step 4.
@@ -607,6 +649,7 @@ into the integration branch. It does not need step 4.
 ---
 
 ## D. Questions to settle before or during these steps
+
 1. Confirm that step 4 ports the pre-dreaming memory from `c40b4650^` and deletes 787's dreaming
    `modules/memory` and `memory.proto` (finding 1).
 2. Memory codes: confirm segment `216` and the new reason words (B.8).

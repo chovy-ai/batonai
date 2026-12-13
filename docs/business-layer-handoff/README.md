@@ -15,15 +15,15 @@
 
 ## 2. 进度
 
-| 步 | 内容 | 状态 | 分支 / PR |
-| -- | ---- | ---- | --------- |
-| 1 | 新基线迁移 `0100`、删除旧业务模块和 im/issue、agentrun 收缩为只调度 provider | 完成，PR 待合并 | `codex/bl-step1-foundation`，PR #123 |
-| 2 | `modules/agentconversation`（12 张表） | 阶段 1–3 完成，阶段 4 未做 | `codex/bl-step2-conversation`（三个 WIP 提交，未开 PR） |
-| 3 | `modules/agent`（定义、技能、router、创建钩子、定义 TurnSource） | 未开始 | — |
-| 4 | `modules/memory`（dreaming 之前的行为） | 未开始 | — |
-| 5 | `modules/delegation` | 未开始 | — |
-| 6 | 前端 | 未开始 | — |
-| 7 | 切换：合回 `main`，按设计 §12.4 清库 | 未开始 | — |
+| 步  | 内容                                                                         | 状态                                        | 分支 / PR                            |
+| --- | ---------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------ |
+| 1   | 新基线迁移 `0100`、删除旧业务模块和 im/issue、agentrun 收缩为只调度 provider | 完成，PR 待合并                             | `codex/bl-step1-foundation`，PR #123 |
+| 2   | `modules/agentconversation`（12 张表）                                       | 完成，阶段 1–4 全部通过并已用 batonctl 验证 | `codex/bl-step2-conversation`        |
+| 3   | `modules/agent`（定义、技能、router、创建钩子、定义 TurnSource）             | 未开始                                      | —                                    |
+| 4   | `modules/memory`（dreaming 之前的行为）                                      | 未开始                                      | —                                    |
+| 5   | `modules/delegation`                                                         | 未开始                                      | —                                    |
+| 6   | 前端                                                                         | 未开始                                      | —                                    |
+| 7   | 切换：合回 `main`，按设计 §12.4 清库                                         | 未开始                                      | —                                    |
 
 依赖顺序：2 → 3 → 4 和 5（可并行）→ 6 → 7。
 
@@ -34,7 +34,7 @@
 - 阶段 1：契约、`queries.sql` + sqlc、纯 biz 包（`session`、`queue`、`interaction`、`turn`、`list`）。
 - 阶段 2：工作单元、提交与派发、事件接收、打断 / steer / 回答。随后做了一次分层重构：编排在 `internal/biz/conversation`，biz 通过 `ports.go`、`repository.go` 里的接口依赖存储和运行时，`internal/data/repository`、`internal/data/runtime` 实现这些接口。
 - 阶段 3：创建、列表与搜索、各类读取、压缩、归档 / 置顶 / 改名、已读、设置、provider 权限、删除、树操作、给其他模块的读取、`VerifyToken`、标题任务、启动恢复（lifecycle Starter）、事件清理（infra scheduler 每日触发）。`module.go` 已有 `agentconversation.New(*Deps) *Module`。
-- 模块内测试全部通过（`go test -race ./internal/modules/agentconversation/...`），`make goarch-check` 和 golangci-lint 无问题。整个 `make check` 要在阶段 4 接线后再跑。
+- 阶段 4：proto 更新与生成（删 `agent_session.proto`）、`internal/service/` Connect 服务与 DTO 映射、更新样例、`cmd/daemon` 接线（Recovery 先于网关与 scheduler 启动，传入真实 credential/httpserver/executable）、TS data-service 与 sandboxes/devtools 适配、改写并启用 `cmd/daemon` 下的 `conversation_*_test.go` 与 `dev_enabled_test.go`（删除 fork/side/workspace/import 测试与旧 `agent_runtime_mock_test.go`）、全部检查通过并用 `batonctl` 完成重启接回原生会话的端到端验证。
 
 ### 第 2 步阶段 4（下一件事）
 

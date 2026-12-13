@@ -1,7 +1,7 @@
-// Package contract defines the agentconversation module: every business session (main and
-// child), its turns, items, messages, interactions, queue and background tasks, the main list,
-// titles, read marks, references and compaction, turn preparation and the hooks other modules
-// register.
+// Package contract owns all business sessions, turns, items, messages, interactions, queues, main list, and turn hooks.
+//
+// It manages both main and child sessions, background tasks, titles, read marks, references,
+// compaction, turn preparation, and the hooks other modules register.
 //
 // The module owns 12 tables and depends on no business module. ConversationService and
 // QueueService back the gateway's Connect methods. Sessions is what delegation and memory use:

@@ -17,10 +17,12 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/repository"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/data/runtime"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/service"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/route"
 )
 
 // Deps lists the capabilities the module is assembled from. Executable is the daemon binary
@@ -50,6 +52,7 @@ type Module struct {
 	Conversations contract.ConversationService
 	Queue         contract.QueueService
 	Sessions      contract.Sessions
+	ConnectRoutes []route.Connect
 	Recovery      lifecycle.Unit
 }
 
@@ -65,8 +68,10 @@ func New(deps *Deps) *Module {
 		Workspace: deps.Paths.DefaultWorkspace, Logger: deps.Logger,
 	})
 	deps.Scheduler.RegisterDaily("agentconversation-event-purge", nil, engine.SchedulePurge)
+	svc := service.NewConversationService(engine)
 	return &Module{
 		Conversations: engine, Queue: engine, Sessions: engine,
-		Recovery: lifecycle.Unit{Name: "agentconversation-recovery", Service: lifecycle.StarterFunc(engine.Recover)},
+		ConnectRoutes: []route.Connect{svc.Route},
+		Recovery:      lifecycle.Unit{Name: "agentconversation-recovery", Service: lifecycle.StarterFunc(engine.Recover)},
 	}
 }

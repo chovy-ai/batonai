@@ -1,7 +1,4 @@
-//go:build legacy && dev
-
-// Disabled in step 1 of the business-layer rewrite (docs/business-layer-design.md §10, B13): the
-// modules it exercises were removed. The step that rebuilds them rewrites it and drops the tag.
+//go:build dev
 
 package main
 
@@ -30,7 +27,7 @@ func TestDevBuildCompactionPersistsOneMaintenanceTurn(t *testing.T) {
 	}
 	client := f.subscribe(t, id)
 	first := f.submit(t, id, `{"text":"previous prompt"}`)
-	_ = f.wait(t, id, client, func(view *biz.Snapshot) bool {
+	before := f.wait(t, id, client, func(view *biz.Snapshot) bool {
 		return view.Conversation.Completion != nil && view.Conversation.Completion.TurnID == first.Turn.ID
 	})
 	turnID, err := f.service.CompactConversation(f.ctx, id, "compact")
@@ -41,8 +38,10 @@ func TestDevBuildCompactionPersistsOneMaintenanceTurn(t *testing.T) {
 		return view.Conversation.Completion != nil && view.Conversation.Completion.TurnID == turnID
 	})
 	if len(finished.Turns.Turns) != 2 || finished.Turns.Turns[1].Turn.Status != agentrun.TurnCompleted ||
-		len(finished.Turns.Turns[1].Messages) != 0 || finished.Conversation.LastMessagePreview != "previous prompt" {
-		t.Fatalf("compact changed authored messages: %+v", finished)
+		len(finished.Turns.Turns[1].Messages) != 0 || len(finished.Turns.Turns[1].Items) != 1 ||
+		finished.Turns.Turns[1].Items[0].Kind != agentrun.ItemCompaction ||
+		!finished.Conversation.LastTurnSentAt.Equal(before.Conversation.LastTurnSentAt) {
+		t.Fatalf("compact changed authored messages or send time: %+v", finished)
 	}
 	again, err := f.service.CompactConversation(f.ctx, id, "compact")
 	if err != nil || again != turnID {

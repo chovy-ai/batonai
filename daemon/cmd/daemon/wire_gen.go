@@ -12,11 +12,14 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
@@ -43,20 +46,24 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		return nil, nil, err
 	}
 	agentrunimplManager := agentrunimpl.NewManager(cfg, adapters, clock, generator, logger)
+	service := asyncjobqueueimpl.New(logger)
+	credentialimplService := credentialimpl.New(paths)
+	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
+	schedulerimplService := schedulerimpl.New(clock, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, logger)
-	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer)
+	module := provideAgentConversationModule(store, clock, generator, agentrunimplManager, adapters, filestoreimplService, hub, service, schedulerimplService, credentialimplService, httpserverimplServer, executable, paths, cfg, logger)
+	v := provideUnits(store, manager, hub, agentrunimplManager, service, credentialimplService, module, httpserverimplServer, schedulerimplService)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
-	service := ticketimpl.New(clock, logger)
-	handler := system.New(service, logger)
+	ticketimplService := ticketimpl.New(clock, logger)
+	handler := system.New(ticketimplService, logger)
 	requester := nativeimpl.New(hub, logger)
-	wsHandler := ws.New(cfg, service, hub, requester, logger, tracer)
-	module := provideProviderModule(agentrunimplManager)
+	wsHandler := ws.New(cfg, ticketimplService, hub, requester, logger, tracer)
+	providerModule := provideProviderModule(agentrunimplManager)
 	githubimplService := githubimpl.New(manager, clock, generator, logger)
 	worktreeimplService := worktreeimpl.New(manager, paths)
 	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
-	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, module, githubModule, fileModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, githubModule, module, fileModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {

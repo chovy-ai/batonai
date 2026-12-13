@@ -116,7 +116,7 @@ func (e *Engine) removed(ctx context.Context, removed []removal) error {
 		for _, native := range gone.natives {
 			if err := e.runDirect(ctx, func(ctx context.Context) error { return e.runtime.Close(ctx, native) }); err != nil {
 				e.logger.ErrorContext(ctx, "close deleted provider session", "session_id", gone.id, "native_session_id", native, "error", err)
-				closed = errors.Join(closed, err)
+				closed = errors.Join(closed, fmt.Errorf("close native session %s: %w: %w", native, contract.FailureCode(err), err))
 			}
 		}
 		e.Forget(gone.id)

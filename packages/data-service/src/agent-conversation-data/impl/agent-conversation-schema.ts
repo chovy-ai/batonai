@@ -42,90 +42,61 @@ export const importStatus = z.enum(['imported', 'skipped', 'failed']);
 const summarySchema = z
   .object({
     [conversationFields.conversationId]: string,
-    [conversationFields.listSeq]: sequence,
+    version: sequence,
     provider: providerSchema,
+    [conversationFields.agentId]: string.optional(),
     title: string,
     cwd: string,
     status: conversationStatus,
     archived: bool,
     pinned: bool.default(false),
-    [conversationFields.projectId]: string.optional(),
     [conversationFields.queueCount]: sequence,
     [conversationFields.pendingInteractionCount]: sequence,
     [conversationFields.backgroundTasks]: sequence.optional(),
     [conversationFields.parentSessionId]: string.optional(),
-    [conversationFields.lastMessagePreview]: string,
     [conversationFields.createdAt]: timestamp,
-    [conversationFields.updatedAt]: timestamp,
     [conversationFields.lastTurnSentAt]: optionalTime,
     completion: z.object({ [conversationFields.turnId]: string, seq: sequence }).optional(),
     [conversationFields.readCompletionSeq]: sequence.default(0),
-    side: z
-      .object({
-        [conversationFields.sourceConversationId]: string,
-        [conversationFields.sourceTurnId]: string.optional(),
-        quote: string.optional(),
-      })
-      .optional(),
-    fork: z
-      .object({
-        [conversationFields.sourceConversationId]: string,
-        [conversationFields.sourceTurnId]: string,
-      })
-      .optional(),
   })
   .transform((value) => ({
     conversationId: value.conversation_id,
-    listSeq: value.list_seq,
+    listSeq: value.version,
     provider: value.provider,
     title: value.title,
     cwd: value.cwd,
     status: value.status,
     archived: value.archived,
     pinned: value.pinned,
-    projectId: value.project_id || undefined,
     queueCount: value.queue_count,
     pendingInteractionCount: value.pending_interaction_count,
     ...(value.background_tasks && { backgroundTasks: value.background_tasks }),
     parentSessionId: value.parent_session_id || undefined,
-    lastMessagePreview: value.last_message_preview,
+    lastMessagePreview: '',
     createdAt: value.created_at,
-    updatedAt: value.updated_at,
+    updatedAt: value.last_turn_sent_at ?? value.created_at,
     lastTurnSentAt: value.last_turn_sent_at,
     completion: value.completion
       ? { turnId: value.completion.turn_id, seq: value.completion.seq }
       : undefined,
     readCompletionSeq: value.read_completion_seq,
-    side: value.side
-      ? {
-          sourceConversationId: value.side.source_conversation_id,
-          sourceTurnId: value.side.source_turn_id || undefined,
-          quote: value.side.quote || undefined,
-        }
-      : undefined,
-    fork: value.fork && {
-      sourceConversationId: value.fork.source_conversation_id,
-      sourceTurnId: value.fork.source_turn_id,
-    },
   }));
 
 export const listPush = z
   .discriminatedUnion('type', [
     z.object({
       type: z.literal('conversation.summaries'),
-      [conversationFields.listSeq]: sequence,
       conversations: z.array(summarySchema),
     }),
     z.object({
       type: z.literal('conversation.deleted'),
-      [conversationFields.listSeq]: sequence,
       [conversationFields.conversationId]: string,
     }),
   ])
   .transform((value) =>
     value.type === 'conversation.summaries'
-      ? { type: value.type, listSeq: value.list_seq, conversations: value.conversations }
-      : { type: value.type, listSeq: value.list_seq, conversationId: value.conversation_id },
+      ? { type: value.type, listSeq: 0, conversations: value.conversations }
+      : { type: value.type, listSeq: 0, conversationId: value.conversation_id },
   );
 
 export const conversationPush = z

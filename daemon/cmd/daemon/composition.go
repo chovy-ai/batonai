@@ -2,24 +2,36 @@ package main
 
 import (
 	"log/slog"
+	"slices"
 
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
 	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
 	infragh "github.com/chovy-ai/batonai/daemon/internal/infra/github"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/scheduler/schedulerimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/worktree"
+	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	convcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
 	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
 	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/lifecycle"
@@ -51,10 +63,59 @@ func provideGitHubModule(
 	})
 }
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, githubMod *modgithub.Module, files *modfile.Module) *server.Routes {
+func provideAgentConversationModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	agents agentrun.Service,
+	adapters agentrunimpl.Adapters,
+	files filestore.Service,
+	hub stream.Hub,
+	jobs asyncjobqueue.Service,
+	sched scheduler.Service,
+	credentials credential.Service,
+	listener httpserver.Server,
+	executable string,
+	paths home.Paths,
+	cfg config.Values,
+	logger *slog.Logger,
+) *modagentconv.Module {
+	providers := make([]convcontract.Provider, 0, len(adapters))
+	for provider := range adapters {
+		providers = append(providers, provider)
+	}
+	slices.Sort(providers)
+	return modagentconv.New(&modagentconv.Deps{
+		Store:           storage,
+		Clock:           clk,
+		IDs:             ids,
+		Agents:          agents,
+		Files:           files,
+		Stream:          hub,
+		Jobs:            jobs,
+		Scheduler:       sched,
+		Credentials:     credentials,
+		Listener:        listener,
+		Executable:      executable,
+		Paths:           paths,
+		Providers:       providers,
+		MaxRunningTurns: cfg.AgentSettings().MaxRunningTurns,
+		Logger:          logger,
+	})
+}
+
+func provideRoutes(
+	system *system.Handler,
+	socket *ws.Handler,
+	providers *modprovider.Module,
+	githubMod *modgithub.Module,
+	conversations *modagentconv.Module,
+	files *modfile.Module,
+) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, githubMod.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
 	return &server.Routes{
@@ -69,7 +130,11 @@ func provideUnits(
 	processes *processimpl.Manager,
 	hub *streamimpl.Hub,
 	agents *agentrunimpl.Manager,
+	jobs *asyncjobqueueimpl.Service,
+	credentials *credentialimpl.Service,
+	conversations *modagentconv.Module,
 	listener *httpserverimpl.Server,
+	sched *schedulerimpl.Service,
 	// new-module:parameters
 ) []lifecycle.Unit {
 	units := []lifecycle.Unit{
@@ -77,9 +142,15 @@ func provideUnits(
 		{Name: "process", Service: processes},
 		{Name: "stream", Service: hub},
 		{Name: "agentrun", Service: agents},
+		{Name: "infra/asyncjobqueue", Service: jobs},
+		{Name: "infra/credential", Service: credentials},
+		conversations.Recovery,
 		// new-module:units
 	}
-	return append(units, lifecycle.Unit{Name: "httpserver", Service: listener})
+	return append(units,
+		lifecycle.Unit{Name: "httpserver", Service: listener},
+		lifecycle.Unit{Name: "infra/scheduler", Service: sched},
+	)
 }
 
 func provideClock() clock.Clock { return clock.System{} }

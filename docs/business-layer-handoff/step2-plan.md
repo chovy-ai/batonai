@@ -233,6 +233,7 @@ Phase 2 is the WIP commit 3a3e39af; the layering refactor below is uncommitted o
 **What phase 3 must know**
 
 - Construction (module.go):
+
   ```go
   repo := repository.New(store)
   engine := conversation.New(&conversation.Deps{
@@ -279,6 +280,7 @@ Phase 2 is the WIP commit 3a3e39af; the layering refactor below is uncommitted o
 Done: the rest of `ConversationService`, `QueueService` and `Sessions` in biz and data, plus `module.go`. `var _ contract.ConversationService/QueueService/Sessions = (*Engine)(nil)` compiles (`internal/biz/conversation/services.go`). Nothing is committed (still on the WIP commit 2258ec1f).
 
 Files (all under `daemon/internal/modules/agentconversation/`):
+
 - biz, new (`internal/biz/conversation/`):
   - `create.go`: CreateConversation with receipt, creation hook, default workspace, first message.
   - `listing.go`: ListConversations and SearchConversations.
@@ -323,6 +325,7 @@ Files (all under `daemon/internal/modules/agentconversation/`):
   - `reads_test.go`: snapshot, turn paging, navigation, resources paging, ReadChange, ReadUsage scope/limit fallback/unavailable, StopBackgroundTasks orphan cancel.
 
 Deviations and why:
+
 - **Purge trigger.** module.go calls `scheduler.Service.RegisterDaily("agentconversation-event-purge", nil, engine.SchedulePurge)`. SchedulePurge only enqueues on asyncjobqueue key `event-purge`. biz starts no goroutine; infra/scheduler owns the timer. The purge deletes `created_at < now-24h`, except the event whose seq equals `session.completion_seq`.
 - **Recovery** is `lifecycle.StarterFunc(engine.Recover)`.
   - Each session gets its own transaction; failures are logged and joined.
@@ -344,11 +347,13 @@ Deviations and why:
   - SaveProviderPermission rejects an unregistered provider or invalid mode with 100002. It applies to the given session only when it is idle, of the same provider, with no priority target and its root is not archived (201002); otherwise 100002.
 
 Open issues:
+
 - **Recovery ordering.** Recovery relies on running before any provider work. If the composition root starts the HTTP/WS gateway before it, a client submit could race recovery. Phase 4 must order the units.
 - **Purge schedule.** The scheduler runs the purge once at startup (catch-up) and then daily at 03:00 local (hour nil). The catch-up may enqueue while Recovery is still running. Both go through `e.tx`, so this is safe, but the order is not guaranteed.
 - **Exported engine methods.** `Engine.GenerateTitle`, `PurgeEvents`, `SchedulePurge` and `Recover` are exported but are not part of the contracts. They are used only by module.go and tests.
 
 What phase 4 must know:
+
 - **Constructor:** `agentconversation.New(deps *agentconversation.Deps) *agentconversation.Module`, with no IO in the constructor.
   - `Deps{Store store.Store, Clock, IDs idgen.Generator, Agents agentrun.Service, Files filestore.Service, Stream stream.Hub, Jobs asyncjobqueue.Service, Scheduler scheduler.Service, Credentials credential.Service, Listener httpserver.Server, Executable string, Paths home.Paths, Providers []contract.Provider, MaxRunningTurns int, Logger *slog.Logger}`.
   - `Module{Conversations contract.ConversationService, Queue contract.QueueService, Sessions contract.Sessions, Recovery lifecycle.Unit}`; all three services are the same `*conversation.Engine`.
@@ -365,6 +370,54 @@ What phase 4 must know:
 - **Not done:** proto, the Connect service layer (DTO mapping, `reply`/`errmap` codes) and the cmd/daemon wiring (wire_gen). Delegation, agent and memory must register `RegisterCreation`, `RegisterTurnSource`, `BeforeDelete` and `ObserveEvents` at composition time, before Recovery starts.
 
 Verification (all passed):
+
 - `cd daemon && go build ./... && go vet ./internal/modules/agentconversation/... && go test -race -count=1 ./internal/modules/agentconversation/...`
 - `make fmt`, `make sqlc-check`, `make goarch-check`
 - `cd daemon && ../.tools/bin/golangci-lint run --enable gochecknoglobals ./...` → 0 issues; the same with `--build-tags dev` → 0 issues.
+
+### Phase 4
+
+Done: proto update + regeneration, Connect service + DTO mapping, protocol samples, `cmd/daemon` wiring, TS data-service adaptation, `sandboxes`/`devtools` proto callers, legacy `conversation_*_test.go` + `dev_enabled_test.go` rewrite and re-enable, full checks, and `batonctl` E2E verification.
+
+**Files created / updated:**
+
+- Proto & generated code:
+  - `proto/batonai/daemon/v1/agent_conversation.proto`: updated per brief §6 (`ListConversations` segmented cursor + `provider_permissions`, added `SearchConversations`, `CreateConversation` drops `cwd` and adds optional `item` + `submission`/`queue`/`turn`, `ReadChange` uses `item_id`, `ConversationResource` adds `item_id`, `ListEvents` adds `expired`, `Conversation` replaces `list_seq` with `version` and adds `agent_id` while dropping `last_message_preview`/`updated_at`/`side`/`fork`/`project_id`, `TurnContent` replaces `events` with `repeated string items`, `Message` drops `role` and adds `seq`, `ConversationEvent` drops `turn_seq`/`final`/`first_at`, `Submission` drops `message_id`; removed the 10 dropped RPCs and their messages, reserving removed field numbers and names; kept `Interaction`, `Reason`, `PathRef` compatible for `delegation.proto`).
+  - Deleted `proto/batonai/daemon/v1/agent_session.proto`, its generated Go/TS files, and the `./daemon/v1/agent-session` export in `packages/proto/package.json`.
+  - Regenerated Go (`shared/gen/...`) and TS (`packages/proto/src/...`) with `pnpm gen:proto`.
+- Service layer & samples (`daemon/internal/modules/agentconversation/`):
+  - `internal/service/conversation_service.go`, `mapping.go`, `samples_test.go`: Connect service (`AgentConversationServiceHandler`) using `reply.Of` (`{code, msg, trace_id, data}`) and DTO mapping.
+  - `module.go`: constructs `service.NewConversationService(engine)` and exposes `ConnectRoutes`.
+  - `contract/agentconversation.go`: single-line package summary sentence so `make gen-index` registers `daemon/modules/agentconversation` in `AGENTS.md`.
+  - Updated `samples/agent-conversation/*.json`.
+- Composition root (`daemon/cmd/daemon/`):
+  - `composition.go`, `wire.go`, `wire_gen.go`: wired `agentconversation`, `asyncjobqueue`, `credential`, `scheduler`, real `httpserver` and `executable`, registered providers from `adapters`, and `MaxRunningTurns` from config. Unit order: `store` → `process` → `stream` → `agentrun` → `infra/asyncjobqueue` → `infra/credential` → `agentconversation-recovery` → `httpserver` → `infra/scheduler` (Recovery completes before gateway accepts requests and before scheduler catch-up runs).
+  - `dev_enabled.go`: added `batonai.daemon.v1.AgentConversationService` to dev reflection.
+- Bug fixes found by the re-enabled legacy tests (`internal/biz/conversation/`):
+  - `unit.go`: truncate `u.now` to millisecond precision (`Truncate(time.Millisecond)`) so returned timestamps match SQLite Unix-millisecond reads.
+  - `delete.go`: wrap provider `Close` delivery failures with `contract.FailureCode(err)` so callers receive `agentrun.ErrTransport` instead of internal.
+  - `send.go`: after `runtime.Open` creates a new handle, re-check `snapshot`; if the session was deleted (or turn ended) while `Start` was in flight, immediately close the newly opened handle instead of leaking it.
+- Other Go callers updated for the proto break:
+  - `sandboxes/internal/agent/agentimpl/monitor.go`: dropped removed `AgentSessionService` sync and paginated `ListConversations` by segment (`pinned`, `recent`, `archived`).
+  - `sandboxes/internal/agent/daemonproxy/daemonproxyimpl/proxy.go`: dropped removed procedures from `isTurnCreatingProcedure`.
+  - `devtools/internal/sandboxserver/e2e_test.go`: dropped `Cwd` from `CreateConversationRequest`.
+- TS data-service (`packages/data-service/`):
+  - Adapted mappers, schemas, `AgentConversationDataService` and `agent-conversation-mapper.test.ts` to the updated proto and samples while keeping existing feature interfaces compiling until step 6.
+- Legacy tests (`daemon/cmd/daemon/`):
+  - Deleted `conversation_fork_test.go`, `conversation_side_test.go`, `conversation_workspace_test.go`, and `agent_runtime_mock_test.go` (replaced by `agentruntest.NewMockService`).
+  - Rewrote and re-enabled (dropped `legacy` build tag) `conversation_test.go`, `conversation_baseline_test.go`, `conversation_compact_test.go`, `conversation_permission_test.go`, `conversation_queue_priority_test.go`, `conversation_queue_replace_test.go`, `conversation_receipt_test.go`, `conversation_recovery_test.go`, `conversation_session_test.go`, and `dev_enabled_test.go`.
+  - Updated `testdata/*-pushes.jsonl` golden push baselines.
+
+**Deviations and why:**
+
+- `agent_runtime_mock_test.go` was deleted instead of kept as a duplicate local mock because `agentrunimpl.Runtime` was removed in step 1 and `daemon/internal/infra/agentrun/agentruntest.MockService` is already the canonical generated mock for `agentrun.Service`.
+- `ConversationResource` gained `string item_id = 5` and `Message` gained `int64 seq = 11` so clients have the `item_id` needed for `ReadChange` and the `seq` needed to interleave messages and items within a turn.
+- `TurnContent.items` carries JSON-encoded `contract.SessionItem` (preserving `seq`, `kind`, `status`, `payload`, `updated_at`).
+- `infra/scheduler` is started after `agentconversation-recovery` and `httpserver`, eliminating the startup catch-up race noted in phase 3.
+
+**Verification:**
+
+- `make gen-index`, `make fmt`, `pnpm format` ok (`AGENTS.md` now lists `daemon/modules/agentconversation`).
+- `make check` (`wire-check`, `sqlc-check`, `goarch-check`, `arch-check`, `index-check`, `codes-check`, `golangci-lint` across all modules with and without `-tags dev`, `go test -race` across `shared`, `daemon`, `server`, `sandboxes`, `devtools`, `go test -race -tags dev -run TestDevBuild ./daemon/cmd/daemon`, `make deadcode`): all passed (note: on hosts whose `~/.gitconfig` rewrites `git@github.com:` via `insteadOf`, `worktreeimpl/TestServiceProbeBranchAndRemotes` requires an isolated `HOME`).
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:boundaries`, `pnpm breaking:proto` (server proto clean; daemon proto breaking changes are intentional and listed in the PR): all passed.
+- `batonctl` E2E (`bin/daemon` + `bin/batonctl` with `scripted` provider): created main session with first message, completed turn 1 (`native_ref=scripted:native-1`), restarted daemon on the same home with a different `start.native_ref`, submitted turn 2, verified turn 2 completed on the same resumed `native_session` row without creating a new native session, checked `logs --trace` and `db`, and shut down cleanly.

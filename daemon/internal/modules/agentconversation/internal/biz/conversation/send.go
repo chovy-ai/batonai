@@ -72,20 +72,9 @@ func (e *Engine) deliverTurn(ctx context.Context, sessionID string, job *sendJob
 	if snap.turn.InterruptRequestedAt != 0 {
 		return e.finish(ctx, sessionID, job.turnID, turn.Completion{Status: contract.TurnInterrupted, Failure: contract.ErrTurnInterrupted})
 	}
-	prefs := snap.session.Settings
-	launch := job.launch
-	_, opened, err := e.runtime.Open(ctx, job.nativeID, &contract.ProviderSpec{
-		Provider: snap.native.Provider, Cwd: snap.session.Cwd, Home: snap.native.Home,
-		Launch: &launch, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
-		NativeRef: snap.native.NativeRef,
-	}, e.sink(sessionID, job.nativeID))
-	if err != nil {
-		return fmt.Errorf("open native session: %w", err)
-	}
-	if !opened {
-		if err := e.runtime.SetPermissionMode(ctx, job.nativeID, prefs.PermissionMode); err != nil {
-			return fmt.Errorf("apply permission mode: %w", err)
-		}
+	ok, err = e.openSession(ctx, sessionID, job, &snap)
+	if err != nil || !ok {
+		return err
 	}
 	in, err := e.input(ctx, job, &snap)
 	if err != nil {
@@ -95,6 +84,37 @@ func (e *Engine) deliverTurn(ctx context.Context, sessionID string, job *sendJob
 		return fmt.Errorf("send turn input: %w", err)
 	}
 	return e.afterSend(ctx, sessionID, job.turnID)
+}
+
+func (e *Engine) openSession(ctx context.Context, sessionID string, job *sendJob, snap *running) (bool, error) {
+	prefs := snap.session.Settings
+	launch := job.launch
+	_, opened, err := e.runtime.Open(ctx, job.nativeID, &contract.ProviderSpec{
+		Provider: snap.native.Provider, Cwd: snap.session.Cwd, Home: snap.native.Home,
+		Launch: &launch, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
+		NativeRef: snap.native.NativeRef,
+	}, e.sink(sessionID, job.nativeID))
+	if err != nil {
+		return false, fmt.Errorf("open native session: %w", err)
+	}
+	if !opened {
+		if err := e.runtime.SetPermissionMode(ctx, job.nativeID, prefs.PermissionMode); err != nil {
+			return false, fmt.Errorf("apply permission mode: %w", err)
+		}
+		return true, nil
+	}
+	fresh, ok, err := e.snapshot(ctx, sessionID, job.turnID)
+	if err != nil {
+		return false, err
+	}
+	if !ok {
+		if closeErr := e.runtime.Close(ctx, job.nativeID); closeErr != nil {
+			e.logger.WarnContext(ctx, "close provider session opened after delete", "session_id", sessionID, "native_session_id", job.nativeID, "error", closeErr)
+		}
+		return false, nil
+	}
+	*snap = fresh
+	return true, nil
 }
 
 // input builds the provider input: stored files as attachments, local paths, the settings of the

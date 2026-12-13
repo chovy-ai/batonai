@@ -51,7 +51,7 @@ func (e *Engine) change(ctx context.Context, id string, fn func(*unit) error) er
 		if err != nil {
 			return err
 		}
-		u := &unit{e: e, ctx: ctx, repo: e.repo, row: row, saved: row, now: e.clock.Now().UTC()}
+		u := &unit{e: e, ctx: ctx, repo: e.repo, row: row, saved: row, now: e.clock.Now().UTC().Truncate(time.Millisecond)}
 		if err := fn(u); err != nil {
 			return err
 		}
