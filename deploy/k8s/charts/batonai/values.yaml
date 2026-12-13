@@ -14,7 +14,6 @@ global:
   imagePullPolicy: IfNotPresent
   imagePullSecrets: []
   #  - name: tcr-secret
-
 # Layer 1: nginx layer via Kubernetes Gateway API (F5 NGINX Gateway Fabric).
 gateway:
   enabled: true

@@ -93,6 +93,7 @@ TCR_REGISTRY="${TCR_REGISTRY}" IMAGE_TAG="${IMAGE_TAG}" ./deploy/scripts/deploy-
 ```
 
 脚本会自动：
+
 1. 用 Helm 部署/升级 `batonai`（`Gateway`、`HTTPRoute`、`hertz-gateway`、`core` Headless Service、`NetworkPolicy`）；
 2. 等待 `core` 和 `hertz-gateway` 就绪；
 3. 读取 TKE CLB 分配的公网 IP 并请求 `http://<公网IP>/v1/info` 验证。
@@ -100,7 +101,12 @@ TCR_REGISTRY="${TCR_REGISTRY}" IMAGE_TAG="${IMAGE_TAG}" ./deploy/scripts/deploy-
 预期返回：
 
 ```json
-{"code":0,"msg":"ok","trace_id":"...","data":{"info":{"version":"...","started_at":"..."}}}
+{
+  "code": 0,
+  "msg": "ok",
+  "trace_id": "...",
+  "data": { "info": { "version": "...", "started_at": "..." } }
+}
 ```
 
 排查常用命令：
@@ -118,6 +124,7 @@ kubectl logs -l app.kubernetes.io/component=core -n batonai --tail=50
 拿到已备案域名并把 A 记录指向 CLB 公网 IP 后：
 
 1. 将 TLS 证书（cert-manager 自动签发或腾讯云 SSL 控制台下载）写入 Secret `batonai-tls`：
+
    ```bash
    kubectl create secret tls batonai-tls \
      --namespace batonai \
@@ -125,6 +132,7 @@ kubectl logs -l app.kubernetes.io/component=core -n batonai --tail=50
      --key=privkey.pem
    ```
 2. 在 `deploy/k8s/charts/batonai/values-tke.yaml` 开启 TLS 与域名：
+
    ```yaml
    gateway:
      hostnames:
