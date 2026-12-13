@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package batonai.sandbox.v1;
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/v1;sandboxv1";
+
+// SandboxRegistryService is implemented by the server and called by every sandbox kind.
+// Callers authenticate with `Authorization: Bearer <BATONAI_SANDBOX_TOKEN>`.
+// Draft: to be aligned with the server design before generation (docs/architecture.md 9.11).
+service SandboxRegistryService {
+  // Register is called once after the sandbox process starts, and again after every restart.
+  // It returns the sandbox identity; the server rejects unsupported kinds or protocol versions.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  // ReportStatus reports a status change or an idle change. The latest report wins.
+  rpc ReportStatus(ReportStatusRequest) returns (ReportStatusResponse);
+}
+
+message RegisterRequest {
+  // Sandbox kind, for example "agent".
+  string kind = 1;
+  // Build version of the sandbox program (shared/buildinfo).
+  string version = 2;
+  // Version of the sandbox protocol the program speaks.
+  uint32 protocol = 3;
+}
+
+message RegisterResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RegisterData data = 4;
+}
+
+message RegisterData {
+  string sandbox_id = 1;
+}
+
+message ReportStatusRequest {
+  SandboxStatus status = 1;
+}
+
+message ReportStatusResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReportStatusData data = 4;
+}
+
+message ReportStatusData {}
+
+// SandboxStatus is shared by ReportStatus and SandboxService.GetStatus.
+message SandboxStatus {
+  // starting / running / failed (the process values of the 9.8 glossary).
+  string status = 1;
+  // Whether the sandbox has no work in progress. The kind decides what counts as work.
+  bool idle = 2;
+  // Machine-readable reason when status is failed.
+  string reason = 3;
+}

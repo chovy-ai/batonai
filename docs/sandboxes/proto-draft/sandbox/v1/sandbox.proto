@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package batonai.sandbox.v1;
+
+import "batonai/sandbox/v1/sandbox_registry.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/v1;sandboxv1";
+
+// SandboxService is implemented by every sandbox kind and called by the server through the
+// provider's public URL. A request wakes a sleeping sandbox where the provider supports it.
+// Callers authenticate with `Authorization: Bearer <BATONAI_SANDBOX_CONTROL_KEY>`.
+// Draft: to be aligned with the server design before generation (docs/architecture.md 9.11).
+service SandboxService {
+  // GetStatus returns the current status without changing anything.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+  // Drain stops accepting new work. The sandbox reports idle once in-progress work ends.
+  rpc Drain(DrainRequest) returns (DrainResponse);
+  // Shutdown stops the kind's processes gracefully and then exits the sandbox program.
+  rpc Shutdown(ShutdownRequest) returns (ShutdownResponse);
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetStatusData data = 4;
+}
+
+message GetStatusData {
+  string sandbox_id = 1;
+  string kind = 2;
+  string version = 3;
+  SandboxStatus status = 4;
+}
+
+message DrainRequest {}
+
+message DrainResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DrainData data = 4;
+}
+
+message DrainData {}
+
+message ShutdownRequest {}
+
+message ShutdownResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ShutdownData data = 4;
+}
+
+message ShutdownData {}
