@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 )
 
 // ListHistory lists local provider records without starting a prompt.
@@ -34,12 +34,12 @@ func (m *Manager) ForkHistory(ctx context.Context, provider agentrun.Provider, i
 	return content, nil
 }
 
-func (m *Manager) history(provider agentrun.Provider) (adapter.History, error) {
+func (m *Manager) history(provider agentrun.Provider) (adapterkit.History, error) {
 	implementation, err := m.adapter(provider)
 	if err != nil {
 		return nil, err
 	}
-	reader, ok := implementation.(adapter.History)
+	reader, ok := implementation.(adapterkit.History)
 	if !ok {
 		return nil, fmt.Errorf("provider does not expose native history: %w", agentrun.ErrUnavailable)
 	}

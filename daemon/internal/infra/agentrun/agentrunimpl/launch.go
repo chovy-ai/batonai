@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 )
 
 // ValidateLaunch checks adapter-owned launch arguments and environment variables.
 func (*Sessions) ValidateLaunch(provider agentrun.Provider, launch *agentrun.Launch) error {
-	if err := adapter.ValidateLaunch(provider, launch); err != nil {
+	if err := adapterkit.ValidateLaunch(provider, launch); err != nil {
 		return fmt.Errorf("validate %s launch: %w", provider, err)
 	}
 	return nil
@@ -37,7 +37,7 @@ func (m *Manager) RuntimeSkills(ctx context.Context, provider agentrun.Provider)
 	if err != nil {
 		return nil, err
 	}
-	if catalog, ok := a.(adapter.RuntimeSkillLister); ok {
+	if catalog, ok := a.(adapterkit.RuntimeSkillLister); ok {
 		skills, err := catalog.RuntimeSkills(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("read runtime skills: %w", err)

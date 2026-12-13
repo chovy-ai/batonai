@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
 )
 
@@ -43,7 +43,7 @@ func (s *Sessions) generateSessionTitle(ctx context.Context, manager *Manager, j
 	if err != nil {
 		return err
 	}
-	generator, installed := configured.(adapter.TitleGenerator)
+	generator, installed := configured.(adapterkit.TitleGenerator)
 	if !installed {
 		return nil
 	}

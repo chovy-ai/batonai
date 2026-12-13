@@ -2110,6 +2110,8 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 
 #### 9.3.13 依赖规则和检查
 
+> 2026-12-13 修订：GO-DIR-01 增加两个例外，`infra/providers/<provider>/` 和 `infra/agentrun/adapterkit/`，让每个 provider 成为独立的包（业务层设计 B19）。
+>
 > 2026-11-25 修订：Go 侧架构检查迁移为原生 Go 工具（`devtools/cmd/goarch`），用并发 `go/parser` 一次扫描全仓，替代原 Node 调多次 `go list` + `goscan` 的链路；规则配有原生 Go 单测正反样例。
 
 | 编号         | 规则                                                                                                                                                                                                                                                      |
@@ -2125,7 +2127,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 | GO-MODEL-02  | 行结构和 sqlc 生成代码只能放在本模块 `modules/<模块>/internal/data/persistence/` 或同名 `infra/<能力>impl/persistence/` 下，且仅限同模块 `internal/data` 或同底座 `impl` 引用                                                                             |
 | GO-SQL-OWNER | 每个 `persistence/queries.sql` 只能操作表归属清单中属于本模块/本底座的表，严禁跨模块直接查表                                                                                                                                                              |
 | GO-IMPORT    | `modules/<模块>` 顶层装配包与 `infra/<能力>impl`（及 `server/*impl`）只能被组合根或其自身引用；`daemon`↔`server` 禁互引；顶层 `shared` 仅引自身                                                                                                           |
-| GO-DIR-01    | `daemon/internal/` 下只能有 `modules`、`gateway`、`infra`、`shared` 四区；`modules/<模块>/` 固定由 `contract/`、`module.go`（及可选 `mcp.go`）、`internal/{service,biz,data}` 组成；`infra/<能力>/` 固定由 `<能力>.go`、`<能力>impl/`、`<能力>test/` 组成 |
+| GO-DIR-01    | `daemon/internal/` 下只能有 `modules`、`gateway`、`infra`、`shared` 四区；`modules/<模块>/` 固定由 `contract/`、`module.go`（及可选 `mcp.go`）、`internal/{service,biz,data}` 组成；`infra/<能力>/` 固定由 `<能力>.go`、`<能力>impl/`、`<能力>test/` 组成；例外只有两个：`infra/providers/<provider>/` 是分组目录，每个 provider 一个包，各自实现 `infra/agentrun` 的 adapter 接口、只由组合根登记，包内不再分子目录；`infra/agentrun/adapterkit/` 放这些 provider 共用的工具 |
 | GO-DIR-02    | `*test/`（mock 包）只能被 `*_test.go` 引用                                                                                                                                                                                                                |
 | GO-COMMON    | `common/**` 不能引用同区的普通模块                                                                                                                                                                                                                        |
 | GO-MIGRATE   | 已提交的 `daemon/internal/infra/store/migrations/*.sql` 不可修改或删除（与 `origin/main` 及 `HEAD` 对比 `--no-renames --diff-filter=DMRT`）                                                                                                               |

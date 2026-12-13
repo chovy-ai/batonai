@@ -12,7 +12,7 @@ import (
 	"github.com/goforj/wire"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -22,7 +22,7 @@ import (
 var ProviderSet = wire.NewSet(NewManager, NewSessions, wire.Bind(new(Runtime), new(*Manager)), wire.Bind(new(agentrun.Service), new(*Sessions)))
 
 // Adapters lists the strategies available in this build, keyed by kind.
-type Adapters map[agentrun.Provider]adapter.Adapter
+type Adapters map[agentrun.Provider]adapterkit.Adapter
 
 // Manager implements Runtime. It owns the session table, the global running-turn limit,
 // idle reaping and interrupt escalation; adapters own the provider protocols.
@@ -97,7 +97,7 @@ func (m *Manager) Fork(ctx context.Context, spec *agentrun.ForkSpec, sink agentr
 	}
 	open := spec.Spec // copied so the caller's spec is not changed
 	open.NativeRef = ""
-	return m.open(ctx, &open, &adapter.ForkSource{Ref: spec.SourceRef, TurnRef: spec.SourceTurnRef}, sink)
+	return m.open(ctx, &open, &adapterkit.ForkSource{Ref: spec.SourceRef, TurnRef: spec.SourceTurnRef}, sink)
 }
 
 // Send implements Runtime. It reopens a reaped or exited session from its NativeRef.
@@ -250,7 +250,7 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 	}
 	slices.Sort(kinds)
 	for _, kind := range kinds {
-		if st, ok := m.adapters[kind].(adapter.Stopper); ok {
+		if st, ok := m.adapters[kind].(adapterkit.Stopper); ok {
 			if err := st.Stop(ctx); err != nil {
 				errs = append(errs, fmt.Errorf("stop %s adapter: %w", kind, err))
 			}
@@ -275,7 +275,7 @@ func (m *Manager) sendTurn(ctx context.Context, s *session, in *agentrun.Input) 
 	return nil
 }
 
-func (m *Manager) adapter(kind agentrun.Provider) (adapter.Adapter, error) {
+func (m *Manager) adapter(kind agentrun.Provider) (adapterkit.Adapter, error) {
 	a, ok := m.adapters[kind]
 	if !ok {
 		return nil, fmt.Errorf("select %q adapter: %w", kind, agentrun.ErrUnavailable)
@@ -294,7 +294,7 @@ func (m *Manager) session(id string) (*session, error) {
 }
 
 // busyConn returns the connection of a session that is running a turn.
-func (m *Manager) busyConn(id string) (adapter.Conn, error) {
+func (m *Manager) busyConn(id string) (adapterkit.Conn, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	s, ok := m.sessions[id]

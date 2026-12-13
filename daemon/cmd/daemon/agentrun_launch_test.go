@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/scripted"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/scripted"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -40,7 +40,7 @@ type launchRecorder struct {
 	opens chan agentrun.Spec
 }
 
-func (a launchRecorder) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter.Emit) (adapter.Conn, error) {
+func (a launchRecorder) Open(ctx context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
 	a.opens <- spec.Spec
 	conn, err := a.Adapter.Open(ctx, spec, emit)
 	if err != nil {

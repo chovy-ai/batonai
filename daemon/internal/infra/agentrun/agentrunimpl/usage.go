@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -78,7 +78,7 @@ func (m *Manager) readAccountUsage(ctx context.Context, provider agentrun.Provid
 	if err != nil {
 		return agentrun.AccountUsage{}, err
 	}
-	reader, ok := configured.(adapter.UsageReader)
+	reader, ok := configured.(adapterkit.UsageReader)
 	if !ok {
 		return agentrun.AccountUsage{}, nil
 	}

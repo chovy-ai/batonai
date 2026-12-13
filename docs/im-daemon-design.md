@@ -352,7 +352,7 @@ type Runtime interface {
 
 ### 4.5 离线测试适配器：`imimpl/adapter/scripted/`
 
-参考 `agentrunimpl/scripted`，加 `//go:build dev` 构建标签，仅供自动化集成测试和 `batonlab` 使用：
+参考 `providers/scripted`，加 `//go:build dev` 构建标签，仅供自动化集成测试和 `batonlab` 使用：
 
 - 支持模拟扫码 `PersonalAgent` 注册（成功 / 超时 / 拒绝 / 切换区域）、飞书私聊、普通群 `@bot`、群话题隔离、重复消息投递、崩溃后超时重领、图片附件、卡片按钮回调、限流 429、断线重连和凭据错误；
 - 全链路集成测试无需任何真实飞书账号和外网即可在 CI 稳定运行。

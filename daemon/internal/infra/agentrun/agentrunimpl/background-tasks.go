@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	db "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/persistence"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 )
@@ -87,7 +87,7 @@ func (m *Manager) stopBackgroundTasks(ctx context.Context, id string, taskIDs []
 	if conn == nil {
 		return agentrun.ErrUnknownSession
 	}
-	stopper, ok := conn.(adapter.BackgroundTasks)
+	stopper, ok := conn.(adapterkit.BackgroundTasks)
 	if !ok {
 		return agentrun.ErrUnavailable
 	}
@@ -128,10 +128,10 @@ func (s *Sessions) recordBackgroundTask(tx *change, update *agentrun.BackgroundT
 		return nil
 	}
 	if update.Description != "" {
-		row.Description = adapter.Truncate(update.Description, 500)
+		row.Description = adapterkit.Truncate(update.Description, 500)
 	}
 	if update.Summary != "" {
-		row.Summary = adapter.Truncate(update.Summary, 2000)
+		row.Summary = adapterkit.Truncate(update.Summary, 2000)
 	}
 	row.Status = string(update.Status)
 	if row.Status != string(agentrun.ItemInProgress) {

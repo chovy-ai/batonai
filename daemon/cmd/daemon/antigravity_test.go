@@ -12,13 +12,13 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/antigravity"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/providers/antigravity"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
@@ -31,7 +31,7 @@ import (
 type fallbackForkAdapter struct {
 	mu           sync.Mutex
 	nextID       int
-	openedSpecs  []adapter.OpenSpec
+	openedSpecs  []adapterkit.OpenSpec
 	nativeForked bool
 }
 
@@ -43,12 +43,12 @@ func (a *fallbackForkAdapter) Models(context.Context) ([]agentrun.Model, error) 
 	return []agentrun.Model{{ID: "gemini-3.1-pro", Name: "Gemini 3.1 Pro", Default: true}}, nil
 }
 
-func (a *fallbackForkAdapter) Open(_ context.Context, spec *adapter.OpenSpec, emit adapter.Emit) (adapter.Conn, error) {
+func (a *fallbackForkAdapter) Open(_ context.Context, spec *adapterkit.OpenSpec, emit adapterkit.Emit) (adapterkit.Conn, error) {
 	a.mu.Lock()
 	if spec.Fork != nil {
 		a.nativeForked = true
 		a.mu.Unlock()
-		return nil, adapter.ErrNativeForkUnsupported
+		return nil, adapterkit.ErrNativeForkUnsupported
 	}
 	a.nextID++
 	ref := fmt.Sprintf(`{"session":"acp-%d"}`, a.nextID)
@@ -59,7 +59,7 @@ func (a *fallbackForkAdapter) Open(_ context.Context, spec *adapter.OpenSpec, em
 }
 
 type fallbackForkConn struct {
-	emit adapter.Emit
+	emit adapterkit.Emit
 }
 
 func (c *fallbackForkConn) Send(_ context.Context, in *agentrun.Input) error {
@@ -292,7 +292,7 @@ func runLiveAntigravityTurn(ctx context.Context, t *testing.T, a *antigravity.Ad
 		assistantText strings.Builder
 		turnDone      = make(chan *agentrun.Event, 1)
 	)
-	conn, err := a.Open(ctx, &adapter.OpenSpec{
+	conn, err := a.Open(ctx, &adapterkit.OpenSpec{
 		Session:        "live-smoke-1",
 		Provider:       agentrun.ProviderAntigravity,
 		Cwd:            cwd,
@@ -348,7 +348,7 @@ func runLiveAntigravityTurn(ctx context.Context, t *testing.T, a *antigravity.Ad
 
 func assertLiveAntigravityResumeAndHome(ctx context.Context, t *testing.T, a *antigravity.Adapter, cwd, nativeRef string) {
 	t.Helper()
-	resumedConn, err := a.Open(ctx, &adapter.OpenSpec{
+	resumedConn, err := a.Open(ctx, &adapterkit.OpenSpec{
 		Session:        "live-smoke-1",
 		Provider:       agentrun.ProviderAntigravity,
 		Cwd:            cwd,
@@ -364,7 +364,7 @@ func assertLiveAntigravityResumeAndHome(ctx context.Context, t *testing.T, a *an
 
 	agentHome := t.TempDir()
 	var homeRef string
-	ownedConn, err := a.Open(ctx, &adapter.OpenSpec{
+	ownedConn, err := a.Open(ctx, &adapterkit.OpenSpec{
 		Session:        "live-smoke-agent",
 		Provider:       agentrun.ProviderAntigravity,
 		Cwd:            cwd,

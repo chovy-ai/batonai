@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	db "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/persistence"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/shared/errs"
@@ -97,7 +97,7 @@ func forkTurn(ctx context.Context, q *db.Queries, source *db.Session, turnID str
 func (s *Sessions) openFork(ctx context.Context, boundary *forkBoundary) (ref, instructions string, err error) {
 	instructions = boundary.source.Instructions.String
 	ref, err = s.openNativeFork(ctx, boundary)
-	if !errors.Is(err, adapter.ErrNativeForkUnsupported) {
+	if !errors.Is(err, adapterkit.ErrNativeForkUnsupported) {
 		return ref, instructions, err
 	}
 	return s.openFallbackFork(ctx, boundary)

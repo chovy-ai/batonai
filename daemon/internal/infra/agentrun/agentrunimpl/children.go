@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/adapterkit"
 	db "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/persistence"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/shared/errs"
@@ -136,7 +136,7 @@ func writeChild(tx *change, turn *db.Turn, input *agentrun.CreateInput, childID,
 	}); err != nil {
 		return fmt.Errorf("insert child session: %w", err)
 	}
-	title := adapter.Truncate(strings.TrimSpace(input.Parent.Title), maxEntryTitle)
+	title := adapterkit.Truncate(strings.TrimSpace(input.Parent.Title), maxEntryTitle)
 	owner := input.Owner
 	item := agentrun.Item{
 		ID: itemID, Kind: agentrun.ItemDelegation, Status: agentrun.ItemCompleted,
