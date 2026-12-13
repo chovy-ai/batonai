@@ -5241,9 +5241,14 @@ agent：
 | 会话派发的子任务               | session kind、条目、MCP 服务名用 `delegation`；业务记录用 `delegation_task`，接口 ID 用 `task_id`，事件为 `delegation_task.updated`（9.3.27） | `delegated_task`、单独作对象名的 `task`         |
 | 子任务等待状态                 | `waiting_approval`、`waiting_answer`、`waiting_parent`                                                                                        | 含糊的 `pending` 业务状态                       |
 | 提问的去向                     | `parent`、`user`                                                                                                                              | —                                               |
-| 主会话名下子任务授权范围       | `parent_session`                                                                                                                              | —                                               |
+| 主会话名下子任务授权范围       | `root_session`                                                                                                                                | —                                               |
 | 按授权自动放行的记录           | `grant_use`（表 `delegation_grant_use`）                                                                                                      | —                                               |
 | 父 session、父对话             | `parent_session_id`、`parent_item_id`、`parent_conversation_id`                                                                               | `source_session_id`（fork 用 `fork_source_id`） |
+| 会话树的根主会话 | `root_session`、`root_session_id`（子会话的归档、授权范围都读它，B19） | `parent_session`（作授权范围时） |
+| 会话实际绑定的 provider 会话 | `native_session`、`native_session_id`、`active_native_session_id`；状态 `pending`、`active`、`retired`；打开原因 `initial`、`config_change`、`recovery`、`fresh_context`（B17） | 存 `handle`、`native_turn_ref` |
+| delegation 提交的唤醒、继续消息 | `session_submission.system`（不计入可见队列） | — |
+| 轮次准备的扩展点 | `TurnSource`、`TurnInput`、`TurnPart`、`LaunchPart`、`LaunchTool`，槽位 `TurnSlot`（definition、memory、delegation） | 按功能各开一个钩子 |
+| 会话摘要变化但没有其他事件 | `session.updated`（例如标记已读） | 用它表示原生引用变化（改走 agentrun 自己的流） |
 
 交互：
 

@@ -34,6 +34,7 @@ CREATE INDEX session_root ON session (root_session_id) WHERE root_session_id IS 
 CREATE UNIQUE INDEX session_request ON session (client_request_id) WHERE client_request_id IS NOT NULL;
 CREATE INDEX session_list ON session (archived, pinned, last_turn_sent_at DESC, id DESC)
   WHERE parent_session_id IS NULL;
+CREATE INDEX session_agent ON session (agent_id) WHERE agent_id IS NOT NULL;  -- 恢复定义时重新派发
 
 CREATE TABLE native_session (
   id          TEXT PRIMARY KEY,
@@ -88,6 +89,7 @@ CREATE TABLE session_item (
   PRIMARY KEY (session_id, item_id)
 );
 CREATE INDEX session_item_turn ON session_item (session_id, turn_id, seq);
+CREATE INDEX session_item_seq ON session_item (session_id, seq);  -- 资源面板按序号倒序翻页
 
 -- 短期的变更流水（B21）：给推送排序、断线补读、提交后通知用。不存增量，条目的变化存整条快照
 CREATE TABLE event (
@@ -112,9 +114,11 @@ CREATE TABLE message (
   paths         TEXT NOT NULL DEFAULT '[]',
   steered       INTEGER NOT NULL DEFAULT 0,
   submission_id TEXT,              -- 来自哪条排队记录（B20）
+  seq           INTEGER NOT NULL,  -- message.created 事件的序号，和 session_item.seq 一起排出一轮里的先后
   created_at    INTEGER NOT NULL
 );
 CREATE INDEX message_turn ON message (session_id, turn_id);
+CREATE INDEX message_seq ON message (session_id, seq);  -- 资源面板按序号倒序翻页
 CREATE INDEX message_submission ON message (submission_id) WHERE submission_id IS NOT NULL;
 
 CREATE TABLE message_file (
@@ -171,6 +175,7 @@ CREATE TABLE session_submission (
 CREATE INDEX session_submission_queue ON session_submission (session_id, status, position);
 CREATE UNIQUE INDEX session_submission_request ON session_submission (session_id, client_request_id)
   WHERE client_request_id IS NOT NULL;
+CREATE INDEX session_submission_waiting ON session_submission (created_at) WHERE status = 'queued';  -- 腾出名额后按先来先派补位
 
 -- ---------- 5. 后台任务 ----------
 
