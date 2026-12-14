@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and push BatonAI server images (gateway, core) to Tencent Container Registry (TCR).
+# Build and push BatonAI server images (gateway, core, migrate) to Tencent Container Registry (TCR).
 #
 # Usage:
 #   TCR_REGISTRY=ccr.ccs.tencentyun.com/<namespace> ./deploy/scripts/build-push-tcr.sh
@@ -19,7 +19,7 @@ VERSION="${VERSION:-$(git -C "${REPO_ROOT}" describe --tags --always --dirty 2>/
 IMAGE_TAG="${IMAGE_TAG:-${COMMIT}}"
 PLATFORM="${PLATFORM:-linux/amd64}"
 PUSH="${PUSH:-true}"
-SERVICES="${SERVICES:-gateway core}"
+SERVICES="${SERVICES:-gateway core migrate}"
 
 DOCKERFILE="${REPO_ROOT}/deploy/docker/server.Dockerfile"
 

@@ -1,8 +1,62 @@
 # Three-layer BatonAI server stack for a single Tencent Cloud Lighthouse host:
-#   nginx (:80, public) -> hertz-gateway (:8080, edge+internal) -> kitex core (:8888, internal only).
+#   nginx (:80, public) -> hertz-gateway (:8080, edge+internal) -> kitex core (:8888, internal+egress).
 # Only port 80 is published on the host; hertz-gateway and core stay isolated on private Docker networks.
+# core (and the one-shot migrate job) attach to the `egress` bridge only for outbound calls to
+# Tencent Cloud COS and PostgreSQL without publishing any host port.
 
 services:
+  postgres:
+    image: ${TCR_REGISTRY:-ccr.ccs.tencentyun.com/batonai}/batonai-postgres:${POSTGRES_IMAGE_TAG:-17-alpine}
+    container_name: batonai-postgres
+    profiles:
+      - local-pg
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+      - -c
+      - work_mem=4MB
+      - -c
+      - wal_buffers=4MB
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-batonai}
+      POSTGRES_USER: ${POSTGRES_USER:-batonai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${POSTGRES_DATA_DIR:-/srv/batonai/pgdata}:/var/lib/postgresql/data
+    mem_limit: 512m
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-batonai} -d $${POSTGRES_DB:-batonai}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    networks:
+      - internal
+
+  migrate:
+    image: ${TCR_REGISTRY:-ccr.ccs.tencentyun.com/batonai}/batonai-migrate:${IMAGE_TAG:-latest}
+    profiles:
+      - migrate
+    restart: "no"
+    command:
+      - --direction=up
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - internal
+      - egress
+
   core:
     image: ${TCR_REGISTRY:-ccr.ccs.tencentyun.com/batonai}/batonai-core:${IMAGE_TAG:-latest}
     container_name: batonai-core
@@ -11,6 +65,15 @@ services:
       - --listen=:8888
       - --exit-wait=10s
       - --log-level=${LOG_LEVEL:-info}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      REDIS_URL: ${REDIS_URL:-}
+      COS_REGION: ${COS_REGION:-}
+      COS_SECRET_ID: ${COS_SECRET_ID:-}
+      COS_SECRET_KEY: ${COS_SECRET_KEY:-}
+      COS_PRIVATE_BUCKET: ${COS_PRIVATE_BUCKET:-}
+      COS_PUBLIC_BUCKET: ${COS_PUBLIC_BUCKET:-}
+      COS_PUBLIC_BASE_URL: ${COS_PUBLIC_BASE_URL:-}
     read_only: true
     security_opt:
       - no-new-privileges:true
@@ -19,6 +82,7 @@ services:
     stop_grace_period: 20s
     networks:
       - internal
+      - egress
 
   hertz-gateway:
     image: ${TCR_REGISTRY:-ccr.ccs.tencentyun.com/batonai}/batonai-gateway:${IMAGE_TAG:-latest}
@@ -33,6 +97,8 @@ services:
       - --request-timeout=10s
       - --exit-wait=10s
       - --log-level=${LOG_LEVEL:-info}
+    environment:
+      REDIS_URL: ${REDIS_URL:-}
     read_only: true
     security_opt:
       - no-new-privileges:true
@@ -62,3 +128,5 @@ networks:
   internal:
     driver: bridge
     internal: true
+  egress:
+    driver: bridge

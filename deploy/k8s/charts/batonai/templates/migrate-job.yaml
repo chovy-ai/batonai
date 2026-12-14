@@ -1,0 +1,55 @@
+{{- if .Values.migrate.enabled }}
+{{- $fullName := include "batonai.fullname" . -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullName }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "batonai.labels" . | nindent 4 }}
+    {{- include "batonai.selectorLabels" (dict "root" . "component" "migrate") | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migrate.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migrate.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "batonai.labels" . | nindent 8 }}
+        {{- include "batonai.selectorLabels" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: {{ include "batonai.image" (dict "global" .Values.global "image" .Values.migrate.image "appVersion" .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.migrate.image.pullPolicy | default .Values.global.imagePullPolicy }}
+          args:
+            - "--direction=up"
+          {{- if .Values.core.existingSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.core.existingSecret | quote }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          {{- with .Values.migrate.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}
