@@ -47,7 +47,7 @@ export function mapTarget(wire: WireTarget): DelegationTarget {
       isDefault: model.isDefault,
       defaultReasoningEffort: model.defaultReasoningEffort,
       reasoningEfforts: model.reasoningEfforts.map(({ id, description }) => ({ id, description })),
-      serviceTiers: model.serviceTiers.map(({ id, name, description }) => ({
+      speeds: model.speeds.map(({ id, name, description }) => ({
         id,
         name,
         description,

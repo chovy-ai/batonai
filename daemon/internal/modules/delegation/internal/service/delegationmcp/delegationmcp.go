@@ -58,11 +58,6 @@ type targetInput struct {
 	ID   string `json:"id" jsonschema:"Target agent ID or provider ID"`
 }
 
-type pathInput struct {
-	Path string `json:"path"`
-	Kind string `json:"kind,omitempty"`
-}
-
 type createInput struct {
 	Target          targetInput `json:"target"`
 	Title           string      `json:"title"`
@@ -70,13 +65,11 @@ type createInput struct {
 	Cwd             string      `json:"cwd,omitempty" jsonschema:"Optional absolute path to an existing working directory"`
 	Model           string      `json:"model,omitempty" jsonschema:"Provider targets only"`
 	ReasoningEffort string      `json:"reasoning_effort,omitempty" jsonschema:"Provider targets only"`
-	Paths           []pathInput `json:"paths,omitempty"`
 }
 
 type sendInput struct {
-	TaskID string      `json:"task_id"`
-	Text   string      `json:"text"`
-	Paths  []pathInput `json:"paths,omitempty"`
+	TaskID string `json:"task_id"`
+	Text   string `json:"text"`
 }
 
 type readInput struct {
@@ -123,14 +116,6 @@ func addTool[Input any](server *mcp.Server, name, description string, call func(
 		})
 }
 
-func paths(in []pathInput) []*v1.PathRef {
-	out := make([]*v1.PathRef, 0, len(in))
-	for i := range in {
-		out = append(out, &v1.PathRef{Path: in[i].Path, Kind: in[i].Kind})
-	}
-	return out
-}
-
 func (t *delegationTools) targets(ctx context.Context, _ *struct{}) (proto.Message, error) {
 	out, err := t.client.ListTargets(ctx, connect.NewRequest(&v1.ListTargetsRequest{Caller: t.caller}))
 	return toolResult(out, err, (*v1.ListTargetsResponse).GetData)
@@ -145,7 +130,6 @@ func (t *delegationTools) create(ctx context.Context, in *createInput) (proto.Me
 		Cwd:             in.Cwd,
 		Model:           in.Model,
 		ReasoningEffort: in.ReasoningEffort,
-		Paths:           paths(in.Paths),
 	}))
 	return toolResult(out, err, (*v1.CreateDelegationResponse).GetData)
 }
@@ -155,7 +139,6 @@ func (t *delegationTools) send(ctx context.Context, in *sendInput) (proto.Messag
 		Caller: t.caller,
 		TaskId: in.TaskID,
 		Text:   in.Text,
-		Paths:  paths(in.Paths),
 	}))
 	return toolResult(out, err, (*v1.SendDelegationResponse).GetData)
 }

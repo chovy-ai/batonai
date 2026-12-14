@@ -86,14 +86,14 @@ func (a *Adapter) Models(ctx context.Context) ([]agentrun.Model, error) {
 }
 
 type codexModelInfo struct {
-	ID                       string                 `json:"id"`
-	DisplayName              string                 `json:"displayName"`
-	Description              string                 `json:"description"`
-	Default                  bool                   `json:"isDefault"`
-	DefaultReasoningEffort   string                 `json:"defaultReasoningEffort"`
-	SupportedReasoningEffort []codexEffort          `json:"supportedReasoningEfforts"`
-	ServiceTiers             []agentrun.ServiceTier `json:"serviceTiers"`
-	DefaultServiceTier       string                 `json:"defaultServiceTier"`
+	ID                       string           `json:"id"`
+	DisplayName              string           `json:"displayName"`
+	Description              string           `json:"description"`
+	Default                  bool             `json:"isDefault"`
+	DefaultReasoningEffort   string           `json:"defaultReasoningEffort"`
+	SupportedReasoningEffort []codexEffort    `json:"supportedReasoningEfforts"`
+	Speeds                   []agentrun.Speed `json:"serviceTiers"`
+	DefaultSpeed             string           `json:"defaultServiceTier"`
 }
 
 type codexEffort struct {
@@ -127,7 +127,7 @@ func codexModels(info []codexModelInfo) []agentrun.Model {
 		models = append(models, agentrun.Model{
 			ID: m.ID, Name: m.DisplayName, Description: m.Description, Default: m.Default,
 			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort,
-			ServiceTiers: m.ServiceTiers, DefaultServiceTier: m.DefaultServiceTier,
+			Speeds: m.Speeds, DefaultSpeed: m.DefaultSpeed,
 		})
 	}
 	return models
@@ -662,7 +662,7 @@ func (c *codexConn) startNativeTurn(ctx context.Context, in *agentrun.Input) err
 		return err
 	}
 	params := map[string]any{"threadId": c.thread, "input": content}
-	for key, value := range map[string]string{"model": in.Model, "effort": in.ReasoningEffort, "serviceTier": in.ServiceTier} {
+	for key, value := range map[string]string{"model": in.Model, "effort": in.ReasoningEffort, "serviceTier": in.Speed} {
 		if value != "" {
 			params[key] = value
 		}

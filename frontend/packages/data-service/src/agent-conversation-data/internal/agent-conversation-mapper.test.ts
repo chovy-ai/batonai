@@ -10,7 +10,7 @@ import { expect, it } from 'vitest';
 import { decodeJson, parse, required } from '../../common/daemon-response';
 import {
   encodeAnswer,
-  encodeItem,
+  encodeInput,
   mapEvent,
   mapSnapshot,
   mapSummary,
@@ -23,7 +23,7 @@ import {
   listPush,
   parseEventPayload,
   questionSchema,
-  submitItemSchema,
+  submitInputSchema,
 } from './agent-conversation-schema';
 
 function sample(name: string): string {
@@ -106,18 +106,17 @@ it('preserves provider-owned keys and encodes settings, files and answers with w
   });
   expect(
     decodeJson(
-      encodeItem({
-        text: 'files',
+      encodeInput({
+        text: 'attachments',
         reasoningEffort: null,
-        serviceTier: 'default',
+        speed: 'default',
         permissionMode: 'auto',
-        files: [{ fileId: 'f1', name: 'image.png', mimeType: 'image/png', size: 10 }],
-        paths: [{ path: '/repo', kind: 'directory' }],
+        attachments: [{ resourceId: 'r1', name: 'image.png', mimeType: 'image/png', size: 10 }],
       }),
     ),
   ).toEqual(
     decodeJson(
-      '{"text":"files","reasoning_effort":null,"service_tier":"default","permission_mode":"auto","files":[{"file_id":"f1","name":"image.png","mime_type":"image/png","size":10}],"paths":[{"path":"/repo","kind":"directory"}]}',
+      '{"text":"attachments","reasoning_effort":null,"speed":"default","permission_mode":"auto","attachments":[{"resource_id":"r1","name":"image.png","mime_type":"image/png","size":10}]}',
     ),
   );
 });
@@ -180,15 +179,14 @@ it('maps delegation summaries, wake messages and delegation items', () => {
   });
   expect(
     parse(
-      submitItemSchema,
+      submitInputSchema,
       decodeJson(
-        '{"text":"子任务「补齐单测」已完成","files":[],"paths":[],"kind":"delegation","child_conversation_id":"child"}',
+        '{"text":"子任务「补齐单测」已完成","attachments":[],"kind":"delegation","child_conversation_id":"child"}',
       ),
     ),
   ).toEqual({
     text: '子任务「补齐单测」已完成',
-    files: [],
-    paths: [],
+    attachments: [],
     kind: 'delegation',
   });
 });

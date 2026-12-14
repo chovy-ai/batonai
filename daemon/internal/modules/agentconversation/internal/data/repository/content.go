@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
@@ -45,24 +44,21 @@ func (r *Repo) UpsertItem(ctx context.Context, sessionID string, it *conversatio
 	return nil
 }
 
-// InsertMessage stores a message and its files in order.
+// InsertMessage stores a message and its attachments in order.
 func (r *Repo) InsertMessage(ctx context.Context, sessionID string, m *contract.Message) error {
-	paths, err := json.Marshal(m.Paths)
-	if err != nil {
-		return fmt.Errorf("encode message paths: %w", err)
-	}
 	q := r.q(ctx)
 	if err := q.InsertMessage(ctx, db.InsertMessageParams{
-		ID: m.ID, SessionID: sessionID, TurnID: m.TurnID, Kind: m.Kind, Text: m.Text, Paths: string(paths),
+		ID: m.ID, SessionID: sessionID, TurnID: m.TurnID, Kind: m.Kind, Text: m.Text,
 		Steered: flag(m.Steered), SubmissionID: null(m.SubmissionID), Seq: m.Seq, CreatedAt: m.CreatedAt.UnixMilli(),
 	}); err != nil {
 		return fmt.Errorf("insert message: %w", err)
 	}
-	for position, file := range m.Files {
-		if err := q.InsertMessageFile(ctx, db.InsertMessageFileParams{
-			MessageID: m.ID, FileID: file.ID, Name: file.Name, Position: int64(position),
+	for position, attachment := range m.Attachments {
+		if err := q.InsertMessageAttachment(ctx, db.InsertMessageAttachmentParams{
+			MessageID: m.ID, ResourceID: attachment.ResourceID, Name: attachment.Name,
+			MimeType: attachment.MimeType, Size: attachment.Size, Position: int64(position),
 		}); err != nil {
-			return fmt.Errorf("insert message file: %w", err)
+			return fmt.Errorf("insert message attachment: %w", err)
 		}
 	}
 	return nil

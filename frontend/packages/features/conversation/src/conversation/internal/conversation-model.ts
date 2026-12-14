@@ -16,7 +16,7 @@ import type { ConversationViewMode, IConversationModel } from '../contract/conve
 export const DEFAULT_SETTINGS: Settings = {
   model: '',
   reasoningEffort: '',
-  serviceTier: '',
+  speed: '',
   permissionMode: 'default',
 };
 

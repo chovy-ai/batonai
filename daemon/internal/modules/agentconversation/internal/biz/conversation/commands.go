@@ -43,11 +43,11 @@ func (e *Engine) queueContent(ctx context.Context, row *SessionRow) (contract.Qu
 // Submit accepts a user submission (B16 receipt, then archive and admission) and dispatches it
 // when the queue can run it; provider delivery happens after commit.
 func (e *Engine) Submit(ctx context.Context, id string, input contract.SubmitInput) (contract.SubmitResult, error) {
-	item, err := queue.DecodeUserItem(input.Item)
+	item, err := queue.DecodeUserInput(input.Input)
 	if err != nil {
 		return contract.SubmitResult{}, fmt.Errorf("decode submission: %w", err)
 	}
-	raw, err := queue.EncodeItem(&item)
+	raw, err := queue.EncodeInput(&item)
 	if err != nil {
 		return contract.SubmitResult{}, fmt.Errorf("encode submission: %w", err)
 	}
@@ -60,7 +60,7 @@ func (e *Engine) Submit(ctx context.Context, id string, input contract.SubmitInp
 		if err != nil {
 			return err
 		}
-		if out, err = q.Submit(u.ctx, &queue.Submit{Item: raw, RequestID: input.RequestID, CheckArchived: true}); err != nil {
+		if out, err = q.Submit(u.ctx, &queue.Submit{Input: raw, RequestID: input.RequestID, CheckArchived: true}); err != nil {
 			return fmt.Errorf("queue submission: %w", err)
 		}
 		return nil
@@ -73,7 +73,7 @@ func (e *Engine) Submit(ctx context.Context, id string, input contract.SubmitInp
 
 // Send submits input from another module; a delegation kind is a system submission.
 func (e *Engine) Send(ctx context.Context, id string, input *contract.SendInput) (contract.SendResult, error) {
-	raw, err := queue.SystemItem(input)
+	raw, err := queue.SystemInput(input)
 	if err != nil {
 		return contract.SendResult{}, fmt.Errorf("encode system input: %w", err)
 	}
@@ -83,7 +83,7 @@ func (e *Engine) Send(ctx context.Context, id string, input *contract.SendInput)
 		if err != nil {
 			return err
 		}
-		result, err := q.Submit(u.ctx, &queue.Submit{Item: raw, Context: input.Context, HoldReason: input.HoldReason})
+		result, err := q.Submit(u.ctx, &queue.Submit{Input: raw, Context: input.Context, HoldReason: input.HoldReason})
 		if err != nil {
 			return fmt.Errorf("queue system input: %w", err)
 		}
@@ -101,7 +101,7 @@ func (e *Engine) Send(ctx context.Context, id string, input *contract.SendInput)
 
 // Amend replaces a still-queued system submission; false when it is no longer queued.
 func (e *Engine) Amend(ctx context.Context, id, submissionID string, input *contract.SendInput) (bool, error) {
-	raw, err := queue.SystemItem(input)
+	raw, err := queue.SystemInput(input)
 	if err != nil {
 		return false, fmt.Errorf("encode system input: %w", err)
 	}

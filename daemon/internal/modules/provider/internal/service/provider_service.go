@@ -56,8 +56,8 @@ func (s *ProviderService) ListModels(ctx context.Context, req *connect.Request[v
 		for _, effort := range value.ReasoningEfforts {
 			model.ReasoningEfforts = append(model.ReasoningEfforts, &v1.ReasoningEffort{Id: effort.ID, Description: effort.Description})
 		}
-		for _, tier := range value.ServiceTiers {
-			model.ServiceTiers = append(model.ServiceTiers, &v1.ServiceTier{Id: tier.ID, Name: tier.Name, Description: tier.Description})
+		for _, tier := range value.Speeds {
+			model.Speeds = append(model.Speeds, &v1.Speed{Id: tier.ID, Name: tier.Name, Description: tier.Description})
 		}
 		out = append(out, model)
 	}

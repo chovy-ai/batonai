@@ -370,7 +370,7 @@ func runProxiedConversationAndResume(t *testing.T, ctrl *sandboxserver.ControlCl
 
 	submit1, err := ctrl.ConversationService().Submit(t.Context(), connect.NewRequest(&daemonv1.SubmitRequest{
 		ConversationId: convID,
-		Item:           `{"text":"hi cloud"}`,
+		Input:          `{"text":"hi cloud"}`,
 	}))
 	if err != nil || submit1.Msg.GetCode() != 0 {
 		t.Fatalf("Submit turn 1 failed: err=%v res=%+v", err, submit1)
@@ -382,7 +382,7 @@ func runProxiedConversationAndResume(t *testing.T, ctrl *sandboxserver.ControlCl
 
 	submit2, err := ctrl.ConversationService().Submit(t.Context(), connect.NewRequest(&daemonv1.SubmitRequest{
 		ConversationId: convID,
-		Item:           `{"text":"second turn"}`,
+		Input:          `{"text":"second turn"}`,
 	}))
 	if err != nil || submit2.Msg.GetCode() != 0 {
 		t.Fatalf("Submit turn 2 failed: err=%v res=%+v", err, submit2)

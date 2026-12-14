@@ -120,7 +120,8 @@ message CreateDelegationRequest {
   string title = 4;
   string model = 5;
   string reasoning_effort = 6;
-  repeated PathRef paths = 7;
+  reserved 7;
+  reserved "paths";
   string cwd = 8;
 }
 message CreateDelegationData { DelegationTask task = 1; }
@@ -128,7 +129,8 @@ message SendDelegationRequest {
   DelegationCaller caller = 1;
   string task_id = 2;
   string text = 3;
-  repeated PathRef paths = 4;
+  reserved 4;
+  reserved "paths";
 }
 message SendDelegationData { DelegationTask task = 1; }
 message ReadDelegationRequest {

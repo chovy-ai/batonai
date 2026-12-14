@@ -1,7 +1,7 @@
 -- name: CreateAgent :one
 INSERT INTO agent (
     id, name, description, avatar, provider, instructions, model, reasoning_effort,
-    service_tier, custom_env, custom_args, mcp_config, created_at, updated_at
+    speed, custom_env, custom_args, mcp_config, created_at, updated_at
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(name) DO NOTHING
 RETURNING *;
@@ -18,7 +18,7 @@ SELECT EXISTS(SELECT 1 FROM agent WHERE name = sqlc.arg(name) AND id <> sqlc.arg
 
 -- name: UpdateAgent :one
 UPDATE agent SET name = ?, description = ?, avatar = ?, provider = ?, instructions = ?,
-    model = ?, reasoning_effort = ?, service_tier = ?, custom_env = ?,
+    model = ?, reasoning_effort = ?, speed = ?, custom_env = ?,
     custom_args = ?, mcp_config = ?, updated_at = ?
 WHERE id = ?
 RETURNING *;

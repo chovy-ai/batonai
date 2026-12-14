@@ -12,7 +12,7 @@ import (
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-func (h *harness) itemRow(sessionID, itemID string) db.SessionItem {
+func (h *harness) itemRow(sessionID, itemID string) db.TurnItem {
 	h.t.Helper()
 	row, err := h.q().GetItem(h.t.Context(), db.GetItemParams{SessionID: sessionID, ItemID: itemID})
 	if err != nil {

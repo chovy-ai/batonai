@@ -68,7 +68,7 @@ describe('agent-data-mapper', () => {
       instructions: 'Updated only',
       model: undefined,
       reasoningEffort: undefined,
-      serviceTier: undefined,
+      speed: undefined,
       customEnv: undefined,
       customArgs: undefined,
       mcpConfig: undefined,

@@ -23,15 +23,14 @@ func TestProtocolSamples(t *testing.T) {
 		Status: "idle", Pinned: true, QueueCount: 1, CreatedAt: at, LastTurnSentAt: at,
 		Completion: &contract.CompletionPosition{TurnID: "t3", Seq: 8}, ReadCompletionSeq: 8,
 	}
-	settings := contract.Settings{Model: "fixture", ReasoningEffort: "high", ServiceTier: "default", PermissionMode: "auto"}
+	settings := contract.Settings{Model: "fixture", ReasoningEffort: "high", Speed: "default", PermissionMode: "auto"}
 	started := contract.Turn{ID: "t3", Index: 3, Status: "running", StartedAt: at}
 	ended := started
 	ended.Status, ended.CompletedAt = "completed", new(at.Add(time.Second))
 	ended.Usage = &contract.Usage{InputTokens: 1200, CachedInputTokens: 800, OutputTokens: 300, ReasoningTokens: 10, CostUSD: 0.01}
 	user := contract.Message{
 		ID: "m1", TurnID: "t3", Seq: 1, SubmissionID: "s1", Text: "Check tests",
-		Files: []contract.FileRef{{ID: "f1", Name: "code.png", MimeType: "image/png", Size: 48213}},
-		Paths: []contract.PathRef{{Path: "/repo/tests", Kind: "directory"}}, CreatedAt: at,
+		Attachments: []contract.Attachment{{ResourceID: "res_1", Name: "code.png", MimeType: "image/png", Size: 48213}}, CreatedAt: at,
 	}
 	request := json.RawMessage(`{"tool":"Bash","command":"go test ./...","cwd":"/workspace","paths":[],"reason":"","input":{"keep_this_key":true}}`)
 	question := json.RawMessage(`{"questions":[{"id":"q_key","header":"Scope","text":"Which packages?","options":[{"label":"All","description":""}],"multi_select":false,"allow_other":true,"secret":false}]}`)
@@ -43,10 +42,10 @@ func TestProtocolSamples(t *testing.T) {
 	}
 	sub := contract.Submission{
 		ID: "s4", Status: "queued", CreatedAt: at, RequestID: "fixture-submit-4",
-		Item: json.RawMessage(`{"text":"Check more tests","files":[],"paths":[],"reasoning_effort":null}`),
+		Input: json.RawMessage(`{"text":"Check more tests","attachments":[],"reasoning_effort":null}`),
 	}
 	q := contract.Queue{Revision: 7, Paused: true, Reason: &contract.Reason{Code: 202021, Msg: "Previous turn failed"}, SubmissionIDs: []string{"s4"}}
-	items := []contract.SessionItem{
+	items := []contract.TurnItem{
 		{
 			ItemID: "i3", Seq: 3, TurnID: "t3", Kind: contract.ItemCommand, Status: contract.ItemCompleted,
 			Payload:   json.RawMessage(`{"item_id":"i3","kind":"command","status":"completed","command":"go test ./...","output":"ok","result":{"keep_result_key":42}}`),
@@ -69,7 +68,7 @@ type sampleResources struct {
 	settings          contract.Settings
 	started, ended    contract.Turn
 	user              contract.Message
-	items             []contract.SessionItem
+	items             []contract.TurnItem
 	pending, resolved contract.Interaction
 	submission        contract.Submission
 	queue             contract.Queue

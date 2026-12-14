@@ -55,7 +55,7 @@ message ProviderModel {
   bool is_default = 4;
   repeated ReasoningEffort reasoning_efforts = 5;
   string default_reasoning_effort = 6;
-  repeated ServiceTier service_tiers = 7;
+  repeated Speed speeds = 7;
 }
 
 message ReasoningEffort {
@@ -63,7 +63,7 @@ message ReasoningEffort {
   string description = 2;
 }
 
-message ServiceTier {
+message Speed {
   string id = 1;
   string name = 2;
   string description = 3;

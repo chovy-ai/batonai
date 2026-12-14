@@ -139,7 +139,7 @@ describe('ConversationListService', () => {
 
     const draftData = {
       read: vi.fn().mockReturnValue({
-        editor: { text: 'Draft first line\nsecond', files: [], paths: [], dirty: {} },
+        editor: { text: 'Draft first line\nsecond', attachments: [], dirty: {} },
         pending: [],
       }),
       remove: vi.fn(),

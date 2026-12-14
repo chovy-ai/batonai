@@ -18,7 +18,7 @@ type creation struct {
 	settings contract.Settings
 	receipt  session.Receipt
 	first    json.RawMessage
-	item     *contract.SubmitItem
+	item     *contract.Input
 	cwd      string
 }
 
@@ -71,11 +71,11 @@ func (e *Engine) validateCreate(input *contract.CreateInput) (*creation, error) 
 	}
 	c := &creation{provider: input.Provider, settings: settings}
 	if input.First != nil {
-		item, err := queue.DecodeUserItem(*input.First)
+		item, err := queue.DecodeUserInput(*input.First)
 		if err != nil {
 			return nil, fmt.Errorf("decode first submission: %w", err)
 		}
-		if c.first, err = queue.EncodeItem(&item); err != nil {
+		if c.first, err = queue.EncodeInput(&item); err != nil {
 			return nil, fmt.Errorf("encode first submission: %w", err)
 		}
 		c.item = &item
@@ -149,7 +149,7 @@ func (e *Engine) submitFirst(ctx context.Context, id string, c *creation, create
 		if err != nil {
 			return err
 		}
-		result, err := q.Submit(u.ctx, &queue.Submit{Item: c.first, RequestID: c.receipt.ID, CheckArchived: true})
+		result, err := q.Submit(u.ctx, &queue.Submit{Input: c.first, RequestID: c.receipt.ID, CheckArchived: true})
 		if err != nil {
 			return fmt.Errorf("queue first submission: %w", err)
 		}

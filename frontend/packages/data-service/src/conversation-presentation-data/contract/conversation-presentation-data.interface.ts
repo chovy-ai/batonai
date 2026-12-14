@@ -4,7 +4,7 @@ import type {
   Settings,
 } from '../../agent-conversation-data/contract/agent-conversation-data.interface';
 
-export type ModelPreference = Pick<Settings, 'model' | 'reasoningEffort' | 'serviceTier'>;
+export type ModelPreference = Pick<Settings, 'model' | 'reasoningEffort' | 'speed'>;
 export interface ModelPreferences {
   readonly lastProvider?: Provider;
   readonly byProvider: Readonly<Partial<Record<Provider, ModelPreference>>>;

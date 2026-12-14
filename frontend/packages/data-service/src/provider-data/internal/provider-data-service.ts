@@ -48,22 +48,14 @@ export class ProviderDataService extends Disposable implements IProviderDataServ
     const client = await this.transport.createClient(ProviderService);
     const { models } = required(await client.listModels({ provider }));
     return models.map(
-      ({
-        id,
-        name,
-        description,
-        isDefault,
-        reasoningEfforts,
-        defaultReasoningEffort,
-        serviceTiers,
-      }) => ({
+      ({ id, name, description, isDefault, reasoningEfforts, defaultReasoningEffort, speeds }) => ({
         id,
         name,
         description,
         isDefault,
         defaultReasoningEffort,
         reasoningEfforts: reasoningEfforts.map(({ id, description }) => ({ id, description })),
-        serviceTiers: serviceTiers.map(({ id, name, description }) => ({ id, name, description })),
+        speeds: speeds.map(({ id, name, description }) => ({ id, name, description })),
       }),
     );
   }

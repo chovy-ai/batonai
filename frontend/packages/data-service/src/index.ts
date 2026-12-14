@@ -13,4 +13,5 @@ export * from './memory-data/contract/memory-data.interface';
 export * from './preferences-data/contract/preferences-data.interface';
 export * from './provider-data/contract/provider-data.interface';
 export * from './pull-request-presentation-data/contract/pull-request-presentation-data.interface';
+export * from './resource-data/contract/resource-data.interface';
 export * from './skill-data/contract/skill-data.interface';

@@ -10,7 +10,7 @@
       "instructions": "检查行为变更。",
       "model": "codex-model",
       "reasoning_effort": "high",
-      "service_tier": "fast",
+      "speed": "fast",
       "permission_mode": "default",
       "custom_env": { "USER_VALUE": "test" },
       "custom_args": ["--some-arg"],

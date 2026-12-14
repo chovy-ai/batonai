@@ -6,7 +6,11 @@ import type {
   IProviderDataService,
   ISkillDataService,
 } from '@batonai/data-service';
-import type { ISessionBaseService } from '@batonai/session-base';
+import type {
+  ComposerTarget,
+  ISessionBaseService,
+  ISessionComposerService,
+} from '@batonai/session-base';
 import { describe, expect, it, vi } from 'vitest';
 import { ConversationService } from './conversation-service';
 
@@ -33,7 +37,7 @@ describe('ConversationService', () => {
         settings: {
           model: 'claude-sonnet-4',
           reasoningEffort: 'medium',
-          serviceTier: 'standard',
+          speed: 'standard',
           permissionMode: 'default',
         },
         turns: [],
@@ -62,7 +66,7 @@ describe('ConversationService', () => {
         submission: {
           submissionId: 's1',
           status: 'attached',
-          item: { text: 'Hi', files: [], paths: [] },
+          input: { text: 'Hi', attachments: [] },
           createdAt: '',
         },
         queue: { revision: 1, paused: false, submissionIds: [] },
@@ -92,7 +96,7 @@ describe('ConversationService', () => {
             { id: 'medium', description: 'Medium' },
           ],
           defaultReasoningEffort: 'medium',
-          serviceTiers: [{ id: 'standard', name: 'Standard', description: '' }],
+          speeds: [{ id: 'standard', name: 'Standard', description: '' }],
         },
       ]),
     } as unknown as IProviderDataService;
@@ -126,6 +130,11 @@ describe('ConversationService', () => {
       session: vi.fn().mockReturnValue(undefined),
     } as unknown as ISessionBaseService;
 
+    const composers = {
+      open: vi.fn(),
+      destroy: vi.fn(),
+    } as unknown as ISessionComposerService;
+
     const service = new ConversationService(
       conversationData,
       providerData,
@@ -134,9 +143,12 @@ describe('ConversationService', () => {
       delegationData,
       skillData,
       sessionBase,
+      composers,
     );
 
     await service.openDraft('d1', { path: '/repo' });
+    expect(composers.open).toHaveBeenCalledWith('draft:d1', expect.anything());
+    expect(sessionBase.open).not.toHaveBeenCalled();
     await service.loadProviders();
     expect(service.model.provider).toBe('claude');
     expect(service.model.settings.model).toBe('claude-sonnet-4');
@@ -155,11 +167,24 @@ describe('ConversationService', () => {
     expect(created?.conversationId).toBe('c-new');
     expect(conversationData.createConversation).toHaveBeenCalledWith(
       expect.objectContaining({
-        item: { text: 'Hello BatonAI', files: [], paths: [] },
+        input: { text: 'Hello BatonAI', attachments: [] },
       }),
     );
     expect(conversationData.submit).not.toHaveBeenCalled();
     expect(service.model.mode).toBe('conversation');
+    expect(composers.destroy).toHaveBeenCalledWith('draft:d1');
+    expect(sessionBase.open).toHaveBeenCalledWith('conversation:c-new', expect.anything());
+
+    // The draft composer's target creates the conversation from what the composer sends.
+    const target = vi.mocked(composers.open).mock.calls[0]?.[1] as ComposerTarget;
+    await target.send({
+      input: { text: 'From composer', attachments: [] },
+      citations: [],
+      displayText: 'From composer',
+    });
+    expect(conversationData.createConversation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ input: { text: 'From composer', attachments: [] } }),
+    );
 
     service.dispose();
   });

@@ -86,6 +86,13 @@ func TestMarkRead(t *testing.T) {
 			t.Errorf("%s error = %v", name, err)
 		}
 	}
+	current := Summary{Main: true, CompletedTurnID: "t2", CompletionSeq: 9, ReadCompletionSeq: 3}
+	if moved, err := MarkRead(&current, shown, nil); err != nil || !moved || current.ReadCompletionSeq != 9 {
+		t.Fatalf("mark of the session's purged completion = %v, %v", moved, err)
+	}
+	if _, err := MarkRead(&current, contract.CompletionPosition{TurnID: "t1", Seq: 9}, nil); !errors.Is(err, errs.ErrInvalidArgument) {
+		t.Fatalf("mark of another turn at the completion seq = %v", err)
+	}
 	child := Summary{CompletionSeq: 9}
 	if _, err := MarkRead(&child, shown, completion(t, 9, "t2", contract.TurnCompleted)); !errors.Is(err, contract.ErrDelegationDeleteNotAllowed) {
 		t.Fatalf("child mark error = %v", err)

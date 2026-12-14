@@ -23,6 +23,7 @@ type Values interface {
 	AllowedOrigins() []string
 	ExitOnStdinEOF() bool
 	AgentSettings() Agents
+	CloudSettings() Cloud
 	DevSettings() *Dev
 }
 
@@ -72,6 +73,16 @@ type Agents struct {
 	IdleTimeoutMinutes int      `json:"idle_timeout_minutes"`
 }
 
+// DefaultServerURL is the deployed cloud server (Lighthouse, no domain or TLS yet).
+const DefaultServerURL = "http://101.33.221.22"
+
+// Cloud locates the BatonAI cloud server. ServerURL is the gateway's absolute http(s) base URL,
+// DefaultServerURL unless daemon.json sets it; an explicit empty value turns cloud features
+// (message attachments) off and they fail.
+type Cloud struct {
+	ServerURL string `json:"server_url"`
+}
+
 // Dev describes optional dev-only adapters.
 type Dev struct {
 	AgentProvider string `json:"agent_provider"`
@@ -82,6 +93,7 @@ type fileSettings struct {
 	LogLevel string `json:"log_level"`
 	Log      Log    `json:"log"`
 	Agents   Agents `json:"agents"`
+	Cloud    Cloud  `json:"cloud"`
 	Dev      *Dev   `json:"dev"`
 }
 
@@ -94,6 +106,7 @@ type Config struct {
 	LevelSource   string
 	Log           Log
 	Agents        Agents
+	Cloud         Cloud
 	Dev           *Dev
 	UnknownFields []string
 }
@@ -118,6 +131,9 @@ func (c *Config) ExitOnStdinEOF() bool { return c.flags.exitOnEOF }
 
 // AgentSettings returns the agent executables and limits.
 func (c *Config) AgentSettings() Agents { return c.Agents }
+
+// CloudSettings returns the cloud server location.
+func (c *Config) CloudSettings() Cloud { return c.Cloud }
 
 // DevSettings returns a copy of the optional development settings.
 func (c *Config) DevSettings() *Dev {
@@ -166,6 +182,12 @@ func ParseFlags(args []string) (Flags, error) {
 	return values, nil
 }
 
+func validServerURL(value string) bool {
+	parsed, err := url.Parse(value)
+	return err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "" &&
+		parsed.RawQuery == "" && parsed.Fragment == ""
+}
+
 func validOrigin(value string) bool {
 	if value == "tool://batonlab" {
 		return true
@@ -188,6 +210,7 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 			MaxRunningTurns: DefaultMaxRunningTurns, MaxIdleProcesses: DefaultMaxIdleProcesses,
 			IdleTimeoutMinutes: DefaultIdleTimeoutMinutes,
 		},
+		Cloud: Cloud{ServerURL: DefaultServerURL},
 	}
 	var fields map[string]json.RawMessage
 	if data != nil {
@@ -207,6 +230,9 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 	if a := settings.Agents; a.MaxRunningTurns < 1 || a.MaxIdleProcesses < 0 || a.IdleTimeoutMinutes < 1 {
 		return nil, errors.New("agents.max_running_turns and agents.idle_timeout_minutes must be positive and agents.max_idle_processes not negative")
 	}
+	if url := settings.Cloud.ServerURL; url != "" && !validServerURL(url) {
+		return nil, errors.New("cloud.server_url must be an absolute http or https URL")
+	}
 	level, source := settings.LogLevel, "default"
 	if _, ok := fields["log_level"]; ok {
 		source = "daemon.json"
@@ -214,7 +240,7 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 	if flags.level != "" {
 		level, source = flags.level, "flag"
 	}
-	cfg := &Config{flags: flags, token: token, tls: tlsDir, LevelSource: source, Log: settings.Log, Agents: settings.Agents, Dev: settings.Dev}
+	cfg := &Config{flags: flags, token: token, tls: tlsDir, LevelSource: source, Log: settings.Log, Agents: settings.Agents, Cloud: settings.Cloud, Dev: settings.Dev}
 	if err := cfg.level.UnmarshalText([]byte(level)); err != nil {
 		return nil, fmt.Errorf("parse log level: %w", err)
 	}
@@ -231,7 +257,7 @@ func unknownFields(fields map[string]json.RawMessage) ([]string, error) {
 	for key, raw := range fields {
 		switch key {
 		case "log_level":
-		case "log", "dev", "agents":
+		case "log", "dev", "agents", "cloud":
 			var children map[string]json.RawMessage
 			if err := json.Unmarshal(raw, &children); err != nil {
 				return nil, fmt.Errorf("decode daemon.json %s: %w", key, err)
@@ -255,6 +281,8 @@ func configKeys(group string) []string {
 		return []string{"max_size_mb", "max_files"}
 	case "agents":
 		return []string{"claude", "codex", "antigravity", "max_running_turns", "max_idle_processes", "idle_timeout_minutes"}
+	case "cloud":
+		return []string{"server_url"}
 	default:
 		return []string{"agent_provider", "scenario"}
 	}

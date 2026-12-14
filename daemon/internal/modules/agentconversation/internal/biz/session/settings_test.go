@@ -30,14 +30,14 @@ func TestMergeSettings(t *testing.T) {
 func TestSettingsUpdate(t *testing.T) {
 	t.Parallel()
 	prefs := DefaultSettings()
-	next, event, err := SettingsUpdate(prefs, contract.SettingsPatch{Model: new("m2"), ServiceTier: new("fast"), ReasoningEffort: new("")})
+	next, event, err := SettingsUpdate(prefs, contract.SettingsPatch{Model: new("m2"), Speed: new("fast"), ReasoningEffort: new("")})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if next.Model != "m2" || next.ServiceTier != "fast" {
+	if next.Model != "m2" || next.Speed != "fast" {
 		t.Fatalf("next = %+v", next)
 	}
-	want := map[string]string{"model": "m2", "service_tier": "fast"}
+	want := map[string]string{"model": "m2", "speed": "fast"}
 	if event == nil || !reflect.DeepEqual(event.Settings, want) {
 		t.Fatalf("event = %+v, want %v", event, want)
 	}

@@ -20,7 +20,7 @@ func TestDevBuildQueueReplacementRollsBackWithSessionAndKeepsItsSlot(t *testing.
 	}
 	first := f.submit(t, id, `{"text":"first waiting"}`)
 	second := f.submit(t, id, `{"text":"second waiting"}`)
-	action := &biz.QueueAction{Type: biz.QueueReplace, SubmissionID: first.Submission.ID, Revision: second.Queue.Revision, Item: `{"text":"edited in the same slot"}`}
+	action := &biz.QueueAction{Type: biz.QueueReplace, SubmissionID: first.Submission.ID, Revision: second.Queue.Revision, Input: `{"text":"edited in the same slot"}`}
 	execute := func(query string) error {
 		return f.storage.InTx(f.ctx, func(ctx context.Context) error {
 			_, err := f.storage.DB(ctx).ExecContext(ctx, query)
@@ -34,7 +34,7 @@ func TestDevBuildQueueReplacementRollsBackWithSessionAndKeepsItsSlot(t *testing.
 		t.Fatal("expected session persistence failure")
 	}
 	unchanged, err := f.service.GetQueue(f.ctx, id)
-	if err != nil || !reflect.DeepEqual(unchanged.Queue, second.Queue) || string(unchanged.Submissions[0].Item) != string(first.Submission.Item) {
+	if err != nil || !reflect.DeepEqual(unchanged.Queue, second.Queue) || string(unchanged.Submissions[0].Input) != string(first.Submission.Input) {
 		t.Fatalf("transaction failed to restore original queue: %+v, %v", unchanged, err)
 	}
 	if err := execute(`DROP TRIGGER reject_session_save`); err != nil {
@@ -48,8 +48,8 @@ func TestDevBuildQueueReplacementRollsBackWithSessionAndKeepsItsSlot(t *testing.
 	if err != nil || len(stored.Submissions) != 2 {
 		t.Fatalf("read replaced queue: %+v, %v", stored, err)
 	}
-	var item biz.SubmitItem
-	if err := json.Unmarshal(stored.Submissions[0].Item, &item); err != nil || item.Text != "edited in the same slot" {
+	var item biz.Input
+	if err := json.Unmarshal(stored.Submissions[0].Input, &item); err != nil || item.Text != "edited in the same slot" {
 		t.Fatalf("stored replacement: %+v, %v", item, err)
 	}
 	if stored.Submissions[0].ID != first.Submission.ID || !stored.Submissions[0].CreatedAt.Equal(first.Submission.CreatedAt) || stored.Submissions[0].Status != biz.SubmissionQueued {

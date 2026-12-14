@@ -72,11 +72,15 @@ func (e *Engine) deliverTurn(ctx context.Context, sessionID string, job *sendJob
 	if snap.turn.InterruptRequestedAt != 0 {
 		return e.finish(ctx, sessionID, job.turnID, turn.Completion{Status: contract.TurnInterrupted, Failure: contract.ErrTurnInterrupted})
 	}
+	files, err := e.fetchAttachments(ctx, job.attach)
+	if err != nil {
+		return err
+	}
 	ok, err = e.openSession(ctx, sessionID, job, &snap)
 	if err != nil || !ok {
 		return err
 	}
-	in, err := e.input(ctx, job, &snap)
+	in, err := e.input(ctx, job, &snap, files)
 	if err != nil {
 		return err
 	}
@@ -117,23 +121,26 @@ func (e *Engine) openSession(ctx context.Context, sessionID string, job *sendJob
 	return true, nil
 }
 
-// input builds the provider input: stored files as attachments, local paths, the settings of the
-// session and, when the item cleared a setting, the provider's default restored explicitly.
-func (e *Engine) input(ctx context.Context, job *sendJob, snap *running) (contract.ProviderInput, error) {
+// fetchAttachments downloads a message's attachments as local files; none does no IO. A failure
+// wraps contract.ErrAttachmentUnavailable, which becomes the turn's failure reason.
+func (e *Engine) fetchAttachments(ctx context.Context, attachments []contract.Attachment) ([]contract.ProviderAttachment, error) {
+	if len(attachments) == 0 {
+		return nil, nil
+	}
+	files, err := e.attach.Fetch(ctx, attachments)
+	if err != nil {
+		return nil, fmt.Errorf("fetch message attachments: %w", err)
+	}
+	return files, nil
+}
+
+// input builds the provider input: the downloaded attachments, the settings of the session and,
+// when the input cleared a setting, the provider's default restored explicitly.
+func (e *Engine) input(ctx context.Context, job *sendJob, snap *running, files []contract.ProviderAttachment) (contract.ProviderInput, error) {
 	launch := job.launch
-	in := contract.ProviderInput{Text: job.text, Launch: &launch, Compact: job.compact, Queued: true}
-	for _, ref := range job.files {
-		file, err := e.files.Get(ctx, ref.ID)
-		if err != nil {
-			return in, fmt.Errorf("read input file: %w", err)
-		}
-		in.Attachments = append(in.Attachments, contract.ProviderAttachment{Path: file.Path, MimeType: file.MimeType, Name: ref.Name})
-	}
-	for _, path := range job.paths {
-		in.Attachments = append(in.Attachments, contract.ProviderAttachment{Path: path.Path})
-	}
+	in := contract.ProviderInput{Text: job.text, Launch: &launch, Compact: job.compact, Queued: true, Attachments: files}
 	prefs := snap.session.Settings
-	run := turn.Run{Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, ServiceTier: prefs.ServiceTier}
+	run := turn.Run{Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, Speed: prefs.Speed}
 	if turn.NeedsDefaults(job.reset, prefs) {
 		provider := snap.native.Provider
 		models, err := e.runtime.Models(ctx, provider)
@@ -144,7 +151,7 @@ func (e *Engine) input(ctx context.Context, job *sendJob, snap *running) (contra
 			return in, fmt.Errorf("restore provider defaults: %w", err)
 		}
 	}
-	in.Model, in.ReasoningEffort, in.ServiceTier = run.Model, run.ReasoningEffort, run.ServiceTier
+	in.Model, in.ReasoningEffort, in.Speed = run.Model, run.ReasoningEffort, run.Speed
 	return in, nil
 }
 

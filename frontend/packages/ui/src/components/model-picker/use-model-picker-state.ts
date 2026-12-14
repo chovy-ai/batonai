@@ -4,15 +4,15 @@ import {
   type EffortChoiceOption,
   type EffortDisplayMode,
   resolveEffortGlyph,
-  resolveServiceTierSpeed,
+  resolveSpeedLevel,
 } from './effort-glyph-helpers';
-import type { ServiceTierChoiceOption } from './model-picker-footer';
+import type { SpeedChoiceOption } from './model-picker-footer';
 import type { ModelPickerTabId } from './model-picker-sidebar';
 import type { PermissionModePickerLabels } from './permission-mode-picker';
 import type { PermissionModeChoice } from './session-settings-bar';
 
 export const EMPTY_EFFORTS: readonly EffortChoiceOption[] = [];
-export const EMPTY_TIERS: readonly ServiceTierChoiceOption[] = [];
+export const EMPTY_TIERS: readonly SpeedChoiceOption[] = [];
 export const EMPTY_FAVORITES: readonly FavoriteModelItem[] = [];
 export const DOCKED_COLLISION = { side: 'shift', align: 'shift' } as const;
 
@@ -55,8 +55,8 @@ export function resolveTriggerPresentation(input: {
   readonly reasoningEffort?: string;
   readonly reasoningOptions: readonly EffortChoiceOption[];
   readonly effortDisplay: EffortDisplayMode;
-  readonly serviceTier?: string;
-  readonly serviceTierOptions: readonly ServiceTierChoiceOption[];
+  readonly speed?: string;
+  readonly speedOptions: readonly SpeedChoiceOption[];
   readonly selectModelLabel: string;
   readonly unavailableLabel: string;
 }) {
@@ -65,10 +65,8 @@ export function resolveTriggerPresentation(input: {
   );
   const currentModelLabel = activeModel?.name ?? (input.modelId || input.selectModelLabel);
   const effortGlyph = resolveEffortGlyph(input.reasoningOptions, input.reasoningEffort);
-  const tierSpeed = resolveServiceTierSpeed(input.serviceTier);
-  const currentTierLabel = input.serviceTierOptions.find(
-    (item) => item.id === input.serviceTier,
-  )?.label;
+  const tierSpeed = resolveSpeedLevel(input.speed);
+  const currentTierLabel = input.speedOptions.find((item) => item.id === input.speed)?.label;
   const unavailableText = activeModel?.isUnavailable ? input.unavailableLabel : undefined;
   const triggerTooltip = [currentModelLabel, effortGlyph?.label, currentTierLabel, unavailableText]
     .filter(Boolean)
@@ -121,7 +119,7 @@ export interface ModelPickerLabels {
   readonly selectModel: string;
   readonly reasoningEffort?: string;
   readonly noEffortLevels?: string;
-  readonly serviceTier?: string;
+  readonly speed?: string;
   readonly favorites?: string;
   readonly providers?: string;
   readonly defaultBadge?: string;
@@ -144,8 +142,8 @@ export interface ModelPickerProps {
   readonly reasoningEffort?: string;
   readonly reasoningOptions?: readonly EffortChoiceOption[];
   readonly effortDisplay?: EffortDisplayMode;
-  readonly serviceTier?: string;
-  readonly serviceTierOptions?: readonly ServiceTierChoiceOption[];
+  readonly speed?: string;
+  readonly speedOptions?: readonly SpeedChoiceOption[];
   readonly permissionMode?: PermissionModeChoice;
   readonly permissionLabels?: PermissionModePickerLabels;
   readonly disabledPermissionModes?: Readonly<Partial<Record<PermissionModeChoice, string>>>;
@@ -159,7 +157,7 @@ export interface ModelPickerProps {
   readonly onSelectModel: (modelId: string, provider?: ModelProviderId) => void;
   readonly onToggleFavorite?: (provider: ModelProviderId, modelId: string) => void;
   readonly onChangeReasoningEffort?: (effort: string) => void;
-  readonly onChangeServiceTier?: (tier: string) => void;
+  readonly onChangeSpeed?: (tier: string) => void;
   readonly onChangePermissionMode?: (mode: PermissionModeChoice) => void;
   readonly onAddProvider?: () => void;
 }
@@ -174,8 +172,8 @@ export function useModelPickerState(props: ModelPickerProps) {
     reasoningEffort,
     reasoningOptions = EMPTY_EFFORTS,
     effortDisplay = 'bars',
-    serviceTier,
-    serviceTierOptions = EMPTY_TIERS,
+    speed,
+    speedOptions = EMPTY_TIERS,
     lockedProvider = false,
     defaultOpen = false,
     labels,
@@ -423,8 +421,8 @@ export function useModelPickerState(props: ModelPickerProps) {
         reasoningEffort,
         reasoningOptions,
         effortDisplay,
-        serviceTier,
-        serviceTierOptions,
+        speed,
+        speedOptions,
         selectModelLabel: labels.selectModel,
         unavailableLabel: labels.unavailableBadge ?? 'Unavailable',
       }),
@@ -437,8 +435,8 @@ export function useModelPickerState(props: ModelPickerProps) {
       provider,
       reasoningEffort,
       reasoningOptions,
-      serviceTier,
-      serviceTierOptions,
+      speed,
+      speedOptions,
     ],
   );
   const isFavoritesView = selectedTab === 'favorites' && !isSearching;

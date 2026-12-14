@@ -80,7 +80,7 @@ function renderComposerDock(
       <div ref={actions.composerAnchorRef}>
         {sessionKey ? (
           <SessionComposer
-            sessionKey={sessionKey}
+            composerKey={sessionKey}
             cwd={model.cwd}
             composerPreferences={props.composerPreferences ?? model.composerPreferences}
             attachedDrawers={

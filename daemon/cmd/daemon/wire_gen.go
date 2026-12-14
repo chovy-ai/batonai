@@ -14,6 +14,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/cloudresource/cloudresourceimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
@@ -51,9 +52,10 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	credentialimplService := credentialimpl.New(paths)
 	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
+	cloudresourceimplService := cloudresourceimpl.New(paths, cfg, logger)
 	schedulerimplService := schedulerimpl.New(clock, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, logger)
-	module := provideAgentConversationModule(store, clock, generator, agentrunimplManager, adapters, filestoreimplService, hub, service, schedulerimplService, credentialimplService, httpserverimplServer, executable, paths, cfg, logger)
+	module := provideAgentConversationModule(store, clock, generator, agentrunimplManager, adapters, filestoreimplService, cloudresourceimplService, hub, service, schedulerimplService, credentialimplService, httpserverimplServer, executable, paths, cfg, logger)
 	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, agentrunimplManager, paths, module, logger)
 	providerModule := provideProviderModule(agentrunimplManager)
 	delegationModule := provideDelegationModule(store, clock, generator, paths, module, agentModule, providerModule, service, hub, logger)

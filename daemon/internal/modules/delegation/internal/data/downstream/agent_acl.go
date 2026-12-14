@@ -58,7 +58,7 @@ func agentSpecFromDef(d *agentcontract.Agent) bizdel.AgentSpec {
 		Provider:        string(d.Config.Provider),
 		Model:           d.Config.Settings.Model,
 		ReasoningEffort: d.Config.Settings.ReasoningEffort,
-		ServiceTier:     d.Config.Settings.ServiceTier,
+		Speed:           d.Config.Settings.Speed,
 		Archived:        d.ArchivedAt != nil,
 	}
 }

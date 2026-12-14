@@ -329,8 +329,8 @@ func claudeModels(init json.RawMessage) []agentrun.Model {
 	for _, m := range resp.Models {
 		model := agentrun.Model{ID: m.Value, Name: m.DisplayName, Description: m.Description, Default: m.Value == "default"}
 		if m.SupportsFastMode {
-			model.ServiceTiers = []agentrun.ServiceTier{{ID: "default", Name: "Default"}, {ID: "fast", Name: "Fast"}}
-			model.DefaultServiceTier = "default"
+			model.Speeds = []agentrun.Speed{{ID: "default", Name: "Default"}, {ID: "fast", Name: "Fast"}}
+			model.DefaultSpeed = "default"
 		}
 		if m.SupportsEffort {
 			for _, level := range m.EffortLevels {

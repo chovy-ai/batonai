@@ -11,19 +11,18 @@ import (
 
 type Querier interface {
 	ChildSessions(ctx context.Context, parentSessionID sql.NullString) ([]Session, error)
-	CompletionTurnID(ctx context.Context, id string) (string, error)
 	// Capacity admission: the write transaction serializes it (old queue-capacity.go).
 	CountOtherRunningTurns(ctx context.Context, sessionID string) (int64, error)
 	DeleteSession(ctx context.Context, id string) error
 	DescendantSessionIDs(ctx context.Context, rootSessionID sql.NullString) ([]string, error)
-	// The oldest retained event seq other than the kept completion event; 0 when none.
+	// The oldest retained event seq; 0 when none.
 	FirstRetainedSeq(ctx context.Context, sessionID string) (int64, error)
 	// The first non-steered user message, for title generation.
 	FirstUserMessage(ctx context.Context, sessionID string) (Message, error)
 	GetBackgroundTask(ctx context.Context, arg GetBackgroundTaskParams) (SessionBackgroundTask, error)
 	GetEvent(ctx context.Context, arg GetEventParams) (Event, error)
 	GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error)
-	GetItem(ctx context.Context, arg GetItemParams) (SessionItem, error)
+	GetItem(ctx context.Context, arg GetItemParams) (TurnItem, error)
 	GetNativeSession(ctx context.Context, id string) (NativeSession, error)
 	GetQueue(ctx context.Context, sessionID string) (SessionQueue, error)
 	GetSession(ctx context.Context, id string) (Session, error)
@@ -35,24 +34,24 @@ type Querier interface {
 	InsertInteraction(ctx context.Context, arg InsertInteractionParams) error
 	InsertItem(ctx context.Context, arg InsertItemParams) error
 	InsertMessage(ctx context.Context, arg InsertMessageParams) error
-	InsertMessageFile(ctx context.Context, arg InsertMessageFileParams) error
+	InsertMessageAttachment(ctx context.Context, arg InsertMessageAttachmentParams) error
 	InsertNativeSession(ctx context.Context, arg InsertNativeSessionParams) error
 	InsertSession(ctx context.Context, arg InsertSessionParams) error
 	InsertSubmission(ctx context.Context, arg InsertSubmissionParams) error
 	InsertTurn(ctx context.Context, arg InsertTurnParams) error
 	InteractionsOfTurns(ctx context.Context, arg InteractionsOfTurnsParams) ([]Interaction, error)
-	ItemsOfTurns(ctx context.Context, arg ItemsOfTurnsParams) ([]SessionItem, error)
-	LastAssistantText(ctx context.Context, arg LastAssistantTextParams) (SessionItem, error)
+	ItemsOfTurns(ctx context.Context, arg ItemsOfTurnsParams) ([]TurnItem, error)
+	LastAssistantText(ctx context.Context, arg LastAssistantTextParams) (TurnItem, error)
 	LatestContextUsage(ctx context.Context, sessionID string) (LatestContextUsageRow, error)
 	LatestTurn(ctx context.Context, sessionID string) (Turn, error)
 	ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error)
 	ListInteractions(ctx context.Context, arg ListInteractionsParams) ([]Interaction, error)
-	ListProviderPermissions(ctx context.Context) ([]ConversationProviderPermission, error)
+	ListProviderPermissions(ctx context.Context) ([]SessionProviderPermission, error)
 	// One keyset page of a main-list segment (pinned: 0,1; recent: 0,0; archived: 1,0). The first page
 	// passes cursor_sent_at = max int64 and cursor_id = ''.
 	ListSegment(ctx context.Context, arg ListSegmentParams) ([]Session, error)
 	ListTurnsBefore(ctx context.Context, arg ListTurnsBeforeParams) ([]Turn, error)
-	MessageFiles(ctx context.Context, messageIds []string) ([]MessageFile, error)
+	MessageAttachments(ctx context.Context, messageIds []string) ([]MessageAttachment, error)
 	MessagesOfTurns(ctx context.Context, arg MessagesOfTurnsParams) ([]Message, error)
 	// Turns run under one native session, oldest first, for "what it last saw" and handoff.
 	NativeSessionTurns(ctx context.Context, arg NativeSessionTurnsParams) ([]Turn, error)
@@ -64,7 +63,7 @@ type Querier interface {
 	// Native sessions of every session that are not retired, for handle cleanup and recovery.
 	OpenNativeSessions(ctx context.Context) ([]NativeSession, error)
 	PendingInteractions(ctx context.Context, sessionID string) ([]Interaction, error)
-	// Events older than the cutoff, except each session's completion_seq event (brief section 9, gap 3).
+	// Events older than the cutoff. Resources keep the final state; the completed turn is on session.
 	PurgeEvents(ctx context.Context, cutoff int64) (int64, error)
 	QueuedSubmissions(ctx context.Context, sessionID string) ([]SessionSubmission, error)
 	// Completed assistant_text items, newest first, for reference and handoff history.
@@ -74,9 +73,9 @@ type Querier interface {
 	RecentMessages(ctx context.Context, arg RecentMessagesParams) ([]RecentMessagesRow, error)
 	RecoverableSessionIDs(ctx context.Context) ([]string, error)
 	// Settled items carrying file changes or an image, newest first, before an item seq.
-	ResourceItems(ctx context.Context, arg ResourceItemsParams) ([]SessionItem, error)
+	ResourceItems(ctx context.Context, arg ResourceItemsParams) ([]TurnItem, error)
 	// Attachments of messages before a seq, newest message first.
-	ResourceMessageFiles(ctx context.Context, arg ResourceMessageFilesParams) ([]ResourceMessageFilesRow, error)
+	ResourceMessageAttachments(ctx context.Context, arg ResourceMessageAttachmentsParams) ([]ResourceMessageAttachmentsRow, error)
 	RunningTurn(ctx context.Context, sessionID string) (Turn, error)
 	SaveInteraction(ctx context.Context, arg SaveInteractionParams) error
 	SaveNativeSession(ctx context.Context, arg SaveNativeSessionParams) error
@@ -87,20 +86,19 @@ type Querier interface {
 	SearchSessions(ctx context.Context, arg SearchSessionsParams) ([]Session, error)
 	// Counts computed on read (B3 #5, B20) and the derived fields of contract.Session.
 	SessionActivity(ctx context.Context, sessionID string) (SessionActivityRow, error)
-	SessionFileIDs(ctx context.Context, sessionID string) ([]string, error)
 	SessionForRequest(ctx context.Context, clientRequestID sql.NullString) (Session, error)
 	SessionIDsByAgent(ctx context.Context, agentID sql.NullString) ([]string, error)
-	SetQueuedItem(ctx context.Context, arg SetQueuedItemParams) (int64, error)
+	SetQueuedInput(ctx context.Context, arg SetQueuedInputParams) (int64, error)
 	SetSubmissionPosition(ctx context.Context, arg SetSubmissionPositionParams) error
 	SetSubmissionStatus(ctx context.Context, arg SetSubmissionStatusParams) error
 	SubmissionForRequest(ctx context.Context, arg SubmissionForRequestParams) (SessionSubmission, error)
 	TurnForRequest(ctx context.Context, arg TurnForRequestParams) (Turn, error)
 	TurnInteractions(ctx context.Context, arg TurnInteractionsParams) ([]Interaction, error)
-	TurnItems(ctx context.Context, arg TurnItemsParams) ([]SessionItem, error)
+	TurnItems(ctx context.Context, arg TurnItemsParams) ([]TurnItem, error)
 	TurnMessages(ctx context.Context, arg TurnMessagesParams) ([]Message, error)
 	TurnSeqBounds(ctx context.Context, sessionID string) (TurnSeqBoundsRow, error)
 	// Top-level command, file_change and tool_call items of a turn after an item seq.
-	TurnSteps(ctx context.Context, arg TurnStepsParams) ([]SessionItem, error)
+	TurnSteps(ctx context.Context, arg TurnStepsParams) ([]TurnItem, error)
 	UpsertBackgroundTask(ctx context.Context, arg UpsertBackgroundTaskParams) error
 	// seq, turn_id and kind keep their first values.
 	UpsertItem(ctx context.Context, arg UpsertItemParams) error

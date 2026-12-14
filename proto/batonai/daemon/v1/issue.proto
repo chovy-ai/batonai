@@ -187,6 +187,12 @@ message FileIdList {
   repeated string values = 1;
 }
 
+// PathRef is a local file or directory kept at its absolute path.
+message PathRef {
+  string path = 1;
+  string kind = 2;
+}
+
 message PathRefList {
   repeated PathRef values = 1;
 }

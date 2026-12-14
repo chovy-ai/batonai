@@ -370,7 +370,7 @@ func assertSessionTwoReminderAndCompaction(t *testing.T, h *memoryIntegrationHar
 	h.waitIdle(t, conv2.Conversation.ID)
 
 	if _, err := h.conv.Queue.Submit(ctx, conv2.Conversation.ID, convcontract.SubmitInput{
-		Item: `{"text":"Follow up"}`, RequestID: "sub-2",
+		Input: `{"text":"Follow up"}`, RequestID: "sub-2",
 	}); err != nil {
 		t.Fatal(err)
 	}

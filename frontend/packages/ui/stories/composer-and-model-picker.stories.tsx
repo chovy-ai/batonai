@@ -562,8 +562,8 @@ export const ThreeColumnModelPicker: Story = {
           favoriteModels={favorites}
           reasoningEffort={effort}
           reasoningOptions={SAMPLE_EFFORTS}
-          serviceTier={tier}
-          serviceTierOptions={SAMPLE_TIERS}
+          speed={tier}
+          speedOptions={SAMPLE_TIERS}
           permissionMode={permission}
           permissionLabels={PERMISSION_LABELS}
           labels={{
@@ -572,13 +572,13 @@ export const ThreeColumnModelPicker: Story = {
             noFavorites: 'No favorite models yet',
             selectModel: 'Select model',
             reasoningEffort: 'Effort',
-            serviceTier: 'Speed',
+            speed: 'Speed',
           }}
           onSelectProvider={setProvider}
           onSelectModel={setModelId}
           onToggleFavorite={toggleFavorite}
           onChangeReasoningEffort={setEffort}
-          onChangeServiceTier={setTier}
+          onChangeSpeed={setTier}
           onChangePermissionMode={setPermission}
         />
       </div>

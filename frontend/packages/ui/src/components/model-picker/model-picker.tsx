@@ -180,10 +180,10 @@ export const ModelPicker = memo(function ModelPicker(props: ModelPickerProps) {
             />
           </div>
           <ModelPickerFooter
-            serviceTier={props.serviceTier}
-            serviceTierOptions={props.serviceTierOptions}
-            serviceTierLabel={labels.serviceTier}
-            onChangeServiceTier={props.onChangeServiceTier}
+            speed={props.speed}
+            speedOptions={props.speedOptions}
+            speedLabel={labels.speed}
+            onChangeSpeed={props.onChangeSpeed}
             permissionMode={props.permissionMode}
             permissionLabels={props.permissionLabels}
             disabledPermissionModes={props.disabledPermissionModes}

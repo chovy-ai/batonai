@@ -113,14 +113,13 @@ type ChildCreateSpec struct {
 	Title           string
 	Model           string
 	ReasoningEffort string
-	ServiceTier     string
+	Speed           string
 	PermissionMode  string
 }
 
 // SendSpec submits a message to a session via agentconversation.
 type SendSpec struct {
 	Text           string
-	Paths          []contract.PathRef
 	Kind           string
 	Context        string
 	HoldForRestart bool
@@ -204,7 +203,7 @@ type AgentSpec struct {
 	Provider        string
 	Model           string
 	ReasoningEffort string
-	ServiceTier     string
+	Speed           string
 	Archived        bool
 }
 

@@ -98,7 +98,7 @@ export function effortBarHeights(count: number, maxBar: number): number[] {
   return Array.from({ length: count }, (_, index) => maxBar - (count - 1 - index) * step);
 }
 
-export function resolveServiceTierSpeed(tierId?: string): {
+export function resolveSpeedLevel(tierId?: string): {
   readonly fast: boolean;
   readonly ultra: boolean;
 } {

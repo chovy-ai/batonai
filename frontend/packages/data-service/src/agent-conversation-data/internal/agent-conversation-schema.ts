@@ -6,10 +6,9 @@ import {
   fileEditKind,
   itemStatus,
   parseEventPayload,
-  pathKind,
   permissionSchema,
   questionSchema,
-  submitItemSchema,
+  submitInputSchema,
 } from '../../common/agent-event-schema';
 import { conversationFields } from '../../common/conversation-fields';
 import { providerSchema } from '../../common/daemon-response';
@@ -20,10 +19,9 @@ export {
   fileEditKind,
   itemStatus,
   parseEventPayload,
-  pathKind,
   permissionSchema,
   questionSchema,
-  submitItemSchema,
+  submitInputSchema,
 };
 
 const string = z.string();

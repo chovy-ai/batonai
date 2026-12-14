@@ -17,7 +17,7 @@
       "settings": {
         "model": "model",
         "reasoning_effort": "",
-        "service_tier": "",
+        "speed": "",
         "permission_mode": "default"
       },
       "active_turn_id": "turn",

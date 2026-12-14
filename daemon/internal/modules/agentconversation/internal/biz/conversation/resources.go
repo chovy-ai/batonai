@@ -141,11 +141,7 @@ func (e *Engine) summaryOf(ctx context.Context, row *SessionRow) (contract.Conve
 		out.Status = contract.StatusRunning
 	}
 	if row.CompletionSeq > 0 {
-		turnID, err := e.repo.CompletionTurnID(ctx, row.ID)
-		if err != nil {
-			return contract.Conversation{}, fmt.Errorf("read completion turn: %w", err)
-		}
-		out.Completion = &contract.CompletionPosition{TurnID: turnID, Seq: row.CompletionSeq}
+		out.Completion = &contract.CompletionPosition{TurnID: row.CompletedTurnID, Seq: row.CompletionSeq}
 	}
 	return out, nil
 }

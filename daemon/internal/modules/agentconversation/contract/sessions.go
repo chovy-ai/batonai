@@ -73,7 +73,7 @@ type ChildInput struct {
 	Title           string
 	Model           string
 	ReasoningEffort string
-	ServiceTier     string
+	Speed           string
 	PermissionMode  PermissionMode
 }
 
@@ -121,8 +121,7 @@ type StepDetail struct {
 // pauses the queue with that reason instead of dispatching.
 type SendInput struct {
 	Text           string
-	Files          []FileRef
-	Paths          []PathRef
+	Attachments    []Attachment
 	Kind           string
 	Context        string
 	PermissionMode string

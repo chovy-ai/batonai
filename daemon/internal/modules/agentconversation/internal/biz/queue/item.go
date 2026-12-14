@@ -1,14 +1,13 @@
-// Package queue holds the submission rules and the queue state machine of one session: item
+// Package queue holds the submission rules and the queue state machine of one session: input
 // validation and normalization, admission, dispatch, pause, the user's queue actions, send-now
-// priority, system submissions and recovery. Storage, file retention and turn opening are behind
-// the Store and Host interfaces.
+// priority, system submissions and recovery. Storage and turn opening are behind the Store and
+// Host interfaces.
 package queue
 
 import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
@@ -19,65 +18,72 @@ import (
 // MaxReferenceLabel bounds a reference label in runes.
 const MaxReferenceLabel = 256
 
-// DecodeUserItem decodes and validates client input, which cannot submit system messages. Any
+// DecodeUserInput decodes and validates client input, which cannot submit system messages. Any
 // failure is contract.ErrInvalidItem, except an unsupported permission mode
 // (contract.ErrInvalidPermission).
-func DecodeUserItem(text string) (contract.SubmitItem, error) {
-	item, err := DecodeItem(text)
-	if err == nil && item.Kind != "" {
-		return item, fmt.Errorf("submit a system message from a client: %w", contract.ErrInvalidItem)
+func DecodeUserInput(text string) (contract.Input, error) {
+	input, err := DecodeInput(text)
+	if err == nil && input.Kind != "" {
+		return input, fmt.Errorf("submit a system message from a client: %w", contract.ErrInvalidItem)
 	}
-	return item, err
+	return input, err
 }
 
-// DecodeItem decodes and validates a SubmitItem: at most contract.MaxItemBytes of JSON, at most
-// contract.MaxItemFiles files with unique IDs, non-empty text, files or paths, absolute paths of
-// kind file or directory, valid references and settings. Files and paths are never nil.
-func DecodeItem(text string) (contract.SubmitItem, error) {
-	var item contract.SubmitItem
-	if len(text) > contract.MaxItemBytes {
-		return item, fmt.Errorf("submission exceeds %d bytes: %w", contract.MaxItemBytes, contract.ErrInvalidItem)
+// DecodeInput decodes and validates an Input: at most contract.MaxInputBytes of JSON, non-empty
+// text or attachments, valid attachments, references and settings. Attachments is never nil.
+func DecodeInput(text string) (contract.Input, error) {
+	var input contract.Input
+	if len(text) > contract.MaxInputBytes {
+		return input, fmt.Errorf("submission exceeds %d bytes: %w", contract.MaxInputBytes, contract.ErrInvalidItem)
 	}
-	if err := json.Unmarshal([]byte(text), &item); err != nil {
-		return item, fmt.Errorf("decode submission content: %w: %w", contract.ErrInvalidItem, err)
+	if err := json.Unmarshal([]byte(text), &input); err != nil {
+		return input, fmt.Errorf("decode submission content: %w: %w", contract.ErrInvalidItem, err)
 	}
-	if len(item.Files) > contract.MaxItemFiles || (strings.TrimSpace(item.Text) == "" && len(item.Files) == 0 && len(item.Paths) == 0) {
-		return item, fmt.Errorf("submission has no content or too many files: %w", contract.ErrInvalidItem)
+	if strings.TrimSpace(input.Text) == "" && len(input.Attachments) == 0 {
+		return input, fmt.Errorf("submission has no content: %w", contract.ErrInvalidItem)
 	}
-	ids := make(map[string]bool, len(item.Files))
-	for _, file := range item.Files {
-		if file.ID == "" || ids[file.ID] {
-			return item, fmt.Errorf("submission repeats or omits a file ID: %w", contract.ErrInvalidItem)
+	if err := ValidateAttachments(input.Attachments); err != nil {
+		return input, err
+	}
+	if err := ValidateReferences(&input); err != nil {
+		return input, err
+	}
+	if input.Kind != "" && input.Kind != contract.MessageKindDelegation {
+		return input, fmt.Errorf("submission kind %q: %w", input.Kind, contract.ErrInvalidItem)
+	}
+	if _, err := InputPatch(&input); err != nil {
+		return input, err
+	}
+	if input.Attachments == nil {
+		input.Attachments = []contract.Attachment{}
+	}
+	return input, nil
+}
+
+// ValidateAttachments allows at most contract.MaxAttachments attachments, each with a unique
+// non-empty resource ID of at most contract.MaxRequestID bytes, a non-empty name and mime type and
+// a size that is not negative. The resources themselves are checked when a turn downloads them.
+func ValidateAttachments(attachments []contract.Attachment) error {
+	if len(attachments) > contract.MaxAttachments {
+		return fmt.Errorf("submission has more than %d attachments: %w", contract.MaxAttachments, contract.ErrInvalidItem)
+	}
+	ids := make(map[string]bool, len(attachments))
+	for _, attachment := range attachments {
+		if attachment.ResourceID == "" || len(attachment.ResourceID) > contract.MaxRequestID || ids[attachment.ResourceID] {
+			return fmt.Errorf("submission repeats or omits a resource ID: %w", contract.ErrInvalidItem)
 		}
-		ids[file.ID] = true
-	}
-	for _, path := range item.Paths {
-		if !filepath.IsAbs(path.Path) || (path.Kind != contract.PathFile && path.Kind != contract.PathDirectory) {
-			return item, fmt.Errorf("submission path %q is not an absolute file or directory: %w", path.Path, contract.ErrInvalidItem)
+		if strings.TrimSpace(attachment.Name) == "" || attachment.MimeType == "" || attachment.Size < 0 {
+			return fmt.Errorf("attachment %q lacks a name, mime type or size: %w", attachment.ResourceID, contract.ErrInvalidItem)
 		}
+		ids[attachment.ResourceID] = true
 	}
-	if err := ValidateReferences(&item); err != nil {
-		return item, err
-	}
-	if item.Kind != "" && item.Kind != contract.MessageKindDelegation {
-		return item, fmt.Errorf("submission kind %q: %w", item.Kind, contract.ErrInvalidItem)
-	}
-	if _, err := ItemPatch(&item); err != nil {
-		return item, err
-	}
-	if item.Files == nil {
-		item.Files = []contract.FileRef{}
-	}
-	if item.Paths == nil {
-		item.Paths = []contract.PathRef{}
-	}
-	return item, nil
+	return nil
 }
 
 // ValidateReferences enforces reference bounds: kind session, a non-empty ID of at most 128
 // bytes, an offset inside Text, a label of at most MaxReferenceLabel runes and at most
 // contract.MaxReferences distinct targets.
-func ValidateReferences(item *contract.SubmitItem) error {
+func ValidateReferences(item *contract.Input) error {
 	targets := make(map[string]bool)
 	for _, reference := range item.References {
 		if reference.Kind != contract.ReferenceSession || reference.ID == "" || len(reference.ID) > contract.MaxRequestID ||
@@ -95,7 +101,7 @@ func ValidateReferences(item *contract.SubmitItem) error {
 // CheckReferenceScope allows references only from a main session to other main sessions (P28):
 // a child carrying references, or a reference to a child, fails with contract.ErrInvalidItem.
 // isChild reports whether a referenced ID is an existing child session.
-func CheckReferenceScope(item *contract.SubmitItem, fromChild bool, isChild func(id string) bool) error {
+func CheckReferenceScope(item *contract.Input, fromChild bool, isChild func(id string) bool) error {
 	if len(item.References) == 0 {
 		return nil
 	}
@@ -110,10 +116,10 @@ func CheckReferenceScope(item *contract.SubmitItem, fromChild bool, isChild func
 	return nil
 }
 
-// ItemPatch decodes the item's settings fields. A field absent from the JSON is not patched; a
+// InputPatch decodes the input's settings fields. A field absent from the JSON is not patched; a
 // string patches it ("" restores the default). A non-string value fails with
 // contract.ErrInvalidItem, an unsupported permission mode with contract.ErrInvalidPermission.
-func ItemPatch(item *contract.SubmitItem) (contract.SettingsPatch, error) {
+func InputPatch(item *contract.Input) (contract.SettingsPatch, error) {
 	var patch contract.SettingsPatch
 	for _, field := range []struct {
 		raw   json.RawMessage
@@ -121,7 +127,7 @@ func ItemPatch(item *contract.SubmitItem) (contract.SettingsPatch, error) {
 	}{
 		{item.Model, &patch.Model},
 		{item.ReasoningEffort, &patch.ReasoningEffort},
-		{item.ServiceTier, &patch.ServiceTier},
+		{item.Speed, &patch.Speed},
 		{item.PermissionMode, &patch.PermissionMode},
 	} {
 		if field.raw == nil {
@@ -139,8 +145,8 @@ func ItemPatch(item *contract.SubmitItem) (contract.SettingsPatch, error) {
 	return patch, nil
 }
 
-// EncodeItem marshals a decoded item; its SHA-256 is the submission fingerprint.
-func EncodeItem(item *contract.SubmitItem) (json.RawMessage, error) {
+// EncodeInput marshals a decoded input; its SHA-256 is the submission fingerprint.
+func EncodeInput(item *contract.Input) (json.RawMessage, error) {
 	raw, err := json.Marshal(item)
 	if err != nil {
 		return nil, fmt.Errorf("encode submitted item: %w", err)
@@ -148,23 +154,27 @@ func EncodeItem(item *contract.SubmitItem) (json.RawMessage, error) {
 	return raw, nil
 }
 
-// SystemItem encodes input from another module. Kind must be "" or contract.MessageKindDelegation
-// and the result must pass DecodeItem; otherwise it fails with contract.ErrInvalidItem.
-func SystemItem(in *contract.SendInput) (json.RawMessage, error) {
+// SystemInput encodes input from another module. Kind must be "" or
+// contract.MessageKindDelegation and the result must pass DecodeInput; otherwise it fails with
+// contract.ErrInvalidItem.
+func SystemInput(in *contract.SendInput) (json.RawMessage, error) {
 	if in == nil || (in.Kind != "" && in.Kind != contract.MessageKindDelegation) {
 		return nil, fmt.Errorf("send input of an unknown kind: %w", contract.ErrInvalidItem)
 	}
+	attachments := in.Attachments
+	if attachments == nil {
+		attachments = []contract.Attachment{}
+	}
 	raw, err := json.Marshal(struct {
-		Text           string             `json:"text"`
-		Files          []contract.FileRef `json:"files"`
-		Paths          []contract.PathRef `json:"paths"`
-		Kind           string             `json:"kind,omitempty"`
-		PermissionMode string             `json:"permission_mode,omitempty"`
-	}{in.Text, in.Files, in.Paths, in.Kind, in.PermissionMode})
+		Text           string                `json:"text"`
+		Attachments    []contract.Attachment `json:"attachments"`
+		Kind           string                `json:"kind,omitempty"`
+		PermissionMode string                `json:"permission_mode,omitempty"`
+	}{in.Text, attachments, in.Kind, in.PermissionMode})
 	if err != nil {
 		return nil, fmt.Errorf("encode session input: %w", err)
 	}
-	if _, err := DecodeItem(string(raw)); err != nil {
+	if _, err := DecodeInput(string(raw)); err != nil {
 		return nil, err
 	}
 	return raw, nil
@@ -174,14 +184,14 @@ type queuedFields struct {
 	Kind string `json:"kind"`
 }
 
-// IsSystem reports whether a stored item is a system (delegation) submission.
+// IsSystem reports whether a stored input is a system (delegation) submission.
 func IsSystem(raw string) bool {
 	var item queuedFields
 	return json.Unmarshal([]byte(raw), &item) == nil && item.Kind == contract.MessageKindDelegation
 }
 
-// CheckUserItem fails with contract.ErrInvalidItem unless a stored item is user input.
-func CheckUserItem(raw string) error {
+// CheckUserInput fails with contract.ErrInvalidItem unless a stored input is user input.
+func CheckUserInput(raw string) error {
 	var item queuedFields
 	if err := json.Unmarshal([]byte(raw), &item); err != nil {
 		return fmt.Errorf("decode queued item: %w: %w", contract.ErrInvalidItem, err)
@@ -192,33 +202,26 @@ func CheckUserItem(raw string) error {
 	return nil
 }
 
-// Normalize rewrites the files and paths of raw with the retained file references and
-// non-null paths, keeping the key order and unknown fields of raw (stored events embed it).
-func Normalize(raw json.RawMessage, files []contract.FileRef) (string, error) {
-	var item contract.SubmitItem
-	if err := json.Unmarshal(raw, &item); err != nil {
+// Normalize rewrites the attachments of raw as a non-null list, keeping the key order and unknown
+// fields of raw (stored events embed it).
+func Normalize(raw json.RawMessage) (string, error) {
+	var input contract.Input
+	if err := json.Unmarshal(raw, &input); err != nil {
 		return "", fmt.Errorf("decode queued input: %w: %w", contract.ErrInvalidItem, err)
 	}
-	if files == nil {
-		files = []contract.FileRef{}
-	}
-	paths := item.Paths
-	if paths == nil {
-		paths = []contract.PathRef{}
+	attachments := input.Attachments
+	if attachments == nil {
+		attachments = []contract.Attachment{}
 	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		return "", fmt.Errorf("decode queued fields: %w: %w", contract.ErrInvalidItem, err)
 	}
-	encodedFiles, err := json.Marshal(files)
+	encoded, err := json.Marshal(attachments)
 	if err != nil {
-		return "", fmt.Errorf("encode queued files: %w", err)
+		return "", fmt.Errorf("encode queued attachments: %w", err)
 	}
-	encodedPaths, err := json.Marshal(paths)
-	if err != nil {
-		return "", fmt.Errorf("encode queued paths: %w", err)
-	}
-	fields["files"], fields["paths"] = encodedFiles, encodedPaths
+	fields["attachments"] = encoded
 	return encodeFields(raw, fields)
 }
 
@@ -247,10 +250,8 @@ func encodeFields(raw json.RawMessage, fields map[string]json.RawMessage) (strin
 			seen[key] = true
 		}
 	}
-	for _, key := range []string{"files", "paths"} {
-		if !seen[key] {
-			keys = append(keys, key)
-		}
+	if !seen["attachments"] {
+		keys = append(keys, "attachments")
 	}
 	var out bytes.Buffer
 	out.WriteByte('{')

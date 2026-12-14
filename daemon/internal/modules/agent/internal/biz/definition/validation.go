@@ -15,7 +15,7 @@ func validateRouterInput(input *contract.Input) error {
 		return nil
 	}
 	if input.Name != nil || input.Description != nil || input.Avatar != nil || input.Provider != nil ||
-		input.Settings.Model != nil || input.Settings.ReasoningEffort != nil || input.Settings.ServiceTier != nil ||
+		input.Settings.Model != nil || input.Settings.ReasoningEffort != nil || input.Settings.Speed != nil ||
 		input.CustomEnv != nil || input.CustomArgs != nil || input.MCPConfig != nil {
 		return fmt.Errorf("router allows editing instructions only: %w", errs.ErrInvalidArgument)
 	}

@@ -49,7 +49,7 @@ const interactionScenario = `{
       {"await_respond":"approval","approved":[{"emit":"item.completed","item":{"item_id":"reply","kind":"assistant_text","text":"Done"}}]},
       {"emit":"turn.completed","status":"completed"}
     ]},
-    {"match":{"text_contains":"queued","model":"fixture","reasoning_effort":"high","service_tier":"fast"},"steps":[
+    {"match":{"text_contains":"queued","model":"fixture","reasoning_effort":"high","speed":"fast"},"steps":[
       {"emit":"turn.started","turn_ref":"turn-2"},
       {"emit":"item.completed","item":{"item_id":"reply","kind":"assistant_text","text":"Next"}},
       {"emit":"turn.completed","status":"completed"}
@@ -92,6 +92,7 @@ type conversationFixture struct {
 	keys      *credentialimpl.Service
 	storage   *storeimpl.Store
 	files     *filestoreimpl.Service
+	resources *fakeResources
 	hub       *streamimpl.Hub
 	agents    *agentrunimpl.Manager
 	jobs      *asyncjobqueueimpl.Service
@@ -147,19 +148,20 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	sched := schedulerimpl.New(clk, logger)
 	agents := agentrunimpl.NewManager(cfg, adapters, clk, ids, logger)
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
+	resources := &fakeResources{dir: t.TempDir()}
 	keys := credentialimpl.New(paths)
 	if err := keys.Starting(ctx); err != nil {
 		t.Fatal(err)
 	}
 	mod := modagentconv.New(&modagentconv.Deps{
-		Store: storage, Clock: clk, IDs: ids, Agents: agents, Files: files,
+		Store: storage, Clock: clk, IDs: ids, Agents: agents, Files: files, Resources: resources,
 		Stream: hub, Jobs: jobs, Scheduler: sched, Credentials: keys,
 		Listener: conversationEndpoint{}, Executable: "/test/daemon", Paths: paths,
 		Providers: providers, MaxRunningTurns: maxTurns, Logger: logger,
 	})
 	f := &conversationFixture{
 		service: newConversationServiceFacade(mod),
-		storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, sched: sched,
+		storage: storage, files: files, resources: resources, hub: hub, agents: agents, jobs: jobs, sched: sched,
 		ctx: ctx, paths: paths, keys: keys, cfg: cfg, providers: providers,
 	}
 	if err := jobs.Starting(ctx); err != nil {
@@ -181,7 +183,8 @@ func TestDevBuildConversationEventsAndAutomaticQueue(t *testing.T) {
 	id := f.create(t)
 	client := f.subscribe(t, id)
 	summaries := f.subscribeTopics(t, []string{"conversations"})
-	started := f.submit(t, id, `{"text":"first","paths":[{"path":"/repo","kind":"directory"}]}`)
+	f.resources.put(t, "res_notes", []byte("notes"))
+	started := f.submit(t, id, `{"text":"first","attachments":[{"resource_id":"res_notes","name":"notes.txt","mime_type":"text/plain","size":5}]}`)
 	if started.Turn == nil || started.Submission.Status != biz.SubmissionAttached {
 		t.Fatalf("first submission = %+v", started)
 	}
@@ -190,7 +193,7 @@ func TestDevBuildConversationEventsAndAutomaticQueue(t *testing.T) {
 	if !value.Conversation.LastTurnSentAt.Equal(value.Turns.Turns[0].Messages[0].CreatedAt) {
 		t.Fatalf("last turn send time = %v, first user message = %v", value.Conversation.LastTurnSentAt, value.Turns.Turns[0].Messages[0].CreatedAt)
 	}
-	queued := f.submit(t, id, `{"text":"queued","model":"fixture","reasoning_effort":"high","service_tier":"fast"}`)
+	queued := f.submit(t, id, `{"text":"queued","model":"fixture","reasoning_effort":"high","speed":"fast"}`)
 	if queued.Turn != nil || queued.Submission.Status != biz.SubmissionQueued || len(queued.Queue.SubmissionIDs) != 1 {
 		t.Fatalf("queued submission = %+v", queued)
 	}
@@ -386,7 +389,7 @@ func TestDevBuildConversationReordersPausedQueueWithoutDispatch(t *testing.T) {
 func checkPendingResources(t *testing.T, value *biz.Snapshot) {
 	t.Helper()
 	turn := value.Turns.Turns[0]
-	if len(turn.Messages) != 1 || len(turn.Messages[0].Paths) != 1 {
+	if len(turn.Messages) != 1 || len(turn.Messages[0].Attachments) != 1 {
 		t.Fatalf("user message = %+v", turn.Messages)
 	}
 	if len(turn.Interactions) != 2 || !json.Valid(turn.Interactions[0].Request) {
@@ -407,7 +410,7 @@ func checkCompletedResources(t *testing.T, value *biz.Snapshot) {
 		t.Fatalf("final interaction resources = %+v", first.Interactions)
 	}
 	if value.Conversation.PendingInteractionCount != 0 || value.Conversation.QueueCount != 0 ||
-		second.Turn.Index != 2 || value.Settings.ServiceTier != "fast" {
+		second.Turn.Index != 2 || value.Settings.Speed != "fast" {
 		t.Fatalf("end-of-turn state = %+v", value)
 	}
 }
@@ -668,7 +671,7 @@ func (f *conversationFixture) useAgent(runtime agent.Service) {
 	logger := slog.New(slog.DiscardHandler)
 	clk, ids := clock.System{}, idgen.UUIDv7{}
 	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
-		Store: f.storage, Clock: clk, IDs: ids, Agents: runtime, Files: f.files,
+		Store: f.storage, Clock: clk, IDs: ids, Agents: runtime, Files: f.files, Resources: f.resources,
 		Stream: f.hub, Jobs: f.jobs, Scheduler: f.sched, Credentials: f.keys,
 		Listener: conversationEndpoint{}, Executable: "/test/daemon", Paths: f.paths,
 		Providers: f.providers, MaxRunningTurns: config.DefaultMaxRunningTurns, Logger: logger,
@@ -690,7 +693,7 @@ func (f *conversationFixture) restart(t *testing.T) {
 	}
 	f.agents = agentrunimpl.NewManager(f.cfg, adapters, clk, ids, logger)
 	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
-		Store: f.storage, Clock: clk, IDs: ids, Agents: f.agents, Files: f.files,
+		Store: f.storage, Clock: clk, IDs: ids, Agents: f.agents, Files: f.files, Resources: f.resources,
 		Stream: f.hub, Jobs: f.jobs, Scheduler: f.sched, Credentials: f.keys,
 		Listener: conversationEndpoint{}, Executable: "/test/daemon", Paths: f.paths,
 		Providers: f.providers, MaxRunningTurns: f.cfg.AgentSettings().MaxRunningTurns, Logger: logger,
@@ -711,7 +714,7 @@ func (f *conversationFixture) create(t *testing.T) string {
 
 func (f *conversationFixture) submit(t *testing.T, id, body string) biz.SubmitResult {
 	t.Helper()
-	value, err := f.service.Submit(f.ctx, id, biz.SubmitInput{Item: body})
+	value, err := f.service.Submit(f.ctx, id, biz.SubmitInput{Input: body})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -765,4 +768,29 @@ func (f *conversationFixture) waitForDispatch(t *testing.T, id string) {
 	case <-f.ctx.Done():
 		t.Fatal(f.ctx.Err())
 	}
+}
+
+// fakeResources serves cloud resources from files the test put in dir.
+type fakeResources struct {
+	dir string
+}
+
+func (r *fakeResources) Fetch(_ context.Context, ids []string) ([]string, error) {
+	out := make([]string, len(ids))
+	for i, id := range ids {
+		out[i] = filepath.Join(r.dir, id)
+		if _, err := os.Stat(out[i]); err != nil {
+			return nil, fmt.Errorf("fetch fake resource: %w", err)
+		}
+	}
+	return out, nil
+}
+
+func (r *fakeResources) put(t *testing.T, id string, body []byte) string {
+	t.Helper()
+	path := filepath.Join(r.dir, id)
+	if err := os.WriteFile(path, body, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
 }

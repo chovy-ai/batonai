@@ -43,7 +43,7 @@ func (u *unit) completeTurn(t *TurnRow, c turn.Completion, restart bool) error {
 		return err
 	}
 	if c.Status == contract.TurnCompleted && u.main() {
-		u.row.CompletionSeq = event.Seq
+		u.row.CompletedTurnID, u.row.CompletionSeq = t.ID, event.Seq
 		u.titleTurn = t.ID
 	}
 	q, err := u.queueOf()

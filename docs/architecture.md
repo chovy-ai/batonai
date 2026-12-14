@@ -1396,7 +1396,7 @@ packages/data-service/src/
 
 #### session-base
 
-`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型和 `IFileDataService`；公共输入框拥有文字、粘贴折叠、附件上传、草稿、发送停止和排队编辑，草稿存取由调用方提供；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
+`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型、`IFileDataService` 和 `IResourceDataService`（附件上传到云端，2026-12-14）。包内两个模块、两个服务，都按 key 管理实例（2026-12-14 拆分）：`ISessionBaseService` 管会话的快照、推送事件、时间线、队列、交互卡片和查找；`session-composer` 模块的 `ISessionComposerService` 管公共输入框的文字、引用、粘贴折叠、附件上传、斜杠命令、发送、插话和排队编辑，经 `ComposerTarget` 发送和存取草稿。打开会话时由 `ISessionBaseService` 用同一个 key 打开它的输入框，目标转调会话来源；没有会话的页面（新建会话）自己提供目标，不再造假会话。会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
 
 #### delegation-base（2026-11-29）
 
@@ -1522,18 +1522,18 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 在 7.8 的检查之外新增以下规则，报错格式和样例目录同 7.8：
 
-| 编号        | 规则                                                                                                                                           | 工具                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                        | 架构脚本                                            |
-| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                      | Biome `noRestrictedImports`（overrides 按路径配置） |
-| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                   | Biome `noRestrictedGlobals`（overrides 按路径配置） |
-| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                              | Biome `noRestrictedImports`                         |
-| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                           | 架构脚本                                            |
-| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约                                                               | 架构脚本                                            |
-| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
-| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                     | 架构脚本                                            |
-| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                        | GritQL                                              |
-| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）  | 架构脚本（扩展 TS-NAME-02）                         |
+| 编号        | 规则                                                                                                                                                                                              | 工具                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                                                                           | 架构脚本                                            |
+| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                                                                         | Biome `noRestrictedImports`（overrides 按路径配置） |
+| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                                                                      | Biome `noRestrictedGlobals`（overrides 按路径配置） |
+| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                                                                                 | Biome `noRestrictedImports`                         |
+| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                                                                              | 架构脚本                                            |
+| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约；session-base 另外导出 `session-composer` 模块的契约（2026-12-14）                                               | 架构脚本                                            |
+| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约（session-base 还可引用 `session-composer` 的契约）、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
+| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                                                                        | 架构脚本                                            |
+| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                                                                           | GritQL                                              |
+| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）                                                     | 架构脚本（扩展 TS-NAME-02）                         |
 
 **只能靠引导和评审的**：业务数据不能经过 infra 的通用能力绕开 data-service。
 
@@ -2090,6 +2090,7 @@ daemon 退出或被强杀，它启动的子进程都必须被结束：
 
 - **模块怎么用**：每个业务模块在自身 `internal/data/persistence/` 拥有 `queries.sql` 和 sqlc 生成代码，转换为本域 DO 后交付给 `biz`；行结构严禁出现在 `biz` 或 `contract` 中。
 - **连接和事务**：只有一个写连接，读连接可以有多个；开启 WAL 模式。写操作都在事务里执行，事务放在 ctx 里传递，嵌套调用加入外层事务；提交后才发出通知，回滚时不发；事务内不能调用外部能力（agent 外部 IO、子进程等耗时操作）。
+- **表结构不放业务逻辑**（2026-12-14 确认）：表只描述数据的形状，包括列的类型、`NOT NULL`、主键、索引和引用。取值范围、状态、状态流转、业务上的默认值都是业务常量，写在所属模块的常量里、在代码里校验；不写针对业务取值的 `CHECK (x IN (...))`，部分索引的 `WHERE` 里也不写业务取值（如 `WHERE status = 'running'`），不用触发器。“同一个会话最多一轮在跑”这类业务约束在代码里、在写事务内保证。
 - **查询用 sqlc**：先写 SQL，生成类型安全的 Go 代码并提交仓库；条件不固定的动态查询允许手写，要有测试覆盖。
 - **迁移**：全局管理，所有迁移文件放在 `infra/store/migrations/`，一条版本序列；表结构的变更一律通过迁移完成；**已提交的迁移文件不能修改**，只能新增，由确定性检查对比 git 历史（与 `wire-check`、`index-check` 同类）；只向前迁移，不写回退脚本；有待执行的迁移时先用 `VACUUM INTO` 生成快照放进 `backups/`，保留最近几份；库的版本比代码新时拒绝启动（`fatal` 的 `db_newer_than_app`，退出码 `3`）。迁移在 Starting 阶段执行，受 30 秒的 ready 契约约束。
 - **第一期不做向量索引**。以后需要时注意：sqlite-vec 只提供 cgo（配合 `mattn/go-sqlite3`）和 `ncruces/go-sqlite3`（WASM）两种绑定，不支持 `modernc.org/sqlite`；届时再定换驱动还是在 Go 里计算，以及是否放在单独的 platform 契约后面。
@@ -4016,6 +4017,8 @@ chovy-multica 的代码到 BatonAI 各层的对应：
 
 #### 9.3.23 文件模块（2026-11-21 确认）
 
+> 2026-12-14：消息带的东西改为云端资源，叫 `attachment`，见 [session-schema-plan.md](session-schema-plan.md) 和 9.8。前端把文件直传到云端 `resource` 模块（`namespace = agent`），消息只记 `resource_id` 和名称、类型、大小的快照（表 `message_attachment`）；daemon 开一轮前经 `infra/cloudresource` 下载、校验 SHA-256 后缓存到 `~/.baton/data/attachments/`，交给 provider 本地路径，下载失败这一轮以 `201018 attachment_unavailable` 失败、队列暂停。本机路径引用 `paths` 去掉。下文的 `file` 现在只指 daemon 本地文件存储里的文件（provider 生成的图片、头像等），不再存用户上传给会话的文件；下文写“消息的文件”“`message_file`”的规则按此读。
+
 本节定文件的上传、存放和读取。这是一个基础能力：`platform/filestore` 把文件存到本机、记下位置、读出来，业务模块消费它。agent 对话是第一个使用者。
 
 用词：存进来的对象叫文件（`file`），标识是 `file_id`。原来的 `attachment`、`attachment_id` 不再使用；“附件”只指界面上一条消息带着的文件。
@@ -5262,7 +5265,7 @@ agent：
 | 记忆业务模块                     | `memory`                                                                                                                                                                        | —                                               |
 | 内置默认助理的定义 ID            | `router`                                                                                                                                                                        | —                                               |
 | Provider 适配器目录与公共工具    | `infra/providers`、`infra/agentrun/adapterkit`                                                                                                                                  | —                                               |
-| 会话底层五张新表                 | `native_session`、`session_item`、`session_queue`、`session_submission`、`session_background_task`                                                                              | `agent_session`、`delegation_task` 表           |
+| 会话底层五张新表                 | `native_session`、`session_item`（2026-12-14 改名 `turn_item`）、`session_queue`、`session_submission`、`session_background_task`                                               | `agent_session`、`delegation_task` 表           |
 | `native_session.status` 取值     | `pending`、`active`、`retired`                                                                                                                                                  | —                                               |
 | `native_session.reason` 取值     | `initial`、`fresh_context`、`recovery`、`config_change`                                                                                                                         | —                                               |
 | `session` 新增列                 | `agent_id`、`root_session_id`、`title_state`、`last_turn_sent_at`、`completion_seq`、`read_completion_seq`                                                                      | `list_seq`（改用 `version` / `last_seq`）       |
@@ -5275,6 +5278,20 @@ agent：
 | delegation 提交的唤醒、继续消息  | `session_submission.system`（不计入可见队列）                                                                                                                                   | —                                               |
 | 轮次准备的扩展点                 | `TurnSource`、`TurnInput`、`TurnPart`、`LaunchPart`、`LaunchTool`，槽位 `TurnSlot`（definition、memory、delegation）                                                            | 按功能各开一个钩子                              |
 | 会话摘要变化但没有其他事件       | `session.updated`（例如标记已读）                                                                                                                                               | 用它表示原生引用变化（改走 agentrun 自己的流）  |
+
+会话表结构调整（2026-12-14 确认，见 [session-schema-plan.md](session-schema-plan.md)）：
+
+| 意思                                                     | 统一的词                                                                                                                          | 不再用的说法 / 退役词                       |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 一轮里 agent 产出的条目（按会话存，按轮次归属）          | 表 `turn_item`；事件和字段仍叫 `item`（`item.started`、`item_id`）                                                                | 表 `session_item`                           |
+| 消息带的东西：云端 `resource` 模块里的资源               | `attachment`（表 `message_attachment`，字段 `attachments: [{resource_id, name, mime_type, size}]`）；资源分区 `namespace = agent` | 消息上的 `files`、表 `message_file`         |
+| daemon 本地文件存储里的文件（provider 生成的图片、头像） | `file`（`file_id`）                                                                                                               | 用作“消息附件”                              |
+| 消息带的本机路径引用                                     | 去掉：要给模型看的路径写在正文里                                                                                                  | `paths`、`PathRef`、委派工具的 `paths` 参数 |
+| 一轮的输入（提交、steer、排队替换）                      | `input`                                                                                                                           | 提交记录上的 `item`                         |
+| 模型的速度档位                                           | `speed`（Codex 的 `serviceTier`、Claude 的 `fastMode` 只在 adapter 里）                                                           | `service_tier`                              |
+| 上下文压缩请求的去重 ID 列                               | `turn.compaction_request_id`（接口字段仍是 `client_request_id`）                                                                  | `turn.client_request_id`                    |
+| 各 provider 保存的默认权限档位                           | 表 `session_provider_permission`                                                                                                  | `conversation_provider_permission`          |
+| 主会话最近一次成功结束的那一轮                           | `session.completed_turn_id`（和 `completion_seq` 一起写）                                                                         | 永久保留结束事件                            |
 
 交互：
 

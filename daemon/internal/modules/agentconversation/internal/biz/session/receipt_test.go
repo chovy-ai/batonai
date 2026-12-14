@@ -30,7 +30,7 @@ func TestReceipt(t *testing.T) {
 	if err := same.Verify(first.Fingerprint); err != nil {
 		t.Fatalf("same payload: %v", err)
 	}
-	payload.First = &contract.SubmitItem{Text: "hi"}
+	payload.First = &contract.Input{Text: "hi"}
 	other, err := NewReceipt("req", payload)
 	if err != nil {
 		t.Fatal(err)

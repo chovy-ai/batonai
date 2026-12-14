@@ -7,6 +7,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/cloudresource"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
@@ -27,13 +28,14 @@ import (
 
 // Deps lists the capabilities the module is assembled from. Executable is the daemon binary
 // daemon-owned tool servers run; Providers lists the registered providers; MaxRunningTurns is
-// agents.max_running_turns.
+// agents.max_running_turns; Resources downloads message attachments from the cloud.
 type Deps struct {
 	Store           store.Store
 	Clock           clock.Clock
 	IDs             idgen.Generator
 	Agents          agentrun.Service
 	Files           filestore.Service
+	Resources       cloudresource.Service
 	Stream          stream.Hub
 	Jobs            asyncjobqueue.Service
 	Scheduler       scheduler.Service
@@ -64,7 +66,8 @@ func New(deps *Deps) *Module {
 		Tx: repo, Repo: repo, Clock: deps.Clock, IDs: deps.IDs,
 		Runtime:   runtime.New(deps.Agents, deps.Credentials, deps.Listener, deps.Executable),
 		Publisher: runtime.NewPublisher(deps.Stream, deps.Logger), Files: runtime.NewFiles(deps.Files),
-		Jobs: deps.Jobs, MaxRunningTurns: deps.MaxRunningTurns, Providers: deps.Providers,
+		Attachments: runtime.NewAttachments(deps.Resources),
+		Jobs:        deps.Jobs, MaxRunningTurns: deps.MaxRunningTurns, Providers: deps.Providers,
 		Workspace: deps.Paths.DefaultWorkspace, Logger: deps.Logger,
 	})
 	deps.Scheduler.RegisterDaily("agentconversation-event-purge", nil, engine.SchedulePurge)

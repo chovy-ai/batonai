@@ -1,6 +1,7 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type {
   Answer,
+  Attachment,
   ComposerPreferences,
   ConversationResource,
   ConversationSummary,
@@ -8,9 +9,7 @@ import type {
   DelegationTask,
   FavoriteModelRef,
   FileEdit,
-  FileRef,
   FolderProject,
-  PathRef,
   PermissionMode,
   Provider,
   ProviderModel,
@@ -55,13 +54,12 @@ export interface IConversationService extends BrandedService {
   openDraft(draftId: string, project?: Pick<FolderProject, 'path'>): Promise<void>;
   submitDraft(input: {
     text: string;
-    files?: readonly FileRef[];
-    paths?: readonly PathRef[];
+    attachments?: readonly Attachment[];
   }): Promise<ConversationSummary | undefined>;
   setProvider(provider: Provider): Promise<void>;
   setModel(modelId: string): Promise<void>;
   setReasoningEffort(effort: string): Promise<void>;
-  setServiceTier(tier: string): Promise<void>;
+  setSpeed(tier: string): Promise<void>;
   setPermissionMode(mode: PermissionMode): Promise<void>;
   setDirectory(cwd: string): Promise<void>;
   rename(title: string): Promise<void>;

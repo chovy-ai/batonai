@@ -43,10 +43,10 @@ func (q *Queries) AttachSkill(ctx context.Context, arg AttachSkillParams) error 
 const createAgent = `-- name: CreateAgent :one
 INSERT INTO agent (
     id, name, description, avatar, provider, instructions, model, reasoning_effort,
-    service_tier, custom_env, custom_args, mcp_config, created_at, updated_at
+    speed, custom_env, custom_args, mcp_config, created_at, updated_at
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(name) DO NOTHING
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type CreateAgentParams struct {
@@ -58,7 +58,7 @@ type CreateAgentParams struct {
 	Instructions    string
 	Model           sql.NullString
 	ReasoningEffort sql.NullString
-	ServiceTier     sql.NullString
+	Speed           sql.NullString
 	CustomEnv       string
 	CustomArgs      string
 	McpConfig       sql.NullString
@@ -76,7 +76,7 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 		arg.Instructions,
 		arg.Model,
 		arg.ReasoningEffort,
-		arg.ServiceTier,
+		arg.Speed,
 		arg.CustomEnv,
 		arg.CustomArgs,
 		arg.McpConfig,
@@ -93,7 +93,7 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 		&i.Instructions,
 		&i.Model,
 		&i.ReasoningEffort,
-		&i.ServiceTier,
+		&i.Speed,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
@@ -198,7 +198,7 @@ func (q *Queries) DetachSkill(ctx context.Context, arg DetachSkillParams) error 
 }
 
 const getAgent = `-- name: GetAgent :one
-SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at FROM agent WHERE id = ?
+SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at FROM agent WHERE id = ?
 `
 
 func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
@@ -213,7 +213,7 @@ func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
 		&i.Instructions,
 		&i.Model,
 		&i.ReasoningEffort,
-		&i.ServiceTier,
+		&i.Speed,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
@@ -300,7 +300,7 @@ func (q *Queries) ListAgentSkillsByArchived(ctx context.Context, archived sql.Nu
 }
 
 const listAgents = `-- name: ListAgents :many
-SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at FROM agent WHERE (archived_at IS NOT NULL) = ?1
+SELECT id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at FROM agent WHERE (archived_at IS NOT NULL) = ?1
 ORDER BY name, id
 `
 
@@ -322,7 +322,7 @@ func (q *Queries) ListAgents(ctx context.Context, archived sql.NullInt64) ([]Age
 			&i.Instructions,
 			&i.Model,
 			&i.ReasoningEffort,
-			&i.ServiceTier,
+			&i.Speed,
 			&i.CustomEnv,
 			&i.CustomArgs,
 			&i.McpConfig,
@@ -518,7 +518,7 @@ func (q *Queries) ListSkills(ctx context.Context) ([]Skill, error) {
 const setAgentArchivedAt = `-- name: SetAgentArchivedAt :one
 UPDATE agent SET archived_at = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type SetAgentArchivedAtParams struct {
@@ -539,7 +539,7 @@ func (q *Queries) SetAgentArchivedAt(ctx context.Context, arg SetAgentArchivedAt
 		&i.Instructions,
 		&i.Model,
 		&i.ReasoningEffort,
-		&i.ServiceTier,
+		&i.Speed,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
@@ -572,7 +572,7 @@ func (q *Queries) SetAgentSkillEnabled(ctx context.Context, arg SetAgentSkillEna
 const setDisabledRuntimeSkills = `-- name: SetDisabledRuntimeSkills :one
 UPDATE agent SET disabled_runtime_skills = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type SetDisabledRuntimeSkillsParams struct {
@@ -593,7 +593,7 @@ func (q *Queries) SetDisabledRuntimeSkills(ctx context.Context, arg SetDisabledR
 		&i.Instructions,
 		&i.Model,
 		&i.ReasoningEffort,
-		&i.ServiceTier,
+		&i.Speed,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
@@ -623,7 +623,7 @@ func (q *Queries) SkillNameUsed(ctx context.Context, arg SkillNameUsedParams) (b
 
 const touchAgent = `-- name: TouchAgent :one
 UPDATE agent SET updated_at = ? WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type TouchAgentParams struct {
@@ -643,7 +643,7 @@ func (q *Queries) TouchAgent(ctx context.Context, arg TouchAgentParams) (Agent, 
 		&i.Instructions,
 		&i.Model,
 		&i.ReasoningEffort,
-		&i.ServiceTier,
+		&i.Speed,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,
@@ -657,10 +657,10 @@ func (q *Queries) TouchAgent(ctx context.Context, arg TouchAgentParams) (Agent, 
 
 const updateAgent = `-- name: UpdateAgent :one
 UPDATE agent SET name = ?, description = ?, avatar = ?, provider = ?, instructions = ?,
-    model = ?, reasoning_effort = ?, service_tier = ?, custom_env = ?,
+    model = ?, reasoning_effort = ?, speed = ?, custom_env = ?,
     custom_args = ?, mcp_config = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
+RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, speed, custom_env, custom_args, mcp_config, disabled_runtime_skills, archived_at, created_at, updated_at
 `
 
 type UpdateAgentParams struct {
@@ -671,7 +671,7 @@ type UpdateAgentParams struct {
 	Instructions    string
 	Model           sql.NullString
 	ReasoningEffort sql.NullString
-	ServiceTier     sql.NullString
+	Speed           sql.NullString
 	CustomEnv       string
 	CustomArgs      string
 	McpConfig       sql.NullString
@@ -688,7 +688,7 @@ func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent
 		arg.Instructions,
 		arg.Model,
 		arg.ReasoningEffort,
-		arg.ServiceTier,
+		arg.Speed,
 		arg.CustomEnv,
 		arg.CustomArgs,
 		arg.McpConfig,
@@ -705,7 +705,7 @@ func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent
 		&i.Instructions,
 		&i.Model,
 		&i.ReasoningEffort,
-		&i.ServiceTier,
+		&i.Speed,
 		&i.CustomEnv,
 		&i.CustomArgs,
 		&i.McpConfig,

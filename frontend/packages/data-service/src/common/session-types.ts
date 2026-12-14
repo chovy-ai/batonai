@@ -8,7 +8,7 @@ export interface Reason {
 export interface Settings {
   model: string;
   reasoningEffort: string;
-  serviceTier: string;
+  speed: string;
   permissionMode: PermissionMode;
 }
 
@@ -24,9 +24,12 @@ export interface FileRef {
   size: number;
 }
 
-export interface PathRef {
-  path: string;
-  kind: 'file' | 'directory';
+/** A cloud resource a user message carries; name, type and size are snapshots taken at upload. */
+export interface Attachment {
+  resourceId: string;
+  name: string;
+  mimeType: string;
+  size: number;
 }
 
 export type MessageKind = 'delegation';
@@ -37,8 +40,7 @@ export interface Message {
   role: 'user' | 'assistant';
   submissionId: string;
   text: string;
-  files: FileRef[];
-  paths: PathRef[];
+  attachments: Attachment[];
   steered: boolean;
   createdAt: string;
   /** Absent for user input. */
@@ -110,7 +112,7 @@ export interface Submission {
   clientRequestId?: string;
   status: 'queued' | 'attached' | 'removed';
   messageId?: string;
-  item: SubmitItem;
+  input: SubmitInput;
   createdAt: string;
 }
 
@@ -131,14 +133,13 @@ export interface ConversationReference {
   offset: number;
 }
 
-export interface SubmitItem {
+export interface SubmitInput {
   text: string;
-  files: FileRef[];
-  paths: PathRef[];
+  attachments: Attachment[];
   references?: readonly ConversationReference[];
   model?: string | null;
   reasoningEffort?: string | null;
-  serviceTier?: string | null;
+  speed?: string | null;
   permissionMode?: PermissionMode | null;
   /** Set by the daemon on wake messages; never sent by the renderer. */
   kind?: MessageKind;
@@ -276,6 +277,6 @@ export interface TurnNavigationPage {
 export type QueueAction =
   | { type: 'resume' | 'pause' }
   | { type: 'remove'; submissionId: string }
-  | { type: 'replace'; submissionId: string; item: SubmitItem }
+  | { type: 'replace'; submissionId: string; input: SubmitInput }
   | { type: 'send_now'; submissionId: string; expectedTurnId?: string }
   | { type: 'reorder'; submissionIds: readonly string[] };

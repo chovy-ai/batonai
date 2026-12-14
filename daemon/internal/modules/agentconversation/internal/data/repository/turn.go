@@ -15,7 +15,7 @@ func turnOf(row *db.Turn) conversation.TurnRow {
 		ID: row.ID, SessionID: row.SessionID, Seq: row.Seq, NativeSessionID: row.NativeSessionID.String,
 		Status: contract.TurnStatus(row.Status), Reason: reasonOf(row.ErrorCode, row.ErrorMsg),
 		InterruptRequestedAt: row.InterruptRequestedAt.Int64, InterruptCode: row.InterruptCode.Int64,
-		ClientRequestID: row.ClientRequestID.String, StartedAt: row.StartedAt, EndedAt: row.EndedAt.Int64,
+		CompactionRequestID: row.CompactionRequestID.String, StartedAt: row.StartedAt, EndedAt: row.EndedAt.Int64,
 	}
 	if row.InputTokens.Valid {
 		out.Usage = &contract.Usage{
@@ -54,7 +54,7 @@ func (r *Repo) NextTurnSeq(ctx context.Context, sessionID string) (int64, error)
 func (r *Repo) InsertTurn(ctx context.Context, t *conversation.TurnRow) error {
 	if err := r.q(ctx).InsertTurn(ctx, db.InsertTurnParams{
 		ID: t.ID, SessionID: t.SessionID, Seq: t.Seq, NativeSessionID: null(t.NativeSessionID),
-		ClientRequestID: null(t.ClientRequestID), StartedAt: t.StartedAt,
+		CompactionRequestID: null(t.CompactionRequestID), StartedAt: t.StartedAt,
 	}); err != nil {
 		return fmt.Errorf("insert turn: %w", err)
 	}
@@ -114,7 +114,7 @@ func (r *Repo) CountOtherRunningTurns(ctx context.Context, sessionID string) (in
 
 // TurnForRequest reads the compaction turn opened with a client request ID.
 func (r *Repo) TurnForRequest(ctx context.Context, sessionID, requestID string) (conversation.TurnRow, bool, error) {
-	row, err := r.q(ctx).TurnForRequest(ctx, db.TurnForRequestParams{SessionID: sessionID, ClientRequestID: null(requestID)})
+	row, err := r.q(ctx).TurnForRequest(ctx, db.TurnForRequestParams{SessionID: sessionID, CompactionRequestID: null(requestID)})
 	return turnOne("compaction turn", &row, err)
 }
 

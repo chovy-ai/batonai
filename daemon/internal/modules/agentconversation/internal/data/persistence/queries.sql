@@ -1,6 +1,6 @@
 -- name: InsertSession :exec
 INSERT INTO session (id, parent_session_id, root_session_id, parent_item_id, agent_id, provider, cwd,
-  model, reasoning_effort, service_tier, permission_mode, title, title_state, last_turn_sent_at,
+  model, reasoning_effort, speed, permission_mode, title, title_state, last_turn_sent_at,
   client_request_id, request_fingerprint, created_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
@@ -14,9 +14,9 @@ SELECT * FROM session WHERE id IN (sqlc.slice('ids'));
 SELECT * FROM session WHERE client_request_id = ?;
 
 -- name: SaveSession :exec
-UPDATE session SET model = ?, reasoning_effort = ?, service_tier = ?, permission_mode = ?,
+UPDATE session SET model = ?, reasoning_effort = ?, speed = ?, permission_mode = ?,
   active_native_session_id = ?, last_seq = ?, title = ?, title_state = ?, pinned = ?, archived = ?,
-  last_turn_sent_at = ?, completion_seq = ?, read_completion_seq = ?
+  last_turn_sent_at = ?, completed_turn_id = ?, completion_seq = ?, read_completion_seq = ?
 WHERE id = ?;
 
 -- name: DeleteSession :exec
@@ -43,10 +43,6 @@ SELECT
   (SELECT COUNT(*) FROM session_submission q WHERE q.session_id = sqlc.arg(session_id) AND q.status = 'queued' AND q.system = 1) AS hidden_count,
   (SELECT COUNT(*) FROM interaction i WHERE i.session_id = sqlc.arg(session_id) AND i.status = 'pending') AS pending_interactions,
   (SELECT COUNT(*) FROM session_background_task b WHERE b.session_id = sqlc.arg(session_id) AND b.status = 'in_progress') AS background_tasks;
-
--- name: CompletionTurnID :one
-SELECT CAST(COALESCE((SELECT e.turn_id FROM event e WHERE e.session_id = s.id AND e.seq = s.completion_seq), '') AS TEXT)
-FROM session s WHERE s.id = ?;
 
 -- name: ListSegment :many
 -- One keyset page of a main-list segment (pinned: 0,1; recent: 0,0; archived: 1,0). The first page
@@ -97,7 +93,7 @@ SELECT * FROM native_session WHERE status <> 'retired' ORDER BY session_id, crea
 SELECT CAST(COALESCE(MAX(seq), 0) + 1 AS INTEGER) FROM turn WHERE session_id = ?;
 
 -- name: InsertTurn :exec
-INSERT INTO turn (id, session_id, seq, native_session_id, status, client_request_id, started_at)
+INSERT INTO turn (id, session_id, seq, native_session_id, status, compaction_request_id, started_at)
 VALUES (?, ?, ?, ?, 'running', ?, ?);
 
 -- name: GetTurn :one
@@ -110,7 +106,7 @@ SELECT * FROM turn WHERE session_id = ? AND status = 'running';
 SELECT * FROM turn WHERE session_id = ? ORDER BY seq DESC LIMIT 1;
 
 -- name: TurnForRequest :one
-SELECT * FROM turn WHERE session_id = ? AND client_request_id = ?;
+SELECT * FROM turn WHERE session_id = ? AND compaction_request_id = ?;
 
 -- name: SaveTurn :exec
 UPDATE turn SET status = ?, error_code = ?, error_msg = ?, interrupt_requested_at = ?, interrupt_code = ?,
@@ -160,54 +156,54 @@ WHERE session_id = ? AND context_tokens IS NOT NULL ORDER BY seq DESC LIMIT 1;
 SELECT * FROM turn WHERE session_id = ? AND native_session_id = ? ORDER BY seq;
 
 -- name: InsertItem :exec
-INSERT INTO session_item (session_id, item_id, turn_id, seq, kind, status, payload, updated_at)
+INSERT INTO turn_item (session_id, item_id, turn_id, seq, kind, status, payload, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: UpsertItem :exec
 -- seq, turn_id and kind keep their first values.
-INSERT INTO session_item (session_id, item_id, turn_id, seq, kind, status, payload, updated_at)
+INSERT INTO turn_item (session_id, item_id, turn_id, seq, kind, status, payload, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (session_id, item_id) DO UPDATE SET
   status = excluded.status, payload = excluded.payload, updated_at = excluded.updated_at;
 
 -- name: GetItem :one
-SELECT * FROM session_item WHERE session_id = ? AND item_id = ?;
+SELECT * FROM turn_item WHERE session_id = ? AND item_id = ?;
 
 -- name: TurnItems :many
-SELECT * FROM session_item WHERE session_id = ? AND turn_id = ? ORDER BY seq;
+SELECT * FROM turn_item WHERE session_id = ? AND turn_id = ? ORDER BY seq;
 
 -- name: ItemsOfTurns :many
-SELECT * FROM session_item WHERE session_id = sqlc.arg(session_id) AND turn_id IN (sqlc.slice('turn_ids'))
+SELECT * FROM turn_item WHERE session_id = sqlc.arg(session_id) AND turn_id IN (sqlc.slice('turn_ids'))
 ORDER BY seq;
 
 -- name: ResourceItems :many
 -- Settled items carrying file changes or an image, newest first, before an item seq.
-SELECT * FROM session_item
+SELECT * FROM turn_item
 WHERE session_id = sqlc.arg(session_id) AND seq < sqlc.arg(before_seq) AND status <> 'in_progress'
   AND (kind = 'image' OR json_array_length(payload, '$.changes') > 0)
 ORDER BY seq DESC LIMIT sqlc.arg(page_size);
 
 -- name: IncompleteChanges :one
 SELECT EXISTS (
-  SELECT 1 FROM session_item WHERE session_id = ? AND status <> 'in_progress'
+  SELECT 1 FROM turn_item WHERE session_id = ? AND status <> 'in_progress'
   AND json_extract(payload, '$.changes_incomplete') = 1
 );
 
 -- name: TurnSteps :many
 -- Top-level command, file_change and tool_call items of a turn after an item seq.
-SELECT * FROM session_item
+SELECT * FROM turn_item
 WHERE session_id = sqlc.arg(session_id) AND turn_id = sqlc.arg(turn_id) AND seq > sqlc.arg(after_seq)
   AND kind IN ('command', 'file_change', 'tool_call') AND json_extract(payload, '$.parent_item_id') IS NULL
 ORDER BY seq LIMIT sqlc.arg(page_size);
 
 -- name: LastAssistantText :one
-SELECT * FROM session_item
+SELECT * FROM turn_item
 WHERE session_id = ? AND turn_id = ? AND kind = 'assistant_text' AND COALESCE(json_extract(payload, '$.text'), '') <> ''
 ORDER BY seq DESC LIMIT 1;
 
 -- name: RecentAssistantTexts :many
 -- Completed assistant_text items, newest first, for reference and handoff history.
-SELECT i.seq, t.seq AS turn_seq, i.payload FROM session_item i JOIN turn t ON t.id = i.turn_id
+SELECT i.seq, t.seq AS turn_seq, i.payload FROM turn_item i JOIN turn t ON t.id = i.turn_id
 WHERE i.session_id = sqlc.arg(session_id) AND i.kind = 'assistant_text' AND i.status = 'completed'
   AND t.seq <= sqlc.arg(through_turn_seq)
 ORDER BY i.seq DESC LIMIT sqlc.arg(page_size);
@@ -223,21 +219,20 @@ SELECT * FROM event WHERE session_id = ? AND seq > ? ORDER BY seq LIMIT ?;
 SELECT * FROM event WHERE session_id = ? AND seq = ?;
 
 -- name: FirstRetainedSeq :one
--- The oldest retained event seq other than the kept completion event; 0 when none.
-SELECT CAST(COALESCE(MIN(e.seq), 0) AS INTEGER) FROM event e JOIN session s ON s.id = e.session_id
-WHERE e.session_id = ? AND e.seq <> s.completion_seq;
+-- The oldest retained event seq; 0 when none.
+SELECT CAST(COALESCE(MIN(seq), 0) AS INTEGER) FROM event WHERE session_id = ?;
 
 -- name: PurgeEvents :execrows
--- Events older than the cutoff, except each session's completion_seq event (brief section 9, gap 3).
-DELETE FROM event WHERE event.created_at < sqlc.arg(cutoff)
-  AND NOT EXISTS (SELECT 1 FROM session s WHERE s.id = event.session_id AND s.completion_seq = event.seq);
+-- Events older than the cutoff. Resources keep the final state; the completed turn is on session.
+DELETE FROM event WHERE created_at < sqlc.arg(cutoff);
 
 -- name: InsertMessage :exec
-INSERT INTO message (id, session_id, turn_id, kind, text, paths, steered, submission_id, seq, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO message (id, session_id, turn_id, kind, text, steered, submission_id, seq, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
--- name: InsertMessageFile :exec
-INSERT INTO message_file (message_id, file_id, name, position) VALUES (?, ?, ?, ?);
+-- name: InsertMessageAttachment :exec
+INSERT INTO message_attachment (message_id, resource_id, name, mime_type, size, position)
+VALUES (?, ?, ?, ?, ?, ?);
 
 -- name: TurnMessages :many
 SELECT * FROM message WHERE session_id = ? AND turn_id = ? ORDER BY seq, id;
@@ -246,8 +241,8 @@ SELECT * FROM message WHERE session_id = ? AND turn_id = ? ORDER BY seq, id;
 SELECT * FROM message WHERE session_id = sqlc.arg(session_id) AND turn_id IN (sqlc.slice('turn_ids'))
 ORDER BY seq, id;
 
--- name: MessageFiles :many
-SELECT * FROM message_file WHERE message_id IN (sqlc.slice('message_ids')) ORDER BY message_id, position;
+-- name: MessageAttachments :many
+SELECT * FROM message_attachment WHERE message_id IN (sqlc.slice('message_ids')) ORDER BY message_id, position;
 
 -- name: FirstUserMessage :one
 -- The first non-steered user message, for title generation.
@@ -261,15 +256,12 @@ SELECT m.seq, t.seq AS turn_seq, m.text FROM message m JOIN turn t ON t.id = m.t
 WHERE m.session_id = sqlc.arg(session_id) AND t.seq <= sqlc.arg(through_turn_seq)
 ORDER BY m.seq DESC LIMIT sqlc.arg(page_size);
 
--- name: ResourceMessageFiles :many
+-- name: ResourceMessageAttachments :many
 -- Attachments of messages before a seq, newest message first.
-SELECT m.seq, m.turn_id, m.id AS message_id, f.file_id, f.name, f.position
-FROM message m JOIN message_file f ON f.message_id = m.id
+SELECT m.seq, m.turn_id, m.id AS message_id, a.resource_id, a.name, a.mime_type, a.size, a.position
+FROM message m JOIN message_attachment a ON a.message_id = m.id
 WHERE m.session_id = sqlc.arg(session_id) AND m.seq < sqlc.arg(before_seq)
-ORDER BY m.seq DESC, f.position LIMIT sqlc.arg(page_size);
-
--- name: SessionFileIDs :many
-SELECT DISTINCT f.file_id FROM message m JOIN message_file f ON f.message_id = m.id WHERE m.session_id = ?;
+ORDER BY m.seq DESC, a.position LIMIT sqlc.arg(page_size);
 
 -- name: InsertInteraction :exec
 INSERT INTO interaction (id, session_id, turn_id, item_id, kind, payload, status, created_at)
@@ -318,7 +310,7 @@ SELECT * FROM session_submission WHERE session_id = ? AND id = ?;
 SELECT * FROM session_submission WHERE session_id = ? AND client_request_id = ?;
 
 -- name: InsertSubmission :exec
-INSERT INTO session_submission (id, session_id, position, item, context, system, status,
+INSERT INTO session_submission (id, session_id, position, input, context, system, status,
   client_request_id, request_fingerprint, created_at)
 VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?);
 
@@ -328,8 +320,8 @@ UPDATE session_submission SET status = ? WHERE session_id = ? AND id = ?;
 -- name: SetSubmissionPosition :exec
 UPDATE session_submission SET position = ? WHERE session_id = ? AND id = ? AND status = 'queued';
 
--- name: SetQueuedItem :execrows
-UPDATE session_submission SET item = ?, context = ? WHERE session_id = ? AND id = ? AND status = 'queued';
+-- name: SetQueuedInput :execrows
+UPDATE session_submission SET input = ?, context = ? WHERE session_id = ? AND id = ? AND status = 'queued';
 
 -- name: WaitingQueues :many
 -- Sessions whose queue can take a free slot: queued items, unpaused, no send-now target and no
@@ -354,8 +346,8 @@ ON CONFLICT (session_id, task_ref) DO UPDATE SET
 SELECT * FROM session_background_task WHERE session_id = ? AND status = 'in_progress' ORDER BY item_id;
 
 -- name: ListProviderPermissions :many
-SELECT * FROM conversation_provider_permission ORDER BY provider;
+SELECT * FROM session_provider_permission ORDER BY provider;
 
 -- name: UpsertProviderPermission :exec
-INSERT INTO conversation_provider_permission (provider, permission_mode) VALUES (?, ?)
+INSERT INTO session_provider_permission (provider, permission_mode) VALUES (?, ?)
 ON CONFLICT (provider) DO UPDATE SET permission_mode = excluded.permission_mode;

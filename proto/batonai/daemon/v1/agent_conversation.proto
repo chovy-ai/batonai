@@ -120,9 +120,12 @@ message ListResourcesData {
 message ConversationResource {
   int64 seq = 1;
   string turn_id = 2;
+  // A generated image, stored in the daemon's file store.
   FileRef file = 3;
   ChangeRevision change = 4;
   string item_id = 5;
+  // A message attachment (cloud resource).
+  Attachment attachment = 6;
 }
 
 message ReadUsageRequest {
@@ -299,7 +302,7 @@ message CreateConversationRequest {
   reserved "cwd";
   SettingsPatch settings = 3;
   string client_request_id = 4;
-  optional string item = 5;
+  optional string input = 5;
 }
 
 message CreateConversationResponse {
@@ -383,7 +386,7 @@ message DeleteConversationResponse {
 
 message SubmitRequest {
   string conversation_id = 1;
-  string item = 2;
+  string input = 2;
   string client_request_id = 3;
 }
 
@@ -402,7 +405,7 @@ message SubmitData {
 
 message SteerRequest {
   string conversation_id = 1;
-  string item = 2;
+  string input = 2;
 }
 
 message SteerResponse {
@@ -462,8 +465,8 @@ message UpdateQueueRequest {
   repeated string submission_ids = 5;
   // The running turn observed by the caller, or empty if the queue was idle.
   string expected_turn_id = 6;
-  // Validated SubmitItem JSON for replace; preserves the queued submission and its position.
-  string item = 7;
+  // Validated SubmitInput JSON for replace; preserves the queued submission and its position.
+  string input = 7;
 }
 
 message UpdateQueueResponse {
@@ -508,14 +511,14 @@ message CompletionPosition {
 message Settings {
   string model = 1;
   string reasoning_effort = 2;
-  string service_tier = 3;
+  string speed = 3;
   string permission_mode = 4;
 }
 
 message SettingsPatch {
   optional string model = 1;
   optional string reasoning_effort = 2;
-  optional string service_tier = 3;
+  optional string speed = 3;
   optional string permission_mode = 4;
 }
 
@@ -558,18 +561,23 @@ message Message {
   reserved "role";
   string submission_id = 4;
   string text = 5;
-  repeated FileRef files = 6;
-  repeated PathRef paths = 7;
+  reserved 6, 7;
+  reserved "files", "paths";
   bool steered = 8;
   google.protobuf.Timestamp created_at = 9;
   // Empty for user input; "delegation" for the message that wakes a parent after its delegation.
   string kind = 10;
   int64 seq = 11;
+  repeated Attachment attachments = 12;
 }
 
-message PathRef {
-  string path = 1;
-  string kind = 2;
+// Attachment is a cloud resource (server resource module) attached to a message. Name, mime type
+// and size are snapshots taken when it was attached.
+message Attachment {
+  string resource_id = 1;
+  string name = 2;
+  string mime_type = 3;
+  int64 size = 4;
 }
 
 message ConversationEvent {
@@ -602,7 +610,7 @@ message Submission {
   string status = 2;
   reserved 3;
   reserved "message_id";
-  string item = 4;
+  string input = 4;
   google.protobuf.Timestamp created_at = 5;
   string client_request_id = 6;
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	platformcloudresourceimpl "github.com/chovy-ai/batonai/daemon/internal/infra/cloudresource/cloudresourceimpl"
 	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	platformfilestoreimpl "github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
@@ -36,6 +37,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	wire.Build(
 		platformasyncjobqueueimpl.ProviderSet,
 		platformfilestoreimpl.ProviderSet,
+		platformcloudresourceimpl.ProviderSet,
 		platformschedulerimpl.ProviderSet,
 		platformcredentialimpl.ProviderSet,
 		worktreeimpl.ProviderSet,
@@ -50,6 +52,8 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		provideDelegationModule,
 		// new-module:providers
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
+		wire.Bind(new(platformcloudresourceimpl.Location), new(home.Paths)),
+		wire.Bind(new(platformcloudresourceimpl.Settings), new(config.Values)),
 		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentrunimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
 		ticketimpl.ProviderSet, httpserverimpl.ProviderSet, provideUnits, bootstrap.New, newApplication)
 	return nil, nil, nil

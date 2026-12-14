@@ -24,7 +24,7 @@ func TestQueriesPrepareAgainstBaseline(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	schema, err := os.ReadFile("../../../../../infra/store/migrations/0100_baseline.sql")
+	schema, err := os.ReadFile("../../../../../infra/store/migrations/0200_baseline.sql")
 	if err != nil {
 		t.Fatal(err)
 	}

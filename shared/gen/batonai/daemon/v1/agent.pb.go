@@ -32,7 +32,7 @@ type Agent struct {
 	Instructions          string                 `protobuf:"bytes,6,opt,name=instructions,proto3" json:"instructions,omitempty"`
 	Model                 *string                `protobuf:"bytes,7,opt,name=model,proto3,oneof" json:"model,omitempty"`
 	ReasoningEffort       *string                `protobuf:"bytes,8,opt,name=reasoning_effort,json=reasoningEffort,proto3,oneof" json:"reasoning_effort,omitempty"`
-	ServiceTier           *string                `protobuf:"bytes,9,opt,name=service_tier,json=serviceTier,proto3,oneof" json:"service_tier,omitempty"`
+	Speed                 *string                `protobuf:"bytes,9,opt,name=speed,proto3,oneof" json:"speed,omitempty"`
 	CustomEnv             map[string]string      `protobuf:"bytes,11,rep,name=custom_env,json=customEnv,proto3" json:"custom_env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	CustomArgs            []string               `protobuf:"bytes,12,rep,name=custom_args,json=customArgs,proto3" json:"custom_args,omitempty"`
 	McpConfig             *McpConfig             `protobuf:"bytes,13,opt,name=mcp_config,json=mcpConfig,proto3" json:"mcp_config,omitempty"`
@@ -131,9 +131,9 @@ func (x *Agent) GetReasoningEffort() string {
 	return ""
 }
 
-func (x *Agent) GetServiceTier() string {
-	if x != nil && x.ServiceTier != nil {
-		return *x.ServiceTier
+func (x *Agent) GetSpeed() string {
+	if x != nil && x.Speed != nil {
+		return *x.Speed
 	}
 	return ""
 }
@@ -368,7 +368,7 @@ type AgentInput struct {
 	Instructions    *string                `protobuf:"bytes,5,opt,name=instructions,proto3,oneof" json:"instructions,omitempty"`
 	Model           *string                `protobuf:"bytes,6,opt,name=model,proto3,oneof" json:"model,omitempty"`
 	ReasoningEffort *string                `protobuf:"bytes,7,opt,name=reasoning_effort,json=reasoningEffort,proto3,oneof" json:"reasoning_effort,omitempty"`
-	ServiceTier     *string                `protobuf:"bytes,8,opt,name=service_tier,json=serviceTier,proto3,oneof" json:"service_tier,omitempty"`
+	Speed           *string                `protobuf:"bytes,8,opt,name=speed,proto3,oneof" json:"speed,omitempty"`
 	CustomEnv       *AgentCustomEnv        `protobuf:"bytes,10,opt,name=custom_env,json=customEnv,proto3" json:"custom_env,omitempty"`
 	CustomArgs      *AgentCustomArgs       `protobuf:"bytes,11,opt,name=custom_args,json=customArgs,proto3" json:"custom_args,omitempty"`
 	McpConfig       *McpConfig             `protobuf:"bytes,12,opt,name=mcp_config,json=mcpConfig,proto3" json:"mcp_config,omitempty"`
@@ -455,9 +455,9 @@ func (x *AgentInput) GetReasoningEffort() string {
 	return ""
 }
 
-func (x *AgentInput) GetServiceTier() string {
-	if x != nil && x.ServiceTier != nil {
-		return *x.ServiceTier
+func (x *AgentInput) GetSpeed() string {
+	if x != nil && x.Speed != nil {
+		return *x.Speed
 	}
 	return ""
 }
@@ -1519,7 +1519,7 @@ var File_batonai_daemon_v1_agent_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x1dbatonai/daemon/v1/agent.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\a\n" +
+	"\x1dbatonai/daemon/v1/agent.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb7\a\n" +
 	"\x05Agent\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1528,8 +1528,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\bprovider\x18\x05 \x01(\tH\x01R\bprovider\x88\x01\x01\x12\"\n" +
 	"\finstructions\x18\x06 \x01(\tR\finstructions\x12\x19\n" +
 	"\x05model\x18\a \x01(\tH\x02R\x05model\x88\x01\x01\x12.\n" +
-	"\x10reasoning_effort\x18\b \x01(\tH\x03R\x0freasoningEffort\x88\x01\x01\x12&\n" +
-	"\fservice_tier\x18\t \x01(\tH\x04R\vserviceTier\x88\x01\x01\x12F\n" +
+	"\x10reasoning_effort\x18\b \x01(\tH\x03R\x0freasoningEffort\x88\x01\x01\x12\x19\n" +
+	"\x05speed\x18\t \x01(\tH\x04R\x05speed\x88\x01\x01\x12F\n" +
 	"\n" +
 	"custom_env\x18\v \x03(\v2'.batonai.daemon.v1.Agent.CustomEnvEntryR\tcustomEnv\x12\x1f\n" +
 	"\vcustom_args\x18\f \x03(\tR\n" +
@@ -1550,8 +1550,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\a_avatarB\v\n" +
 	"\t_providerB\b\n" +
 	"\x06_modelB\x13\n" +
-	"\x11_reasoning_effortB\x0f\n" +
-	"\r_service_tierJ\x04\b\n" +
+	"\x11_reasoning_effortB\b\n" +
+	"\x06_speedJ\x04\b\n" +
 	"\x10\vJ\x04\b\x0e\x10\x0fJ\x04\b\x14\x10\x15R\x0fpermission_modeR\x15conversation_startersR\x14max_concurrent_tasks\"A\n" +
 	"\n" +
 	"AgentSkill\x12\x19\n" +
@@ -1570,7 +1570,7 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\x03url\x18\x04 \x01(\tR\x03url\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xac\x05\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x98\x05\n" +
 	"\n" +
 	"AgentInput\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
@@ -1579,8 +1579,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\bprovider\x18\x04 \x01(\tH\x03R\bprovider\x88\x01\x01\x12'\n" +
 	"\finstructions\x18\x05 \x01(\tH\x04R\finstructions\x88\x01\x01\x12\x19\n" +
 	"\x05model\x18\x06 \x01(\tH\x05R\x05model\x88\x01\x01\x12.\n" +
-	"\x10reasoning_effort\x18\a \x01(\tH\x06R\x0freasoningEffort\x88\x01\x01\x12&\n" +
-	"\fservice_tier\x18\b \x01(\tH\aR\vserviceTier\x88\x01\x01\x12@\n" +
+	"\x10reasoning_effort\x18\a \x01(\tH\x06R\x0freasoningEffort\x88\x01\x01\x12\x19\n" +
+	"\x05speed\x18\b \x01(\tH\aR\x05speed\x88\x01\x01\x12@\n" +
 	"\n" +
 	"custom_env\x18\n" +
 	" \x01(\v2!.batonai.daemon.v1.AgentCustomEnvR\tcustomEnv\x12C\n" +
@@ -1594,8 +1594,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\t_providerB\x0f\n" +
 	"\r_instructionsB\b\n" +
 	"\x06_modelB\x13\n" +
-	"\x11_reasoning_effortB\x0f\n" +
-	"\r_service_tierJ\x04\b\t\x10\n" +
+	"\x11_reasoning_effortB\b\n" +
+	"\x06_speedJ\x04\b\t\x10\n" +
 	"J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x0fpermission_modeR\x15conversation_startersR\x14max_concurrent_tasks\"\x92\x01\n" +
 	"\x0eAgentCustomEnv\x12E\n" +
 	"\x06values\x18\x01 \x03(\v2-.batonai.daemon.v1.AgentCustomEnv.ValuesEntryR\x06values\x1a9\n" +

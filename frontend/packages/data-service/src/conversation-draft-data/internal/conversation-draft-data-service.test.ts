@@ -21,7 +21,7 @@ it('keeps the editor intact if staging fails and restores an admitted record ind
   );
   try {
     const service = getService(container, IConversationDraftDataService);
-    const item = { text: 'First line\nSecond line', files: [], paths: [] };
+    const item = { text: 'First line\nSecond line', attachments: [] };
     const editor = { ...item, quote: 'Reference', dirty: { reasoningEffort: 'high' } };
     const submission = { requestId: 'request-01', item, submitOnly: true };
     service.saveEditor('conversation', editor);
@@ -49,7 +49,7 @@ it('keeps the editor intact if staging fails and restores an admitted record ind
         originalSettings: {
           model: 'original',
           reasoningEffort: '',
-          serviceTier: '',
+          speed: '',
           permissionMode: 'default' as const,
         },
         permissionMode: null,
@@ -77,11 +77,35 @@ it('retains mentioned target IDs in durable retry submissions', () => {
   });
   const item = {
     text: '@Reviewer',
-    files: [],
-    paths: [],
+    attachments: [],
     mentions: [{ kind: 'agent' as const, id: 'reviewer-id', name: 'Reviewer' }],
   };
   service.stage('conversation', { requestId: 'retry', item, submitOnly: true }, false);
   expect(service.readOutbox('conversation')[0]?.item.mentions).toEqual(item.mentions);
   service.dispose();
+});
+
+it('drops a stored draft in an older shape instead of failing', () => {
+  const contents = new Map<string, string>([
+    ['conversation-input:v1:old', '{"editor":{"text":"hi","files":[],"dirty":{}},"pending":[]}'],
+    ['conversation-input:v1:broken', '{'],
+  ]);
+  const container = new InstantiationService(
+    new ServiceRegistry()
+      .registerInstance(IAppStorageService, {
+        _serviceBrand: undefined,
+        read: (key) => contents.get(key) ?? null,
+        write: (key, value) => contents.set(key, value),
+        remove: (key) => contents.delete(key),
+      })
+      .register(IConversationDraftDataService, ConversationDraftDataService),
+  );
+  try {
+    const service = getService(container, IConversationDraftDataService);
+    expect(service.read('old')).toEqual({ pending: [] });
+    expect(service.read('broken')).toEqual({ pending: [] });
+    expect(contents.size).toBe(0);
+  } finally {
+    container.dispose();
+  }
 });

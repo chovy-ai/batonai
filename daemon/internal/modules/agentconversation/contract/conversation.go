@@ -71,7 +71,7 @@ type Snapshot struct {
 	LastSeq      int64
 }
 
-// CreateInput creates a main session. First is an optional SubmitItem JSON submitted in the same
+// CreateInput creates a main session. First is an optional Input JSON submitted in the same
 // transaction. RequestID (≤128 characters) makes the command exactly-once (B16).
 type CreateInput struct {
 	Provider  Provider

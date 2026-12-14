@@ -37,22 +37,22 @@ func TestNeedsDefaults(t *testing.T) {
 func TestRestoreDefaults(t *testing.T) {
 	t.Parallel()
 	models := []contract.Model{
-		{ID: "a", DefaultReasoningEffort: "low", DefaultServiceTier: "fast"},
+		{ID: "a", DefaultReasoningEffort: "low", DefaultSpeed: "fast"},
 		{ID: "b", Default: true},
 	}
-	reset := contract.SettingsPatch{Model: new(""), ReasoningEffort: new(""), ServiceTier: new("")}
+	reset := contract.SettingsPatch{Model: new(""), ReasoningEffort: new(""), Speed: new("")}
 	got, err := RestoreDefaults(Run{}, contract.ProviderClaude, reset, models)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := (Run{Model: "b", ReasoningEffort: "default", ServiceTier: "default"}); got != want {
+	if want := (Run{Model: "b", ReasoningEffort: "default", Speed: "default"}); got != want {
 		t.Fatalf("Claude defaults = %+v, want %+v", got, want)
 	}
-	got, err = RestoreDefaults(Run{Model: "a"}, contract.ProviderCodex, contract.SettingsPatch{ReasoningEffort: new(""), ServiceTier: new("")}, models)
+	got, err = RestoreDefaults(Run{Model: "a"}, contract.ProviderCodex, contract.SettingsPatch{ReasoningEffort: new(""), Speed: new("")}, models)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := (Run{Model: "a", ReasoningEffort: "low", ServiceTier: "fast"}); got != want {
+	if want := (Run{Model: "a", ReasoningEffort: "low", Speed: "fast"}); got != want {
 		t.Fatalf("selected model defaults = %+v, want %+v", got, want)
 	}
 	got, err = RestoreDefaults(Run{Model: "b"}, contract.ProviderCodex, contract.SettingsPatch{ReasoningEffort: new("")}, models)

@@ -89,8 +89,8 @@ type (
 		ID          string `json:"id"`
 		Description string `json:"description,omitempty"`
 	}
-	// ServiceTier is one service tier option for a model.
-	ServiceTier struct {
+	// Speed is one service tier option for a model.
+	Speed struct {
 		ID          string `json:"id"`
 		Name        string `json:"name,omitempty"`
 		Description string `json:"description,omitempty"`
@@ -103,13 +103,8 @@ type (
 		Default                bool              `json:"is_default,omitempty"`
 		ReasoningEfforts       []ReasoningEffort `json:"reasoning_efforts,omitempty"`
 		DefaultReasoningEffort string            `json:"default_reasoning_effort,omitempty"`
-		ServiceTiers           []ServiceTier     `json:"service_tiers,omitempty"`
-		DefaultServiceTier     string            `json:"default_service_tier,omitempty"`
-	}
-	// PathRef identifies a workspace path passed to a child task.
-	PathRef struct {
-		Path string `json:"path"`
-		Kind string `json:"kind,omitempty"`
+		Speeds                 []Speed           `json:"speeds,omitempty"`
+		DefaultSpeed           string            `json:"default_speed,omitempty"`
 	}
 	// Reason is a persisted failure or stop cause.
 	Reason struct {
@@ -219,7 +214,6 @@ type CreateInput struct {
 	Target          Target
 	Title           string
 	Task            string
-	Paths           []PathRef
 	Model           string
 	ReasoningEffort string
 	Cwd             string
@@ -227,8 +221,7 @@ type CreateInput struct {
 
 // SendInput assigns a further round on an existing child session.
 type SendInput struct {
-	Text  string
-	Paths []PathRef
+	Text string
 }
 
 // ReadInput selects an assigned round and bounded view.

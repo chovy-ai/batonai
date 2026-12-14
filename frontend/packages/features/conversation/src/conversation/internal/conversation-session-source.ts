@@ -109,18 +109,16 @@ export function createConversationSessionSource(deps: ConversationSourceDeps): S
       }
       return {
         text: editor.text,
-        files: editor.files,
-        paths: editor.paths,
-        pastedFileIds: editor.pastedFileIds ?? [],
+        attachments: editor.attachments,
+        pastedResourceIds: editor.pastedResourceIds ?? [],
         quote: editor.quote,
       };
     },
     saveDraft(draft) {
       draftData.saveEditor(conversationId, {
         text: draft.text,
-        files: draft.files,
-        paths: draft.paths,
-        pastedFileIds: draft.pastedFileIds,
+        attachments: draft.attachments,
+        pastedResourceIds: draft.pastedResourceIds,
         quote: draft.quote,
         dirty: {},
       });

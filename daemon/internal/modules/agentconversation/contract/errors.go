@@ -35,6 +35,8 @@ var (
 	ErrDelegationDeleteNotAllowed = errs.New(201016, "delegation_delete_not_allowed", "a delegated conversation follows its parent")
 	// ErrInvalidSessionToken reports a tool token that does not belong to the calling session.
 	ErrInvalidSessionToken = errs.New(201017, "invalid_session_token", "session token is invalid")
+	// ErrAttachmentUnavailable means an attachment could not be downloaded from the cloud.
+	ErrAttachmentUnavailable = errs.New(201018, "attachment_unavailable", "an attachment could not be downloaded")
 
 	// ErrQueueFull reports more than MaxQueued visible submissions.
 	ErrQueueFull = errs.New(202017, "agent_queue_full", "queue is full")

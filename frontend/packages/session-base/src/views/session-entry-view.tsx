@@ -18,6 +18,7 @@ import {
   ISessionBaseService,
   type TimelineEntry,
 } from '../session-base/contract/session-base.interface';
+import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import {
   buildEntryLabels,
@@ -56,16 +57,20 @@ export interface SessionEntryViewProps {
 export const SessionEntryView = observer(function SessionEntryView(props: SessionEntryViewProps) {
   const { sessionKey, entry, highlighted, isLatest = false, subtasks, onForkTurn } = props;
   const sessionBase = useService(ISessionBaseService);
+  const composers = useService(ISessionComposerService);
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
   const fileUrl = usePersistCallback((fileId: string) => sessionBase.fileUrl(fileId));
+  const attachmentUrl = usePersistCallback((resourceId: string) =>
+    sessionBase.attachmentUrl(resourceId),
+  );
   const labels = buildEntryLabels(t as unknown as (key: never) => string);
   const handleQuote = usePersistCallback((text: string) => {
     if (entry.kind !== 'assistant_text') {
-      sessionBase.setQuote(sessionKey, text.slice(0, 240));
+      composers.setQuote(sessionKey, text.slice(0, 240));
       return;
     }
-    sessionBase.addCitation(sessionKey, buildQuoteCitation(entry.item.itemId, text));
+    composers.addCitation(sessionKey, buildQuoteCitation(entry.item.itemId, text));
   });
   const handleFork = usePersistCallback(() => onForkTurn?.(entry.turnId));
   const turnContent = model?.turns.find((item) => item.turn.turnId === entry.turnId);
@@ -78,8 +83,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
         <UserMessageBubble
           {...labels.user}
           text={text}
-          attachments={mapUserAttachments(entry.message.files, fileUrl)}
-          paths={entry.message.paths}
+          attachments={mapUserAttachments(entry.message.attachments, attachmentUrl)}
           citations={citations}
           cwd={model?.cwd}
           steered={entry.message.steered}

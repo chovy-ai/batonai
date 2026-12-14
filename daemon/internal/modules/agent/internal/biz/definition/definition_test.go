@@ -302,7 +302,7 @@ func TestRouterGuards(t *testing.T) {
 		{Provider: new("codex")},
 		{Settings: contract.SettingsPatch{Model: new("gpt-5")}},
 		{Settings: contract.SettingsPatch{ReasoningEffort: new("high")}},
-		{Settings: contract.SettingsPatch{ServiceTier: new("fast")}},
+		{Settings: contract.SettingsPatch{Speed: new("fast")}},
 		{CustomEnv: &map[string]string{"FOO": "bar"}},
 		{CustomArgs: &[]string{"--flag"}},
 		{MCPConfig: &contract.MCPConfig{Servers: map[string]contract.MCPServer{"srv": {Command: "echo"}}}},

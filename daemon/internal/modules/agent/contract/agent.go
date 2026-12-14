@@ -69,14 +69,14 @@ type RuntimeSkill = agentrun.RuntimeSkill
 type Settings struct {
 	Model           string
 	ReasoningEffort string
-	ServiceTier     string
+	Speed           string
 }
 
 // SettingsPatch updates only the supplied settings; a supplied empty string clears the field.
 type SettingsPatch struct {
 	Model           *string
 	ReasoningEffort *string
-	ServiceTier     *string
+	Speed           *string
 }
 
 // WithPatch applies the supplied settings fields.
@@ -87,8 +87,8 @@ func (s Settings) WithPatch(patch SettingsPatch) Settings {
 	if patch.ReasoningEffort != nil {
 		s.ReasoningEffort = *patch.ReasoningEffort
 	}
-	if patch.ServiceTier != nil {
-		s.ServiceTier = *patch.ServiceTier
+	if patch.Speed != nil {
+		s.Speed = *patch.Speed
 	}
 	return s
 }

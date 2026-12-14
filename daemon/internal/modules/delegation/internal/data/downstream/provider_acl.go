@@ -63,9 +63,9 @@ func mapModels(in []providercontract.Model) []contract.Model {
 		for _, e := range m.ReasoningEfforts {
 			efforts = append(efforts, contract.ReasoningEffort{ID: e.ID, Description: e.Description})
 		}
-		tiers := make([]contract.ServiceTier, 0, len(m.ServiceTiers))
-		for _, t := range m.ServiceTiers {
-			tiers = append(tiers, contract.ServiceTier{ID: t.ID, Name: t.Name, Description: t.Description})
+		tiers := make([]contract.Speed, 0, len(m.Speeds))
+		for _, t := range m.Speeds {
+			tiers = append(tiers, contract.Speed{ID: t.ID, Name: t.Name, Description: t.Description})
 		}
 		out = append(out, contract.Model{
 			ID:                     m.ID,
@@ -74,8 +74,8 @@ func mapModels(in []providercontract.Model) []contract.Model {
 			Default:                m.Default,
 			ReasoningEfforts:       efforts,
 			DefaultReasoningEffort: m.DefaultReasoningEffort,
-			ServiceTiers:           tiers,
-			DefaultServiceTier:     m.DefaultServiceTier,
+			Speeds:                 tiers,
+			DefaultSpeed:           m.DefaultSpeed,
 		})
 	}
 	return out

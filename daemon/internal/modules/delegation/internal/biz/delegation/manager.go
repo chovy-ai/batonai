@@ -131,7 +131,7 @@ type resolvedTarget struct {
 	provider        string
 	model           string
 	reasoningEffort string
-	serviceTier     string
+	speed           string
 }
 
 // Create validates the target and cwd outside the transaction, then creates the child and round 1 atomically.
@@ -180,12 +180,12 @@ func (m *Manager) Create(ctx context.Context, caller contract.Caller, in *contra
 			Title:           strings.TrimSpace(in.Title),
 			Model:           spec.model,
 			ReasoningEffort: spec.reasoningEffort,
-			ServiceTier:     spec.serviceTier,
+			Speed:           spec.speed,
 			PermissionMode:  freshCaller.PermissionMode,
 		}); err != nil {
 			return fmt.Errorf("create delegated child session: %w", err)
 		}
-		sent, err := m.sessions.Send(ctx, childID, &SendSpec{Text: in.Task, Paths: in.Paths})
+		sent, err := m.sessions.Send(ctx, childID, &SendSpec{Text: in.Task})
 		if err != nil {
 			return fmt.Errorf("send initial delegated task: %w", err)
 		}
@@ -237,7 +237,6 @@ func (m *Manager) Send(ctx context.Context, caller contract.Caller, taskID strin
 		}
 		sent, err := m.sessions.Send(ctx, child.ID, &SendSpec{
 			Text:    in.Text,
-			Paths:   in.Paths,
 			Context: attachedContext,
 		})
 		if err != nil {
@@ -416,7 +415,7 @@ func (m *Manager) resolveTarget(ctx context.Context, in *contract.CreateInput) (
 			provider:        spec.Provider,
 			model:           spec.Model,
 			reasoningEffort: spec.ReasoningEffort,
-			serviceTier:     spec.ServiceTier,
+			speed:           spec.Speed,
 		}, nil
 	case contract.TargetProvider:
 		return m.resolveProviderTarget(ctx, in)

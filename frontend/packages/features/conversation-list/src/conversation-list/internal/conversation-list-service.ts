@@ -484,7 +484,7 @@ export class ConversationListService extends Disposable implements IConversation
         .split('\n')
         .map((line) => line.trim())
         .find((line) => line.length > 0);
-      const fileCount = (record.editor?.files.length ?? 0) + (record.editor?.paths.length ?? 0);
+      const fileCount = record.editor?.attachments.length ?? 0;
       return { text: firstLine, fileCount };
     } catch {
       return { fileCount: 0 };

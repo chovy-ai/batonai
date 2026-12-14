@@ -112,7 +112,7 @@ func (e *Engine) Steer(ctx context.Context, id, itemJSON string) (contract.Messa
 	if err := e.tx.RequireNoWriteTx(ctx); err != nil {
 		return contract.Message{}, fmt.Errorf("steer session turn: %w", err)
 	}
-	item, err := queue.DecodeUserItem(itemJSON)
+	item, err := queue.DecodeUserInput(itemJSON)
 	if err != nil {
 		return contract.Message{}, fmt.Errorf("decode steer input: %w", err)
 	}
@@ -120,17 +120,11 @@ func (e *Engine) Steer(ctx context.Context, id, itemJSON string) (contract.Messa
 	if err != nil {
 		return contract.Message{}, err
 	}
-	in := contract.ProviderInput{Text: turn.InputText(prefix, item.Text, "")}
-	for _, ref := range item.Files {
-		file, err := e.files.Get(ctx, ref.ID)
-		if err != nil {
-			return contract.Message{}, fmt.Errorf("read steer file: %w: %w", contract.ErrInvalidItem, err)
-		}
-		in.Attachments = append(in.Attachments, contract.ProviderAttachment{Path: file.Path, MimeType: file.MimeType, Name: ref.Name})
+	files, err := e.fetchAttachments(ctx, item.Attachments)
+	if err != nil {
+		return contract.Message{}, fmt.Errorf("prepare steer input: %w", err)
 	}
-	for _, path := range item.Paths {
-		in.Attachments = append(in.Attachments, contract.ProviderAttachment{Path: path.Path})
-	}
+	in := contract.ProviderInput{Text: turn.InputText(prefix, item.Text, ""), Attachments: files}
 	if err := e.runtime.Steer(ctx, t.NativeSessionID, &in); err != nil {
 		if noRunning(err) {
 			return contract.Message{}, fmt.Errorf("steer session turn: %w: %w", contract.ErrNoRunningTurn, err)
@@ -143,9 +137,6 @@ func (e *Engine) Steer(ctx context.Context, id, itemJSON string) (contract.Messa
 		if err != nil {
 			return err
 		}
-		if item.Files, err = u.retainFiles(u.ctx, item.Files); err != nil {
-			return err
-		}
 		out, err = u.saveMessage(&steered, "", &item, true)
 		return err
 	})
@@ -156,7 +147,7 @@ func (e *Engine) Steer(ctx context.Context, id, itemJSON string) (contract.Messa
 }
 
 // steerTarget reads the running turn that has an open provider session, and the reference prefix.
-func (e *Engine) steerTarget(ctx context.Context, id string, item *contract.SubmitItem) (TurnRow, string, error) {
+func (e *Engine) steerTarget(ctx context.Context, id string, item *contract.Input) (TurnRow, string, error) {
 	var t TurnRow
 	var prefix string
 	err := e.tx.InReadTx(ctx, func(ctx context.Context) error {
@@ -236,8 +227,8 @@ func (u *unit) continueDetached(turnID string) error {
 	if answered == nil {
 		return nil
 	}
-	raw, err := queue.EncodeItem(&contract.SubmitItem{
-		Text: interaction.ResumeText(answered), Files: []contract.FileRef{}, Paths: []contract.PathRef{},
+	raw, err := queue.EncodeInput(&contract.Input{
+		Text: interaction.ResumeText(answered), Attachments: []contract.Attachment{},
 	})
 	if err != nil {
 		return fmt.Errorf("encode detached resume: %w", err)
@@ -246,7 +237,7 @@ func (u *unit) continueDetached(turnID string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := q.Submit(u.ctx, &queue.Submit{Item: raw, Resumes: interaction.IDs(answered)}); err != nil {
+	if _, err := q.Submit(u.ctx, &queue.Submit{Input: raw, Resumes: interaction.IDs(answered)}); err != nil {
 		return fmt.Errorf("resume detached interactions: %w", err)
 	}
 	return nil

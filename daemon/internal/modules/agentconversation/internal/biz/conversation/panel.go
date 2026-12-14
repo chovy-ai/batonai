@@ -68,20 +68,19 @@ func (e *Engine) ListResources(ctx context.Context, id string, beforeSeq int64, 
 // resourceSources reads up to n messages with attachments and n resource items before a seq
 // and merges them newest first.
 func (e *Engine) resourceSources(ctx context.Context, id string, before, n int64) ([]resourceSource, error) {
-	files, err := e.repo.ResourceFiles(ctx, id, before, n*contract.MaxItemFiles)
+	attachments, err := e.repo.ResourceAttachments(ctx, id, before, n*contract.MaxAttachments)
 	if err != nil {
 		return nil, fmt.Errorf("read message attachments: %w", err)
 	}
 	var messages []resourceSource
-	for i := range files {
-		file := files[i].File
-		e.describeFile(ctx, &file)
-		entry := contract.SessionResource{Seq: files[i].Seq, TurnID: files[i].TurnID, File: &file}
-		if last := len(messages) - 1; last >= 0 && messages[last].seq == files[i].Seq {
+	for i := range attachments {
+		attachment := attachments[i].Attachment
+		entry := contract.SessionResource{Seq: attachments[i].Seq, TurnID: attachments[i].TurnID, Attachment: &attachment}
+		if last := len(messages) - 1; last >= 0 && messages[last].seq == attachments[i].Seq {
 			messages[last].entries = append(messages[last].entries, entry)
 			continue
 		}
-		messages = append(messages, resourceSource{seq: files[i].Seq, entries: []contract.SessionResource{entry}})
+		messages = append(messages, resourceSource{seq: attachments[i].Seq, entries: []contract.SessionResource{entry}})
 	}
 	rows, err := e.repo.ResourceItems(ctx, id, before, n)
 	if err != nil {

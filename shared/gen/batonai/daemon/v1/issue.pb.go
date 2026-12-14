@@ -1146,6 +1146,59 @@ func (x *FileIdList) GetValues() []string {
 	return nil
 }
 
+// PathRef is a local file or directory kept at its absolute path.
+type PathRef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PathRef) Reset() {
+	*x = PathRef{}
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PathRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PathRef) ProtoMessage() {}
+
+func (x *PathRef) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PathRef.ProtoReflect.Descriptor instead.
+func (*PathRef) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PathRef) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *PathRef) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
 type PathRefList struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Values        []*PathRef             `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty"`
@@ -1155,7 +1208,7 @@ type PathRefList struct {
 
 func (x *PathRefList) Reset() {
 	*x = PathRefList{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1167,7 +1220,7 @@ func (x *PathRefList) String() string {
 func (*PathRefList) ProtoMessage() {}
 
 func (x *PathRefList) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1180,7 +1233,7 @@ func (x *PathRefList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PathRefList.ProtoReflect.Descriptor instead.
 func (*PathRefList) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{9}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PathRefList) GetValues() []*PathRef {
@@ -1199,7 +1252,7 @@ type LabelIdList struct {
 
 func (x *LabelIdList) Reset() {
 	*x = LabelIdList{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1211,7 +1264,7 @@ func (x *LabelIdList) String() string {
 func (*LabelIdList) ProtoMessage() {}
 
 func (x *LabelIdList) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1224,7 +1277,7 @@ func (x *LabelIdList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LabelIdList.ProtoReflect.Descriptor instead.
 func (*LabelIdList) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{10}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *LabelIdList) GetValues() []string {
@@ -1243,7 +1296,7 @@ type ListStatusesRequest struct {
 
 func (x *ListStatusesRequest) Reset() {
 	*x = ListStatusesRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1308,7 @@ func (x *ListStatusesRequest) String() string {
 func (*ListStatusesRequest) ProtoMessage() {}
 
 func (x *ListStatusesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1268,7 +1321,7 @@ func (x *ListStatusesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListStatusesRequest.ProtoReflect.Descriptor instead.
 func (*ListStatusesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{11}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListStatusesRequest) GetIncludeArchived() bool {
@@ -1290,7 +1343,7 @@ type ListStatusesResponse struct {
 
 func (x *ListStatusesResponse) Reset() {
 	*x = ListStatusesResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1302,7 +1355,7 @@ func (x *ListStatusesResponse) String() string {
 func (*ListStatusesResponse) ProtoMessage() {}
 
 func (x *ListStatusesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1315,7 +1368,7 @@ func (x *ListStatusesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListStatusesResponse.ProtoReflect.Descriptor instead.
 func (*ListStatusesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{12}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListStatusesResponse) GetCode() int32 {
@@ -1355,7 +1408,7 @@ type ListStatusesData struct {
 
 func (x *ListStatusesData) Reset() {
 	*x = ListStatusesData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1367,7 +1420,7 @@ func (x *ListStatusesData) String() string {
 func (*ListStatusesData) ProtoMessage() {}
 
 func (x *ListStatusesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1380,7 +1433,7 @@ func (x *ListStatusesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListStatusesData.ProtoReflect.Descriptor instead.
 func (*ListStatusesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{13}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListStatusesData) GetStatuses() []*IssueStatus {
@@ -1406,7 +1459,7 @@ type ListIssuesRequest struct {
 
 func (x *ListIssuesRequest) Reset() {
 	*x = ListIssuesRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1418,7 +1471,7 @@ func (x *ListIssuesRequest) String() string {
 func (*ListIssuesRequest) ProtoMessage() {}
 
 func (x *ListIssuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1431,7 +1484,7 @@ func (x *ListIssuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssuesRequest.ProtoReflect.Descriptor instead.
 func (*ListIssuesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{14}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListIssuesRequest) GetProjectId() string {
@@ -1502,7 +1555,7 @@ type ListIssuesResponse struct {
 
 func (x *ListIssuesResponse) Reset() {
 	*x = ListIssuesResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[15]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1514,7 +1567,7 @@ func (x *ListIssuesResponse) String() string {
 func (*ListIssuesResponse) ProtoMessage() {}
 
 func (x *ListIssuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[15]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1527,7 +1580,7 @@ func (x *ListIssuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssuesResponse.ProtoReflect.Descriptor instead.
 func (*ListIssuesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{15}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListIssuesResponse) GetCode() int32 {
@@ -1568,7 +1621,7 @@ type ListIssuesData struct {
 
 func (x *ListIssuesData) Reset() {
 	*x = ListIssuesData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[16]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1580,7 +1633,7 @@ func (x *ListIssuesData) String() string {
 func (*ListIssuesData) ProtoMessage() {}
 
 func (x *ListIssuesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[16]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1593,7 +1646,7 @@ func (x *ListIssuesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssuesData.ProtoReflect.Descriptor instead.
 func (*ListIssuesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{16}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListIssuesData) GetListSeq() int64 {
@@ -1619,7 +1672,7 @@ type GetIssueRequest struct {
 
 func (x *GetIssueRequest) Reset() {
 	*x = GetIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[17]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1631,7 +1684,7 @@ func (x *GetIssueRequest) String() string {
 func (*GetIssueRequest) ProtoMessage() {}
 
 func (x *GetIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[17]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1644,7 +1697,7 @@ func (x *GetIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssueRequest.ProtoReflect.Descriptor instead.
 func (*GetIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{17}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetIssueRequest) GetIssueId() string {
@@ -1666,7 +1719,7 @@ type GetIssueResponse struct {
 
 func (x *GetIssueResponse) Reset() {
 	*x = GetIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[18]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1678,7 +1731,7 @@ func (x *GetIssueResponse) String() string {
 func (*GetIssueResponse) ProtoMessage() {}
 
 func (x *GetIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[18]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1691,7 +1744,7 @@ func (x *GetIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssueResponse.ProtoReflect.Descriptor instead.
 func (*GetIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{18}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetIssueResponse) GetCode() int32 {
@@ -1731,7 +1784,7 @@ type GetIssueData struct {
 
 func (x *GetIssueData) Reset() {
 	*x = GetIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[19]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1743,7 +1796,7 @@ func (x *GetIssueData) String() string {
 func (*GetIssueData) ProtoMessage() {}
 
 func (x *GetIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[19]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1756,7 +1809,7 @@ func (x *GetIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssueData.ProtoReflect.Descriptor instead.
 func (*GetIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{19}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetIssueData) GetIssue() *Issue {
@@ -1789,7 +1842,7 @@ type CreateIssueRequest struct {
 
 func (x *CreateIssueRequest) Reset() {
 	*x = CreateIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[20]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1801,7 +1854,7 @@ func (x *CreateIssueRequest) String() string {
 func (*CreateIssueRequest) ProtoMessage() {}
 
 func (x *CreateIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[20]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1814,7 +1867,7 @@ func (x *CreateIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIssueRequest.ProtoReflect.Descriptor instead.
 func (*CreateIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{20}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CreateIssueRequest) GetProjectId() string {
@@ -1934,7 +1987,7 @@ type CreateIssueResponse struct {
 
 func (x *CreateIssueResponse) Reset() {
 	*x = CreateIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[21]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1946,7 +1999,7 @@ func (x *CreateIssueResponse) String() string {
 func (*CreateIssueResponse) ProtoMessage() {}
 
 func (x *CreateIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[21]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1959,7 +2012,7 @@ func (x *CreateIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIssueResponse.ProtoReflect.Descriptor instead.
 func (*CreateIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{21}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CreateIssueResponse) GetCode() int32 {
@@ -1999,7 +2052,7 @@ type CreateIssueData struct {
 
 func (x *CreateIssueData) Reset() {
 	*x = CreateIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[22]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2011,7 +2064,7 @@ func (x *CreateIssueData) String() string {
 func (*CreateIssueData) ProtoMessage() {}
 
 func (x *CreateIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[22]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2024,7 +2077,7 @@ func (x *CreateIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIssueData.ProtoReflect.Descriptor instead.
 func (*CreateIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{22}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *CreateIssueData) GetIssue() *Issue {
@@ -2065,7 +2118,7 @@ type UpdateIssueRequest struct {
 
 func (x *UpdateIssueRequest) Reset() {
 	*x = UpdateIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2077,7 +2130,7 @@ func (x *UpdateIssueRequest) String() string {
 func (*UpdateIssueRequest) ProtoMessage() {}
 
 func (x *UpdateIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2090,7 +2143,7 @@ func (x *UpdateIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateIssueRequest.ProtoReflect.Descriptor instead.
 func (*UpdateIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{23}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *UpdateIssueRequest) GetIssueId() string {
@@ -2266,7 +2319,7 @@ type UpdateIssueResponse struct {
 
 func (x *UpdateIssueResponse) Reset() {
 	*x = UpdateIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2278,7 +2331,7 @@ func (x *UpdateIssueResponse) String() string {
 func (*UpdateIssueResponse) ProtoMessage() {}
 
 func (x *UpdateIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2291,7 +2344,7 @@ func (x *UpdateIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateIssueResponse.ProtoReflect.Descriptor instead.
 func (*UpdateIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{24}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *UpdateIssueResponse) GetCode() int32 {
@@ -2331,7 +2384,7 @@ type UpdateIssueData struct {
 
 func (x *UpdateIssueData) Reset() {
 	*x = UpdateIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2343,7 +2396,7 @@ func (x *UpdateIssueData) String() string {
 func (*UpdateIssueData) ProtoMessage() {}
 
 func (x *UpdateIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2356,7 +2409,7 @@ func (x *UpdateIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateIssueData.ProtoReflect.Descriptor instead.
 func (*UpdateIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{25}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *UpdateIssueData) GetIssue() *Issue {
@@ -2378,7 +2431,7 @@ type MoveIssueRequest struct {
 
 func (x *MoveIssueRequest) Reset() {
 	*x = MoveIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2390,7 +2443,7 @@ func (x *MoveIssueRequest) String() string {
 func (*MoveIssueRequest) ProtoMessage() {}
 
 func (x *MoveIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2403,7 +2456,7 @@ func (x *MoveIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveIssueRequest.ProtoReflect.Descriptor instead.
 func (*MoveIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{26}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *MoveIssueRequest) GetIssueId() string {
@@ -2446,7 +2499,7 @@ type MoveIssueResponse struct {
 
 func (x *MoveIssueResponse) Reset() {
 	*x = MoveIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[27]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2458,7 +2511,7 @@ func (x *MoveIssueResponse) String() string {
 func (*MoveIssueResponse) ProtoMessage() {}
 
 func (x *MoveIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[27]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2471,7 +2524,7 @@ func (x *MoveIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveIssueResponse.ProtoReflect.Descriptor instead.
 func (*MoveIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{27}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MoveIssueResponse) GetCode() int32 {
@@ -2511,7 +2564,7 @@ type MoveIssueData struct {
 
 func (x *MoveIssueData) Reset() {
 	*x = MoveIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[28]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2523,7 +2576,7 @@ func (x *MoveIssueData) String() string {
 func (*MoveIssueData) ProtoMessage() {}
 
 func (x *MoveIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[28]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2536,7 +2589,7 @@ func (x *MoveIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveIssueData.ProtoReflect.Descriptor instead.
 func (*MoveIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{28}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *MoveIssueData) GetIssue() *Issue {
@@ -2562,7 +2615,7 @@ type BatchUpdateIssuesRequest struct {
 
 func (x *BatchUpdateIssuesRequest) Reset() {
 	*x = BatchUpdateIssuesRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[29]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2574,7 +2627,7 @@ func (x *BatchUpdateIssuesRequest) String() string {
 func (*BatchUpdateIssuesRequest) ProtoMessage() {}
 
 func (x *BatchUpdateIssuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[29]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2587,7 +2640,7 @@ func (x *BatchUpdateIssuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateIssuesRequest.ProtoReflect.Descriptor instead.
 func (*BatchUpdateIssuesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{29}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BatchUpdateIssuesRequest) GetIssueIds() []string {
@@ -2658,7 +2711,7 @@ type BatchUpdateIssuesResponse struct {
 
 func (x *BatchUpdateIssuesResponse) Reset() {
 	*x = BatchUpdateIssuesResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[30]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2670,7 +2723,7 @@ func (x *BatchUpdateIssuesResponse) String() string {
 func (*BatchUpdateIssuesResponse) ProtoMessage() {}
 
 func (x *BatchUpdateIssuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[30]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2683,7 +2736,7 @@ func (x *BatchUpdateIssuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateIssuesResponse.ProtoReflect.Descriptor instead.
 func (*BatchUpdateIssuesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{30}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *BatchUpdateIssuesResponse) GetCode() int32 {
@@ -2723,7 +2776,7 @@ type BatchUpdateIssuesData struct {
 
 func (x *BatchUpdateIssuesData) Reset() {
 	*x = BatchUpdateIssuesData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[31]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2735,7 +2788,7 @@ func (x *BatchUpdateIssuesData) String() string {
 func (*BatchUpdateIssuesData) ProtoMessage() {}
 
 func (x *BatchUpdateIssuesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[31]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2748,7 +2801,7 @@ func (x *BatchUpdateIssuesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateIssuesData.ProtoReflect.Descriptor instead.
 func (*BatchUpdateIssuesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{31}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *BatchUpdateIssuesData) GetIssues() []*Issue {
@@ -2767,7 +2820,7 @@ type ArchiveIssueRequest struct {
 
 func (x *ArchiveIssueRequest) Reset() {
 	*x = ArchiveIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[32]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2779,7 +2832,7 @@ func (x *ArchiveIssueRequest) String() string {
 func (*ArchiveIssueRequest) ProtoMessage() {}
 
 func (x *ArchiveIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[32]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2792,7 +2845,7 @@ func (x *ArchiveIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveIssueRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{32}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ArchiveIssueRequest) GetIssueId() string {
@@ -2814,7 +2867,7 @@ type ArchiveIssueResponse struct {
 
 func (x *ArchiveIssueResponse) Reset() {
 	*x = ArchiveIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2826,7 +2879,7 @@ func (x *ArchiveIssueResponse) String() string {
 func (*ArchiveIssueResponse) ProtoMessage() {}
 
 func (x *ArchiveIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2839,7 +2892,7 @@ func (x *ArchiveIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveIssueResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{33}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ArchiveIssueResponse) GetCode() int32 {
@@ -2879,7 +2932,7 @@ type ArchiveIssueData struct {
 
 func (x *ArchiveIssueData) Reset() {
 	*x = ArchiveIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2891,7 +2944,7 @@ func (x *ArchiveIssueData) String() string {
 func (*ArchiveIssueData) ProtoMessage() {}
 
 func (x *ArchiveIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2904,7 +2957,7 @@ func (x *ArchiveIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveIssueData.ProtoReflect.Descriptor instead.
 func (*ArchiveIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{34}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ArchiveIssueData) GetIssue() *Issue {
@@ -2923,7 +2976,7 @@ type RestoreIssueRequest struct {
 
 func (x *RestoreIssueRequest) Reset() {
 	*x = RestoreIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2935,7 +2988,7 @@ func (x *RestoreIssueRequest) String() string {
 func (*RestoreIssueRequest) ProtoMessage() {}
 
 func (x *RestoreIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2948,7 +3001,7 @@ func (x *RestoreIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreIssueRequest.ProtoReflect.Descriptor instead.
 func (*RestoreIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{35}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RestoreIssueRequest) GetIssueId() string {
@@ -2970,7 +3023,7 @@ type RestoreIssueResponse struct {
 
 func (x *RestoreIssueResponse) Reset() {
 	*x = RestoreIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2982,7 +3035,7 @@ func (x *RestoreIssueResponse) String() string {
 func (*RestoreIssueResponse) ProtoMessage() {}
 
 func (x *RestoreIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2995,7 +3048,7 @@ func (x *RestoreIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreIssueResponse.ProtoReflect.Descriptor instead.
 func (*RestoreIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{36}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RestoreIssueResponse) GetCode() int32 {
@@ -3035,7 +3088,7 @@ type RestoreIssueData struct {
 
 func (x *RestoreIssueData) Reset() {
 	*x = RestoreIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3047,7 +3100,7 @@ func (x *RestoreIssueData) String() string {
 func (*RestoreIssueData) ProtoMessage() {}
 
 func (x *RestoreIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3060,7 +3113,7 @@ func (x *RestoreIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreIssueData.ProtoReflect.Descriptor instead.
 func (*RestoreIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{37}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RestoreIssueData) GetIssue() *Issue {
@@ -3079,7 +3132,7 @@ type DeleteIssueRequest struct {
 
 func (x *DeleteIssueRequest) Reset() {
 	*x = DeleteIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3091,7 +3144,7 @@ func (x *DeleteIssueRequest) String() string {
 func (*DeleteIssueRequest) ProtoMessage() {}
 
 func (x *DeleteIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3104,7 +3157,7 @@ func (x *DeleteIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIssueRequest.ProtoReflect.Descriptor instead.
 func (*DeleteIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{38}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *DeleteIssueRequest) GetIssueId() string {
@@ -3126,7 +3179,7 @@ type DeleteIssueResponse struct {
 
 func (x *DeleteIssueResponse) Reset() {
 	*x = DeleteIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3138,7 +3191,7 @@ func (x *DeleteIssueResponse) String() string {
 func (*DeleteIssueResponse) ProtoMessage() {}
 
 func (x *DeleteIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3151,7 +3204,7 @@ func (x *DeleteIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIssueResponse.ProtoReflect.Descriptor instead.
 func (*DeleteIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{39}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *DeleteIssueResponse) GetCode() int32 {
@@ -3190,7 +3243,7 @@ type DeleteIssueData struct {
 
 func (x *DeleteIssueData) Reset() {
 	*x = DeleteIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[40]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3202,7 +3255,7 @@ func (x *DeleteIssueData) String() string {
 func (*DeleteIssueData) ProtoMessage() {}
 
 func (x *DeleteIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[40]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3215,7 +3268,7 @@ func (x *DeleteIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIssueData.ProtoReflect.Descriptor instead.
 func (*DeleteIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{40}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{41}
 }
 
 type GetProjectIssueStatsRequest struct {
@@ -3227,7 +3280,7 @@ type GetProjectIssueStatsRequest struct {
 
 func (x *GetProjectIssueStatsRequest) Reset() {
 	*x = GetProjectIssueStatsRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[41]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3239,7 +3292,7 @@ func (x *GetProjectIssueStatsRequest) String() string {
 func (*GetProjectIssueStatsRequest) ProtoMessage() {}
 
 func (x *GetProjectIssueStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[41]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3252,7 +3305,7 @@ func (x *GetProjectIssueStatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProjectIssueStatsRequest.ProtoReflect.Descriptor instead.
 func (*GetProjectIssueStatsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{41}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GetProjectIssueStatsRequest) GetProjectIds() []string {
@@ -3274,7 +3327,7 @@ type GetProjectIssueStatsResponse struct {
 
 func (x *GetProjectIssueStatsResponse) Reset() {
 	*x = GetProjectIssueStatsResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[42]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3286,7 +3339,7 @@ func (x *GetProjectIssueStatsResponse) String() string {
 func (*GetProjectIssueStatsResponse) ProtoMessage() {}
 
 func (x *GetProjectIssueStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[42]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3299,7 +3352,7 @@ func (x *GetProjectIssueStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProjectIssueStatsResponse.ProtoReflect.Descriptor instead.
 func (*GetProjectIssueStatsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{42}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GetProjectIssueStatsResponse) GetCode() int32 {
@@ -3339,7 +3392,7 @@ type GetProjectIssueStatsData struct {
 
 func (x *GetProjectIssueStatsData) Reset() {
 	*x = GetProjectIssueStatsData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[43]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3351,7 +3404,7 @@ func (x *GetProjectIssueStatsData) String() string {
 func (*GetProjectIssueStatsData) ProtoMessage() {}
 
 func (x *GetProjectIssueStatsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[43]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3364,7 +3417,7 @@ func (x *GetProjectIssueStatsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProjectIssueStatsData.ProtoReflect.Descriptor instead.
 func (*GetProjectIssueStatsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{43}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *GetProjectIssueStatsData) GetStats() []*ProjectIssueStats {
@@ -3383,7 +3436,7 @@ type ListLabelsRequest struct {
 
 func (x *ListLabelsRequest) Reset() {
 	*x = ListLabelsRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[44]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3395,7 +3448,7 @@ func (x *ListLabelsRequest) String() string {
 func (*ListLabelsRequest) ProtoMessage() {}
 
 func (x *ListLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[44]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3408,7 +3461,7 @@ func (x *ListLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLabelsRequest.ProtoReflect.Descriptor instead.
 func (*ListLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{44}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListLabelsRequest) GetProjectId() string {
@@ -3430,7 +3483,7 @@ type ListLabelsResponse struct {
 
 func (x *ListLabelsResponse) Reset() {
 	*x = ListLabelsResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[45]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3442,7 +3495,7 @@ func (x *ListLabelsResponse) String() string {
 func (*ListLabelsResponse) ProtoMessage() {}
 
 func (x *ListLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[45]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3455,7 +3508,7 @@ func (x *ListLabelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLabelsResponse.ProtoReflect.Descriptor instead.
 func (*ListLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{45}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ListLabelsResponse) GetCode() int32 {
@@ -3495,7 +3548,7 @@ type ListLabelsData struct {
 
 func (x *ListLabelsData) Reset() {
 	*x = ListLabelsData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[46]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3507,7 +3560,7 @@ func (x *ListLabelsData) String() string {
 func (*ListLabelsData) ProtoMessage() {}
 
 func (x *ListLabelsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[46]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3520,7 +3573,7 @@ func (x *ListLabelsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLabelsData.ProtoReflect.Descriptor instead.
 func (*ListLabelsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{46}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ListLabelsData) GetLabels() []*IssueLabel {
@@ -3542,7 +3595,7 @@ type CreateLabelRequest struct {
 
 func (x *CreateLabelRequest) Reset() {
 	*x = CreateLabelRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[47]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3554,7 +3607,7 @@ func (x *CreateLabelRequest) String() string {
 func (*CreateLabelRequest) ProtoMessage() {}
 
 func (x *CreateLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[47]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3567,7 +3620,7 @@ func (x *CreateLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateLabelRequest.ProtoReflect.Descriptor instead.
 func (*CreateLabelRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{47}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *CreateLabelRequest) GetProjectId() string {
@@ -3610,7 +3663,7 @@ type CreateLabelResponse struct {
 
 func (x *CreateLabelResponse) Reset() {
 	*x = CreateLabelResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[48]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3622,7 +3675,7 @@ func (x *CreateLabelResponse) String() string {
 func (*CreateLabelResponse) ProtoMessage() {}
 
 func (x *CreateLabelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[48]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3635,7 +3688,7 @@ func (x *CreateLabelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateLabelResponse.ProtoReflect.Descriptor instead.
 func (*CreateLabelResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{48}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *CreateLabelResponse) GetCode() int32 {
@@ -3675,7 +3728,7 @@ type CreateLabelData struct {
 
 func (x *CreateLabelData) Reset() {
 	*x = CreateLabelData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[49]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3687,7 +3740,7 @@ func (x *CreateLabelData) String() string {
 func (*CreateLabelData) ProtoMessage() {}
 
 func (x *CreateLabelData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[49]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3700,7 +3753,7 @@ func (x *CreateLabelData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateLabelData.ProtoReflect.Descriptor instead.
 func (*CreateLabelData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{49}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *CreateLabelData) GetLabel() *IssueLabel {
@@ -3722,7 +3775,7 @@ type UpdateLabelRequest struct {
 
 func (x *UpdateLabelRequest) Reset() {
 	*x = UpdateLabelRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[50]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3734,7 +3787,7 @@ func (x *UpdateLabelRequest) String() string {
 func (*UpdateLabelRequest) ProtoMessage() {}
 
 func (x *UpdateLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[50]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3747,7 +3800,7 @@ func (x *UpdateLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLabelRequest.ProtoReflect.Descriptor instead.
 func (*UpdateLabelRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{50}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *UpdateLabelRequest) GetLabelId() string {
@@ -3790,7 +3843,7 @@ type UpdateLabelResponse struct {
 
 func (x *UpdateLabelResponse) Reset() {
 	*x = UpdateLabelResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[51]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3802,7 +3855,7 @@ func (x *UpdateLabelResponse) String() string {
 func (*UpdateLabelResponse) ProtoMessage() {}
 
 func (x *UpdateLabelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[51]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3815,7 +3868,7 @@ func (x *UpdateLabelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLabelResponse.ProtoReflect.Descriptor instead.
 func (*UpdateLabelResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{51}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *UpdateLabelResponse) GetCode() int32 {
@@ -3855,7 +3908,7 @@ type UpdateLabelData struct {
 
 func (x *UpdateLabelData) Reset() {
 	*x = UpdateLabelData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[52]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3867,7 +3920,7 @@ func (x *UpdateLabelData) String() string {
 func (*UpdateLabelData) ProtoMessage() {}
 
 func (x *UpdateLabelData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[52]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3880,7 +3933,7 @@ func (x *UpdateLabelData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLabelData.ProtoReflect.Descriptor instead.
 func (*UpdateLabelData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{52}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *UpdateLabelData) GetLabel() *IssueLabel {
@@ -3899,7 +3952,7 @@ type DeleteLabelRequest struct {
 
 func (x *DeleteLabelRequest) Reset() {
 	*x = DeleteLabelRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[53]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3911,7 +3964,7 @@ func (x *DeleteLabelRequest) String() string {
 func (*DeleteLabelRequest) ProtoMessage() {}
 
 func (x *DeleteLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[53]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3924,7 +3977,7 @@ func (x *DeleteLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLabelRequest.ProtoReflect.Descriptor instead.
 func (*DeleteLabelRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{53}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *DeleteLabelRequest) GetLabelId() string {
@@ -3946,7 +3999,7 @@ type DeleteLabelResponse struct {
 
 func (x *DeleteLabelResponse) Reset() {
 	*x = DeleteLabelResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[54]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3958,7 +4011,7 @@ func (x *DeleteLabelResponse) String() string {
 func (*DeleteLabelResponse) ProtoMessage() {}
 
 func (x *DeleteLabelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[54]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3971,7 +4024,7 @@ func (x *DeleteLabelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLabelResponse.ProtoReflect.Descriptor instead.
 func (*DeleteLabelResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{54}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *DeleteLabelResponse) GetCode() int32 {
@@ -4010,7 +4063,7 @@ type DeleteLabelData struct {
 
 func (x *DeleteLabelData) Reset() {
 	*x = DeleteLabelData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[55]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4022,7 +4075,7 @@ func (x *DeleteLabelData) String() string {
 func (*DeleteLabelData) ProtoMessage() {}
 
 func (x *DeleteLabelData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[55]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4035,7 +4088,7 @@ func (x *DeleteLabelData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLabelData.ProtoReflect.Descriptor instead.
 func (*DeleteLabelData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{55}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{56}
 }
 
 type SetIssueLabelsRequest struct {
@@ -4048,7 +4101,7 @@ type SetIssueLabelsRequest struct {
 
 func (x *SetIssueLabelsRequest) Reset() {
 	*x = SetIssueLabelsRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[56]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4060,7 +4113,7 @@ func (x *SetIssueLabelsRequest) String() string {
 func (*SetIssueLabelsRequest) ProtoMessage() {}
 
 func (x *SetIssueLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[56]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4073,7 +4126,7 @@ func (x *SetIssueLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetIssueLabelsRequest.ProtoReflect.Descriptor instead.
 func (*SetIssueLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{56}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *SetIssueLabelsRequest) GetIssueId() string {
@@ -4102,7 +4155,7 @@ type SetIssueLabelsResponse struct {
 
 func (x *SetIssueLabelsResponse) Reset() {
 	*x = SetIssueLabelsResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[57]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4114,7 +4167,7 @@ func (x *SetIssueLabelsResponse) String() string {
 func (*SetIssueLabelsResponse) ProtoMessage() {}
 
 func (x *SetIssueLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[57]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4127,7 +4180,7 @@ func (x *SetIssueLabelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetIssueLabelsResponse.ProtoReflect.Descriptor instead.
 func (*SetIssueLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{57}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *SetIssueLabelsResponse) GetCode() int32 {
@@ -4167,7 +4220,7 @@ type SetIssueLabelsData struct {
 
 func (x *SetIssueLabelsData) Reset() {
 	*x = SetIssueLabelsData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[58]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4179,7 +4232,7 @@ func (x *SetIssueLabelsData) String() string {
 func (*SetIssueLabelsData) ProtoMessage() {}
 
 func (x *SetIssueLabelsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[58]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4192,7 +4245,7 @@ func (x *SetIssueLabelsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetIssueLabelsData.ProtoReflect.Descriptor instead.
 func (*SetIssueLabelsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{58}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *SetIssueLabelsData) GetIssue() *Issue {
@@ -4211,7 +4264,7 @@ type ListCommentsRequest struct {
 
 func (x *ListCommentsRequest) Reset() {
 	*x = ListCommentsRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[59]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4223,7 +4276,7 @@ func (x *ListCommentsRequest) String() string {
 func (*ListCommentsRequest) ProtoMessage() {}
 
 func (x *ListCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[59]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4236,7 +4289,7 @@ func (x *ListCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCommentsRequest.ProtoReflect.Descriptor instead.
 func (*ListCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{59}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ListCommentsRequest) GetIssueId() string {
@@ -4258,7 +4311,7 @@ type ListCommentsResponse struct {
 
 func (x *ListCommentsResponse) Reset() {
 	*x = ListCommentsResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[60]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4270,7 +4323,7 @@ func (x *ListCommentsResponse) String() string {
 func (*ListCommentsResponse) ProtoMessage() {}
 
 func (x *ListCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[60]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4283,7 +4336,7 @@ func (x *ListCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{60}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ListCommentsResponse) GetCode() int32 {
@@ -4323,7 +4376,7 @@ type ListCommentsData struct {
 
 func (x *ListCommentsData) Reset() {
 	*x = ListCommentsData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[61]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4335,7 +4388,7 @@ func (x *ListCommentsData) String() string {
 func (*ListCommentsData) ProtoMessage() {}
 
 func (x *ListCommentsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[61]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4348,7 +4401,7 @@ func (x *ListCommentsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCommentsData.ProtoReflect.Descriptor instead.
 func (*ListCommentsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{61}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ListCommentsData) GetComments() []*IssueComment {
@@ -4371,7 +4424,7 @@ type CreateCommentRequest struct {
 
 func (x *CreateCommentRequest) Reset() {
 	*x = CreateCommentRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[62]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4383,7 +4436,7 @@ func (x *CreateCommentRequest) String() string {
 func (*CreateCommentRequest) ProtoMessage() {}
 
 func (x *CreateCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[62]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4396,7 +4449,7 @@ func (x *CreateCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCommentRequest.ProtoReflect.Descriptor instead.
 func (*CreateCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{62}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *CreateCommentRequest) GetIssueId() string {
@@ -4446,7 +4499,7 @@ type CreateCommentResponse struct {
 
 func (x *CreateCommentResponse) Reset() {
 	*x = CreateCommentResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[63]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4458,7 +4511,7 @@ func (x *CreateCommentResponse) String() string {
 func (*CreateCommentResponse) ProtoMessage() {}
 
 func (x *CreateCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[63]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4471,7 +4524,7 @@ func (x *CreateCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCommentResponse.ProtoReflect.Descriptor instead.
 func (*CreateCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{63}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *CreateCommentResponse) GetCode() int32 {
@@ -4511,7 +4564,7 @@ type CreateCommentData struct {
 
 func (x *CreateCommentData) Reset() {
 	*x = CreateCommentData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[64]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4523,7 +4576,7 @@ func (x *CreateCommentData) String() string {
 func (*CreateCommentData) ProtoMessage() {}
 
 func (x *CreateCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[64]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4536,7 +4589,7 @@ func (x *CreateCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCommentData.ProtoReflect.Descriptor instead.
 func (*CreateCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{64}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *CreateCommentData) GetComment() *IssueComment {
@@ -4558,7 +4611,7 @@ type UpdateCommentRequest struct {
 
 func (x *UpdateCommentRequest) Reset() {
 	*x = UpdateCommentRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[65]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4570,7 +4623,7 @@ func (x *UpdateCommentRequest) String() string {
 func (*UpdateCommentRequest) ProtoMessage() {}
 
 func (x *UpdateCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[65]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4583,7 +4636,7 @@ func (x *UpdateCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCommentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{65}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *UpdateCommentRequest) GetCommentId() string {
@@ -4626,7 +4679,7 @@ type UpdateCommentResponse struct {
 
 func (x *UpdateCommentResponse) Reset() {
 	*x = UpdateCommentResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[66]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4638,7 +4691,7 @@ func (x *UpdateCommentResponse) String() string {
 func (*UpdateCommentResponse) ProtoMessage() {}
 
 func (x *UpdateCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[66]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4651,7 +4704,7 @@ func (x *UpdateCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCommentResponse.ProtoReflect.Descriptor instead.
 func (*UpdateCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{66}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *UpdateCommentResponse) GetCode() int32 {
@@ -4691,7 +4744,7 @@ type UpdateCommentData struct {
 
 func (x *UpdateCommentData) Reset() {
 	*x = UpdateCommentData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[67]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4703,7 +4756,7 @@ func (x *UpdateCommentData) String() string {
 func (*UpdateCommentData) ProtoMessage() {}
 
 func (x *UpdateCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[67]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4716,7 +4769,7 @@ func (x *UpdateCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCommentData.ProtoReflect.Descriptor instead.
 func (*UpdateCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{67}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *UpdateCommentData) GetComment() *IssueComment {
@@ -4735,7 +4788,7 @@ type DeleteCommentRequest struct {
 
 func (x *DeleteCommentRequest) Reset() {
 	*x = DeleteCommentRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[68]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4747,7 +4800,7 @@ func (x *DeleteCommentRequest) String() string {
 func (*DeleteCommentRequest) ProtoMessage() {}
 
 func (x *DeleteCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[68]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4760,7 +4813,7 @@ func (x *DeleteCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCommentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{68}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *DeleteCommentRequest) GetCommentId() string {
@@ -4782,7 +4835,7 @@ type DeleteCommentResponse struct {
 
 func (x *DeleteCommentResponse) Reset() {
 	*x = DeleteCommentResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[69]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4794,7 +4847,7 @@ func (x *DeleteCommentResponse) String() string {
 func (*DeleteCommentResponse) ProtoMessage() {}
 
 func (x *DeleteCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[69]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4807,7 +4860,7 @@ func (x *DeleteCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCommentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{69}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *DeleteCommentResponse) GetCode() int32 {
@@ -4846,7 +4899,7 @@ type DeleteCommentData struct {
 
 func (x *DeleteCommentData) Reset() {
 	*x = DeleteCommentData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[70]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4858,7 +4911,7 @@ func (x *DeleteCommentData) String() string {
 func (*DeleteCommentData) ProtoMessage() {}
 
 func (x *DeleteCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[70]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4871,7 +4924,7 @@ func (x *DeleteCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCommentData.ProtoReflect.Descriptor instead.
 func (*DeleteCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{70}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{71}
 }
 
 type ResolveCommentRequest struct {
@@ -4884,7 +4937,7 @@ type ResolveCommentRequest struct {
 
 func (x *ResolveCommentRequest) Reset() {
 	*x = ResolveCommentRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[71]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4896,7 +4949,7 @@ func (x *ResolveCommentRequest) String() string {
 func (*ResolveCommentRequest) ProtoMessage() {}
 
 func (x *ResolveCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[71]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4909,7 +4962,7 @@ func (x *ResolveCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveCommentRequest.ProtoReflect.Descriptor instead.
 func (*ResolveCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{71}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ResolveCommentRequest) GetCommentId() string {
@@ -4938,7 +4991,7 @@ type ResolveCommentResponse struct {
 
 func (x *ResolveCommentResponse) Reset() {
 	*x = ResolveCommentResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[72]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4950,7 +5003,7 @@ func (x *ResolveCommentResponse) String() string {
 func (*ResolveCommentResponse) ProtoMessage() {}
 
 func (x *ResolveCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[72]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4963,7 +5016,7 @@ func (x *ResolveCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveCommentResponse.ProtoReflect.Descriptor instead.
 func (*ResolveCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{72}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ResolveCommentResponse) GetCode() int32 {
@@ -5003,7 +5056,7 @@ type ResolveCommentData struct {
 
 func (x *ResolveCommentData) Reset() {
 	*x = ResolveCommentData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[73]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5015,7 +5068,7 @@ func (x *ResolveCommentData) String() string {
 func (*ResolveCommentData) ProtoMessage() {}
 
 func (x *ResolveCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[73]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5028,7 +5081,7 @@ func (x *ResolveCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveCommentData.ProtoReflect.Descriptor instead.
 func (*ResolveCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{73}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ResolveCommentData) GetComment() *IssueComment {
@@ -5047,7 +5100,7 @@ type ListActivitiesRequest struct {
 
 func (x *ListActivitiesRequest) Reset() {
 	*x = ListActivitiesRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[74]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5059,7 +5112,7 @@ func (x *ListActivitiesRequest) String() string {
 func (*ListActivitiesRequest) ProtoMessage() {}
 
 func (x *ListActivitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[74]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5072,7 +5125,7 @@ func (x *ListActivitiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActivitiesRequest.ProtoReflect.Descriptor instead.
 func (*ListActivitiesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{74}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListActivitiesRequest) GetIssueId() string {
@@ -5094,7 +5147,7 @@ type ListActivitiesResponse struct {
 
 func (x *ListActivitiesResponse) Reset() {
 	*x = ListActivitiesResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[75]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5106,7 +5159,7 @@ func (x *ListActivitiesResponse) String() string {
 func (*ListActivitiesResponse) ProtoMessage() {}
 
 func (x *ListActivitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[75]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5119,7 +5172,7 @@ func (x *ListActivitiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActivitiesResponse.ProtoReflect.Descriptor instead.
 func (*ListActivitiesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{75}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListActivitiesResponse) GetCode() int32 {
@@ -5159,7 +5212,7 @@ type ListActivitiesData struct {
 
 func (x *ListActivitiesData) Reset() {
 	*x = ListActivitiesData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[76]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5171,7 +5224,7 @@ func (x *ListActivitiesData) String() string {
 func (*ListActivitiesData) ProtoMessage() {}
 
 func (x *ListActivitiesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[76]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5184,7 +5237,7 @@ func (x *ListActivitiesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActivitiesData.ProtoReflect.Descriptor instead.
 func (*ListActivitiesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{76}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListActivitiesData) GetActivities() []*IssueActivity {
@@ -5203,7 +5256,7 @@ type ListIssueTasksRequest struct {
 
 func (x *ListIssueTasksRequest) Reset() {
 	*x = ListIssueTasksRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[77]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5215,7 +5268,7 @@ func (x *ListIssueTasksRequest) String() string {
 func (*ListIssueTasksRequest) ProtoMessage() {}
 
 func (x *ListIssueTasksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[77]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5228,7 +5281,7 @@ func (x *ListIssueTasksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssueTasksRequest.ProtoReflect.Descriptor instead.
 func (*ListIssueTasksRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{77}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ListIssueTasksRequest) GetIssueId() string {
@@ -5250,7 +5303,7 @@ type ListIssueTasksResponse struct {
 
 func (x *ListIssueTasksResponse) Reset() {
 	*x = ListIssueTasksResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[78]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5262,7 +5315,7 @@ func (x *ListIssueTasksResponse) String() string {
 func (*ListIssueTasksResponse) ProtoMessage() {}
 
 func (x *ListIssueTasksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[78]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5275,7 +5328,7 @@ func (x *ListIssueTasksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssueTasksResponse.ProtoReflect.Descriptor instead.
 func (*ListIssueTasksResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{78}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ListIssueTasksResponse) GetCode() int32 {
@@ -5315,7 +5368,7 @@ type ListIssueTasksData struct {
 
 func (x *ListIssueTasksData) Reset() {
 	*x = ListIssueTasksData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[79]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5327,7 +5380,7 @@ func (x *ListIssueTasksData) String() string {
 func (*ListIssueTasksData) ProtoMessage() {}
 
 func (x *ListIssueTasksData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[79]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5340,7 +5393,7 @@ func (x *ListIssueTasksData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssueTasksData.ProtoReflect.Descriptor instead.
 func (*ListIssueTasksData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{79}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ListIssueTasksData) GetTasks() []*IssueTask {
@@ -5359,7 +5412,7 @@ type GetIssueTaskRequest struct {
 
 func (x *GetIssueTaskRequest) Reset() {
 	*x = GetIssueTaskRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[80]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5371,7 +5424,7 @@ func (x *GetIssueTaskRequest) String() string {
 func (*GetIssueTaskRequest) ProtoMessage() {}
 
 func (x *GetIssueTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[80]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5384,7 +5437,7 @@ func (x *GetIssueTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssueTaskRequest.ProtoReflect.Descriptor instead.
 func (*GetIssueTaskRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{80}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *GetIssueTaskRequest) GetTaskId() string {
@@ -5406,7 +5459,7 @@ type GetIssueTaskResponse struct {
 
 func (x *GetIssueTaskResponse) Reset() {
 	*x = GetIssueTaskResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[81]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5418,7 +5471,7 @@ func (x *GetIssueTaskResponse) String() string {
 func (*GetIssueTaskResponse) ProtoMessage() {}
 
 func (x *GetIssueTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[81]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5431,7 +5484,7 @@ func (x *GetIssueTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssueTaskResponse.ProtoReflect.Descriptor instead.
 func (*GetIssueTaskResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{81}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *GetIssueTaskResponse) GetCode() int32 {
@@ -5471,7 +5524,7 @@ type GetIssueTaskData struct {
 
 func (x *GetIssueTaskData) Reset() {
 	*x = GetIssueTaskData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[82]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5483,7 +5536,7 @@ func (x *GetIssueTaskData) String() string {
 func (*GetIssueTaskData) ProtoMessage() {}
 
 func (x *GetIssueTaskData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[82]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5496,7 +5549,7 @@ func (x *GetIssueTaskData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssueTaskData.ProtoReflect.Descriptor instead.
 func (*GetIssueTaskData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{82}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *GetIssueTaskData) GetTask() *IssueTask {
@@ -5515,7 +5568,7 @@ type RunIssueRequest struct {
 
 func (x *RunIssueRequest) Reset() {
 	*x = RunIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[83]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5527,7 +5580,7 @@ func (x *RunIssueRequest) String() string {
 func (*RunIssueRequest) ProtoMessage() {}
 
 func (x *RunIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[83]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5540,7 +5593,7 @@ func (x *RunIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunIssueRequest.ProtoReflect.Descriptor instead.
 func (*RunIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{83}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *RunIssueRequest) GetIssueId() string {
@@ -5562,7 +5615,7 @@ type RunIssueResponse struct {
 
 func (x *RunIssueResponse) Reset() {
 	*x = RunIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[84]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5574,7 +5627,7 @@ func (x *RunIssueResponse) String() string {
 func (*RunIssueResponse) ProtoMessage() {}
 
 func (x *RunIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[84]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5587,7 +5640,7 @@ func (x *RunIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunIssueResponse.ProtoReflect.Descriptor instead.
 func (*RunIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{84}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *RunIssueResponse) GetCode() int32 {
@@ -5627,7 +5680,7 @@ type RunIssueData struct {
 
 func (x *RunIssueData) Reset() {
 	*x = RunIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[85]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5639,7 +5692,7 @@ func (x *RunIssueData) String() string {
 func (*RunIssueData) ProtoMessage() {}
 
 func (x *RunIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[85]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5652,7 +5705,7 @@ func (x *RunIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunIssueData.ProtoReflect.Descriptor instead.
 func (*RunIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{85}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *RunIssueData) GetTask() *IssueTask {
@@ -5672,7 +5725,7 @@ type RerunIssueRequest struct {
 
 func (x *RerunIssueRequest) Reset() {
 	*x = RerunIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[86]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5684,7 +5737,7 @@ func (x *RerunIssueRequest) String() string {
 func (*RerunIssueRequest) ProtoMessage() {}
 
 func (x *RerunIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[86]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5697,7 +5750,7 @@ func (x *RerunIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RerunIssueRequest.ProtoReflect.Descriptor instead.
 func (*RerunIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{86}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *RerunIssueRequest) GetIssueId() string {
@@ -5726,7 +5779,7 @@ type RerunIssueResponse struct {
 
 func (x *RerunIssueResponse) Reset() {
 	*x = RerunIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[87]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5738,7 +5791,7 @@ func (x *RerunIssueResponse) String() string {
 func (*RerunIssueResponse) ProtoMessage() {}
 
 func (x *RerunIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[87]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5751,7 +5804,7 @@ func (x *RerunIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RerunIssueResponse.ProtoReflect.Descriptor instead.
 func (*RerunIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{87}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *RerunIssueResponse) GetCode() int32 {
@@ -5791,7 +5844,7 @@ type RerunIssueData struct {
 
 func (x *RerunIssueData) Reset() {
 	*x = RerunIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[88]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5803,7 +5856,7 @@ func (x *RerunIssueData) String() string {
 func (*RerunIssueData) ProtoMessage() {}
 
 func (x *RerunIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[88]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5816,7 +5869,7 @@ func (x *RerunIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RerunIssueData.ProtoReflect.Descriptor instead.
 func (*RerunIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{88}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *RerunIssueData) GetTask() *IssueTask {
@@ -5835,7 +5888,7 @@ type CancelIssueTaskRequest struct {
 
 func (x *CancelIssueTaskRequest) Reset() {
 	*x = CancelIssueTaskRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[89]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5847,7 +5900,7 @@ func (x *CancelIssueTaskRequest) String() string {
 func (*CancelIssueTaskRequest) ProtoMessage() {}
 
 func (x *CancelIssueTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[89]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5860,7 +5913,7 @@ func (x *CancelIssueTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelIssueTaskRequest.ProtoReflect.Descriptor instead.
 func (*CancelIssueTaskRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{89}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *CancelIssueTaskRequest) GetTaskId() string {
@@ -5882,7 +5935,7 @@ type CancelIssueTaskResponse struct {
 
 func (x *CancelIssueTaskResponse) Reset() {
 	*x = CancelIssueTaskResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[90]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5894,7 +5947,7 @@ func (x *CancelIssueTaskResponse) String() string {
 func (*CancelIssueTaskResponse) ProtoMessage() {}
 
 func (x *CancelIssueTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[90]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5907,7 +5960,7 @@ func (x *CancelIssueTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelIssueTaskResponse.ProtoReflect.Descriptor instead.
 func (*CancelIssueTaskResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{90}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *CancelIssueTaskResponse) GetCode() int32 {
@@ -5947,7 +6000,7 @@ type CancelIssueTaskData struct {
 
 func (x *CancelIssueTaskData) Reset() {
 	*x = CancelIssueTaskData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[91]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5959,7 +6012,7 @@ func (x *CancelIssueTaskData) String() string {
 func (*CancelIssueTaskData) ProtoMessage() {}
 
 func (x *CancelIssueTaskData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[91]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5972,7 +6025,7 @@ func (x *CancelIssueTaskData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelIssueTaskData.ProtoReflect.Descriptor instead.
 func (*CancelIssueTaskData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{91}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *CancelIssueTaskData) GetTask() *IssueTask {
@@ -5993,7 +6046,7 @@ type ListTaskTurnsRequest struct {
 
 func (x *ListTaskTurnsRequest) Reset() {
 	*x = ListTaskTurnsRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[92]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6005,7 +6058,7 @@ func (x *ListTaskTurnsRequest) String() string {
 func (*ListTaskTurnsRequest) ProtoMessage() {}
 
 func (x *ListTaskTurnsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[92]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6018,7 +6071,7 @@ func (x *ListTaskTurnsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskTurnsRequest.ProtoReflect.Descriptor instead.
 func (*ListTaskTurnsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{92}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *ListTaskTurnsRequest) GetTaskId() string {
@@ -6054,7 +6107,7 @@ type ListTaskTurnsResponse struct {
 
 func (x *ListTaskTurnsResponse) Reset() {
 	*x = ListTaskTurnsResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[93]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6066,7 +6119,7 @@ func (x *ListTaskTurnsResponse) String() string {
 func (*ListTaskTurnsResponse) ProtoMessage() {}
 
 func (x *ListTaskTurnsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[93]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6079,7 +6132,7 @@ func (x *ListTaskTurnsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskTurnsResponse.ProtoReflect.Descriptor instead.
 func (*ListTaskTurnsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{93}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *ListTaskTurnsResponse) GetCode() int32 {
@@ -6121,7 +6174,7 @@ type ListTaskTurnsData struct {
 
 func (x *ListTaskTurnsData) Reset() {
 	*x = ListTaskTurnsData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[94]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6133,7 +6186,7 @@ func (x *ListTaskTurnsData) String() string {
 func (*ListTaskTurnsData) ProtoMessage() {}
 
 func (x *ListTaskTurnsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[94]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6146,7 +6199,7 @@ func (x *ListTaskTurnsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskTurnsData.ProtoReflect.Descriptor instead.
 func (*ListTaskTurnsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{94}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *ListTaskTurnsData) GetTurns() []*TurnContent {
@@ -6181,7 +6234,7 @@ type ListTaskEventsRequest struct {
 
 func (x *ListTaskEventsRequest) Reset() {
 	*x = ListTaskEventsRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[95]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6193,7 +6246,7 @@ func (x *ListTaskEventsRequest) String() string {
 func (*ListTaskEventsRequest) ProtoMessage() {}
 
 func (x *ListTaskEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[95]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6206,7 +6259,7 @@ func (x *ListTaskEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskEventsRequest.ProtoReflect.Descriptor instead.
 func (*ListTaskEventsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{95}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ListTaskEventsRequest) GetTaskId() string {
@@ -6242,7 +6295,7 @@ type ListTaskEventsResponse struct {
 
 func (x *ListTaskEventsResponse) Reset() {
 	*x = ListTaskEventsResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[96]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6254,7 +6307,7 @@ func (x *ListTaskEventsResponse) String() string {
 func (*ListTaskEventsResponse) ProtoMessage() {}
 
 func (x *ListTaskEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[96]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6267,7 +6320,7 @@ func (x *ListTaskEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskEventsResponse.ProtoReflect.Descriptor instead.
 func (*ListTaskEventsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{96}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListTaskEventsResponse) GetCode() int32 {
@@ -6309,7 +6362,7 @@ type ListTaskEventsData struct {
 
 func (x *ListTaskEventsData) Reset() {
 	*x = ListTaskEventsData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[97]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6321,7 +6374,7 @@ func (x *ListTaskEventsData) String() string {
 func (*ListTaskEventsData) ProtoMessage() {}
 
 func (x *ListTaskEventsData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[97]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6334,7 +6387,7 @@ func (x *ListTaskEventsData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskEventsData.ProtoReflect.Descriptor instead.
 func (*ListTaskEventsData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{97}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ListTaskEventsData) GetEvents() []*ConversationEvent {
@@ -6368,7 +6421,7 @@ type ReadTaskTurnRequest struct {
 
 func (x *ReadTaskTurnRequest) Reset() {
 	*x = ReadTaskTurnRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[98]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6380,7 +6433,7 @@ func (x *ReadTaskTurnRequest) String() string {
 func (*ReadTaskTurnRequest) ProtoMessage() {}
 
 func (x *ReadTaskTurnRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[98]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6393,7 +6446,7 @@ func (x *ReadTaskTurnRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTaskTurnRequest.ProtoReflect.Descriptor instead.
 func (*ReadTaskTurnRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{98}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ReadTaskTurnRequest) GetTaskId() string {
@@ -6422,7 +6475,7 @@ type ReadTaskTurnResponse struct {
 
 func (x *ReadTaskTurnResponse) Reset() {
 	*x = ReadTaskTurnResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[99]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6434,7 +6487,7 @@ func (x *ReadTaskTurnResponse) String() string {
 func (*ReadTaskTurnResponse) ProtoMessage() {}
 
 func (x *ReadTaskTurnResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[99]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6447,7 +6500,7 @@ func (x *ReadTaskTurnResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTaskTurnResponse.ProtoReflect.Descriptor instead.
 func (*ReadTaskTurnResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{99}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ReadTaskTurnResponse) GetCode() int32 {
@@ -6487,7 +6540,7 @@ type ReadTaskTurnData struct {
 
 func (x *ReadTaskTurnData) Reset() {
 	*x = ReadTaskTurnData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[100]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6499,7 +6552,7 @@ func (x *ReadTaskTurnData) String() string {
 func (*ReadTaskTurnData) ProtoMessage() {}
 
 func (x *ReadTaskTurnData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[100]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6512,7 +6565,7 @@ func (x *ReadTaskTurnData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTaskTurnData.ProtoReflect.Descriptor instead.
 func (*ReadTaskTurnData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{100}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ReadTaskTurnData) GetTurn() *TurnContent {
@@ -6533,7 +6586,7 @@ type ReadTaskChangeRequest struct {
 
 func (x *ReadTaskChangeRequest) Reset() {
 	*x = ReadTaskChangeRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[101]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6545,7 +6598,7 @@ func (x *ReadTaskChangeRequest) String() string {
 func (*ReadTaskChangeRequest) ProtoMessage() {}
 
 func (x *ReadTaskChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[101]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6558,7 +6611,7 @@ func (x *ReadTaskChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTaskChangeRequest.ProtoReflect.Descriptor instead.
 func (*ReadTaskChangeRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{101}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ReadTaskChangeRequest) GetTaskId() string {
@@ -6594,7 +6647,7 @@ type ReadTaskChangeResponse struct {
 
 func (x *ReadTaskChangeResponse) Reset() {
 	*x = ReadTaskChangeResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[102]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6606,7 +6659,7 @@ func (x *ReadTaskChangeResponse) String() string {
 func (*ReadTaskChangeResponse) ProtoMessage() {}
 
 func (x *ReadTaskChangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[102]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6619,7 +6672,7 @@ func (x *ReadTaskChangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTaskChangeResponse.ProtoReflect.Descriptor instead.
 func (*ReadTaskChangeResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{102}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ReadTaskChangeResponse) GetCode() int32 {
@@ -6662,7 +6715,7 @@ type ReadTaskChangeData struct {
 
 func (x *ReadTaskChangeData) Reset() {
 	*x = ReadTaskChangeData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[103]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6674,7 +6727,7 @@ func (x *ReadTaskChangeData) String() string {
 func (*ReadTaskChangeData) ProtoMessage() {}
 
 func (x *ReadTaskChangeData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[103]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6687,7 +6740,7 @@ func (x *ReadTaskChangeData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTaskChangeData.ProtoReflect.Descriptor instead.
 func (*ReadTaskChangeData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{103}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ReadTaskChangeData) GetPath() string {
@@ -6730,7 +6783,7 @@ type AnswerIssueInteractionRequest struct {
 
 func (x *AnswerIssueInteractionRequest) Reset() {
 	*x = AnswerIssueInteractionRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[104]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6742,7 +6795,7 @@ func (x *AnswerIssueInteractionRequest) String() string {
 func (*AnswerIssueInteractionRequest) ProtoMessage() {}
 
 func (x *AnswerIssueInteractionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[104]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6755,7 +6808,7 @@ func (x *AnswerIssueInteractionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerIssueInteractionRequest.ProtoReflect.Descriptor instead.
 func (*AnswerIssueInteractionRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{104}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *AnswerIssueInteractionRequest) GetIssueId() string {
@@ -6798,7 +6851,7 @@ type AnswerIssueInteractionResponse struct {
 
 func (x *AnswerIssueInteractionResponse) Reset() {
 	*x = AnswerIssueInteractionResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[105]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6810,7 +6863,7 @@ func (x *AnswerIssueInteractionResponse) String() string {
 func (*AnswerIssueInteractionResponse) ProtoMessage() {}
 
 func (x *AnswerIssueInteractionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[105]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6823,7 +6876,7 @@ func (x *AnswerIssueInteractionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerIssueInteractionResponse.ProtoReflect.Descriptor instead.
 func (*AnswerIssueInteractionResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{105}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *AnswerIssueInteractionResponse) GetCode() int32 {
@@ -6862,7 +6915,7 @@ type AnswerIssueInteractionData struct {
 
 func (x *AnswerIssueInteractionData) Reset() {
 	*x = AnswerIssueInteractionData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[106]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6874,7 +6927,7 @@ func (x *AnswerIssueInteractionData) String() string {
 func (*AnswerIssueInteractionData) ProtoMessage() {}
 
 func (x *AnswerIssueInteractionData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[106]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6887,7 +6940,7 @@ func (x *AnswerIssueInteractionData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerIssueInteractionData.ProtoReflect.Descriptor instead.
 func (*AnswerIssueInteractionData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{106}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{107}
 }
 
 type InspectIssueWorktreeRequest struct {
@@ -6899,7 +6952,7 @@ type InspectIssueWorktreeRequest struct {
 
 func (x *InspectIssueWorktreeRequest) Reset() {
 	*x = InspectIssueWorktreeRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[107]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6911,7 +6964,7 @@ func (x *InspectIssueWorktreeRequest) String() string {
 func (*InspectIssueWorktreeRequest) ProtoMessage() {}
 
 func (x *InspectIssueWorktreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[107]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6924,7 +6977,7 @@ func (x *InspectIssueWorktreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectIssueWorktreeRequest.ProtoReflect.Descriptor instead.
 func (*InspectIssueWorktreeRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{107}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *InspectIssueWorktreeRequest) GetIssueId() string {
@@ -6946,7 +6999,7 @@ type InspectIssueWorktreeResponse struct {
 
 func (x *InspectIssueWorktreeResponse) Reset() {
 	*x = InspectIssueWorktreeResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[108]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6958,7 +7011,7 @@ func (x *InspectIssueWorktreeResponse) String() string {
 func (*InspectIssueWorktreeResponse) ProtoMessage() {}
 
 func (x *InspectIssueWorktreeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[108]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6971,7 +7024,7 @@ func (x *InspectIssueWorktreeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectIssueWorktreeResponse.ProtoReflect.Descriptor instead.
 func (*InspectIssueWorktreeResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{108}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *InspectIssueWorktreeResponse) GetCode() int32 {
@@ -7011,7 +7064,7 @@ type InspectIssueWorktreeData struct {
 
 func (x *InspectIssueWorktreeData) Reset() {
 	*x = InspectIssueWorktreeData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[109]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7023,7 +7076,7 @@ func (x *InspectIssueWorktreeData) String() string {
 func (*InspectIssueWorktreeData) ProtoMessage() {}
 
 func (x *InspectIssueWorktreeData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[109]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7036,7 +7089,7 @@ func (x *InspectIssueWorktreeData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectIssueWorktreeData.ProtoReflect.Descriptor instead.
 func (*InspectIssueWorktreeData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{109}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *InspectIssueWorktreeData) GetStatus() *IssueWorktreeStatus {
@@ -7055,7 +7108,7 @@ type RemoveIssueWorktreeRequest struct {
 
 func (x *RemoveIssueWorktreeRequest) Reset() {
 	*x = RemoveIssueWorktreeRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[110]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7067,7 +7120,7 @@ func (x *RemoveIssueWorktreeRequest) String() string {
 func (*RemoveIssueWorktreeRequest) ProtoMessage() {}
 
 func (x *RemoveIssueWorktreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[110]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7080,7 +7133,7 @@ func (x *RemoveIssueWorktreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveIssueWorktreeRequest.ProtoReflect.Descriptor instead.
 func (*RemoveIssueWorktreeRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{110}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *RemoveIssueWorktreeRequest) GetIssueId() string {
@@ -7102,7 +7155,7 @@ type RemoveIssueWorktreeResponse struct {
 
 func (x *RemoveIssueWorktreeResponse) Reset() {
 	*x = RemoveIssueWorktreeResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[111]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7114,7 +7167,7 @@ func (x *RemoveIssueWorktreeResponse) String() string {
 func (*RemoveIssueWorktreeResponse) ProtoMessage() {}
 
 func (x *RemoveIssueWorktreeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[111]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7127,7 +7180,7 @@ func (x *RemoveIssueWorktreeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveIssueWorktreeResponse.ProtoReflect.Descriptor instead.
 func (*RemoveIssueWorktreeResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{111}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *RemoveIssueWorktreeResponse) GetCode() int32 {
@@ -7166,7 +7219,7 @@ type RemoveIssueWorktreeData struct {
 
 func (x *RemoveIssueWorktreeData) Reset() {
 	*x = RemoveIssueWorktreeData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[112]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7178,7 +7231,7 @@ func (x *RemoveIssueWorktreeData) String() string {
 func (*RemoveIssueWorktreeData) ProtoMessage() {}
 
 func (x *RemoveIssueWorktreeData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[112]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7191,7 +7244,7 @@ func (x *RemoveIssueWorktreeData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveIssueWorktreeData.ProtoReflect.Descriptor instead.
 func (*RemoveIssueWorktreeData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{112}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{113}
 }
 
 type ToolAuth struct {
@@ -7205,7 +7258,7 @@ type ToolAuth struct {
 
 func (x *ToolAuth) Reset() {
 	*x = ToolAuth{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[113]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7217,7 +7270,7 @@ func (x *ToolAuth) String() string {
 func (*ToolAuth) ProtoMessage() {}
 
 func (x *ToolAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[113]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7230,7 +7283,7 @@ func (x *ToolAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolAuth.ProtoReflect.Descriptor instead.
 func (*ToolAuth) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{113}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ToolAuth) GetIssueId() string {
@@ -7269,7 +7322,7 @@ type ToolFileEntry struct {
 
 func (x *ToolFileEntry) Reset() {
 	*x = ToolFileEntry{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[114]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7281,7 +7334,7 @@ func (x *ToolFileEntry) String() string {
 func (*ToolFileEntry) ProtoMessage() {}
 
 func (x *ToolFileEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[114]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7294,7 +7347,7 @@ func (x *ToolFileEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolFileEntry.ProtoReflect.Descriptor instead.
 func (*ToolFileEntry) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{114}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *ToolFileEntry) GetSource() string {
@@ -7355,7 +7408,7 @@ type ToolGetIssueRequest struct {
 
 func (x *ToolGetIssueRequest) Reset() {
 	*x = ToolGetIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[115]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7367,7 +7420,7 @@ func (x *ToolGetIssueRequest) String() string {
 func (*ToolGetIssueRequest) ProtoMessage() {}
 
 func (x *ToolGetIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[115]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7380,7 +7433,7 @@ func (x *ToolGetIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolGetIssueRequest.ProtoReflect.Descriptor instead.
 func (*ToolGetIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{115}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *ToolGetIssueRequest) GetAuth() *ToolAuth {
@@ -7402,7 +7455,7 @@ type ToolGetIssueResponse struct {
 
 func (x *ToolGetIssueResponse) Reset() {
 	*x = ToolGetIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[116]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7414,7 +7467,7 @@ func (x *ToolGetIssueResponse) String() string {
 func (*ToolGetIssueResponse) ProtoMessage() {}
 
 func (x *ToolGetIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[116]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7427,7 +7480,7 @@ func (x *ToolGetIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolGetIssueResponse.ProtoReflect.Descriptor instead.
 func (*ToolGetIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{116}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ToolGetIssueResponse) GetCode() int32 {
@@ -7468,7 +7521,7 @@ type ToolGetIssueData struct {
 
 func (x *ToolGetIssueData) Reset() {
 	*x = ToolGetIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[117]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7480,7 +7533,7 @@ func (x *ToolGetIssueData) String() string {
 func (*ToolGetIssueData) ProtoMessage() {}
 
 func (x *ToolGetIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[117]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7493,7 +7546,7 @@ func (x *ToolGetIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolGetIssueData.ProtoReflect.Descriptor instead.
 func (*ToolGetIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{117}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ToolGetIssueData) GetIssue() *Issue {
@@ -7519,7 +7572,7 @@ type ToolListIssueFilesRequest struct {
 
 func (x *ToolListIssueFilesRequest) Reset() {
 	*x = ToolListIssueFilesRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[118]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7531,7 +7584,7 @@ func (x *ToolListIssueFilesRequest) String() string {
 func (*ToolListIssueFilesRequest) ProtoMessage() {}
 
 func (x *ToolListIssueFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[118]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7544,7 +7597,7 @@ func (x *ToolListIssueFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolListIssueFilesRequest.ProtoReflect.Descriptor instead.
 func (*ToolListIssueFilesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{118}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *ToolListIssueFilesRequest) GetAuth() *ToolAuth {
@@ -7566,7 +7619,7 @@ type ToolListIssueFilesResponse struct {
 
 func (x *ToolListIssueFilesResponse) Reset() {
 	*x = ToolListIssueFilesResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[119]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7578,7 +7631,7 @@ func (x *ToolListIssueFilesResponse) String() string {
 func (*ToolListIssueFilesResponse) ProtoMessage() {}
 
 func (x *ToolListIssueFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[119]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7591,7 +7644,7 @@ func (x *ToolListIssueFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolListIssueFilesResponse.ProtoReflect.Descriptor instead.
 func (*ToolListIssueFilesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{119}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *ToolListIssueFilesResponse) GetCode() int32 {
@@ -7632,7 +7685,7 @@ type ToolListIssueFilesData struct {
 
 func (x *ToolListIssueFilesData) Reset() {
 	*x = ToolListIssueFilesData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[120]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7644,7 +7697,7 @@ func (x *ToolListIssueFilesData) String() string {
 func (*ToolListIssueFilesData) ProtoMessage() {}
 
 func (x *ToolListIssueFilesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[120]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7657,7 +7710,7 @@ func (x *ToolListIssueFilesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolListIssueFilesData.ProtoReflect.Descriptor instead.
 func (*ToolListIssueFilesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{120}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *ToolListIssueFilesData) GetFiles() []*ToolFileEntry {
@@ -7684,7 +7737,7 @@ type ToolUpdateIssueStatusRequest struct {
 
 func (x *ToolUpdateIssueStatusRequest) Reset() {
 	*x = ToolUpdateIssueStatusRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[121]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7696,7 +7749,7 @@ func (x *ToolUpdateIssueStatusRequest) String() string {
 func (*ToolUpdateIssueStatusRequest) ProtoMessage() {}
 
 func (x *ToolUpdateIssueStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[121]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7709,7 +7762,7 @@ func (x *ToolUpdateIssueStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolUpdateIssueStatusRequest.ProtoReflect.Descriptor instead.
 func (*ToolUpdateIssueStatusRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{121}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *ToolUpdateIssueStatusRequest) GetAuth() *ToolAuth {
@@ -7738,7 +7791,7 @@ type ToolUpdateIssueStatusResponse struct {
 
 func (x *ToolUpdateIssueStatusResponse) Reset() {
 	*x = ToolUpdateIssueStatusResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[122]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7750,7 +7803,7 @@ func (x *ToolUpdateIssueStatusResponse) String() string {
 func (*ToolUpdateIssueStatusResponse) ProtoMessage() {}
 
 func (x *ToolUpdateIssueStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[122]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7763,7 +7816,7 @@ func (x *ToolUpdateIssueStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolUpdateIssueStatusResponse.ProtoReflect.Descriptor instead.
 func (*ToolUpdateIssueStatusResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{122}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *ToolUpdateIssueStatusResponse) GetCode() int32 {
@@ -7803,7 +7856,7 @@ type ToolUpdateIssueStatusData struct {
 
 func (x *ToolUpdateIssueStatusData) Reset() {
 	*x = ToolUpdateIssueStatusData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[123]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7815,7 +7868,7 @@ func (x *ToolUpdateIssueStatusData) String() string {
 func (*ToolUpdateIssueStatusData) ProtoMessage() {}
 
 func (x *ToolUpdateIssueStatusData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[123]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7828,7 +7881,7 @@ func (x *ToolUpdateIssueStatusData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolUpdateIssueStatusData.ProtoReflect.Descriptor instead.
 func (*ToolUpdateIssueStatusData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{123}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *ToolUpdateIssueStatusData) GetIssue() *Issue {
@@ -7849,7 +7902,7 @@ type ToolAddCommentRequest struct {
 
 func (x *ToolAddCommentRequest) Reset() {
 	*x = ToolAddCommentRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[124]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7861,7 +7914,7 @@ func (x *ToolAddCommentRequest) String() string {
 func (*ToolAddCommentRequest) ProtoMessage() {}
 
 func (x *ToolAddCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[124]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7874,7 +7927,7 @@ func (x *ToolAddCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolAddCommentRequest.ProtoReflect.Descriptor instead.
 func (*ToolAddCommentRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{124}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *ToolAddCommentRequest) GetAuth() *ToolAuth {
@@ -7910,7 +7963,7 @@ type ToolAddCommentResponse struct {
 
 func (x *ToolAddCommentResponse) Reset() {
 	*x = ToolAddCommentResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[125]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7922,7 +7975,7 @@ func (x *ToolAddCommentResponse) String() string {
 func (*ToolAddCommentResponse) ProtoMessage() {}
 
 func (x *ToolAddCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[125]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7935,7 +7988,7 @@ func (x *ToolAddCommentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolAddCommentResponse.ProtoReflect.Descriptor instead.
 func (*ToolAddCommentResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{125}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *ToolAddCommentResponse) GetCode() int32 {
@@ -7975,7 +8028,7 @@ type ToolAddCommentData struct {
 
 func (x *ToolAddCommentData) Reset() {
 	*x = ToolAddCommentData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[126]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7987,7 +8040,7 @@ func (x *ToolAddCommentData) String() string {
 func (*ToolAddCommentData) ProtoMessage() {}
 
 func (x *ToolAddCommentData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[126]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8000,7 +8053,7 @@ func (x *ToolAddCommentData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolAddCommentData.ProtoReflect.Descriptor instead.
 func (*ToolAddCommentData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{126}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *ToolAddCommentData) GetComment() *IssueComment {
@@ -8019,7 +8072,7 @@ type ToolListSubIssuesRequest struct {
 
 func (x *ToolListSubIssuesRequest) Reset() {
 	*x = ToolListSubIssuesRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[127]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8031,7 +8084,7 @@ func (x *ToolListSubIssuesRequest) String() string {
 func (*ToolListSubIssuesRequest) ProtoMessage() {}
 
 func (x *ToolListSubIssuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[127]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8044,7 +8097,7 @@ func (x *ToolListSubIssuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolListSubIssuesRequest.ProtoReflect.Descriptor instead.
 func (*ToolListSubIssuesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{127}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *ToolListSubIssuesRequest) GetAuth() *ToolAuth {
@@ -8066,7 +8119,7 @@ type ToolListSubIssuesResponse struct {
 
 func (x *ToolListSubIssuesResponse) Reset() {
 	*x = ToolListSubIssuesResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[128]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8078,7 +8131,7 @@ func (x *ToolListSubIssuesResponse) String() string {
 func (*ToolListSubIssuesResponse) ProtoMessage() {}
 
 func (x *ToolListSubIssuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[128]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8091,7 +8144,7 @@ func (x *ToolListSubIssuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolListSubIssuesResponse.ProtoReflect.Descriptor instead.
 func (*ToolListSubIssuesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{128}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *ToolListSubIssuesResponse) GetCode() int32 {
@@ -8131,7 +8184,7 @@ type ToolListSubIssuesData struct {
 
 func (x *ToolListSubIssuesData) Reset() {
 	*x = ToolListSubIssuesData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[129]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8143,7 +8196,7 @@ func (x *ToolListSubIssuesData) String() string {
 func (*ToolListSubIssuesData) ProtoMessage() {}
 
 func (x *ToolListSubIssuesData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[129]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8156,7 +8209,7 @@ func (x *ToolListSubIssuesData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolListSubIssuesData.ProtoReflect.Descriptor instead.
 func (*ToolListSubIssuesData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{129}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *ToolListSubIssuesData) GetIssues() []*Issue {
@@ -8179,7 +8232,7 @@ type ToolCreateSubIssueRequest struct {
 
 func (x *ToolCreateSubIssueRequest) Reset() {
 	*x = ToolCreateSubIssueRequest{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[130]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8191,7 +8244,7 @@ func (x *ToolCreateSubIssueRequest) String() string {
 func (*ToolCreateSubIssueRequest) ProtoMessage() {}
 
 func (x *ToolCreateSubIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[130]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8204,7 +8257,7 @@ func (x *ToolCreateSubIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCreateSubIssueRequest.ProtoReflect.Descriptor instead.
 func (*ToolCreateSubIssueRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{130}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *ToolCreateSubIssueRequest) GetAuth() *ToolAuth {
@@ -8254,7 +8307,7 @@ type ToolCreateSubIssueResponse struct {
 
 func (x *ToolCreateSubIssueResponse) Reset() {
 	*x = ToolCreateSubIssueResponse{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[131]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8266,7 +8319,7 @@ func (x *ToolCreateSubIssueResponse) String() string {
 func (*ToolCreateSubIssueResponse) ProtoMessage() {}
 
 func (x *ToolCreateSubIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[131]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8279,7 +8332,7 @@ func (x *ToolCreateSubIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCreateSubIssueResponse.ProtoReflect.Descriptor instead.
 func (*ToolCreateSubIssueResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{131}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *ToolCreateSubIssueResponse) GetCode() int32 {
@@ -8319,7 +8372,7 @@ type ToolCreateSubIssueData struct {
 
 func (x *ToolCreateSubIssueData) Reset() {
 	*x = ToolCreateSubIssueData{}
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[132]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8331,7 +8384,7 @@ func (x *ToolCreateSubIssueData) String() string {
 func (*ToolCreateSubIssueData) ProtoMessage() {}
 
 func (x *ToolCreateSubIssueData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[132]
+	mi := &file_batonai_daemon_v1_issue_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8344,7 +8397,7 @@ func (x *ToolCreateSubIssueData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCreateSubIssueData.ProtoReflect.Descriptor instead.
 func (*ToolCreateSubIssueData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{132}
+	return file_batonai_daemon_v1_issue_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *ToolCreateSubIssueData) GetIssue() *Issue {
@@ -8516,7 +8569,10 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"dirtyFiles\"$\n" +
 	"\n" +
 	"FileIdList\x12\x16\n" +
-	"\x06values\x18\x01 \x03(\tR\x06values\"A\n" +
+	"\x06values\x18\x01 \x03(\tR\x06values\"1\n" +
+	"\aPathRef\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\"A\n" +
 	"\vPathRefList\x122\n" +
 	"\x06values\x18\x01 \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x06values\"%\n" +
 	"\vLabelIdList\x12\x16\n" +
@@ -9107,7 +9163,7 @@ func file_batonai_daemon_v1_issue_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_issue_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_issue_proto_msgTypes = make([]protoimpl.MessageInfo, 133)
+var file_batonai_daemon_v1_issue_proto_msgTypes = make([]protoimpl.MessageInfo, 134)
 var file_batonai_daemon_v1_issue_proto_goTypes = []any{
 	(*IssueStatus)(nil),                    // 0: batonai.daemon.v1.IssueStatus
 	(*IssueLabel)(nil),                     // 1: batonai.daemon.v1.IssueLabel
@@ -9118,334 +9174,334 @@ var file_batonai_daemon_v1_issue_proto_goTypes = []any{
 	(*ProjectIssueStats)(nil),              // 6: batonai.daemon.v1.ProjectIssueStats
 	(*IssueWorktreeStatus)(nil),            // 7: batonai.daemon.v1.IssueWorktreeStatus
 	(*FileIdList)(nil),                     // 8: batonai.daemon.v1.FileIdList
-	(*PathRefList)(nil),                    // 9: batonai.daemon.v1.PathRefList
-	(*LabelIdList)(nil),                    // 10: batonai.daemon.v1.LabelIdList
-	(*ListStatusesRequest)(nil),            // 11: batonai.daemon.v1.ListStatusesRequest
-	(*ListStatusesResponse)(nil),           // 12: batonai.daemon.v1.ListStatusesResponse
-	(*ListStatusesData)(nil),               // 13: batonai.daemon.v1.ListStatusesData
-	(*ListIssuesRequest)(nil),              // 14: batonai.daemon.v1.ListIssuesRequest
-	(*ListIssuesResponse)(nil),             // 15: batonai.daemon.v1.ListIssuesResponse
-	(*ListIssuesData)(nil),                 // 16: batonai.daemon.v1.ListIssuesData
-	(*GetIssueRequest)(nil),                // 17: batonai.daemon.v1.GetIssueRequest
-	(*GetIssueResponse)(nil),               // 18: batonai.daemon.v1.GetIssueResponse
-	(*GetIssueData)(nil),                   // 19: batonai.daemon.v1.GetIssueData
-	(*CreateIssueRequest)(nil),             // 20: batonai.daemon.v1.CreateIssueRequest
-	(*CreateIssueResponse)(nil),            // 21: batonai.daemon.v1.CreateIssueResponse
-	(*CreateIssueData)(nil),                // 22: batonai.daemon.v1.CreateIssueData
-	(*UpdateIssueRequest)(nil),             // 23: batonai.daemon.v1.UpdateIssueRequest
-	(*UpdateIssueResponse)(nil),            // 24: batonai.daemon.v1.UpdateIssueResponse
-	(*UpdateIssueData)(nil),                // 25: batonai.daemon.v1.UpdateIssueData
-	(*MoveIssueRequest)(nil),               // 26: batonai.daemon.v1.MoveIssueRequest
-	(*MoveIssueResponse)(nil),              // 27: batonai.daemon.v1.MoveIssueResponse
-	(*MoveIssueData)(nil),                  // 28: batonai.daemon.v1.MoveIssueData
-	(*BatchUpdateIssuesRequest)(nil),       // 29: batonai.daemon.v1.BatchUpdateIssuesRequest
-	(*BatchUpdateIssuesResponse)(nil),      // 30: batonai.daemon.v1.BatchUpdateIssuesResponse
-	(*BatchUpdateIssuesData)(nil),          // 31: batonai.daemon.v1.BatchUpdateIssuesData
-	(*ArchiveIssueRequest)(nil),            // 32: batonai.daemon.v1.ArchiveIssueRequest
-	(*ArchiveIssueResponse)(nil),           // 33: batonai.daemon.v1.ArchiveIssueResponse
-	(*ArchiveIssueData)(nil),               // 34: batonai.daemon.v1.ArchiveIssueData
-	(*RestoreIssueRequest)(nil),            // 35: batonai.daemon.v1.RestoreIssueRequest
-	(*RestoreIssueResponse)(nil),           // 36: batonai.daemon.v1.RestoreIssueResponse
-	(*RestoreIssueData)(nil),               // 37: batonai.daemon.v1.RestoreIssueData
-	(*DeleteIssueRequest)(nil),             // 38: batonai.daemon.v1.DeleteIssueRequest
-	(*DeleteIssueResponse)(nil),            // 39: batonai.daemon.v1.DeleteIssueResponse
-	(*DeleteIssueData)(nil),                // 40: batonai.daemon.v1.DeleteIssueData
-	(*GetProjectIssueStatsRequest)(nil),    // 41: batonai.daemon.v1.GetProjectIssueStatsRequest
-	(*GetProjectIssueStatsResponse)(nil),   // 42: batonai.daemon.v1.GetProjectIssueStatsResponse
-	(*GetProjectIssueStatsData)(nil),       // 43: batonai.daemon.v1.GetProjectIssueStatsData
-	(*ListLabelsRequest)(nil),              // 44: batonai.daemon.v1.ListLabelsRequest
-	(*ListLabelsResponse)(nil),             // 45: batonai.daemon.v1.ListLabelsResponse
-	(*ListLabelsData)(nil),                 // 46: batonai.daemon.v1.ListLabelsData
-	(*CreateLabelRequest)(nil),             // 47: batonai.daemon.v1.CreateLabelRequest
-	(*CreateLabelResponse)(nil),            // 48: batonai.daemon.v1.CreateLabelResponse
-	(*CreateLabelData)(nil),                // 49: batonai.daemon.v1.CreateLabelData
-	(*UpdateLabelRequest)(nil),             // 50: batonai.daemon.v1.UpdateLabelRequest
-	(*UpdateLabelResponse)(nil),            // 51: batonai.daemon.v1.UpdateLabelResponse
-	(*UpdateLabelData)(nil),                // 52: batonai.daemon.v1.UpdateLabelData
-	(*DeleteLabelRequest)(nil),             // 53: batonai.daemon.v1.DeleteLabelRequest
-	(*DeleteLabelResponse)(nil),            // 54: batonai.daemon.v1.DeleteLabelResponse
-	(*DeleteLabelData)(nil),                // 55: batonai.daemon.v1.DeleteLabelData
-	(*SetIssueLabelsRequest)(nil),          // 56: batonai.daemon.v1.SetIssueLabelsRequest
-	(*SetIssueLabelsResponse)(nil),         // 57: batonai.daemon.v1.SetIssueLabelsResponse
-	(*SetIssueLabelsData)(nil),             // 58: batonai.daemon.v1.SetIssueLabelsData
-	(*ListCommentsRequest)(nil),            // 59: batonai.daemon.v1.ListCommentsRequest
-	(*ListCommentsResponse)(nil),           // 60: batonai.daemon.v1.ListCommentsResponse
-	(*ListCommentsData)(nil),               // 61: batonai.daemon.v1.ListCommentsData
-	(*CreateCommentRequest)(nil),           // 62: batonai.daemon.v1.CreateCommentRequest
-	(*CreateCommentResponse)(nil),          // 63: batonai.daemon.v1.CreateCommentResponse
-	(*CreateCommentData)(nil),              // 64: batonai.daemon.v1.CreateCommentData
-	(*UpdateCommentRequest)(nil),           // 65: batonai.daemon.v1.UpdateCommentRequest
-	(*UpdateCommentResponse)(nil),          // 66: batonai.daemon.v1.UpdateCommentResponse
-	(*UpdateCommentData)(nil),              // 67: batonai.daemon.v1.UpdateCommentData
-	(*DeleteCommentRequest)(nil),           // 68: batonai.daemon.v1.DeleteCommentRequest
-	(*DeleteCommentResponse)(nil),          // 69: batonai.daemon.v1.DeleteCommentResponse
-	(*DeleteCommentData)(nil),              // 70: batonai.daemon.v1.DeleteCommentData
-	(*ResolveCommentRequest)(nil),          // 71: batonai.daemon.v1.ResolveCommentRequest
-	(*ResolveCommentResponse)(nil),         // 72: batonai.daemon.v1.ResolveCommentResponse
-	(*ResolveCommentData)(nil),             // 73: batonai.daemon.v1.ResolveCommentData
-	(*ListActivitiesRequest)(nil),          // 74: batonai.daemon.v1.ListActivitiesRequest
-	(*ListActivitiesResponse)(nil),         // 75: batonai.daemon.v1.ListActivitiesResponse
-	(*ListActivitiesData)(nil),             // 76: batonai.daemon.v1.ListActivitiesData
-	(*ListIssueTasksRequest)(nil),          // 77: batonai.daemon.v1.ListIssueTasksRequest
-	(*ListIssueTasksResponse)(nil),         // 78: batonai.daemon.v1.ListIssueTasksResponse
-	(*ListIssueTasksData)(nil),             // 79: batonai.daemon.v1.ListIssueTasksData
-	(*GetIssueTaskRequest)(nil),            // 80: batonai.daemon.v1.GetIssueTaskRequest
-	(*GetIssueTaskResponse)(nil),           // 81: batonai.daemon.v1.GetIssueTaskResponse
-	(*GetIssueTaskData)(nil),               // 82: batonai.daemon.v1.GetIssueTaskData
-	(*RunIssueRequest)(nil),                // 83: batonai.daemon.v1.RunIssueRequest
-	(*RunIssueResponse)(nil),               // 84: batonai.daemon.v1.RunIssueResponse
-	(*RunIssueData)(nil),                   // 85: batonai.daemon.v1.RunIssueData
-	(*RerunIssueRequest)(nil),              // 86: batonai.daemon.v1.RerunIssueRequest
-	(*RerunIssueResponse)(nil),             // 87: batonai.daemon.v1.RerunIssueResponse
-	(*RerunIssueData)(nil),                 // 88: batonai.daemon.v1.RerunIssueData
-	(*CancelIssueTaskRequest)(nil),         // 89: batonai.daemon.v1.CancelIssueTaskRequest
-	(*CancelIssueTaskResponse)(nil),        // 90: batonai.daemon.v1.CancelIssueTaskResponse
-	(*CancelIssueTaskData)(nil),            // 91: batonai.daemon.v1.CancelIssueTaskData
-	(*ListTaskTurnsRequest)(nil),           // 92: batonai.daemon.v1.ListTaskTurnsRequest
-	(*ListTaskTurnsResponse)(nil),          // 93: batonai.daemon.v1.ListTaskTurnsResponse
-	(*ListTaskTurnsData)(nil),              // 94: batonai.daemon.v1.ListTaskTurnsData
-	(*ListTaskEventsRequest)(nil),          // 95: batonai.daemon.v1.ListTaskEventsRequest
-	(*ListTaskEventsResponse)(nil),         // 96: batonai.daemon.v1.ListTaskEventsResponse
-	(*ListTaskEventsData)(nil),             // 97: batonai.daemon.v1.ListTaskEventsData
-	(*ReadTaskTurnRequest)(nil),            // 98: batonai.daemon.v1.ReadTaskTurnRequest
-	(*ReadTaskTurnResponse)(nil),           // 99: batonai.daemon.v1.ReadTaskTurnResponse
-	(*ReadTaskTurnData)(nil),               // 100: batonai.daemon.v1.ReadTaskTurnData
-	(*ReadTaskChangeRequest)(nil),          // 101: batonai.daemon.v1.ReadTaskChangeRequest
-	(*ReadTaskChangeResponse)(nil),         // 102: batonai.daemon.v1.ReadTaskChangeResponse
-	(*ReadTaskChangeData)(nil),             // 103: batonai.daemon.v1.ReadTaskChangeData
-	(*AnswerIssueInteractionRequest)(nil),  // 104: batonai.daemon.v1.AnswerIssueInteractionRequest
-	(*AnswerIssueInteractionResponse)(nil), // 105: batonai.daemon.v1.AnswerIssueInteractionResponse
-	(*AnswerIssueInteractionData)(nil),     // 106: batonai.daemon.v1.AnswerIssueInteractionData
-	(*InspectIssueWorktreeRequest)(nil),    // 107: batonai.daemon.v1.InspectIssueWorktreeRequest
-	(*InspectIssueWorktreeResponse)(nil),   // 108: batonai.daemon.v1.InspectIssueWorktreeResponse
-	(*InspectIssueWorktreeData)(nil),       // 109: batonai.daemon.v1.InspectIssueWorktreeData
-	(*RemoveIssueWorktreeRequest)(nil),     // 110: batonai.daemon.v1.RemoveIssueWorktreeRequest
-	(*RemoveIssueWorktreeResponse)(nil),    // 111: batonai.daemon.v1.RemoveIssueWorktreeResponse
-	(*RemoveIssueWorktreeData)(nil),        // 112: batonai.daemon.v1.RemoveIssueWorktreeData
-	(*ToolAuth)(nil),                       // 113: batonai.daemon.v1.ToolAuth
-	(*ToolFileEntry)(nil),                  // 114: batonai.daemon.v1.ToolFileEntry
-	(*ToolGetIssueRequest)(nil),            // 115: batonai.daemon.v1.ToolGetIssueRequest
-	(*ToolGetIssueResponse)(nil),           // 116: batonai.daemon.v1.ToolGetIssueResponse
-	(*ToolGetIssueData)(nil),               // 117: batonai.daemon.v1.ToolGetIssueData
-	(*ToolListIssueFilesRequest)(nil),      // 118: batonai.daemon.v1.ToolListIssueFilesRequest
-	(*ToolListIssueFilesResponse)(nil),     // 119: batonai.daemon.v1.ToolListIssueFilesResponse
-	(*ToolListIssueFilesData)(nil),         // 120: batonai.daemon.v1.ToolListIssueFilesData
-	(*ToolUpdateIssueStatusRequest)(nil),   // 121: batonai.daemon.v1.ToolUpdateIssueStatusRequest
-	(*ToolUpdateIssueStatusResponse)(nil),  // 122: batonai.daemon.v1.ToolUpdateIssueStatusResponse
-	(*ToolUpdateIssueStatusData)(nil),      // 123: batonai.daemon.v1.ToolUpdateIssueStatusData
-	(*ToolAddCommentRequest)(nil),          // 124: batonai.daemon.v1.ToolAddCommentRequest
-	(*ToolAddCommentResponse)(nil),         // 125: batonai.daemon.v1.ToolAddCommentResponse
-	(*ToolAddCommentData)(nil),             // 126: batonai.daemon.v1.ToolAddCommentData
-	(*ToolListSubIssuesRequest)(nil),       // 127: batonai.daemon.v1.ToolListSubIssuesRequest
-	(*ToolListSubIssuesResponse)(nil),      // 128: batonai.daemon.v1.ToolListSubIssuesResponse
-	(*ToolListSubIssuesData)(nil),          // 129: batonai.daemon.v1.ToolListSubIssuesData
-	(*ToolCreateSubIssueRequest)(nil),      // 130: batonai.daemon.v1.ToolCreateSubIssueRequest
-	(*ToolCreateSubIssueResponse)(nil),     // 131: batonai.daemon.v1.ToolCreateSubIssueResponse
-	(*ToolCreateSubIssueData)(nil),         // 132: batonai.daemon.v1.ToolCreateSubIssueData
-	(*timestamppb.Timestamp)(nil),          // 133: google.protobuf.Timestamp
-	(*PathRef)(nil),                        // 134: batonai.daemon.v1.PathRef
+	(*PathRef)(nil),                        // 9: batonai.daemon.v1.PathRef
+	(*PathRefList)(nil),                    // 10: batonai.daemon.v1.PathRefList
+	(*LabelIdList)(nil),                    // 11: batonai.daemon.v1.LabelIdList
+	(*ListStatusesRequest)(nil),            // 12: batonai.daemon.v1.ListStatusesRequest
+	(*ListStatusesResponse)(nil),           // 13: batonai.daemon.v1.ListStatusesResponse
+	(*ListStatusesData)(nil),               // 14: batonai.daemon.v1.ListStatusesData
+	(*ListIssuesRequest)(nil),              // 15: batonai.daemon.v1.ListIssuesRequest
+	(*ListIssuesResponse)(nil),             // 16: batonai.daemon.v1.ListIssuesResponse
+	(*ListIssuesData)(nil),                 // 17: batonai.daemon.v1.ListIssuesData
+	(*GetIssueRequest)(nil),                // 18: batonai.daemon.v1.GetIssueRequest
+	(*GetIssueResponse)(nil),               // 19: batonai.daemon.v1.GetIssueResponse
+	(*GetIssueData)(nil),                   // 20: batonai.daemon.v1.GetIssueData
+	(*CreateIssueRequest)(nil),             // 21: batonai.daemon.v1.CreateIssueRequest
+	(*CreateIssueResponse)(nil),            // 22: batonai.daemon.v1.CreateIssueResponse
+	(*CreateIssueData)(nil),                // 23: batonai.daemon.v1.CreateIssueData
+	(*UpdateIssueRequest)(nil),             // 24: batonai.daemon.v1.UpdateIssueRequest
+	(*UpdateIssueResponse)(nil),            // 25: batonai.daemon.v1.UpdateIssueResponse
+	(*UpdateIssueData)(nil),                // 26: batonai.daemon.v1.UpdateIssueData
+	(*MoveIssueRequest)(nil),               // 27: batonai.daemon.v1.MoveIssueRequest
+	(*MoveIssueResponse)(nil),              // 28: batonai.daemon.v1.MoveIssueResponse
+	(*MoveIssueData)(nil),                  // 29: batonai.daemon.v1.MoveIssueData
+	(*BatchUpdateIssuesRequest)(nil),       // 30: batonai.daemon.v1.BatchUpdateIssuesRequest
+	(*BatchUpdateIssuesResponse)(nil),      // 31: batonai.daemon.v1.BatchUpdateIssuesResponse
+	(*BatchUpdateIssuesData)(nil),          // 32: batonai.daemon.v1.BatchUpdateIssuesData
+	(*ArchiveIssueRequest)(nil),            // 33: batonai.daemon.v1.ArchiveIssueRequest
+	(*ArchiveIssueResponse)(nil),           // 34: batonai.daemon.v1.ArchiveIssueResponse
+	(*ArchiveIssueData)(nil),               // 35: batonai.daemon.v1.ArchiveIssueData
+	(*RestoreIssueRequest)(nil),            // 36: batonai.daemon.v1.RestoreIssueRequest
+	(*RestoreIssueResponse)(nil),           // 37: batonai.daemon.v1.RestoreIssueResponse
+	(*RestoreIssueData)(nil),               // 38: batonai.daemon.v1.RestoreIssueData
+	(*DeleteIssueRequest)(nil),             // 39: batonai.daemon.v1.DeleteIssueRequest
+	(*DeleteIssueResponse)(nil),            // 40: batonai.daemon.v1.DeleteIssueResponse
+	(*DeleteIssueData)(nil),                // 41: batonai.daemon.v1.DeleteIssueData
+	(*GetProjectIssueStatsRequest)(nil),    // 42: batonai.daemon.v1.GetProjectIssueStatsRequest
+	(*GetProjectIssueStatsResponse)(nil),   // 43: batonai.daemon.v1.GetProjectIssueStatsResponse
+	(*GetProjectIssueStatsData)(nil),       // 44: batonai.daemon.v1.GetProjectIssueStatsData
+	(*ListLabelsRequest)(nil),              // 45: batonai.daemon.v1.ListLabelsRequest
+	(*ListLabelsResponse)(nil),             // 46: batonai.daemon.v1.ListLabelsResponse
+	(*ListLabelsData)(nil),                 // 47: batonai.daemon.v1.ListLabelsData
+	(*CreateLabelRequest)(nil),             // 48: batonai.daemon.v1.CreateLabelRequest
+	(*CreateLabelResponse)(nil),            // 49: batonai.daemon.v1.CreateLabelResponse
+	(*CreateLabelData)(nil),                // 50: batonai.daemon.v1.CreateLabelData
+	(*UpdateLabelRequest)(nil),             // 51: batonai.daemon.v1.UpdateLabelRequest
+	(*UpdateLabelResponse)(nil),            // 52: batonai.daemon.v1.UpdateLabelResponse
+	(*UpdateLabelData)(nil),                // 53: batonai.daemon.v1.UpdateLabelData
+	(*DeleteLabelRequest)(nil),             // 54: batonai.daemon.v1.DeleteLabelRequest
+	(*DeleteLabelResponse)(nil),            // 55: batonai.daemon.v1.DeleteLabelResponse
+	(*DeleteLabelData)(nil),                // 56: batonai.daemon.v1.DeleteLabelData
+	(*SetIssueLabelsRequest)(nil),          // 57: batonai.daemon.v1.SetIssueLabelsRequest
+	(*SetIssueLabelsResponse)(nil),         // 58: batonai.daemon.v1.SetIssueLabelsResponse
+	(*SetIssueLabelsData)(nil),             // 59: batonai.daemon.v1.SetIssueLabelsData
+	(*ListCommentsRequest)(nil),            // 60: batonai.daemon.v1.ListCommentsRequest
+	(*ListCommentsResponse)(nil),           // 61: batonai.daemon.v1.ListCommentsResponse
+	(*ListCommentsData)(nil),               // 62: batonai.daemon.v1.ListCommentsData
+	(*CreateCommentRequest)(nil),           // 63: batonai.daemon.v1.CreateCommentRequest
+	(*CreateCommentResponse)(nil),          // 64: batonai.daemon.v1.CreateCommentResponse
+	(*CreateCommentData)(nil),              // 65: batonai.daemon.v1.CreateCommentData
+	(*UpdateCommentRequest)(nil),           // 66: batonai.daemon.v1.UpdateCommentRequest
+	(*UpdateCommentResponse)(nil),          // 67: batonai.daemon.v1.UpdateCommentResponse
+	(*UpdateCommentData)(nil),              // 68: batonai.daemon.v1.UpdateCommentData
+	(*DeleteCommentRequest)(nil),           // 69: batonai.daemon.v1.DeleteCommentRequest
+	(*DeleteCommentResponse)(nil),          // 70: batonai.daemon.v1.DeleteCommentResponse
+	(*DeleteCommentData)(nil),              // 71: batonai.daemon.v1.DeleteCommentData
+	(*ResolveCommentRequest)(nil),          // 72: batonai.daemon.v1.ResolveCommentRequest
+	(*ResolveCommentResponse)(nil),         // 73: batonai.daemon.v1.ResolveCommentResponse
+	(*ResolveCommentData)(nil),             // 74: batonai.daemon.v1.ResolveCommentData
+	(*ListActivitiesRequest)(nil),          // 75: batonai.daemon.v1.ListActivitiesRequest
+	(*ListActivitiesResponse)(nil),         // 76: batonai.daemon.v1.ListActivitiesResponse
+	(*ListActivitiesData)(nil),             // 77: batonai.daemon.v1.ListActivitiesData
+	(*ListIssueTasksRequest)(nil),          // 78: batonai.daemon.v1.ListIssueTasksRequest
+	(*ListIssueTasksResponse)(nil),         // 79: batonai.daemon.v1.ListIssueTasksResponse
+	(*ListIssueTasksData)(nil),             // 80: batonai.daemon.v1.ListIssueTasksData
+	(*GetIssueTaskRequest)(nil),            // 81: batonai.daemon.v1.GetIssueTaskRequest
+	(*GetIssueTaskResponse)(nil),           // 82: batonai.daemon.v1.GetIssueTaskResponse
+	(*GetIssueTaskData)(nil),               // 83: batonai.daemon.v1.GetIssueTaskData
+	(*RunIssueRequest)(nil),                // 84: batonai.daemon.v1.RunIssueRequest
+	(*RunIssueResponse)(nil),               // 85: batonai.daemon.v1.RunIssueResponse
+	(*RunIssueData)(nil),                   // 86: batonai.daemon.v1.RunIssueData
+	(*RerunIssueRequest)(nil),              // 87: batonai.daemon.v1.RerunIssueRequest
+	(*RerunIssueResponse)(nil),             // 88: batonai.daemon.v1.RerunIssueResponse
+	(*RerunIssueData)(nil),                 // 89: batonai.daemon.v1.RerunIssueData
+	(*CancelIssueTaskRequest)(nil),         // 90: batonai.daemon.v1.CancelIssueTaskRequest
+	(*CancelIssueTaskResponse)(nil),        // 91: batonai.daemon.v1.CancelIssueTaskResponse
+	(*CancelIssueTaskData)(nil),            // 92: batonai.daemon.v1.CancelIssueTaskData
+	(*ListTaskTurnsRequest)(nil),           // 93: batonai.daemon.v1.ListTaskTurnsRequest
+	(*ListTaskTurnsResponse)(nil),          // 94: batonai.daemon.v1.ListTaskTurnsResponse
+	(*ListTaskTurnsData)(nil),              // 95: batonai.daemon.v1.ListTaskTurnsData
+	(*ListTaskEventsRequest)(nil),          // 96: batonai.daemon.v1.ListTaskEventsRequest
+	(*ListTaskEventsResponse)(nil),         // 97: batonai.daemon.v1.ListTaskEventsResponse
+	(*ListTaskEventsData)(nil),             // 98: batonai.daemon.v1.ListTaskEventsData
+	(*ReadTaskTurnRequest)(nil),            // 99: batonai.daemon.v1.ReadTaskTurnRequest
+	(*ReadTaskTurnResponse)(nil),           // 100: batonai.daemon.v1.ReadTaskTurnResponse
+	(*ReadTaskTurnData)(nil),               // 101: batonai.daemon.v1.ReadTaskTurnData
+	(*ReadTaskChangeRequest)(nil),          // 102: batonai.daemon.v1.ReadTaskChangeRequest
+	(*ReadTaskChangeResponse)(nil),         // 103: batonai.daemon.v1.ReadTaskChangeResponse
+	(*ReadTaskChangeData)(nil),             // 104: batonai.daemon.v1.ReadTaskChangeData
+	(*AnswerIssueInteractionRequest)(nil),  // 105: batonai.daemon.v1.AnswerIssueInteractionRequest
+	(*AnswerIssueInteractionResponse)(nil), // 106: batonai.daemon.v1.AnswerIssueInteractionResponse
+	(*AnswerIssueInteractionData)(nil),     // 107: batonai.daemon.v1.AnswerIssueInteractionData
+	(*InspectIssueWorktreeRequest)(nil),    // 108: batonai.daemon.v1.InspectIssueWorktreeRequest
+	(*InspectIssueWorktreeResponse)(nil),   // 109: batonai.daemon.v1.InspectIssueWorktreeResponse
+	(*InspectIssueWorktreeData)(nil),       // 110: batonai.daemon.v1.InspectIssueWorktreeData
+	(*RemoveIssueWorktreeRequest)(nil),     // 111: batonai.daemon.v1.RemoveIssueWorktreeRequest
+	(*RemoveIssueWorktreeResponse)(nil),    // 112: batonai.daemon.v1.RemoveIssueWorktreeResponse
+	(*RemoveIssueWorktreeData)(nil),        // 113: batonai.daemon.v1.RemoveIssueWorktreeData
+	(*ToolAuth)(nil),                       // 114: batonai.daemon.v1.ToolAuth
+	(*ToolFileEntry)(nil),                  // 115: batonai.daemon.v1.ToolFileEntry
+	(*ToolGetIssueRequest)(nil),            // 116: batonai.daemon.v1.ToolGetIssueRequest
+	(*ToolGetIssueResponse)(nil),           // 117: batonai.daemon.v1.ToolGetIssueResponse
+	(*ToolGetIssueData)(nil),               // 118: batonai.daemon.v1.ToolGetIssueData
+	(*ToolListIssueFilesRequest)(nil),      // 119: batonai.daemon.v1.ToolListIssueFilesRequest
+	(*ToolListIssueFilesResponse)(nil),     // 120: batonai.daemon.v1.ToolListIssueFilesResponse
+	(*ToolListIssueFilesData)(nil),         // 121: batonai.daemon.v1.ToolListIssueFilesData
+	(*ToolUpdateIssueStatusRequest)(nil),   // 122: batonai.daemon.v1.ToolUpdateIssueStatusRequest
+	(*ToolUpdateIssueStatusResponse)(nil),  // 123: batonai.daemon.v1.ToolUpdateIssueStatusResponse
+	(*ToolUpdateIssueStatusData)(nil),      // 124: batonai.daemon.v1.ToolUpdateIssueStatusData
+	(*ToolAddCommentRequest)(nil),          // 125: batonai.daemon.v1.ToolAddCommentRequest
+	(*ToolAddCommentResponse)(nil),         // 126: batonai.daemon.v1.ToolAddCommentResponse
+	(*ToolAddCommentData)(nil),             // 127: batonai.daemon.v1.ToolAddCommentData
+	(*ToolListSubIssuesRequest)(nil),       // 128: batonai.daemon.v1.ToolListSubIssuesRequest
+	(*ToolListSubIssuesResponse)(nil),      // 129: batonai.daemon.v1.ToolListSubIssuesResponse
+	(*ToolListSubIssuesData)(nil),          // 130: batonai.daemon.v1.ToolListSubIssuesData
+	(*ToolCreateSubIssueRequest)(nil),      // 131: batonai.daemon.v1.ToolCreateSubIssueRequest
+	(*ToolCreateSubIssueResponse)(nil),     // 132: batonai.daemon.v1.ToolCreateSubIssueResponse
+	(*ToolCreateSubIssueData)(nil),         // 133: batonai.daemon.v1.ToolCreateSubIssueData
+	(*timestamppb.Timestamp)(nil),          // 134: google.protobuf.Timestamp
 	(*FileRef)(nil),                        // 135: batonai.daemon.v1.FileRef
 	(*TurnContent)(nil),                    // 136: batonai.daemon.v1.TurnContent
 	(*ConversationEvent)(nil),              // 137: batonai.daemon.v1.ConversationEvent
 }
 var file_batonai_daemon_v1_issue_proto_depIdxs = []int32{
-	133, // 0: batonai.daemon.v1.IssueStatus.archived_at:type_name -> google.protobuf.Timestamp
-	133, // 1: batonai.daemon.v1.IssueLabel.created_at:type_name -> google.protobuf.Timestamp
-	133, // 2: batonai.daemon.v1.IssueLabel.updated_at:type_name -> google.protobuf.Timestamp
-	134, // 3: batonai.daemon.v1.Issue.paths:type_name -> batonai.daemon.v1.PathRef
+	134, // 0: batonai.daemon.v1.IssueStatus.archived_at:type_name -> google.protobuf.Timestamp
+	134, // 1: batonai.daemon.v1.IssueLabel.created_at:type_name -> google.protobuf.Timestamp
+	134, // 2: batonai.daemon.v1.IssueLabel.updated_at:type_name -> google.protobuf.Timestamp
+	9,   // 3: batonai.daemon.v1.Issue.paths:type_name -> batonai.daemon.v1.PathRef
 	135, // 4: batonai.daemon.v1.Issue.files:type_name -> batonai.daemon.v1.FileRef
-	133, // 5: batonai.daemon.v1.Issue.start_at:type_name -> google.protobuf.Timestamp
-	133, // 6: batonai.daemon.v1.Issue.due_at:type_name -> google.protobuf.Timestamp
-	133, // 7: batonai.daemon.v1.Issue.archived_at:type_name -> google.protobuf.Timestamp
-	133, // 8: batonai.daemon.v1.Issue.last_activity_at:type_name -> google.protobuf.Timestamp
-	133, // 9: batonai.daemon.v1.Issue.created_at:type_name -> google.protobuf.Timestamp
-	133, // 10: batonai.daemon.v1.Issue.updated_at:type_name -> google.protobuf.Timestamp
+	134, // 5: batonai.daemon.v1.Issue.start_at:type_name -> google.protobuf.Timestamp
+	134, // 6: batonai.daemon.v1.Issue.due_at:type_name -> google.protobuf.Timestamp
+	134, // 7: batonai.daemon.v1.Issue.archived_at:type_name -> google.protobuf.Timestamp
+	134, // 8: batonai.daemon.v1.Issue.last_activity_at:type_name -> google.protobuf.Timestamp
+	134, // 9: batonai.daemon.v1.Issue.created_at:type_name -> google.protobuf.Timestamp
+	134, // 10: batonai.daemon.v1.Issue.updated_at:type_name -> google.protobuf.Timestamp
 	1,   // 11: batonai.daemon.v1.Issue.labels:type_name -> batonai.daemon.v1.IssueLabel
-	133, // 12: batonai.daemon.v1.Issue.pinned_at:type_name -> google.protobuf.Timestamp
+	134, // 12: batonai.daemon.v1.Issue.pinned_at:type_name -> google.protobuf.Timestamp
 	135, // 13: batonai.daemon.v1.IssueComment.files:type_name -> batonai.daemon.v1.FileRef
-	134, // 14: batonai.daemon.v1.IssueComment.paths:type_name -> batonai.daemon.v1.PathRef
-	133, // 15: batonai.daemon.v1.IssueComment.resolved_at:type_name -> google.protobuf.Timestamp
-	133, // 16: batonai.daemon.v1.IssueComment.deleted_at:type_name -> google.protobuf.Timestamp
-	133, // 17: batonai.daemon.v1.IssueComment.created_at:type_name -> google.protobuf.Timestamp
-	133, // 18: batonai.daemon.v1.IssueComment.updated_at:type_name -> google.protobuf.Timestamp
-	133, // 19: batonai.daemon.v1.IssueActivity.created_at:type_name -> google.protobuf.Timestamp
-	133, // 20: batonai.daemon.v1.IssueTask.queued_at:type_name -> google.protobuf.Timestamp
-	133, // 21: batonai.daemon.v1.IssueTask.started_at:type_name -> google.protobuf.Timestamp
-	133, // 22: batonai.daemon.v1.IssueTask.ended_at:type_name -> google.protobuf.Timestamp
-	134, // 23: batonai.daemon.v1.PathRefList.values:type_name -> batonai.daemon.v1.PathRef
-	13,  // 24: batonai.daemon.v1.ListStatusesResponse.data:type_name -> batonai.daemon.v1.ListStatusesData
+	9,   // 14: batonai.daemon.v1.IssueComment.paths:type_name -> batonai.daemon.v1.PathRef
+	134, // 15: batonai.daemon.v1.IssueComment.resolved_at:type_name -> google.protobuf.Timestamp
+	134, // 16: batonai.daemon.v1.IssueComment.deleted_at:type_name -> google.protobuf.Timestamp
+	134, // 17: batonai.daemon.v1.IssueComment.created_at:type_name -> google.protobuf.Timestamp
+	134, // 18: batonai.daemon.v1.IssueComment.updated_at:type_name -> google.protobuf.Timestamp
+	134, // 19: batonai.daemon.v1.IssueActivity.created_at:type_name -> google.protobuf.Timestamp
+	134, // 20: batonai.daemon.v1.IssueTask.queued_at:type_name -> google.protobuf.Timestamp
+	134, // 21: batonai.daemon.v1.IssueTask.started_at:type_name -> google.protobuf.Timestamp
+	134, // 22: batonai.daemon.v1.IssueTask.ended_at:type_name -> google.protobuf.Timestamp
+	9,   // 23: batonai.daemon.v1.PathRefList.values:type_name -> batonai.daemon.v1.PathRef
+	14,  // 24: batonai.daemon.v1.ListStatusesResponse.data:type_name -> batonai.daemon.v1.ListStatusesData
 	0,   // 25: batonai.daemon.v1.ListStatusesData.statuses:type_name -> batonai.daemon.v1.IssueStatus
-	16,  // 26: batonai.daemon.v1.ListIssuesResponse.data:type_name -> batonai.daemon.v1.ListIssuesData
+	17,  // 26: batonai.daemon.v1.ListIssuesResponse.data:type_name -> batonai.daemon.v1.ListIssuesData
 	2,   // 27: batonai.daemon.v1.ListIssuesData.issues:type_name -> batonai.daemon.v1.Issue
-	19,  // 28: batonai.daemon.v1.GetIssueResponse.data:type_name -> batonai.daemon.v1.GetIssueData
+	20,  // 28: batonai.daemon.v1.GetIssueResponse.data:type_name -> batonai.daemon.v1.GetIssueData
 	2,   // 29: batonai.daemon.v1.GetIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	134, // 30: batonai.daemon.v1.CreateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRef
-	133, // 31: batonai.daemon.v1.CreateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
-	133, // 32: batonai.daemon.v1.CreateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
-	22,  // 33: batonai.daemon.v1.CreateIssueResponse.data:type_name -> batonai.daemon.v1.CreateIssueData
+	9,   // 30: batonai.daemon.v1.CreateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRef
+	134, // 31: batonai.daemon.v1.CreateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
+	134, // 32: batonai.daemon.v1.CreateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
+	23,  // 33: batonai.daemon.v1.CreateIssueResponse.data:type_name -> batonai.daemon.v1.CreateIssueData
 	2,   // 34: batonai.daemon.v1.CreateIssueData.issue:type_name -> batonai.daemon.v1.Issue
 	8,   // 35: batonai.daemon.v1.UpdateIssueRequest.file_ids:type_name -> batonai.daemon.v1.FileIdList
-	9,   // 36: batonai.daemon.v1.UpdateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRefList
-	10,  // 37: batonai.daemon.v1.UpdateIssueRequest.label_ids:type_name -> batonai.daemon.v1.LabelIdList
-	133, // 38: batonai.daemon.v1.UpdateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
-	133, // 39: batonai.daemon.v1.UpdateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
-	25,  // 40: batonai.daemon.v1.UpdateIssueResponse.data:type_name -> batonai.daemon.v1.UpdateIssueData
+	10,  // 36: batonai.daemon.v1.UpdateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRefList
+	11,  // 37: batonai.daemon.v1.UpdateIssueRequest.label_ids:type_name -> batonai.daemon.v1.LabelIdList
+	134, // 38: batonai.daemon.v1.UpdateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
+	134, // 39: batonai.daemon.v1.UpdateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
+	26,  // 40: batonai.daemon.v1.UpdateIssueResponse.data:type_name -> batonai.daemon.v1.UpdateIssueData
 	2,   // 41: batonai.daemon.v1.UpdateIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	28,  // 42: batonai.daemon.v1.MoveIssueResponse.data:type_name -> batonai.daemon.v1.MoveIssueData
+	29,  // 42: batonai.daemon.v1.MoveIssueResponse.data:type_name -> batonai.daemon.v1.MoveIssueData
 	2,   // 43: batonai.daemon.v1.MoveIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	31,  // 44: batonai.daemon.v1.BatchUpdateIssuesResponse.data:type_name -> batonai.daemon.v1.BatchUpdateIssuesData
+	32,  // 44: batonai.daemon.v1.BatchUpdateIssuesResponse.data:type_name -> batonai.daemon.v1.BatchUpdateIssuesData
 	2,   // 45: batonai.daemon.v1.BatchUpdateIssuesData.issues:type_name -> batonai.daemon.v1.Issue
-	34,  // 46: batonai.daemon.v1.ArchiveIssueResponse.data:type_name -> batonai.daemon.v1.ArchiveIssueData
+	35,  // 46: batonai.daemon.v1.ArchiveIssueResponse.data:type_name -> batonai.daemon.v1.ArchiveIssueData
 	2,   // 47: batonai.daemon.v1.ArchiveIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	37,  // 48: batonai.daemon.v1.RestoreIssueResponse.data:type_name -> batonai.daemon.v1.RestoreIssueData
+	38,  // 48: batonai.daemon.v1.RestoreIssueResponse.data:type_name -> batonai.daemon.v1.RestoreIssueData
 	2,   // 49: batonai.daemon.v1.RestoreIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	40,  // 50: batonai.daemon.v1.DeleteIssueResponse.data:type_name -> batonai.daemon.v1.DeleteIssueData
-	43,  // 51: batonai.daemon.v1.GetProjectIssueStatsResponse.data:type_name -> batonai.daemon.v1.GetProjectIssueStatsData
+	41,  // 50: batonai.daemon.v1.DeleteIssueResponse.data:type_name -> batonai.daemon.v1.DeleteIssueData
+	44,  // 51: batonai.daemon.v1.GetProjectIssueStatsResponse.data:type_name -> batonai.daemon.v1.GetProjectIssueStatsData
 	6,   // 52: batonai.daemon.v1.GetProjectIssueStatsData.stats:type_name -> batonai.daemon.v1.ProjectIssueStats
-	46,  // 53: batonai.daemon.v1.ListLabelsResponse.data:type_name -> batonai.daemon.v1.ListLabelsData
+	47,  // 53: batonai.daemon.v1.ListLabelsResponse.data:type_name -> batonai.daemon.v1.ListLabelsData
 	1,   // 54: batonai.daemon.v1.ListLabelsData.labels:type_name -> batonai.daemon.v1.IssueLabel
-	49,  // 55: batonai.daemon.v1.CreateLabelResponse.data:type_name -> batonai.daemon.v1.CreateLabelData
+	50,  // 55: batonai.daemon.v1.CreateLabelResponse.data:type_name -> batonai.daemon.v1.CreateLabelData
 	1,   // 56: batonai.daemon.v1.CreateLabelData.label:type_name -> batonai.daemon.v1.IssueLabel
-	52,  // 57: batonai.daemon.v1.UpdateLabelResponse.data:type_name -> batonai.daemon.v1.UpdateLabelData
+	53,  // 57: batonai.daemon.v1.UpdateLabelResponse.data:type_name -> batonai.daemon.v1.UpdateLabelData
 	1,   // 58: batonai.daemon.v1.UpdateLabelData.label:type_name -> batonai.daemon.v1.IssueLabel
-	55,  // 59: batonai.daemon.v1.DeleteLabelResponse.data:type_name -> batonai.daemon.v1.DeleteLabelData
-	58,  // 60: batonai.daemon.v1.SetIssueLabelsResponse.data:type_name -> batonai.daemon.v1.SetIssueLabelsData
+	56,  // 59: batonai.daemon.v1.DeleteLabelResponse.data:type_name -> batonai.daemon.v1.DeleteLabelData
+	59,  // 60: batonai.daemon.v1.SetIssueLabelsResponse.data:type_name -> batonai.daemon.v1.SetIssueLabelsData
 	2,   // 61: batonai.daemon.v1.SetIssueLabelsData.issue:type_name -> batonai.daemon.v1.Issue
-	61,  // 62: batonai.daemon.v1.ListCommentsResponse.data:type_name -> batonai.daemon.v1.ListCommentsData
+	62,  // 62: batonai.daemon.v1.ListCommentsResponse.data:type_name -> batonai.daemon.v1.ListCommentsData
 	3,   // 63: batonai.daemon.v1.ListCommentsData.comments:type_name -> batonai.daemon.v1.IssueComment
-	134, // 64: batonai.daemon.v1.CreateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRef
-	64,  // 65: batonai.daemon.v1.CreateCommentResponse.data:type_name -> batonai.daemon.v1.CreateCommentData
+	9,   // 64: batonai.daemon.v1.CreateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRef
+	65,  // 65: batonai.daemon.v1.CreateCommentResponse.data:type_name -> batonai.daemon.v1.CreateCommentData
 	3,   // 66: batonai.daemon.v1.CreateCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
 	8,   // 67: batonai.daemon.v1.UpdateCommentRequest.file_ids:type_name -> batonai.daemon.v1.FileIdList
-	9,   // 68: batonai.daemon.v1.UpdateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRefList
-	67,  // 69: batonai.daemon.v1.UpdateCommentResponse.data:type_name -> batonai.daemon.v1.UpdateCommentData
+	10,  // 68: batonai.daemon.v1.UpdateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRefList
+	68,  // 69: batonai.daemon.v1.UpdateCommentResponse.data:type_name -> batonai.daemon.v1.UpdateCommentData
 	3,   // 70: batonai.daemon.v1.UpdateCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	70,  // 71: batonai.daemon.v1.DeleteCommentResponse.data:type_name -> batonai.daemon.v1.DeleteCommentData
-	73,  // 72: batonai.daemon.v1.ResolveCommentResponse.data:type_name -> batonai.daemon.v1.ResolveCommentData
+	71,  // 71: batonai.daemon.v1.DeleteCommentResponse.data:type_name -> batonai.daemon.v1.DeleteCommentData
+	74,  // 72: batonai.daemon.v1.ResolveCommentResponse.data:type_name -> batonai.daemon.v1.ResolveCommentData
 	3,   // 73: batonai.daemon.v1.ResolveCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	76,  // 74: batonai.daemon.v1.ListActivitiesResponse.data:type_name -> batonai.daemon.v1.ListActivitiesData
+	77,  // 74: batonai.daemon.v1.ListActivitiesResponse.data:type_name -> batonai.daemon.v1.ListActivitiesData
 	4,   // 75: batonai.daemon.v1.ListActivitiesData.activities:type_name -> batonai.daemon.v1.IssueActivity
-	79,  // 76: batonai.daemon.v1.ListIssueTasksResponse.data:type_name -> batonai.daemon.v1.ListIssueTasksData
+	80,  // 76: batonai.daemon.v1.ListIssueTasksResponse.data:type_name -> batonai.daemon.v1.ListIssueTasksData
 	5,   // 77: batonai.daemon.v1.ListIssueTasksData.tasks:type_name -> batonai.daemon.v1.IssueTask
-	82,  // 78: batonai.daemon.v1.GetIssueTaskResponse.data:type_name -> batonai.daemon.v1.GetIssueTaskData
+	83,  // 78: batonai.daemon.v1.GetIssueTaskResponse.data:type_name -> batonai.daemon.v1.GetIssueTaskData
 	5,   // 79: batonai.daemon.v1.GetIssueTaskData.task:type_name -> batonai.daemon.v1.IssueTask
-	85,  // 80: batonai.daemon.v1.RunIssueResponse.data:type_name -> batonai.daemon.v1.RunIssueData
+	86,  // 80: batonai.daemon.v1.RunIssueResponse.data:type_name -> batonai.daemon.v1.RunIssueData
 	5,   // 81: batonai.daemon.v1.RunIssueData.task:type_name -> batonai.daemon.v1.IssueTask
-	88,  // 82: batonai.daemon.v1.RerunIssueResponse.data:type_name -> batonai.daemon.v1.RerunIssueData
+	89,  // 82: batonai.daemon.v1.RerunIssueResponse.data:type_name -> batonai.daemon.v1.RerunIssueData
 	5,   // 83: batonai.daemon.v1.RerunIssueData.task:type_name -> batonai.daemon.v1.IssueTask
-	91,  // 84: batonai.daemon.v1.CancelIssueTaskResponse.data:type_name -> batonai.daemon.v1.CancelIssueTaskData
+	92,  // 84: batonai.daemon.v1.CancelIssueTaskResponse.data:type_name -> batonai.daemon.v1.CancelIssueTaskData
 	5,   // 85: batonai.daemon.v1.CancelIssueTaskData.task:type_name -> batonai.daemon.v1.IssueTask
-	94,  // 86: batonai.daemon.v1.ListTaskTurnsResponse.data:type_name -> batonai.daemon.v1.ListTaskTurnsData
+	95,  // 86: batonai.daemon.v1.ListTaskTurnsResponse.data:type_name -> batonai.daemon.v1.ListTaskTurnsData
 	136, // 87: batonai.daemon.v1.ListTaskTurnsData.turns:type_name -> batonai.daemon.v1.TurnContent
-	97,  // 88: batonai.daemon.v1.ListTaskEventsResponse.data:type_name -> batonai.daemon.v1.ListTaskEventsData
+	98,  // 88: batonai.daemon.v1.ListTaskEventsResponse.data:type_name -> batonai.daemon.v1.ListTaskEventsData
 	137, // 89: batonai.daemon.v1.ListTaskEventsData.events:type_name -> batonai.daemon.v1.ConversationEvent
-	100, // 90: batonai.daemon.v1.ReadTaskTurnResponse.data:type_name -> batonai.daemon.v1.ReadTaskTurnData
+	101, // 90: batonai.daemon.v1.ReadTaskTurnResponse.data:type_name -> batonai.daemon.v1.ReadTaskTurnData
 	136, // 91: batonai.daemon.v1.ReadTaskTurnData.turn:type_name -> batonai.daemon.v1.TurnContent
-	103, // 92: batonai.daemon.v1.ReadTaskChangeResponse.data:type_name -> batonai.daemon.v1.ReadTaskChangeData
-	106, // 93: batonai.daemon.v1.AnswerIssueInteractionResponse.data:type_name -> batonai.daemon.v1.AnswerIssueInteractionData
-	109, // 94: batonai.daemon.v1.InspectIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.InspectIssueWorktreeData
+	104, // 92: batonai.daemon.v1.ReadTaskChangeResponse.data:type_name -> batonai.daemon.v1.ReadTaskChangeData
+	107, // 93: batonai.daemon.v1.AnswerIssueInteractionResponse.data:type_name -> batonai.daemon.v1.AnswerIssueInteractionData
+	110, // 94: batonai.daemon.v1.InspectIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.InspectIssueWorktreeData
 	7,   // 95: batonai.daemon.v1.InspectIssueWorktreeData.status:type_name -> batonai.daemon.v1.IssueWorktreeStatus
-	112, // 96: batonai.daemon.v1.RemoveIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.RemoveIssueWorktreeData
-	113, // 97: batonai.daemon.v1.ToolGetIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	117, // 98: batonai.daemon.v1.ToolGetIssueResponse.data:type_name -> batonai.daemon.v1.ToolGetIssueData
+	113, // 96: batonai.daemon.v1.RemoveIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.RemoveIssueWorktreeData
+	114, // 97: batonai.daemon.v1.ToolGetIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	118, // 98: batonai.daemon.v1.ToolGetIssueResponse.data:type_name -> batonai.daemon.v1.ToolGetIssueData
 	2,   // 99: batonai.daemon.v1.ToolGetIssueData.issue:type_name -> batonai.daemon.v1.Issue
 	3,   // 100: batonai.daemon.v1.ToolGetIssueData.recent_comments:type_name -> batonai.daemon.v1.IssueComment
-	113, // 101: batonai.daemon.v1.ToolListIssueFilesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	120, // 102: batonai.daemon.v1.ToolListIssueFilesResponse.data:type_name -> batonai.daemon.v1.ToolListIssueFilesData
-	114, // 103: batonai.daemon.v1.ToolListIssueFilesData.files:type_name -> batonai.daemon.v1.ToolFileEntry
-	134, // 104: batonai.daemon.v1.ToolListIssueFilesData.paths:type_name -> batonai.daemon.v1.PathRef
-	113, // 105: batonai.daemon.v1.ToolUpdateIssueStatusRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	123, // 106: batonai.daemon.v1.ToolUpdateIssueStatusResponse.data:type_name -> batonai.daemon.v1.ToolUpdateIssueStatusData
+	114, // 101: batonai.daemon.v1.ToolListIssueFilesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	121, // 102: batonai.daemon.v1.ToolListIssueFilesResponse.data:type_name -> batonai.daemon.v1.ToolListIssueFilesData
+	115, // 103: batonai.daemon.v1.ToolListIssueFilesData.files:type_name -> batonai.daemon.v1.ToolFileEntry
+	9,   // 104: batonai.daemon.v1.ToolListIssueFilesData.paths:type_name -> batonai.daemon.v1.PathRef
+	114, // 105: batonai.daemon.v1.ToolUpdateIssueStatusRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	124, // 106: batonai.daemon.v1.ToolUpdateIssueStatusResponse.data:type_name -> batonai.daemon.v1.ToolUpdateIssueStatusData
 	2,   // 107: batonai.daemon.v1.ToolUpdateIssueStatusData.issue:type_name -> batonai.daemon.v1.Issue
-	113, // 108: batonai.daemon.v1.ToolAddCommentRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	126, // 109: batonai.daemon.v1.ToolAddCommentResponse.data:type_name -> batonai.daemon.v1.ToolAddCommentData
+	114, // 108: batonai.daemon.v1.ToolAddCommentRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	127, // 109: batonai.daemon.v1.ToolAddCommentResponse.data:type_name -> batonai.daemon.v1.ToolAddCommentData
 	3,   // 110: batonai.daemon.v1.ToolAddCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	113, // 111: batonai.daemon.v1.ToolListSubIssuesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	129, // 112: batonai.daemon.v1.ToolListSubIssuesResponse.data:type_name -> batonai.daemon.v1.ToolListSubIssuesData
+	114, // 111: batonai.daemon.v1.ToolListSubIssuesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	130, // 112: batonai.daemon.v1.ToolListSubIssuesResponse.data:type_name -> batonai.daemon.v1.ToolListSubIssuesData
 	2,   // 113: batonai.daemon.v1.ToolListSubIssuesData.issues:type_name -> batonai.daemon.v1.Issue
-	113, // 114: batonai.daemon.v1.ToolCreateSubIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	132, // 115: batonai.daemon.v1.ToolCreateSubIssueResponse.data:type_name -> batonai.daemon.v1.ToolCreateSubIssueData
+	114, // 114: batonai.daemon.v1.ToolCreateSubIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	133, // 115: batonai.daemon.v1.ToolCreateSubIssueResponse.data:type_name -> batonai.daemon.v1.ToolCreateSubIssueData
 	2,   // 116: batonai.daemon.v1.ToolCreateSubIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	11,  // 117: batonai.daemon.v1.IssueService.ListStatuses:input_type -> batonai.daemon.v1.ListStatusesRequest
-	14,  // 118: batonai.daemon.v1.IssueService.ListIssues:input_type -> batonai.daemon.v1.ListIssuesRequest
-	17,  // 119: batonai.daemon.v1.IssueService.GetIssue:input_type -> batonai.daemon.v1.GetIssueRequest
-	20,  // 120: batonai.daemon.v1.IssueService.CreateIssue:input_type -> batonai.daemon.v1.CreateIssueRequest
-	23,  // 121: batonai.daemon.v1.IssueService.UpdateIssue:input_type -> batonai.daemon.v1.UpdateIssueRequest
-	26,  // 122: batonai.daemon.v1.IssueService.MoveIssue:input_type -> batonai.daemon.v1.MoveIssueRequest
-	29,  // 123: batonai.daemon.v1.IssueService.BatchUpdateIssues:input_type -> batonai.daemon.v1.BatchUpdateIssuesRequest
-	32,  // 124: batonai.daemon.v1.IssueService.ArchiveIssue:input_type -> batonai.daemon.v1.ArchiveIssueRequest
-	35,  // 125: batonai.daemon.v1.IssueService.RestoreIssue:input_type -> batonai.daemon.v1.RestoreIssueRequest
-	38,  // 126: batonai.daemon.v1.IssueService.DeleteIssue:input_type -> batonai.daemon.v1.DeleteIssueRequest
-	41,  // 127: batonai.daemon.v1.IssueService.GetProjectIssueStats:input_type -> batonai.daemon.v1.GetProjectIssueStatsRequest
-	44,  // 128: batonai.daemon.v1.IssueService.ListLabels:input_type -> batonai.daemon.v1.ListLabelsRequest
-	47,  // 129: batonai.daemon.v1.IssueService.CreateLabel:input_type -> batonai.daemon.v1.CreateLabelRequest
-	50,  // 130: batonai.daemon.v1.IssueService.UpdateLabel:input_type -> batonai.daemon.v1.UpdateLabelRequest
-	53,  // 131: batonai.daemon.v1.IssueService.DeleteLabel:input_type -> batonai.daemon.v1.DeleteLabelRequest
-	56,  // 132: batonai.daemon.v1.IssueService.SetIssueLabels:input_type -> batonai.daemon.v1.SetIssueLabelsRequest
-	59,  // 133: batonai.daemon.v1.IssueCommentService.ListComments:input_type -> batonai.daemon.v1.ListCommentsRequest
-	62,  // 134: batonai.daemon.v1.IssueCommentService.CreateComment:input_type -> batonai.daemon.v1.CreateCommentRequest
-	65,  // 135: batonai.daemon.v1.IssueCommentService.UpdateComment:input_type -> batonai.daemon.v1.UpdateCommentRequest
-	68,  // 136: batonai.daemon.v1.IssueCommentService.DeleteComment:input_type -> batonai.daemon.v1.DeleteCommentRequest
-	71,  // 137: batonai.daemon.v1.IssueCommentService.ResolveComment:input_type -> batonai.daemon.v1.ResolveCommentRequest
-	74,  // 138: batonai.daemon.v1.IssueCommentService.ListActivities:input_type -> batonai.daemon.v1.ListActivitiesRequest
-	77,  // 139: batonai.daemon.v1.IssueTaskService.ListIssueTasks:input_type -> batonai.daemon.v1.ListIssueTasksRequest
-	80,  // 140: batonai.daemon.v1.IssueTaskService.GetIssueTask:input_type -> batonai.daemon.v1.GetIssueTaskRequest
-	83,  // 141: batonai.daemon.v1.IssueTaskService.RunIssue:input_type -> batonai.daemon.v1.RunIssueRequest
-	86,  // 142: batonai.daemon.v1.IssueTaskService.RerunIssue:input_type -> batonai.daemon.v1.RerunIssueRequest
-	89,  // 143: batonai.daemon.v1.IssueTaskService.CancelIssueTask:input_type -> batonai.daemon.v1.CancelIssueTaskRequest
-	92,  // 144: batonai.daemon.v1.IssueTaskService.ListTaskTurns:input_type -> batonai.daemon.v1.ListTaskTurnsRequest
-	95,  // 145: batonai.daemon.v1.IssueTaskService.ListTaskEvents:input_type -> batonai.daemon.v1.ListTaskEventsRequest
-	98,  // 146: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:input_type -> batonai.daemon.v1.ReadTaskTurnRequest
-	101, // 147: batonai.daemon.v1.IssueTaskService.ReadTaskChange:input_type -> batonai.daemon.v1.ReadTaskChangeRequest
-	104, // 148: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:input_type -> batonai.daemon.v1.AnswerIssueInteractionRequest
-	107, // 149: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:input_type -> batonai.daemon.v1.InspectIssueWorktreeRequest
-	110, // 150: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:input_type -> batonai.daemon.v1.RemoveIssueWorktreeRequest
-	115, // 151: batonai.daemon.v1.IssueToolService.ToolGetIssue:input_type -> batonai.daemon.v1.ToolGetIssueRequest
-	118, // 152: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:input_type -> batonai.daemon.v1.ToolListIssueFilesRequest
-	121, // 153: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:input_type -> batonai.daemon.v1.ToolUpdateIssueStatusRequest
-	124, // 154: batonai.daemon.v1.IssueToolService.ToolAddComment:input_type -> batonai.daemon.v1.ToolAddCommentRequest
-	127, // 155: batonai.daemon.v1.IssueToolService.ToolListSubIssues:input_type -> batonai.daemon.v1.ToolListSubIssuesRequest
-	130, // 156: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:input_type -> batonai.daemon.v1.ToolCreateSubIssueRequest
-	12,  // 157: batonai.daemon.v1.IssueService.ListStatuses:output_type -> batonai.daemon.v1.ListStatusesResponse
-	15,  // 158: batonai.daemon.v1.IssueService.ListIssues:output_type -> batonai.daemon.v1.ListIssuesResponse
-	18,  // 159: batonai.daemon.v1.IssueService.GetIssue:output_type -> batonai.daemon.v1.GetIssueResponse
-	21,  // 160: batonai.daemon.v1.IssueService.CreateIssue:output_type -> batonai.daemon.v1.CreateIssueResponse
-	24,  // 161: batonai.daemon.v1.IssueService.UpdateIssue:output_type -> batonai.daemon.v1.UpdateIssueResponse
-	27,  // 162: batonai.daemon.v1.IssueService.MoveIssue:output_type -> batonai.daemon.v1.MoveIssueResponse
-	30,  // 163: batonai.daemon.v1.IssueService.BatchUpdateIssues:output_type -> batonai.daemon.v1.BatchUpdateIssuesResponse
-	33,  // 164: batonai.daemon.v1.IssueService.ArchiveIssue:output_type -> batonai.daemon.v1.ArchiveIssueResponse
-	36,  // 165: batonai.daemon.v1.IssueService.RestoreIssue:output_type -> batonai.daemon.v1.RestoreIssueResponse
-	39,  // 166: batonai.daemon.v1.IssueService.DeleteIssue:output_type -> batonai.daemon.v1.DeleteIssueResponse
-	42,  // 167: batonai.daemon.v1.IssueService.GetProjectIssueStats:output_type -> batonai.daemon.v1.GetProjectIssueStatsResponse
-	45,  // 168: batonai.daemon.v1.IssueService.ListLabels:output_type -> batonai.daemon.v1.ListLabelsResponse
-	48,  // 169: batonai.daemon.v1.IssueService.CreateLabel:output_type -> batonai.daemon.v1.CreateLabelResponse
-	51,  // 170: batonai.daemon.v1.IssueService.UpdateLabel:output_type -> batonai.daemon.v1.UpdateLabelResponse
-	54,  // 171: batonai.daemon.v1.IssueService.DeleteLabel:output_type -> batonai.daemon.v1.DeleteLabelResponse
-	57,  // 172: batonai.daemon.v1.IssueService.SetIssueLabels:output_type -> batonai.daemon.v1.SetIssueLabelsResponse
-	60,  // 173: batonai.daemon.v1.IssueCommentService.ListComments:output_type -> batonai.daemon.v1.ListCommentsResponse
-	63,  // 174: batonai.daemon.v1.IssueCommentService.CreateComment:output_type -> batonai.daemon.v1.CreateCommentResponse
-	66,  // 175: batonai.daemon.v1.IssueCommentService.UpdateComment:output_type -> batonai.daemon.v1.UpdateCommentResponse
-	69,  // 176: batonai.daemon.v1.IssueCommentService.DeleteComment:output_type -> batonai.daemon.v1.DeleteCommentResponse
-	72,  // 177: batonai.daemon.v1.IssueCommentService.ResolveComment:output_type -> batonai.daemon.v1.ResolveCommentResponse
-	75,  // 178: batonai.daemon.v1.IssueCommentService.ListActivities:output_type -> batonai.daemon.v1.ListActivitiesResponse
-	78,  // 179: batonai.daemon.v1.IssueTaskService.ListIssueTasks:output_type -> batonai.daemon.v1.ListIssueTasksResponse
-	81,  // 180: batonai.daemon.v1.IssueTaskService.GetIssueTask:output_type -> batonai.daemon.v1.GetIssueTaskResponse
-	84,  // 181: batonai.daemon.v1.IssueTaskService.RunIssue:output_type -> batonai.daemon.v1.RunIssueResponse
-	87,  // 182: batonai.daemon.v1.IssueTaskService.RerunIssue:output_type -> batonai.daemon.v1.RerunIssueResponse
-	90,  // 183: batonai.daemon.v1.IssueTaskService.CancelIssueTask:output_type -> batonai.daemon.v1.CancelIssueTaskResponse
-	93,  // 184: batonai.daemon.v1.IssueTaskService.ListTaskTurns:output_type -> batonai.daemon.v1.ListTaskTurnsResponse
-	96,  // 185: batonai.daemon.v1.IssueTaskService.ListTaskEvents:output_type -> batonai.daemon.v1.ListTaskEventsResponse
-	99,  // 186: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:output_type -> batonai.daemon.v1.ReadTaskTurnResponse
-	102, // 187: batonai.daemon.v1.IssueTaskService.ReadTaskChange:output_type -> batonai.daemon.v1.ReadTaskChangeResponse
-	105, // 188: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:output_type -> batonai.daemon.v1.AnswerIssueInteractionResponse
-	108, // 189: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:output_type -> batonai.daemon.v1.InspectIssueWorktreeResponse
-	111, // 190: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:output_type -> batonai.daemon.v1.RemoveIssueWorktreeResponse
-	116, // 191: batonai.daemon.v1.IssueToolService.ToolGetIssue:output_type -> batonai.daemon.v1.ToolGetIssueResponse
-	119, // 192: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:output_type -> batonai.daemon.v1.ToolListIssueFilesResponse
-	122, // 193: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:output_type -> batonai.daemon.v1.ToolUpdateIssueStatusResponse
-	125, // 194: batonai.daemon.v1.IssueToolService.ToolAddComment:output_type -> batonai.daemon.v1.ToolAddCommentResponse
-	128, // 195: batonai.daemon.v1.IssueToolService.ToolListSubIssues:output_type -> batonai.daemon.v1.ToolListSubIssuesResponse
-	131, // 196: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:output_type -> batonai.daemon.v1.ToolCreateSubIssueResponse
+	12,  // 117: batonai.daemon.v1.IssueService.ListStatuses:input_type -> batonai.daemon.v1.ListStatusesRequest
+	15,  // 118: batonai.daemon.v1.IssueService.ListIssues:input_type -> batonai.daemon.v1.ListIssuesRequest
+	18,  // 119: batonai.daemon.v1.IssueService.GetIssue:input_type -> batonai.daemon.v1.GetIssueRequest
+	21,  // 120: batonai.daemon.v1.IssueService.CreateIssue:input_type -> batonai.daemon.v1.CreateIssueRequest
+	24,  // 121: batonai.daemon.v1.IssueService.UpdateIssue:input_type -> batonai.daemon.v1.UpdateIssueRequest
+	27,  // 122: batonai.daemon.v1.IssueService.MoveIssue:input_type -> batonai.daemon.v1.MoveIssueRequest
+	30,  // 123: batonai.daemon.v1.IssueService.BatchUpdateIssues:input_type -> batonai.daemon.v1.BatchUpdateIssuesRequest
+	33,  // 124: batonai.daemon.v1.IssueService.ArchiveIssue:input_type -> batonai.daemon.v1.ArchiveIssueRequest
+	36,  // 125: batonai.daemon.v1.IssueService.RestoreIssue:input_type -> batonai.daemon.v1.RestoreIssueRequest
+	39,  // 126: batonai.daemon.v1.IssueService.DeleteIssue:input_type -> batonai.daemon.v1.DeleteIssueRequest
+	42,  // 127: batonai.daemon.v1.IssueService.GetProjectIssueStats:input_type -> batonai.daemon.v1.GetProjectIssueStatsRequest
+	45,  // 128: batonai.daemon.v1.IssueService.ListLabels:input_type -> batonai.daemon.v1.ListLabelsRequest
+	48,  // 129: batonai.daemon.v1.IssueService.CreateLabel:input_type -> batonai.daemon.v1.CreateLabelRequest
+	51,  // 130: batonai.daemon.v1.IssueService.UpdateLabel:input_type -> batonai.daemon.v1.UpdateLabelRequest
+	54,  // 131: batonai.daemon.v1.IssueService.DeleteLabel:input_type -> batonai.daemon.v1.DeleteLabelRequest
+	57,  // 132: batonai.daemon.v1.IssueService.SetIssueLabels:input_type -> batonai.daemon.v1.SetIssueLabelsRequest
+	60,  // 133: batonai.daemon.v1.IssueCommentService.ListComments:input_type -> batonai.daemon.v1.ListCommentsRequest
+	63,  // 134: batonai.daemon.v1.IssueCommentService.CreateComment:input_type -> batonai.daemon.v1.CreateCommentRequest
+	66,  // 135: batonai.daemon.v1.IssueCommentService.UpdateComment:input_type -> batonai.daemon.v1.UpdateCommentRequest
+	69,  // 136: batonai.daemon.v1.IssueCommentService.DeleteComment:input_type -> batonai.daemon.v1.DeleteCommentRequest
+	72,  // 137: batonai.daemon.v1.IssueCommentService.ResolveComment:input_type -> batonai.daemon.v1.ResolveCommentRequest
+	75,  // 138: batonai.daemon.v1.IssueCommentService.ListActivities:input_type -> batonai.daemon.v1.ListActivitiesRequest
+	78,  // 139: batonai.daemon.v1.IssueTaskService.ListIssueTasks:input_type -> batonai.daemon.v1.ListIssueTasksRequest
+	81,  // 140: batonai.daemon.v1.IssueTaskService.GetIssueTask:input_type -> batonai.daemon.v1.GetIssueTaskRequest
+	84,  // 141: batonai.daemon.v1.IssueTaskService.RunIssue:input_type -> batonai.daemon.v1.RunIssueRequest
+	87,  // 142: batonai.daemon.v1.IssueTaskService.RerunIssue:input_type -> batonai.daemon.v1.RerunIssueRequest
+	90,  // 143: batonai.daemon.v1.IssueTaskService.CancelIssueTask:input_type -> batonai.daemon.v1.CancelIssueTaskRequest
+	93,  // 144: batonai.daemon.v1.IssueTaskService.ListTaskTurns:input_type -> batonai.daemon.v1.ListTaskTurnsRequest
+	96,  // 145: batonai.daemon.v1.IssueTaskService.ListTaskEvents:input_type -> batonai.daemon.v1.ListTaskEventsRequest
+	99,  // 146: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:input_type -> batonai.daemon.v1.ReadTaskTurnRequest
+	102, // 147: batonai.daemon.v1.IssueTaskService.ReadTaskChange:input_type -> batonai.daemon.v1.ReadTaskChangeRequest
+	105, // 148: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:input_type -> batonai.daemon.v1.AnswerIssueInteractionRequest
+	108, // 149: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:input_type -> batonai.daemon.v1.InspectIssueWorktreeRequest
+	111, // 150: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:input_type -> batonai.daemon.v1.RemoveIssueWorktreeRequest
+	116, // 151: batonai.daemon.v1.IssueToolService.ToolGetIssue:input_type -> batonai.daemon.v1.ToolGetIssueRequest
+	119, // 152: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:input_type -> batonai.daemon.v1.ToolListIssueFilesRequest
+	122, // 153: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:input_type -> batonai.daemon.v1.ToolUpdateIssueStatusRequest
+	125, // 154: batonai.daemon.v1.IssueToolService.ToolAddComment:input_type -> batonai.daemon.v1.ToolAddCommentRequest
+	128, // 155: batonai.daemon.v1.IssueToolService.ToolListSubIssues:input_type -> batonai.daemon.v1.ToolListSubIssuesRequest
+	131, // 156: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:input_type -> batonai.daemon.v1.ToolCreateSubIssueRequest
+	13,  // 157: batonai.daemon.v1.IssueService.ListStatuses:output_type -> batonai.daemon.v1.ListStatusesResponse
+	16,  // 158: batonai.daemon.v1.IssueService.ListIssues:output_type -> batonai.daemon.v1.ListIssuesResponse
+	19,  // 159: batonai.daemon.v1.IssueService.GetIssue:output_type -> batonai.daemon.v1.GetIssueResponse
+	22,  // 160: batonai.daemon.v1.IssueService.CreateIssue:output_type -> batonai.daemon.v1.CreateIssueResponse
+	25,  // 161: batonai.daemon.v1.IssueService.UpdateIssue:output_type -> batonai.daemon.v1.UpdateIssueResponse
+	28,  // 162: batonai.daemon.v1.IssueService.MoveIssue:output_type -> batonai.daemon.v1.MoveIssueResponse
+	31,  // 163: batonai.daemon.v1.IssueService.BatchUpdateIssues:output_type -> batonai.daemon.v1.BatchUpdateIssuesResponse
+	34,  // 164: batonai.daemon.v1.IssueService.ArchiveIssue:output_type -> batonai.daemon.v1.ArchiveIssueResponse
+	37,  // 165: batonai.daemon.v1.IssueService.RestoreIssue:output_type -> batonai.daemon.v1.RestoreIssueResponse
+	40,  // 166: batonai.daemon.v1.IssueService.DeleteIssue:output_type -> batonai.daemon.v1.DeleteIssueResponse
+	43,  // 167: batonai.daemon.v1.IssueService.GetProjectIssueStats:output_type -> batonai.daemon.v1.GetProjectIssueStatsResponse
+	46,  // 168: batonai.daemon.v1.IssueService.ListLabels:output_type -> batonai.daemon.v1.ListLabelsResponse
+	49,  // 169: batonai.daemon.v1.IssueService.CreateLabel:output_type -> batonai.daemon.v1.CreateLabelResponse
+	52,  // 170: batonai.daemon.v1.IssueService.UpdateLabel:output_type -> batonai.daemon.v1.UpdateLabelResponse
+	55,  // 171: batonai.daemon.v1.IssueService.DeleteLabel:output_type -> batonai.daemon.v1.DeleteLabelResponse
+	58,  // 172: batonai.daemon.v1.IssueService.SetIssueLabels:output_type -> batonai.daemon.v1.SetIssueLabelsResponse
+	61,  // 173: batonai.daemon.v1.IssueCommentService.ListComments:output_type -> batonai.daemon.v1.ListCommentsResponse
+	64,  // 174: batonai.daemon.v1.IssueCommentService.CreateComment:output_type -> batonai.daemon.v1.CreateCommentResponse
+	67,  // 175: batonai.daemon.v1.IssueCommentService.UpdateComment:output_type -> batonai.daemon.v1.UpdateCommentResponse
+	70,  // 176: batonai.daemon.v1.IssueCommentService.DeleteComment:output_type -> batonai.daemon.v1.DeleteCommentResponse
+	73,  // 177: batonai.daemon.v1.IssueCommentService.ResolveComment:output_type -> batonai.daemon.v1.ResolveCommentResponse
+	76,  // 178: batonai.daemon.v1.IssueCommentService.ListActivities:output_type -> batonai.daemon.v1.ListActivitiesResponse
+	79,  // 179: batonai.daemon.v1.IssueTaskService.ListIssueTasks:output_type -> batonai.daemon.v1.ListIssueTasksResponse
+	82,  // 180: batonai.daemon.v1.IssueTaskService.GetIssueTask:output_type -> batonai.daemon.v1.GetIssueTaskResponse
+	85,  // 181: batonai.daemon.v1.IssueTaskService.RunIssue:output_type -> batonai.daemon.v1.RunIssueResponse
+	88,  // 182: batonai.daemon.v1.IssueTaskService.RerunIssue:output_type -> batonai.daemon.v1.RerunIssueResponse
+	91,  // 183: batonai.daemon.v1.IssueTaskService.CancelIssueTask:output_type -> batonai.daemon.v1.CancelIssueTaskResponse
+	94,  // 184: batonai.daemon.v1.IssueTaskService.ListTaskTurns:output_type -> batonai.daemon.v1.ListTaskTurnsResponse
+	97,  // 185: batonai.daemon.v1.IssueTaskService.ListTaskEvents:output_type -> batonai.daemon.v1.ListTaskEventsResponse
+	100, // 186: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:output_type -> batonai.daemon.v1.ReadTaskTurnResponse
+	103, // 187: batonai.daemon.v1.IssueTaskService.ReadTaskChange:output_type -> batonai.daemon.v1.ReadTaskChangeResponse
+	106, // 188: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:output_type -> batonai.daemon.v1.AnswerIssueInteractionResponse
+	109, // 189: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:output_type -> batonai.daemon.v1.InspectIssueWorktreeResponse
+	112, // 190: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:output_type -> batonai.daemon.v1.RemoveIssueWorktreeResponse
+	117, // 191: batonai.daemon.v1.IssueToolService.ToolGetIssue:output_type -> batonai.daemon.v1.ToolGetIssueResponse
+	120, // 192: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:output_type -> batonai.daemon.v1.ToolListIssueFilesResponse
+	123, // 193: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:output_type -> batonai.daemon.v1.ToolUpdateIssueStatusResponse
+	126, // 194: batonai.daemon.v1.IssueToolService.ToolAddComment:output_type -> batonai.daemon.v1.ToolAddCommentResponse
+	129, // 195: batonai.daemon.v1.IssueToolService.ToolListSubIssues:output_type -> batonai.daemon.v1.ToolListSubIssuesResponse
+	132, // 196: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:output_type -> batonai.daemon.v1.ToolCreateSubIssueResponse
 	157, // [157:197] is the sub-list for method output_type
 	117, // [117:157] is the sub-list for method input_type
 	117, // [117:117] is the sub-list for extension type_name
@@ -9464,24 +9520,24 @@ func file_batonai_daemon_v1_issue_proto_init() {
 	file_batonai_daemon_v1_issue_proto_msgTypes[2].OneofWrappers = []any{}
 	file_batonai_daemon_v1_issue_proto_msgTypes[3].OneofWrappers = []any{}
 	file_batonai_daemon_v1_issue_proto_msgTypes[5].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[14].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[20].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[23].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[26].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[29].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[44].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[47].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[50].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[62].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[124].OneofWrappers = []any{}
-	file_batonai_daemon_v1_issue_proto_msgTypes[130].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[15].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[21].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[24].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[27].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[30].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[45].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[48].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[51].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[63].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[125].OneofWrappers = []any{}
+	file_batonai_daemon_v1_issue_proto_msgTypes[131].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_issue_proto_rawDesc), len(file_batonai_daemon_v1_issue_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   133,
+			NumMessages:   134,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

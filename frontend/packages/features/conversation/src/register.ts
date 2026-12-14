@@ -9,7 +9,8 @@ type RequiredServices =
   | 'conversationPresentationDataService'
   | 'delegationDataService'
   | 'skillDataService'
-  | 'sessionBaseService';
+  | 'sessionBaseService'
+  | 'sessionComposerService';
 
 type ProvidedServices = (typeof conversationServiceIds)[number]['name'];
 type Registration = ReturnType<

@@ -27,7 +27,7 @@ type (
 	Provider = agentrun.Provider
 	// PermissionMode is a neutral permission level.
 	PermissionMode = agentrun.PermissionMode
-	// Item is one unit of turn output, stored as a session_item row.
+	// Item is one unit of turn output, stored as a turn_item row.
 	Item = agentrun.Item
 	// ItemKind classifies an item.
 	ItemKind = agentrun.ItemKind
@@ -122,7 +122,7 @@ const (
 )
 
 // ItemDelegation is the business-owned kind of the entry item a child session leaves in its
-// parent's session_item rows. The entry is immutable; every re-dispatch adds a new one.
+// parent's turn_item rows. The entry is immutable; every re-dispatch adds a new one.
 const ItemDelegation ItemKind = "delegation"
 
 // Kind is derived from parent_session_id: a session without a parent is a main session.
@@ -202,7 +202,7 @@ type Reason struct {
 type Settings struct {
 	Model           string         `json:"model"`
 	ReasoningEffort string         `json:"reasoning_effort"`
-	ServiceTier     string         `json:"service_tier"`
+	Speed           string         `json:"speed"`
 	PermissionMode  PermissionMode `json:"permission_mode"`
 }
 
@@ -210,7 +210,7 @@ type Settings struct {
 type SettingsPatch struct {
 	Model           *string
 	ReasoningEffort *string
-	ServiceTier     *string
+	Speed           *string
 	PermissionMode  *string
 }
 
@@ -233,8 +233,8 @@ func (s Settings) WithPatch(patch SettingsPatch) (Settings, bool) {
 	if patch.ReasoningEffort != nil {
 		s.ReasoningEffort = *patch.ReasoningEffort
 	}
-	if patch.ServiceTier != nil {
-		s.ServiceTier = *patch.ServiceTier
+	if patch.Speed != nil {
+		s.Speed = *patch.Speed
 	}
 	if patch.PermissionMode != nil {
 		s.PermissionMode = PermissionMode(*patch.PermissionMode)
@@ -248,25 +248,26 @@ func (s Settings) WithPatch(patch SettingsPatch) (Settings, bool) {
 	return s, true
 }
 
-// FileRef is a stored file as attached to a message. Mime type and size are read from filestore.
+// Attachment is a cloud resource (server resource module, namespace ResourceNamespace) attached
+// to a message. Name, MimeType and Size are snapshots taken when it was attached: resources are
+// deduplicated by content, so Name may differ from the name stored on the resource.
+type Attachment struct {
+	ResourceID string `json:"resource_id"`
+	Name       string `json:"name"`
+	MimeType   string `json:"mime_type"`
+	Size       int64  `json:"size"`
+}
+
+// ResourceNamespace is the server resource namespace of session attachments.
+const ResourceNamespace = "agent"
+
+// FileRef is a file in the daemon's file store: an image a provider generated.
 type FileRef struct {
 	ID       string `json:"file_id"`
 	Name     string `json:"name"`
 	MimeType string `json:"mime_type"`
 	Size     int64  `json:"size"`
 }
-
-// PathRef is a file or directory that stays at its absolute local path.
-type PathRef struct {
-	Path string `json:"path"`
-	Kind string `json:"kind"` // file | directory
-}
-
-// Path kinds.
-const (
-	PathFile      = "file"
-	PathDirectory = "directory"
-)
 
 // Reference identifies another main session mentioned in a message. Offset is its UTF-16 offset
 // in Text, for restoring a partially edited submission.
@@ -280,17 +281,16 @@ type Reference struct {
 // ReferenceSession is the only Reference kind.
 const ReferenceSession = "session"
 
-// SubmitItem is the persisted submission JSON. Settings fields distinguish absent from null; Kind
+// Input is the persisted submission JSON. Settings fields distinguish absent from null; Kind
 // is empty for user input and MessageKindDelegation for a system message; Mentions is opaque
 // input for TurnSource registrants (delegation reads @-targets from it).
-type SubmitItem struct {
+type Input struct {
 	Text            string          `json:"text"`
-	Files           []FileRef       `json:"files"`
-	Paths           []PathRef       `json:"paths"`
+	Attachments     []Attachment    `json:"attachments"`
 	References      []Reference     `json:"references,omitempty"`
 	Model           json.RawMessage `json:"model,omitempty"`
 	ReasoningEffort json.RawMessage `json:"reasoning_effort,omitempty"`
-	ServiceTier     json.RawMessage `json:"service_tier,omitempty"`
+	Speed           json.RawMessage `json:"speed,omitempty"`
 	PermissionMode  json.RawMessage `json:"permission_mode,omitempty"`
 	Kind            string          `json:"kind,omitempty"`
 	Mentions        json.RawMessage `json:"mentions,omitempty"`
@@ -298,18 +298,17 @@ type SubmitItem struct {
 
 // Message is a user-sent message, including system wake and continue messages. Assistant replies
 // are assistant_text items, never messages. Seq is the seq of its message.created event; with
-// SessionItem.Seq it orders a turn's messages and items.
+// TurnItem.Seq it orders a turn's messages and items.
 type Message struct {
-	ID           string    `json:"message_id"`
-	TurnID       string    `json:"turn_id"`
-	Seq          int64     `json:"seq"`
-	SubmissionID string    `json:"submission_id"` // empty for a steered message
-	Kind         string    `json:"kind,omitempty"`
-	Text         string    `json:"text"`
-	Files        []FileRef `json:"files"`
-	Paths        []PathRef `json:"paths"`
-	Steered      bool      `json:"steered"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID           string       `json:"message_id"`
+	TurnID       string       `json:"turn_id"`
+	Seq          int64        `json:"seq"`
+	SubmissionID string       `json:"submission_id"` // empty for a steered message
+	Kind         string       `json:"kind,omitempty"`
+	Text         string       `json:"text"`
+	Attachments  []Attachment `json:"attachments"`
+	Steered      bool         `json:"steered"`
+	CreatedAt    time.Time    `json:"created_at"`
 }
 
 // Turn is the status resource of one round of provider work. Index is the 1-based turn seq.
@@ -357,7 +356,7 @@ func (i *Interaction) MarshalJSON() ([]byte, error) {
 }
 
 // Event is one stored change of a session, ordered by the per-session Seq. FirstSeq is the
-// session_item's seq for item events (where the item first appeared), otherwise 0.
+// turn_item's seq for item events (where the item first appeared), otherwise 0.
 type Event struct {
 	Seq       int64           `json:"seq"`
 	TurnID    string          `json:"turn_id"`
@@ -368,9 +367,9 @@ type Event struct {
 	Payload   json.RawMessage `json:"payload"`
 }
 
-// SessionItem is the current state of one item. Seq is the event seq at its first appearance;
+// TurnItem is the current state of one item. Seq is the event seq at its first appearance;
 // Payload is the full item JSON: an Item for provider kinds, a DelegationEntry for ItemDelegation.
-type SessionItem struct {
+type TurnItem struct {
 	ItemID    string          `json:"item_id"`
 	Seq       int64           `json:"seq"`
 	TurnID    string          `json:"turn_id"`
@@ -396,7 +395,7 @@ type DelegationEntry struct {
 type TurnContent struct {
 	Turn         Turn
 	Messages     []Message
-	Items        []SessionItem
+	Items        []TurnItem
 	Interactions []Interaction
 }
 
@@ -447,13 +446,15 @@ type ResourcePage struct {
 	Incomplete bool
 }
 
-// SessionResource points to one message attachment or one revision within a completed item.
+// SessionResource points to one message attachment, one generated image or one revision within a
+// completed item.
 type SessionResource struct {
-	Seq    int64
-	TurnID string
-	ItemID string
-	File   *FileRef
-	Change *ChangeRevision
+	Seq        int64
+	TurnID     string
+	ItemID     string
+	File       *FileRef // a generated image
+	Attachment *Attachment
+	Change     *ChangeRevision
 }
 
 // ChangeRevision identifies a file change without the patch.

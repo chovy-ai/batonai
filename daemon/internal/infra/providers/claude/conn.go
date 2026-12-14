@@ -18,15 +18,15 @@ import (
 // claudeConn is one resident Claude Code process. Its reader goroutine translates stream-json
 // messages into events; other methods write control requests and user messages.
 type claudeConn struct {
-	model       string
-	effort      string
-	serviceTier string
-	adapter     *Adapter
-	child       *adapterkit.Child
-	emit        adapterkit.Emit
-	onExit      func(adapterkit.Conn)
-	logger      *slog.Logger // carries the session ID
-	redact      adapterkit.Redactor
+	model   string
+	effort  string
+	speed   string
+	adapter *Adapter
+	child   *adapterkit.Child
+	emit    adapterkit.Emit
+	onExit  func(adapterkit.Conn)
+	logger  *slog.Logger // carries the session ID
+	redact  adapterkit.Redactor
 
 	initResult json.RawMessage
 	ref        claudeRef
@@ -190,8 +190,8 @@ func (c *claudeConn) applySettings(ctx context.Context, in *agentrun.Input) erro
 			settings["effortLevel"] = in.ReasoningEffort
 		}
 	}
-	if in.ServiceTier != "" && c.serviceTier != in.ServiceTier {
-		settings["fastMode"] = in.ServiceTier == "fast"
+	if in.Speed != "" && c.speed != in.Speed {
+		settings["fastMode"] = in.Speed == "fast"
 	}
 	if len(settings) == 0 {
 		return nil
@@ -205,8 +205,8 @@ func (c *claudeConn) applySettings(ctx context.Context, in *agentrun.Input) erro
 	if in.ReasoningEffort != "" {
 		c.effort = in.ReasoningEffort
 	}
-	if in.ServiceTier != "" {
-		c.serviceTier = in.ServiceTier
+	if in.Speed != "" {
+		c.speed = in.Speed
 	}
 	return nil
 }

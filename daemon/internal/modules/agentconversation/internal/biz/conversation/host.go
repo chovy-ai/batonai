@@ -85,8 +85,8 @@ func (s *queueStore) SetStatus(ctx context.Context, id, status string) error {
 	return nil
 }
 
-func (s *queueStore) SetItem(ctx context.Context, id, item, privateContext string) (bool, error) {
-	ok, err := s.u.repo.SetQueuedItem(ctx, s.u.id(), id, item, privateContext)
+func (s *queueStore) SetInput(ctx context.Context, id, item, privateContext string) (bool, error) {
+	ok, err := s.u.repo.SetQueuedInput(ctx, s.u.id(), id, item, privateContext)
 	if err != nil {
 		return false, fmt.Errorf("replace queued item: %w", err)
 	}
@@ -107,34 +107,9 @@ func (s *queueStore) SaveState(ctx context.Context, state *queue.State) error {
 	return nil
 }
 
-func (s *queueStore) RetainFiles(ctx context.Context, files []contract.FileRef) ([]contract.FileRef, error) {
-	return s.u.retainFiles(ctx, files)
-}
-
 func (s *queueStore) Emit(_ context.Context, typ string, payload any) error {
 	_, err := s.u.emit("", "", typ, 0, payload)
 	return err
-}
-
-// retainFiles verifies each file exists, retains it for the session and fills its name (when
-// empty), mime type and size.
-func (u *unit) retainFiles(ctx context.Context, files []contract.FileRef) ([]contract.FileRef, error) {
-	out := make([]contract.FileRef, 0, len(files))
-	for _, ref := range files {
-		file, err := u.e.files.Get(ctx, ref.ID)
-		if err != nil {
-			return nil, fmt.Errorf("verify session file: %w", err)
-		}
-		if err := u.e.files.Retain(ctx, file.ID, u.id()); err != nil {
-			return nil, fmt.Errorf("retain session file: %w", err)
-		}
-		if ref.Name == "" {
-			ref.Name = file.Name
-		}
-		ref.MimeType, ref.Size = file.MimeType, file.Size
-		out = append(out, ref)
-	}
-	return out, nil
 }
 
 // host implements queue.Host for the unit's session.

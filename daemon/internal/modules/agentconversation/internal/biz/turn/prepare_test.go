@@ -135,7 +135,7 @@ func TestPrepareHold(t *testing.T) {
 func TestPrepareSettingsDiff(t *testing.T) {
 	t.Parallel()
 	req := request(contract.TriggerSubmit)
-	req.Input.Item = contract.SubmitItem{Model: json.RawMessage(`""`), PermissionMode: json.RawMessage(`"auto"`)}
+	req.Input.Input = contract.Input{Model: json.RawMessage(`""`), PermissionMode: json.RawMessage(`"auto"`)}
 	got, err := Prepare(t.Context(), req, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -152,7 +152,7 @@ func TestPrepareSettingsDiff(t *testing.T) {
 	if got.Context != "submission context" {
 		t.Fatalf("context = %q", got.Context)
 	}
-	req.Input.Item = contract.SubmitItem{PermissionMode: json.RawMessage(`"root"`)}
+	req.Input.Input = contract.Input{PermissionMode: json.RawMessage(`"root"`)}
 	if _, err := Prepare(t.Context(), req, nil); !errors.Is(err, contract.ErrInvalidPermission) {
 		t.Fatalf("invalid permission error = %v", err)
 	}

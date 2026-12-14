@@ -1,3 +1,4 @@
+import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import {
   type ComposerAttachmentItem,
@@ -6,10 +7,14 @@ import {
   type ImageLightboxItem,
 } from '@batonai/ui/components';
 import { useMemo } from 'react';
-import type {
+import {
   ISessionBaseService,
-  ISessionModel,
+  type ISessionModel,
 } from '../session-base/contract/session-base.interface';
+import {
+  type IComposerModel,
+  ISessionComposerService,
+} from '../session-composer/contract/session-composer.interface';
 
 function formatPastedAttachmentMeta(
   text: string | undefined,
@@ -26,8 +31,7 @@ function formatPastedAttachmentMeta(
 
 export interface SessionComposerSubmitPayload {
   readonly text: string;
-  readonly files: readonly { fileId: string; name: string; mimeType: string; size: number }[];
-  readonly paths: readonly { path: string; kind: 'file' | 'directory' }[];
+  readonly attachments: IComposerModel['attachments'];
 }
 
 export interface SessionComposerPreferences {
@@ -93,116 +97,135 @@ export function buildComposerTriggerMenuProps(
   };
 }
 
+/** The editing-queue banner and the quote banner, shown while a quote has no citations. */
+export function buildComposerBanners(
+  model: IComposerModel,
+  labels: { readonly editing: string; readonly cancelEdit: string; readonly clearQuote: string },
+  actions: { readonly handleCancelEdit: () => void; readonly handleClearQuote: () => void },
+) {
+  return {
+    editBanner: model.editingSubmissionId
+      ? {
+          label: labels.editing,
+          cancelLabel: labels.cancelEdit,
+          onCancel: actions.handleCancelEdit,
+        }
+      : undefined,
+    quoteBanner:
+      model.quote && model.citations.length === 0
+        ? { text: model.quote, clearLabel: labels.clearQuote, onClear: actions.handleClearQuote }
+        : undefined,
+  };
+}
+
 export function buildComposerPrimaryActions(
-  model: ISessionModel,
+  model: IComposerModel,
+  session: ISessionModel | undefined,
   runningAction: 'steer' | 'queue',
   labels: ReturnType<typeof buildComposerLabels>['primary'],
-  handlers: {
-    onSubmit: () => void;
-    onAlternateSubmit: () => void;
-    onInterrupt: () => void;
+  actions: {
+    readonly handleSubmit: () => void;
+    readonly handleAlternateSubmit: () => void;
+    readonly handleInterrupt: () => void;
   },
 ) {
   return {
-    isRunning: model.isRunning,
-    runId: model.activeTurnId,
+    isRunning: session?.isRunning ?? false,
+    runId: session?.activeTurnId,
     canSend: model.canSend,
     isEditing: Boolean(model.editingSubmissionId),
     isSending: model.isSending,
     runningAction,
     labels,
-    ...handlers,
+    onSubmit: actions.handleSubmit,
+    onAlternateSubmit: actions.handleAlternateSubmit,
+    onInterrupt: actions.handleInterrupt,
   };
 }
 
 export function useSessionComposerActions(
-  sessionBase: ISessionBaseService,
-  sessionKey: string,
-  model: ISessionModel | undefined,
+  composerKey: string,
+  model: IComposerModel | undefined,
   onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void,
   runningAction: 'steer' | 'queue' = 'steer',
   onPreviewImage?: (src: string, alt?: string, index?: number) => void,
   onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void,
 ) {
+  const composers = useService(ISessionComposerService);
+  const sessionBase = useService(ISessionBaseService);
   const handleChange = usePersistCallback((text: string) =>
-    sessionBase.setDraftText(sessionKey, text),
+    composers.setDraftText(composerKey, text),
   );
 
   const dispatchSubmit = usePersistCallback((alternate: boolean) => {
-    const current = sessionBase.session(sessionKey);
+    const current = composers.composer(composerKey);
     if (!current?.canSend) {
       return;
     }
     if (onSubmitOverride) {
       onSubmitOverride({
         text: current.draftText,
-        files: [...current.attachments],
-        paths: [...current.paths],
+        attachments: [...current.attachments],
       });
       return;
     }
-    if (current.isRunning && !current.editingSubmissionId) {
+    if (sessionBase.session(composerKey)?.isRunning && !current.editingSubmissionId) {
       const action = alternate ? (runningAction === 'steer' ? 'queue' : 'steer') : runningAction;
       if (action === 'steer') {
-        void sessionBase.steer(sessionKey);
+        void composers.steer(composerKey);
         return;
       }
     }
-    void sessionBase.send(sessionKey);
+    void composers.send(composerKey);
   });
 
   const handleSubmit = usePersistCallback(() => dispatchSubmit(false));
   const handleAlternateSubmit = usePersistCallback(() => dispatchSubmit(true));
   const handlePasteLargeText = usePersistCallback(
-    (text: string) => void sessionBase.addPastedText(sessionKey, text),
+    (text: string) => void composers.addPastedText(composerKey, text),
   );
   const handleSelectFiles = usePersistCallback((files: readonly File[]) => {
     for (const file of files) {
-      void sessionBase.addFile(sessionKey, file);
+      void composers.addFile(composerKey, file);
     }
   });
   const handleRetryUpload = usePersistCallback((pendingId: string) => {
-    void sessionBase.retryUpload(sessionKey, pendingId);
+    void composers.retryUpload(composerKey, pendingId);
   });
-  const handleInterrupt = usePersistCallback(() => void sessionBase.interrupt(sessionKey));
-  const handleCancelEdit = usePersistCallback(() => sessionBase.cancelEditSubmission(sessionKey));
-  const handleClearQuote = usePersistCallback(() => sessionBase.setQuote(sessionKey, undefined));
+  const handleInterrupt = usePersistCallback(() => void sessionBase.interrupt(composerKey));
+  const handleCancelEdit = usePersistCallback(() => composers.cancelEdit(composerKey));
+  const handleClearQuote = usePersistCallback(() => composers.setQuote(composerKey, undefined));
   const handleRecallLatest = usePersistCallback(() => {
-    const current = sessionBase.session(sessionKey);
-    const latest = current?.queuedSubmissions.at(-1);
+    const latest = sessionBase.session(composerKey)?.queuedSubmissions.at(-1);
     if (!latest) {
       return false;
     }
-    sessionBase.startEditSubmission(sessionKey, latest.submissionId);
+    composers.startEdit(composerKey, latest.submissionId, latest.input);
     return true;
   });
-  const handleMentionPathsChange = usePersistCallback((activePaths: readonly string[]) => {
-    sessionBase.syncMentionPaths(sessionKey, activePaths);
+  const handleRemoveAttachment = usePersistCallback((id: string) => {
+    composers.removeAttachment(composerKey, id);
   });
-  const handleRemoveAttachment = usePersistCallback(
-    (id: string, kind: ComposerAttachmentItem['kind']) => {
-      if (kind === 'path' || kind === 'directory') {
-        sessionBase.removePath(sessionKey, id);
-      } else {
-        sessionBase.removeAttachment(sessionKey, id);
-      }
-    },
-  );
+  // Read outside the memo so a URL signed later re-renders the composer with its preview.
+  const signedPreviews = (model?.attachments ?? [])
+    .map((file) =>
+      file.mimeType.startsWith('image/') ? (sessionBase.attachmentUrl(file.resourceId) ?? '') : '',
+    )
+    .join('\n');
 
   const attachmentItems = useMemo<readonly ComposerAttachmentItem[]>(() => {
     if (!model) {
       return [];
     }
-    const uploaded: ComposerAttachmentItem[] = model.attachments.map((file) => {
-      const isPasted = model.pastedFileIds.includes(file.fileId);
-      const pastedText = model.pastedTextByFileId[file.fileId];
+    const previews = signedPreviews.split('\n');
+    const uploaded: ComposerAttachmentItem[] = model.attachments.map((file, index) => {
+      const isPasted = model.pastedResourceIds.includes(file.resourceId);
+      const pastedText = model.pastedTextByResourceId[file.resourceId];
       return {
-        id: file.fileId,
+        id: file.resourceId,
         name: file.name,
         kind: isPasted ? 'pasted' : file.mimeType.startsWith('image/') ? 'image' : 'file',
-        previewUrl: file.mimeType.startsWith('image/')
-          ? sessionBase.fileUrl(file.fileId)
-          : undefined,
+        previewUrl: previews[index] || undefined,
         meta: isPasted ? formatPastedAttachmentMeta(pastedText, file.size) : undefined,
         sizeBytes: file.size,
         pastedText,
@@ -217,29 +240,20 @@ export function useSessionComposerActions(
       uploadProgress: item.error ? undefined : item.progress,
       uploadError: item.error,
     }));
-    const paths: ComposerAttachmentItem[] = model.paths
-      .filter((item) => !model.draftText.includes(`@${item.path}`))
-      .map((item) => ({
-        id: item.path,
-        name: item.path,
-        kind: item.kind === 'directory' ? 'directory' : 'path',
-      }));
     const references: ComposerAttachmentItem[] = model.references.map((item) => ({
       id: item.id,
       name: item.label,
       kind: 'file',
     }));
-    return [...uploaded, ...pending, ...paths, ...references];
+    return [...uploaded, ...pending, ...references];
   }, [
     model,
     model?.attachments,
-    model?.draftText,
-    model?.pastedFileIds,
-    model?.pastedTextByFileId,
-    model?.paths,
+    model?.pastedResourceIds,
+    model?.pastedTextByResourceId,
     model?.pendingUploads,
     model?.references,
-    sessionBase,
+    signedPreviews,
   ]);
 
   const handlePreviewAttachmentImage = usePersistCallback(
@@ -260,11 +274,6 @@ export function useSessionComposerActions(
     },
   );
 
-  const mentionPaths = useMemo(
-    () => (model ? model.paths.map((item) => ({ path: item.path, kind: item.kind })) : []),
-    [model, model?.paths],
-  );
-
   return {
     handleChange,
     handleSubmit,
@@ -276,10 +285,8 @@ export function useSessionComposerActions(
     handleCancelEdit,
     handleClearQuote,
     handleRecallLatest,
-    handleMentionPathsChange,
     handleRemoveAttachment,
     handlePreviewAttachmentImage,
     attachmentItems,
-    mentionPaths,
   };
 }

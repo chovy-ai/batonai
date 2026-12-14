@@ -298,7 +298,7 @@ func (turn *scenarioTurn) matches(in *agentrun.Input) bool {
 	return match == nil || (strings.Contains(in.Text, match.TextContains) &&
 		matchSetting(match.Model, in.Model) &&
 		matchSetting(match.ReasoningEffort, in.ReasoningEffort) &&
-		matchSetting(match.ServiceTier, in.ServiceTier))
+		matchSetting(match.Speed, in.Speed))
 }
 
 func matchSetting(expected *string, actual string) bool {

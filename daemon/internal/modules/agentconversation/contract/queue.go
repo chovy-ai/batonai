@@ -10,10 +10,10 @@ import (
 const (
 	// MaxQueued bounds visible (non-system) queued submissions per session.
 	MaxQueued = 100
-	// MaxItemBytes bounds one SubmitItem JSON.
-	MaxItemBytes = 2 * 1024 * 1024
-	// MaxItemFiles bounds the files of one SubmitItem.
-	MaxItemFiles = 20
+	// MaxInputBytes bounds one Input JSON.
+	MaxInputBytes = 2 * 1024 * 1024
+	// MaxAttachments bounds the attachments of one Input.
+	MaxAttachments = 20
 	// MaxRequestID bounds a client request ID.
 	MaxRequestID = 128
 	// MaxReferences bounds the distinct sessions referenced by one message.
@@ -37,12 +37,12 @@ const (
 	QueueSendNow = "send_now"
 )
 
-// Submission is one durable queued input. Item is the normalized SubmitItem JSON; the private
+// Submission is one durable queued input. Input is the normalized Input JSON; the private
 // context of a system submission is never part of the resource.
 type Submission struct {
 	ID        string          `json:"submission_id"`
 	Status    string          `json:"status"`
-	Item      json.RawMessage `json:"item"`
+	Input     json.RawMessage `json:"input"`
 	CreatedAt time.Time       `json:"created_at"`
 	RequestID string          `json:"client_request_id,omitempty"`
 }
@@ -64,7 +64,7 @@ type QueueContent struct {
 	Submissions []Submission
 }
 
-// QueueAction changes the queue at an expected revision. Item is the replacement SubmitItem JSON
+// QueueAction changes the queue at an expected revision. Input is the replacement Input JSON
 // for replace; ExpectedTurnID is the running turn (or "") observed by send_now.
 type QueueAction struct {
 	Type           string
@@ -72,12 +72,12 @@ type QueueAction struct {
 	Revision       int64
 	SubmissionIDs  []string
 	ExpectedTurnID string
-	Item           string
+	Input          string
 }
 
 // SubmitInput is a user submission. RequestID (≤128 characters) makes it exactly-once (B16).
 type SubmitInput struct {
-	Item      string
+	Input     string
 	RequestID string
 }
 
@@ -93,7 +93,7 @@ type SubmitResult struct {
 type QueueService interface {
 	GetQueue(ctx context.Context, id string) (QueueContent, error)
 	Submit(ctx context.Context, id string, input SubmitInput) (SubmitResult, error)
-	Steer(ctx context.Context, id, item string) (Message, error)
+	Steer(ctx context.Context, id, input string) (Message, error)
 	InterruptTurn(ctx context.Context, id, turnID string) error
 	AnswerInteraction(ctx context.Context, id, interactionID string, status InteractionStatus, answerJSON string) error
 	UpdateQueue(ctx context.Context, id string, action *QueueAction) (Queue, error)

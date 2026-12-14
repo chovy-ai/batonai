@@ -337,120 +337,23 @@ type LaunchTool struct {
 
 ## 12. 表和契约的范围
 
-### 12.1 `agentconversation` 的表
+### 12.1 表
 
-```sql
-CREATE TABLE conversation (
-  id                   TEXT PRIMARY KEY,   -- 也是 agentrun 的会话 ID 和 owner ID
-  kind                 TEXT NOT NULL CHECK (kind IN ('router', 'delegation')),
-  agent_id             TEXT,               -- 智能体定义的 ID：助理是 'router'，通用 worker 为空。跨模块，不加外键
-  title                TEXT NOT NULL DEFAULT '',
-  title_state          TEXT NOT NULL DEFAULT ''
-    CHECK (title_state IN ('', 'initial', 'manual', 'generated', 'failed')),
-  pinned               INTEGER NOT NULL DEFAULT 0,
-  archived             INTEGER NOT NULL DEFAULT 0,
-  list_seq             INTEGER NOT NULL DEFAULT 0,  -- 摘要的版本号；子会话一直是 0
-  last_turn_sent_at    INTEGER NOT NULL,            -- 列表的排序键；创建时先写创建时间
-  completed_turn_id    TEXT,
-  completion_seq       INTEGER NOT NULL DEFAULT 0,
-  read_completion_seq  INTEGER NOT NULL DEFAULT 0
-);
--- 置顶、最近、归档三段的分页都走这一个索引
-CREATE INDEX conversation_list ON conversation (archived, pinned, last_turn_sent_at DESC, id DESC)
-  WHERE kind = 'router';
-```
+表结构以 [`daemon/internal/infra/store/migrations/0200_baseline.sql`](../daemon/internal/infra/store/migrations/0200_baseline.sql) 为准，这里不再另抄建表语句（2026-12-14，见 [session-schema-plan.md](session-schema-plan.md)）。表的归属：
 
-`conversation_list_counter`、`conversation_creation_receipt`、`conversation_compaction`、`conversation_provider_permission` 的结构和现在一样，照抄进基线。`workspace_preview_grant` 不建（工作区预览一期不做）。
+| 归属                | 表                                                                                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agentconversation` | `session`、`native_session`、`turn`、`turn_item`、`event`、`message`、`message_attachment`、`interaction`、`session_queue`、`session_submission`、`session_background_task`、`session_provider_permission` |
+| `delegation`        | `delegation_round`、`delegation_question`、`delegation_grant`、`delegation_grant_use`                                                                                                                      |
+| `agent`             | `agent`、`skill`、`skill_file`、`agent_skill`                                                                                                                                                              |
+| `infra/filestore`   | `file`、`file_ref`                                                                                                                                                                                         |
+| `modules/example`   | `example_records`                                                                                                                                                                                          |
 
-### 12.2 `delegation` 的表
-
-```sql
-CREATE TABLE delegation_task (
-  child_session_id  TEXT PRIMARY KEY,   -- 子会话的 ID，也是子任务 ID
-  parent_session_id TEXT NOT NULL,      -- 直接上级
-  root_session_id   TEXT NOT NULL,      -- 根会话；创建时写入，之后不变
-  depth             INTEGER NOT NULL CHECK (depth IN (1, 2)),
-  created_at        INTEGER NOT NULL
-);
-CREATE INDEX delegation_task_parent ON delegation_task (parent_session_id, created_at);
-CREATE INDEX delegation_task_root ON delegation_task (root_session_id, created_at);
-
-CREATE TABLE delegation_round (
-  child_session_id       TEXT NOT NULL REFERENCES delegation_task(child_session_id) ON DELETE CASCADE,
-  round                  INTEGER NOT NULL,  -- 从 1 开始
-  origin                 TEXT NOT NULL CHECK (origin IN ('assigned', 'woken')),
-  submission_id          TEXT NOT NULL,     -- 开出这一轮的排队记录，写入后不变
-  turn_id                TEXT,              -- 当前跟踪的那一轮；还没开始时为空
-  status                 TEXT NOT NULL CHECK (status IN
-                           ('queued', 'running', 'completed', 'failed', 'interrupted', 'cancelled')),
-  continued              INTEGER NOT NULL DEFAULT 0,  -- 重启后已经自动接续过一次
-  continue_submission_id TEXT,              -- 自动接续时发的那条系统消息
-  wake_submission_id     TEXT,              -- 带着这一轮结果的那条唤醒
-  reported_at            INTEGER,           -- 唤醒真正发给上级的时间；为空表示还没交回
-  created_at             INTEGER NOT NULL,
-  updated_at             INTEGER NOT NULL,
-  PRIMARY KEY (child_session_id, round)
-);
-CREATE INDEX delegation_round_open ON delegation_round (status) WHERE status IN ('queued', 'running');
-CREATE INDEX delegation_round_submission ON delegation_round (submission_id);
-CREATE INDEX delegation_round_continue ON delegation_round (continue_submission_id) WHERE continue_submission_id IS NOT NULL;
-CREATE INDEX delegation_round_wake ON delegation_round (wake_submission_id) WHERE wake_submission_id IS NOT NULL;
-
-CREATE TABLE delegation_question (
-  child_session_id  TEXT NOT NULL REFERENCES delegation_task(child_session_id) ON DELETE CASCADE,
-  interaction_id    TEXT NOT NULL,
-  route             TEXT NOT NULL CHECK (route IN ('parent', 'user')),
-  holder_session_id TEXT,                      -- route 为 parent 时，当前收到这条提问的上级；为 user 时为空
-  reason            TEXT NOT NULL DEFAULT '',  -- 给了用户的原因，取值同现有
-  submission_id     TEXT,                      -- 发给上级的那条提问消息
-  parent_turn_id    TEXT,                      -- 那条提问消息在上级会话里开出的一轮
-  note              TEXT NOT NULL DEFAULT '',  -- 上级转交时附的说明
-  answered_by       TEXT CHECK (answered_by IN ('parent', 'user')),
-  created_at        INTEGER NOT NULL,
-  updated_at        INTEGER NOT NULL,
-  PRIMARY KEY (child_session_id, interaction_id)
-);
-
-CREATE TABLE delegation_grant (
-  root_session_id TEXT NOT NULL,
-  action          TEXT NOT NULL CHECK (action IN ('command', 'file_change', 'tool')),
-  pattern         TEXT NOT NULL DEFAULT '',
-  created_at      INTEGER NOT NULL,
-  PRIMARY KEY (root_session_id, action, pattern)
-);
-
-CREATE TABLE delegation_grant_use (
-  child_session_id TEXT NOT NULL REFERENCES delegation_task(child_session_id) ON DELETE CASCADE,
-  interaction_id   TEXT NOT NULL,
-  action           TEXT NOT NULL CHECK (action IN ('command', 'file_change', 'tool')),
-  pattern          TEXT NOT NULL DEFAULT '',
-  created_at       INTEGER NOT NULL,
-  PRIMARY KEY (child_session_id, interaction_id)
-);
-```
-
-`delegation_task` 不对 `conversation` 加外键（跨模块）：子会话删除时，`delegation` 在删除前的钩子里删掉自己的行，其余四张表靠模块内的级联。`delegation_grant` 按根会话删。
-
-### 12.3 表的清单
-
-| 归属                | 表                                                                                                                                     | 相对现在                                                           |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `infra/agentrun`    | `session`、`turn`、`event`、`message`、`message_file`、`interaction`、`agentrun_queue`、`agentrun_submission`、`agent_background_task` | 结构不变                                                           |
-| `infra/filestore`   | `file`、`file_ref`                                                                                                                     | 结构不变                                                           |
-| `modules/example`   | `example_records`                                                                                                                      | 结构不变                                                           |
-| `agentconversation` | `conversation`                                                                                                                         | 重建，见 12.1                                                      |
-| `agentconversation` | `conversation_list_counter`、`conversation_creation_receipt`、`conversation_compaction`、`conversation_provider_permission`            | 结构不变                                                           |
-| `agent`             | `agent`                                                                                                                                | 去掉 `conversation_starters`、`max_concurrent_tasks`；写入内置助理 |
-| `agent`             | `skill`、`skill_file`、`agent_skill`                                                                                                   | 结构不变                                                           |
-| `delegation`        | `delegation_task`、`delegation_round`、`delegation_question`、`delegation_grant`、`delegation_grant_use`                               | 见 12.2                                                            |
-| `memory`            | 无                                                                                                                                     | 文件存储                                                           |
-| 去掉                | `agent_session`、`agent_session_list_counter`、`conversation_import`、`conversation_project`、`workspace_preview_grant`                | 智能体会话并入 `conversation`；导入、项目、工作区预览不做          |
-| 去掉                | `im_bot`、`im_binding`、`im_inbound_dedup`、`im_interaction_msg`、`im_pending_message`、`im_turn_delivery`                             | IM 一期不做                                                        |
-| 去掉                | `issue`、`issue_*`、`project`、`project_list_counter`、`project_resource`                                                              | 任务看板一期不做                                                   |
+表里只写数据的形状，不写业务取值的 `CHECK`、带业务取值的部分索引和触发器（见 [AGENTS.md](../AGENTS.md)）。
 
 ### 12.4 清库的范围（B12）
 
-- 新基线的迁移编号和旧序列分开（例如从 `0100` 起）。启动时发现库的版本属于旧序列，就先清理再建库。旧的迁移文件从仓库删除。
+- 新基线的迁移编号和旧序列分开（`0100` 起，2026-12-14 起为 `0200`）。启动时发现库的版本属于旧序列，就先清理再建库。旧的迁移文件留在仓库里，不再嵌入。
 - 清掉：`~/.baton/data` 下的全部内容（数据库、迁移备份、`files/` 里上传的文件、`agents/` 下各定义的 `Home`、记忆和会话快照），`~/.baton/worktrees`，`~/.baton/workspaces/issues`。
 - 保留：`~/.baton/workspace`（默认目录，里面是用户自己的文件）、`tls`、`logs`、`run`、配置文件。用户自己选的工作目录不动。
 - 直接删除，不做备份（P27）。这一步不可恢复，切换的版本说明里要写明。

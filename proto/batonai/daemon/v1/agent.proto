@@ -24,7 +24,7 @@ message Agent {
   string instructions = 6;
   optional string model = 7;
   optional string reasoning_effort = 8;
-  optional string service_tier = 9;
+  optional string speed = 9;
   reserved 10, 14, 20;
   reserved "permission_mode", "conversation_starters", "max_concurrent_tasks";
   map<string, string> custom_env = 11;
@@ -62,7 +62,7 @@ message AgentInput {
   optional string instructions = 5;
   optional string model = 6;
   optional string reasoning_effort = 7;
-  optional string service_tier = 8;
+  optional string speed = 8;
   reserved 9, 13, 14;
   reserved "permission_mode", "conversation_starters", "max_concurrent_tasks";
   AgentCustomEnv custom_env = 10;

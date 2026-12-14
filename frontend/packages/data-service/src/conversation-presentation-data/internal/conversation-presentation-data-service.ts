@@ -14,7 +14,7 @@ const provider = z.enum(['codex', 'claude', 'antigravity']);
 const modelPreference = z.object({
   model: z.string(),
   reasoningEffort: z.string(),
-  serviceTier: z.string(),
+  speed: z.string(),
 });
 const preferences = z.object({
   lastProvider: provider.optional(),

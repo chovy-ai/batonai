@@ -89,7 +89,7 @@ func (h *harness) answerAfterRestart(id string, sends int) {
 	}
 }
 
-func TestEventPurgeKeepsCompletionEvent(t *testing.T) {
+func TestEventPurgeKeepsCompletionPosition(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, 10)
 	id := h.mainSession()
@@ -115,19 +115,22 @@ func TestEventPurgeKeepsCompletionEvent(t *testing.T) {
 		t.Fatalf("events after an expired seq = %+v, %v", expired, err)
 	}
 	rows, err := h.q().ListEvents(t.Context(), db.ListEventsParams{SessionID: id, Seq: 0, Limit: 1000})
-	if err != nil || rows[0].Seq != completion || rows[1].Seq <= completion+1 {
-		t.Fatalf("purge did not keep the completion event alone: %+v, %v", rows, err)
+	if err != nil || len(rows) == 0 || rows[0].Seq <= completion+1 {
+		t.Fatalf("purge kept an expired event: %+v, %v", rows, err)
 	}
-	// The kept completion event does not make the gap after it readable.
+	// The completion position lives on the session row, not in the purged event.
+	if row := h.session(id); row.CompletedTurnID.String != turnID || row.CompletionSeq != completion {
+		t.Fatalf("completion position after the purge = %q/%d", row.CompletedTurnID.String, row.CompletionSeq)
+	}
 	if gap, err := h.engine.ListEvents(t.Context(), id, completion, 0); err != nil || !gap.Expired {
 		t.Fatalf("events across the purged gap = %+v, %v", gap, err)
 	}
-	page, err := h.engine.ListEvents(t.Context(), id, rows[1].Seq-1, 0)
-	if err != nil || page.Expired || len(page.Events) != len(after)-1 || page.Events[0].Seq != rows[1].Seq {
+	page, err := h.engine.ListEvents(t.Context(), id, rows[0].Seq-1, 0)
+	if err != nil || page.Expired || len(page.Events) != len(after) || page.Events[0].Seq != rows[0].Seq {
 		t.Fatalf("retained events = %+v, %v", page, err)
 	}
 	if err := h.engine.MarkCompletionRead(t.Context(), id, contract.CompletionPosition{TurnID: turnID, Seq: completion}); err != nil {
-		t.Fatalf("mark the kept completion read: %v", err)
+		t.Fatalf("mark the purged completion read: %v", err)
 	}
 	current, err := h.engine.ListEvents(t.Context(), id, page.LastSeq+1, 0)
 	if err != nil || current.Expired || len(current.Events) != 0 {

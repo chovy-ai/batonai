@@ -25,6 +25,8 @@ import { IProviderDataService } from './provider-data/contract/provider-data.int
 import { ProviderDataService } from './provider-data/internal/provider-data-service';
 import { IPullRequestPresentationDataService } from './pull-request-presentation-data/contract/pull-request-presentation-data.interface';
 import { PullRequestPresentationDataService } from './pull-request-presentation-data/internal/pull-request-presentation-data-service';
+import { IResourceDataService } from './resource-data/contract/resource-data.interface';
+import { ResourceDataService } from './resource-data/internal/resource-data-service';
 import { ISkillDataService } from './skill-data/contract/skill-data.interface';
 import { SkillDataService } from './skill-data/internal/skill-data-service';
 
@@ -32,7 +34,8 @@ type RequiredServices =
   | 'instantiation'
   | 'daemonTransportService'
   | 'daemonStreamService'
-  | 'appStorageService';
+  | 'appStorageService'
+  | 'cloudTransportService';
 type DataServices = (typeof dataServiceIds)[number]['name'];
 type DataRegistration = ReturnType<
   typeof defineModule<RequiredServices, RequiredServices | DataServices, DataServices>
@@ -42,6 +45,7 @@ export const configureDataServices: DataRegistration = defineModule(
   (registry: ServiceRegistry<RequiredServices>) =>
     registry
       // new:service:register
+      .register(IResourceDataService, ResourceDataService)
       .register(IPreferencesDataService, PreferencesDataService)
       .register(IDelegationDataService, DelegationDataService)
       .register(IMemoryDataService, MemoryDataService)
@@ -60,6 +64,7 @@ export const configureDataServices: DataRegistration = defineModule(
 
 export const dataServiceIds = [
   // new:service:ids
+  IResourceDataService,
   IPreferencesDataService,
   IDelegationDataService,
   IMemoryDataService,

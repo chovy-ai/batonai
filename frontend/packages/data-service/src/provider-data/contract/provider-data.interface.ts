@@ -16,7 +16,7 @@ export interface ProviderModel {
   isDefault: boolean;
   reasoningEfforts: { id: string; description: string }[];
   defaultReasoningEffort: string;
-  serviceTiers: { id: string; name: string; description: string }[];
+  speeds: { id: string; name: string; description: string }[];
 }
 
 export interface ProviderMcpServer {
