@@ -53,13 +53,13 @@ func (s TurnSlot) Valid() bool { return s >= SlotDefinition && s < slotCount }
 type TurnSource func(ctx context.Context, in TurnInput) (TurnPart, error)
 
 // TurnInput is the authoritative state given to every TurnSource; a source must not read the
-// session again. Submission is the dispatched queue item and Item its decoded content (with the
+// session again. Submission is the dispatched queue item and Input its decoded content (with the
 // raw Mentions). Compact marks a compaction turn, which has no submission.
 type TurnInput struct {
 	Session    Session
 	FirstTurn  bool
 	Submission Submission
-	Item       SubmitItem
+	Input      Input
 	Trigger    TurnTrigger
 	Compact    bool
 }

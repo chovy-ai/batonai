@@ -1,6 +1,8 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { IAppStorageService } from './app-storage/contract/app-storage.interface';
 import { AppStorageService } from './app-storage/internal/app-storage-service';
+import { ICloudTransportService } from './cloud-transport/contract/cloud-transport.interface';
+import { CloudTransportService } from './cloud-transport/internal/cloud-transport-service';
 import { IDaemonStreamService } from './daemon-stream/contract/daemon-stream.interface';
 import { DaemonStreamJob } from './daemon-stream/internal/daemon-stream-job';
 import { DaemonStreamService } from './daemon-stream/internal/daemon-stream-service';
@@ -29,10 +31,14 @@ export const configureLifecycle: LifecycleRegistration = defineModule(
     registry.register(ILifecycleService, LifecycleService),
 );
 
-export const configureInfraServices = (useBinaryFormat: boolean): InfraRegistration =>
+export const configureInfraServices = (
+  useBinaryFormat: boolean,
+  cloudServerUrl = '',
+): InfraRegistration =>
   defineModule((registry: ServiceRegistry<RequiredServices>) =>
     configureLifecycle(registry)
       // new:service:register
+      .registerWithArgs(ICloudTransportService, CloudTransportService, [cloudServerUrl])
       .register(IAppStorageService, AppStorageService)
       .registerWithArgs(IDaemonTransportService, DaemonTransportService, [useBinaryFormat])
       .registerWithArgs(IDaemonStreamService, DaemonStreamService, [useBinaryFormat]),
@@ -43,6 +49,7 @@ export const infraServiceIds = [
   IDaemonStreamService,
   ILifecycleService,
   // new:service:ids
+  ICloudTransportService,
   IAppStorageService,
 ] as const;
 

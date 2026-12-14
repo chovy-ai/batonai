@@ -565,7 +565,7 @@ export {
   type EffortChoiceOption,
   formatEffortLabel,
   resolveEffortGlyph,
-  resolveServiceTierSpeed,
+  resolveSpeedLevel,
 } from './components/model-picker/effort-glyph-helpers';
 export { FastBolt, type FastBoltProps } from './components/model-picker/fast-bolt';
 export {
@@ -577,7 +577,7 @@ export {
   type ModelProviderId,
   type ModelProviderOption,
 } from './components/model-picker/model-picker';
-export type { ServiceTierChoiceOption } from './components/model-picker/model-picker-footer';
+export type { SpeedChoiceOption } from './components/model-picker/model-picker-footer';
 export {
   PermissionModePicker,
   type PermissionModePickerLabels,

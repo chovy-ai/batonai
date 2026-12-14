@@ -461,7 +461,7 @@ function checkSessionImports(file, source, reject) {
         sourceLine(source, node.start),
         delegation
           ? 'Delegation base may import only data types and IDelegationDataService; tests may assemble IFileDataService.'
-          : 'Session base may import only data types and IFileDataService.',
+          : 'Session base may import only data types, IFileDataService and IResourceDataService.',
       );
     }
   };
@@ -481,8 +481,10 @@ function checkSessionImports(file, source, reject) {
             specifier.type === 'ImportSpecifier' &&
             (name?.name ?? name?.value) === 'IFileDataService') ||
           ((specifier.type === 'ImportSpecifier' || specifier.type === 'ExportSpecifier') &&
-            (name?.name ?? name?.value) ===
-              (delegation ? 'IDelegationDataService' : 'IFileDataService'))
+            (delegation
+              ? ['IDelegationDataService']
+              : ['IFileDataService', 'IResourceDataService']
+            ).includes(name?.name ?? name?.value))
         );
       });
     if (!allowed) {

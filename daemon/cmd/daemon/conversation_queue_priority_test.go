@@ -19,7 +19,7 @@ func TestDevBuildConversationSendNowTargetsTheObservedTurnAndPreservesPause(t *t
 	first := f.submit(t, id, `{"text":"first"}`)
 	_ = f.wait(t, id, client, func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
 	older := f.submit(t, id, `{"text":"remain queued"}`)
-	selected := f.submit(t, id, `{"text":"queued","model":"fixture","reasoning_effort":"high","service_tier":"fast"}`)
+	selected := f.submit(t, id, `{"text":"queued","model":"fixture","reasoning_effort":"high","speed":"fast"}`)
 	paused, err := f.service.UpdateQueue(f.ctx, id, &biz.QueueAction{Type: biz.QueuePause, Revision: selected.Queue.Revision})
 	if err != nil || !paused.Paused {
 		t.Fatalf("hold original queue: %+v, %v", paused, err)

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { ConversationEvent } from '../agent-conversation-data/contract/agent-conversation-data.interface';
+import { attachmentSchema } from './attachment';
 import { conversationFields } from './conversation-fields';
 import { parse } from './daemon-response';
-import { fileRefSchema } from './file-ref';
 
 const number = z.number();
 const string = z.string();
@@ -23,7 +23,6 @@ export const submissionStatus = z.enum(['queued', 'attached', 'removed']);
 export const interactionKind = z.enum(['approval', 'question']);
 const answerStatus = z.enum(['approved', 'declined', 'answered', 'cancelled']);
 export const interactionStatus = z.union([z.literal('pending'), answerStatus]);
-export const pathKind = z.enum(['file', 'directory']);
 export const itemStatus = z.enum(['in_progress', 'completed', 'failed', 'declined', 'cancelled']);
 export const fileEditKind = z.enum(['add', 'delete', 'update', 'move']);
 
@@ -46,13 +45,13 @@ const optionalReason = reason.nullish().transform((value) => value ?? undefined)
 const settings = z.object({
   model: string,
   [conversationFields.reasoningEffort]: string,
-  [conversationFields.serviceTier]: string,
+  [conversationFields.speed]: string,
   [conversationFields.permissionMode]: permissionSchema,
 });
 const settingsPatch = settings.partial().transform((value) => ({
   ...(value.model !== undefined && { model: value.model }),
   ...(value.reasoning_effort !== undefined && { reasoningEffort: value.reasoning_effort }),
-  ...(value.service_tier !== undefined && { serviceTier: value.service_tier }),
+  ...(value.speed !== undefined && { speed: value.speed }),
   ...(value.permission_mode !== undefined && { permissionMode: value.permission_mode }),
 }));
 
@@ -72,8 +71,6 @@ const usage = z
     costUsd: value.cost_usd,
   }));
 
-export const pathRefSchema = z.object({ path: string, kind: pathKind });
-
 export const messageSchema = z
   .object({
     [conversationFields.messageId]: string,
@@ -82,8 +79,7 @@ export const messageSchema = z
     role: messageRole.default('user'),
     [conversationFields.submissionId]: string,
     text: string,
-    files: z.array(fileRefSchema),
-    paths: z.array(pathRefSchema),
+    attachments: z.array(attachmentSchema),
     steered: bool,
     [conversationFields.createdAt]: timestamp,
     kind: optionalMessageKind,
@@ -94,8 +90,7 @@ export const messageSchema = z
     role: value.role,
     submissionId: value.submission_id,
     text: value.text,
-    files: value.files,
-    paths: value.paths,
+    attachments: value.attachments,
     steered: value.steered,
     createdAt: value.created_at,
     ...(value.kind && { kind: value.kind }),
@@ -233,15 +228,14 @@ const conversationReferenceSchema = z.object({
   offset: z.number().int().nonnegative(),
 });
 
-export const submitItemSchema = z
+export const submitInputSchema = z
   .object({
     text: string,
-    files: z.array(fileRefSchema),
-    paths: z.array(pathRefSchema),
+    attachments: z.array(attachmentSchema),
     references: z.array(conversationReferenceSchema).optional(),
     model: string.nullish(),
     [conversationFields.reasoningEffort]: string.nullish(),
-    [conversationFields.serviceTier]: string.nullish(),
+    [conversationFields.speed]: string.nullish(),
     [conversationFields.permissionMode]: permissionSchema.nullish(),
     kind: optionalMessageKind,
     mentions: z
@@ -250,12 +244,11 @@ export const submitItemSchema = z
   })
   .transform((value) => ({
     text: value.text,
-    files: value.files,
-    paths: value.paths,
+    attachments: value.attachments,
     ...(value.references?.length && { references: value.references }),
     ...(value.model !== undefined && { model: value.model }),
     ...(value.reasoning_effort !== undefined && { reasoningEffort: value.reasoning_effort }),
-    ...(value.service_tier !== undefined && { serviceTier: value.service_tier }),
+    ...(value.speed !== undefined && { speed: value.speed }),
     ...(value.permission_mode !== undefined && { permissionMode: value.permission_mode }),
     ...(value.kind && { kind: value.kind }),
     ...(value.mentions?.length && { mentions: value.mentions }),
@@ -267,7 +260,7 @@ const submission = z
     [conversationFields.clientRequestId]: string.optional(),
     status: submissionStatus,
     [conversationFields.messageId]: string.optional(),
-    item: submitItemSchema,
+    input: submitInputSchema,
     [conversationFields.createdAt]: timestamp,
   })
   .transform((value) => ({
@@ -275,7 +268,7 @@ const submission = z
     clientRequestId: value.client_request_id || undefined,
     status: value.status,
     messageId: value.message_id || undefined,
-    item: value.item,
+    input: value.input,
     createdAt: value.created_at,
   }));
 

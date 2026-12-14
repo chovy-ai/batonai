@@ -1396,7 +1396,7 @@ packages/data-service/src/
 
 #### session-base
 
-`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型和 `IFileDataService`；公共输入框拥有文字、粘贴折叠、附件上传、草稿、发送停止和排队编辑，草稿存取由调用方提供；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
+`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型、`IFileDataService` 和 `IResourceDataService`（附件上传到云端，2026-12-14）；公共输入框拥有文字、粘贴折叠、附件上传、草稿、发送停止和排队编辑，草稿存取由调用方提供；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
 
 #### delegation-base（2026-11-29）
 
@@ -4017,6 +4017,8 @@ chovy-multica 的代码到 BatonAI 各层的对应：
 
 #### 9.3.23 文件模块（2026-11-21 确认）
 
+> 2026-12-14：消息带的东西改为云端资源，叫 `attachment`，见 [session-schema-plan.md](session-schema-plan.md) 和 9.8。前端把文件直传到云端 `resource` 模块（`namespace = agent`），消息只记 `resource_id` 和名称、类型、大小的快照（表 `message_attachment`）；daemon 开一轮前经 `infra/cloudresource` 下载、校验 SHA-256 后缓存到 `~/.baton/data/attachments/`，交给 provider 本地路径，下载失败这一轮以 `201018 attachment_unavailable` 失败、队列暂停。本机路径引用 `paths` 去掉。下文的 `file` 现在只指 daemon 本地文件存储里的文件（provider 生成的图片、头像等），不再存用户上传给会话的文件；下文写“消息的文件”“`message_file`”的规则按此读。
+
 本节定文件的上传、存放和读取。这是一个基础能力：`platform/filestore` 把文件存到本机、记下位置、读出来，业务模块消费它。agent 对话是第一个使用者。
 
 用词：存进来的对象叫文件（`file`），标识是 `file_id`。原来的 `attachment`、`attachment_id` 不再使用；“附件”只指界面上一条消息带着的文件。
@@ -5263,7 +5265,7 @@ agent：
 | 记忆业务模块                     | `memory`                                                                                                                                                                        | —                                               |
 | 内置默认助理的定义 ID            | `router`                                                                                                                                                                        | —                                               |
 | Provider 适配器目录与公共工具    | `infra/providers`、`infra/agentrun/adapterkit`                                                                                                                                  | —                                               |
-| 会话底层五张新表                 | `native_session`、`session_item`、`session_queue`、`session_submission`、`session_background_task`                                                                              | `agent_session`、`delegation_task` 表           |
+| 会话底层五张新表                 | `native_session`、`session_item`（2026-12-14 改名 `turn_item`）、`session_queue`、`session_submission`、`session_background_task`                                               | `agent_session`、`delegation_task` 表           |
 | `native_session.status` 取值     | `pending`、`active`、`retired`                                                                                                                                                  | —                                               |
 | `native_session.reason` 取值     | `initial`、`fresh_context`、`recovery`、`config_change`                                                                                                                         | —                                               |
 | `session` 新增列                 | `agent_id`、`root_session_id`、`title_state`、`last_turn_sent_at`、`completion_seq`、`read_completion_seq`                                                                      | `list_seq`（改用 `version` / `last_seq`）       |
@@ -5276,6 +5278,20 @@ agent：
 | delegation 提交的唤醒、继续消息  | `session_submission.system`（不计入可见队列）                                                                                                                                   | —                                               |
 | 轮次准备的扩展点                 | `TurnSource`、`TurnInput`、`TurnPart`、`LaunchPart`、`LaunchTool`，槽位 `TurnSlot`（definition、memory、delegation）                                                            | 按功能各开一个钩子                              |
 | 会话摘要变化但没有其他事件       | `session.updated`（例如标记已读）                                                                                                                                               | 用它表示原生引用变化（改走 agentrun 自己的流）  |
+
+会话表结构调整（2026-12-14 确认，见 [session-schema-plan.md](session-schema-plan.md)）：
+
+| 意思                                                     | 统一的词                                                                                                                          | 不再用的说法 / 退役词                       |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 一轮里 agent 产出的条目（按会话存，按轮次归属）          | 表 `turn_item`；事件和字段仍叫 `item`（`item.started`、`item_id`）                                                                | 表 `session_item`                           |
+| 消息带的东西：云端 `resource` 模块里的资源               | `attachment`（表 `message_attachment`，字段 `attachments: [{resource_id, name, mime_type, size}]`）；资源分区 `namespace = agent` | 消息上的 `files`、表 `message_file`         |
+| daemon 本地文件存储里的文件（provider 生成的图片、头像） | `file`（`file_id`）                                                                                                               | 用作“消息附件”                              |
+| 消息带的本机路径引用                                     | 去掉：要给模型看的路径写在正文里                                                                                                  | `paths`、`PathRef`、委派工具的 `paths` 参数 |
+| 一轮的输入（提交、steer、排队替换）                      | `input`                                                                                                                           | 提交记录上的 `item`                         |
+| 模型的速度档位                                           | `speed`（Codex 的 `serviceTier`、Claude 的 `fastMode` 只在 adapter 里）                                                           | `service_tier`                              |
+| 上下文压缩请求的去重 ID 列                               | `turn.compaction_request_id`（接口字段仍是 `client_request_id`）                                                                  | `turn.client_request_id`                    |
+| 各 provider 保存的默认权限档位                           | 表 `session_provider_permission`                                                                                                  | `conversation_provider_permission`          |
+| 主会话最近一次成功结束的那一轮                           | `session.completed_turn_id`（和 `completion_seq` 一起写）                                                                         | 永久保留结束事件                            |
 
 交互：
 

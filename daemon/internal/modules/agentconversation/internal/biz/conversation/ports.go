@@ -101,6 +101,13 @@ type PutFile struct {
 	MaxBytes int64
 }
 
+// Attachments makes message attachments (cloud resources) available to a provider as local
+// files. Fetch does network IO and runs outside transactions; it returns one local file per
+// attachment, in order, or an error wrapping contract.ErrAttachmentUnavailable.
+type Attachments interface {
+	Fetch(ctx context.Context, attachments []contract.Attachment) ([]contract.ProviderAttachment, error)
+}
+
 // Files stores file content and tracks which session retains it. Put and Get do IO and run
 // outside write transactions; Retain and Release join the caller's transaction.
 type Files interface {

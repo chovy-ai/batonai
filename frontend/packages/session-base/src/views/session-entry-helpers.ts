@@ -201,19 +201,16 @@ export function resolveUserMessageDisplay(
 }
 
 export function mapUserAttachments(
-  files: Extract<TimelineEntry, { kind: 'user_message' }>['message']['files'],
-  fileUrl: (fileId: string) => string,
+  attachments: Extract<TimelineEntry, { kind: 'user_message' }>['message']['attachments'],
+  attachmentUrl: (resourceId: string) => string | undefined,
 ) {
-  return files.map((file) => {
-    const isImage = file.mimeType.startsWith('image/');
-    return {
-      id: file.fileId,
-      name: file.name,
-      isImage,
-      url: fileUrl(file.fileId),
-      sizeBytes: file.size,
-    };
-  });
+  return attachments.map((attachment) => ({
+    id: attachment.resourceId,
+    name: attachment.name,
+    isImage: attachment.mimeType.startsWith('image/'),
+    url: attachmentUrl(attachment.resourceId),
+    sizeBytes: attachment.size,
+  }));
 }
 
 function resolveAssistantStatus(itemStatus: string, turnStatus?: string): AssistantMessageStatus {

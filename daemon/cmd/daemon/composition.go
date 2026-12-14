@@ -13,6 +13,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/cloudresource"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
@@ -75,6 +76,7 @@ func provideAgentConversationModule(
 	agents agentrun.Service,
 	adapters agentrunimpl.Adapters,
 	files filestore.Service,
+	resources cloudresource.Service,
 	hub stream.Hub,
 	jobs asyncjobqueue.Service,
 	sched scheduler.Service,
@@ -96,6 +98,7 @@ func provideAgentConversationModule(
 		IDs:             ids,
 		Agents:          agents,
 		Files:           files,
+		Resources:       resources,
 		Stream:          hub,
 		Jobs:            jobs,
 		Scheduler:       sched,

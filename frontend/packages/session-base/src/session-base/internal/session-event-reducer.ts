@@ -117,9 +117,8 @@ export function applySessionEvent(model: SessionModel, event: ConversationEvent)
 export function snapshotModelDraft(model: SessionModel): SessionDraftState {
   return {
     text: model.draftText,
-    files: [...model.attachments],
-    paths: [...model.paths],
-    pastedFileIds: [...model.pastedFileIds],
+    attachments: [...model.attachments],
+    pastedResourceIds: [...model.pastedResourceIds],
     quote: model.quote,
     references: [...model.references],
   };
@@ -127,9 +126,8 @@ export function snapshotModelDraft(model: SessionModel): SessionDraftState {
 
 export function restoreModelDraft(model: SessionModel, draft: SessionDraftState): void {
   model.draftText = draft.text;
-  model.attachments = [...draft.files];
-  model.paths = [...draft.paths];
-  model.pastedFileIds = [...draft.pastedFileIds];
+  model.attachments = [...draft.attachments];
+  model.pastedResourceIds = [...draft.pastedResourceIds];
   model.quote = draft.quote;
   model.references = [...(draft.references ?? [])];
 }
@@ -137,8 +135,7 @@ export function restoreModelDraft(model: SessionModel, draft: SessionDraftState)
 export function clearModelDraft(model: SessionModel): void {
   model.draftText = '';
   model.attachments = [];
-  model.paths = [];
-  model.pastedFileIds = [];
+  model.pastedResourceIds = [];
   model.quote = undefined;
   model.references = [];
 }

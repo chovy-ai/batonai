@@ -8,11 +8,6 @@ import (
 	"database/sql"
 )
 
-type ConversationProviderPermission struct {
-	Provider       string
-	PermissionMode string
-}
-
 type Event struct {
 	SessionID string
 	Seq       int64
@@ -43,18 +38,19 @@ type Message struct {
 	TurnID       string
 	Kind         string
 	Text         string
-	Paths        string
 	Steered      int64
 	SubmissionID sql.NullString
 	Seq          int64
 	CreatedAt    int64
 }
 
-type MessageFile struct {
-	MessageID string
-	FileID    string
-	Name      string
-	Position  int64
+type MessageAttachment struct {
+	MessageID  string
+	ResourceID string
+	Name       string
+	MimeType   string
+	Size       int64
+	Position   int64
 }
 
 type NativeSession struct {
@@ -78,7 +74,7 @@ type Session struct {
 	Cwd                   string
 	Model                 sql.NullString
 	ReasoningEffort       sql.NullString
-	ServiceTier           sql.NullString
+	Speed                 sql.NullString
 	PermissionMode        string
 	ActiveNativeSessionID sql.NullString
 	LastSeq               int64
@@ -87,6 +83,7 @@ type Session struct {
 	Pinned                int64
 	Archived              int64
 	LastTurnSentAt        int64
+	CompletedTurnID       sql.NullString
 	CompletionSeq         int64
 	ReadCompletionSeq     int64
 	ClientRequestID       sql.NullString
@@ -104,15 +101,9 @@ type SessionBackgroundTask struct {
 	Status      string
 }
 
-type SessionItem struct {
-	SessionID string
-	ItemID    string
-	TurnID    string
-	Seq       int64
-	Kind      string
-	Status    string
-	Payload   string
-	UpdatedAt int64
+type SessionProviderPermission struct {
+	Provider       string
+	PermissionMode string
 }
 
 type SessionQueue struct {
@@ -131,7 +122,7 @@ type SessionSubmission struct {
 	ID                 string
 	SessionID          string
 	Position           int64
-	Item               string
+	Input              string
 	Context            string
 	System             int64
 	Status             string
@@ -158,7 +149,18 @@ type Turn struct {
 	ContextTokens        sql.NullInt64
 	ContextLimit         sql.NullInt64
 	ContextModel         sql.NullString
-	ClientRequestID      sql.NullString
+	CompactionRequestID  sql.NullString
 	StartedAt            int64
 	EndedAt              sql.NullInt64
+}
+
+type TurnItem struct {
+	SessionID string
+	ItemID    string
+	TurnID    string
+	Seq       int64
+	Kind      string
+	Status    string
+	Payload   string
+	UpdatedAt int64
 }

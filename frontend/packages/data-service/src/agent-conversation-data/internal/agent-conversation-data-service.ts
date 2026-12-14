@@ -6,6 +6,7 @@ import {
 } from '@batonai/infra';
 import { AgentConversationService } from '@batonai/proto/daemon/v1/agent-conversation';
 import { timestampDate } from '@bufbuild/protobuf/wkt';
+import { mapAttachment } from '../../common/attachment';
 import {
   decodeJson,
   parse,
@@ -36,7 +37,7 @@ import {
   type Provider,
   type QueueAction,
   type Settings,
-  type SubmitItem,
+  type SubmitInput,
   type TurnNavigationQuery,
   type WorkspaceDirectory,
   type WorkspaceLookupResult,
@@ -45,7 +46,7 @@ import {
 } from '../contract/agent-conversation-data.interface';
 import {
   encodeAnswer,
-  encodeItem,
+  encodeInput,
   mapEvent,
   mapMessage,
   mapQueue,
@@ -300,7 +301,7 @@ export class AgentConversationDataService
     provider: Provider;
     cwd: string;
     settings: Partial<Settings>;
-    item?: SubmitItem;
+    input?: SubmitInput;
     clientRequestId?: string;
   }) {
     const client = await this.client();
@@ -309,7 +310,7 @@ export class AgentConversationDataService
         await client.createConversation({
           provider: input.provider,
           settings: input.settings,
-          item: input.item ? encodeItem(input.item) : undefined,
+          input: input.input ? encodeInput(input.input) : undefined,
           clientRequestId: input.clientRequestId,
         }),
       ).conversation,
@@ -359,10 +360,13 @@ export class AgentConversationDataService
       ),
     );
     return {
-      entries: entries.map<ConversationResource>(({ file, change, seq, turnId }) => {
+      entries: entries.map<ConversationResource>(({ file, attachment, change, seq, turnId }) => {
         const position = { seq: sequence(seq), turnId };
         if (file) {
           return { ...position, kind: 'file', file: mapFile(file) };
+        }
+        if (attachment) {
+          return { ...position, kind: 'attachment', attachment: mapAttachment(attachment) };
         }
         const data = required(change);
         return {
@@ -443,10 +447,10 @@ export class AgentConversationDataService
     await client.deleteConversation({ conversationId });
   }
 
-  async submit(conversationId: string, item: SubmitItem, clientRequestId?: string) {
+  async submit(conversationId: string, input: SubmitInput, clientRequestId?: string) {
     const client = await this.client();
     const { submission, queue, turn } = required(
-      await client.submit({ conversationId, item: encodeItem(item), clientRequestId }),
+      await client.submit({ conversationId, input: encodeInput(input), clientRequestId }),
     );
     return {
       submission: mapSubmission(submission),
@@ -455,11 +459,11 @@ export class AgentConversationDataService
     };
   }
 
-  async steer(conversationId: string, item: Pick<SubmitItem, 'text' | 'files' | 'paths'>) {
+  async steer(conversationId: string, input: Pick<SubmitInput, 'text' | 'attachments'>) {
     const client = await this.client();
     return {
       message: mapMessage(
-        required(await client.steer({ conversationId, item: encodeItem(item) })).message,
+        required(await client.steer({ conversationId, input: encodeInput(input) })).message,
       ),
     };
   }
@@ -490,7 +494,7 @@ export class AgentConversationDataService
           submissionId: 'submissionId' in action ? action.submissionId : '',
           submissionIds: action.type === 'reorder' ? [...action.submissionIds] : [],
           expectedTurnId: action.type === 'send_now' ? action.expectedTurnId : undefined,
-          item: action.type === 'replace' ? encodeItem(action.item) : undefined,
+          input: action.type === 'replace' ? encodeInput(action.input) : undefined,
         }),
       ).queue,
     );

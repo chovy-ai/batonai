@@ -75,7 +75,7 @@ func ChildSettings(in *contract.ChildInput) contract.Settings {
 	if mode == "" {
 		mode = contract.PermissionModeDefault
 	}
-	return contract.Settings{Model: in.Model, ReasoningEffort: in.ReasoningEffort, ServiceTier: in.ServiceTier, PermissionMode: mode}
+	return contract.Settings{Model: in.Model, ReasoningEffort: in.ReasoningEffort, Speed: in.Speed, PermissionMode: mode}
 }
 
 // EntryTitle bounds a delegation entry title to MaxEntryTitle runes.

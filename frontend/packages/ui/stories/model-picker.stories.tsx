@@ -114,7 +114,7 @@ const PICKER_LABELS = {
   selectModel: 'Select model',
   reasoningEffort: 'Effort',
   noEffortLevels: 'No effort levels',
-  serviceTier: 'Speed',
+  speed: 'Speed',
   favorites: 'Favorites',
   providers: 'Providers',
   defaultBadge: 'Default',
@@ -148,8 +148,8 @@ export const Default: Story = {
           models={MULTI_MODELS}
           reasoningEffort="high"
           reasoningOptions={EFFORT_OPTIONS}
-          serviceTier="fast"
-          serviceTierOptions={TIER_OPTIONS}
+          speed="fast"
+          speedOptions={TIER_OPTIONS}
           permissionMode="auto"
           permissionLabels={PERMISSION_LABELS}
           labels={PICKER_LABELS}
@@ -157,7 +157,7 @@ export const Default: Story = {
           onSelectModel={noop}
           onToggleFavorite={noop}
           onChangeReasoningEffort={noop}
-          onChangeServiceTier={noop}
+          onChangeSpeed={noop}
           onChangePermissionMode={noop}
         />
         <ModelPicker
@@ -167,13 +167,13 @@ export const Default: Story = {
           models={MULTI_MODELS}
           reasoningEffort="medium"
           reasoningOptions={EFFORT_OPTIONS}
-          serviceTier="ultrafast"
-          serviceTierOptions={TIER_OPTIONS}
+          speed="ultrafast"
+          speedOptions={TIER_OPTIONS}
           labels={PICKER_LABELS}
           onSelectProvider={noop}
           onSelectModel={noop}
           onChangeReasoningEffort={noop}
-          onChangeServiceTier={noop}
+          onChangeSpeed={noop}
         />
         <ModelPicker
           provider="claude"
@@ -211,16 +211,16 @@ export const Default: Story = {
         <SessionSettingsBar
           reasoningEffort="high"
           reasoningOptions={EFFORT_OPTIONS}
-          serviceTier="fast"
-          serviceTierOptions={TIER_OPTIONS}
+          speed="fast"
+          speedOptions={TIER_OPTIONS}
           permissionMode="auto"
           labels={{
             reasoningEffort: 'Effort',
-            serviceTier: 'Speed',
+            speed: 'Speed',
             ...PERMISSION_LABELS,
           }}
           onChangeReasoningEffort={noop}
-          onChangeServiceTier={noop}
+          onChangeSpeed={noop}
           onChangePermissionMode={noop}
         />
         <div className="flex items-center gap-2">
@@ -274,8 +274,8 @@ export const OpenMultiProviderPicker: Story = {
           favoriteModels={favorites}
           reasoningEffort={effort}
           reasoningOptions={EFFORT_OPTIONS}
-          serviceTier={tier}
-          serviceTierOptions={TIER_OPTIONS}
+          speed={tier}
+          speedOptions={TIER_OPTIONS}
           permissionMode={permission}
           permissionLabels={PERMISSION_LABELS}
           labels={PICKER_LABELS}
@@ -283,7 +283,7 @@ export const OpenMultiProviderPicker: Story = {
           onSelectModel={setModelId}
           onToggleFavorite={toggleFavorite}
           onChangeReasoningEffort={setEffort}
-          onChangeServiceTier={setTier}
+          onChangeSpeed={setTier}
           onChangePermissionMode={setPermission}
           onAddProvider={noop}
         />
@@ -302,8 +302,8 @@ export const OpenNoEffortLevels: Story = {
         providers={MULTI_PROVIDERS}
         models={MULTI_MODELS}
         reasoningOptions={[]}
-        serviceTier="standard"
-        serviceTierOptions={TIER_OPTIONS}
+        speed="standard"
+        speedOptions={TIER_OPTIONS}
         permissionMode="default"
         permissionLabels={PERMISSION_LABELS}
         labels={PICKER_LABELS}
@@ -311,7 +311,7 @@ export const OpenNoEffortLevels: Story = {
         onSelectModel={noop}
         onToggleFavorite={noop}
         onChangeReasoningEffort={noop}
-        onChangeServiceTier={noop}
+        onChangeSpeed={noop}
         onChangePermissionMode={noop}
       />
     </div>
@@ -331,8 +331,8 @@ export const OpenLockedProvider: Story = {
         favoriteModels={[{ provider: 'codex', modelId: 'gpt-5-4' }]}
         reasoningEffort="medium"
         reasoningOptions={EFFORT_OPTIONS}
-        serviceTier="ultrafast"
-        serviceTierOptions={TIER_OPTIONS}
+        speed="ultrafast"
+        speedOptions={TIER_OPTIONS}
         permissionMode="full_access"
         permissionLabels={PERMISSION_LABELS}
         labels={PICKER_LABELS}
@@ -340,7 +340,7 @@ export const OpenLockedProvider: Story = {
         onSelectModel={noop}
         onToggleFavorite={noop}
         onChangeReasoningEffort={noop}
-        onChangeServiceTier={noop}
+        onChangeSpeed={noop}
         onChangePermissionMode={noop}
       />
     </div>

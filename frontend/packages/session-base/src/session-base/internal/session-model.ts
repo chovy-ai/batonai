@@ -1,8 +1,7 @@
 import type {
+  Attachment,
   ConversationReference,
-  FileRef,
   Interaction,
-  PathRef,
   Queue,
   Submission,
   TurnContent,
@@ -47,12 +46,11 @@ export class SessionModel implements ISessionModel {
   messageCitations: Record<string, readonly AssistantCitation[]> = {};
   messageDisplayText: Record<string, string> = {};
   loadedChangeDiffs: Record<string, string> = {};
-  attachments: FileRef[] = [];
+  attachments: Attachment[] = [];
   pendingUploads: PendingFileUpload[] = [];
-  paths: PathRef[] = [];
   references: ConversationReference[] = [];
-  pastedFileIds: string[] = [];
-  pastedTextByFileId: Record<string, string> = {};
+  pastedResourceIds: string[] = [];
+  pastedTextByResourceId: Record<string, string> = {};
   editingSubmissionId?: string = undefined;
   isSending = false;
   savedBeforeEdit?: SessionDraftState = undefined;
@@ -107,7 +105,6 @@ export class SessionModel implements ISessionModel {
     return (
       this.draftText.trim().length > 0 ||
       this.attachments.length > 0 ||
-      this.paths.length > 0 ||
       this.references.length > 0 ||
       this.citations.length > 0 ||
       Boolean(this.quote)

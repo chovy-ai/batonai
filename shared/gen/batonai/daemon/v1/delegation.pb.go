@@ -863,7 +863,6 @@ type CreateDelegationRequest struct {
 	Title           string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
 	Model           string                 `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`
 	ReasoningEffort string                 `protobuf:"bytes,6,opt,name=reasoning_effort,json=reasoningEffort,proto3" json:"reasoning_effort,omitempty"`
-	Paths           []*PathRef             `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
 	Cwd             string                 `protobuf:"bytes,8,opt,name=cwd,proto3" json:"cwd,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -941,13 +940,6 @@ func (x *CreateDelegationRequest) GetReasoningEffort() string {
 	return ""
 }
 
-func (x *CreateDelegationRequest) GetPaths() []*PathRef {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
 func (x *CreateDelegationRequest) GetCwd() string {
 	if x != nil {
 		return x.Cwd
@@ -1004,7 +996,6 @@ type SendDelegationRequest struct {
 	Caller        *DelegationCaller      `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
 	TaskId        string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
 	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
-	Paths         []*PathRef             `protobuf:"bytes,4,rep,name=paths,proto3" json:"paths,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1058,13 +1049,6 @@ func (x *SendDelegationRequest) GetText() string {
 		return x.Text
 	}
 	return ""
-}
-
-func (x *SendDelegationRequest) GetPaths() []*PathRef {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
 }
 
 type SendDelegationData struct {
@@ -2851,23 +2835,21 @@ const file_batonai_daemon_v1_delegation_proto_rawDesc = "" +
 	"\x0fListTargetsData\x12=\n" +
 	"\atargets\x18\x01 \x03(\v2#.batonai.daemon.v1.DelegationTargetR\atargets\x12\x1f\n" +
 	"\vrecent_cwds\x18\x02 \x03(\tR\n" +
-	"recentCwds\"\xc2\x02\n" +
+	"recentCwds\"\x9d\x02\n" +
 	"\x17CreateDelegationRequest\x12;\n" +
 	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12;\n" +
 	"\x06target\x18\x02 \x01(\v2#.batonai.daemon.v1.DelegationTargetR\x06target\x12\x12\n" +
 	"\x04task\x18\x03 \x01(\tR\x04task\x12\x14\n" +
 	"\x05title\x18\x04 \x01(\tR\x05title\x12\x14\n" +
 	"\x05model\x18\x05 \x01(\tR\x05model\x12)\n" +
-	"\x10reasoning_effort\x18\x06 \x01(\tR\x0freasoningEffort\x120\n" +
-	"\x05paths\x18\a \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\x12\x10\n" +
-	"\x03cwd\x18\b \x01(\tR\x03cwd\"M\n" +
+	"\x10reasoning_effort\x18\x06 \x01(\tR\x0freasoningEffort\x12\x10\n" +
+	"\x03cwd\x18\b \x01(\tR\x03cwdJ\x04\b\a\x10\bR\x05paths\"M\n" +
 	"\x14CreateDelegationData\x125\n" +
-	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\xb3\x01\n" +
+	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\x8e\x01\n" +
 	"\x15SendDelegationRequest\x12;\n" +
 	"\x06caller\x18\x01 \x01(\v2#.batonai.daemon.v1.DelegationCallerR\x06caller\x12\x17\n" +
 	"\atask_id\x18\x02 \x01(\tR\x06taskId\x12\x12\n" +
-	"\x04text\x18\x03 \x01(\tR\x04text\x120\n" +
-	"\x05paths\x18\x04 \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\"K\n" +
+	"\x04text\x18\x03 \x01(\tR\x04textJ\x04\b\x04\x10\x05R\x05paths\"K\n" +
 	"\x12SendDelegationData\x125\n" +
 	"\x04task\x18\x01 \x01(\v2!.batonai.daemon.v1.DelegationTaskR\x04task\"\xc6\x01\n" +
 	"\x15ReadDelegationRequest\x12;\n" +
@@ -3057,8 +3039,7 @@ var file_batonai_daemon_v1_delegation_proto_goTypes = []any{
 	(*Interaction)(nil),                          // 45: batonai.daemon.v1.Interaction
 	(*timestamppb.Timestamp)(nil),                // 46: google.protobuf.Timestamp
 	(*Reason)(nil),                               // 47: batonai.daemon.v1.Reason
-	(*PathRef)(nil),                              // 48: batonai.daemon.v1.PathRef
-	(*emptypb.Empty)(nil),                        // 49: google.protobuf.Empty
+	(*emptypb.Empty)(nil),                        // 48: google.protobuf.Empty
 }
 var file_batonai_daemon_v1_delegation_proto_depIdxs = []int32{
 	44, // 0: batonai.daemon.v1.DelegationTarget.models:type_name -> batonai.daemon.v1.ProviderModel
@@ -3076,64 +3057,62 @@ var file_batonai_daemon_v1_delegation_proto_depIdxs = []int32{
 	1,  // 12: batonai.daemon.v1.ListTargetsData.targets:type_name -> batonai.daemon.v1.DelegationTarget
 	0,  // 13: batonai.daemon.v1.CreateDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
 	1,  // 14: batonai.daemon.v1.CreateDelegationRequest.target:type_name -> batonai.daemon.v1.DelegationTarget
-	48, // 15: batonai.daemon.v1.CreateDelegationRequest.paths:type_name -> batonai.daemon.v1.PathRef
-	4,  // 16: batonai.daemon.v1.CreateDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
-	0,  // 17: batonai.daemon.v1.SendDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	48, // 18: batonai.daemon.v1.SendDelegationRequest.paths:type_name -> batonai.daemon.v1.PathRef
-	4,  // 19: batonai.daemon.v1.SendDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
-	0,  // 20: batonai.daemon.v1.ReadDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	4,  // 21: batonai.daemon.v1.ReadDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
-	7,  // 22: batonai.daemon.v1.ReadDelegationData.result:type_name -> batonai.daemon.v1.DelegationResult
-	8,  // 23: batonai.daemon.v1.ReadDelegationData.steps:type_name -> batonai.daemon.v1.DelegationStep
-	9,  // 24: batonai.daemon.v1.ReadDelegationData.step:type_name -> batonai.daemon.v1.DelegationStepDetail
-	0,  // 25: batonai.daemon.v1.CancelDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	4,  // 26: batonai.daemon.v1.CancelDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
-	0,  // 27: batonai.daemon.v1.AnswerDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
-	4,  // 28: batonai.daemon.v1.GetTasksData.tasks:type_name -> batonai.daemon.v1.DelegationTask
-	5,  // 29: batonai.daemon.v1.ListSummariesData.summaries:type_name -> batonai.daemon.v1.DelegationSummary
-	1,  // 30: batonai.daemon.v1.DelegationServiceListTargetsData.targets:type_name -> batonai.daemon.v1.DelegationTarget
-	6,  // 31: batonai.daemon.v1.ListGrantUsesData.uses:type_name -> batonai.daemon.v1.DelegationGrantUse
-	11, // 32: batonai.daemon.v1.ListTargetsResponse.data:type_name -> batonai.daemon.v1.ListTargetsData
-	13, // 33: batonai.daemon.v1.CreateDelegationResponse.data:type_name -> batonai.daemon.v1.CreateDelegationData
-	15, // 34: batonai.daemon.v1.SendDelegationResponse.data:type_name -> batonai.daemon.v1.SendDelegationData
-	17, // 35: batonai.daemon.v1.ReadDelegationResponse.data:type_name -> batonai.daemon.v1.ReadDelegationData
-	19, // 36: batonai.daemon.v1.CancelDelegationResponse.data:type_name -> batonai.daemon.v1.CancelDelegationData
-	21, // 37: batonai.daemon.v1.AnswerDelegationResponse.data:type_name -> batonai.daemon.v1.AnswerDelegationData
-	23, // 38: batonai.daemon.v1.GetTasksResponse.data:type_name -> batonai.daemon.v1.GetTasksData
-	25, // 39: batonai.daemon.v1.ListSummariesResponse.data:type_name -> batonai.daemon.v1.ListSummariesData
-	27, // 40: batonai.daemon.v1.DelegationServiceListTargetsResponse.data:type_name -> batonai.daemon.v1.DelegationServiceListTargetsData
-	49, // 41: batonai.daemon.v1.AnswerQuestionResponse.data:type_name -> google.protobuf.Empty
-	49, // 42: batonai.daemon.v1.AnswerApprovalResponse.data:type_name -> google.protobuf.Empty
-	31, // 43: batonai.daemon.v1.ListGrantUsesResponse.data:type_name -> batonai.daemon.v1.ListGrantUsesData
-	10, // 44: batonai.daemon.v1.DelegationToolService.ListTargets:input_type -> batonai.daemon.v1.ListTargetsRequest
-	12, // 45: batonai.daemon.v1.DelegationToolService.CreateDelegation:input_type -> batonai.daemon.v1.CreateDelegationRequest
-	14, // 46: batonai.daemon.v1.DelegationToolService.SendDelegation:input_type -> batonai.daemon.v1.SendDelegationRequest
-	16, // 47: batonai.daemon.v1.DelegationToolService.ReadDelegation:input_type -> batonai.daemon.v1.ReadDelegationRequest
-	18, // 48: batonai.daemon.v1.DelegationToolService.CancelDelegation:input_type -> batonai.daemon.v1.CancelDelegationRequest
-	20, // 49: batonai.daemon.v1.DelegationToolService.AnswerDelegation:input_type -> batonai.daemon.v1.AnswerDelegationRequest
-	22, // 50: batonai.daemon.v1.DelegationService.GetTasks:input_type -> batonai.daemon.v1.GetTasksRequest
-	24, // 51: batonai.daemon.v1.DelegationService.ListSummaries:input_type -> batonai.daemon.v1.ListSummariesRequest
-	26, // 52: batonai.daemon.v1.DelegationService.ListTargets:input_type -> batonai.daemon.v1.DelegationServiceListTargetsRequest
-	28, // 53: batonai.daemon.v1.DelegationService.AnswerQuestion:input_type -> batonai.daemon.v1.AnswerQuestionRequest
-	29, // 54: batonai.daemon.v1.DelegationService.AnswerApproval:input_type -> batonai.daemon.v1.AnswerApprovalRequest
-	30, // 55: batonai.daemon.v1.DelegationService.ListGrantUses:input_type -> batonai.daemon.v1.ListGrantUsesRequest
-	32, // 56: batonai.daemon.v1.DelegationToolService.ListTargets:output_type -> batonai.daemon.v1.ListTargetsResponse
-	33, // 57: batonai.daemon.v1.DelegationToolService.CreateDelegation:output_type -> batonai.daemon.v1.CreateDelegationResponse
-	34, // 58: batonai.daemon.v1.DelegationToolService.SendDelegation:output_type -> batonai.daemon.v1.SendDelegationResponse
-	35, // 59: batonai.daemon.v1.DelegationToolService.ReadDelegation:output_type -> batonai.daemon.v1.ReadDelegationResponse
-	36, // 60: batonai.daemon.v1.DelegationToolService.CancelDelegation:output_type -> batonai.daemon.v1.CancelDelegationResponse
-	37, // 61: batonai.daemon.v1.DelegationToolService.AnswerDelegation:output_type -> batonai.daemon.v1.AnswerDelegationResponse
-	38, // 62: batonai.daemon.v1.DelegationService.GetTasks:output_type -> batonai.daemon.v1.GetTasksResponse
-	39, // 63: batonai.daemon.v1.DelegationService.ListSummaries:output_type -> batonai.daemon.v1.ListSummariesResponse
-	40, // 64: batonai.daemon.v1.DelegationService.ListTargets:output_type -> batonai.daemon.v1.DelegationServiceListTargetsResponse
-	41, // 65: batonai.daemon.v1.DelegationService.AnswerQuestion:output_type -> batonai.daemon.v1.AnswerQuestionResponse
-	42, // 66: batonai.daemon.v1.DelegationService.AnswerApproval:output_type -> batonai.daemon.v1.AnswerApprovalResponse
-	43, // 67: batonai.daemon.v1.DelegationService.ListGrantUses:output_type -> batonai.daemon.v1.ListGrantUsesResponse
-	56, // [56:68] is the sub-list for method output_type
-	44, // [44:56] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	4,  // 15: batonai.daemon.v1.CreateDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	0,  // 16: batonai.daemon.v1.SendDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 17: batonai.daemon.v1.SendDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	0,  // 18: batonai.daemon.v1.ReadDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 19: batonai.daemon.v1.ReadDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	7,  // 20: batonai.daemon.v1.ReadDelegationData.result:type_name -> batonai.daemon.v1.DelegationResult
+	8,  // 21: batonai.daemon.v1.ReadDelegationData.steps:type_name -> batonai.daemon.v1.DelegationStep
+	9,  // 22: batonai.daemon.v1.ReadDelegationData.step:type_name -> batonai.daemon.v1.DelegationStepDetail
+	0,  // 23: batonai.daemon.v1.CancelDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 24: batonai.daemon.v1.CancelDelegationData.task:type_name -> batonai.daemon.v1.DelegationTask
+	0,  // 25: batonai.daemon.v1.AnswerDelegationRequest.caller:type_name -> batonai.daemon.v1.DelegationCaller
+	4,  // 26: batonai.daemon.v1.GetTasksData.tasks:type_name -> batonai.daemon.v1.DelegationTask
+	5,  // 27: batonai.daemon.v1.ListSummariesData.summaries:type_name -> batonai.daemon.v1.DelegationSummary
+	1,  // 28: batonai.daemon.v1.DelegationServiceListTargetsData.targets:type_name -> batonai.daemon.v1.DelegationTarget
+	6,  // 29: batonai.daemon.v1.ListGrantUsesData.uses:type_name -> batonai.daemon.v1.DelegationGrantUse
+	11, // 30: batonai.daemon.v1.ListTargetsResponse.data:type_name -> batonai.daemon.v1.ListTargetsData
+	13, // 31: batonai.daemon.v1.CreateDelegationResponse.data:type_name -> batonai.daemon.v1.CreateDelegationData
+	15, // 32: batonai.daemon.v1.SendDelegationResponse.data:type_name -> batonai.daemon.v1.SendDelegationData
+	17, // 33: batonai.daemon.v1.ReadDelegationResponse.data:type_name -> batonai.daemon.v1.ReadDelegationData
+	19, // 34: batonai.daemon.v1.CancelDelegationResponse.data:type_name -> batonai.daemon.v1.CancelDelegationData
+	21, // 35: batonai.daemon.v1.AnswerDelegationResponse.data:type_name -> batonai.daemon.v1.AnswerDelegationData
+	23, // 36: batonai.daemon.v1.GetTasksResponse.data:type_name -> batonai.daemon.v1.GetTasksData
+	25, // 37: batonai.daemon.v1.ListSummariesResponse.data:type_name -> batonai.daemon.v1.ListSummariesData
+	27, // 38: batonai.daemon.v1.DelegationServiceListTargetsResponse.data:type_name -> batonai.daemon.v1.DelegationServiceListTargetsData
+	48, // 39: batonai.daemon.v1.AnswerQuestionResponse.data:type_name -> google.protobuf.Empty
+	48, // 40: batonai.daemon.v1.AnswerApprovalResponse.data:type_name -> google.protobuf.Empty
+	31, // 41: batonai.daemon.v1.ListGrantUsesResponse.data:type_name -> batonai.daemon.v1.ListGrantUsesData
+	10, // 42: batonai.daemon.v1.DelegationToolService.ListTargets:input_type -> batonai.daemon.v1.ListTargetsRequest
+	12, // 43: batonai.daemon.v1.DelegationToolService.CreateDelegation:input_type -> batonai.daemon.v1.CreateDelegationRequest
+	14, // 44: batonai.daemon.v1.DelegationToolService.SendDelegation:input_type -> batonai.daemon.v1.SendDelegationRequest
+	16, // 45: batonai.daemon.v1.DelegationToolService.ReadDelegation:input_type -> batonai.daemon.v1.ReadDelegationRequest
+	18, // 46: batonai.daemon.v1.DelegationToolService.CancelDelegation:input_type -> batonai.daemon.v1.CancelDelegationRequest
+	20, // 47: batonai.daemon.v1.DelegationToolService.AnswerDelegation:input_type -> batonai.daemon.v1.AnswerDelegationRequest
+	22, // 48: batonai.daemon.v1.DelegationService.GetTasks:input_type -> batonai.daemon.v1.GetTasksRequest
+	24, // 49: batonai.daemon.v1.DelegationService.ListSummaries:input_type -> batonai.daemon.v1.ListSummariesRequest
+	26, // 50: batonai.daemon.v1.DelegationService.ListTargets:input_type -> batonai.daemon.v1.DelegationServiceListTargetsRequest
+	28, // 51: batonai.daemon.v1.DelegationService.AnswerQuestion:input_type -> batonai.daemon.v1.AnswerQuestionRequest
+	29, // 52: batonai.daemon.v1.DelegationService.AnswerApproval:input_type -> batonai.daemon.v1.AnswerApprovalRequest
+	30, // 53: batonai.daemon.v1.DelegationService.ListGrantUses:input_type -> batonai.daemon.v1.ListGrantUsesRequest
+	32, // 54: batonai.daemon.v1.DelegationToolService.ListTargets:output_type -> batonai.daemon.v1.ListTargetsResponse
+	33, // 55: batonai.daemon.v1.DelegationToolService.CreateDelegation:output_type -> batonai.daemon.v1.CreateDelegationResponse
+	34, // 56: batonai.daemon.v1.DelegationToolService.SendDelegation:output_type -> batonai.daemon.v1.SendDelegationResponse
+	35, // 57: batonai.daemon.v1.DelegationToolService.ReadDelegation:output_type -> batonai.daemon.v1.ReadDelegationResponse
+	36, // 58: batonai.daemon.v1.DelegationToolService.CancelDelegation:output_type -> batonai.daemon.v1.CancelDelegationResponse
+	37, // 59: batonai.daemon.v1.DelegationToolService.AnswerDelegation:output_type -> batonai.daemon.v1.AnswerDelegationResponse
+	38, // 60: batonai.daemon.v1.DelegationService.GetTasks:output_type -> batonai.daemon.v1.GetTasksResponse
+	39, // 61: batonai.daemon.v1.DelegationService.ListSummaries:output_type -> batonai.daemon.v1.ListSummariesResponse
+	40, // 62: batonai.daemon.v1.DelegationService.ListTargets:output_type -> batonai.daemon.v1.DelegationServiceListTargetsResponse
+	41, // 63: batonai.daemon.v1.DelegationService.AnswerQuestion:output_type -> batonai.daemon.v1.AnswerQuestionResponse
+	42, // 64: batonai.daemon.v1.DelegationService.AnswerApproval:output_type -> batonai.daemon.v1.AnswerApprovalResponse
+	43, // 65: batonai.daemon.v1.DelegationService.ListGrantUses:output_type -> batonai.daemon.v1.ListGrantUsesResponse
+	54, // [54:66] is the sub-list for method output_type
+	42, // [42:54] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_delegation_proto_init() }

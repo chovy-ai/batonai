@@ -16,7 +16,7 @@ import (
 type Row struct {
 	ID          string
 	Position    int64
-	Item        string
+	Input       string
 	Context     string
 	System      bool
 	Status      string
@@ -27,7 +27,7 @@ type Row struct {
 
 // Resource is the submission's wire resource; the private context is never part of it.
 func (r *Row) Resource() contract.Submission {
-	return contract.Submission{ID: r.ID, Status: r.Status, Item: json.RawMessage(r.Item), CreatedAt: r.CreatedAt, RequestID: r.RequestID}
+	return contract.Submission{ID: r.ID, Status: r.Status, Input: json.RawMessage(r.Input), CreatedAt: r.CreatedAt, RequestID: r.RequestID}
 }
 
 // State is the session_queue row; a session without a row has the zero State.
@@ -51,13 +51,10 @@ type Store interface {
 	SubmissionForRequest(ctx context.Context, requestID string) (Row, bool, error)
 	InsertSubmission(ctx context.Context, row *Row) error
 	SetStatus(ctx context.Context, id, status string) error
-	// SetItem replaces a still-queued submission's item and context; false when not queued.
-	SetItem(ctx context.Context, id, item, privateContext string) (bool, error)
+	// SetInput replaces a still-queued submission's input and context; false when not queued.
+	SetInput(ctx context.Context, id, input, privateContext string) (bool, error)
 	SetPosition(ctx context.Context, id string, position int64) error
 	SaveState(ctx context.Context, state *State) error
-	// RetainFiles verifies the files exist, retains them for the session and returns the
-	// references with name (when empty), mime type and size filled in.
-	RetainFiles(ctx context.Context, files []contract.FileRef) ([]contract.FileRef, error)
 	// Emit writes one session event with the next seq.
 	Emit(ctx context.Context, typ string, payload any) error
 }
@@ -78,11 +75,11 @@ type Host interface {
 	Interrupt(ctx context.Context, turnID, priorityTarget string) error
 }
 
-// Submit is one submission. Item is the decoded and re-encoded SubmitItem; its SHA-256 is the
+// Submit is one submission. Input is the decoded and re-encoded Input; its SHA-256 is the
 // receipt fingerprint. CheckArchived rejects an archived root after the receipt lookup (user
 // submissions). Resumes lists the detached interactions a resume continues.
 type Submit struct {
-	Item          json.RawMessage
+	Input         json.RawMessage
 	RequestID     string
 	Resumes       []string
 	Deferred      bool
@@ -168,7 +165,7 @@ func (q *Queue) Submit(ctx context.Context, in *Submit) (contract.SubmitResult, 
 	if in == nil || len(in.RequestID) > contract.MaxRequestID {
 		return out, errs.ErrInvalidArgument
 	}
-	fingerprint := session.Fingerprint(in.Item)
+	fingerprint := session.Fingerprint(in.Input)
 	row, found, err := q.existing(ctx, in.RequestID, fingerprint)
 	if err != nil {
 		return out, err
@@ -261,11 +258,11 @@ func (q *Queue) Update(ctx context.Context, action *contract.QueueAction) error 
 		}
 	}
 	if action.Type == contract.QueueReplace {
-		item, err := DecodeUserItem(action.Item)
+		item, err := DecodeUserInput(action.Input)
 		if err != nil {
 			return err
 		}
-		raw, err := EncodeItem(&item)
+		raw, err := EncodeInput(&item)
 		if err != nil {
 			return err
 		}
@@ -389,12 +386,12 @@ func (q *Queue) Amend(ctx context.Context, id string, item json.RawMessage, priv
 	if err != nil || !found {
 		return false, err
 	}
-	row.Item, err = q.normalize(ctx, item)
+	row.Input, err = q.normalize(ctx, item)
 	if err != nil {
 		return false, err
 	}
 	row.Context = privateContext
-	amended, err := q.store.SetItem(ctx, row.ID, row.Item, row.Context)
+	amended, err := q.store.SetInput(ctx, row.ID, row.Input, row.Context)
 	if err != nil {
 		return false, fmt.Errorf("amend system submission: %w", err)
 	}
@@ -511,7 +508,7 @@ func (q *Queue) existing(ctx context.Context, requestID, fingerprint string) (Ro
 }
 
 func (q *Queue) accept(ctx context.Context, in *Submit, fingerprint string) (Row, *contract.Turn, error) {
-	system := IsSystem(string(in.Item))
+	system := IsSystem(string(in.Input))
 	if err := q.admit(ctx, in, system); err != nil {
 		return Row{}, nil, err
 	}
@@ -575,23 +572,15 @@ func (q *Queue) dispatchImmediately(ctx context.Context, in *Submit) (bool, erro
 	return total == 1, err
 }
 
-func (q *Queue) normalize(ctx context.Context, raw json.RawMessage) (string, error) {
-	item, err := DecodeItem(string(raw))
-	if err != nil {
+func (q *Queue) normalize(_ context.Context, raw json.RawMessage) (string, error) {
+	if _, err := DecodeInput(string(raw)); err != nil {
 		return "", err
 	}
-	files := item.Files
-	if len(files) > 0 {
-		files, err = q.store.RetainFiles(ctx, files)
-		if err != nil {
-			return "", fmt.Errorf("verify queued files: %w: %w", contract.ErrInvalidItem, err)
-		}
-	}
-	return Normalize(raw, files)
+	return Normalize(raw)
 }
 
 func (q *Queue) insert(ctx context.Context, in *Submit, fingerprint string, system bool) (Row, error) {
-	item, err := q.normalize(ctx, in.Item)
+	input, err := q.normalize(ctx, in.Input)
 	if err != nil {
 		return Row{}, err
 	}
@@ -600,7 +589,7 @@ func (q *Queue) insert(ctx context.Context, in *Submit, fingerprint string, syst
 		return Row{}, fmt.Errorf("assign submission ID: %w", err)
 	}
 	row := Row{
-		ID: id.String(), Position: q.state.Revision + 1, Item: item, Context: in.Context, System: system,
+		ID: id.String(), Position: q.state.Revision + 1, Input: input, Context: in.Context, System: system,
 		Status: contract.SubmissionQueued, RequestID: in.RequestID, CreatedAt: q.now,
 	}
 	if in.RequestID != "" {
@@ -705,7 +694,7 @@ func (q *Queue) remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	if err := CheckUserItem(row.Item); err != nil {
+	if err := CheckUserInput(row.Input); err != nil {
 		return err
 	}
 	total, _, err := q.count(ctx)
@@ -726,14 +715,14 @@ func (q *Queue) replace(ctx context.Context, id, raw string) error {
 	if err != nil {
 		return err
 	}
-	if err := CheckUserItem(row.Item); err != nil {
+	if err := CheckUserInput(row.Input); err != nil {
 		return err
 	}
-	row.Item, err = q.normalize(ctx, json.RawMessage(raw))
+	row.Input, err = q.normalize(ctx, json.RawMessage(raw))
 	if err != nil {
 		return err
 	}
-	replaced, err := q.store.SetItem(ctx, row.ID, row.Item, row.Context)
+	replaced, err := q.store.SetInput(ctx, row.ID, row.Input, row.Context)
 	if err != nil {
 		return fmt.Errorf("replace queued input: %w", err)
 	}
@@ -785,7 +774,7 @@ func (q *Queue) sendNow(ctx context.Context, id, expectedTurnID string) error {
 	if err != nil {
 		return err
 	}
-	if err := CheckUserItem(row.Item); err != nil {
+	if err := CheckUserInput(row.Input); err != nil {
 		return err
 	}
 	running := q.host.RunningTurnID()

@@ -21,7 +21,7 @@ it('keeps the editor intact if staging fails and restores an admitted record ind
   );
   try {
     const service = getService(container, IConversationDraftDataService);
-    const item = { text: 'First line\nSecond line', files: [], paths: [] };
+    const item = { text: 'First line\nSecond line', attachments: [] };
     const editor = { ...item, quote: 'Reference', dirty: { reasoningEffort: 'high' } };
     const submission = { requestId: 'request-01', item, submitOnly: true };
     service.saveEditor('conversation', editor);
@@ -49,7 +49,7 @@ it('keeps the editor intact if staging fails and restores an admitted record ind
         originalSettings: {
           model: 'original',
           reasoningEffort: '',
-          serviceTier: '',
+          speed: '',
           permissionMode: 'default' as const,
         },
         permissionMode: null,
@@ -77,8 +77,7 @@ it('retains mentioned target IDs in durable retry submissions', () => {
   });
   const item = {
     text: '@Reviewer',
-    files: [],
-    paths: [],
+    attachments: [],
     mentions: [{ kind: 'agent' as const, id: 'reviewer-id', name: 'Reviewer' }],
   };
   service.stage('conversation', { requestId: 'retry', item, submitOnly: true }, false);

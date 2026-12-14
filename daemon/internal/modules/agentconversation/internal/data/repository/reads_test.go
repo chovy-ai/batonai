@@ -9,12 +9,11 @@ import (
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-// threeTurns runs three completed turns; the first carries file f1 and a two-file change item.
+// threeTurns runs three completed turns; the first carries attachment r1 and a two-file change item.
 func (h *harness) threeTurns() string {
 	h.t.Helper()
-	h.files.add("f1", "notes.txt")
 	id := h.mainSession()
-	out, err := h.engine.Submit(h.t.Context(), id, contract.SubmitInput{Item: `{"text":"one","files":[{"file_id":"f1"}],"paths":[]}`})
+	out, err := h.engine.Submit(h.t.Context(), id, contract.SubmitInput{Input: `{"text":"one","attachments":[{"resource_id":"r1","name":"notes.txt","mime_type":"text/plain","size":3}]}`})
 	if err != nil || out.Turn == nil {
 		h.t.Fatalf("submit = %+v, %v", out, err)
 	}
@@ -47,7 +46,7 @@ func TestConversationTranscriptReads(t *testing.T) {
 		t.Fatalf("older turns = %+v, %v", older, err)
 	}
 	first := older.Turns[0]
-	if len(first.Messages) != 1 || len(first.Messages[0].Files) != 1 || first.Messages[0].Files[0] != (contract.FileRef{ID: "f1", Name: "notes.txt", MimeType: "text/plain", Size: 3}) {
+	if len(first.Messages) != 1 || len(first.Messages[0].Attachments) != 1 || first.Messages[0].Attachments[0] != (contract.Attachment{ResourceID: "r1", Name: "notes.txt", MimeType: "text/plain", Size: 3}) {
 		t.Fatalf("first turn messages = %+v", first.Messages)
 	}
 	if len(first.Items) != 1 || first.Items[0].ItemID != "change" {
@@ -76,7 +75,7 @@ func TestResourcesAndChanges(t *testing.T) {
 		t.Fatalf("newest resources = %+v, %v", page, err)
 	}
 	rest, err := h.engine.ListResources(t.Context(), id, page.NextBefore, 10)
-	if err != nil || len(rest.Entries) != 1 || rest.Entries[0].File == nil || rest.Entries[0].File.ID != "f1" || rest.NextBefore != 0 {
+	if err != nil || len(rest.Entries) != 1 || rest.Entries[0].Attachment == nil || rest.Entries[0].Attachment.ResourceID != "r1" || rest.NextBefore != 0 {
 		t.Fatalf("older resources = %+v, %v", rest, err)
 	}
 	change, err := h.engine.ReadChange(t.Context(), id, "change", 1)

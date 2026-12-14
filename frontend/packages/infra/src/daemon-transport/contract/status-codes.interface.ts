@@ -22,6 +22,7 @@ export const StatusCode = {
   invalidDelegationToken: 201015,
   delegationDeleteNotAllowed: 201016,
   invalidSessionToken: 201017,
+  attachmentUnavailable: 201018,
   agentResumeRejected: 202001,
   agentContextExhausted: 202004,
   agentAuth: 202005,

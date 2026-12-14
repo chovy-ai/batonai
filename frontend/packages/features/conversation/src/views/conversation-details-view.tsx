@@ -119,12 +119,19 @@ export const ConversationDetailsView = observer(function ConversationDetailsView
           changeIndex: entry.change.index,
           badge: entry.change.kind,
         }
-      : {
-          id: `file:${entry.seq}:${entry.file.fileId}`,
-          kind: 'file',
-          label: entry.file.name,
-          seq: entry.seq,
-        },
+      : entry.kind === 'attachment'
+        ? {
+            id: `attachment:${entry.seq}:${entry.attachment.resourceId}`,
+            kind: 'file',
+            label: entry.attachment.name,
+            seq: entry.seq,
+          }
+        : {
+            id: `file:${entry.seq}:${entry.file.fileId}`,
+            kind: 'file',
+            label: entry.file.name,
+            seq: entry.seq,
+          },
   );
 
   return (

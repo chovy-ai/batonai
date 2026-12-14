@@ -272,7 +272,7 @@ type Input struct {
 	Attachments     []Attachment
 	Model           string
 	ReasoningEffort string
-	ServiceTier     string
+	Speed           string
 }
 
 // Response answers an interaction.
@@ -582,12 +582,12 @@ type Model struct {
 	Default                bool
 	ReasoningEfforts       []ReasoningEffort
 	DefaultReasoningEffort string
-	ServiceTiers           []ServiceTier
-	DefaultServiceTier     string
+	Speeds                 []Speed
+	DefaultSpeed           string
 }
 
-// ServiceTier identifies a model's service level.
-type ServiceTier struct {
+// Speed identifies a model's service level.
+type Speed struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`

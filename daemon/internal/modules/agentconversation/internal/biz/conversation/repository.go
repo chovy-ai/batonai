@@ -29,6 +29,7 @@ type SessionRow struct {
 	Pinned                bool
 	Archived              bool
 	LastTurnSentAt        int64
+	CompletedTurnID       string
 	CompletionSeq         int64
 	ReadCompletionSeq     int64
 	ClientRequestID       string
@@ -68,7 +69,7 @@ type TurnRow struct {
 	InterruptRequestedAt int64
 	InterruptCode        int64
 	Usage                *contract.Usage
-	ClientRequestID      string
+	CompactionRequestID  string
 	StartedAt            int64
 	EndedAt              int64
 }
@@ -109,13 +110,12 @@ type ItemLine struct {
 	Payload string
 }
 
-// ResourceFile is one attachment of a message, for the resources panel. File carries the
-// attached ID and name only.
-type ResourceFile struct {
-	Seq       int64
-	TurnID    string
-	MessageID string
-	File      contract.FileRef
+// ResourceAttachment is one attachment of a message, for the resources panel.
+type ResourceAttachment struct {
+	Seq        int64
+	TurnID     string
+	MessageID  string
+	Attachment contract.Attachment
 }
 
 // TurnBounds are the first and last turn seq of a session and its turn count.
@@ -133,8 +133,6 @@ type SessionRepository interface {
 	Sessions(ctx context.Context, ids []string) ([]SessionRow, error)
 	SaveSession(ctx context.Context, row *SessionRow) error
 	Activity(ctx context.Context, sessionID string) (Activity, error)
-	// CompletionTurnID is the turn of the session's completion_seq event.
-	CompletionTurnID(ctx context.Context, sessionID string) (string, error)
 	// WaitingQueues lists sessions whose queue can take a free slot, first come first served.
 	WaitingQueues(ctx context.Context) ([]string, error)
 	// InsertSession inserts a new session row with its settings, title and receipt.
@@ -233,8 +231,8 @@ type ContentRepository interface {
 	Messages(ctx context.Context, sessionID string, turnIDs []string) ([]contract.Message, error)
 	// FirstUserMessage reads the text of the first non-steered message; ok is false when none.
 	FirstUserMessage(ctx context.Context, sessionID string) (text string, ok bool, err error)
-	// ResourceFiles lists message attachments before a seq, newest message first.
-	ResourceFiles(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]ResourceFile, error)
+	// ResourceAttachments lists message attachments before a seq, newest message first.
+	ResourceAttachments(ctx context.Context, sessionID string, beforeSeq, limit int64) ([]ResourceAttachment, error)
 }
 
 // InteractionRepository reads and writes interactions.
@@ -261,8 +259,8 @@ type QueueRepository interface {
 	InsertSubmission(ctx context.Context, sessionID string, row *queue.Row) error
 	SetSubmissionStatus(ctx context.Context, sessionID, id, status string) error
 	SetSubmissionPosition(ctx context.Context, sessionID, id string, position int64) error
-	// SetQueuedItem replaces a still-queued submission; false when it is not queued.
-	SetQueuedItem(ctx context.Context, sessionID, id, item, privateContext string) (bool, error)
+	// SetQueuedInput replaces a still-queued submission; false when it is not queued.
+	SetQueuedInput(ctx context.Context, sessionID, id, item, privateContext string) (bool, error)
 }
 
 // TaskRepository reads and writes background task mirrors.

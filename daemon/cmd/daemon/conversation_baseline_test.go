@@ -3,7 +3,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -14,7 +13,6 @@ import (
 	"go.uber.org/mock/gomock"
 
 	agent "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
@@ -150,10 +148,7 @@ func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	file, err := f.files.Put(f.ctx, filestore.PutInput{Body: bytes.NewReader(png), Name: "pixel.png", MimeType: "image/png", MaxBytes: 1024})
-	if err != nil {
-		t.Fatal(err)
-	}
+	path := f.resources.put(t, "res_pixel", png)
 	var sink agent.Sink
 	gomock.InOrder(
 		runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
@@ -164,7 +159,7 @@ func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
 		),
 		runner.EXPECT().Send(gomock.Any(), "image-session", gomock.Any()).DoAndReturn(
 			func(ctx context.Context, _ string, input *agent.Input) error {
-				want := agent.Attachment{Path: file.Path, Name: file.Name, MimeType: "image/png"}
+				want := agent.Attachment{Path: path, Name: "pixel.png", MimeType: "image/png"}
 				if len(input.Attachments) != 1 || input.Attachments[0] != want {
 					return fmt.Errorf("provider attachment = %+v, want %+v", input.Attachments, want)
 				}
@@ -180,7 +175,7 @@ func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
 	id := f.create(t)
 	client := f.subscribe(t, id)
 	summaries := f.subscribeTopics(t, []string{"conversations"})
-	f.submit(t, id, fmt.Sprintf(`{"text":"image","files":[{"file_id":%q}]}`, file.ID))
+	f.submit(t, id, fmt.Sprintf(`{"text":"image","attachments":[{"resource_id":"res_pixel","name":"pixel.png","mime_type":"image/png","size":%d}]}`, len(png)))
 	completed := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		status := value.Turns.Turns[0].Turn.Status
 		return status == agent.TurnCompleted || status == agent.TurnFailed

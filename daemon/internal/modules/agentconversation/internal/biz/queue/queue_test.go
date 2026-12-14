@@ -36,10 +36,9 @@ type memory struct {
 	opened    []contract.TurnTrigger
 	resumed   [][]string
 	interrupt []string
-	missing   map[string]bool
 }
 
-func newMemory() *memory { return &memory{slots: true, missing: map[string]bool{}} }
+func newMemory() *memory { return &memory{slots: true} }
 
 type ids struct{ n int }
 
@@ -93,12 +92,12 @@ func (m *memory) SetStatus(_ context.Context, id, status string) error {
 	return nil
 }
 
-func (m *memory) SetItem(_ context.Context, id, item, privateContext string) (bool, error) {
+func (m *memory) SetInput(_ context.Context, id, item, privateContext string) (bool, error) {
 	i := m.find(id)
 	if i < 0 || m.rows[i].Status != contract.SubmissionQueued {
 		return false, nil
 	}
-	m.rows[i].Item, m.rows[i].Context = item, privateContext
+	m.rows[i].Input, m.rows[i].Context = item, privateContext
 	return true, nil
 }
 
@@ -110,17 +109,6 @@ func (m *memory) SetPosition(_ context.Context, id string, position int64) error
 func (m *memory) SaveState(_ context.Context, state *State) error {
 	m.state = *state
 	return nil
-}
-
-func (m *memory) RetainFiles(_ context.Context, files []contract.FileRef) ([]contract.FileRef, error) {
-	out := slices.Clone(files)
-	for i := range out {
-		if m.missing[out[i].ID] {
-			return nil, errors.New("file not found")
-		}
-		out[i].MimeType, out[i].Size = "text/plain", 1
-	}
-	return out, nil
 }
 
 func (m *memory) Emit(_ context.Context, typ string, payload any) error {
@@ -152,11 +140,11 @@ func (m *memory) Interrupt(_ context.Context, turnID, target string) error {
 
 func userItem(t *testing.T, text string) json.RawMessage {
 	t.Helper()
-	item, err := DecodeUserItem(`{"text":` + fmt.Sprintf("%q", text) + `}`)
+	item, err := DecodeUserInput(`{"text":` + fmt.Sprintf("%q", text) + `}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := EncodeItem(&item)
+	raw, err := EncodeInput(&item)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +153,7 @@ func userItem(t *testing.T, text string) json.RawMessage {
 
 func systemItem(t *testing.T, text string) json.RawMessage {
 	t.Helper()
-	raw, err := SystemItem(&contract.SendInput{Text: text, Kind: contract.MessageKindDelegation})
+	raw, err := SystemInput(&contract.SendInput{Text: text, Kind: contract.MessageKindDelegation})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,14 +172,14 @@ func submit(t *testing.T, m *memory, in *Submit) contract.SubmitResult {
 func TestSubmitDispatchesOnlyItemOfIdleQueue(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
-	first := submit(t, m, &Submit{Item: userItem(t, "one"), CheckArchived: true})
+	first := submit(t, m, &Submit{Input: userItem(t, "one"), CheckArchived: true})
 	if first.Turn == nil || first.Submission.Status != contract.SubmissionAttached {
 		t.Fatalf("first submit = %+v", first)
 	}
 	if got := m.types(); !slices.Equal(got, []string{"submission.updated", "queue.updated", "submission.updated", "queue.updated"}) {
 		t.Fatalf("events = %v", got)
 	}
-	second := submit(t, m, &Submit{Item: userItem(t, "two")})
+	second := submit(t, m, &Submit{Input: userItem(t, "two")})
 	if second.Turn != nil || second.Submission.Status != contract.SubmissionQueued || len(second.Queue.SubmissionIDs) != 1 {
 		t.Fatalf("second submit while running = %+v", second)
 	}
@@ -205,16 +193,16 @@ func TestSubmitReceiptPrecedesArchive(t *testing.T) {
 	m := newMemory()
 	m.running = "t0"
 	item := userItem(t, "one")
-	first := submit(t, m, &Submit{Item: item, RequestID: "r1", CheckArchived: true})
+	first := submit(t, m, &Submit{Input: item, RequestID: "r1", CheckArchived: true})
 	m.archived = true
-	again := submit(t, m, &Submit{Item: item, RequestID: "r1", CheckArchived: true})
+	again := submit(t, m, &Submit{Input: item, RequestID: "r1", CheckArchived: true})
 	if again.Submission.ID != first.Submission.ID || len(m.rows) != 1 {
 		t.Fatalf("retry = %+v", again)
 	}
-	if _, err := m.queue().Submit(t.Context(), &Submit{Item: userItem(t, "other"), RequestID: "r1", CheckArchived: true}); !errors.Is(err, errs.ErrInvalidArgument) {
+	if _, err := m.queue().Submit(t.Context(), &Submit{Input: userItem(t, "other"), RequestID: "r1", CheckArchived: true}); !errors.Is(err, errs.ErrInvalidArgument) {
 		t.Fatalf("different content error = %v", err)
 	}
-	if _, err := m.queue().Submit(t.Context(), &Submit{Item: item, RequestID: "r2", CheckArchived: true}); !errors.Is(err, contract.ErrArchived) {
+	if _, err := m.queue().Submit(t.Context(), &Submit{Input: item, RequestID: "r2", CheckArchived: true}); !errors.Is(err, contract.ErrArchived) {
 		t.Fatalf("archived error = %v", err)
 	}
 	if m.rows[0].Fingerprint != session.Fingerprint(item) {
@@ -227,27 +215,22 @@ func TestSubmitAdmission(t *testing.T) {
 	m := newMemory()
 	m.running = "t0"
 	for i := range contract.MaxQueued {
-		submit(t, m, &Submit{Item: userItem(t, strconv.Itoa(i))})
+		submit(t, m, &Submit{Input: userItem(t, strconv.Itoa(i))})
 	}
-	if _, err := m.queue().Submit(t.Context(), &Submit{Item: userItem(t, "full")}); !errors.Is(err, contract.ErrQueueFull) {
+	if _, err := m.queue().Submit(t.Context(), &Submit{Input: userItem(t, "full")}); !errors.Is(err, contract.ErrQueueFull) {
 		t.Fatalf("full error = %v", err)
 	}
-	hidden := submit(t, m, &Submit{Item: systemItem(t, "wake")})
+	hidden := submit(t, m, &Submit{Input: systemItem(t, "wake")})
 	if hidden.Queue.HiddenCount != 1 || !m.rows[len(m.rows)-1].System {
 		t.Fatalf("system submission = %+v", hidden.Queue)
 	}
-	if _, err := m.queue().Submit(t.Context(), &Submit{Item: userItem(t, "resume"), Resumes: []string{"i1"}}); !errors.Is(err, contract.ErrBusy) {
+	if _, err := m.queue().Submit(t.Context(), &Submit{Input: userItem(t, "resume"), Resumes: []string{"i1"}}); !errors.Is(err, contract.ErrBusy) {
 		t.Fatalf("resume while running error = %v", err)
 	}
 	m.running = ""
 	m.state.PriorityTarget = "x"
-	if _, err := m.queue().Submit(t.Context(), &Submit{Item: userItem(t, "resume"), Resumes: []string{"i1"}}); !errors.Is(err, contract.ErrQueueTransition) {
+	if _, err := m.queue().Submit(t.Context(), &Submit{Input: userItem(t, "resume"), Resumes: []string{"i1"}}); !errors.Is(err, contract.ErrQueueTransition) {
 		t.Fatalf("resume during send-now error = %v", err)
-	}
-	files := newMemory()
-	files.missing["gone"] = true
-	if _, err := files.queue().Submit(t.Context(), &Submit{Item: json.RawMessage(`{"files":[{"file_id":"gone"}],"paths":[]}`)}); !errors.Is(err, contract.ErrInvalidItem) {
-		t.Fatalf("missing file error = %v", err)
 	}
 }
 
@@ -257,7 +240,7 @@ func TestResumeDispatchesWhilePausedAndHeld(t *testing.T) {
 	m.state.Paused = true
 	m.hold = true
 	m.slots = false
-	out := submit(t, m, &Submit{Item: userItem(t, "answer"), Resumes: []string{"i1", "i2"}})
+	out := submit(t, m, &Submit{Input: userItem(t, "answer"), Resumes: []string{"i1", "i2"}})
 	if out.Turn == nil || m.opened[0] != contract.TriggerResume || !slices.Equal(m.resumed[0], []string{"i1", "i2"}) {
 		t.Fatalf("resume = %+v, opened %v", out, m.opened)
 	}
@@ -266,12 +249,12 @@ func TestResumeDispatchesWhilePausedAndHeld(t *testing.T) {
 func TestHoldReasonPausesWithoutDispatch(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
-	out := submit(t, m, &Submit{Item: systemItem(t, "wake"), HoldReason: contract.ErrDaemonRestarted})
+	out := submit(t, m, &Submit{Input: systemItem(t, "wake"), HoldReason: contract.ErrDaemonRestarted})
 	if out.Turn != nil || !out.Queue.Paused || out.Queue.Reason.Code != contract.ErrDaemonRestarted.Code() {
 		t.Fatalf("held submit = %+v", out)
 	}
 	deferred := newMemory()
-	if out := submit(t, deferred, &Submit{Item: userItem(t, "later"), Deferred: true}); out.Turn != nil {
+	if out := submit(t, deferred, &Submit{Input: userItem(t, "later"), Deferred: true}); out.Turn != nil {
 		t.Fatal("a deferred submission must not dispatch")
 	}
 }
@@ -280,7 +263,7 @@ func TestCapacityAndHeldPreparationKeepQueued(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.slots = false
-	if out := submit(t, m, &Submit{Item: userItem(t, "one")}); out.Turn != nil || out.Submission.Status != contract.SubmissionQueued {
+	if out := submit(t, m, &Submit{Input: userItem(t, "one")}); out.Turn != nil || out.Submission.Status != contract.SubmissionQueued {
 		t.Fatalf("no slot = %+v", out)
 	}
 	m.slots = true
@@ -298,7 +281,7 @@ func TestAfterTurn(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	submit(t, m, &Submit{Item: userItem(t, "next")})
+	submit(t, m, &Submit{Input: userItem(t, "next")})
 	m.running = ""
 	if err := m.queue().AfterTurn(t.Context(), "t0", contract.TurnFailed); err != nil {
 		t.Fatal(err)
@@ -320,8 +303,8 @@ func TestUpdateQueueActions(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
-	b := submit(t, m, &Submit{Item: userItem(t, "b")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
+	b := submit(t, m, &Submit{Input: userItem(t, "b")}).Submission.ID
 	rev := m.state.Revision
 	q := m.queue()
 	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueuePause, Revision: rev - 1}); !errors.Is(err, contract.ErrQueueRevisionMismatch) {
@@ -340,13 +323,13 @@ func TestUpdateQueueActions(t *testing.T) {
 	if !slices.Equal(c.Queue.SubmissionIDs, []string{b, a}) {
 		t.Fatalf("order = %v", c.Queue.SubmissionIDs)
 	}
-	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueReplace, Revision: m.state.Revision, SubmissionID: a, Item: `{"text":"A2"}`}); err != nil {
+	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueReplace, Revision: m.state.Revision, SubmissionID: a, Input: `{"text":"A2"}`}); err != nil {
 		t.Fatal(err)
 	}
-	if m.rows[m.find(a)].Item != `{"text":"A2","files":[],"paths":[]}` {
-		t.Fatalf("replaced item = %s", m.rows[m.find(a)].Item)
+	if m.rows[m.find(a)].Input != `{"text":"A2","attachments":[]}` {
+		t.Fatalf("replaced item = %s", m.rows[m.find(a)].Input)
 	}
-	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueReplace, Revision: m.state.Revision, SubmissionID: a, Item: `{"text":"x","kind":"delegation"}`}); !errors.Is(err, contract.ErrInvalidItem) {
+	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueReplace, Revision: m.state.Revision, SubmissionID: a, Input: `{"text":"x","kind":"delegation"}`}); !errors.Is(err, contract.ErrInvalidItem) {
 		t.Fatalf("replace with system error = %v", err)
 	}
 	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueRemove, Revision: m.state.Revision, SubmissionID: a}); err != nil {
@@ -371,10 +354,10 @@ func TestArchivedQueueRefusesReplaceAndSendNow(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
 	m.archived = true
 	for _, typ := range []string{contract.QueueReplace, contract.QueueSendNow} {
-		err := m.queue().Update(t.Context(), &contract.QueueAction{Type: typ, Revision: m.state.Revision, SubmissionID: a, Item: `{"text":"b"}`})
+		err := m.queue().Update(t.Context(), &contract.QueueAction{Type: typ, Revision: m.state.Revision, SubmissionID: a, Input: `{"text":"b"}`})
 		if !errors.Is(err, contract.ErrArchived) {
 			t.Errorf("%s error = %v", typ, err)
 		}
@@ -388,7 +371,7 @@ func TestRemovingLastItemClearsReasonedPause(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
 	q := m.queue()
 	if err := q.Hold(t.Context(), contract.ErrQueuePaused); err != nil {
 		t.Fatal(err)
@@ -400,7 +383,7 @@ func TestRemovingLastItemClearsReasonedPause(t *testing.T) {
 		t.Fatalf("state = %+v", m.state)
 	}
 	// A pause without a reason (user pause) survives removing the last item.
-	b := submit(t, m, &Submit{Item: userItem(t, "b")}).Submission.ID
+	b := submit(t, m, &Submit{Input: userItem(t, "b")}).Submission.ID
 	q = m.queue()
 	must(t, q.Hold(t.Context(), nil))
 	must(t, q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueRemove, Revision: m.state.Revision, SubmissionID: b}))
@@ -413,8 +396,8 @@ func TestSendNowReservesAndDispatchesAfterInterrupt(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
-	b := submit(t, m, &Submit{Item: userItem(t, "b")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
+	b := submit(t, m, &Submit{Input: userItem(t, "b")}).Submission.ID
 	q := m.queue()
 	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueSendNow, Revision: m.state.Revision, SubmissionID: b, ExpectedTurnID: "t9"}); !errors.Is(err, contract.ErrNoRunningTurn) {
 		t.Fatalf("wrong turn error = %v", err)
@@ -454,7 +437,7 @@ func TestSendNowWhilePausedKeepsPause(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
 	q := m.queue()
 	must(t, q.Hold(t.Context(), nil))
 	if err := q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueSendNow, Revision: m.state.Revision, SubmissionID: a, ExpectedTurnID: "t0"}); err != nil {
@@ -474,7 +457,7 @@ func TestSendNowFailuresReleaseReservation(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
 	q := m.queue()
 	must(t, q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueSendNow, Revision: m.state.Revision, SubmissionID: a, ExpectedTurnID: "t0"}))
 	if err := q.AcknowledgePriority(t.Context(), "stale", "t0", nil); err != nil || m.state.PriorityTarget != a {
@@ -492,8 +475,8 @@ func TestSendNowIdleAndDeferredForCapacity(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
-	b := submit(t, m, &Submit{Item: userItem(t, "b")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
+	b := submit(t, m, &Submit{Input: userItem(t, "b")}).Submission.ID
 	m.running = ""
 	q := m.queue()
 	must(t, q.Hold(t.Context(), nil))
@@ -515,7 +498,7 @@ func TestHeldPriorityReleasesReservation(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	a := submit(t, m, &Submit{Item: userItem(t, "a")}).Submission.ID
+	a := submit(t, m, &Submit{Input: userItem(t, "a")}).Submission.ID
 	q := m.queue()
 	must(t, q.Update(t.Context(), &contract.QueueAction{Type: contract.QueueSendNow, Revision: m.state.Revision, SubmissionID: a, ExpectedTurnID: "t0"}))
 	must(t, q.AcknowledgePriority(t.Context(), a, "t0", nil))
@@ -548,7 +531,7 @@ func TestRecover(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	submit(t, m, &Submit{Item: userItem(t, "a")})
+	submit(t, m, &Submit{Input: userItem(t, "a")})
 	m.state.PriorityTarget, m.state.PriorityTurn = "x", "t0"
 	m.running = ""
 	if err := m.queue().Recover(t.Context()); err != nil {
@@ -564,7 +547,7 @@ func TestRecover(t *testing.T) {
 	cb := newMemory()
 	cb.state = State{PriorityTarget: "x", Paused: true, PriorityResume: true}
 	cb.running = "t0"
-	submit(t, cb, &Submit{Item: userItem(t, "a")})
+	submit(t, cb, &Submit{Input: userItem(t, "a")})
 	if err := cb.queue().RecoverCallback(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -577,7 +560,7 @@ func TestResume(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.state = State{Paused: true, Reason: &contract.Reason{Code: contract.ErrDaemonRestarted.Code()}}
-	submit(t, m, &Submit{Item: systemItem(t, "continue")})
+	submit(t, m, &Submit{Input: systemItem(t, "continue")})
 	if err := m.queue().Resume(t.Context()); err != nil || m.state.Paused || m.turns != 1 {
 		t.Fatalf("resume = %v, %+v, turns %d", err, m.state, m.turns)
 	}
@@ -587,12 +570,12 @@ func TestSystemSubmissions(t *testing.T) {
 	t.Parallel()
 	m := newMemory()
 	m.running = "t0"
-	user := submit(t, m, &Submit{Item: userItem(t, "u")}).Submission.ID
-	wake := submit(t, m, &Submit{Item: systemItem(t, "wake"), Context: "secret"}).Submission.ID
+	user := submit(t, m, &Submit{Input: userItem(t, "u")}).Submission.ID
+	wake := submit(t, m, &Submit{Input: systemItem(t, "wake"), Context: "secret"}).Submission.ID
 	q := m.queue()
 	for _, action := range []contract.QueueAction{
 		{Type: contract.QueueRemove, SubmissionID: wake},
-		{Type: contract.QueueReplace, SubmissionID: wake, Item: `{"text":"x"}`},
+		{Type: contract.QueueReplace, SubmissionID: wake, Input: `{"text":"x"}`},
 		{Type: contract.QueueSendNow, SubmissionID: wake, ExpectedTurnID: "t0"},
 	} {
 		action.Revision = m.state.Revision

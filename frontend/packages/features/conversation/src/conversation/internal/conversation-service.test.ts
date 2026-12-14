@@ -33,7 +33,7 @@ describe('ConversationService', () => {
         settings: {
           model: 'claude-sonnet-4',
           reasoningEffort: 'medium',
-          serviceTier: 'standard',
+          speed: 'standard',
           permissionMode: 'default',
         },
         turns: [],
@@ -62,7 +62,7 @@ describe('ConversationService', () => {
         submission: {
           submissionId: 's1',
           status: 'attached',
-          item: { text: 'Hi', files: [], paths: [] },
+          input: { text: 'Hi', attachments: [] },
           createdAt: '',
         },
         queue: { revision: 1, paused: false, submissionIds: [] },
@@ -92,7 +92,7 @@ describe('ConversationService', () => {
             { id: 'medium', description: 'Medium' },
           ],
           defaultReasoningEffort: 'medium',
-          serviceTiers: [{ id: 'standard', name: 'Standard', description: '' }],
+          speeds: [{ id: 'standard', name: 'Standard', description: '' }],
         },
       ]),
     } as unknown as IProviderDataService;
@@ -155,7 +155,7 @@ describe('ConversationService', () => {
     expect(created?.conversationId).toBe('c-new');
     expect(conversationData.createConversation).toHaveBeenCalledWith(
       expect.objectContaining({
-        item: { text: 'Hello BatonAI', files: [], paths: [] },
+        input: { text: 'Hello BatonAI', attachments: [] },
       }),
     );
     expect(conversationData.submit).not.toHaveBeenCalled();

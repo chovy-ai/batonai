@@ -1,19 +1,19 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   type Answer,
+  type Attachment,
   type ConversationReference,
-  type FileRef,
   IFileDataService,
-  type PathRef,
+  IResourceDataService,
   type QueueAction,
-  type SubmitItem,
+  type SubmitInput,
   type TurnNavigationEntry,
   type TurnNavigationQuery,
   type WorkspaceEntry,
 } from '@batonai/data-service';
 import type { IDaemonSubscription } from '@batonai/infra';
 import { type AssistantCitation, formatCitationsForPrompt } from '@batonai/ui/components';
-import { runInAction } from 'mobx';
+import { observable, runInAction } from 'mobx';
 import type {
   ISessionBaseService,
   ISessionModel,
@@ -42,11 +42,20 @@ interface SessionRecord {
 const OLDER_TURN_PAGE_SIZE = 20;
 
 export class SessionBaseService extends Disposable implements ISessionBaseService {
-  static readonly deps = [IFileDataService] as const;
+  static readonly deps = [IFileDataService, IResourceDataService] as const;
   declare readonly _serviceBrand: undefined;
   private readonly sessions = new Map<string, SessionRecord>();
+  /** Signed attachment URLs; written only after a signing request returns. */
+  private readonly attachmentUrls = observable.map<string, string>();
+  /** Attachments asked for once; a failed signing is not retried until the app restarts. */
+  private readonly requested = new Set<string>();
+  private readonly unsigned = new Set<string>();
+  private signing = false;
 
-  constructor(private readonly fileData: IFileDataService) {
+  constructor(
+    private readonly fileData: IFileDataService,
+    private readonly resourceData: IResourceDataService,
+  ) {
     super();
   }
 
@@ -227,7 +236,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     });
   }
 
-  async addFile(key: string, file: File): Promise<FileRef | undefined> {
+  async addFile(key: string, file: File): Promise<Attachment | undefined> {
     const record = this.sessions.get(key);
     if (!record) {
       return undefined;
@@ -252,7 +261,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     return this.executePendingUpload(record, pendingId, file);
   }
 
-  async retryUpload(key: string, pendingId: string): Promise<FileRef | undefined> {
+  async retryUpload(key: string, pendingId: string): Promise<Attachment | undefined> {
     const record = this.sessions.get(key);
     const file = record?.pendingFiles.get(pendingId);
     if (!record || !file) {
@@ -289,77 +298,52 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     });
   }
 
-  async addPastedText(key: string, text: string): Promise<FileRef | undefined> {
+  async addPastedText(key: string, text: string): Promise<Attachment | undefined> {
     const record = this.sessions.get(key);
     if (!record) {
       return undefined;
     }
     const blob = new Blob([text], { type: 'text/plain' });
-    const uploaded = await this.fileData.upload(blob, {
+    const uploaded = await this.resourceData.upload(blob, {
       name: `pasted-${Date.now()}.txt`,
       mimeType: 'text/plain',
     });
     runInAction(() => {
-      if (!record.model.attachments.some((item) => item.fileId === uploaded.fileId)) {
+      if (!record.model.attachments.some((item) => item.resourceId === uploaded.resourceId)) {
         record.model.attachments.push(uploaded);
       }
-      if (!record.model.pastedFileIds.includes(uploaded.fileId)) {
-        record.model.pastedFileIds.push(uploaded.fileId);
+      if (!record.model.pastedResourceIds.includes(uploaded.resourceId)) {
+        record.model.pastedResourceIds.push(uploaded.resourceId);
       }
-      record.model.pastedTextByFileId = {
-        ...record.model.pastedTextByFileId,
-        [uploaded.fileId]: text,
+      record.model.pastedTextByResourceId = {
+        ...record.model.pastedTextByResourceId,
+        [uploaded.resourceId]: text,
       };
     });
     this.persistDraft(record);
     return uploaded;
   }
 
-  removeAttachment(key: string, fileId: string): void {
+  removeAttachment(key: string, id: string): void {
     const record = this.sessions.get(key);
     if (!record) {
       return;
     }
-    if (
-      record.pendingFiles.has(fileId) ||
-      record.model.pendingUploads.some((u) => u.id === fileId)
-    ) {
-      this.dismissUpload(key, fileId);
+    if (record.pendingFiles.has(id) || record.model.pendingUploads.some((u) => u.id === id)) {
+      this.dismissUpload(key, id);
       return;
     }
     runInAction(() => {
-      record.model.attachments = record.model.attachments.filter((item) => item.fileId !== fileId);
-      record.model.references = record.model.references.filter((item) => item.id !== fileId);
-      record.model.pastedFileIds = record.model.pastedFileIds.filter((id) => id !== fileId);
-      if (fileId in record.model.pastedTextByFileId) {
-        const next = { ...record.model.pastedTextByFileId };
-        delete next[fileId];
-        record.model.pastedTextByFileId = next;
+      record.model.attachments = record.model.attachments.filter((item) => item.resourceId !== id);
+      record.model.references = record.model.references.filter((item) => item.id !== id);
+      record.model.pastedResourceIds = record.model.pastedResourceIds.filter(
+        (value) => value !== id,
+      );
+      if (id in record.model.pastedTextByResourceId) {
+        const next = { ...record.model.pastedTextByResourceId };
+        delete next[id];
+        record.model.pastedTextByResourceId = next;
       }
-    });
-    this.persistDraft(record);
-  }
-
-  addPath(key: string, pathRef: PathRef): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      if (!record.model.paths.some((item) => item.path === pathRef.path)) {
-        record.model.paths.push(pathRef);
-      }
-    });
-    this.persistDraft(record);
-  }
-
-  removePath(key: string, path: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.paths = record.model.paths.filter((item) => item.path !== path);
     });
     this.persistDraft(record);
   }
@@ -423,29 +407,23 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     });
   }
 
-  syncMentionPaths(key: string, activePaths: readonly string[]): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    const activeSet = new Set(activePaths);
-    const nextPaths = record.model.paths.filter(
-      (item) => activeSet.has(item.path) || !record.model.draftText.includes(`@${item.path}`),
-    );
-    if (nextPaths.length === record.model.paths.length) {
-      return;
-    }
-    runInAction(() => {
-      record.model.paths = nextPaths;
-    });
-    this.persistDraft(record);
-  }
-
   fileUrl(fileId: string): string {
     return this.fileData.fileUrl(fileId);
   }
 
-  async send(key: string, overrides?: Partial<SubmitItem>): Promise<void> {
+  attachmentUrl(resourceId: string): string | undefined {
+    const url = this.attachmentUrls.get(resourceId);
+    if (url === undefined && !this.requested.has(resourceId)) {
+      this.requested.add(resourceId);
+      this.unsigned.add(resourceId);
+      queueMicrotask(() => {
+        void this.signAttachments();
+      });
+    }
+    return url;
+  }
+
+  async send(key: string, overrides?: Partial<SubmitInput>): Promise<void> {
     const record = this.sessions.get(key);
     if (!record?.model.canSend || record.model.isSending) {
       return;
@@ -462,10 +440,9 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
           : record.model.quote
             ? `> ${record.model.quote}\n\n${rawDraftText}`
             : rawDraftText;
-      const item: SubmitItem = {
+      const item: SubmitInput = {
         text: formattedText,
-        files: [...record.model.attachments],
-        paths: [...record.model.paths],
+        attachments: [...record.model.attachments],
         ...(record.model.references.length > 0 ? { references: [...record.model.references] } : {}),
         ...overrides,
       };
@@ -473,7 +450,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       if (record.model.editingSubmissionId) {
         const submissionId = record.model.editingSubmissionId;
         const nextQueue = await record.source.updateQueue(
-          { type: 'replace', submissionId, item },
+          { type: 'replace', submissionId, input: item },
           record.model.queue.revision,
         );
         runInAction(() => {
@@ -536,8 +513,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
             : rawDraftText;
       const result = await record.source.steer({
         text,
-        files: [...record.model.attachments],
-        paths: [...record.model.paths],
+        attachments: [...record.model.attachments],
       });
       runInAction(() => {
         if (citationsSnapshot.length > 0) {
@@ -608,10 +584,9 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       }
       record.model.editingSubmissionId = submissionId;
       restoreModelDraft(record.model, {
-        text: target.item.text,
-        files: target.item.files,
-        paths: target.item.paths,
-        pastedFileIds: [],
+        text: target.input.text,
+        attachments: target.input.attachments,
+        pastedResourceIds: [],
       });
     });
   }
@@ -722,9 +697,9 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     record: SessionRecord,
     pendingId: string,
     file: File,
-  ): Promise<FileRef | undefined> {
+  ): Promise<Attachment | undefined> {
     try {
-      const uploaded = await this.fileData.upload(file, {
+      const uploaded = await this.resourceData.upload(file, {
         name: file.name,
         mimeType: file.type || 'application/octet-stream',
         onProgress: (fraction) => {
@@ -739,7 +714,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       });
       this.dismissUpload(record.model.key, pendingId);
       runInAction(() => {
-        if (!record.model.attachments.some((item) => item.fileId === uploaded.fileId)) {
+        if (!record.model.attachments.some((item) => item.resourceId === uploaded.resourceId)) {
           record.model.attachments.push(uploaded);
         }
       });
@@ -755,6 +730,31 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
         }
       });
       return undefined;
+    }
+  }
+
+  /** Signs every attachment read since the last batch; a failure leaves them unsigned. */
+  private async signAttachments(): Promise<void> {
+    if (this.signing || this.unsigned.size === 0 || !this.resourceData.available) {
+      return;
+    }
+    this.signing = true;
+    const ids = [...this.unsigned];
+    this.unsigned.clear();
+    try {
+      const urls = await this.resourceData.accessUrls(ids);
+      runInAction(() => {
+        for (const [id, url] of urls) {
+          this.attachmentUrls.set(id, url);
+        }
+      });
+    } catch {
+      // The attachments show without previews; signing again would repeat the same failure.
+    } finally {
+      this.signing = false;
+      if (this.unsigned.size > 0) {
+        void this.signAttachments();
+      }
     }
   }
 

@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderUi } from '../../test-support/render-ui';
 import { ComposerQueuePanel } from '../composer/composer-queue-panel';
-import { resolveEffortGlyph, resolveServiceTierSpeed } from './effort-glyph-helpers';
+import { resolveEffortGlyph, resolveSpeedLevel } from './effort-glyph-helpers';
 import { ModelPicker } from './model-picker';
 import { PermissionModePicker } from './permission-mode-picker';
 import { SessionSettingsBar } from './session-settings-bar';
 
 describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel', () => {
-  it('resolves effort glyph bars, formatted labels, and service tier speed correctly', () => {
+  it('resolves effort glyph bars, formatted labels, and speed speed correctly', () => {
     const options = [
       { id: 'low', label: 'low' },
       { id: 'medium', label: 'medium' },
@@ -26,9 +26,9 @@ describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel
       special: 'Max',
       label: 'Max',
     });
-    expect(resolveServiceTierSpeed('fast')).toEqual({ fast: true, ultra: false });
-    expect(resolveServiceTierSpeed('ultrafast')).toEqual({ fast: true, ultra: true });
-    expect(resolveServiceTierSpeed('standard')).toEqual({ fast: false, ultra: false });
+    expect(resolveSpeedLevel('fast')).toEqual({ fast: true, ultra: false });
+    expect(resolveSpeedLevel('ultrafast')).toEqual({ fast: true, ultra: true });
+    expect(resolveSpeedLevel('standard')).toEqual({ fast: false, ultra: false });
   });
 
   it('renders model trigger with EffortGlyph and FastBolt, settings controls, and queue panel folding', async () => {
@@ -62,8 +62,8 @@ describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel
             { id: 'medium', label: 'Medium', isDefault: true },
             { id: 'high', label: 'High', description: 'Deeper reasoning' },
           ]}
-          serviceTier="fast"
-          serviceTierOptions={[
+          speed="fast"
+          speedOptions={[
             { id: 'standard', label: 'Standard' },
             { id: 'fast', label: 'Fast', description: 'Priority throughput' },
           ]}
@@ -72,13 +72,13 @@ describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel
             noModels: 'No models',
             selectModel: 'Select model',
             reasoningEffort: 'Effort',
-            serviceTier: 'Speed',
+            speed: 'Speed',
           }}
           onSelectProvider={vi.fn()}
           onSelectModel={vi.fn()}
           onToggleFavorite={vi.fn()}
           onChangeReasoningEffort={vi.fn()}
-          onChangeServiceTier={vi.fn()}
+          onChangeSpeed={vi.fn()}
         />
         <PermissionModePicker
           value="auto"
@@ -96,19 +96,19 @@ describe('ModelPicker, EffortGlyph, PermissionModePicker, and ComposerQueuePanel
             { id: 'low', label: 'Low' },
             { id: 'medium', label: 'Medium' },
           ]}
-          serviceTier="standard"
-          serviceTierOptions={[{ id: 'standard', label: 'Standard' }]}
+          speed="standard"
+          speedOptions={[{ id: 'standard', label: 'Standard' }]}
           permissionMode="default"
           labels={{
             reasoningEffort: 'Reasoning effort',
-            serviceTier: 'Service tier',
+            speed: 'Speed',
             permissionMode: 'Permission mode',
             permissionDefault: 'Ask',
             permissionAuto: 'Auto',
             permissionFullAccess: 'Full access',
           }}
           onChangeReasoningEffort={vi.fn()}
-          onChangeServiceTier={vi.fn()}
+          onChangeSpeed={vi.fn()}
           onChangePermissionMode={vi.fn()}
         />
         <ComposerQueuePanel

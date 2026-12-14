@@ -147,7 +147,7 @@ func (s *ConversationService) CreateConversation(ctx context.Context, req *conne
 		Provider:  contract.Provider(msg.GetProvider()),
 		Settings:  settingsPatch(msg.GetSettings()),
 		RequestID: msg.GetClientRequestId(),
-		First:     msg.Item,
+		First:     msg.Input,
 	})
 	return reply.Of(ctx, &v1.CreateConversationResponse{Data: createResult(&result)}, err), nil
 }
@@ -204,7 +204,7 @@ func (s *ConversationService) DeleteConversation(ctx context.Context, req *conne
 func (s *ConversationService) Submit(ctx context.Context, req *connect.Request[v1.SubmitRequest]) (*connect.Response[v1.SubmitResponse], error) {
 	msg := req.Msg
 	result, err := s.engine.Submit(ctx, msg.GetConversationId(), contract.SubmitInput{
-		Item: msg.GetItem(), RequestID: msg.GetClientRequestId(),
+		Input: msg.GetInput(), RequestID: msg.GetClientRequestId(),
 	})
 	return reply.Of(ctx, &v1.SubmitResponse{Data: submitResult(&result)}, err), nil
 }
@@ -212,7 +212,7 @@ func (s *ConversationService) Submit(ctx context.Context, req *connect.Request[v
 // Steer appends a steered message to the running turn.
 func (s *ConversationService) Steer(ctx context.Context, req *connect.Request[v1.SteerRequest]) (*connect.Response[v1.SteerResponse], error) {
 	msg := req.Msg
-	result, err := s.engine.Steer(ctx, msg.GetConversationId(), msg.GetItem())
+	result, err := s.engine.Steer(ctx, msg.GetConversationId(), msg.GetInput())
 	return reply.Of(ctx, &v1.SteerResponse{Data: &v1.SteerData{Message: message(&result)}}, err), nil
 }
 
@@ -241,7 +241,7 @@ func (s *ConversationService) UpdateQueue(ctx context.Context, req *connect.Requ
 	msg := req.Msg
 	result, err := s.engine.UpdateQueue(ctx, msg.GetConversationId(), &contract.QueueAction{
 		Type: msg.GetAction(), SubmissionID: msg.GetSubmissionId(), Revision: msg.GetRevision(), SubmissionIDs: msg.GetSubmissionIds(),
-		ExpectedTurnID: msg.GetExpectedTurnId(), Item: msg.GetItem(),
+		ExpectedTurnID: msg.GetExpectedTurnId(), Input: msg.GetInput(),
 	})
 	return reply.Of(ctx, &v1.UpdateQueueResponse{Data: &v1.UpdateQueueData{Queue: queueProto(result)}}, err), nil
 }

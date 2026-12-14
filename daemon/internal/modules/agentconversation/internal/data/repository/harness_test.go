@@ -380,10 +380,37 @@ func (fakeCredentials) Seal(string, []byte) ([]byte, error) { return nil, errors
 
 func (fakeCredentials) Open(string, []byte) ([]byte, error) { return nil, errors.ErrUnsupported }
 
-func (f *fakeFiles) add(id, name string) {
+// fakeAttachments resolves each attachment to /attachments/<resource_id>, records the resource ids
+// it fetched, and fails while err is set.
+type fakeAttachments struct {
+	mu      sync.Mutex
+	fetched []string
+	err     error
+}
+
+var _ conversation.Attachments = (*fakeAttachments)(nil)
+
+func (f *fakeAttachments) Fetch(_ context.Context, attachments []contract.Attachment) ([]contract.ProviderAttachment, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.files[id] = filestore.File{ID: id, Path: "/files/" + id, Name: name, MimeType: "text/plain", Size: 3}
+	if len(attachments) == 0 {
+		return nil, nil
+	}
+	if f.err != nil {
+		return nil, fmt.Errorf("fetch attachments: %w: %w", contract.ErrAttachmentUnavailable, f.err)
+	}
+	out := make([]contract.ProviderAttachment, len(attachments))
+	for i, a := range attachments {
+		f.fetched = append(f.fetched, a.ResourceID)
+		out[i] = contract.ProviderAttachment{Path: "/attachments/" + a.ResourceID, MimeType: a.MimeType, Name: a.Name}
+	}
+	return out, nil
+}
+
+func (f *fakeAttachments) fail(err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.err = err
 }
 
 func (f *fakeFiles) isRetained(sessionID, id string) bool {
@@ -469,6 +496,7 @@ type harness struct {
 	clock   *clock.Manual
 	agents  *fakeAgents
 	files   *fakeFiles
+	attach  *fakeAttachments
 	jobs    *fakeJobs
 	hub     *fakeHub
 	runtime *runtime.Runtime
@@ -479,7 +507,7 @@ func newHarness(t *testing.T, maxRunning int) *harness {
 	t.Helper()
 	h := &harness{
 		t: t, store: openTestStore(t), clock: clock.NewManual(time.UnixMilli(1_700_000_000_000)),
-		agents: &fakeAgents{}, files: &fakeFiles{files: map[string]filestore.File{}, retained: map[string]bool{}},
+		agents: &fakeAgents{}, files: &fakeFiles{files: map[string]filestore.File{}, retained: map[string]bool{}}, attach: &fakeAttachments{},
 		jobs: &fakeJobs{}, hub: &fakeHub{},
 	}
 	logger := slog.New(slog.DiscardHandler)
@@ -487,7 +515,7 @@ func newHarness(t *testing.T, maxRunning int) *harness {
 	h.runtime = runtime.New(h.agents, fakeCredentials{}, nil, "")
 	h.engine = conversation.New(&conversation.Deps{
 		Tx: repo, Repo: repo, Clock: h.clock, IDs: idgen.UUIDv7{}, Runtime: h.runtime,
-		Publisher: runtime.NewPublisher(h.hub, logger), Files: runtime.NewFiles(h.files), Jobs: h.jobs,
+		Publisher: runtime.NewPublisher(h.hub, logger), Files: runtime.NewFiles(h.files), Attachments: h.attach, Jobs: h.jobs,
 		MaxRunningTurns: maxRunning, Logger: logger,
 		Providers: []contract.Provider{contract.ProviderScripted, contract.ProviderClaude, contract.ProviderCodex},
 		Workspace: func() (string, error) { return testWorkspace, nil },
@@ -526,11 +554,11 @@ func (h *harness) exec(query string, args ...any) {
 	}
 }
 
-func item(text string) string { return fmt.Sprintf(`{"text":%q,"files":[],"paths":[]}`, text) }
+func item(text string) string { return fmt.Sprintf(`{"text":%q,"attachments":[]}`, text) }
 
 func (h *harness) submit(id, text string) contract.SubmitResult {
 	h.t.Helper()
-	out, err := h.engine.Submit(h.t.Context(), id, contract.SubmitInput{Item: item(text)})
+	out, err := h.engine.Submit(h.t.Context(), id, contract.SubmitInput{Input: item(text)})
 	if err != nil {
 		h.t.Fatal(err)
 	}

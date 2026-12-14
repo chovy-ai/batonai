@@ -47,9 +47,9 @@ func modelView(in *contract.Model) *v1.ProviderModel {
 		e := in.ReasoningEfforts[i]
 		out.ReasoningEfforts = append(out.ReasoningEfforts, &v1.ReasoningEffort{Id: e.ID, Description: e.Description})
 	}
-	for i := range in.ServiceTiers {
-		t := in.ServiceTiers[i]
-		out.ServiceTiers = append(out.ServiceTiers, &v1.ServiceTier{Id: t.ID, Name: t.Name, Description: t.Description})
+	for i := range in.Speeds {
+		t := in.Speeds[i]
+		out.Speeds = append(out.Speeds, &v1.Speed{Id: t.ID, Name: t.Name, Description: t.Description})
 	}
 	return out
 }
@@ -117,14 +117,6 @@ func grantView(in *contract.GrantUse) *v1.DelegationGrantUse {
 
 func caller(in *v1.DelegationCaller) contract.Caller {
 	return contract.Caller{SessionID: in.GetSessionId(), Token: in.GetToken()}
-}
-
-func paths(in []*v1.PathRef) []contract.PathRef {
-	out := make([]contract.PathRef, 0, len(in))
-	for i := range in {
-		out = append(out, contract.PathRef{Path: in[i].GetPath(), Kind: in[i].GetKind()})
-	}
-	return out
 }
 
 func readView(in *contract.ReadResult) (*v1.ReadDelegationData, error) {

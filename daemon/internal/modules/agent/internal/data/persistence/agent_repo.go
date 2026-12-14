@@ -38,7 +38,7 @@ func (r *AgentRepo) CreateAgent(ctx context.Context, id string, cfg *contract.Co
 	row, err := r.queries(ctx).CreateAgent(ctx, CreateAgentParams{
 		ID: id, Name: params.Name, Description: params.Description, Avatar: params.Avatar,
 		Provider: params.Provider, Instructions: params.Instructions, Model: params.Model,
-		ReasoningEffort: params.ReasoningEffort, ServiceTier: params.ServiceTier,
+		ReasoningEffort: params.ReasoningEffort, Speed: params.Speed,
 		CustomEnv: params.CustomEnv, CustomArgs: params.CustomArgs, McpConfig: params.McpConfig,
 		CreatedAt: ts, UpdatedAt: ts,
 	})
@@ -214,7 +214,7 @@ func agentFromRow(row *Agent) (contract.Agent, error) {
 			Provider: contract.Provider(row.Provider.String), Instructions: row.Instructions,
 			Settings: contract.Settings{
 				Model: row.Model.String, ReasoningEffort: row.ReasoningEffort.String,
-				ServiceTier: row.ServiceTier.String,
+				Speed: row.Speed.String,
 			},
 		},
 	}
@@ -247,7 +247,7 @@ func encodeAgent(cfg *contract.Config, id string, now int64) (UpdateAgentParams,
 		ID: id, UpdatedAt: now, Name: cfg.Name, Description: cfg.Description, Avatar: stringValue(cfg.Avatar),
 		Provider: stringValue(string(cfg.Provider)), Instructions: cfg.Instructions,
 		Model: stringValue(cfg.Settings.Model), ReasoningEffort: stringValue(cfg.Settings.ReasoningEffort),
-		ServiceTier: stringValue(cfg.Settings.ServiceTier),
+		Speed: stringValue(cfg.Settings.Speed),
 	}
 	env := cfg.CustomEnv
 	if env == nil {

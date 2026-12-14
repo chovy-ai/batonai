@@ -31,7 +31,7 @@ export interface AgentDefinition {
   readonly instructions: string;
   readonly model?: string;
   readonly reasoningEffort?: string;
-  readonly serviceTier?: string;
+  readonly speed?: string;
   readonly customEnv: Readonly<Record<string, string>>;
   readonly customArgs: readonly string[];
   readonly mcpConfig?: AgentMcpConfig;
@@ -50,7 +50,7 @@ export interface AgentInput {
   readonly instructions?: string;
   readonly model?: string;
   readonly reasoningEffort?: string;
-  readonly serviceTier?: string;
+  readonly speed?: string;
   readonly customEnv?: Readonly<Record<string, string>>;
   readonly customArgs?: readonly string[];
   readonly mcpConfig?: AgentMcpConfig;

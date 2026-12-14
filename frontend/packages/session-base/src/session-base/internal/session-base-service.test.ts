@@ -1,4 +1,9 @@
-import type { ConversationEvent, IFileDataService, TurnContent } from '@batonai/data-service';
+import type {
+  ConversationEvent,
+  IFileDataService,
+  IResourceDataService,
+  TurnContent,
+} from '@batonai/data-service';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionSource } from '../contract/session-base.interface';
 import { SessionBaseService } from './session-base-service';
@@ -18,8 +23,7 @@ function makeTurn(turnId: string, index: number, text: string): TurnContent {
         role: 'user',
         submissionId: `s-${turnId}`,
         text,
-        files: [],
-        paths: [],
+        attachments: [],
         steered: false,
         createdAt: '2026-12-12T00:00:00Z',
       },
@@ -70,16 +74,24 @@ describe('SessionBaseService', () => {
 
     const fileData: IFileDataService = {
       _serviceBrand: undefined,
-      upload: vi.fn().mockResolvedValue({
-        fileId: 'file-1',
-        name: 'pasted.txt',
-        mimeType: 'text/plain',
-        size: 6000,
-      }),
+      upload: vi.fn(),
       importFile: vi.fn(),
       fileUrl: vi.fn((id) => `/files/${id}`),
       readFile: vi.fn(),
       readImage: vi.fn(),
+    };
+    const resourceData: IResourceDataService = {
+      _serviceBrand: undefined,
+      available: true,
+      upload: vi.fn().mockResolvedValue({
+        resourceId: 'res-1',
+        name: 'pasted.txt',
+        mimeType: 'text/plain',
+        size: 6000,
+      }),
+      accessUrls: vi.fn(
+        async (ids: readonly string[]) => new Map(ids.map((id) => [id, `https://cos/${id}`])),
+      ),
     };
 
     const source: SessionSource = {
@@ -91,7 +103,7 @@ describe('SessionBaseService', () => {
           {
             submissionId: 'sub-q1',
             status: 'queued',
-            item: { text: 'Queued item', files: [], paths: [] },
+            input: { text: 'Queued item', attachments: [] },
             createdAt: '2026-12-12T00:01:00Z',
           },
         ],
@@ -110,7 +122,7 @@ describe('SessionBaseService', () => {
         submission: {
           submissionId: 'sub-new',
           status: 'attached',
-          item: { text: 'Hello', files: [], paths: [] },
+          input: { text: 'Hello', attachments: [] },
           createdAt: '2026-12-12T00:02:00Z',
         },
         queue: { revision: 2, paused: false, submissionIds: ['sub-q1'] },
@@ -122,8 +134,7 @@ describe('SessionBaseService', () => {
           role: 'user',
           submissionId: 'sub-steer',
           text: 'Steer now',
-          files: [],
-          paths: [],
+          attachments: [],
           steered: true,
           createdAt: '2026-12-12T00:03:00Z',
         },
@@ -135,7 +146,7 @@ describe('SessionBaseService', () => {
         .mockResolvedValue({ revision: 3, paused: true, submissionIds: ['sub-q1'] }),
     };
 
-    const service = new SessionBaseService(fileData);
+    const service = new SessionBaseService(fileData, resourceData);
     await service.open('c1', source);
     const model = service.session('c1');
     expect(model?.timelineEntries.map((entry) => entry.kind)).toEqual([
@@ -210,7 +221,10 @@ describe('SessionBaseService', () => {
     // Paste collapse uploads text file
     await service.addPastedText('c1', 'x'.repeat(6000));
     expect(model?.attachments).toHaveLength(1);
-    expect(model?.pastedFileIds).toEqual(['file-1']);
+    expect(model?.pastedResourceIds).toEqual(['res-1']);
+    expect(service.attachmentUrl('res-1')).toBeUndefined();
+    await vi.waitFor(() => expect(service.attachmentUrl('res-1')).toBe('https://cos/res-1'));
+    expect(resourceData.accessUrls).toHaveBeenCalledTimes(1);
 
     // Side chat reference + send
     service.setDraftText('c1', 'Follow up');

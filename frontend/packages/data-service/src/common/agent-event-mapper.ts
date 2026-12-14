@@ -21,13 +21,12 @@ import {
   interactionStatus,
   messageKind,
   parseEventPayload,
-  pathKind,
   questionSchema,
   sessionItemSchema,
   turnStatus,
 } from './agent-event-schema';
+import { mapAttachment } from './attachment';
 import { decodeJson, parse, required, sequence } from './daemon-response';
-import { mapFile } from './file-ref';
 
 export function formatTimestamp(value: Timestamp | undefined): string {
   const timestamp = required(value);
@@ -38,7 +37,7 @@ export function formatTimestamp(value: Timestamp | undefined): string {
 }
 
 export function mapMessage(wire: WireMessage | undefined): Message {
-  const { messageId, turnId, submissionId, text, files, paths, steered, createdAt, kind } =
+  const { messageId, turnId, submissionId, text, attachments, steered, createdAt, kind } =
     required(wire);
   return {
     messageId,
@@ -46,9 +45,8 @@ export function mapMessage(wire: WireMessage | undefined): Message {
     role: 'user',
     submissionId,
     text,
-    files: files.map(mapFile),
+    attachments: attachments.map(mapAttachment),
     steered,
-    paths: paths.map(({ path, kind }) => ({ path, kind: parse(pathKind, kind) })),
     createdAt: formatTimestamp(createdAt),
     ...(kind && { kind: parse(messageKind, kind) }),
   };

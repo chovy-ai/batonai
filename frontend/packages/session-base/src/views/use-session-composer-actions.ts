@@ -26,8 +26,7 @@ function formatPastedAttachmentMeta(
 
 export interface SessionComposerSubmitPayload {
   readonly text: string;
-  readonly files: readonly { fileId: string; name: string; mimeType: string; size: number }[];
-  readonly paths: readonly { path: string; kind: 'file' | 'directory' }[];
+  readonly attachments: ISessionModel['attachments'];
 }
 
 export interface SessionComposerPreferences {
@@ -136,8 +135,7 @@ export function useSessionComposerActions(
     if (onSubmitOverride) {
       onSubmitOverride({
         text: current.draftText,
-        files: [...current.attachments],
-        paths: [...current.paths],
+        attachments: [...current.attachments],
       });
       return;
     }
@@ -176,33 +174,29 @@ export function useSessionComposerActions(
     sessionBase.startEditSubmission(sessionKey, latest.submissionId);
     return true;
   });
-  const handleMentionPathsChange = usePersistCallback((activePaths: readonly string[]) => {
-    sessionBase.syncMentionPaths(sessionKey, activePaths);
+  const handleRemoveAttachment = usePersistCallback((id: string) => {
+    sessionBase.removeAttachment(sessionKey, id);
   });
-  const handleRemoveAttachment = usePersistCallback(
-    (id: string, kind: ComposerAttachmentItem['kind']) => {
-      if (kind === 'path' || kind === 'directory') {
-        sessionBase.removePath(sessionKey, id);
-      } else {
-        sessionBase.removeAttachment(sessionKey, id);
-      }
-    },
-  );
+  // Read outside the memo so a URL signed later re-renders the composer with its preview.
+  const signedPreviews = (model?.attachments ?? [])
+    .map((file) =>
+      file.mimeType.startsWith('image/') ? (sessionBase.attachmentUrl(file.resourceId) ?? '') : '',
+    )
+    .join('\n');
 
   const attachmentItems = useMemo<readonly ComposerAttachmentItem[]>(() => {
     if (!model) {
       return [];
     }
-    const uploaded: ComposerAttachmentItem[] = model.attachments.map((file) => {
-      const isPasted = model.pastedFileIds.includes(file.fileId);
-      const pastedText = model.pastedTextByFileId[file.fileId];
+    const previews = signedPreviews.split('\n');
+    const uploaded: ComposerAttachmentItem[] = model.attachments.map((file, index) => {
+      const isPasted = model.pastedResourceIds.includes(file.resourceId);
+      const pastedText = model.pastedTextByResourceId[file.resourceId];
       return {
-        id: file.fileId,
+        id: file.resourceId,
         name: file.name,
         kind: isPasted ? 'pasted' : file.mimeType.startsWith('image/') ? 'image' : 'file',
-        previewUrl: file.mimeType.startsWith('image/')
-          ? sessionBase.fileUrl(file.fileId)
-          : undefined,
+        previewUrl: previews[index] || undefined,
         meta: isPasted ? formatPastedAttachmentMeta(pastedText, file.size) : undefined,
         sizeBytes: file.size,
         pastedText,
@@ -217,29 +211,20 @@ export function useSessionComposerActions(
       uploadProgress: item.error ? undefined : item.progress,
       uploadError: item.error,
     }));
-    const paths: ComposerAttachmentItem[] = model.paths
-      .filter((item) => !model.draftText.includes(`@${item.path}`))
-      .map((item) => ({
-        id: item.path,
-        name: item.path,
-        kind: item.kind === 'directory' ? 'directory' : 'path',
-      }));
     const references: ComposerAttachmentItem[] = model.references.map((item) => ({
       id: item.id,
       name: item.label,
       kind: 'file',
     }));
-    return [...uploaded, ...pending, ...paths, ...references];
+    return [...uploaded, ...pending, ...references];
   }, [
     model,
     model?.attachments,
-    model?.draftText,
-    model?.pastedFileIds,
-    model?.pastedTextByFileId,
-    model?.paths,
+    model?.pastedResourceIds,
+    model?.pastedTextByResourceId,
     model?.pendingUploads,
     model?.references,
-    sessionBase,
+    signedPreviews,
   ]);
 
   const handlePreviewAttachmentImage = usePersistCallback(
@@ -260,11 +245,6 @@ export function useSessionComposerActions(
     },
   );
 
-  const mentionPaths = useMemo(
-    () => (model ? model.paths.map((item) => ({ path: item.path, kind: item.kind })) : []),
-    [model, model?.paths],
-  );
-
   return {
     handleChange,
     handleSubmit,
@@ -276,10 +256,8 @@ export function useSessionComposerActions(
     handleCancelEdit,
     handleClearQuote,
     handleRecallLatest,
-    handleMentionPathsChange,
     handleRemoveAttachment,
     handlePreviewAttachmentImage,
     attachmentItems,
-    mentionPaths,
   };
 }

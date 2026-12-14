@@ -77,9 +77,9 @@ func (e *Engine) scheduleDispatch(ctx context.Context, ids []string) {
 // otherwise). A mark that moves emits session.updated and pushes the summary.
 func (e *Engine) MarkCompletionRead(ctx context.Context, id string, shown contract.CompletionPosition) error {
 	err := e.change(ctx, id, func(u *unit) error {
-		s := session.Summary{Main: u.main(), CompletionSeq: u.row.CompletionSeq, ReadCompletionSeq: u.row.ReadCompletionSeq}
+		s := session.Summary{Main: u.main(), CompletedTurnID: u.row.CompletedTurnID, CompletionSeq: u.row.CompletionSeq, ReadCompletionSeq: u.row.ReadCompletionSeq}
 		var event *session.CompletionEvent
-		if u.main() && shown.Seq > 0 && shown.Seq <= u.row.CompletionSeq {
+		if u.main() && shown.Seq > 0 && shown.Seq < u.row.CompletionSeq {
 			stored, ok, err := u.repo.Event(u.ctx, u.id(), shown.Seq)
 			if err != nil {
 				return fmt.Errorf("read completion event: %w", err)

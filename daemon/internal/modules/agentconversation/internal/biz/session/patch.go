@@ -15,6 +15,7 @@ type Summary struct {
 	TitleState        string
 	Pinned            bool
 	Archived          bool
+	CompletedTurnID   string
 	CompletionSeq     int64
 	ReadCompletionSeq int64
 }
@@ -77,9 +78,10 @@ type CompletionEvent struct {
 	Payload json.RawMessage
 }
 
-// MarkRead advances read_completion_seq to shown.Seq when shown points at a completed
-// turn.completed event no later than completion_seq; it reports whether the mark moved. Any
-// other position fails with errs.ErrInvalidArgument. A child fails with
+// MarkRead advances read_completion_seq to shown.Seq when shown is the session's completion
+// (completed_turn_id at completion_seq) or points at an earlier completed turn.completed event; it
+// reports whether the mark moved. The session's own completion needs no event, which the purge
+// may have removed. Any other position fails with errs.ErrInvalidArgument. A child fails with
 // contract.ErrDelegationDeleteNotAllowed.
 func MarkRead(s *Summary, shown contract.CompletionPosition, event *CompletionEvent) (bool, error) {
 	if !s.Main {
@@ -88,19 +90,29 @@ func MarkRead(s *Summary, shown contract.CompletionPosition, event *CompletionEv
 	if shown.TurnID == "" || shown.Seq <= 0 || shown.Seq > s.CompletionSeq {
 		return false, errs.ErrInvalidArgument
 	}
-	if event == nil || event.Seq != shown.Seq || event.TurnID != shown.TurnID || event.Type != contract.EventTurnCompleted {
-		return false, errs.ErrInvalidArgument
-	}
-	var turn contract.Turn
-	if err := json.Unmarshal(event.Payload, &turn); err != nil {
-		return false, fmt.Errorf("decode conversation completion: %w", err)
-	}
-	if turn.Status != contract.TurnCompleted {
-		return false, errs.ErrInvalidArgument
+	if shown.Seq != s.CompletionSeq || shown.TurnID != s.CompletedTurnID {
+		if err := checkCompletionEvent(shown, event); err != nil {
+			return false, err
+		}
 	}
 	if shown.Seq <= s.ReadCompletionSeq {
 		return false, nil
 	}
 	s.ReadCompletionSeq = shown.Seq
 	return true, nil
+}
+
+// checkCompletionEvent accepts an event at shown that completed its turn.
+func checkCompletionEvent(shown contract.CompletionPosition, event *CompletionEvent) error {
+	if event == nil || event.Seq != shown.Seq || event.TurnID != shown.TurnID || event.Type != contract.EventTurnCompleted {
+		return errs.ErrInvalidArgument
+	}
+	var turn contract.Turn
+	if err := json.Unmarshal(event.Payload, &turn); err != nil {
+		return fmt.Errorf("decode conversation completion: %w", err)
+	}
+	if turn.Status != contract.TurnCompleted {
+		return errs.ErrInvalidArgument
+	}
+	return nil
 }

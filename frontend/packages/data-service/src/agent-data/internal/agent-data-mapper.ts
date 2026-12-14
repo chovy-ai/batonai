@@ -66,7 +66,7 @@ export function mapAgent(wire: WireAgent | undefined): AgentDefinition {
     instructions: agent.instructions,
     model: agent.model || undefined,
     reasoningEffort: agent.reasoningEffort || undefined,
-    serviceTier: agent.serviceTier || undefined,
+    speed: agent.speed || undefined,
     customEnv: { ...agent.customEnv },
     customArgs: [...agent.customArgs],
     mcpConfig: mapMcpConfig(agent.mcpConfig),
@@ -103,7 +103,7 @@ export function encodeAgentInput(input: AgentInput): MessageInitShape<typeof Age
     instructions: input.instructions,
     model: input.model,
     reasoningEffort: input.reasoningEffort,
-    serviceTier: input.serviceTier,
+    speed: input.speed,
     customEnv: input.customEnv ? { values: { ...input.customEnv } } : undefined,
     customArgs: input.customArgs ? { values: [...input.customArgs] } : undefined,
     mcpConfig: input.mcpConfig

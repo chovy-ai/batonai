@@ -15,12 +15,12 @@ func sessionOf(row *db.Session) conversation.SessionRow {
 		ParentItemID: row.ParentItemID.String, AgentID: row.AgentID.String, Provider: contract.Provider(row.Provider),
 		Cwd: row.Cwd,
 		Settings: contract.Settings{
-			Model: row.Model.String, ReasoningEffort: row.ReasoningEffort.String, ServiceTier: row.ServiceTier.String,
+			Model: row.Model.String, ReasoningEffort: row.ReasoningEffort.String, Speed: row.Speed.String,
 			PermissionMode: contract.PermissionMode(row.PermissionMode),
 		},
 		ActiveNativeSessionID: row.ActiveNativeSessionID.String, LastSeq: row.LastSeq, Title: row.Title,
 		TitleState: row.TitleState, Pinned: row.Pinned != 0, Archived: row.Archived != 0,
-		LastTurnSentAt: row.LastTurnSentAt, CompletionSeq: row.CompletionSeq, ReadCompletionSeq: row.ReadCompletionSeq,
+		LastTurnSentAt: row.LastTurnSentAt, CompletedTurnID: row.CompletedTurnID.String, CompletionSeq: row.CompletionSeq, ReadCompletionSeq: row.ReadCompletionSeq,
 		ClientRequestID: row.ClientRequestID.String, RequestFingerprint: row.RequestFingerprint.String,
 		CreatedAt: row.CreatedAt,
 	}
@@ -53,10 +53,10 @@ func (r *Repo) Sessions(ctx context.Context, ids []string) ([]conversation.Sessi
 func (r *Repo) SaveSession(ctx context.Context, s *conversation.SessionRow) error {
 	if err := r.q(ctx).SaveSession(ctx, db.SaveSessionParams{
 		ID: s.ID, Model: null(s.Settings.Model), ReasoningEffort: null(s.Settings.ReasoningEffort),
-		ServiceTier: null(s.Settings.ServiceTier), PermissionMode: string(s.Settings.PermissionMode),
+		Speed: null(s.Settings.Speed), PermissionMode: string(s.Settings.PermissionMode),
 		ActiveNativeSessionID: null(s.ActiveNativeSessionID), LastSeq: s.LastSeq, Title: s.Title,
 		TitleState: s.TitleState, Pinned: flag(s.Pinned), Archived: flag(s.Archived), LastTurnSentAt: s.LastTurnSentAt,
-		CompletionSeq: s.CompletionSeq, ReadCompletionSeq: s.ReadCompletionSeq,
+		CompletedTurnID: null(s.CompletedTurnID), CompletionSeq: s.CompletionSeq, ReadCompletionSeq: s.ReadCompletionSeq,
 	}); err != nil {
 		return fmt.Errorf("update session: %w", err)
 	}
@@ -70,15 +70,6 @@ func (r *Repo) Activity(ctx context.Context, sessionID string) (conversation.Act
 		return conversation.Activity{}, fmt.Errorf("select session activity: %w", err)
 	}
 	return conversation.Activity(row), nil
-}
-
-// CompletionTurnID is the turn of the session's completion_seq event.
-func (r *Repo) CompletionTurnID(ctx context.Context, sessionID string) (string, error) {
-	id, err := r.q(ctx).CompletionTurnID(ctx, sessionID)
-	if err != nil {
-		return "", fmt.Errorf("select completion turn: %w", err)
-	}
-	return id, nil
 }
 
 // WaitingQueues lists sessions whose queue can take a free slot.

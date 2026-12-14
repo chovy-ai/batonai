@@ -16,7 +16,7 @@ func agentInput(input *v1.AgentInput) *contract.Input {
 		Provider: input.Provider, Instructions: input.Instructions,
 		Settings: contract.SettingsPatch{
 			Model: input.Model, ReasoningEffort: input.ReasoningEffort,
-			ServiceTier: input.ServiceTier,
+			Speed: input.Speed,
 		},
 	}
 	if customEnv := input.GetCustomEnv(); customEnv != nil {
@@ -43,7 +43,7 @@ func agentView(value *contract.Agent) *v1.Agent {
 		AgentId: value.ID, Name: config.Name, Description: config.Description, Avatar: optionalString(config.Avatar),
 		Provider: optionalString(string(config.Provider)), Instructions: config.Instructions,
 		Model: optionalString(config.Settings.Model), ReasoningEffort: optionalString(config.Settings.ReasoningEffort),
-		ServiceTier: optionalString(config.Settings.ServiceTier), CustomEnv: config.CustomEnv, CustomArgs: config.CustomArgs,
+		Speed: optionalString(config.Settings.Speed), CustomEnv: config.CustomEnv, CustomArgs: config.CustomArgs,
 		DisabledRuntimeSkills: value.DisabledRuntimeSkills,
 		CreatedAt:             timestamppb.New(value.CreatedAt), UpdatedAt: timestamppb.New(value.UpdatedAt),
 	}

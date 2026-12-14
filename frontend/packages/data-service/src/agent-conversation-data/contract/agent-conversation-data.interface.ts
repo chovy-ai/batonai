@@ -1,5 +1,6 @@
 import type {
   Answer,
+  Attachment,
   CompletionPosition,
   ConversationEvent,
   EventPage,
@@ -7,13 +8,12 @@ import type {
   FileRef,
   ItemStatus,
   Message,
-  PathRef,
   PermissionMode,
   Queue,
   QueueAction,
   Settings,
   Submission,
-  SubmitItem,
+  SubmitInput,
   Turn,
   TurnContent,
   TurnNavigationPage,
@@ -24,6 +24,7 @@ import type {
 export type {
   Answer,
   ApprovalRequest,
+  Attachment,
   CompletionPosition,
   ConversationEvent,
   ConversationReference,
@@ -37,7 +38,6 @@ export type {
   ItemStatus,
   Message,
   MessageKind,
-  PathRef,
   PermissionMode,
   QuestionRequest,
   Queue,
@@ -45,7 +45,7 @@ export type {
   Reason,
   Settings,
   Submission,
-  SubmitItem,
+  SubmitInput,
   Turn,
   TurnContent,
   TurnNavigationEntry,
@@ -182,8 +182,13 @@ export interface ConversationUsage {
   accountUnavailable?: boolean;
   stale: boolean;
 }
-export type ConversationResource = { seq: number; turnId: string } & (
+export type ConversationResource = {
+  seq: number;
+  turnId: string;
+} /** An image a provider generated, kept in the daemon's file store. */ & (
   | { kind: 'file'; file: FileRef }
+  /** A cloud resource a user message carried. */
+  | { kind: 'attachment'; attachment: Attachment }
   | { kind: 'change'; change: FileChangeRevision }
 );
 export interface ConversationResourcePage {
@@ -322,7 +327,7 @@ export interface IAgentConversationDataService extends BrandedService {
     provider: Provider;
     cwd: string;
     settings: Partial<Settings>;
-    item?: SubmitItem;
+    input?: SubmitInput;
     clientRequestId?: string;
   }): Promise<ConversationSummary>;
   createSideConversation(input: CreateSideConversationInput): Promise<ConversationSummary>;
@@ -365,12 +370,12 @@ export interface IAgentConversationDataService extends BrandedService {
   deleteConversation(conversationId: string): Promise<void>;
   submit(
     conversationId: string,
-    item: SubmitItem,
+    input: SubmitInput,
     clientRequestId?: string,
   ): Promise<{ submission: Submission; queue: Queue; turn?: Turn }>;
   steer(
     conversationId: string,
-    input: { text: string; files: FileRef[]; paths: PathRef[] },
+    input: { text: string; attachments: Attachment[] },
   ): Promise<{ message: Message }>;
   interruptTurn(conversationId: string, turnId: string): Promise<void>;
   answerInteraction(conversationId: string, interactionId: string, answer: Answer): Promise<void>;

@@ -24,7 +24,7 @@ func (r *Repo) InsertSession(ctx context.Context, s *conversation.SessionRow) er
 		ID: s.ID, ParentSessionID: null(s.ParentSessionID), RootSessionID: null(s.RootSessionID),
 		ParentItemID: null(s.ParentItemID), AgentID: null(s.AgentID), Provider: string(s.Provider), Cwd: s.Cwd,
 		Model: null(s.Settings.Model), ReasoningEffort: null(s.Settings.ReasoningEffort),
-		ServiceTier: null(s.Settings.ServiceTier), PermissionMode: string(s.Settings.PermissionMode),
+		Speed: null(s.Settings.Speed), PermissionMode: string(s.Settings.PermissionMode),
 		Title: s.Title, TitleState: s.TitleState, LastTurnSentAt: s.LastTurnSentAt,
 		ClientRequestID: null(s.ClientRequestID), RequestFingerprint: null(s.RequestFingerprint), CreatedAt: s.CreatedAt,
 	}); err != nil {

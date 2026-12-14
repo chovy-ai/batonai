@@ -46,7 +46,6 @@ func (s *DelegationToolService) CreateDelegation(ctx context.Context, req *conne
 		Target:          contract.Target{Kind: target.GetKind(), ID: target.GetId()},
 		Title:           in.GetTitle(),
 		Task:            in.GetTask(),
-		Paths:           paths(in.GetPaths()),
 		Model:           in.GetModel(),
 		ReasoningEffort: in.GetReasoningEffort(),
 		Cwd:             in.GetCwd(),
@@ -57,10 +56,7 @@ func (s *DelegationToolService) CreateDelegation(ctx context.Context, req *conne
 // SendDelegation assigns another round on an owned child session.
 func (s *DelegationToolService) SendDelegation(ctx context.Context, req *connect.Request[v1.SendDelegationRequest]) (*connect.Response[v1.SendDelegationResponse], error) {
 	in := req.Msg
-	out, err := s.tasks.Send(ctx, caller(in.GetCaller()), in.GetTaskId(), &contract.SendInput{
-		Text:  in.GetText(),
-		Paths: paths(in.GetPaths()),
-	})
+	out, err := s.tasks.Send(ctx, caller(in.GetCaller()), in.GetTaskId(), &contract.SendInput{Text: in.GetText()})
 	return reply.Of(ctx, &v1.SendDelegationResponse{Data: &v1.SendDelegationData{Task: taskView(&out)}}, err), nil
 }
 

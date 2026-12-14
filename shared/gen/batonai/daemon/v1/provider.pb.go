@@ -410,7 +410,7 @@ type ProviderModel struct {
 	IsDefault              bool                   `protobuf:"varint,4,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
 	ReasoningEfforts       []*ReasoningEffort     `protobuf:"bytes,5,rep,name=reasoning_efforts,json=reasoningEfforts,proto3" json:"reasoning_efforts,omitempty"`
 	DefaultReasoningEffort string                 `protobuf:"bytes,6,opt,name=default_reasoning_effort,json=defaultReasoningEffort,proto3" json:"default_reasoning_effort,omitempty"`
-	ServiceTiers           []*ServiceTier         `protobuf:"bytes,7,rep,name=service_tiers,json=serviceTiers,proto3" json:"service_tiers,omitempty"`
+	Speeds                 []*Speed               `protobuf:"bytes,7,rep,name=speeds,proto3" json:"speeds,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -487,9 +487,9 @@ func (x *ProviderModel) GetDefaultReasoningEffort() string {
 	return ""
 }
 
-func (x *ProviderModel) GetServiceTiers() []*ServiceTier {
+func (x *ProviderModel) GetSpeeds() []*Speed {
 	if x != nil {
-		return x.ServiceTiers
+		return x.Speeds
 	}
 	return nil
 }
@@ -546,7 +546,7 @@ func (x *ReasoningEffort) GetDescription() string {
 	return ""
 }
 
-type ServiceTier struct {
+type Speed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
@@ -555,20 +555,20 @@ type ServiceTier struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ServiceTier) Reset() {
-	*x = ServiceTier{}
+func (x *Speed) Reset() {
+	*x = Speed{}
 	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ServiceTier) String() string {
+func (x *Speed) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ServiceTier) ProtoMessage() {}
+func (*Speed) ProtoMessage() {}
 
-func (x *ServiceTier) ProtoReflect() protoreflect.Message {
+func (x *Speed) ProtoReflect() protoreflect.Message {
 	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -580,26 +580,26 @@ func (x *ServiceTier) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ServiceTier.ProtoReflect.Descriptor instead.
-func (*ServiceTier) Descriptor() ([]byte, []int) {
+// Deprecated: Use Speed.ProtoReflect.Descriptor instead.
+func (*Speed) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_provider_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *ServiceTier) GetId() string {
+func (x *Speed) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *ServiceTier) GetName() string {
+func (x *Speed) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *ServiceTier) GetDescription() string {
+func (x *Speed) GetDescription() string {
 	if x != nil {
 		return x.Description
 	}
@@ -867,7 +867,7 @@ const file_batonai_daemon_v1_provider_proto_rawDesc = "" +
 	"\aversion\x18\x03 \x01(\tR\aversion\x12\x1b\n" +
 	"\x06reason\x18\x04 \x01(\tH\x00R\x06reason\x88\x01\x01\x12\x18\n" +
 	"\acommand\x18\x05 \x01(\tR\acommandB\t\n" +
-	"\a_reason\"\xc4\x02\n" +
+	"\a_reason\"\xb1\x02\n" +
 	"\rProviderModel\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -875,12 +875,12 @@ const file_batonai_daemon_v1_provider_proto_rawDesc = "" +
 	"\n" +
 	"is_default\x18\x04 \x01(\bR\tisDefault\x12O\n" +
 	"\x11reasoning_efforts\x18\x05 \x03(\v2\".batonai.daemon.v1.ReasoningEffortR\x10reasoningEfforts\x128\n" +
-	"\x18default_reasoning_effort\x18\x06 \x01(\tR\x16defaultReasoningEffort\x12C\n" +
-	"\rservice_tiers\x18\a \x03(\v2\x1e.batonai.daemon.v1.ServiceTierR\fserviceTiers\"C\n" +
+	"\x18default_reasoning_effort\x18\x06 \x01(\tR\x16defaultReasoningEffort\x120\n" +
+	"\x06speeds\x18\a \x03(\v2\x18.batonai.daemon.v1.SpeedR\x06speeds\"C\n" +
 	"\x0fReasoningEffort\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\"S\n" +
-	"\vServiceTier\x12\x0e\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"M\n" +
+	"\x05Speed\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\"3\n" +
@@ -928,7 +928,7 @@ var file_batonai_daemon_v1_provider_proto_goTypes = []any{
 	(*ProviderRuntime)(nil),        // 6: batonai.daemon.v1.ProviderRuntime
 	(*ProviderModel)(nil),          // 7: batonai.daemon.v1.ProviderModel
 	(*ReasoningEffort)(nil),        // 8: batonai.daemon.v1.ReasoningEffort
-	(*ServiceTier)(nil),            // 9: batonai.daemon.v1.ServiceTier
+	(*Speed)(nil),                  // 9: batonai.daemon.v1.Speed
 	(*ListMcpServersRequest)(nil),  // 10: batonai.daemon.v1.ListMcpServersRequest
 	(*ListMcpServersResponse)(nil), // 11: batonai.daemon.v1.ListMcpServersResponse
 	(*ListMcpServersData)(nil),     // 12: batonai.daemon.v1.ListMcpServersData
@@ -940,7 +940,7 @@ var file_batonai_daemon_v1_provider_proto_depIdxs = []int32{
 	5,  // 2: batonai.daemon.v1.ListModelsResponse.data:type_name -> batonai.daemon.v1.ListModelsData
 	7,  // 3: batonai.daemon.v1.ListModelsData.models:type_name -> batonai.daemon.v1.ProviderModel
 	8,  // 4: batonai.daemon.v1.ProviderModel.reasoning_efforts:type_name -> batonai.daemon.v1.ReasoningEffort
-	9,  // 5: batonai.daemon.v1.ProviderModel.service_tiers:type_name -> batonai.daemon.v1.ServiceTier
+	9,  // 5: batonai.daemon.v1.ProviderModel.speeds:type_name -> batonai.daemon.v1.Speed
 	12, // 6: batonai.daemon.v1.ListMcpServersResponse.data:type_name -> batonai.daemon.v1.ListMcpServersData
 	13, // 7: batonai.daemon.v1.ListMcpServersData.servers:type_name -> batonai.daemon.v1.ProviderMcpServer
 	0,  // 8: batonai.daemon.v1.ProviderService.ListProviders:input_type -> batonai.daemon.v1.ListProvidersRequest

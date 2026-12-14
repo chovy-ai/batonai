@@ -146,7 +146,7 @@ func (e *Engine) referencePrefix(ctx context.Context, references []contract.Refe
 }
 
 // checkReferences allows references only from a main session to other main sessions.
-func (e *Engine) checkReferences(ctx context.Context, row *SessionRow, item *contract.SubmitItem) error {
+func (e *Engine) checkReferences(ctx context.Context, row *SessionRow, item *contract.Input) error {
 	if len(item.References) == 0 {
 		return nil
 	}

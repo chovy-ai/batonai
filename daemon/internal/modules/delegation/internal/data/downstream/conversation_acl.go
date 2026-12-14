@@ -53,8 +53,8 @@ func (a *ConversationACL) RegisterHooks(mgr *bizdel.Manager) {
 	})
 	a.sessions.RegisterTurnSource(convcontract.SlotDelegation, func(_ context.Context, in convcontract.TurnInput) (convcontract.TurnPart, error) {
 		var mentions []tree.TargetMention
-		if len(in.Item.Mentions) > 0 {
-			if err := json.Unmarshal(in.Item.Mentions, &mentions); err != nil {
+		if len(in.Input.Mentions) > 0 {
+			if err := json.Unmarshal(in.Input.Mentions, &mentions); err != nil {
 				mentions = nil
 			}
 		}
@@ -292,7 +292,7 @@ func (a *ConversationACL) CreateChild(ctx context.Context, spec *bizdel.ChildCre
 		Title:           spec.Title,
 		Model:           spec.Model,
 		ReasoningEffort: spec.ReasoningEffort,
-		ServiceTier:     spec.ServiceTier,
+		Speed:           spec.Speed,
 		PermissionMode:  convcontract.PermissionMode(spec.PermissionMode),
 	})
 	if errors.Is(err, convcontract.ErrNoRunningTurn) {
@@ -397,13 +397,8 @@ func (a *ConversationACL) AnswerInteraction(ctx context.Context, sessionID, inte
 }
 
 func toConvSendInput(spec *bizdel.SendSpec) *convcontract.SendInput {
-	paths := make([]convcontract.PathRef, 0, len(spec.Paths))
-	for _, p := range spec.Paths {
-		paths = append(paths, convcontract.PathRef{Path: p.Path, Kind: p.Kind})
-	}
 	in := &convcontract.SendInput{
 		Text:    spec.Text,
-		Paths:   paths,
 		Kind:    spec.Kind,
 		Context: spec.Context,
 	}

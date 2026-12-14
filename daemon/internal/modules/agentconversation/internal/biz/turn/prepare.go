@@ -55,7 +55,7 @@ func Prepare(ctx context.Context, req *Request, sources map[contract.TurnSlot]co
 	if req.Archived && !resume {
 		return Prepared{Hold: true}, nil
 	}
-	patch, err := queue.ItemPatch(&req.Input.Item)
+	patch, err := queue.InputPatch(&req.Input.Input)
 	if err != nil {
 		return Prepared{}, fmt.Errorf("prepare turn settings: %w", err)
 	}

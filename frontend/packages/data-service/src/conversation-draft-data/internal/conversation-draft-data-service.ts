@@ -10,14 +10,13 @@ import type {
   PendingSubmissionDraft,
 } from '../contract/conversation-draft-data.interface';
 
-const keyPrefix = 'conversation-input:v1:';
-const file = z.object({
-  fileId: z.string(),
+const keyPrefix = 'conversation-input:v2:';
+const attachment = z.object({
+  resourceId: z.string(),
   name: z.string(),
   mimeType: z.string(),
   size: z.number(),
 });
-const path = z.object({ path: z.string(), kind: z.enum(['file', 'directory']) });
 const reference = z.object({
   kind: z.literal('session'),
   id: z.string(),
@@ -26,8 +25,7 @@ const reference = z.object({
 });
 const content = {
   text: z.string(),
-  files: z.array(file),
-  paths: z.array(path),
+  attachments: z.array(attachment),
   references: z.array(reference).optional(),
   mentions: z
     .array(z.object({ kind: z.enum(['provider', 'agent']), id: z.string(), name: z.string() }))
@@ -36,7 +34,7 @@ const content = {
 const settings = {
   model: z.string().optional(),
   reasoningEffort: z.string().optional(),
-  serviceTier: z.string().optional(),
+  speed: z.string().optional(),
 };
 const nullable = z.string().nullish();
 const permission = z.enum(['default', 'auto', 'full_access']);
@@ -47,7 +45,7 @@ const creation = z.object({
   settings: z.object({
     model: z.string(),
     reasoningEffort: z.string(),
-    serviceTier: z.string(),
+    speed: z.string(),
     permissionMode: permission,
   }),
   clientRequestId: z.string(),
@@ -56,13 +54,13 @@ const editor = z.object({
   ...content,
   quote: z.string().optional(),
   dirty: z.object(settings),
-  pastedFileIds: z.array(z.string()).optional(),
+  pastedResourceIds: z.array(z.string()).optional(),
 });
 const item = z.object({
   ...content,
   model: nullable,
   reasoningEffort: nullable,
-  serviceTier: nullable,
+  speed: nullable,
   permissionMode: permission.nullish(),
 });
 const recordSchema = z.object({
@@ -196,8 +194,7 @@ export class ConversationDraftDataService
       (editor.text ||
         editor.queueEdit ||
         editor.quote ||
-        editor.files.length ||
-        editor.paths.length ||
+        editor.attachments.length ||
         Object.keys(editor.dirty).length);
     if (
       !hasDraft &&

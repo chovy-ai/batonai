@@ -17,7 +17,7 @@ type Agent struct {
 	Instructions          string
 	Model                 sql.NullString
 	ReasoningEffort       sql.NullString
-	ServiceTier           sql.NullString
+	Speed                 sql.NullString
 	CustomEnv             string
 	CustomArgs            string
 	McpConfig             sql.NullString

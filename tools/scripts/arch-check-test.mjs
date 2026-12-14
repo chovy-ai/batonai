@@ -525,6 +525,7 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
     good: {
       'frontend/packages/session-base/src/session-base/internal/probe.ts': `
 import { type Turn, IFileDataService as FileService } from '@batonai/data-service';
+import { IResourceDataService } from '@batonai/data-service';
 import type * as Data from '@batonai/data-service';
 export type { Turn } from '@batonai/data-service';
 export { type Turn, IFileDataService as FileService } from '@batonai/data-service';

@@ -21,10 +21,10 @@ import (
 // baselineTables is the table list of docs/business-layer-design.md §12.3.
 func baselineTables() []string {
 	return []string{
-		"agent", "agent_skill", "conversation_provider_permission", "delegation_grant", "delegation_grant_use",
-		"delegation_question", "delegation_round", "event", "example_records", "file", "file_ref", "interaction",
-		"message", "message_file", "native_session", "schema_migrations", "session", "session_background_task",
-		"session_item", "session_queue", "session_submission", "skill", "skill_file", "turn",
+		"agent", "agent_skill", "delegation_grant", "delegation_grant_use", "delegation_question", "delegation_round",
+		"event", "example_records", "file", "file_ref", "interaction", "message", "message_attachment", "native_session",
+		"schema_migrations", "session", "session_background_task", "session_provider_permission", "session_queue",
+		"session_submission", "skill", "skill_file", "turn", "turn_item",
 	}
 }
 
@@ -117,6 +117,36 @@ func TestRetiredHistoryWipesLegacyDataAndPreservesUserFiles(t *testing.T) {
 	}
 }
 
+// TestRetiredBaselineIsWiped covers a database on the retired 0100 baseline: 0200 replaces it.
+func TestRetiredBaselineIsWiped(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	paths := home.Paths{Root: t.TempDir()}
+	if err := os.MkdirAll(paths.Data(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	old, err := sqlite.Open(ctx, filepath.Join(paths.Data(), store.Filename), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, statement := range []string{
+		"CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY)",
+		"INSERT INTO schema_migrations (version) VALUES (100), (101)",
+		"CREATE TABLE session (id TEXT PRIMARY KEY, service_tier TEXT)",
+		"CREATE TABLE session_item (session_id TEXT, item_id TEXT)",
+		"INSERT INTO session (id) VALUES ('old')",
+	} {
+		if _, err := old.ExecContext(ctx, statement); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+	startStore(t, paths)
+	assertBaseline(t, paths.Data())
+}
+
 func TestNewerDatabaseIsRejected(t *testing.T) {
 	t.Parallel()
 	files, err := migrate.Read(migrations.Files)
@@ -127,7 +157,7 @@ func TestNewerDatabaseIsRejected(t *testing.T) {
 	if err := migrate.Apply(t.Context(), db, migrate.Latest(files)+1, files); err == nil {
 		t.Fatal("applying to a newer database succeeded")
 	}
-	if !migrate.Retired(33, files) || migrate.Retired(0, files) || migrate.Retired(migrate.Latest(files), files) {
+	if !migrate.Retired(33, files) || !migrate.Retired(101, files) || migrate.Retired(0, files) || migrate.Retired(migrate.Latest(files), files) {
 		t.Fatal("retired history detection is wrong")
 	}
 }

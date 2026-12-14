@@ -59,26 +59,26 @@ func TestSubmitReceipts(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, 10)
 	id := h.mainSession()
-	first, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("a"), RequestID: "req-1"})
+	first, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("a"), RequestID: "req-1"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	again, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("a"), RequestID: "req-1"})
+	again, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("a"), RequestID: "req-1"})
 	if err != nil || again.Submission.ID != first.Submission.ID || again.Turn != nil {
 		t.Fatalf("repeated submit = %+v, %v", again, err)
 	}
-	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("b"), RequestID: "req-1"}); !errors.Is(err, errs.ErrInvalidArgument) {
+	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("b"), RequestID: "req-1"}); !errors.Is(err, errs.ErrInvalidArgument) {
 		t.Fatalf("different content under the same request ID = %v", err)
 	}
 	h.exec(`UPDATE session SET archived = 1 WHERE id = ?`, id)
-	archived, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("a"), RequestID: "req-1"})
+	archived, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("a"), RequestID: "req-1"})
 	if err != nil || archived.Submission.ID != first.Submission.ID {
 		t.Fatalf("receipt after archive = %+v, %v", archived, err)
 	}
-	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("c"), RequestID: "req-2"}); !errors.Is(err, contract.ErrArchived) {
+	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("c"), RequestID: "req-2"}); !errors.Is(err, contract.ErrArchived) {
 		t.Fatalf("new submission to an archived session = %v", err)
 	}
-	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: `{"text":""}`}); !errors.Is(err, contract.ErrInvalidItem) {
+	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: `{"text":""}`}); !errors.Is(err, contract.ErrInvalidItem) {
 		t.Fatalf("empty item = %v", err)
 	}
 }
@@ -103,14 +103,14 @@ func TestQueueActions(t *testing.T) {
 		t.Fatalf("reorder = %+v, %v", q, err)
 	}
 	q, err = h.engine.UpdateQueue(t.Context(), id, &contract.QueueAction{
-		Type: contract.QueueReplace, Revision: q.Revision, SubmissionID: a.Submission.ID, Item: item("a2"),
+		Type: contract.QueueReplace, Revision: q.Revision, SubmissionID: a.Submission.ID, Input: item("a2"),
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	content := h.queue(id)
-	if !strings.Contains(string(content.Submissions[1].Item), `"a2"`) {
-		t.Fatalf("replaced item = %s", content.Submissions[1].Item)
+	if !strings.Contains(string(content.Submissions[1].Input), `"a2"`) {
+		t.Fatalf("replaced item = %s", content.Submissions[1].Input)
 	}
 	if q, err = h.engine.UpdateQueue(t.Context(), id, &contract.QueueAction{Type: contract.QueueRemove, Revision: q.Revision, SubmissionID: b.Submission.ID}); err != nil {
 		t.Fatal(err)
@@ -280,7 +280,7 @@ func TestPushesOnlyAfterCommit(t *testing.T) {
 	}
 	before := len(pushes)
 	h.exec(`UPDATE session SET archived = 1 WHERE id = ?`, id)
-	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("x")}); !errors.Is(err, contract.ErrArchived) {
+	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("x")}); !errors.Is(err, contract.ErrArchived) {
 		t.Fatal(err)
 	}
 	if len(h.hub.all()) != before {
@@ -310,7 +310,7 @@ func TestSettingsEventAndProviderDefaults(t *testing.T) {
 	h.agents.models = []agentrun.Model{{ID: "m-default", Default: true, DefaultReasoningEffort: "medium"}, {ID: "m-big"}}
 	id := h.mainSession()
 	h.exec(`UPDATE session SET model = 'm-big', reasoning_effort = 'high' WHERE id = ?`, id)
-	out, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: `{"text":"go","model":"","reasoning_effort":""}`})
+	out, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: `{"text":"go","model":"","reasoning_effort":""}`})
 	if err != nil || out.Turn == nil {
 		t.Fatalf("submit = %+v, %v", out, err)
 	}
@@ -345,24 +345,51 @@ func TestSettingsEventAndProviderDefaults(t *testing.T) {
 	}
 }
 
-func TestSubmittedFilesAreRetainedAndAttached(t *testing.T) {
+func TestSubmittedAttachmentsAreFetchedAndSent(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, 10)
-	h.files.add("f1", "notes.txt")
 	id := h.mainSession()
-	out, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: `{"text":"read","files":[{"file_id":"f1"}],"paths":[]}`})
+	out, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: `{"text":"read","attachments":[{"resource_id":"r1","name":"notes.txt","mime_type":"text/plain","size":3}]}`})
 	if err != nil || out.Turn == nil {
 		t.Fatalf("submit = %+v, %v", out, err)
 	}
-	if !h.files.isRetained(id, "f1") {
-		t.Fatal("submitted file not retained by the session")
-	}
 	h.drain()
 	attachments := h.agents.lastSend().in.Attachments
-	if len(attachments) != 1 || attachments[0].Path != "/files/f1" || attachments[0].Name != "notes.txt" {
+	if len(attachments) != 1 || attachments[0].Path != "/attachments/r1" || attachments[0].Name != "notes.txt" || attachments[0].MimeType != "text/plain" {
 		t.Fatalf("attachments = %+v", attachments)
 	}
-	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: `{"text":"x","files":[{"file_id":"gone"}],"paths":[]}`}); err == nil {
-		t.Fatal("a missing file was accepted")
+	for name, input := range map[string]string{
+		"no resource id": `{"text":"x","attachments":[{"resource_id":"","name":"a","mime_type":"text/plain","size":1}]}`,
+		"duplicate":      `{"text":"x","attachments":[{"resource_id":"r1","name":"notes.txt","mime_type":"text/plain","size":3},{"resource_id":"r1","name":"notes.txt","mime_type":"text/plain","size":3}]}`,
+		"no name":        `{"text":"x","attachments":[{"resource_id":"r2","name":" ","mime_type":"text/plain","size":1}]}`,
+	} {
+		if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: input}); !errors.Is(err, contract.ErrInvalidItem) {
+			t.Errorf("%s error = %v", name, err)
+		}
+	}
+}
+
+func TestUnavailableAttachmentFailsTurnAndPausesQueue(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, 10)
+	id := h.mainSession()
+	h.attach.fail(errors.New("offline"))
+	out, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: `{"text":"read","attachments":[{"resource_id":"r1","name":"notes.txt","mime_type":"text/plain","size":3}]}`})
+	if err != nil || out.Turn == nil {
+		t.Fatalf("submit = %+v, %v", out, err)
+	}
+	h.submit(id, "next")
+	failures := h.jobs.drain(t.Context())
+	if len(failures) != 1 || !errors.Is(failures[0], contract.ErrAttachmentUnavailable) {
+		t.Fatalf("send errors = %v", failures)
+	}
+	if got := h.turn(id, out.Turn.ID); got.Status != string(contract.TurnFailed) || got.ErrorCode.Int64 != int64(contract.ErrAttachmentUnavailable.Code()) {
+		t.Fatalf("turn with an unavailable attachment = %+v", got)
+	}
+	if q := h.queue(id).Queue; !q.Paused || len(q.SubmissionIDs) != 1 {
+		t.Fatalf("queue after an unavailable attachment = %+v", q)
+	}
+	if h.agents.sendCount() != 0 {
+		t.Fatal("a turn without its attachments reached the provider")
 	}
 }

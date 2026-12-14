@@ -45,6 +45,7 @@ type Deps struct {
 	Runtime         Runtime
 	Publisher       Publisher
 	Files           Files
+	Attachments     Attachments
 	Jobs            Jobs
 	MaxRunningTurns int
 	Providers       []contract.Provider
@@ -61,6 +62,7 @@ type Engine struct {
 	runtime    Runtime
 	publisher  Publisher
 	files      Files
+	attach     Attachments
 	jobs       Jobs
 	maxRunning int
 	providers  []contract.Provider
@@ -81,7 +83,7 @@ type Engine struct {
 func New(deps *Deps) *Engine {
 	e := &Engine{
 		tx: deps.Tx, repo: deps.Repo, clock: deps.Clock, ids: deps.IDs, runtime: deps.Runtime,
-		publisher: deps.Publisher, files: deps.Files, jobs: deps.Jobs, maxRunning: deps.MaxRunningTurns,
+		publisher: deps.Publisher, files: deps.Files, attach: deps.Attachments, jobs: deps.Jobs, maxRunning: deps.MaxRunningTurns,
 		providers: append([]contract.Provider(nil), deps.Providers...), workspace: deps.Workspace,
 		logger: deps.Logger.With("module", "agentconversation"), deltas: newDeltas(),
 		sources: map[contract.TurnSlot]contract.TurnSource{},

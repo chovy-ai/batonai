@@ -4,28 +4,29 @@ import type {
   Submission as WireSubmission,
 } from '@batonai/proto/daemon/v1/agent-conversation';
 import { formatTimestamp } from './agent-event-mapper';
-import { permissionSchema, submissionStatus, submitItemSchema } from './agent-event-schema';
+import { permissionSchema, submissionStatus, submitInputSchema } from './agent-event-schema';
+import { encodeAttachment } from './attachment';
 import { conversationFields } from './conversation-fields';
 import { decodeJson, parse, required, sequence } from './daemon-response';
-import type { Queue, Settings, Submission, SubmitItem } from './session-types';
+import type { Queue, Settings, Submission, SubmitInput } from './session-types';
 
 export function mapSettings(wire: WireSettings | undefined): Settings {
-  const { model, reasoningEffort, serviceTier, permissionMode } = required(wire);
+  const { model, reasoningEffort, speed, permissionMode } = required(wire);
   return {
     model,
     reasoningEffort,
-    serviceTier,
+    speed,
     permissionMode: parse(permissionSchema, permissionMode),
   };
 }
 
 export function mapSubmission(wire: WireSubmission | undefined): Submission {
-  const { submissionId, status, item, createdAt, clientRequestId } = required(wire);
+  const { submissionId, status, input, createdAt, clientRequestId } = required(wire);
   return {
     submissionId,
     clientRequestId: clientRequestId || undefined,
     status: parse(submissionStatus, status),
-    item: parse(submitItemSchema, decodeJson(item)),
+    input: parse(submitInputSchema, decodeJson(input)),
     createdAt: formatTimestamp(createdAt),
   };
 }
@@ -43,21 +44,15 @@ export function mapQueue(wire: WireQueue | undefined): Queue {
   };
 }
 
-export function encodeItem(item: SubmitItem): string {
+export function encodeInput(item: SubmitInput): string {
   return JSON.stringify({
     text: item.text,
-    files: item.files.map(({ fileId, name, mimeType, size }) => ({
-      [conversationFields.fileId]: fileId,
-      name,
-      [conversationFields.mimeType]: mimeType,
-      size,
-    })),
-    paths: item.paths,
+    attachments: item.attachments.map(encodeAttachment),
     references: item.references?.length ? item.references : undefined,
     mentions: item.mentions?.length ? item.mentions : undefined,
     model: item.model,
     [conversationFields.reasoningEffort]: item.reasoningEffort,
-    [conversationFields.serviceTier]: item.serviceTier,
+    [conversationFields.speed]: item.speed,
     [conversationFields.permissionMode]: item.permissionMode,
   });
 }

@@ -25,24 +25,18 @@
             "turn_id": "t3",
             "submission_id": "s1",
             "text": "Check tests",
-            "files": [
+            "steered": false,
+            "created_at": "2026-11-21T10:00:00Z",
+            "kind": "",
+            "seq": "1",
+            "attachments": [
               {
-                "file_id": "f1",
+                "resource_id": "res_1",
                 "name": "code.png",
                 "mime_type": "image/png",
                 "size": "48213"
               }
-            ],
-            "paths": [
-              {
-                "path": "/repo/tests",
-                "kind": "directory"
-              }
-            ],
-            "steered": false,
-            "created_at": "2026-11-21T10:00:00Z",
-            "kind": "",
-            "seq": "1"
+            ]
           }
         ],
         "interactions": [

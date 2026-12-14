@@ -1,7 +1,7 @@
 version: "2"
 sql:
   - engine: sqlite
-    schema: internal/infra/store/migrations/0100_baseline.sql
+    schema: internal/infra/store/migrations/0200_baseline.sql
     queries: internal/modules/example/internal/data/persistence/queries.sql
     gen:
       go:
@@ -10,7 +10,7 @@ sql:
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/infra/store/migrations/0100_baseline.sql
+    schema: internal/infra/store/migrations/0200_baseline.sql
     queries: internal/infra/filestore/filestoreimpl/persistence/queries.sql
     gen:
       go:
@@ -19,7 +19,7 @@ sql:
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/infra/store/migrations/0100_baseline.sql
+    schema: internal/infra/store/migrations/0200_baseline.sql
     queries: internal/modules/agentconversation/internal/data/persistence/queries.sql
     gen:
       go:
@@ -28,7 +28,7 @@ sql:
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/infra/store/migrations/0100_baseline.sql
+    schema: internal/infra/store/migrations/0200_baseline.sql
     queries: internal/modules/agent/internal/data/persistence/queries.sql
     gen:
       go:
@@ -37,7 +37,7 @@ sql:
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/infra/store/migrations/0100_baseline.sql
+    schema: internal/infra/store/migrations/0200_baseline.sql
     queries: internal/modules/delegation/internal/data/persistence/queries.sql
     gen:
       go:

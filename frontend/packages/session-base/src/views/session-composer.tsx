@@ -167,7 +167,6 @@ export const SessionComposer = observer(function SessionComposer({
           placeholder={placeholder ?? t('composerPlaceholder')}
           sendShortcut={composerPreferences.sendShortcut}
           isEditing={Boolean(model.editingSubmissionId)}
-          mentionPaths={actions.mentionPaths}
           skillNames={triggers.knownSkillNames}
           triggerMenuOpen={
             triggers.trigger !== undefined && (triggers.options.length > 0 || triggers.loading)
@@ -179,7 +178,6 @@ export const SessionComposer = observer(function SessionComposer({
           onAlternateSubmit={model.isRunning ? actions.handleAlternateSubmit : undefined}
           onRecallLatest={actions.handleRecallLatest}
           onCancelEdit={actions.handleCancelEdit}
-          onMentionPathsChange={actions.handleMentionPathsChange}
           onTriggerChange={triggers.setTrigger}
           onTriggerNavigate={triggers.handleNavigate}
           onPasteLargeText={actions.handlePasteLargeText}

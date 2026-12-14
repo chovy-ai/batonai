@@ -34,8 +34,8 @@ func SettingsChanges(prev, next contract.Settings) map[string]string {
 	if next.ReasoningEffort != prev.ReasoningEffort {
 		changes["reasoning_effort"] = next.ReasoningEffort
 	}
-	if next.ServiceTier != prev.ServiceTier {
-		changes["service_tier"] = next.ServiceTier
+	if next.Speed != prev.Speed {
+		changes["speed"] = next.Speed
 	}
 	if next.PermissionMode != prev.PermissionMode {
 		changes["permission_mode"] = string(next.PermissionMode)

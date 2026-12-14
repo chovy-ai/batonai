@@ -71,9 +71,9 @@ export const ConversationModelControls = observer(function ConversationModelCont
     [model.activeModel],
   );
 
-  const serviceTierOptions = useMemo(
+  const speedOptions = useMemo(
     () =>
-      (model.activeModel?.serviceTiers ?? []).map((item) => ({
+      (model.activeModel?.speeds ?? []).map((item) => ({
         id: item.id,
         label: item.name || item.id,
         description: item.description,
@@ -87,7 +87,7 @@ export const ConversationModelControls = observer(function ConversationModelCont
       noModels: t('noModels'),
       selectModel: t('selectModel'),
       reasoningEffort: t('reasoningEffort'),
-      serviceTier: t('serviceTier'),
+      speed: t('speed'),
     }),
     [t],
   );
@@ -112,7 +112,7 @@ export const ConversationModelControls = observer(function ConversationModelCont
     void conversation.setReasoningEffort(effort);
   });
   const handleTier = usePersistCallback((tier: string) => {
-    void conversation.setServiceTier(tier);
+    void conversation.setSpeed(tier);
   });
   const handlePermission = usePersistCallback((mode: PermissionModeChoice) => {
     void conversation.setPermissionMode(mode);
@@ -134,8 +134,8 @@ export const ConversationModelControls = observer(function ConversationModelCont
       favoriteModels={activeFavorites}
       reasoningEffort={model.settings.reasoningEffort}
       reasoningOptions={reasoningOptions}
-      serviceTier={model.settings.serviceTier}
-      serviceTierOptions={serviceTierOptions}
+      speed={model.settings.speed}
+      speedOptions={speedOptions}
       permissionMode={model.settings.permissionMode}
       permissionLabels={permissionLabels}
       labels={pickerLabels}
@@ -143,7 +143,7 @@ export const ConversationModelControls = observer(function ConversationModelCont
       onSelectModel={handleSelectModel}
       onToggleFavorite={handleToggleFavorite}
       onChangeReasoningEffort={handleEffort}
-      onChangeServiceTier={handleTier}
+      onChangeSpeed={handleTier}
       onChangePermissionMode={handlePermission}
     />
   );

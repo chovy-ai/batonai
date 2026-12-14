@@ -13,18 +13,12 @@
         "seq": 1,
         "submission_id": "s1",
         "text": "Check tests",
-        "files": [
+        "attachments": [
           {
-            "file_id": "f1",
+            "resource_id": "res_1",
             "name": "code.png",
             "mime_type": "image/png",
             "size": 48213
-          }
-        ],
-        "paths": [
-          {
-            "path": "/repo/tests",
-            "kind": "directory"
           }
         ],
         "steered": false,
@@ -210,10 +204,9 @@
       "payload": {
         "submission_id": "s4",
         "status": "queued",
-        "item": {
+        "input": {
           "text": "Check more tests",
-          "files": [],
-          "paths": [],
+          "attachments": [],
           "reasoning_effort": null
         },
         "created_at": "2026-11-21T10:00:00Z",
@@ -230,7 +223,7 @@
         "settings": {
           "model": "fixture",
           "reasoning_effort": "high",
-          "service_tier": "default",
+          "speed": "default",
           "permission_mode": "auto"
         }
       }

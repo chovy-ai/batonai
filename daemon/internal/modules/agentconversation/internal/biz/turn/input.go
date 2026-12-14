@@ -23,7 +23,7 @@ func InputText(prefix, text, context string) string {
 type Run struct {
 	Model           string
 	ReasoningEffort string
-	ServiceTier     string
+	Speed           string
 }
 
 // NeedsDefaults reports whether reset cleared a setting that is now empty, so the provider's
@@ -31,7 +31,7 @@ type Run struct {
 func NeedsDefaults(reset contract.SettingsPatch, prefs contract.Settings) bool {
 	return (reset.Model != nil && prefs.Model == "") ||
 		(reset.ReasoningEffort != nil && prefs.ReasoningEffort == "") ||
-		(reset.ServiceTier != nil && prefs.ServiceTier == "")
+		(reset.Speed != nil && prefs.Speed == "")
 }
 
 // RestoreDefaults fills the settings cleared by reset from the provider's models: the default
@@ -59,10 +59,10 @@ func RestoreDefaults(run Run, provider contract.Provider, reset contract.Setting
 			run.ReasoningEffort = "default"
 		}
 	}
-	if reset.ServiceTier != nil && run.ServiceTier == "" {
-		run.ServiceTier = selected.DefaultServiceTier
-		if run.ServiceTier == "" {
-			run.ServiceTier = "default"
+	if reset.Speed != nil && run.Speed == "" {
+		run.Speed = selected.DefaultSpeed
+		if run.Speed == "" {
+			run.Speed = "default"
 		}
 	}
 	return run, nil

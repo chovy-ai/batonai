@@ -27,7 +27,7 @@ func TestArchiveRules(t *testing.T) {
 	if err := h.engine.UpdateConversation(t.Context(), id, contract.ConversationPatch{Pinned: &yes}); !errors.Is(err, errs.ErrInvalidArgument) {
 		t.Fatalf("pin an archived session = %v", err)
 	}
-	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Item: item("x")}); !errors.Is(err, contract.ErrArchived) {
+	if _, err := h.engine.Submit(t.Context(), id, contract.SubmitInput{Input: item("x")}); !errors.Is(err, contract.ErrArchived) {
 		t.Fatalf("submit to an archived session = %v", err)
 	}
 	child := h.insertSession(id, id)

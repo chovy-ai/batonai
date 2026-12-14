@@ -10,7 +10,7 @@ import (
 
 func submissionOf(row *db.SessionSubmission) queue.Row {
 	return queue.Row{
-		ID: row.ID, Position: row.Position, Item: row.Item, Context: row.Context, System: row.System != 0,
+		ID: row.ID, Position: row.Position, Input: row.Input, Context: row.Context, System: row.System != 0,
 		Status: row.Status, RequestID: row.ClientRequestID.String, Fingerprint: row.RequestFingerprint.String,
 		CreatedAt: instant(row.CreatedAt),
 	}
@@ -80,7 +80,7 @@ func (r *Repo) SubmissionForRequest(ctx context.Context, sessionID, requestID st
 // InsertSubmission inserts a queued submission.
 func (r *Repo) InsertSubmission(ctx context.Context, sessionID string, row *queue.Row) error {
 	if err := r.q(ctx).InsertSubmission(ctx, db.InsertSubmissionParams{
-		ID: row.ID, SessionID: sessionID, Position: row.Position, Item: row.Item, Context: row.Context,
+		ID: row.ID, SessionID: sessionID, Position: row.Position, Input: row.Input, Context: row.Context,
 		System: flag(row.System), ClientRequestID: null(row.RequestID), RequestFingerprint: null(row.Fingerprint),
 		CreatedAt: row.CreatedAt.UnixMilli(),
 	}); err != nil {
@@ -105,11 +105,11 @@ func (r *Repo) SetSubmissionPosition(ctx context.Context, sessionID, id string, 
 	return nil
 }
 
-// SetQueuedItem replaces a still-queued submission; false when it is not queued.
-func (r *Repo) SetQueuedItem(ctx context.Context, sessionID, id, item, privateContext string) (bool, error) {
-	n, err := r.q(ctx).SetQueuedItem(ctx, db.SetQueuedItemParams{Item: item, Context: privateContext, SessionID: sessionID, ID: id})
+// SetQueuedInput replaces a still-queued submission; false when it is not queued.
+func (r *Repo) SetQueuedInput(ctx context.Context, sessionID, id, input, privateContext string) (bool, error) {
+	n, err := r.q(ctx).SetQueuedInput(ctx, db.SetQueuedInputParams{Input: input, Context: privateContext, SessionID: sessionID, ID: id})
 	if err != nil {
-		return false, fmt.Errorf("update queued item: %w", err)
+		return false, fmt.Errorf("update queued input: %w", err)
 	}
 	return n > 0, nil
 }

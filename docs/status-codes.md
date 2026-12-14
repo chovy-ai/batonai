@@ -26,6 +26,7 @@
 | `201015` | `invalid_delegation_token`      | `daemon/internal/modules/agentconversation/contract` | delegation token is invalid                                      |
 | `201016` | `delegation_delete_not_allowed` | `daemon/internal/modules/agentconversation/contract` | a delegated conversation follows its parent                      |
 | `201017` | `invalid_session_token`         | `daemon/internal/modules/agentconversation/contract` | session token is invalid                                         |
+| `201018` | `attachment_unavailable`        | `daemon/internal/modules/agentconversation/contract` | an attachment could not be downloaded                            |
 | `202001` | `agent_resume_rejected`         | `daemon/internal/infra/agentrun`                     | agent rejected session resume                                    |
 | `202004` | `agent_context_exhausted`       | `daemon/internal/infra/agentrun`                     | agent context exhausted                                          |
 | `202005` | `agent_auth`                    | `daemon/internal/infra/agentrun`                     | agent authentication failed                                      |

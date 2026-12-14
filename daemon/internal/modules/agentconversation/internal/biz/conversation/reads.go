@@ -95,7 +95,7 @@ func (e *Engine) turnContents(ctx context.Context, sessionID string, turns []Tur
 	for i := range turns {
 		ids = append(ids, turns[i].ID)
 		out[i] = contract.TurnContent{
-			Turn: turns[i].Resource(), Messages: []contract.Message{}, Items: []contract.SessionItem{},
+			Turn: turns[i].Resource(), Messages: []contract.Message{}, Items: []contract.TurnItem{},
 			Interactions: []contract.Interaction{},
 		}
 		byTurn[turns[i].ID] = &out[i]
@@ -133,28 +133,12 @@ func (e *Engine) messagesOf(ctx context.Context, sessionID string, turnIDs []str
 	if err != nil {
 		return nil, fmt.Errorf("read turn messages: %w", err)
 	}
-	for i := range messages {
-		for j := range messages[i].Files {
-			e.describeFile(ctx, &messages[i].Files[j])
-		}
-	}
 	return messages, nil
 }
 
-// describeFile fills a retained file's mime type and size from the file store. A file that
-// cannot be read keeps its ID and name; the failure is logged.
-func (e *Engine) describeFile(ctx context.Context, ref *contract.FileRef) {
-	file, err := e.files.Get(ctx, ref.ID)
-	if err != nil {
-		e.logger.WarnContext(ctx, "describe session file", "file_id", ref.ID, "error", err)
-		return
-	}
-	ref.MimeType, ref.Size = file.MimeType, file.Size
-}
-
 // Resource is the item's read model.
-func (r *ItemRow) Resource() contract.SessionItem {
-	return contract.SessionItem{
+func (r *ItemRow) Resource() contract.TurnItem {
+	return contract.TurnItem{
 		ItemID: r.ItemID, Seq: r.Seq, TurnID: r.TurnID, Kind: r.Kind, Status: r.Status,
 		Payload: json.RawMessage(r.Payload), UpdatedAt: instant(r.UpdatedAt),
 	}

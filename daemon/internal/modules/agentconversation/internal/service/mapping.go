@@ -57,7 +57,7 @@ func settings(in contract.Settings) *v1.Settings {
 	return &v1.Settings{
 		Model:           in.Model,
 		ReasoningEffort: in.ReasoningEffort,
-		ServiceTier:     in.ServiceTier,
+		Speed:           in.Speed,
 		PermissionMode:  string(in.PermissionMode),
 	}
 }
@@ -69,7 +69,7 @@ func settingsPatch(in *v1.SettingsPatch) contract.SettingsPatch {
 	return contract.SettingsPatch{
 		Model:           in.Model,
 		ReasoningEffort: in.ReasoningEffort,
-		ServiceTier:     in.ServiceTier,
+		Speed:           in.Speed,
 		PermissionMode:  in.PermissionMode,
 	}
 }
@@ -78,6 +78,9 @@ func sessionResource(in *contract.SessionResource) *v1.ConversationResource {
 	out := &v1.ConversationResource{Seq: in.Seq, TurnId: in.TurnID, ItemId: in.ItemID}
 	if in.File != nil {
 		out.File = fileReference(in.File)
+	}
+	if in.Attachment != nil {
+		out.Attachment = attachment(in.Attachment)
 	}
 	if change := in.Change; change != nil {
 		out.Change = &v1.ChangeRevision{
@@ -110,6 +113,10 @@ func fileReference(ref *contract.FileRef) *v1.FileRef {
 	return &v1.FileRef{FileId: ref.ID, Name: ref.Name, MimeType: ref.MimeType, Size: ref.Size}
 }
 
+func attachment(in *contract.Attachment) *v1.Attachment {
+	return &v1.Attachment{ResourceId: in.ResourceID, Name: in.Name, MimeType: in.MimeType, Size: in.Size}
+}
+
 func turnContent(in *contract.TurnContent) (*v1.TurnContent, error) {
 	items, err := mapSliceErr(in.Items, sessionItemJSON)
 	if err != nil {
@@ -123,7 +130,7 @@ func turnContent(in *contract.TurnContent) (*v1.TurnContent, error) {
 	}, nil
 }
 
-func sessionItemJSON(in *contract.SessionItem) (string, error) {
+func sessionItemJSON(in *contract.TurnItem) (string, error) {
 	data, err := json.Marshal(in)
 	if err != nil {
 		return "", fmt.Errorf("encode session item %s: %w", in.ItemID, err)
@@ -182,10 +189,7 @@ func message(in *contract.Message) *v1.Message {
 	return &v1.Message{
 		MessageId: in.ID, TurnId: in.TurnID, Seq: in.Seq, SubmissionId: in.SubmissionID, Text: in.Text,
 		Steered: in.Steered, CreatedAt: timestamppb.New(in.CreatedAt), Kind: in.Kind,
-		Files: mapSlice(in.Files, fileReference),
-		Paths: mapSlice(in.Paths, func(ref *contract.PathRef) *v1.PathRef {
-			return &v1.PathRef{Path: ref.Path, Kind: ref.Kind}
-		}),
+		Attachments: mapSlice(in.Attachments, attachment),
 	}
 }
 
@@ -204,7 +208,7 @@ func submission(in *contract.Submission) *v1.Submission {
 	return &v1.Submission{
 		SubmissionId:    in.ID,
 		Status:          in.Status,
-		Item:            string(in.Item),
+		Input:           string(in.Input),
 		CreatedAt:       timestamppb.New(in.CreatedAt),
 		ClientRequestId: in.RequestID,
 	}

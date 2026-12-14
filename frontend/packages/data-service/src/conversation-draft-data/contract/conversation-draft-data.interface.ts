@@ -1,33 +1,31 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type {
+  Attachment,
   ConversationReference,
-  FileRef,
-  PathRef,
   Provider,
   Settings,
-  SubmitItem,
+  SubmitInput,
 } from '../../agent-conversation-data/contract/agent-conversation-data.interface';
 
 export interface PendingSubmissionDraft {
   readonly requestId: string;
-  readonly item: SubmitItem;
+  readonly item: SubmitInput;
   readonly submitOnly: boolean;
 }
 
 interface PendingQueueReplacement {
   readonly revision: number;
-  readonly item: SubmitItem;
+  readonly item: SubmitInput;
 }
 
 export interface ComposerDraft {
   readonly text: string;
   readonly quote?: string;
-  readonly files: readonly FileRef[];
-  readonly paths: readonly PathRef[];
+  readonly attachments: readonly Attachment[];
   readonly references?: readonly ConversationReference[];
-  readonly mentions?: SubmitItem['mentions'];
-  readonly pastedFileIds?: readonly string[];
-  readonly dirty: Readonly<Pick<Partial<Settings>, 'model' | 'reasoningEffort' | 'serviceTier'>>;
+  readonly mentions?: SubmitInput['mentions'];
+  readonly pastedResourceIds?: readonly string[];
+  readonly dirty: Readonly<Pick<Partial<Settings>, 'model' | 'reasoningEffort' | 'speed'>>;
   /** A queue edit retains the prior draft so cancelling, saving and reopening never consume it. */
   readonly queueEdit?: {
     readonly submissionId: string;
@@ -35,8 +33,8 @@ export interface ComposerDraft {
     readonly original: Omit<ComposerDraft, 'queueEdit'>;
     readonly originalSettings: Settings;
     readonly saved?: boolean;
-    readonly permissionMode?: SubmitItem['permissionMode'];
-    readonly item?: SubmitItem;
+    readonly permissionMode?: SubmitInput['permissionMode'];
+    readonly item?: SubmitInput;
     readonly pendingSave?: PendingQueueReplacement;
   };
 }
@@ -55,7 +53,7 @@ export interface FirstSubmissionDraft {
     readonly clientRequestId: string;
   };
   readonly submission: {
-    readonly content: SubmitItem;
+    readonly content: SubmitInput;
     readonly sentSettings: ComposerDraft['dirty'];
     readonly quote?: string;
   };

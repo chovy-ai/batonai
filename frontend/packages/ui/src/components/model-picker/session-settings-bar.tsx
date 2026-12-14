@@ -8,11 +8,7 @@ import { MenuRadioGroup } from '../menu/menu-radio-group';
 import { MenuRadioItem } from '../menu/menu-radio-item';
 import { MenuTrigger } from '../menu/menu-trigger';
 import { EffortGlyph } from './effort-glyph';
-import {
-  formatEffortLabel,
-  resolveEffortGlyph,
-  resolveServiceTierSpeed,
-} from './effort-glyph-helpers';
+import { formatEffortLabel, resolveEffortGlyph, resolveSpeedLevel } from './effort-glyph-helpers';
 import { FastBolt } from './fast-bolt';
 import { PermissionModePicker } from './permission-mode-picker';
 
@@ -27,7 +23,7 @@ export interface SettingsChoiceOption {
 
 export interface SessionSettingsBarLabels {
   readonly reasoningEffort: string;
-  readonly serviceTier: string;
+  readonly speed: string;
   readonly permissionMode: string;
   readonly permissionDefault: string;
   readonly permissionAuto: string;
@@ -40,24 +36,24 @@ export interface SessionSettingsBarLabels {
 export interface SessionSettingsBarProps {
   readonly reasoningEffort: string;
   readonly reasoningOptions: readonly SettingsChoiceOption[];
-  readonly serviceTier: string;
-  readonly serviceTierOptions: readonly SettingsChoiceOption[];
+  readonly speed: string;
+  readonly speedOptions: readonly SettingsChoiceOption[];
   readonly permissionMode: PermissionModeChoice;
   readonly labels: SessionSettingsBarLabels;
   readonly onChangeReasoningEffort: (effort: string) => void;
-  readonly onChangeServiceTier: (tier: string) => void;
+  readonly onChangeSpeed: (tier: string) => void;
   readonly onChangePermissionMode: (mode: PermissionModeChoice) => void;
 }
 
 export const SessionSettingsBar = memo(function SessionSettingsBar({
   reasoningEffort,
   reasoningOptions,
-  serviceTier,
-  serviceTierOptions,
+  speed,
+  speedOptions,
   permissionMode,
   labels,
   onChangeReasoningEffort,
-  onChangeServiceTier,
+  onChangeSpeed,
   onChangePermissionMode,
 }: SessionSettingsBarProps) {
   const handleEffortChange = usePersistCallback((value: unknown) => {
@@ -66,8 +62,8 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
     }
   });
   const handleTierChange = usePersistCallback((value: unknown) => {
-    if (typeof value === 'string' && value !== serviceTier) {
-      onChangeServiceTier(value);
+    if (typeof value === 'string' && value !== speed) {
+      onChangeSpeed(value);
     }
   });
 
@@ -75,14 +71,12 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
     () => resolveEffortGlyph(reasoningOptions, reasoningEffort),
     [reasoningEffort, reasoningOptions],
   );
-  const tierSpeed = resolveServiceTierSpeed(serviceTier);
+  const tierSpeed = resolveSpeedLevel(speed);
   const currentEffortText =
     effortGlyph?.label ??
     (reasoningEffort ? formatEffortLabel(reasoningEffort) : reasoningOptions[0]?.label || '');
   const currentTierText =
-    serviceTierOptions.find((item) => item.id === serviceTier)?.label ??
-    serviceTierOptions[0]?.label ??
-    '';
+    speedOptions.find((item) => item.id === speed)?.label ?? speedOptions[0]?.label ?? '';
 
   return (
     <div data-slot="session-settings-bar" className="flex items-center gap-1">
@@ -133,16 +127,14 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
         </Menu>
       ) : null}
 
-      {serviceTierOptions.length > 0 ? (
+      {speedOptions.length > 0 ? (
         <Menu>
           <MenuTrigger
             render={
               <Button
                 variant="ghost"
                 size="xs"
-                aria-label={
-                  currentTierText ? `${labels.serviceTier}: ${currentTierText}` : labels.serviceTier
-                }
+                aria-label={currentTierText ? `${labels.speed}: ${currentTierText}` : labels.speed}
                 className="h-6 gap-1.5 rounded-md px-1.5 font-normal text-muted-foreground hover:text-foreground"
               >
                 {tierSpeed.fast ? (
@@ -156,19 +148,19 @@ export const SessionSettingsBar = memo(function SessionSettingsBar({
           />
           <MenuPopup align="start" side="top">
             <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
-              {labels.serviceTier}
+              {labels.speed}
             </div>
-            <MenuRadioGroup value={serviceTier} onValueChange={handleTierChange}>
-              {serviceTierOptions.map((option) => (
+            <MenuRadioGroup value={speed} onValueChange={handleTierChange}>
+              {speedOptions.map((option) => (
                 <MenuRadioItem key={option.id} value={option.id} closeOnClick>
                   <span className="flex w-full items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 truncate">
-                      {resolveServiceTierSpeed(option.id).fast ? (
-                        <FastBolt ultra={resolveServiceTierSpeed(option.id).ultra} />
+                      {resolveSpeedLevel(option.id).fast ? (
+                        <FastBolt ultra={resolveSpeedLevel(option.id).ultra} />
                       ) : null}
                       <span>{option.label}</span>
                     </span>
-                    {option.id === serviceTier ? (
+                    {option.id === speed ? (
                       <Check className="size-3.5 shrink-0" aria-hidden />
                     ) : null}
                   </span>

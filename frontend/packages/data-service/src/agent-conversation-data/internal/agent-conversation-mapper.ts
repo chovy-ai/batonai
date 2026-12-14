@@ -18,7 +18,7 @@ import type {
 } from '../contract/agent-conversation-data.interface';
 import { conversationStatus } from './agent-conversation-schema';
 
-export { encodeItem, mapQueue, mapSubmission } from '../../common/session-input-mapper';
+export { encodeInput, mapQueue, mapSubmission } from '../../common/session-input-mapper';
 
 export { encodeAnswer, mapEvent, mapMessage, mapTurn, mapTurnContent };
 

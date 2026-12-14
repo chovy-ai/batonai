@@ -82,7 +82,7 @@ func (a *Adapter) Models(context.Context) ([]agentrun.Model, error) {
 		}
 		models = append(models, agentrun.Model{
 			ID: m.ID, Name: m.Name, Description: m.Description, Default: m.Default,
-			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort, ServiceTiers: m.ServiceTiers, DefaultServiceTier: m.DefaultServiceTier,
+			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort, Speeds: m.Speeds, DefaultSpeed: m.DefaultSpeed,
 		})
 	}
 	return models, nil
@@ -147,14 +147,14 @@ type scenarioRuntime struct {
 }
 
 type scenarioModel struct {
-	ID                     string                 `json:"id"`
-	Name                   string                 `json:"name"`
-	Description            string                 `json:"description"`
-	Default                bool                   `json:"default"`
-	ReasoningEfforts       []scenarioEffort       `json:"reasoning_efforts"`
-	DefaultReasoningEffort string                 `json:"default_reasoning_effort"`
-	ServiceTiers           []agentrun.ServiceTier `json:"service_tiers"`
-	DefaultServiceTier     string                 `json:"default_service_tier"`
+	ID                     string           `json:"id"`
+	Name                   string           `json:"name"`
+	Description            string           `json:"description"`
+	Default                bool             `json:"default"`
+	ReasoningEfforts       []scenarioEffort `json:"reasoning_efforts"`
+	DefaultReasoningEffort string           `json:"default_reasoning_effort"`
+	Speeds                 []agentrun.Speed `json:"speeds"`
+	DefaultSpeed           string           `json:"default_speed"`
 }
 
 type scenarioEffort struct {
@@ -171,7 +171,7 @@ type scenarioTurn struct {
 		TextContains    string  `json:"text_contains"`
 		Model           *string `json:"model"`
 		ReasoningEffort *string `json:"reasoning_effort"`
-		ServiceTier     *string `json:"service_tier"`
+		Speed           *string `json:"speed"`
 	} `json:"match"`
 	Steps []scenarioStep `json:"steps"`
 }

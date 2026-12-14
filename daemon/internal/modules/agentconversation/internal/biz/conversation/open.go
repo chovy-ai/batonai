@@ -18,8 +18,7 @@ type sendJob struct {
 	turnID   string
 	nativeID string
 	text     string
-	files    []contract.FileRef
-	paths    []contract.PathRef
+	attach   []contract.Attachment
 	launch   contract.Launch
 	reset    contract.SettingsPatch
 	compact  bool
@@ -30,9 +29,9 @@ type sendJob struct {
 // its message, cancels pending detached interactions, updates the main session's send time and
 // initial title, and queues the send after commit.
 func (u *unit) open(row *queue.Row, trigger contract.TurnTrigger) (contract.Turn, bool, error) {
-	var item contract.SubmitItem
-	if err := json.Unmarshal([]byte(row.Item), &item); err != nil {
-		return contract.Turn{}, false, fmt.Errorf("decode queued item: %w", err)
+	var item contract.Input
+	if err := json.Unmarshal([]byte(row.Input), &item); err != nil {
+		return contract.Turn{}, false, fmt.Errorf("decode queued input: %w", err)
 	}
 	seq, err := u.repo.NextTurnSeq(u.ctx, u.id())
 	if err != nil {
@@ -44,7 +43,7 @@ func (u *unit) open(row *queue.Row, trigger contract.TurnTrigger) (contract.Turn
 	}
 	prepared, err := turn.Prepare(u.ctx, &turn.Request{
 		Input: contract.TurnInput{
-			Session: current, FirstTurn: seq == 1, Submission: row.Resource(), Item: item, Trigger: trigger,
+			Session: current, FirstTurn: seq == 1, Submission: row.Resource(), Input: item, Trigger: trigger,
 		},
 		Archived: current.Archived, Context: row.Context, Tools: u.e.runtime.Tooling(),
 	}, u.e.turnSources())
@@ -76,7 +75,7 @@ func (u *unit) open(row *queue.Row, trigger contract.TurnTrigger) (contract.Turn
 	}
 	u.after = append(u.after, prepared.AfterCommit...)
 	id, job := u.id(), &sendJob{
-		turnID: t.ID, nativeID: native.id, text: text, files: item.Files, paths: item.Paths,
+		turnID: t.ID, nativeID: native.id, text: text, attach: item.Attachments,
 		launch: prepared.Launch, reset: prepared.Reset,
 	}
 	u.later("send turn", func(ctx context.Context) error { return u.e.send(ctx, id, job) })
@@ -93,8 +92,15 @@ func (u *unit) applySettings(prepared *turn.Prepared) error {
 }
 
 // startTurn chooses the native session and inserts the running turn; requestID is the
-// compaction receipt ("" for a normal turn).
+// compaction receipt ("" for a normal turn). A session runs at most one turn (B20): the schema
+// does not enforce it, so an existing running turn is an internal error. The single write
+// connection serializes this check with the insert.
 func (u *unit) startTurn(seq int64, requestID string) (TurnRow, nativeChoice, error) {
+	if running, ok, err := u.runningTurn(); err != nil {
+		return TurnRow{}, nativeChoice{}, err
+	} else if ok {
+		return TurnRow{}, nativeChoice{}, fmt.Errorf("start turn: session %s already runs turn %s", u.id(), running.ID)
+	}
 	native, err := u.chooseNative()
 	if err != nil {
 		return TurnRow{}, native, err
@@ -105,7 +111,7 @@ func (u *unit) startTurn(seq int64, requestID string) (TurnRow, nativeChoice, er
 	}
 	t := TurnRow{
 		ID: id, SessionID: u.id(), Seq: seq, NativeSessionID: native.id, Status: contract.TurnRunning,
-		ClientRequestID: requestID, StartedAt: u.ms(),
+		CompactionRequestID: requestID, StartedAt: u.ms(),
 	}
 	if err := u.repo.InsertTurn(u.ctx, &t); err != nil {
 		return TurnRow{}, native, fmt.Errorf("insert turn: %w", err)
@@ -117,7 +123,7 @@ func (u *unit) startTurn(seq int64, requestID string) (TurnRow, nativeChoice, er
 
 // providerText is the turn's provider input: the reference prefix, the user's text, then the
 // handoff of a replacing native session and the sources' and submission's context.
-func (u *unit) providerText(item *contract.SubmitItem, native *nativeChoice, sourceContext string) (string, error) {
+func (u *unit) providerText(item *contract.Input, native *nativeChoice, sourceContext string) (string, error) {
 	prefix, err := u.e.referencePrefix(u.ctx, item.References)
 	if err != nil {
 		return "", err
@@ -131,7 +137,7 @@ func (u *unit) providerText(item *contract.SubmitItem, native *nativeChoice, sou
 
 // started emits turn.started, cancels pending detached interactions and, on a main session,
 // records the send time and the initial title of turn 1.
-func (u *unit) started(t *TurnRow, item *contract.SubmitItem) error {
+func (u *unit) started(t *TurnRow, item *contract.Input) error {
 	if _, err := u.emit(t.ID, "", contract.EventTurnStarted, 0, t.Resource()); err != nil {
 		return err
 	}
@@ -153,21 +159,18 @@ func (u *unit) started(t *TurnRow, item *contract.SubmitItem) error {
 
 // saveMessage inserts a user message of the turn and emits message.created; the message's seq is
 // the event's.
-func (u *unit) saveMessage(t *TurnRow, submissionID string, item *contract.SubmitItem, steered bool) (contract.Message, error) {
+func (u *unit) saveMessage(t *TurnRow, submissionID string, item *contract.Input, steered bool) (contract.Message, error) {
 	id, err := u.e.newID()
 	if err != nil {
 		return contract.Message{}, err
 	}
-	files, paths := item.Files, item.Paths
-	if files == nil {
-		files = []contract.FileRef{}
-	}
-	if paths == nil {
-		paths = []contract.PathRef{}
+	attachments := item.Attachments
+	if attachments == nil {
+		attachments = []contract.Attachment{}
 	}
 	message := contract.Message{
 		ID: id, TurnID: t.ID, Seq: u.nextSeq(), SubmissionID: submissionID, Kind: item.Kind, Text: item.Text,
-		Files: files, Paths: paths, Steered: steered, CreatedAt: u.now,
+		Attachments: attachments, Steered: steered, CreatedAt: u.now,
 	}
 	if err := u.repo.InsertMessage(u.ctx, u.id(), &message); err != nil {
 		return contract.Message{}, fmt.Errorf("insert message: %w", err)

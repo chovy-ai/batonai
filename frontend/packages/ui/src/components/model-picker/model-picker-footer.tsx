@@ -3,47 +3,47 @@ import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
 import { memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
-import { resolveServiceTierSpeed } from './effort-glyph-helpers';
+import { resolveSpeedLevel } from './effort-glyph-helpers';
 import { FastBolt } from './fast-bolt';
 import { PermissionModePicker, type PermissionModePickerLabels } from './permission-mode-picker';
 import type { PermissionModeChoice } from './session-settings-bar';
 
-export interface ServiceTierChoiceOption {
+export interface SpeedChoiceOption {
   readonly id: string;
   readonly label: string;
   readonly description?: string;
 }
 
 export interface ModelPickerFooterProps {
-  readonly serviceTier?: string;
-  readonly serviceTierOptions?: readonly ServiceTierChoiceOption[];
-  readonly serviceTierLabel?: string;
-  readonly onChangeServiceTier?: (tier: string) => void;
+  readonly speed?: string;
+  readonly speedOptions?: readonly SpeedChoiceOption[];
+  readonly speedLabel?: string;
+  readonly onChangeSpeed?: (tier: string) => void;
   readonly permissionMode?: PermissionModeChoice;
   readonly permissionLabels?: PermissionModePickerLabels;
   readonly disabledPermissionModes?: Readonly<Partial<Record<PermissionModeChoice, string>>>;
   readonly onChangePermissionMode?: (mode: PermissionModeChoice) => void;
 }
 
-const EMPTY_TIERS: readonly ServiceTierChoiceOption[] = [];
+const EMPTY_TIERS: readonly SpeedChoiceOption[] = [];
 
 export const ModelPickerFooter = memo(function ModelPickerFooter({
-  serviceTier,
-  serviceTierOptions = EMPTY_TIERS,
-  serviceTierLabel = 'Speed',
-  onChangeServiceTier,
+  speed,
+  speedOptions = EMPTY_TIERS,
+  speedLabel = 'Speed',
+  onChangeSpeed,
   permissionMode,
   permissionLabels,
   disabledPermissionModes,
   onChangePermissionMode,
 }: ModelPickerFooterProps) {
   const handleTierChange = usePersistCallback((next: unknown) => {
-    if (typeof next === 'string' && onChangeServiceTier) {
-      onChangeServiceTier(next);
+    if (typeof next === 'string' && onChangeSpeed) {
+      onChangeSpeed(next);
     }
   });
 
-  const hasTiers = serviceTierOptions.length > 0 && Boolean(onChangeServiceTier);
+  const hasTiers = speedOptions.length > 0 && Boolean(onChangeSpeed);
   const hasPermissions = Boolean(permissionMode && permissionLabels && onChangePermissionMode);
 
   if (!hasTiers && !hasPermissions) {
@@ -57,13 +57,13 @@ export const ModelPickerFooter = memo(function ModelPickerFooter({
     >
       {hasTiers ? (
         <RadioGroupPrimitive
-          aria-label={serviceTierLabel}
-          value={serviceTier ?? ''}
+          aria-label={speedLabel}
+          value={speed ?? ''}
           onValueChange={handleTierChange}
           className="flex rounded-lg bg-input/40 p-0.5"
         >
-          {serviceTierOptions.map((option) => {
-            const speed = resolveServiceTierSpeed(option.id);
+          {speedOptions.map((option) => {
+            const speed = resolveSpeedLevel(option.id);
             const segment = (
               <RadioPrimitive.Root
                 key={option.id}

@@ -171,7 +171,6 @@ export function useComposerTriggers(
     }
     if (option.kind === 'file' || option.kind === 'directory') {
       const fullPath = option.value ?? option.label;
-      sessionBase.addPath(sessionKey, { path: fullPath, kind: option.kind });
       const nextText = replaceComposerTrigger(model.draftText, trigger, `@${fullPath} `);
       sessionBase.setDraftText(sessionKey, nextText);
       setTrigger(undefined);

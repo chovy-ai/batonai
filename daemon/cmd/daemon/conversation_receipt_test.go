@@ -39,7 +39,7 @@ func TestDevBuildConversationSubmissionReceiptPreventsDuplicateQueueEntries(t *t
 	if _, err := f.service.UpdateQueue(f.ctx, id, &biz.QueueAction{Type: biz.QueuePause}); err != nil {
 		t.Fatal(err)
 	}
-	input := biz.SubmitInput{Item: `{"text":"save this once"}`, RequestID: "submit-once"}
+	input := biz.SubmitInput{Input: `{"text":"save this once"}`, RequestID: "submit-once"}
 	first, err := f.service.Submit(f.ctx, id, input)
 	if err != nil {
 		t.Fatal(err)
@@ -50,7 +50,7 @@ func TestDevBuildConversationSubmissionReceiptPreventsDuplicateQueueEntries(t *t
 		t.Fatalf("replayed submission: %+v, %v", repeated, err)
 	}
 	changed := input
-	changed.Item = `{"text":"different text"}`
+	changed.Input = `{"text":"different text"}`
 	if _, err := f.service.Submit(f.ctx, id, changed); !errors.Is(err, errs.ErrInvalidArgument) {
 		t.Fatalf("conflicting submission: %v", err)
 	}

@@ -1,9 +1,9 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   type Answer,
+  type Attachment,
   type ConversationSummary,
   type FileEdit,
-  type FileRef,
   type FolderProject,
   IAgentConversationDataService,
   IConversationDraftDataService,
@@ -11,7 +11,6 @@ import {
   IDelegationDataService,
   IProviderDataService,
   ISkillDataService,
-  type PathRef,
   type PermissionMode,
   type Provider,
   type Settings,
@@ -57,9 +56,8 @@ function createDraftSessionSource(
       }
       return {
         text: editor.text,
-        files: editor.files,
-        paths: editor.paths,
-        pastedFileIds: editor.pastedFileIds ?? [],
+        attachments: editor.attachments,
+        pastedResourceIds: editor.pastedResourceIds ?? [],
         quote: editor.quote,
         references: editor.references,
       };
@@ -67,9 +65,8 @@ function createDraftSessionSource(
     saveDraft(draft) {
       draftData.saveEditor(`draft:${draftId}`, {
         text: draft.text,
-        files: draft.files,
-        paths: draft.paths,
-        pastedFileIds: draft.pastedFileIds,
+        attachments: draft.attachments,
+        pastedResourceIds: draft.pastedResourceIds,
         quote: draft.quote,
         references: draft.references,
         dirty: {},
@@ -258,13 +255,11 @@ export class ConversationService extends Disposable implements IConversationServ
 
   async submitDraft(input: {
     text: string;
-    files?: readonly FileRef[];
-    paths?: readonly PathRef[];
+    attachments?: readonly Attachment[];
   }): Promise<ConversationSummary | undefined> {
     const trimmed = input.text.trim();
-    const files = [...(input.files ?? [])];
-    const paths = [...(input.paths ?? [])];
-    if (!trimmed && files.length === 0 && paths.length === 0) {
+    const attachments = [...(input.attachments ?? [])];
+    if (!trimmed && attachments.length === 0) {
       return undefined;
     }
 
@@ -272,10 +267,9 @@ export class ConversationService extends Disposable implements IConversationServ
       provider: this.state.provider,
       cwd: this.state.cwd,
       settings: this.state.settings,
-      item: {
+      input: {
         text: input.text,
-        files,
-        paths,
+        attachments,
       },
       clientRequestId: crypto.randomUUID(),
     });
@@ -296,7 +290,7 @@ export class ConversationService extends Disposable implements IConversationServ
         ...this.state.settings,
         model: saved?.model ?? '',
         reasoningEffort: saved?.reasoningEffort ?? '',
-        serviceTier: saved?.serviceTier ?? '',
+        speed: saved?.speed ?? '',
       };
     });
     this.saveModelPreference(provider, this.state.settings);
@@ -316,8 +310,8 @@ export class ConversationService extends Disposable implements IConversationServ
     await this.applySettingsPatch({ reasoningEffort: effort });
   }
 
-  async setServiceTier(tier: string): Promise<void> {
-    await this.applySettingsPatch({ serviceTier: tier });
+  async setSpeed(tier: string): Promise<void> {
+    await this.applySettingsPatch({ speed: tier });
   }
 
   async setPermissionMode(mode: PermissionMode): Promise<void> {
@@ -659,7 +653,7 @@ export class ConversationService extends Disposable implements IConversationServ
           [provider]: {
             model: settings.model,
             reasoningEffort: settings.reasoningEffort,
-            serviceTier: settings.serviceTier,
+            speed: settings.speed,
           },
         },
       });

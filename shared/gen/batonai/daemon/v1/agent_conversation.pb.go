@@ -812,12 +812,15 @@ func (x *ListResourcesData) GetIncomplete() bool {
 }
 
 type ConversationResource struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Seq           int64                  `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`
-	TurnId        string                 `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
-	File          *FileRef               `protobuf:"bytes,3,opt,name=file,proto3" json:"file,omitempty"`
-	Change        *ChangeRevision        `protobuf:"bytes,4,opt,name=change,proto3" json:"change,omitempty"`
-	ItemId        string                 `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Seq    int64                  `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`
+	TurnId string                 `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
+	// A generated image, stored in the daemon's file store.
+	File   *FileRef        `protobuf:"bytes,3,opt,name=file,proto3" json:"file,omitempty"`
+	Change *ChangeRevision `protobuf:"bytes,4,opt,name=change,proto3" json:"change,omitempty"`
+	ItemId string          `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	// A message attachment (cloud resource).
+	Attachment    *Attachment `protobuf:"bytes,6,opt,name=attachment,proto3" json:"attachment,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -885,6 +888,13 @@ func (x *ConversationResource) GetItemId() string {
 		return x.ItemId
 	}
 	return ""
+}
+
+func (x *ConversationResource) GetAttachment() *Attachment {
+	if x != nil {
+		return x.Attachment
+	}
+	return nil
 }
 
 type ReadUsageRequest struct {
@@ -2501,7 +2511,7 @@ type CreateConversationRequest struct {
 	Provider        string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
 	Settings        *SettingsPatch         `protobuf:"bytes,3,opt,name=settings,proto3" json:"settings,omitempty"`
 	ClientRequestId string                 `protobuf:"bytes,4,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
-	Item            *string                `protobuf:"bytes,5,opt,name=item,proto3,oneof" json:"item,omitempty"`
+	Input           *string                `protobuf:"bytes,5,opt,name=input,proto3,oneof" json:"input,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -2557,9 +2567,9 @@ func (x *CreateConversationRequest) GetClientRequestId() string {
 	return ""
 }
 
-func (x *CreateConversationRequest) GetItem() string {
-	if x != nil && x.Item != nil {
-		return *x.Item
+func (x *CreateConversationRequest) GetInput() string {
+	if x != nil && x.Input != nil {
+		return *x.Input
 	}
 	return ""
 }
@@ -3355,7 +3365,7 @@ func (x *DeleteConversationResponse) GetData() *emptypb.Empty {
 type SubmitRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId  string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	Item            string                 `protobuf:"bytes,2,opt,name=item,proto3" json:"item,omitempty"`
+	Input           string                 `protobuf:"bytes,2,opt,name=input,proto3" json:"input,omitempty"`
 	ClientRequestId string                 `protobuf:"bytes,3,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -3398,9 +3408,9 @@ func (x *SubmitRequest) GetConversationId() string {
 	return ""
 }
 
-func (x *SubmitRequest) GetItem() string {
+func (x *SubmitRequest) GetInput() string {
 	if x != nil {
-		return x.Item
+		return x.Input
 	}
 	return ""
 }
@@ -3543,7 +3553,7 @@ func (x *SubmitData) GetTurn() *Turn {
 type SteerRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	Item           string                 `protobuf:"bytes,2,opt,name=item,proto3" json:"item,omitempty"`
+	Input          string                 `protobuf:"bytes,2,opt,name=input,proto3" json:"input,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -3585,9 +3595,9 @@ func (x *SteerRequest) GetConversationId() string {
 	return ""
 }
 
-func (x *SteerRequest) GetItem() string {
+func (x *SteerRequest) GetInput() string {
 	if x != nil {
-		return x.Item
+		return x.Input
 	}
 	return ""
 }
@@ -4082,8 +4092,8 @@ type UpdateQueueRequest struct {
 	SubmissionIds []string `protobuf:"bytes,5,rep,name=submission_ids,json=submissionIds,proto3" json:"submission_ids,omitempty"`
 	// The running turn observed by the caller, or empty if the queue was idle.
 	ExpectedTurnId string `protobuf:"bytes,6,opt,name=expected_turn_id,json=expectedTurnId,proto3" json:"expected_turn_id,omitempty"`
-	// Validated SubmitItem JSON for replace; preserves the queued submission and its position.
-	Item          string `protobuf:"bytes,7,opt,name=item,proto3" json:"item,omitempty"`
+	// Validated SubmitInput JSON for replace; preserves the queued submission and its position.
+	Input         string `protobuf:"bytes,7,opt,name=input,proto3" json:"input,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4160,9 +4170,9 @@ func (x *UpdateQueueRequest) GetExpectedTurnId() string {
 	return ""
 }
 
-func (x *UpdateQueueRequest) GetItem() string {
+func (x *UpdateQueueRequest) GetInput() string {
 	if x != nil {
-		return x.Item
+		return x.Input
 	}
 	return ""
 }
@@ -4508,7 +4518,7 @@ type Settings struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Model           string                 `protobuf:"bytes,1,opt,name=model,proto3" json:"model,omitempty"`
 	ReasoningEffort string                 `protobuf:"bytes,2,opt,name=reasoning_effort,json=reasoningEffort,proto3" json:"reasoning_effort,omitempty"`
-	ServiceTier     string                 `protobuf:"bytes,3,opt,name=service_tier,json=serviceTier,proto3" json:"service_tier,omitempty"`
+	Speed           string                 `protobuf:"bytes,3,opt,name=speed,proto3" json:"speed,omitempty"`
 	PermissionMode  string                 `protobuf:"bytes,4,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -4558,9 +4568,9 @@ func (x *Settings) GetReasoningEffort() string {
 	return ""
 }
 
-func (x *Settings) GetServiceTier() string {
+func (x *Settings) GetSpeed() string {
 	if x != nil {
-		return x.ServiceTier
+		return x.Speed
 	}
 	return ""
 }
@@ -4576,7 +4586,7 @@ type SettingsPatch struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Model           *string                `protobuf:"bytes,1,opt,name=model,proto3,oneof" json:"model,omitempty"`
 	ReasoningEffort *string                `protobuf:"bytes,2,opt,name=reasoning_effort,json=reasoningEffort,proto3,oneof" json:"reasoning_effort,omitempty"`
-	ServiceTier     *string                `protobuf:"bytes,3,opt,name=service_tier,json=serviceTier,proto3,oneof" json:"service_tier,omitempty"`
+	Speed           *string                `protobuf:"bytes,3,opt,name=speed,proto3,oneof" json:"speed,omitempty"`
 	PermissionMode  *string                `protobuf:"bytes,4,opt,name=permission_mode,json=permissionMode,proto3,oneof" json:"permission_mode,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -4626,9 +4636,9 @@ func (x *SettingsPatch) GetReasoningEffort() string {
 	return ""
 }
 
-func (x *SettingsPatch) GetServiceTier() string {
-	if x != nil && x.ServiceTier != nil {
-		return *x.ServiceTier
+func (x *SettingsPatch) GetSpeed() string {
+	if x != nil && x.Speed != nil {
+		return *x.Speed
 	}
 	return ""
 }
@@ -4934,13 +4944,12 @@ type Message struct {
 	TurnId       string                 `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
 	SubmissionId string                 `protobuf:"bytes,4,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
 	Text         string                 `protobuf:"bytes,5,opt,name=text,proto3" json:"text,omitempty"`
-	Files        []*FileRef             `protobuf:"bytes,6,rep,name=files,proto3" json:"files,omitempty"`
-	Paths        []*PathRef             `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
 	Steered      bool                   `protobuf:"varint,8,opt,name=steered,proto3" json:"steered,omitempty"`
 	CreatedAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Empty for user input; "delegation" for the message that wakes a parent after its delegation.
-	Kind          string `protobuf:"bytes,10,opt,name=kind,proto3" json:"kind,omitempty"`
-	Seq           int64  `protobuf:"varint,11,opt,name=seq,proto3" json:"seq,omitempty"`
+	Kind          string        `protobuf:"bytes,10,opt,name=kind,proto3" json:"kind,omitempty"`
+	Seq           int64         `protobuf:"varint,11,opt,name=seq,proto3" json:"seq,omitempty"`
+	Attachments   []*Attachment `protobuf:"bytes,12,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5003,20 +5012,6 @@ func (x *Message) GetText() string {
 	return ""
 }
 
-func (x *Message) GetFiles() []*FileRef {
-	if x != nil {
-		return x.Files
-	}
-	return nil
-}
-
-func (x *Message) GetPaths() []*PathRef {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
 func (x *Message) GetSteered() bool {
 	if x != nil {
 		return x.Steered
@@ -5045,28 +5040,39 @@ func (x *Message) GetSeq() int64 {
 	return 0
 }
 
-type PathRef struct {
+func (x *Message) GetAttachments() []*Attachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+// Attachment is a cloud resource (server resource module) attached to a message. Name, mime type
+// and size are snapshots taken when it was attached.
+type Attachment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	ResourceId    string                 `protobuf:"bytes,1,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	MimeType      string                 `protobuf:"bytes,3,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
+	Size          int64                  `protobuf:"varint,4,opt,name=size,proto3" json:"size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PathRef) Reset() {
-	*x = PathRef{}
+func (x *Attachment) Reset() {
+	*x = Attachment{}
 	mi := &file_batonai_daemon_v1_agent_conversation_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PathRef) String() string {
+func (x *Attachment) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PathRef) ProtoMessage() {}
+func (*Attachment) ProtoMessage() {}
 
-func (x *PathRef) ProtoReflect() protoreflect.Message {
+func (x *Attachment) ProtoReflect() protoreflect.Message {
 	mi := &file_batonai_daemon_v1_agent_conversation_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -5078,23 +5084,37 @@ func (x *PathRef) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PathRef.ProtoReflect.Descriptor instead.
-func (*PathRef) Descriptor() ([]byte, []int) {
+// Deprecated: Use Attachment.ProtoReflect.Descriptor instead.
+func (*Attachment) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_agent_conversation_proto_rawDescGZIP(), []int{76}
 }
 
-func (x *PathRef) GetPath() string {
+func (x *Attachment) GetResourceId() string {
 	if x != nil {
-		return x.Path
+		return x.ResourceId
 	}
 	return ""
 }
 
-func (x *PathRef) GetKind() string {
+func (x *Attachment) GetName() string {
 	if x != nil {
-		return x.Kind
+		return x.Name
 	}
 	return ""
+}
+
+func (x *Attachment) GetMimeType() string {
+	if x != nil {
+		return x.MimeType
+	}
+	return ""
+}
+
+func (x *Attachment) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
 }
 
 type ConversationEvent struct {
@@ -5309,7 +5329,7 @@ type Submission struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	SubmissionId    string                 `protobuf:"bytes,1,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
 	Status          string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
-	Item            string                 `protobuf:"bytes,4,opt,name=item,proto3" json:"item,omitempty"`
+	Input           string                 `protobuf:"bytes,4,opt,name=input,proto3" json:"input,omitempty"`
 	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	ClientRequestId string                 `protobuf:"bytes,6,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -5360,9 +5380,9 @@ func (x *Submission) GetStatus() string {
 	return ""
 }
 
-func (x *Submission) GetItem() string {
+func (x *Submission) GetInput() string {
 	if x != nil {
-		return x.Item
+		return x.Input
 	}
 	return ""
 }
@@ -5529,13 +5549,16 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"nextBefore\x12\x1e\n" +
 	"\n" +
 	"incomplete\x18\x03 \x01(\bR\n" +
-	"incomplete\"\xc5\x01\n" +
+	"incomplete\"\x84\x02\n" +
 	"\x14ConversationResource\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x03R\x03seq\x12\x17\n" +
 	"\aturn_id\x18\x02 \x01(\tR\x06turnId\x12.\n" +
 	"\x04file\x18\x03 \x01(\v2\x1a.batonai.daemon.v1.FileRefR\x04file\x129\n" +
 	"\x06change\x18\x04 \x01(\v2!.batonai.daemon.v1.ChangeRevisionR\x06change\x12\x17\n" +
-	"\aitem_id\x18\x05 \x01(\tR\x06itemId\"m\n" +
+	"\aitem_id\x18\x05 \x01(\tR\x06itemId\x12=\n" +
+	"\n" +
+	"attachment\x18\x06 \x01(\v2\x1d.batonai.daemon.v1.AttachmentR\n" +
+	"attachment\"m\n" +
 	"\x10ReadUsageRequest\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12'\n" +
 	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x14\n" +
@@ -5656,13 +5679,13 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04data\x18\x04 \x01(\v2\x1f.batonai.daemon.v1.GetQueueDataR\x04data\"\x7f\n" +
 	"\fGetQueueData\x12.\n" +
 	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\x12?\n" +
-	"\vsubmissions\x18\x02 \x03(\v2\x1d.batonai.daemon.v1.SubmissionR\vsubmissions\"\xce\x01\n" +
+	"\vsubmissions\x18\x02 \x03(\v2\x1d.batonai.daemon.v1.SubmissionR\vsubmissions\"\xd1\x01\n" +
 	"\x19CreateConversationRequest\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12<\n" +
 	"\bsettings\x18\x03 \x01(\v2 .batonai.daemon.v1.SettingsPatchR\bsettings\x12*\n" +
-	"\x11client_request_id\x18\x04 \x01(\tR\x0fclientRequestId\x12\x17\n" +
-	"\x04item\x18\x05 \x01(\tH\x00R\x04item\x88\x01\x01B\a\n" +
-	"\x05_itemJ\x04\b\x02\x10\x03R\x03cwd\"\x9c\x01\n" +
+	"\x11client_request_id\x18\x04 \x01(\tR\x0fclientRequestId\x12\x19\n" +
+	"\x05input\x18\x05 \x01(\tH\x00R\x05input\x88\x01\x01B\b\n" +
+	"\x06_inputJ\x04\b\x02\x10\x03R\x03cwd\"\x9c\x01\n" +
 	"\x1aCreateConversationResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
@@ -5720,10 +5743,10 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"x\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"z\n" +
 	"\rSubmitRequest\x12'\n" +
-	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x12\n" +
-	"\x04item\x18\x02 \x01(\tR\x04item\x12*\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x14\n" +
+	"\x05input\x18\x02 \x01(\tR\x05input\x12*\n" +
 	"\x11client_request_id\x18\x03 \x01(\tR\x0fclientRequestId\"\x84\x01\n" +
 	"\x0eSubmitResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
@@ -5736,10 +5759,10 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"submission\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.SubmissionR\n" +
 	"submission\x12.\n" +
 	"\x05queue\x18\x02 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\x12+\n" +
-	"\x04turn\x18\x03 \x01(\v2\x17.batonai.daemon.v1.TurnR\x04turn\"K\n" +
+	"\x04turn\x18\x03 \x01(\v2\x17.batonai.daemon.v1.TurnR\x04turn\"M\n" +
 	"\fSteerRequest\x12'\n" +
-	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x12\n" +
-	"\x04item\x18\x02 \x01(\tR\x04item\"\x82\x01\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x14\n" +
+	"\x05input\x18\x02 \x01(\tR\x05input\"\x82\x01\n" +
 	"\rSteerResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
@@ -5771,15 +5794,15 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xfb\x01\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xfd\x01\n" +
 	"\x12UpdateQueueRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x16\n" +
 	"\x06action\x18\x02 \x01(\tR\x06action\x12#\n" +
 	"\rsubmission_id\x18\x03 \x01(\tR\fsubmissionId\x12\x1a\n" +
 	"\brevision\x18\x04 \x01(\x03R\brevision\x12%\n" +
 	"\x0esubmission_ids\x18\x05 \x03(\tR\rsubmissionIds\x12(\n" +
-	"\x10expected_turn_id\x18\x06 \x01(\tR\x0eexpectedTurnId\x12\x12\n" +
-	"\x04item\x18\a \x01(\tR\x04item\"\x8e\x01\n" +
+	"\x10expected_turn_id\x18\x06 \x01(\tR\x0eexpectedTurnId\x12\x14\n" +
+	"\x05input\x18\a \x01(\tR\x05input\"\x8e\x01\n" +
 	"\x13UpdateQueueResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
@@ -5814,20 +5837,20 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"project_idR\x16parent_conversation_idR\x13running_delegations\"?\n" +
 	"\x12CompletionPosition\x12\x17\n" +
 	"\aturn_id\x18\x01 \x01(\tR\x06turnId\x12\x10\n" +
-	"\x03seq\x18\x02 \x01(\x03R\x03seq\"\x97\x01\n" +
+	"\x03seq\x18\x02 \x01(\x03R\x03seq\"\x8a\x01\n" +
 	"\bSettings\x12\x14\n" +
 	"\x05model\x18\x01 \x01(\tR\x05model\x12)\n" +
-	"\x10reasoning_effort\x18\x02 \x01(\tR\x0freasoningEffort\x12!\n" +
-	"\fservice_tier\x18\x03 \x01(\tR\vserviceTier\x12'\n" +
-	"\x0fpermission_mode\x18\x04 \x01(\tR\x0epermissionMode\"\xf4\x01\n" +
+	"\x10reasoning_effort\x18\x02 \x01(\tR\x0freasoningEffort\x12\x14\n" +
+	"\x05speed\x18\x03 \x01(\tR\x05speed\x12'\n" +
+	"\x0fpermission_mode\x18\x04 \x01(\tR\x0epermissionMode\"\xe0\x01\n" +
 	"\rSettingsPatch\x12\x19\n" +
 	"\x05model\x18\x01 \x01(\tH\x00R\x05model\x88\x01\x01\x12.\n" +
-	"\x10reasoning_effort\x18\x02 \x01(\tH\x01R\x0freasoningEffort\x88\x01\x01\x12&\n" +
-	"\fservice_tier\x18\x03 \x01(\tH\x02R\vserviceTier\x88\x01\x01\x12,\n" +
+	"\x10reasoning_effort\x18\x02 \x01(\tH\x01R\x0freasoningEffort\x88\x01\x01\x12\x19\n" +
+	"\x05speed\x18\x03 \x01(\tH\x02R\x05speed\x88\x01\x01\x12,\n" +
 	"\x0fpermission_mode\x18\x04 \x01(\tH\x03R\x0epermissionMode\x88\x01\x01B\b\n" +
 	"\x06_modelB\x13\n" +
-	"\x11_reasoning_effortB\x0f\n" +
-	"\r_service_tierB\x12\n" +
+	"\x11_reasoning_effortB\b\n" +
+	"\x06_speedB\x12\n" +
 	"\x10_permission_mode\".\n" +
 	"\x06Reason\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
@@ -5851,24 +5874,27 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04turn\x18\x01 \x01(\v2\x17.batonai.daemon.v1.TurnR\x04turn\x126\n" +
 	"\bmessages\x18\x02 \x03(\v2\x1a.batonai.daemon.v1.MessageR\bmessages\x12B\n" +
 	"\finteractions\x18\x04 \x03(\v2\x1e.batonai.daemon.v1.InteractionR\finteractions\x12\x14\n" +
-	"\x05items\x18\x05 \x03(\tR\x05itemsJ\x04\b\x03\x10\x04R\x06events\"\xe5\x02\n" +
+	"\x05items\x18\x05 \x03(\tR\x05itemsJ\x04\b\x03\x10\x04R\x06events\"\xdc\x02\n" +
 	"\aMessage\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12\x17\n" +
 	"\aturn_id\x18\x02 \x01(\tR\x06turnId\x12#\n" +
 	"\rsubmission_id\x18\x04 \x01(\tR\fsubmissionId\x12\x12\n" +
-	"\x04text\x18\x05 \x01(\tR\x04text\x120\n" +
-	"\x05files\x18\x06 \x03(\v2\x1a.batonai.daemon.v1.FileRefR\x05files\x120\n" +
-	"\x05paths\x18\a \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\x12\x18\n" +
+	"\x04text\x18\x05 \x01(\tR\x04text\x12\x18\n" +
 	"\asteered\x18\b \x01(\bR\asteered\x129\n" +
 	"\n" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x12\n" +
 	"\x04kind\x18\n" +
 	" \x01(\tR\x04kind\x12\x10\n" +
-	"\x03seq\x18\v \x01(\x03R\x03seqJ\x04\b\x03\x10\x04R\x04role\"1\n" +
-	"\aPathRef\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\"\x8a\x02\n" +
+	"\x03seq\x18\v \x01(\x03R\x03seq\x12?\n" +
+	"\vattachments\x18\f \x03(\v2\x1d.batonai.daemon.v1.AttachmentR\vattachmentsJ\x04\b\x03\x10\x04J\x04\b\x06\x10\aJ\x04\b\a\x10\bR\x04roleR\x05filesR\x05paths\"r\n" +
+	"\n" +
+	"Attachment\x12\x1f\n" +
+	"\vresource_id\x18\x01 \x01(\tR\n" +
+	"resourceId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
+	"\tmime_type\x18\x03 \x01(\tR\bmimeType\x12\x12\n" +
+	"\x04size\x18\x04 \x01(\x03R\x04size\"\x8a\x02\n" +
 	"\x11ConversationEvent\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x03R\x03seq\x12\x17\n" +
 	"\aturn_id\x18\x02 \x01(\tR\x06turnId\x12\x17\n" +
@@ -5893,12 +5919,12 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"resolvedAt\x12\x18\n" +
 	"\arequest\x18\t \x01(\tR\arequest\x12\x16\n" +
 	"\x06answer\x18\n" +
-	" \x01(\tR\x06answer\"\xd6\x01\n" +
+	" \x01(\tR\x06answer\"\xd8\x01\n" +
 	"\n" +
 	"Submission\x12#\n" +
 	"\rsubmission_id\x18\x01 \x01(\tR\fsubmissionId\x12\x16\n" +
-	"\x06status\x18\x02 \x01(\tR\x06status\x12\x12\n" +
-	"\x04item\x18\x04 \x01(\tR\x04item\x129\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x14\n" +
+	"\x05input\x18\x04 \x01(\tR\x05input\x129\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12*\n" +
 	"\x11client_request_id\x18\x06 \x01(\tR\x0fclientRequestIdJ\x04\b\x03\x10\x04R\n" +
@@ -6027,7 +6053,7 @@ var file_batonai_daemon_v1_agent_conversation_proto_goTypes = []any{
 	(*Turn)(nil),                           // 73: batonai.daemon.v1.Turn
 	(*TurnContent)(nil),                    // 74: batonai.daemon.v1.TurnContent
 	(*Message)(nil),                        // 75: batonai.daemon.v1.Message
-	(*PathRef)(nil),                        // 76: batonai.daemon.v1.PathRef
+	(*Attachment)(nil),                     // 76: batonai.daemon.v1.Attachment
 	(*ConversationEvent)(nil),              // 77: batonai.daemon.v1.ConversationEvent
 	(*Interaction)(nil),                    // 78: batonai.daemon.v1.Interaction
 	(*Submission)(nil),                     // 79: batonai.daemon.v1.Submission
@@ -6047,65 +6073,65 @@ var file_batonai_daemon_v1_agent_conversation_proto_depIdxs = []int32{
 	13, // 7: batonai.daemon.v1.ListResourcesData.entries:type_name -> batonai.daemon.v1.ConversationResource
 	82, // 8: batonai.daemon.v1.ConversationResource.file:type_name -> batonai.daemon.v1.FileRef
 	19, // 9: batonai.daemon.v1.ConversationResource.change:type_name -> batonai.daemon.v1.ChangeRevision
-	16, // 10: batonai.daemon.v1.ReadUsageResponse.data:type_name -> batonai.daemon.v1.ReadUsageData
-	17, // 11: batonai.daemon.v1.ReadUsageData.context:type_name -> batonai.daemon.v1.ContextUsage
-	18, // 12: batonai.daemon.v1.ReadUsageData.windows:type_name -> batonai.daemon.v1.ProviderUsageWindow
-	83, // 13: batonai.daemon.v1.ReadUsageData.account_updated_at:type_name -> google.protobuf.Timestamp
-	83, // 14: batonai.daemon.v1.ProviderUsageWindow.resets_at:type_name -> google.protobuf.Timestamp
-	22, // 15: batonai.daemon.v1.ReadChangeResponse.data:type_name -> batonai.daemon.v1.ReadChangeData
-	24, // 16: batonai.daemon.v1.GetConversationResponse.data:type_name -> batonai.daemon.v1.GetConversationData
-	67, // 17: batonai.daemon.v1.GetConversationData.conversation:type_name -> batonai.daemon.v1.Conversation
-	69, // 18: batonai.daemon.v1.GetConversationData.settings:type_name -> batonai.daemon.v1.Settings
-	74, // 19: batonai.daemon.v1.GetConversationData.turns:type_name -> batonai.daemon.v1.TurnContent
-	80, // 20: batonai.daemon.v1.GetConversationData.queue:type_name -> batonai.daemon.v1.Queue
-	79, // 21: batonai.daemon.v1.GetConversationData.submissions:type_name -> batonai.daemon.v1.Submission
-	27, // 22: batonai.daemon.v1.ListTurnsResponse.data:type_name -> batonai.daemon.v1.ListTurnsData
-	74, // 23: batonai.daemon.v1.ListTurnsData.turns:type_name -> batonai.daemon.v1.TurnContent
-	30, // 24: batonai.daemon.v1.GetTurnNavigationResponse.data:type_name -> batonai.daemon.v1.GetTurnNavigationData
-	31, // 25: batonai.daemon.v1.GetTurnNavigationData.entries:type_name -> batonai.daemon.v1.TurnNavigationEntry
-	74, // 26: batonai.daemon.v1.GetTurnNavigationData.turns:type_name -> batonai.daemon.v1.TurnContent
-	34, // 27: batonai.daemon.v1.ListEventsResponse.data:type_name -> batonai.daemon.v1.ListEventsData
-	77, // 28: batonai.daemon.v1.ListEventsData.events:type_name -> batonai.daemon.v1.ConversationEvent
-	37, // 29: batonai.daemon.v1.GetQueueResponse.data:type_name -> batonai.daemon.v1.GetQueueData
-	80, // 30: batonai.daemon.v1.GetQueueData.queue:type_name -> batonai.daemon.v1.Queue
-	79, // 31: batonai.daemon.v1.GetQueueData.submissions:type_name -> batonai.daemon.v1.Submission
-	70, // 32: batonai.daemon.v1.CreateConversationRequest.settings:type_name -> batonai.daemon.v1.SettingsPatch
-	40, // 33: batonai.daemon.v1.CreateConversationResponse.data:type_name -> batonai.daemon.v1.CreateConversationData
-	67, // 34: batonai.daemon.v1.CreateConversationData.conversation:type_name -> batonai.daemon.v1.Conversation
-	79, // 35: batonai.daemon.v1.CreateConversationData.submission:type_name -> batonai.daemon.v1.Submission
-	80, // 36: batonai.daemon.v1.CreateConversationData.queue:type_name -> batonai.daemon.v1.Queue
-	73, // 37: batonai.daemon.v1.CreateConversationData.turn:type_name -> batonai.daemon.v1.Turn
-	43, // 38: batonai.daemon.v1.CompactConversationResponse.data:type_name -> batonai.daemon.v1.CompactConversationData
-	81, // 39: batonai.daemon.v1.UpdateConversationResponse.data:type_name -> google.protobuf.Empty
-	68, // 40: batonai.daemon.v1.MarkCompletionReadRequest.shown:type_name -> batonai.daemon.v1.CompletionPosition
-	81, // 41: batonai.daemon.v1.MarkCompletionReadResponse.data:type_name -> google.protobuf.Empty
-	70, // 42: batonai.daemon.v1.UpdateSettingsRequest.patch:type_name -> batonai.daemon.v1.SettingsPatch
-	81, // 43: batonai.daemon.v1.UpdateSettingsResponse.data:type_name -> google.protobuf.Empty
-	81, // 44: batonai.daemon.v1.DeleteConversationResponse.data:type_name -> google.protobuf.Empty
-	54, // 45: batonai.daemon.v1.SubmitResponse.data:type_name -> batonai.daemon.v1.SubmitData
-	79, // 46: batonai.daemon.v1.SubmitData.submission:type_name -> batonai.daemon.v1.Submission
-	80, // 47: batonai.daemon.v1.SubmitData.queue:type_name -> batonai.daemon.v1.Queue
-	73, // 48: batonai.daemon.v1.SubmitData.turn:type_name -> batonai.daemon.v1.Turn
-	57, // 49: batonai.daemon.v1.SteerResponse.data:type_name -> batonai.daemon.v1.SteerData
-	75, // 50: batonai.daemon.v1.SteerData.message:type_name -> batonai.daemon.v1.Message
-	81, // 51: batonai.daemon.v1.InterruptTurnResponse.data:type_name -> google.protobuf.Empty
-	81, // 52: batonai.daemon.v1.StopBackgroundTasksResponse.data:type_name -> google.protobuf.Empty
-	81, // 53: batonai.daemon.v1.AnswerInteractionResponse.data:type_name -> google.protobuf.Empty
-	66, // 54: batonai.daemon.v1.UpdateQueueResponse.data:type_name -> batonai.daemon.v1.UpdateQueueData
-	80, // 55: batonai.daemon.v1.UpdateQueueData.queue:type_name -> batonai.daemon.v1.Queue
-	83, // 56: batonai.daemon.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
-	83, // 57: batonai.daemon.v1.Conversation.last_turn_sent_at:type_name -> google.protobuf.Timestamp
-	68, // 58: batonai.daemon.v1.Conversation.completion:type_name -> batonai.daemon.v1.CompletionPosition
-	71, // 59: batonai.daemon.v1.Turn.reason:type_name -> batonai.daemon.v1.Reason
-	72, // 60: batonai.daemon.v1.Turn.usage:type_name -> batonai.daemon.v1.Usage
-	83, // 61: batonai.daemon.v1.Turn.started_at:type_name -> google.protobuf.Timestamp
-	83, // 62: batonai.daemon.v1.Turn.completed_at:type_name -> google.protobuf.Timestamp
-	73, // 63: batonai.daemon.v1.TurnContent.turn:type_name -> batonai.daemon.v1.Turn
-	75, // 64: batonai.daemon.v1.TurnContent.messages:type_name -> batonai.daemon.v1.Message
-	78, // 65: batonai.daemon.v1.TurnContent.interactions:type_name -> batonai.daemon.v1.Interaction
-	82, // 66: batonai.daemon.v1.Message.files:type_name -> batonai.daemon.v1.FileRef
-	76, // 67: batonai.daemon.v1.Message.paths:type_name -> batonai.daemon.v1.PathRef
-	83, // 68: batonai.daemon.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	76, // 10: batonai.daemon.v1.ConversationResource.attachment:type_name -> batonai.daemon.v1.Attachment
+	16, // 11: batonai.daemon.v1.ReadUsageResponse.data:type_name -> batonai.daemon.v1.ReadUsageData
+	17, // 12: batonai.daemon.v1.ReadUsageData.context:type_name -> batonai.daemon.v1.ContextUsage
+	18, // 13: batonai.daemon.v1.ReadUsageData.windows:type_name -> batonai.daemon.v1.ProviderUsageWindow
+	83, // 14: batonai.daemon.v1.ReadUsageData.account_updated_at:type_name -> google.protobuf.Timestamp
+	83, // 15: batonai.daemon.v1.ProviderUsageWindow.resets_at:type_name -> google.protobuf.Timestamp
+	22, // 16: batonai.daemon.v1.ReadChangeResponse.data:type_name -> batonai.daemon.v1.ReadChangeData
+	24, // 17: batonai.daemon.v1.GetConversationResponse.data:type_name -> batonai.daemon.v1.GetConversationData
+	67, // 18: batonai.daemon.v1.GetConversationData.conversation:type_name -> batonai.daemon.v1.Conversation
+	69, // 19: batonai.daemon.v1.GetConversationData.settings:type_name -> batonai.daemon.v1.Settings
+	74, // 20: batonai.daemon.v1.GetConversationData.turns:type_name -> batonai.daemon.v1.TurnContent
+	80, // 21: batonai.daemon.v1.GetConversationData.queue:type_name -> batonai.daemon.v1.Queue
+	79, // 22: batonai.daemon.v1.GetConversationData.submissions:type_name -> batonai.daemon.v1.Submission
+	27, // 23: batonai.daemon.v1.ListTurnsResponse.data:type_name -> batonai.daemon.v1.ListTurnsData
+	74, // 24: batonai.daemon.v1.ListTurnsData.turns:type_name -> batonai.daemon.v1.TurnContent
+	30, // 25: batonai.daemon.v1.GetTurnNavigationResponse.data:type_name -> batonai.daemon.v1.GetTurnNavigationData
+	31, // 26: batonai.daemon.v1.GetTurnNavigationData.entries:type_name -> batonai.daemon.v1.TurnNavigationEntry
+	74, // 27: batonai.daemon.v1.GetTurnNavigationData.turns:type_name -> batonai.daemon.v1.TurnContent
+	34, // 28: batonai.daemon.v1.ListEventsResponse.data:type_name -> batonai.daemon.v1.ListEventsData
+	77, // 29: batonai.daemon.v1.ListEventsData.events:type_name -> batonai.daemon.v1.ConversationEvent
+	37, // 30: batonai.daemon.v1.GetQueueResponse.data:type_name -> batonai.daemon.v1.GetQueueData
+	80, // 31: batonai.daemon.v1.GetQueueData.queue:type_name -> batonai.daemon.v1.Queue
+	79, // 32: batonai.daemon.v1.GetQueueData.submissions:type_name -> batonai.daemon.v1.Submission
+	70, // 33: batonai.daemon.v1.CreateConversationRequest.settings:type_name -> batonai.daemon.v1.SettingsPatch
+	40, // 34: batonai.daemon.v1.CreateConversationResponse.data:type_name -> batonai.daemon.v1.CreateConversationData
+	67, // 35: batonai.daemon.v1.CreateConversationData.conversation:type_name -> batonai.daemon.v1.Conversation
+	79, // 36: batonai.daemon.v1.CreateConversationData.submission:type_name -> batonai.daemon.v1.Submission
+	80, // 37: batonai.daemon.v1.CreateConversationData.queue:type_name -> batonai.daemon.v1.Queue
+	73, // 38: batonai.daemon.v1.CreateConversationData.turn:type_name -> batonai.daemon.v1.Turn
+	43, // 39: batonai.daemon.v1.CompactConversationResponse.data:type_name -> batonai.daemon.v1.CompactConversationData
+	81, // 40: batonai.daemon.v1.UpdateConversationResponse.data:type_name -> google.protobuf.Empty
+	68, // 41: batonai.daemon.v1.MarkCompletionReadRequest.shown:type_name -> batonai.daemon.v1.CompletionPosition
+	81, // 42: batonai.daemon.v1.MarkCompletionReadResponse.data:type_name -> google.protobuf.Empty
+	70, // 43: batonai.daemon.v1.UpdateSettingsRequest.patch:type_name -> batonai.daemon.v1.SettingsPatch
+	81, // 44: batonai.daemon.v1.UpdateSettingsResponse.data:type_name -> google.protobuf.Empty
+	81, // 45: batonai.daemon.v1.DeleteConversationResponse.data:type_name -> google.protobuf.Empty
+	54, // 46: batonai.daemon.v1.SubmitResponse.data:type_name -> batonai.daemon.v1.SubmitData
+	79, // 47: batonai.daemon.v1.SubmitData.submission:type_name -> batonai.daemon.v1.Submission
+	80, // 48: batonai.daemon.v1.SubmitData.queue:type_name -> batonai.daemon.v1.Queue
+	73, // 49: batonai.daemon.v1.SubmitData.turn:type_name -> batonai.daemon.v1.Turn
+	57, // 50: batonai.daemon.v1.SteerResponse.data:type_name -> batonai.daemon.v1.SteerData
+	75, // 51: batonai.daemon.v1.SteerData.message:type_name -> batonai.daemon.v1.Message
+	81, // 52: batonai.daemon.v1.InterruptTurnResponse.data:type_name -> google.protobuf.Empty
+	81, // 53: batonai.daemon.v1.StopBackgroundTasksResponse.data:type_name -> google.protobuf.Empty
+	81, // 54: batonai.daemon.v1.AnswerInteractionResponse.data:type_name -> google.protobuf.Empty
+	66, // 55: batonai.daemon.v1.UpdateQueueResponse.data:type_name -> batonai.daemon.v1.UpdateQueueData
+	80, // 56: batonai.daemon.v1.UpdateQueueData.queue:type_name -> batonai.daemon.v1.Queue
+	83, // 57: batonai.daemon.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
+	83, // 58: batonai.daemon.v1.Conversation.last_turn_sent_at:type_name -> google.protobuf.Timestamp
+	68, // 59: batonai.daemon.v1.Conversation.completion:type_name -> batonai.daemon.v1.CompletionPosition
+	71, // 60: batonai.daemon.v1.Turn.reason:type_name -> batonai.daemon.v1.Reason
+	72, // 61: batonai.daemon.v1.Turn.usage:type_name -> batonai.daemon.v1.Usage
+	83, // 62: batonai.daemon.v1.Turn.started_at:type_name -> google.protobuf.Timestamp
+	83, // 63: batonai.daemon.v1.Turn.completed_at:type_name -> google.protobuf.Timestamp
+	73, // 64: batonai.daemon.v1.TurnContent.turn:type_name -> batonai.daemon.v1.Turn
+	75, // 65: batonai.daemon.v1.TurnContent.messages:type_name -> batonai.daemon.v1.Message
+	78, // 66: batonai.daemon.v1.TurnContent.interactions:type_name -> batonai.daemon.v1.Interaction
+	83, // 67: batonai.daemon.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	76, // 68: batonai.daemon.v1.Message.attachments:type_name -> batonai.daemon.v1.Attachment
 	83, // 69: batonai.daemon.v1.ConversationEvent.created_at:type_name -> google.protobuf.Timestamp
 	83, // 70: batonai.daemon.v1.Interaction.created_at:type_name -> google.protobuf.Timestamp
 	83, // 71: batonai.daemon.v1.Interaction.resolved_at:type_name -> google.protobuf.Timestamp

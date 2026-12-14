@@ -7,7 +7,10 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { ISessionBaseService } from '../session-base/contract/session-base.interface';
+import {
+  ISessionBaseService,
+  type ISessionModel,
+} from '../session-base/contract/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 
 export interface SessionQueueViewProps {
@@ -24,6 +27,14 @@ export const SessionQueueView = observer(function SessionQueueView({
   onPreviewGallery,
 }: SessionQueueViewProps) {
   const sessionBase = useService(ISessionBaseService);
+  /** Image attachments whose download URLs are signed; the rest show once signed. */
+  const imageThumbnails = (attachments: ISessionModel['attachments']) =>
+    attachments.flatMap((attachment) => {
+      const previewUrl = attachment.mimeType.startsWith('image/')
+        ? sessionBase.attachmentUrl(attachment.resourceId)
+        : undefined;
+      return previewUrl ? [{ id: attachment.resourceId, name: attachment.name, previewUrl }] : [];
+    });
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
   const [busySubmissionId, setBusySubmissionId] = useState<string | undefined>(undefined);
@@ -115,13 +126,11 @@ export const SessionQueueView = observer(function SessionQueueView({
   const handlePreviewThumb = usePersistCallback((src: string, name: string) => {
     if (onPreviewGallery && model) {
       for (const submission of model.queuedSubmissions) {
-        const thumbs = submission.item.files
-          .filter((file) => file.mimeType.startsWith('image/'))
-          .map((file) => ({
-            src: sessionBase.fileUrl(file.fileId),
-            alt: file.name,
-            name: file.name,
-          }));
+        const thumbs = imageThumbnails(submission.input.attachments).map((thumb) => ({
+          src: thumb.previewUrl,
+          alt: thumb.name,
+          name: thumb.name,
+        }));
         const idx = thumbs.findIndex((item) => item.src === src);
         if (idx >= 0) {
           onPreviewGallery(thumbs, idx);
@@ -138,15 +147,9 @@ export const SessionQueueView = observer(function SessionQueueView({
 
   const items: readonly QueuedSubmissionView[] = model.queuedSubmissions.map((item) => ({
     submissionId: item.submissionId,
-    text: item.item.text,
-    attachmentCount: item.item.files.length + item.item.paths.length,
-    thumbnails: item.item.files
-      .filter((file) => file.mimeType.startsWith('image/'))
-      .map((file) => ({
-        id: file.fileId,
-        name: file.name,
-        previewUrl: sessionBase.fileUrl(file.fileId),
-      })),
+    text: item.input.text,
+    attachmentCount: item.input.attachments.length,
+    thumbnails: imageThumbnails(item.input.attachments),
   }));
 
   return (

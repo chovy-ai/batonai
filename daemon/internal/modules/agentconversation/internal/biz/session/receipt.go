@@ -51,7 +51,7 @@ func (r Receipt) Verify(stored string) error {
 
 // CreatePayload is the fingerprinted content of CreateConversation.
 type CreatePayload struct {
-	Provider contract.Provider    `json:"provider"`
-	Settings contract.Settings    `json:"settings"`
-	First    *contract.SubmitItem `json:"first,omitempty"`
+	Provider contract.Provider `json:"provider"`
+	Settings contract.Settings `json:"settings"`
+	First    *contract.Input   `json:"first,omitempty"`
 }

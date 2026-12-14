@@ -59,6 +59,9 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
   const t = useTranslator(sessionBaseMessages);
   const model = sessionBase.session(sessionKey);
   const fileUrl = usePersistCallback((fileId: string) => sessionBase.fileUrl(fileId));
+  const attachmentUrl = usePersistCallback((resourceId: string) =>
+    sessionBase.attachmentUrl(resourceId),
+  );
   const labels = buildEntryLabels(t as unknown as (key: never) => string);
   const handleQuote = usePersistCallback((text: string) => {
     if (entry.kind !== 'assistant_text') {
@@ -78,8 +81,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
         <UserMessageBubble
           {...labels.user}
           text={text}
-          attachments={mapUserAttachments(entry.message.files, fileUrl)}
-          paths={entry.message.paths}
+          attachments={mapUserAttachments(entry.message.attachments, attachmentUrl)}
           citations={citations}
           cwd={model?.cwd}
           steered={entry.message.steered}
