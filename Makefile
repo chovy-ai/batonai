@@ -66,6 +66,7 @@ gen-check:
 .PHONY: sqlc sqlc-check
 sqlc:
 	go tool -C daemon sqlc generate
+	go tool -C server sqlc generate
 sqlc-check:
 	node tools/scripts/generated-check.mjs sqlc
 

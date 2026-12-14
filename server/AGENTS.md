@@ -32,7 +32,10 @@ Cloud backend Go module (`github.com/chovy-ai/batonai/server`). Read [docs/serve
 ## Module index
 
 <!-- module-index:start -->
-| Module           | Contract                                    | Implementation                              | Responsibility                                         |
-| ---------------- | ------------------------------------------- | ------------------------------------------- | ------------------------------------------------------ |
-| server/core/info | server/internal/core/modules/info/contract/ | server/internal/core/modules/info/internal/ | defines read-only facts about the running core process |
+| Module               | Contract                                        | Implementation                                  | Responsibility                                                                    |
+| -------------------- | ----------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------- |
+| server/blob          | server/internal/infra/blob/blob.go              | server/internal/infra/blob/blobimpl/            | defines object storage operations across private and public buckets               |
+| server/core/info     | server/internal/core/modules/info/contract/     | server/internal/core/modules/info/internal/     | defines read-only facts about the running core process                            |
+| server/core/resource | server/internal/core/modules/resource/contract/ | server/internal/core/modules/resource/internal/ | manages foundational binary and media resources with direct and resumable uploads |
+| server/store         | server/internal/infra/store/store.go            | server/internal/infra/store/storeimpl/          | owns the PostgreSQL connection pool and single-module repository transactions     |
 <!-- module-index:end -->

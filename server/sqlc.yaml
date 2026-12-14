@@ -1,0 +1,33 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/core/migrations
+    queries: internal/core/modules/resource/internal/data/persistence/queries.sql
+    gen:
+      go:
+        package: persistence
+        out: internal/core/modules/resource/internal/data/persistence
+        sql_package: pgx/v5
+        emit_interface: true
+        omit_unused_structs: true
+        overrides:
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: time
+              type: Time
+              pointer: true
+          - db_type: text
+            nullable: true
+            go_type:
+              type: string
+              pointer: true
+          - db_type: int8
+            nullable: true
+            go_type:
+              type: int64
+              pointer: true

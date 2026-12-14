@@ -1,0 +1,196 @@
+syntax = "proto3";
+
+package batonai.resource.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/resource/v1;resourcev1";
+
+// ResourceService manages foundational binary and media resources backed by object storage,
+// including direct single-request uploads, resumable multipart uploads and signed access URLs.
+service ResourceService {
+  // CreateUpload initiates an upload session, returns immediately on content deduplication
+  // (instant upload), or resumes an existing unexpired pending upload for the same content.
+  rpc CreateUpload(CreateUploadRequest) returns (CreateUploadResponse) {
+    option (google.api.http) = {
+      post: "/v1/uploads"
+      body: "*"
+    };
+  }
+
+  // GetUpload returns the upload session status and, for multipart uploads, the parts already
+  // persisted in object storage so clients can resume after disconnects or restarts.
+  rpc GetUpload(GetUploadRequest) returns (GetUploadResponse) {
+    option (google.api.http) = {get: "/v1/uploads/{upload_id}"};
+  }
+
+  // SignUploadParts returns short-lived presigned PUT URLs for the requested part numbers of
+  // an active multipart upload session.
+  rpc SignUploadParts(SignUploadPartsRequest) returns (SignUploadPartsResponse) {
+    option (google.api.http) = {
+      post: "/v1/uploads/{upload_id}/parts"
+      body: "*"
+    };
+  }
+
+  // CompleteUpload verifies the uploaded object or merges uploaded parts in object storage and
+  // atomically publishes the finalized resource record.
+  rpc CompleteUpload(CompleteUploadRequest) returns (CompleteUploadResponse) {
+    option (google.api.http) = {
+      post: "/v1/uploads/{upload_id}/complete"
+      body: "*"
+    };
+  }
+
+  // AbortUpload cancels an active upload session and discards any uploaded multipart fragments.
+  rpc AbortUpload(AbortUploadRequest) returns (AbortUploadResponse) {
+    option (google.api.http) = {
+      post: "/v1/uploads/{upload_id}/abort"
+      body: "*"
+    };
+  }
+
+  // GetResource returns resource metadata and an access URL (signed for private, direct for public).
+  rpc GetResource(GetResourceRequest) returns (GetResourceResponse) {
+    option (google.api.http) = {get: "/v1/resources/{resource_id}"};
+  }
+
+  // BatchGetResources returns metadata and access URLs for a batch of resource IDs.
+  rpc BatchGetResources(BatchGetResourcesRequest) returns (BatchGetResourcesResponse) {
+    option (google.api.http) = {
+      post: "/v1/resources/batch-get"
+      body: "*"
+    };
+  }
+
+  // DeleteResource soft-deletes a resource idempotently.
+  rpc DeleteResource(DeleteResourceRequest) returns (DeleteResourceResponse) {
+    option (google.api.http) = {delete: "/v1/resources/{resource_id}"};
+  }
+}
+
+message PresignedRequest {
+  string url = 1;
+  map<string, string> headers = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message UploadedPart {
+  int32 part_number = 1;
+  int64 size = 2;
+}
+
+message SignedPart {
+  int32 part_number = 1;
+  int64 size = 2;
+  PresignedRequest put = 3;
+}
+
+message Upload {
+  string id = 1;
+  string resource_id = 2;
+  string namespace = 3;
+  string name = 4;
+  string mime_type = 5;
+  int64 size = 6;
+  string sha256 = 7;
+  string visibility = 8;
+  google.protobuf.Struct meta = 9;
+  string status = 10;
+  bool multipart = 11;
+  int64 part_size = 12;
+  int32 total_parts = 13;
+  google.protobuf.Timestamp expires_at = 14;
+  google.protobuf.Timestamp created_at = 15;
+}
+
+message Resource {
+  string id = 1;
+  string namespace = 2;
+  string name = 3;
+  string mime_type = 4;
+  int64 size = 5;
+  string sha256 = 6;
+  string visibility = 7;
+  google.protobuf.Struct meta = 8;
+  google.protobuf.Timestamp created_at = 9;
+  string access_url = 10;
+  google.protobuf.Timestamp access_url_expires_at = 11;
+}
+
+message CreateUploadRequest {
+  string namespace = 1;
+  string resource_id = 2;
+  string name = 3;
+  string mime_type = 4;
+  int64 size = 5;
+  string sha256 = 6;
+  string visibility = 7;
+  google.protobuf.Struct meta = 8;
+  int64 part_size = 9;
+}
+
+message CreateUploadResponse {
+  Upload upload = 1;
+  bool instant = 2;
+  bool resumed = 3;
+  Resource resource = 4;
+  PresignedRequest put = 5;
+}
+
+message GetUploadRequest {
+  string upload_id = 1;
+}
+
+message GetUploadResponse {
+  Upload upload = 1;
+  repeated UploadedPart uploaded_parts = 2;
+}
+
+message SignUploadPartsRequest {
+  string upload_id = 1;
+  repeated int32 part_numbers = 2;
+}
+
+message SignUploadPartsResponse {
+  repeated SignedPart parts = 1;
+}
+
+message CompleteUploadRequest {
+  string upload_id = 1;
+  google.protobuf.Struct meta = 2;
+}
+
+message CompleteUploadResponse {
+  Resource resource = 1;
+}
+
+message AbortUploadRequest {
+  string upload_id = 1;
+}
+
+message AbortUploadResponse {}
+
+message GetResourceRequest {
+  string resource_id = 1;
+}
+
+message GetResourceResponse {
+  Resource resource = 1;
+}
+
+message BatchGetResourcesRequest {
+  repeated string resource_ids = 1;
+}
+
+message BatchGetResourcesResponse {
+  repeated Resource resources = 1;
+}
+
+message DeleteResourceRequest {
+  string resource_id = 1;
+}
+
+message DeleteResourceResponse {}
