@@ -42,6 +42,18 @@ spec:
             - {{ printf "--listen=:%d" (int .Values.core.port) | quote }}
             - {{ printf "--exit-wait=%s" .Values.core.exitWait | quote }}
             - {{ printf "--log-level=%s" .Values.core.logLevel | quote }}
+          {{- if .Values.core.existingSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.core.existingSecret | quote }}
+          {{- end }}
+          {{- with .Values.core.env }}
+          env:
+            {{- range $key, $val := . }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}
+          {{- end }}
           ports:
             - name: grpc
               containerPort: {{ .Values.core.port }}

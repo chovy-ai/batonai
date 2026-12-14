@@ -176,7 +176,17 @@ IMAGE_TAG="$(git rev-parse --short HEAD)" \
 - 推送到 `main` 且变更涉及 `server/`、`shared/`、`go.work*`、`deploy/docker/`、`deploy/lighthouse/` 或发布脚本时自动构建推送并部署；
 - 在 GitHub Actions 页面手动触发 `workflow_dispatch`，支持指定 `image_tag` 并勾选 `skip_build` 回滚到历史镜像版本。
 
-仓库需要配置以下 Secrets 与 Variables（建议腾讯云密钥使用仅含 `tat:RunCommand`、`tat:DescribeInvocationTasks`、`lighthouse:DescribeInstances` 及目标 COS 桶 `releases/*` 权限的最小权限 CAM 子账号）：
+仓库需要配置以下 Secrets 与 Variables（建议腾讯云部署密钥与业务 COS 密钥分建独立最小权限 CAM 子账号）：
 
-- **Secrets**：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`（若另需直接从 CI 推 TCR 可保留 `TCR_USERNAME`、`TCR_PASSWORD`）
-- **Variables**：`TCR_REGISTRY`、`DEPLOY_COS_BUCKET`、`DEPLOY_COS_REGION`、`LIGHTHOUSE_INSTANCE_ID`、`LIGHTHOUSE_REGION`、`LIGHTHOUSE_PUBLIC_IP`
+- **Secrets**：
+  - 部署链路：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`（仅含 `tat:RunCommand`、`tat:DescribeInvocationTasks`、`lighthouse:DescribeInstances` 及部署桶 `releases/*` 权限；若另需从 CI 直推 TCR 可保留 `TCR_USERNAME`、`TCR_PASSWORD`）
+  - 资源存储（`ResourceService`）：`COS_SECRET_ID`、`COS_SECRET_KEY`（仅授权业务私有/公开双桶的对象读写与分片操作）；数据库二选一：
+    - 轻量云内置 PostgreSQL 17（零额外费用，数据持久化在 `/srv/batonai/pgdata`，仅内网通信）：配置 `POSTGRES_PASSWORD`
+    - 外部云数据库 PostgreSQL（优先级更高）：配置 `DATABASE_URL`
+  - 缓存（Redis，可选）：`REDIS_PASSWORD`（搭配 `REDIS_ADDR` 自动拼接内网 `REDIS_URL`）或完整 `REDIS_URL`
+- **Variables**：
+  - 部署链路：`TCR_REGISTRY`、`DEPLOY_COS_BUCKET`、`DEPLOY_COS_REGION`、`LIGHTHOUSE_INSTANCE_ID`、`LIGHTHOUSE_REGION`、`LIGHTHOUSE_PUBLIC_IP`
+  - 资源存储（`ResourceService`）：`COS_REGION`、`COS_PRIVATE_BUCKET`、`COS_PUBLIC_BUCKET`、可选 `COS_PUBLIC_BASE_URL`（自定义域名或 CDN 前缀；留空则使用 COS 默认公网域名）
+  - 缓存（Redis，可选）：`REDIS_ADDR`（例如通过云联网内网互通的 `172.16.0.13:6379`）
+
+> 当 `DATABASE_URL` 与 `POSTGRES_PASSWORD` 均未配置时，部署脚本会跳过 `batonai-migrate` 迁移步骤，且不向 `core` 注入半套 `COS_*` 环境变量（避免 `core` 启动失败）；配置任意一个后，下次发布会自动拉起/连接 PostgreSQL、执行 `batonai-migrate --direction=up` 并启用 `/v1/uploads` 与 `/v1/resources` 接口。

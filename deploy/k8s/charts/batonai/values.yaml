@@ -79,6 +79,11 @@ core:
   preStopSleepSeconds: 15
   terminationGracePeriodSeconds: 30
   logLevel: info
+  # Optional Kubernetes Secret name containing sensitive env vars for ResourceService
+  # (e.g. DATABASE_URL, COS_SECRET_ID, COS_SECRET_KEY).
+  existingSecret: ""
+  # Optional non-sensitive env vars (e.g. COS_REGION, COS_PRIVATE_BUCKET, COS_PUBLIC_BUCKET, COS_PUBLIC_BASE_URL).
+  env: {}
   resources:
     requests:
       cpu: 50m
@@ -92,6 +97,25 @@ core:
   pdb:
     enabled: true
     minAvailable: 1
+
+# Optional pre-install/pre-upgrade PostgreSQL schema migration hook Job (batonai-migrate).
+# Enable once `core.existingSecret` supplies DATABASE_URL.
+migrate:
+  enabled: false
+  image:
+    registry: ""
+    repository: batonai-migrate
+    tag: ""
+    pullPolicy: ""
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
 
 # Restricts direct Kitex traffic to core:8888 so only hertz-gateway pods can reach it (server-design.md §9.1).
 networkPolicy:

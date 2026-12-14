@@ -90,14 +90,14 @@ jobs:
           set -euo pipefail
           out_dir="$RUNNER_TEMP/batonai-bundle"
           mkdir -p "${out_dir}"
-          for svc in gateway core; do
+          for svc in gateway core migrate; do
             echo "==> Building server/cmd/${svc} (version=${VERSION}, commit=${COMMIT})"
             CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -C server -trimpath \
               -ldflags="-s -w -X github.com/chovy-ai/batonai/shared/buildinfo.Version=${VERSION} -X github.com/chovy-ai/batonai/shared/buildinfo.Commit=${COMMIT}" \
               -o "${out_dir}/batonai-${svc}" "./cmd/${svc}"
           done
           bundle="$RUNNER_TEMP/batonai-server.tar.gz"
-          tar -czf "${bundle}" -C "${out_dir}" batonai-gateway batonai-core
+          tar -czf "${bundle}" -C "${out_dir}" batonai-gateway batonai-core batonai-migrate
           sha="$(sha256sum "${bundle}" | awk '{print $1}')"
           ls -lh "${bundle}"
           echo "bundle_path=${bundle}" >> "$GITHUB_OUTPUT"
@@ -209,6 +209,17 @@ jobs:
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact_url }}
           ARTIFACT_SHA256: ${{ steps.build.outputs.bundle_sha256 }}
           PUBLIC_IP: ${{ vars.LIGHTHOUSE_PUBLIC_IP }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+          REDIS_ADDR: ${{ vars.REDIS_ADDR }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          COS_REGION: ${{ vars.COS_REGION }}
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+          COS_PRIVATE_BUCKET: ${{ vars.COS_PRIVATE_BUCKET }}
+          COS_PUBLIC_BUCKET: ${{ vars.COS_PUBLIC_BUCKET }}
+          COS_PUBLIC_BASE_URL: ${{ vars.COS_PUBLIC_BASE_URL }}
           SKIP_SMOKE_TEST: ${{ inputs.skip_smoke_test == true && 'true' || 'false' }}
         run: ./deploy/scripts/deploy-lighthouse.sh
 
@@ -219,6 +230,13 @@ jobs:
           LIGHTHOUSE_INSTANCE_ID: ${{ vars.LIGHTHOUSE_INSTANCE_ID }}
           LIGHTHOUSE_REGION: ${{ vars.LIGHTHOUSE_REGION }}
           PUBLIC_IP: ${{ vars.LIGHTHOUSE_PUBLIC_IP }}
+          HAS_EXTERNAL_DB: ${{ secrets.DATABASE_URL != '' && 'true' || 'false' }}
+          HAS_LOCAL_PG: ${{ secrets.POSTGRES_PASSWORD != '' && 'true' || 'false' }}
+          HAS_REDIS: ${{ (secrets.REDIS_URL != '' || vars.REDIS_ADDR != '') && 'true' || 'false' }}
+          REDIS_ADDR: ${{ vars.REDIS_ADDR }}
+          COS_REGION: ${{ vars.COS_REGION }}
+          COS_PRIVATE_BUCKET: ${{ vars.COS_PRIVATE_BUCKET }}
+          COS_PUBLIC_BUCKET: ${{ vars.COS_PUBLIC_BUCKET }}
         run: |
           {
             echo "### BatonAI Server Deployed"
@@ -226,6 +244,16 @@ jobs:
             echo "- **Image tag**: \`${IMAGE_TAG}\`"
             echo "- **Registry**: \`${TCR_REGISTRY}\`"
             echo "- **Target**: \`${LIGHTHOUSE_INSTANCE_ID}\` (\`${LIGHTHOUSE_REGION}\`)"
+            if [[ "${HAS_EXTERNAL_DB}" == "true" ]]; then
+              echo "- **ResourceService**: enabled (external PostgreSQL migrated + COS \`${COS_REGION}\`: \`${COS_PRIVATE_BUCKET}\`, \`${COS_PUBLIC_BUCKET}\`)"
+            elif [[ "${HAS_LOCAL_PG}" == "true" ]]; then
+              echo "- **ResourceService**: enabled (built-in Lighthouse PostgreSQL 17 migrated + COS \`${COS_REGION}\`: \`${COS_PRIVATE_BUCKET}\`, \`${COS_PUBLIC_BUCKET}\`)"
+            else
+              echo "- **ResourceService**: standby (set \`POSTGRES_PASSWORD\` or \`DATABASE_URL\` secret to run migrations and activate COS resource endpoints)"
+            fi
+            if [[ "${HAS_REDIS}" == "true" ]]; then
+              echo "- **Redis**: configured (\`${REDIS_ADDR:-custom REDIS_URL}\`)"
+            fi
             if [[ -n "${PUBLIC_IP}" ]]; then
               echo "- **Health check**: \`http://${PUBLIC_IP}/v1/info\`"
             fi

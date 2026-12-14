@@ -15,9 +15,10 @@
 #
 #   2. Artifact bundle mode (CI cross-region fast path via COS pre-signed URL):
 #        Set ARTIFACT_URL (and optional ARTIFACT_SHA256) pointing to a tar.gz containing
-#        linux/amd64 binaries `batonai-gateway` and `batonai-core`. The Lighthouse host
-#        downloads the bundle in-region, packages images on top of RUNTIME_IMAGE, pushes
-#        them to local TCR for backup/rollback, and restarts the stack.
+#        linux/amd64 binaries `batonai-gateway`, `batonai-core`, and `batonai-migrate`.
+#        The Lighthouse host downloads the bundle in-region, packages images on top of
+#        RUNTIME_IMAGE, pushes them to local TCR for backup/rollback, runs DB migrations
+#        when DATABASE_URL is configured, and restarts the stack.
 #
 # Optional env vars:
 #   LIGHTHOUSE_REGION   Tencent Cloud region (default: ap-guangzhou)
@@ -25,10 +26,25 @@
 #   HTTP_PORT           Published HTTP port on host (default: 80)
 #   NGINX_IMAGE_TAG     Tag for batonai-nginx image (default: 1.27-alpine)
 #   RUNTIME_IMAGE       Base runtime image for artifact mode (default: <TCR_REGISTRY>/batonai-runtime:alpine-3.21)
-#   ARTIFACT_URL        Optional pre-signed tar.gz URL containing batonai-gateway and batonai-core binaries
+#   ARTIFACT_URL        Optional pre-signed tar.gz URL containing batonai-gateway, batonai-core and batonai-migrate binaries
 #   ARTIFACT_SHA256     Optional expected SHA256 hex digest of the artifact tar.gz
 #   PUSH_TO_TCR         In artifact mode, push built images to TCR for archival/rollback (default: true)
 #   LOG_LEVEL           Server log level (default: info)
+#   DATABASE_URL        Optional external PostgreSQL DSN; overrides built-in local Postgres when set
+#   POSTGRES_PASSWORD   Optional password for built-in Lighthouse Postgres 17 (used when DATABASE_URL is empty)
+#   POSTGRES_USER       Built-in Postgres user (default: batonai)
+#   POSTGRES_DB         Built-in Postgres database name (default: batonai)
+#   POSTGRES_IMAGE_TAG  Tag for batonai-postgres image (default: 17-alpine)
+#   POSTGRES_DATA_DIR   Host data directory for built-in Postgres (default: /srv/batonai/pgdata)
+#   REDIS_URL           Optional full Redis URL (overrides REDIS_ADDR + REDIS_PASSWORD when set)
+#   REDIS_ADDR          Optional managed Redis host:port (e.g. 172.16.0.13:6379 via CCN private network)
+#   REDIS_PASSWORD      Optional Redis password paired with REDIS_ADDR
+#   COS_REGION          Tencent Cloud COS region (e.g. ap-guangzhou)
+#   COS_SECRET_ID       Tencent Cloud COS CAM sub-user SecretId
+#   COS_SECRET_KEY      Tencent Cloud COS CAM sub-user SecretKey
+#   COS_PRIVATE_BUCKET  Tencent Cloud COS private bucket name (with -<APPID>)
+#   COS_PUBLIC_BUCKET   Tencent Cloud COS public bucket name (with -<APPID>)
+#   COS_PUBLIC_BASE_URL Optional custom/CDN base URL for the public bucket
 #   PUBLIC_IP           Optional public IP for post-deploy /v1/info smoke test
 #   SKIP_SMOKE_TEST     Set to true to skip the post-deploy /v1/info check
 
@@ -91,21 +107,119 @@ import time
     push_to_tcr,
 ) = sys.argv[1:]
 
+import urllib.parse
+
 artifact_url = os.environ.get("ARTIFACT_URL", "").strip()
 artifact_sha256 = os.environ.get("ARTIFACT_SHA256", "").strip()
+database_url = os.environ.get("DATABASE_URL", "").strip()
+postgres_password = os.environ.get("POSTGRES_PASSWORD", "").strip()
+postgres_user = os.environ.get("POSTGRES_USER", "batonai").strip() or "batonai"
+postgres_db = os.environ.get("POSTGRES_DB", "batonai").strip() or "batonai"
+postgres_image_tag = os.environ.get("POSTGRES_IMAGE_TAG", "17-alpine").strip() or "17-alpine"
+postgres_data_dir = os.environ.get("POSTGRES_DATA_DIR", f"{remote_dir}/pgdata").strip() or f"{remote_dir}/pgdata"
+redis_url = os.environ.get("REDIS_URL", "").strip()
+redis_addr = os.environ.get("REDIS_ADDR", "").strip()
+redis_password = os.environ.get("REDIS_PASSWORD", "").strip()
+if (not redis_url) and redis_addr:
+    if redis_password:
+        encoded_rpw = urllib.parse.quote(redis_password, safe="")
+        redis_url = f"redis://:{encoded_rpw}@{redis_addr}/0"
+    else:
+        redis_url = f"redis://{redis_addr}/0"
+cos_env = {
+    "COS_REGION": os.environ.get("COS_REGION", "").strip(),
+    "COS_SECRET_ID": os.environ.get("COS_SECRET_ID", "").strip(),
+    "COS_SECRET_KEY": os.environ.get("COS_SECRET_KEY", "").strip(),
+    "COS_PRIVATE_BUCKET": os.environ.get("COS_PRIVATE_BUCKET", "").strip(),
+    "COS_PUBLIC_BUCKET": os.environ.get("COS_PUBLIC_BUCKET", "").strip(),
+    "COS_PUBLIC_BASE_URL": os.environ.get("COS_PUBLIC_BASE_URL", "").strip(),
+}
+
+def format_env_line(key: str, val: str) -> str:
+    if "\n" in val or "\r" in val:
+        raise SystemExit(f"Environment variable {key} must not contain newlines.")
+    if "'" not in val:
+        return f"{key}='{val}'\n"
+    escaped = val.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$")
+    return f'{key}="{escaped}"\n'
 
 deploy_path = pathlib.Path(deploy_dir)
 compose_b64 = base64.b64encode((deploy_path / "docker-compose.yml").read_bytes()).decode()
 nginx_b64 = base64.b64encode((deploy_path / "nginx.conf").read_bytes()).decode()
 
-env_content = (
-    f"TCR_REGISTRY={registry}\n"
-    f"IMAGE_TAG={image_tag}\n"
-    f"NGINX_IMAGE_TAG={nginx_tag}\n"
-    f"HTTP_PORT={http_port}\n"
-    f"LOG_LEVEL={log_level}\n"
-)
-env_b64 = base64.b64encode(env_content.encode()).decode()
+use_local_pg = (not database_url) and bool(postgres_password)
+if use_local_pg:
+    encoded_user = urllib.parse.quote(postgres_user, safe="")
+    encoded_pass = urllib.parse.quote(postgres_password, safe="")
+    encoded_db = urllib.parse.quote(postgres_db, safe="")
+    database_url = f"postgres://{encoded_user}:{encoded_pass}@postgres:5432/{encoded_db}?sslmode=disable"
+
+env_lines = [
+    format_env_line("TCR_REGISTRY", registry),
+    format_env_line("IMAGE_TAG", image_tag),
+    format_env_line("NGINX_IMAGE_TAG", nginx_tag),
+    format_env_line("HTTP_PORT", http_port),
+    format_env_line("LOG_LEVEL", log_level),
+]
+if use_local_pg:
+    env_lines.extend([
+        format_env_line("POSTGRES_DB", postgres_db),
+        format_env_line("POSTGRES_USER", postgres_user),
+        format_env_line("POSTGRES_PASSWORD", postgres_password),
+        format_env_line("POSTGRES_IMAGE_TAG", postgres_image_tag),
+        format_env_line("POSTGRES_DATA_DIR", postgres_data_dir),
+    ])
+
+# core enables ResourceService whenever any of DATABASE_URL or COS_* is set.
+# Only inject resource config (and run migrations) once a database is configured so
+# deploying COS credentials ahead of PostgreSQL provisioning does not fail core startup.
+run_migrate = bool(database_url)
+if run_migrate:
+    env_lines.append(format_env_line("DATABASE_URL", database_url))
+    for k, v in cos_env.items():
+        if v:
+            env_lines.append(format_env_line(k, v))
+if redis_url:
+    env_lines.append(format_env_line("REDIS_URL", redis_url))
+
+env_b64 = base64.b64encode("".join(env_lines).encode()).decode()
+
+compose_up_profile = "--profile local-pg " if use_local_pg else ""
+
+if use_local_pg:
+    local_pg_step = f"""
+mkdir -p "{postgres_data_dir}"
+if ! docker image inspect "{registry}/batonai-postgres:{postgres_image_tag}" >/dev/null 2>&1; then
+  echo "==> Pulling postgres image {registry}/batonai-postgres:{postgres_image_tag}"
+  docker pull -q "{registry}/batonai-postgres:{postgres_image_tag}"
+fi
+echo "==> Ensuring built-in PostgreSQL 17 container is running and healthy"
+docker compose --profile local-pg up -d postgres
+for _ in $(seq 1 30); do
+  status="$(docker inspect -f '{{{{.State.Health.Status}}}}' batonai-postgres 2>/dev/null || echo starting)"
+  if [[ "${{status}}" == "healthy" ]]; then
+    break
+  fi
+  sleep 2
+done
+if [[ "$(docker inspect -f '{{{{.State.Health.Status}}}}' batonai-postgres 2>/dev/null || echo unknown)" != "healthy" ]]; then
+  echo "Built-in PostgreSQL container failed to become healthy" >&2
+  docker logs --tail=50 batonai-postgres >&2 || true
+  exit 1
+fi
+"""
+else:
+    local_pg_step = ""
+
+if run_migrate:
+    migrate_step = f"""{local_pg_step}
+echo "==> Running PostgreSQL schema migrations"
+docker compose --profile migrate run --rm migrate
+"""
+else:
+    migrate_step = """
+echo "==> Neither DATABASE_URL nor POSTGRES_PASSWORD is set; skipping database migrations and leaving ResourceService disabled"
+"""
 
 if artifact_url:
     url_b64 = base64.b64encode(artifact_url.encode()).decode()
@@ -130,7 +244,14 @@ if ! docker image inspect "{registry}/batonai-nginx:{nginx_tag}" >/dev/null 2>&1
   docker pull -q "{registry}/batonai-nginx:{nginx_tag}"
 fi
 
-for svc in gateway core; do
+for svc in gateway core migrate; do
+  if [[ ! -f "${{WORK_DIR}}/batonai-${{svc}}" ]]; then
+    if [[ "${{svc}}" == "migrate" ]]; then
+      continue
+    fi
+    echo "Missing binary batonai-${{svc}} in artifact bundle" >&2
+    exit 1
+  fi
   img="{registry}/batonai-${{svc}}:{image_tag}"
   ctx="${{WORK_DIR}}/${{svc}}"
   mkdir -p "${{ctx}}"
@@ -148,12 +269,20 @@ EOF
     docker push -q "${{img}}" >/dev/null
   fi
 done
-docker compose up -d --remove-orphans
+{migrate_step}
+docker compose {compose_up_profile}up -d --remove-orphans
 """
 else:
-    image_step = """
-docker compose pull --quiet || (sleep 3 && docker compose pull --quiet)
-docker compose up -d --remove-orphans --quiet-pull
+    pull_profiles = []
+    if use_local_pg:
+        pull_profiles.append("--profile local-pg")
+    if run_migrate:
+        pull_profiles.append("--profile migrate")
+    pull_profile = (" ".join(pull_profiles) + " ") if pull_profiles else ""
+    image_step = f"""
+docker compose {pull_profile}pull --quiet || (sleep 3 && docker compose {pull_profile}pull --quiet)
+{migrate_step}
+docker compose {compose_up_profile}up -d --remove-orphans --quiet-pull
 """
 
 remote_script = f"""#!/usr/bin/env bash
@@ -161,7 +290,8 @@ set -euo pipefail
 mkdir -p "{remote_dir}"
 echo "{compose_b64}" | base64 -d > "{remote_dir}/docker-compose.yml"
 echo "{nginx_b64}" | base64 -d > "{remote_dir}/nginx.conf"
-echo "{env_b64}" | base64 -d > "{remote_dir}/.env"
+(umask 077 && echo "{env_b64}" | base64 -d > "{remote_dir}/.env")
+chmod 600 "{remote_dir}/.env"
 cd "{remote_dir}"
 {image_step}
 docker compose ps
