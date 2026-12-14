@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Keep in sync with PROTOC_VERSION in scripts/gen-proto.mjs. buf comes from package.json.
+  # Keep in sync with PROTOC_VERSION in tools/scripts/gen-proto.mjs. buf comes from package.json.
   PROTOC_VERSION: "37.0"
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
           go-version-file: daemon/go.mod
           cache-dependency-path: |
             daemon/go.sum
-            devtools/go.sum
+            tools/devtools/go.sum
             sandboxes/go.sum
             shared/go.sum
             server/go.sum

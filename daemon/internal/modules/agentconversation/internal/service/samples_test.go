@@ -165,7 +165,7 @@ func checkSample(t *testing.T, name string, value any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join("..", "..", "..", "..", "..", "..", "samples", "agent-conversation", name+".json")
+	path := filepath.Join("..", "..", "..", "..", "..", "..", "frontend", "samples", "agent-conversation", name+".json")
 	data = append(data, '\n')
 	root, err := os.OpenRoot(filepath.Dir(path))
 	if err != nil {

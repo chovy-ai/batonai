@@ -2,7 +2,7 @@
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "plugins": [
     {
-      "path": "./biome-plugins/service-usage.grit",
+      "path": "./tools/biome-plugins/service-usage.grit",
       "includes": [
         "**/apps/**",
         "**/packages/infra/**",
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "path": "./biome-plugins/disposal.grit",
+      "path": "./tools/biome-plugins/disposal.grit",
       "includes": [
         "**/internal/*-service.ts",
         "**/internal/*-manager.ts",
@@ -23,15 +23,15 @@
       ]
     },
     {
-      "path": "./biome-plugins/model-shape.grit",
+      "path": "./tools/biome-plugins/model-shape.grit",
       "includes": ["**/internal/*-model.ts"]
     },
     {
-      "path": "./biome-plugins/model-contract.grit",
+      "path": "./tools/biome-plugins/model-contract.grit",
       "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
     },
     {
-      "path": "./biome-plugins/model-location.grit",
+      "path": "./tools/biome-plugins/model-location.grit",
       "includes": [
         "**/apps/**",
         "**/packages/infra/**",
@@ -43,23 +43,23 @@
       ]
     },
     {
-      "path": "./biome-plugins/service-shape.grit",
+      "path": "./tools/biome-plugins/service-shape.grit",
       "includes": ["**/internal/*-service.ts", "!**/packages/bedrock/**"]
     },
     {
-      "path": "./biome-plugins/manager-shape.grit",
+      "path": "./tools/biome-plugins/manager-shape.grit",
       "includes": ["**/internal/*-manager.ts", "!**/packages/bedrock/**"]
     },
     {
-      "path": "./biome-plugins/job-shape.grit",
+      "path": "./tools/biome-plugins/job-shape.grit",
       "includes": ["**/internal/*-job.ts"]
     },
     {
-      "path": "./biome-plugins/data-service-shape.grit",
+      "path": "./tools/biome-plugins/data-service-shape.grit",
       "includes": ["**/packages/data-service/src/**/internal/*-data-service.ts"]
     },
     {
-      "path": "./biome-plugins/business-observer.grit",
+      "path": "./tools/biome-plugins/business-observer.grit",
       "includes": [
         "**/packages/features/*/src/views/**/*.tsx",
         "**/apps/*/src/renderer/**/*.tsx",
@@ -68,7 +68,7 @@
       ]
     },
     {
-      "path": "./biome-plugins/stable-props.grit",
+      "path": "./tools/biome-plugins/stable-props.grit",
       "includes": [
         "**/apps/**/*.tsx",
         "**/packages/features/**/*.tsx",
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "path": "./biome-plugins/component-context.grit",
+      "path": "./tools/biome-plugins/component-context.grit",
       "includes": [
         "**/apps/**/*.ts",
         "**/apps/**/*.tsx",
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "path": "./biome-plugins/shared-controls.grit",
+      "path": "./tools/biome-plugins/shared-controls.grit",
       "includes": [
         "**/apps/*/src/renderer/**/*.tsx",
         "**/apps/*/src/renderer/**/*.jsx",
@@ -108,7 +108,7 @@
       ]
     },
     {
-      "path": "./biome-plugins/shared-media.grit",
+      "path": "./tools/biome-plugins/shared-media.grit",
       "includes": [
         "**/packages/ui/**/*.tsx",
         "**/packages/ui/**/*.jsx",
@@ -122,7 +122,7 @@
       "**",
       "!**/out",
       "!**/release",
-      "!packages/proto/src",
+      "!frontend/packages/proto/src",
       "!**/node_modules",
       "!.tools",
       "!**/.turbo",
@@ -545,7 +545,7 @@
       }
     },
     {
-      "includes": ["scripts/**"],
+      "includes": ["tools/scripts/**"],
       "linter": {
         "rules": {
           "suspicious": {
@@ -555,7 +555,7 @@
       }
     },
     {
-      "includes": ["packages/bedrock/**", "packages/proto/**"],
+      "includes": ["frontend/packages/bedrock/**", "frontend/packages/proto/**"],
       "linter": {
         "rules": {
           "style": {
@@ -567,14 +567,14 @@
     {
       "includes": [
         "**/*.interface.ts",
-        "packages/*/src/**/index.ts",
-        "packages/*/src/register.ts",
-        "packages/bedrock/src/**/index.*.ts",
-        "packages/bedrock/src/di/context.web.tsx",
-        "packages/features/*/src/**/index.ts",
-        "packages/session-base/src/**/index.ts",
-        "packages/features/*/src/register.ts",
-        "packages/session-base/src/register.ts"
+        "frontend/packages/*/src/**/index.ts",
+        "frontend/packages/*/src/register.ts",
+        "frontend/packages/bedrock/src/**/index.*.ts",
+        "frontend/packages/bedrock/src/di/context.web.tsx",
+        "frontend/packages/features/*/src/**/index.ts",
+        "frontend/packages/session-base/src/**/index.ts",
+        "frontend/packages/features/*/src/register.ts",
+        "frontend/packages/session-base/src/register.ts"
       ],
       "linter": {
         "rules": {
@@ -585,7 +585,7 @@
       }
     },
     {
-      "includes": ["packages/bedrock/src/_internal/logger.ts"],
+      "includes": ["frontend/packages/bedrock/src/_internal/logger.ts"],
       "linter": {
         "rules": {
           "suspicious": {

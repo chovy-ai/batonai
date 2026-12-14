@@ -1,0 +1,52 @@
+{
+  "name": "@batonai/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BatonAI desktop application",
+  "author": "BatonAI",
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "node -e \"require('electron')\" && electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.preload.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "dist": "pnpm -w build && make -C ../../.. build-daemon-release VERSION=\"$npm_package_version\" && electron-builder --mac --arm64",
+    "preview": "node -e \"require('electron')\" && electron-vite preview"
+  },
+  "dependencies": {
+    "@batonai/bedrock": "workspace:*",
+    "@batonai/feature-conversation": "workspace:*",
+    "@batonai/feature-conversation-list": "workspace:*",
+    "@batonai/feature-memory": "workspace:*",
+    "@batonai/feature-pull-request": "workspace:*",
+    "@batonai/feature-settings": "workspace:*",
+    "@batonai/proto": "workspace:*",
+    "@batonai/session-base": "workspace:*",
+    "@batonai/ui": "workspace:*",
+    "@bufbuild/protobuf": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "ws": "^8.23.0",
+    "mobx": "6.16.1",
+    "mobx-react-lite": "4.1.1",
+    "@batonai/infra": "workspace:*",
+    "@batonai/data-service": "workspace:*",
+    "react-router": "7.18.6"
+  },
+  "devDependencies": {
+    "@batonai/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "typescript": "catalog:",
+    "vite": "8.3.8",
+    "vitest": "catalog:"
+  }
+}
