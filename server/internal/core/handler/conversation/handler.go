@@ -4,27 +4,24 @@ package conversation
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	conversationv1 "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/conversation/v1"
-	"github.com/chovy-ai/batonai/server/internal/core/flow"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation/contract"
 	"github.com/chovy-ai/batonai/server/internal/framework/principal"
 )
 
-// Handler translates Kitex ConversationService RPCs onto conversation/contract and flow (S18).
+// Handler translates Kitex ConversationService RPCs onto conversation/contract (S18).
 type Handler struct {
-	svc   contract.Service
-	flows *flow.Flows
+	svc contract.Service
 }
 
 var _ conversationv1.ConversationService = (*Handler)(nil)
 
 // New constructs a ConversationService Kitex handler.
-func New(svc contract.Service, flows *flow.Flows) *Handler {
-	return &Handler{svc: svc, flows: flows}
+func New(svc contract.Service) *Handler {
+	return &Handler{svc: svc}
 }
 
 // CreateConversation creates a new cloud conversation bound to a sandbox.
@@ -106,13 +103,13 @@ func (h *Handler) UpdateConversation(ctx context.Context, req *conversationv1.Up
 	return &conversationv1.UpdateConversationResponse{Conversation: toProtoConversation(&conv)}, nil
 }
 
-// DeleteConversation deletes a conversation and closes its active native session via flow.
+// DeleteConversation deletes a conversation record.
 func (h *Handler) DeleteConversation(ctx context.Context, req *conversationv1.DeleteConversationRequest) (*conversationv1.DeleteConversationResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if err := h.flows.DeleteConversation(ctx, wsID, req.GetConversationId()); err != nil {
+	if _, err := h.svc.Delete(ctx, wsID, req.GetConversationId()); err != nil {
 		return nil, fmt.Errorf("delete conversation: %w", err)
 	}
 	return &conversationv1.DeleteConversationResponse{}, nil
@@ -143,32 +140,32 @@ func (h *Handler) SubmitInput(ctx context.Context, req *conversationv1.SubmitInp
 	}, nil
 }
 
-// Steer sends mid-turn guidance via flow.
+// Steer records mid-turn guidance.
 func (h *Handler) Steer(ctx context.Context, req *conversationv1.SteerRequest) (*conversationv1.SteerResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	msgID, err := h.flows.Steer(ctx, wsID, req.GetConversationId(), req.GetText())
+	target, err := h.svc.PrepareSteer(ctx, wsID, req.GetConversationId(), req.GetText())
 	if err != nil {
 		return nil, fmt.Errorf("steer conversation: %w", err)
 	}
-	return &conversationv1.SteerResponse{MessageId: msgID}, nil
+	return &conversationv1.SteerResponse{MessageId: target.MessageID}, nil
 }
 
-// Interrupt interrupts the active turn via flow.
+// Interrupt marks the active turn interrupted.
 func (h *Handler) Interrupt(ctx context.Context, req *conversationv1.InterruptRequest) (*conversationv1.InterruptResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if err := h.flows.Interrupt(ctx, wsID, req.GetConversationId()); err != nil {
+	if _, err := h.svc.PrepareInterrupt(ctx, wsID, req.GetConversationId()); err != nil {
 		return nil, fmt.Errorf("interrupt conversation: %w", err)
 	}
 	return &conversationv1.InterruptResponse{}, nil
 }
 
-// RespondInteraction records and forwards a user's approval or question response via flow.
+// RespondInteraction records a user's approval or question response.
 func (h *Handler) RespondInteraction(ctx context.Context, req *conversationv1.RespondInteractionRequest) (*conversationv1.RespondInteractionResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
@@ -178,7 +175,7 @@ func (h *Handler) RespondInteraction(ctx context.Context, req *conversationv1.Re
 	for k, v := range req.GetAnswers() {
 		answers[k] = v.GetValues()
 	}
-	if err := h.flows.RespondInteraction(ctx, &contract.RespondInteractionInput{
+	if _, err := h.svc.RecordInteractionResponse(ctx, &contract.RespondInteractionInput{
 		WorkspaceID:    wsID,
 		ConversationID: req.GetConversationId(),
 		InteractionID:  req.GetInteractionId(),
@@ -289,13 +286,13 @@ func (h *Handler) ClearQueue(ctx context.Context, req *conversationv1.ClearQueue
 	return &conversationv1.ClearQueueResponse{}, nil
 }
 
-// StopBackgroundTasks cancels active background tasks via flow.
+// StopBackgroundTasks prepares cancellation of active background tasks.
 func (h *Handler) StopBackgroundTasks(ctx context.Context, req *conversationv1.StopBackgroundTasksRequest) (*conversationv1.StopBackgroundTasksResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if err := h.flows.StopBackgroundTasks(ctx, wsID, req.GetConversationId(), req.GetTaskRefs()); err != nil {
+	if _, err := h.svc.PrepareStopBackgroundTasks(ctx, wsID, req.GetConversationId(), req.GetTaskRefs()); err != nil {
 		return nil, fmt.Errorf("stop background tasks: %w", err)
 	}
 	return &conversationv1.StopBackgroundTasksResponse{}, nil
@@ -327,11 +324,7 @@ func (h *Handler) ReportExecutionEvents(ctx context.Context, req *conversationv1
 				FirstHeldSeq:   f.GetFirstHeldSeq(),
 			})
 		}
-		var startedAt time.Time
-		if hello.GetStartedAt() != nil {
-			startedAt = hello.GetStartedAt().AsTime().UTC()
-		}
-		cursors, err := h.flows.HandleReportHello(ctx, sandboxID, hello.GetInstanceId(), startedAt, floors)
+		cursors, err := h.svc.HandleHello(ctx, sandboxID, hello.GetInstanceId(), floors)
 		if err != nil {
 			return nil, fmt.Errorf("handle report hello: %w", err)
 		}
@@ -359,7 +352,7 @@ func (h *Handler) ReportExecutionEvents(ctx context.Context, req *conversationv1
 				Events:         items,
 			})
 		}
-		cursors, err := h.flows.HandleReportEvents(ctx, sandboxID, evs.GetInstanceId(), sessions)
+		cursors, err := h.svc.HandleEvents(ctx, sandboxID, evs.GetInstanceId(), sessions)
 		if err != nil {
 			return nil, fmt.Errorf("handle report events: %w", err)
 		}
