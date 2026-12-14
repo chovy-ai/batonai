@@ -1,0 +1,98 @@
+name: Deploy Agent37 Sandbox Template
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sandboxes/**"
+      - "daemon/**"
+      - "shared/**"
+      - "go.work"
+      - "go.work.sum"
+      - "deploy/sandboxes/agent/**"
+      - ".github/workflows/deploy-sandbox-agent37.yml"
+  workflow_dispatch:
+    inputs:
+      template_name:
+        description: "Agent37 template name (defaults to vars.AGENT37_TEMPLATE_NAME or batonai-agent)"
+        required: false
+        type: string
+        default: ""
+      default_port:
+        description: "Agent37 default HTTP port"
+        required: false
+        type: string
+        default: "8080"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-sandbox-agent37
+  cancel-in-progress: false
+
+jobs:
+  publish-template:
+    name: Build and publish Agent37 sandbox template
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: sandboxes/go.mod
+          cache-dependency-path: |
+            sandboxes/go.sum
+            daemon/go.sum
+            shared/go.sum
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Resolve template metadata
+        id: meta
+        env:
+          INPUT_TEMPLATE_NAME: ${{ inputs.template_name }}
+          VAR_TEMPLATE_NAME: ${{ vars.AGENT37_TEMPLATE_NAME }}
+          INPUT_DEFAULT_PORT: ${{ inputs.default_port }}
+        run: |
+          set -euo pipefail
+          template="${INPUT_TEMPLATE_NAME:-${VAR_TEMPLATE_NAME:-batonai-agent}}"
+          port="${INPUT_DEFAULT_PORT:-8080}"
+          commit="$(git rev-parse --short HEAD)"
+          version="$(git describe --tags --always --dirty 2>/dev/null || echo "${commit}")"
+          echo "template_name=${template}" >> "$GITHUB_OUTPUT"
+          echo "default_port=${port}" >> "$GITHUB_OUTPUT"
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Build binaries and publish Agent37 template
+        env:
+          AGENT37_API_KEY: ${{ secrets.AGENT37_API_KEY }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          COMMIT: ${{ steps.meta.outputs.commit }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${AGENT37_API_KEY}" ]]; then
+            echo "Repository secret AGENT37_API_KEY must be set." >&2
+            exit 1
+          fi
+          ./deploy/sandboxes/agent/build-agent37.sh \
+            --push \
+            --name "${{ steps.meta.outputs.template_name }}" \
+            --default-port "${{ steps.meta.outputs.default_port }}"
+
+      - name: Publish workflow summary
+        run: |
+          {
+            echo "### Agent37 Sandbox Template Published"
+            echo ""
+            echo "- **Template**: \`${{ steps.meta.outputs.template_name }}\`"
+            echo "- **Default port**: \`${{ steps.meta.outputs.default_port }}\`"
+            echo "- **Version**: \`${{ steps.meta.outputs.version }}\`"
+            echo "- **Commit**: \`${{ steps.meta.outputs.commit }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
