@@ -3,6 +3,7 @@ package sandboxserver
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -15,25 +16,58 @@ import (
 	"github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/v1/sandboxv1connect"
 )
 
+// Agent37KeyHeader is the edge authentication header required by Agent37 instance URLs.
+const Agent37KeyHeader = "X-Agent37-Key"
+
+// ControlClientOption customizes a ControlClient.
+type ControlClientOption func(*ControlClient)
+
+// WithExtraHeader adds an HTTP header sent on every Connect RPC and WebSocket handshake
+// (for example, a cloud provider edge authentication header).
+func WithExtraHeader(name, value string) ControlClientOption {
+	return func(c *ControlClient) {
+		name = strings.TrimSpace(name)
+		value = strings.TrimSpace(value)
+		if name == "" || value == "" {
+			return
+		}
+		if c.extraHeaders == nil {
+			c.extraHeaders = make(http.Header)
+		}
+		c.extraHeaders.Set(name, value)
+	}
+}
+
+// WithAgent37Key configures the X-Agent37-Key header for Agent37 instance URLs.
+func WithAgent37Key(apiKey string) ControlClientOption {
+	return WithExtraHeader(Agent37KeyHeader, apiKey)
+}
+
 // ControlClient calls a sandbox's SandboxService and proxied daemon routes using BATONAI_SANDBOX_CONTROL_KEY.
 type ControlClient struct {
-	baseURL    string
-	controlKey string
-	httpClient *http.Client
-	sandbox    sandboxv1connect.SandboxServiceClient
+	baseURL      string
+	controlKey   string
+	extraHeaders http.Header
+	httpClient   *http.Client
+	sandbox      sandboxv1connect.SandboxServiceClient
 }
 
 // NewControlClient constructs a client targeting a running sandbox HTTP URL.
-func NewControlClient(baseURL, controlKey string) *ControlClient {
+func NewControlClient(baseURL, controlKey string, opts ...ControlClientOption) *ControlClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	httpClient := &http.Client{Timeout: 15 * time.Second}
-	authOpt := connect.WithInterceptors(bearerInterceptor(controlKey))
-	return &ControlClient{
+	c := &ControlClient{
 		baseURL:    baseURL,
 		controlKey: controlKey,
-		httpClient: httpClient,
-		sandbox:    sandboxv1connect.NewSandboxServiceClient(httpClient, baseURL, connect.WithProtoJSON(), authOpt),
+		httpClient: &http.Client{Timeout: 15 * time.Second},
 	}
+	for _, opt := range opts {
+		if opt != nil {
+			opt(c)
+		}
+	}
+	authOpt := connect.WithInterceptors(headerInterceptor(c.controlKey, c.extraHeaders))
+	c.sandbox = sandboxv1connect.NewSandboxServiceClient(c.httpClient, baseURL, connect.WithProtoJSON(), authOpt)
+	return c
 }
 
 // GetStatus invokes SandboxService.GetStatus.
@@ -74,7 +108,7 @@ func (c *ControlClient) DaemonService() daemonv1connect.DaemonServiceClient {
 		c.httpClient,
 		c.DaemonBaseURL(),
 		connect.WithProtoJSON(),
-		connect.WithInterceptors(bearerInterceptor(c.controlKey)),
+		connect.WithInterceptors(headerInterceptor(c.controlKey, c.extraHeaders)),
 	)
 }
 
@@ -84,7 +118,7 @@ func (c *ControlClient) ConversationService() daemonv1connect.AgentConversationS
 		c.httpClient,
 		c.DaemonBaseURL(),
 		connect.WithProtoJSON(),
-		connect.WithInterceptors(bearerInterceptor(c.controlKey)),
+		connect.WithInterceptors(headerInterceptor(c.controlKey, c.extraHeaders)),
 	)
 }
 
@@ -102,6 +136,9 @@ func (c *ControlClient) DialDaemonStream(ctx context.Context, subprotocol string
 	header := http.Header{
 		"Authorization": {"Bearer " + c.controlKey},
 	}
+	for name, values := range c.extraHeaders {
+		header[name] = append([]string(nil), values...)
+	}
 	conn, res, err := dialer.DialContext(ctx, wsURL, header)
 	if err != nil {
 		return nil, res, fmt.Errorf("dial proxied daemon stream: %w", err)
@@ -109,10 +146,17 @@ func (c *ControlClient) DialDaemonStream(ctx context.Context, subprotocol string
 	return conn, res, nil
 }
 
-func bearerInterceptor(token string) connect.UnaryInterceptorFunc {
+func headerInterceptor(token string, extra http.Header) connect.UnaryInterceptorFunc {
+	cloned := make(http.Header, len(extra))
+	maps.Copy(cloned, extra)
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 			req.Header().Set("Authorization", "Bearer "+token)
+			for name, values := range cloned {
+				for _, v := range values {
+					req.Header().Set(name, v)
+				}
+			}
 			return next(ctx, req)
 		}
 	}
