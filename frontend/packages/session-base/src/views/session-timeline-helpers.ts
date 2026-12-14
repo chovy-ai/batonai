@@ -1,3 +1,4 @@
+import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import {
   type AssistantCitation,
@@ -15,6 +16,7 @@ import type {
   ISessionModel,
   TimelineEntry,
 } from '../session-base/contract/session-base.interface';
+import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';
 
 export function computeAutoFollowKey(entries: readonly TimelineEntry[]): string {
   const lastEntry = entries.at(-1);
@@ -123,6 +125,7 @@ export function useSessionTimelineActions({
   onCiteSelection,
   onPinCitation,
 }: UseSessionTimelineActionsInput) {
+  const composers = useService(ISessionComposerService);
   const handleLoadOlder = usePersistCallback(() => void sessionBase.loadOlder(sessionKey));
   const handleFindQuery = usePersistCallback((q: string) =>
     sessionBase.setFindQuery(sessionKey, q),
@@ -143,7 +146,7 @@ export function useSessionTimelineActions({
   });
   const handleCite = usePersistCallback(
     (citation: AssistantCitation, anchor: AssistantCitationSourceAnchor) => {
-      sessionBase.addCitation(sessionKey, citation, true);
+      composers.addCitation(sessionKey, citation, true);
       onCiteSelection?.(citation, anchor);
       return true;
     },

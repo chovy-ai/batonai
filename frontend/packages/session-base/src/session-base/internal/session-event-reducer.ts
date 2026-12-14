@@ -1,5 +1,5 @@
 import type { ConversationEvent, Queue, Submission, TurnContent } from '@batonai/data-service';
-import type { SessionDraftState, SessionSnapshot } from '../contract/session-base.interface';
+import type { SessionSnapshot } from '../contract/session-base.interface';
 import type { SessionModel } from './session-model';
 
 function cloneTurn(turn: TurnContent): TurnContent {
@@ -112,30 +112,4 @@ export function applySessionEvent(model: SessionModel, event: ConversationEvent)
   if (turnEntry) {
     applyTurnEvent(turnEntry, event);
   }
-}
-
-export function snapshotModelDraft(model: SessionModel): SessionDraftState {
-  return {
-    text: model.draftText,
-    attachments: [...model.attachments],
-    pastedResourceIds: [...model.pastedResourceIds],
-    quote: model.quote,
-    references: [...model.references],
-  };
-}
-
-export function restoreModelDraft(model: SessionModel, draft: SessionDraftState): void {
-  model.draftText = draft.text;
-  model.attachments = [...draft.attachments];
-  model.pastedResourceIds = [...draft.pastedResourceIds];
-  model.quote = draft.quote;
-  model.references = [...(draft.references ?? [])];
-}
-
-export function clearModelDraft(model: SessionModel): void {
-  model.draftText = '';
-  model.attachments = [];
-  model.pastedResourceIds = [];
-  model.quote = undefined;
-  model.references = [];
 }

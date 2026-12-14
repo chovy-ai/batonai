@@ -13,12 +13,14 @@ import {
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useId, useMemo } from 'react';
 import { ISessionBaseService } from '../session-base/contract/session-base.interface';
+import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import { SessionComposerCitationChip } from './session-composer-citation-chip';
 import { findDockedInteraction, toInteractionEntry } from './session-entry-helpers';
 import { SessionInteractionCard } from './session-interaction-card';
 import { useComposerTriggers } from './use-composer-triggers';
 import {
+  buildComposerBanners,
   buildComposerLabels,
   buildComposerPrimaryActions,
   buildComposerTriggerMenuProps,
@@ -30,7 +32,8 @@ import {
 export type { SessionComposerPreferences, SessionComposerSubmitPayload };
 
 export interface SessionComposerProps {
-  readonly sessionKey: string;
+  /** The composer's key; for a live session, the session's key. */
+  readonly composerKey: string;
   readonly leadingControls?: ReactNode;
   readonly trailingControls?: ReactNode;
   readonly contextStrip?: ReactNode;
@@ -54,7 +57,7 @@ const DEFAULT_PREFERENCES: SessionComposerPreferences = {
 };
 
 export const SessionComposer = observer(function SessionComposer({
-  sessionKey,
+  composerKey,
   leadingControls,
   trailingControls,
   contextStrip,
@@ -69,49 +72,46 @@ export const SessionComposer = observer(function SessionComposer({
   cwd,
 }: SessionComposerProps) {
   const sessionBase = useService(ISessionBaseService);
+  const composers = useService(ISessionComposerService);
   const t = useTranslator(sessionBaseMessages);
-  const model = sessionBase.session(sessionKey);
+  const model = composers.composer(composerKey);
+  const session = sessionBase.session(composerKey);
   const labels = useMemo(() => buildComposerLabels(t as unknown as (key: never) => string), [t]);
 
   const suggestionListId = useId();
-  const triggers = useComposerTriggers(sessionBase, sessionKey, labels.trigger);
+  const triggers = useComposerTriggers(composerKey, labels.trigger);
   const actions = useSessionComposerActions(
-    sessionBase,
-    sessionKey,
+    composerKey,
     model,
     onSubmitOverride,
     composerPreferences.runningAction,
     onPreviewImage,
     onPreviewGallery,
   );
-  const docked = findDockedInteraction(model);
+  const docked = findDockedInteraction(session);
   const dockedEntry = useMemo(() => toInteractionEntry(docked), [docked]);
 
   if (!model) {
     return null;
   }
 
-  const editBanner = model.editingSubmissionId
-    ? {
-        label: t('editingQueueBanner'),
-        cancelLabel: t('cancelEdit'),
-        onCancel: actions.handleCancelEdit,
-      }
-    : undefined;
-  const quoteBanner =
-    model.quote && model.citations.length === 0
-      ? { text: model.quote, clearLabel: t('clearQuote'), onClear: actions.handleClearQuote }
-      : undefined;
+  const { editBanner, quoteBanner } = buildComposerBanners(
+    model,
+    { editing: t('editingQueueBanner'), cancelEdit: t('cancelEdit'), clearQuote: t('clearQuote') },
+    actions,
+  );
   const dockedInteraction = dockedEntry ? (
-    <SessionInteractionCard sessionKey={sessionKey} presentation="composer" entry={dockedEntry} />
+    <SessionInteractionCard sessionKey={composerKey} presentation="composer" entry={dockedEntry} />
   ) : undefined;
   const primaryActions = trailingControls
     ? undefined
-    : buildComposerPrimaryActions(model, composerPreferences.runningAction, labels.primary, {
-        onSubmit: actions.handleSubmit,
-        onAlternateSubmit: actions.handleAlternateSubmit,
-        onInterrupt: actions.handleInterrupt,
-      });
+    : buildComposerPrimaryActions(
+        model,
+        session,
+        composerPreferences.runningAction,
+        labels.primary,
+        actions,
+      );
   const activeSuggestionId =
     triggers.trigger && triggers.options.length > 0 && triggers.activeIndex >= 0
       ? `${suggestionListId}-option-${triggers.activeIndex}`
@@ -120,7 +120,7 @@ export const SessionComposer = observer(function SessionComposer({
 
   return (
     <ComposerShell
-      cwd={cwd ?? model.cwd}
+      cwd={cwd ?? session?.cwd}
       contextStrip={contextStrip}
       attachedDrawers={attachedDrawers}
       onDropFiles={actions.handleSelectFiles}
@@ -135,7 +135,7 @@ export const SessionComposer = observer(function SessionComposer({
               {model.citations.map((citation) => (
                 <SessionComposerCitationChip
                   key={citation.id}
-                  sessionKey={sessionKey}
+                  composerKey={composerKey}
                   citation={citation}
                   commentOpen={model.editingCitationId === citation.id}
                   sourceAnchor={
@@ -175,7 +175,7 @@ export const SessionComposer = observer(function SessionComposer({
           activeSuggestionId={activeSuggestionId}
           onChange={actions.handleChange}
           onSubmit={actions.handleSubmit}
-          onAlternateSubmit={model.isRunning ? actions.handleAlternateSubmit : undefined}
+          onAlternateSubmit={session?.isRunning ? actions.handleAlternateSubmit : undefined}
           onRecallLatest={actions.handleRecallLatest}
           onCancelEdit={actions.handleCancelEdit}
           onTriggerChange={triggers.setTrigger}

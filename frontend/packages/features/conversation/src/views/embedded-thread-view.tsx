@@ -101,7 +101,7 @@ export const EmbeddedThreadView = observer(function EmbeddedThreadView(
         />
         <div className="shrink-0 px-3 pb-3">
           <SessionComposer
-            sessionKey={state.key}
+            composerKey={state.key}
             cwd={conversation.model.cwd}
             composerPreferences={conversation.model.composerPreferences}
             attachedDrawers={<SessionQueueView sessionKey={state.key} embedded />}

@@ -1396,7 +1396,7 @@ packages/data-service/src/
 
 #### session-base
 
-`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型、`IFileDataService` 和 `IResourceDataService`（附件上传到云端，2026-12-14）；公共输入框拥有文字、粘贴折叠、附件上传、草稿、发送停止和排队编辑，草稿存取由调用方提供；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
+`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型、`IFileDataService` 和 `IResourceDataService`（附件上传到云端，2026-12-14）。包内两个模块、两个服务，都按 key 管理实例（2026-12-14 拆分）：`ISessionBaseService` 管会话的快照、推送事件、时间线、队列、交互卡片和查找；`session-composer` 模块的 `ISessionComposerService` 管公共输入框的文字、引用、粘贴折叠、附件上传、斜杠命令、发送、插话和排队编辑，经 `ComposerTarget` 发送和存取草稿。打开会话时由 `ISessionBaseService` 用同一个 key 打开它的输入框，目标转调会话来源；没有会话的页面（新建会话）自己提供目标，不再造假会话。会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
 
 #### delegation-base（2026-11-29）
 
@@ -1522,18 +1522,18 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 在 7.8 的检查之外新增以下规则，报错格式和样例目录同 7.8：
 
-| 编号        | 规则                                                                                                                                           | 工具                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                        | 架构脚本                                            |
-| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                      | Biome `noRestrictedImports`（overrides 按路径配置） |
-| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                   | Biome `noRestrictedGlobals`（overrides 按路径配置） |
-| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                              | Biome `noRestrictedImports`                         |
-| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                           | 架构脚本                                            |
-| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约                                                               | 架构脚本                                            |
-| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
-| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                     | 架构脚本                                            |
-| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                        | GritQL                                              |
-| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）  | 架构脚本（扩展 TS-NAME-02）                         |
+| 编号        | 规则                                                                                                                                                                                              | 工具                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                                                                           | 架构脚本                                            |
+| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                                                                         | Biome `noRestrictedImports`（overrides 按路径配置） |
+| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                                                                      | Biome `noRestrictedGlobals`（overrides 按路径配置） |
+| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                                                                                 | Biome `noRestrictedImports`                         |
+| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                                                                              | 架构脚本                                            |
+| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约；session-base 另外导出 `session-composer` 模块的契约（2026-12-14）                                               | 架构脚本                                            |
+| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约（session-base 还可引用 `session-composer` 的契约）、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
+| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                                                                        | 架构脚本                                            |
+| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                                                                           | GritQL                                              |
+| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）                                                     | 架构脚本（扩展 TS-NAME-02）                         |
 
 **只能靠引导和评审的**：业务数据不能经过 infra 的通用能力绕开 data-service。
 

@@ -1,6 +1,4 @@
 import type {
-  Attachment,
-  ConversationReference,
   Interaction,
   Queue,
   Submission,
@@ -11,8 +9,6 @@ import type { AssistantCitation } from '@batonai/ui/components';
 import { makeAutoObservable } from 'mobx';
 import type {
   ISessionModel,
-  PendingFileUpload,
-  SessionDraftState,
   TimelineEntry,
   TimelineFindMatch,
 } from '../contract/session-base.interface';
@@ -39,21 +35,9 @@ export class SessionModel implements ISessionModel {
   loadingOlder = false;
   queue: Queue = { ...EMPTY_QUEUE };
   submissions: Submission[] = [];
-  draftText = '';
-  quote?: string = undefined;
-  citations: AssistantCitation[] = [];
-  editingCitationId?: string = undefined;
   messageCitations: Record<string, readonly AssistantCitation[]> = {};
   messageDisplayText: Record<string, string> = {};
   loadedChangeDiffs: Record<string, string> = {};
-  attachments: Attachment[] = [];
-  pendingUploads: PendingFileUpload[] = [];
-  references: ConversationReference[] = [];
-  pastedResourceIds: string[] = [];
-  pastedTextByResourceId: Record<string, string> = {};
-  editingSubmissionId?: string = undefined;
-  isSending = false;
-  savedBeforeEdit?: SessionDraftState = undefined;
   findOpen = false;
   findQuery = '';
   activeFindIndex = 0;
@@ -99,15 +83,5 @@ export class SessionModel implements ISessionModel {
 
   get findMatchIds(): readonly string[] {
     return this.findMatches.map((match) => match.entryId);
-  }
-
-  get canSend(): boolean {
-    return (
-      this.draftText.trim().length > 0 ||
-      this.attachments.length > 0 ||
-      this.references.length > 0 ||
-      this.citations.length > 0 ||
-      Boolean(this.quote)
-    );
   }
 }

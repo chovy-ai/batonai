@@ -24,6 +24,9 @@ const allowedDependencies = {
   ui: ['bedrock', 'tsconfig'],
 };
 const featureEntries = ['.', './register', './views'];
+// Public modules a base package exposes besides the one named after it; its entry and views may
+// use their contracts too (session-base: the composer, 2026-12-14).
+const secondaryModules = { 'session-base': ['session-composer'] };
 const viewDependencies = new Set([
   '@batonai/ui',
   '@batonai/ui/components',
@@ -122,10 +125,13 @@ function checkManifest(file, kind, feature, graph, reject) {
     reject('TS-FEAT-02', file, 1, 'Expose the public service from src/index.ts.');
     return;
   }
-  checkFeatureBarrel(index, contract, contractBarrel, barrel, reject);
+  const secondary = (secondaryModules[module] ?? []).map(
+    (name) => `./${name}/contract/${name}.interface`,
+  );
+  checkFeatureBarrel(index, contract, contractBarrel, barrel, secondary, reject);
 }
 
-function checkFeatureBarrel(file, contract, contractBarrel, barrel, reject) {
+function checkFeatureBarrel(file, contract, contractBarrel, barrel, secondary, reject) {
   const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
   const declarations = source
     .split(';')
@@ -137,6 +143,7 @@ function checkFeatureBarrel(file, contract, contractBarrel, barrel, reject) {
     `${contractBarrel}/index`,
     barrel,
     `${barrel}/index`,
+    ...secondary,
   ]);
   if (
     !declarations.length ||
@@ -303,6 +310,7 @@ function checkViewReference(file, feature, target, name, line, reject) {
     `${service}/contract`,
     `${service}/contract/index`,
     `${service}/contract/${module}.interface`,
+    ...(secondaryModules[module] ?? []).map((name) => `${root}${name}/contract/${name}.interface`),
   ];
   const path = target?.replace(/\.ts$/, '');
   if (

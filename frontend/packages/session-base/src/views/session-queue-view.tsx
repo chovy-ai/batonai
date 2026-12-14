@@ -7,10 +7,11 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
+import { ISessionBaseService } from '../session-base/contract/session-base.interface';
 import {
-  ISessionBaseService,
-  type ISessionModel,
-} from '../session-base/contract/session-base.interface';
+  type IComposerModel,
+  ISessionComposerService,
+} from '../session-composer/contract/session-composer.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 
 export interface SessionQueueViewProps {
@@ -27,8 +28,9 @@ export const SessionQueueView = observer(function SessionQueueView({
   onPreviewGallery,
 }: SessionQueueViewProps) {
   const sessionBase = useService(ISessionBaseService);
+  const composers = useService(ISessionComposerService);
   /** Image attachments whose download URLs are signed; the rest show once signed. */
-  const imageThumbnails = (attachments: ISessionModel['attachments']) =>
+  const imageThumbnails = (attachments: IComposerModel['attachments']) =>
     attachments.flatMap((attachment) => {
       const previewUrl = attachment.mimeType.startsWith('image/')
         ? sessionBase.attachmentUrl(attachment.resourceId)
@@ -79,11 +81,14 @@ export const SessionQueueView = observer(function SessionQueueView({
   });
 
   const handleEdit = usePersistCallback((submissionId: string) => {
-    sessionBase.startEditSubmission(sessionKey, submissionId);
+    const submission = model?.submissions.find((item) => item.submissionId === submissionId);
+    if (submission) {
+      composers.startEdit(sessionKey, submissionId, submission.input);
+    }
   });
 
   const handleCancelEdit = usePersistCallback(() => {
-    sessionBase.cancelEditSubmission(sessionKey);
+    composers.cancelEdit(sessionKey);
   });
 
   const handleMove = usePersistCallback((submissionId: string, direction: -1 | 1) => {
@@ -158,7 +163,7 @@ export const SessionQueueView = observer(function SessionQueueView({
       paused={model.queue.paused}
       pauseReason={model.queue.reason?.msg}
       isRunning={model.isRunning}
-      editingSubmissionId={model.editingSubmissionId}
+      editingSubmissionId={composers.composer(sessionKey)?.editingSubmissionId}
       busySubmissionId={busySubmissionId}
       embedded={embedded}
       labels={labels}

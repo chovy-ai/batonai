@@ -5,6 +5,10 @@ import type {
   TurnContent,
 } from '@batonai/data-service';
 import { describe, expect, it, vi } from 'vitest';
+import type {
+  ComposerTarget,
+  ISessionComposerService,
+} from '../../session-composer/contract/session-composer.interface';
 import type { SessionSource } from '../contract/session-base.interface';
 import { SessionBaseService } from './session-base-service';
 
@@ -146,9 +150,19 @@ describe('SessionBaseService', () => {
         .mockResolvedValue({ revision: 3, paused: true, submissionIds: ['sub-q1'] }),
     };
 
-    const service = new SessionBaseService(fileData, resourceData);
+    let target: ComposerTarget | undefined;
+    const composers = {
+      open: vi.fn((_key: string, opened: ComposerTarget) => {
+        target = opened;
+      }),
+      destroy: vi.fn(),
+    } as unknown as ISessionComposerService;
+    const service = new SessionBaseService(fileData, resourceData, composers);
     await service.open('c1', source);
     const model = service.session('c1');
+    expect(composers.open).toHaveBeenCalledWith('c1', expect.anything());
+    // The source has no draft storage, so neither has the composer.
+    expect(target?.saveDraft).toBeUndefined();
     expect(model?.timelineEntries.map((entry) => entry.kind)).toEqual([
       'user_message',
       'work_group',
@@ -211,26 +225,13 @@ describe('SessionBaseService', () => {
     const lastEntry = model?.timelineEntries.at(-1);
     expect(lastEntry?.kind === 'assistant_text' ? lastEntry.item.text : '').toBe('Hello!');
 
-    // Queue edit & cancel restores original draft
-    service.setDraftText('c1', 'Original unsent draft');
-    service.startEditSubmission('c1', 'sub-q1');
-    expect(model?.draftText).toBe('Queued item');
-    service.cancelEditSubmission('c1');
-    expect(model?.draftText).toBe('Original unsent draft');
-
-    // Paste collapse uploads text file
-    await service.addPastedText('c1', 'x'.repeat(6000));
-    expect(model?.attachments).toHaveLength(1);
-    expect(model?.pastedResourceIds).toEqual(['res-1']);
+    // Attachment previews are signed once, in a batch.
     expect(service.attachmentUrl('res-1')).toBeUndefined();
     await vi.waitFor(() => expect(service.attachmentUrl('res-1')).toBe('https://cos/res-1'));
     expect(resourceData.accessUrls).toHaveBeenCalledTimes(1);
 
-    // Side chat reference + send
-    service.setDraftText('c1', 'Follow up');
-    service.addReference('c1', { kind: 'session', id: 'side-1', label: 'Side chat 1' });
-    expect(model?.references).toHaveLength(1);
-    service.addCitation('c1', {
+    // The composer sends through the source; the session keeps what it showed for the message.
+    const citation = {
       id: 'cit-1',
       messageId: 'a-t2',
       text: 'Reply to Second prompt',
@@ -238,34 +239,35 @@ describe('SessionBaseService', () => {
       end: 22,
       prefix: '',
       suffix: '',
+    };
+    const references = [{ kind: 'session' as const, id: 'side-1', label: 'Side chat', offset: 9 }];
+    await target?.send({
+      input: { text: 'Formatted prompt', attachments: [], references },
+      citations: [citation],
+      displayText: 'Follow up',
     });
-    await service.send('c1');
-    expect(model?.messageCitations['sub-new']).toHaveLength(1);
-    expect(model?.messageDisplayText['sub-new']).toBe('Follow up');
-    expect(model?.citations).toHaveLength(0);
-    expect(model?.references).toHaveLength(0);
     expect(source.submit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        references: [{ kind: 'session', id: 'side-1', label: 'Side chat 1', offset: 9 }],
-      }),
+      { text: 'Formatted prompt', attachments: [], references },
       expect.any(String),
     );
+    expect(model?.messageCitations['sub-new']).toEqual([citation]);
+    expect(model?.messageDisplayText['sub-new']).toBe('Follow up');
+    expect(model?.queue.revision).toBe(2);
 
-    // Steer with citations mirrors send()
-    service.setDraftText('c1', 'Steer prompt');
-    service.addCitation('c1', {
-      id: 'cit-2',
-      messageId: 'a-t2',
-      text: 'Quoted line',
-      start: 0,
-      end: 11,
-      prefix: '',
-      suffix: '',
+    await target?.steer?.({
+      input: { text: 'Steer now', attachments: [] },
+      citations: [citation],
+      displayText: 'Steer prompt',
     });
-    await service.steer('c1');
-    expect(model?.messageCitations['sub-steer']).toHaveLength(1);
+    expect(source.steer).toHaveBeenCalledWith({ text: 'Steer now', attachments: [] });
     expect(model?.messageDisplayText['sub-steer']).toBe('Steer prompt');
-    expect(model?.citations).toHaveLength(0);
+
+    await target?.replaceQueued?.('sub-q1', { text: 'Edited', attachments: [] });
+    expect(source.updateQueue).toHaveBeenCalledWith(
+      { type: 'replace', submissionId: 'sub-q1', input: { text: 'Edited', attachments: [] } },
+      2,
+    );
+    expect(model?.queue.revision).toBe(3);
 
     // Cached diff & consecutive delegations group
     service.cacheChangeDiff('c1', 'item-diff', 0, '@@ -1 +1 @@\n-old\n+new');
@@ -314,6 +316,8 @@ describe('SessionBaseService', () => {
     const grouped = model?.timelineEntries.find((e) => e.kind === 'delegation_group');
     expect(grouped?.kind === 'delegation_group' ? grouped.items.length : 0).toBe(2);
 
+    service.destroy('c1');
+    expect(composers.destroy).toHaveBeenCalledWith('c1');
     service.dispose();
   });
 });

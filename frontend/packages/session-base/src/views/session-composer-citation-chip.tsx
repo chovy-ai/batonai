@@ -6,10 +6,10 @@ import {
   type AssistantCitationSourceAnchor,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { ISessionBaseService } from '../session-base/contract/session-base.interface';
+import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';
 
 export interface SessionComposerCitationChipProps {
-  readonly sessionKey: string;
+  readonly composerKey: string;
   readonly citation: AssistantCitation;
   readonly commentOpen: boolean;
   readonly sourceAnchor?: AssistantCitationSourceAnchor;
@@ -20,7 +20,7 @@ export interface SessionComposerCitationChipProps {
 }
 
 export const SessionComposerCitationChip = observer(function SessionComposerCitationChip({
-  sessionKey,
+  composerKey,
   citation,
   commentOpen,
   sourceAnchor,
@@ -29,20 +29,20 @@ export const SessionComposerCitationChip = observer(function SessionComposerCita
   onJumpToSource,
   onSubmit,
 }: SessionComposerCitationChipProps) {
-  const sessionBase = useService(ISessionBaseService);
+  const composers = useService(ISessionComposerService);
 
   const handleCommentOpenChange = usePersistCallback((open: boolean) => {
-    sessionBase.setEditingCitationId(sessionKey, open ? citation.id : undefined);
+    composers.setEditingCitationId(composerKey, open ? citation.id : undefined);
   });
   const handleSaveComment = usePersistCallback((comment: string) => {
-    sessionBase.updateCitationComment(sessionKey, citation.id, comment);
+    composers.updateCitationComment(composerKey, citation.id, comment);
   });
   const handleSaveAndSend = usePersistCallback((comment: string) => {
-    sessionBase.updateCitationComment(sessionKey, citation.id, comment);
+    composers.updateCitationComment(composerKey, citation.id, comment);
     onSubmit();
   });
   const handleRemove = usePersistCallback(() => {
-    sessionBase.removeCitation(sessionKey, citation.id);
+    composers.removeCitation(composerKey, citation.id);
   });
 
   return (

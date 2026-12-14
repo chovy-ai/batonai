@@ -14,43 +14,33 @@ import {
   type PermissionMode,
   type Provider,
   type Settings,
+  type SubmitInput,
   type WorkspaceDirectory,
   type WorkspacePreview,
 } from '@batonai/data-service';
 import type { IDaemonSubscription } from '@batonai/infra';
-import { ISessionBaseService, type SessionSource } from '@batonai/session-base';
+import {
+  type ComposerTarget,
+  ISessionBaseService,
+  ISessionComposerService,
+} from '@batonai/session-base';
 import { runInAction } from 'mobx';
 import type { IConversationModel, IConversationService } from '../contract/conversation.interface';
 import { ConversationModel, DEFAULT_SETTINGS } from './conversation-model';
 import { createConversationSessionSource } from './conversation-session-source';
 
-function createDraftSessionSource(
-  draftId: string,
-  cwd: string,
+/** A new conversation's composer: its draft lives in draft storage until the first send creates it. */
+function createDraftComposerTarget(
+  draftKey: string,
   draftData: IConversationDraftDataService,
-): SessionSource {
+  create: (input: SubmitInput) => Promise<unknown>,
+): ComposerTarget {
   return {
-    loadSnapshot: async () => ({
-      turns: [],
-      hasOlderTurns: false,
-      queue: { revision: 0, paused: false, submissionIds: [] },
-      submissions: [],
-      lastSeq: 0,
-      cwd,
-    }),
-    loadOlderTurns: async () => ({ turns: [], hasOlderTurns: false }),
-    subscribe: () => ({ dispose: () => undefined, ready: Promise.resolve(true) }),
-    submit: async () => {
-      throw new Error('Draft sessions must be submitted via IConversationService.submitDraft.');
+    async send(submission) {
+      await create(submission.input);
     },
-    steer: async () => {
-      throw new Error('Cannot steer a draft session.');
-    },
-    interruptTurn: async () => undefined,
-    answerInteraction: async () => undefined,
-    updateQueue: async () => ({ revision: 0, paused: false, submissionIds: [] }),
     readDraft() {
-      const editor = draftData.read(`draft:${draftId}`).editor;
+      const editor = draftData.read(draftKey).editor;
       if (!editor) {
         return undefined;
       }
@@ -63,7 +53,7 @@ function createDraftSessionSource(
       };
     },
     saveDraft(draft) {
-      draftData.saveEditor(`draft:${draftId}`, {
+      draftData.saveEditor(draftKey, {
         text: draft.text,
         attachments: draft.attachments,
         pastedResourceIds: draft.pastedResourceIds,
@@ -73,7 +63,7 @@ function createDraftSessionSource(
       });
     },
     clearDraft() {
-      draftData.remove(`draft:${draftId}`);
+      draftData.remove(draftKey);
     },
   };
 }
@@ -87,6 +77,7 @@ export class ConversationService extends Disposable implements IConversationServ
     IDelegationDataService,
     ISkillDataService,
     ISessionBaseService,
+    ISessionComposerService,
   ] as const;
   declare readonly _serviceBrand: undefined;
   private readonly state = new ConversationModel();
@@ -102,6 +93,7 @@ export class ConversationService extends Disposable implements IConversationServ
     private readonly delegationData: IDelegationDataService,
     private readonly skillData: ISkillDataService,
     private readonly sessionBase: ISessionBaseService,
+    private readonly composers: ISessionComposerService,
   ) {
     super();
     this.syncPresentationPreferences();
@@ -147,10 +139,7 @@ export class ConversationService extends Disposable implements IConversationServ
     if (this.state.mode === 'conversation' && this.state.conversationId === conversationId) {
       return;
     }
-    const previousKey = this.state.sessionKey;
-    if (previousKey) {
-      this.sessionBase.destroy(previousKey);
-    }
+    this.closePage();
     this.resourceSubscription?.dispose();
     this.resourceSubscription = undefined;
 
@@ -214,9 +203,8 @@ export class ConversationService extends Disposable implements IConversationServ
   }
 
   async openDraft(draftId: string, project?: Pick<FolderProject, 'path'>): Promise<void> {
-    const previousKey = this.state.sessionKey;
-    if (previousKey && previousKey !== `draft:${draftId}`) {
-      this.sessionBase.destroy(previousKey);
+    if (this.state.mode !== 'draft' || this.state.draftId !== draftId) {
+      this.closePage();
     }
 
     const prefs = this.presentation.readModels();
@@ -242,9 +230,10 @@ export class ConversationService extends Disposable implements IConversationServ
     });
     this.syncPresentationPreferences();
 
-    await this.sessionBase.open(
-      `draft:${draftId}`,
-      createDraftSessionSource(draftId, this.state.cwd, this.draftData),
+    const draftKey = `draft:${draftId}`;
+    this.composers.open(
+      draftKey,
+      createDraftComposerTarget(draftKey, this.draftData, (input) => this.submitDraft(input)),
     );
     if (this.state.providers.length === 0) {
       void this.loadProviders();
@@ -598,11 +587,24 @@ export class ConversationService extends Disposable implements IConversationServ
     if (!mainKey) {
       return;
     }
-    this.sessionBase.addReference(mainKey, {
+    this.composers.addReference(mainKey, {
       kind: 'session',
       id: targetId,
       label: title || targetId,
     });
+  }
+
+  /** Closes the page's session, or its composer when the page is a new-conversation draft. */
+  private closePage(): void {
+    const key = this.state.sessionKey;
+    if (!key) {
+      return;
+    }
+    if (this.state.mode === 'draft') {
+      this.composers.destroy(key);
+    } else {
+      this.sessionBase.destroy(key);
+    }
   }
 
   private syncPresentationPreferences(): void {

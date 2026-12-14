@@ -577,18 +577,28 @@ import Services = require('@batonai/data-service');
     good: {
       'frontend/packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
       'frontend/packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
+      'frontend/packages/session-base/package.json': `{"name": "@batonai/session-base", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
+      'frontend/packages/session-base/src/index.ts': `export * from './session-base/contract/session-base.interface';
+export * from './session-composer/contract/session-composer.interface';`,
     },
+    badCount: 2,
     bad: {
       'frontend/packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
       'frontend/packages/features/probe/src/index.ts': `export * from './helper/contract/helper.interface';`,
+      'frontend/packages/session-base/package.json': `{"name": "@batonai/session-base", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
+      'frontend/packages/session-base/src/index.ts': `export * from './session-base/contract/session-base.interface';
+export * from './session-other/contract/session-other.interface';`,
     },
   },
   'TS-FEAT-03': {
     good: {
       'frontend/packages/features/probe/src/views/probe-panel.tsx': `export { Panel } from './panel-body';`,
+      'frontend/packages/session-base/src/views/probe-composer.tsx': `import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';`,
     },
+    badCount: 2,
     bad: {
       'frontend/packages/features/probe/src/views/probe-panel.tsx': `import { Info } from '@batonai/data-service';`,
+      'frontend/packages/features/probe/src/views/probe-composer.tsx': `import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';`,
     },
   },
   'TS-FEAT-04': {

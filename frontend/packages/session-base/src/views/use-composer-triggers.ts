@@ -1,3 +1,4 @@
+import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import {
   type ComposerTriggerOption,
@@ -5,7 +6,7 @@ import {
   replaceComposerTrigger,
 } from '@batonai/ui/components';
 import { useEffect, useState } from 'react';
-import type { ISessionBaseService } from '../session-base/contract/session-base.interface';
+import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';
 
 export interface ComposerTriggerLabels {
   readonly compactCommandDesc: string;
@@ -30,11 +31,8 @@ function splitDirectoryQuery(query: string): {
   };
 }
 
-export function useComposerTriggers(
-  sessionBase: ISessionBaseService,
-  sessionKey: string,
-  labels: ComposerTriggerLabels,
-) {
+export function useComposerTriggers(composerKey: string, labels: ComposerTriggerLabels) {
+  const composers = useService(ISessionComposerService);
   const [trigger, setTrigger] = useState<ComposerTriggerState | undefined>(undefined);
   const [options, setOptions] = useState<readonly ComposerTriggerOption[]>([]);
   const [knownSkillNames, setKnownSkillNames] = useState<readonly string[]>([]);
@@ -52,8 +50,8 @@ export function useComposerTriggers(
     const query = trigger.query.toLowerCase();
 
     if (trigger.kind === 'command') {
-      void sessionBase
-        .listSkills(sessionKey)
+      void composers
+        .listSkills(composerKey)
         .then((skills) => {
           if (cancelled) {
             return;
@@ -98,8 +96,8 @@ export function useComposerTriggers(
         });
     } else {
       const { dirPrefix, filterTerm } = splitDirectoryQuery(trigger.query);
-      void sessionBase
-        .listWorkspaceDirectory(sessionKey, dirPrefix)
+      void composers
+        .listWorkspaceDirectory(composerKey, dirPrefix)
         .then((entries) => {
           if (cancelled) {
             return;
@@ -148,36 +146,36 @@ export function useComposerTriggers(
     labels.compactCommandDesc,
     labels.folderBadge,
     labels.skillBadge,
-    sessionBase,
-    sessionKey,
+    composers,
+    composerKey,
     trigger,
   ]);
 
   const handleSelectOption = usePersistCallback((option: ComposerTriggerOption) => {
-    const model = sessionBase.session(sessionKey);
+    const model = composers.composer(composerKey);
     if (!model || !trigger) {
       return;
     }
     if (option.id === 'cmd:clear') {
-      sessionBase.setDraftText(sessionKey, '');
+      composers.setDraftText(composerKey, '');
       setTrigger(undefined);
       return;
     }
     if (option.id === 'cmd:compact') {
-      sessionBase.setDraftText(sessionKey, '');
+      composers.setDraftText(composerKey, '');
       setTrigger(undefined);
-      void sessionBase.runSlashCommand(sessionKey, 'compact');
+      void composers.runSlashCommand(composerKey, 'compact');
       return;
     }
     if (option.kind === 'file' || option.kind === 'directory') {
       const fullPath = option.value ?? option.label;
       const nextText = replaceComposerTrigger(model.draftText, trigger, `@${fullPath} `);
-      sessionBase.setDraftText(sessionKey, nextText);
+      composers.setDraftText(composerKey, nextText);
       setTrigger(undefined);
       return;
     }
     const nextText = replaceComposerTrigger(model.draftText, trigger, `${option.label} `);
-    sessionBase.setDraftText(sessionKey, nextText);
+    composers.setDraftText(composerKey, nextText);
     setTrigger(undefined);
   });
 

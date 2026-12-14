@@ -1,40 +1,36 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   type Answer,
-  type Attachment,
-  type ConversationReference,
   IFileDataService,
   IResourceDataService,
   type QueueAction,
   type SubmitInput,
   type TurnNavigationEntry,
   type TurnNavigationQuery,
-  type WorkspaceEntry,
 } from '@batonai/data-service';
 import type { IDaemonSubscription } from '@batonai/infra';
-import { type AssistantCitation, formatCitationsForPrompt } from '@batonai/ui/components';
 import { observable, runInAction } from 'mobx';
+import {
+  type ComposerSubmission,
+  type ComposerTarget,
+  ISessionComposerService,
+} from '../../session-composer/contract/session-composer.interface';
 import type {
   ISessionBaseService,
   ISessionModel,
-  SessionSkillSuggestion,
   SessionSource,
 } from '../contract/session-base.interface';
 import {
   applySessionEvent,
   applySnapshotToModel,
-  clearModelDraft,
   prependTurnsToModel,
-  restoreModelDraft,
   setModelQueueState,
-  snapshotModelDraft,
 } from './session-event-reducer';
 import { SessionModel } from './session-model';
 
 interface SessionRecord {
   readonly model: SessionModel;
   readonly source: SessionSource;
-  readonly pendingFiles: Map<string, File>;
   subscription?: IDaemonSubscription;
   lastSeq: number;
 }
@@ -42,7 +38,7 @@ interface SessionRecord {
 const OLDER_TURN_PAGE_SIZE = 20;
 
 export class SessionBaseService extends Disposable implements ISessionBaseService {
-  static readonly deps = [IFileDataService, IResourceDataService] as const;
+  static readonly deps = [IFileDataService, IResourceDataService, ISessionComposerService] as const;
   declare readonly _serviceBrand: undefined;
   private readonly sessions = new Map<string, SessionRecord>();
   /** Signed attachment URLs; written only after a signing request returns. */
@@ -55,6 +51,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   constructor(
     private readonly fileData: IFileDataService,
     private readonly resourceData: IResourceDataService,
+    private readonly composers: ISessionComposerService,
   ) {
     super();
   }
@@ -69,15 +66,9 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
   async open(key: string, source: SessionSource): Promise<void> {
     this.destroy(key);
     const model = new SessionModel(key);
-    const savedDraft = source.readDraft?.();
-    if (savedDraft) {
-      runInAction(() => {
-        restoreModelDraft(model, savedDraft);
-      });
-    }
-
-    const record: SessionRecord = { model, source, pendingFiles: new Map(), lastSeq: 0 };
+    const record: SessionRecord = { model, source, lastSeq: 0 };
     this.sessions.set(key, record);
+    this.composers.open(key, this.composerTarget(record));
 
     record.subscription = source.subscribe((events, toSeq) => {
       runInAction(() => {
@@ -104,6 +95,7 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     }
     existing.subscription?.dispose();
     this.sessions.delete(key);
+    this.composers.destroy(key);
   }
 
   session(key: string): ISessionModel | undefined {
@@ -150,227 +142,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       record.model.remoteTurnNavigation = [...page.entries];
     });
     return page.entries;
-  }
-
-  setDraftText(key: string, text: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.draftText = text;
-    });
-    this.persistDraft(record);
-  }
-
-  setQuote(key: string, quote?: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.quote = quote;
-    });
-    this.persistDraft(record);
-  }
-
-  addCitation(key: string, citation: AssistantCitation, openEditor = false): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      const existingIdx = record.model.citations.findIndex((item) => item.id === citation.id);
-      if (existingIdx >= 0) {
-        record.model.citations[existingIdx] = citation;
-      } else {
-        record.model.citations.push(citation);
-      }
-      if (openEditor) {
-        record.model.editingCitationId = citation.id;
-      }
-    });
-    this.persistDraft(record);
-  }
-
-  updateCitationComment(key: string, citationId: string, comment: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      const idx = record.model.citations.findIndex((item) => item.id === citationId);
-      const current = idx >= 0 ? record.model.citations[idx] : undefined;
-      if (current) {
-        const trimmed = comment.trim();
-        record.model.citations[idx] = {
-          ...current,
-          comment: trimmed ? comment : undefined,
-        };
-      }
-    });
-    this.persistDraft(record);
-  }
-
-  removeCitation(key: string, citationId: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.citations = record.model.citations.filter((item) => item.id !== citationId);
-      if (record.model.editingCitationId === citationId) {
-        record.model.editingCitationId = undefined;
-      }
-    });
-    this.persistDraft(record);
-  }
-
-  setEditingCitationId(key: string, citationId?: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    runInAction(() => {
-      record.model.editingCitationId = citationId;
-    });
-  }
-
-  async addFile(key: string, file: File): Promise<Attachment | undefined> {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return undefined;
-    }
-    const pendingId = `upload:${crypto.randomUUID()}`;
-    const isImage = file.type.startsWith('image/');
-    const previewUrl =
-      isImage && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-        ? URL.createObjectURL(file)
-        : undefined;
-    record.pendingFiles.set(pendingId, file);
-    runInAction(() => {
-      record.model.pendingUploads.push({
-        id: pendingId,
-        name: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        size: file.size,
-        previewUrl,
-        progress: 0,
-      });
-    });
-    return this.executePendingUpload(record, pendingId, file);
-  }
-
-  async retryUpload(key: string, pendingId: string): Promise<Attachment | undefined> {
-    const record = this.sessions.get(key);
-    const file = record?.pendingFiles.get(pendingId);
-    if (!record || !file) {
-      return undefined;
-    }
-    runInAction(() => {
-      const idx = record.model.pendingUploads.findIndex((item) => item.id === pendingId);
-      const current = idx >= 0 ? record.model.pendingUploads[idx] : undefined;
-      if (current) {
-        record.model.pendingUploads[idx] = { ...current, progress: 0, error: undefined };
-      }
-    });
-    return this.executePendingUpload(record, pendingId, file);
-  }
-
-  dismissUpload(key: string, pendingId: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    const target = record.model.pendingUploads.find((item) => item.id === pendingId);
-    if (
-      target?.previewUrl &&
-      typeof URL !== 'undefined' &&
-      typeof URL.revokeObjectURL === 'function'
-    ) {
-      URL.revokeObjectURL(target.previewUrl);
-    }
-    record.pendingFiles.delete(pendingId);
-    runInAction(() => {
-      record.model.pendingUploads = record.model.pendingUploads.filter(
-        (item) => item.id !== pendingId,
-      );
-    });
-  }
-
-  async addPastedText(key: string, text: string): Promise<Attachment | undefined> {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return undefined;
-    }
-    const blob = new Blob([text], { type: 'text/plain' });
-    const uploaded = await this.resourceData.upload(blob, {
-      name: `pasted-${Date.now()}.txt`,
-      mimeType: 'text/plain',
-    });
-    runInAction(() => {
-      if (!record.model.attachments.some((item) => item.resourceId === uploaded.resourceId)) {
-        record.model.attachments.push(uploaded);
-      }
-      if (!record.model.pastedResourceIds.includes(uploaded.resourceId)) {
-        record.model.pastedResourceIds.push(uploaded.resourceId);
-      }
-      record.model.pastedTextByResourceId = {
-        ...record.model.pastedTextByResourceId,
-        [uploaded.resourceId]: text,
-      };
-    });
-    this.persistDraft(record);
-    return uploaded;
-  }
-
-  removeAttachment(key: string, id: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    if (record.pendingFiles.has(id) || record.model.pendingUploads.some((u) => u.id === id)) {
-      this.dismissUpload(key, id);
-      return;
-    }
-    runInAction(() => {
-      record.model.attachments = record.model.attachments.filter((item) => item.resourceId !== id);
-      record.model.references = record.model.references.filter((item) => item.id !== id);
-      record.model.pastedResourceIds = record.model.pastedResourceIds.filter(
-        (value) => value !== id,
-      );
-      if (id in record.model.pastedTextByResourceId) {
-        const next = { ...record.model.pastedTextByResourceId };
-        delete next[id];
-        record.model.pastedTextByResourceId = next;
-      }
-    });
-    this.persistDraft(record);
-  }
-
-  addReference(
-    key: string,
-    reference: Omit<ConversationReference, 'offset'> & { readonly offset?: number },
-  ): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    const nextRef: ConversationReference = {
-      kind: reference.kind,
-      id: reference.id,
-      label: reference.label,
-      offset: reference.offset ?? record.model.draftText.length,
-    };
-    runInAction(() => {
-      const idx = record.model.references.findIndex((item) => item.id === nextRef.id);
-      if (idx >= 0) {
-        record.model.references[idx] = nextRef;
-      } else {
-        record.model.references.push(nextRef);
-      }
-    });
-    this.persistDraft(record);
   }
 
   findItemEventSeq(key: string, itemId: string): number | undefined {
@@ -423,124 +194,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     return url;
   }
 
-  async send(key: string, overrides?: Partial<SubmitInput>): Promise<void> {
-    const record = this.sessions.get(key);
-    if (!record?.model.canSend || record.model.isSending) {
-      return;
-    }
-    runInAction(() => {
-      record.model.isSending = true;
-    });
-    try {
-      const citationsSnapshot = [...record.model.citations];
-      const rawDraftText = record.model.draftText;
-      const formattedText =
-        citationsSnapshot.length > 0
-          ? formatCitationsForPrompt(citationsSnapshot, rawDraftText)
-          : record.model.quote
-            ? `> ${record.model.quote}\n\n${rawDraftText}`
-            : rawDraftText;
-      const item: SubmitInput = {
-        text: formattedText,
-        attachments: [...record.model.attachments],
-        ...(record.model.references.length > 0 ? { references: [...record.model.references] } : {}),
-        ...overrides,
-      };
-
-      if (record.model.editingSubmissionId) {
-        const submissionId = record.model.editingSubmissionId;
-        const nextQueue = await record.source.updateQueue(
-          { type: 'replace', submissionId, input: item },
-          record.model.queue.revision,
-        );
-        runInAction(() => {
-          setModelQueueState(record.model, nextQueue);
-          record.model.editingSubmissionId = undefined;
-          if (record.model.savedBeforeEdit) {
-            restoreModelDraft(record.model, record.model.savedBeforeEdit);
-            record.model.savedBeforeEdit = undefined;
-          } else {
-            clearModelDraft(record.model);
-            record.model.citations = [];
-            record.model.editingCitationId = undefined;
-          }
-        });
-        this.persistDraft(record);
-        return;
-      }
-
-      const result = await record.source.submit(item, crypto.randomUUID());
-      runInAction(() => {
-        if (citationsSnapshot.length > 0) {
-          record.model.messageCitations = {
-            ...record.model.messageCitations,
-            [result.submission.submissionId]: citationsSnapshot,
-          };
-          record.model.messageDisplayText = {
-            ...record.model.messageDisplayText,
-            [result.submission.submissionId]: rawDraftText,
-          };
-        }
-        setModelQueueState(record.model, result.queue, result.submission);
-        clearModelDraft(record.model);
-        record.model.citations = [];
-        record.model.editingCitationId = undefined;
-      });
-      record.source.clearDraft?.();
-    } finally {
-      runInAction(() => {
-        record.model.isSending = false;
-      });
-    }
-  }
-
-  async steer(key: string): Promise<void> {
-    const record = this.sessions.get(key);
-    if (!record?.model.canSend || record.model.isSending) {
-      return;
-    }
-    runInAction(() => {
-      record.model.isSending = true;
-    });
-    try {
-      const citationsSnapshot = [...record.model.citations];
-      const rawDraftText = record.model.draftText;
-      const text =
-        citationsSnapshot.length > 0
-          ? formatCitationsForPrompt(citationsSnapshot, rawDraftText)
-          : record.model.quote
-            ? `> ${record.model.quote}\n\n${rawDraftText}`
-            : rawDraftText;
-      const result = await record.source.steer({
-        text,
-        attachments: [...record.model.attachments],
-      });
-      runInAction(() => {
-        if (citationsSnapshot.length > 0) {
-          const messageKey = result.message.submissionId || result.message.messageId;
-          if (messageKey) {
-            record.model.messageCitations = {
-              ...record.model.messageCitations,
-              [messageKey]: citationsSnapshot,
-            };
-            record.model.messageDisplayText = {
-              ...record.model.messageDisplayText,
-              [messageKey]: rawDraftText,
-            };
-          }
-        }
-        clearModelDraft(record.model);
-        record.model.citations = [];
-        record.model.editingCitationId = undefined;
-      });
-      record.source.clearDraft?.();
-    } finally {
-      runInAction(() => {
-        record.model.isSending = false;
-      });
-    }
-  }
-
   async interrupt(key: string): Promise<void> {
     const record = this.sessions.get(key);
     const activeTurnId = record?.model.activeTurnId;
@@ -567,45 +220,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     runInAction(() => {
       setModelQueueState(record.model, nextQueue);
     });
-  }
-
-  startEditSubmission(key: string, submissionId: string): void {
-    const record = this.sessions.get(key);
-    if (!record) {
-      return;
-    }
-    const target = record.model.submissions.find((item) => item.submissionId === submissionId);
-    if (!target) {
-      return;
-    }
-    runInAction(() => {
-      if (!record.model.editingSubmissionId) {
-        record.model.savedBeforeEdit = snapshotModelDraft(record.model);
-      }
-      record.model.editingSubmissionId = submissionId;
-      restoreModelDraft(record.model, {
-        text: target.input.text,
-        attachments: target.input.attachments,
-        pastedResourceIds: [],
-      });
-    });
-  }
-
-  cancelEditSubmission(key: string): void {
-    const record = this.sessions.get(key);
-    if (!record?.model.editingSubmissionId) {
-      return;
-    }
-    runInAction(() => {
-      record.model.editingSubmissionId = undefined;
-      if (record.model.savedBeforeEdit) {
-        restoreModelDraft(record.model, record.model.savedBeforeEdit);
-        record.model.savedBeforeEdit = undefined;
-      } else {
-        clearModelDraft(record.model);
-      }
-    });
-    this.persistDraft(record);
   }
 
   setFindOpen(key: string, open: boolean): void {
@@ -647,28 +261,46 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
     });
   }
 
-  async listWorkspaceDirectory(key: string, path: string): Promise<readonly WorkspaceEntry[]> {
-    const record = this.sessions.get(key);
-    if (!record?.source.listWorkspaceDirectory) {
-      return [];
-    }
-    return record.source.listWorkspaceDirectory(path);
-  }
-
-  async listSkills(key: string): Promise<readonly SessionSkillSuggestion[]> {
-    const record = this.sessions.get(key);
-    if (!record?.source.listSkills) {
-      return [];
-    }
-    return record.source.listSkills();
-  }
-
-  async runSlashCommand(key: string, command: string): Promise<boolean> {
-    const record = this.sessions.get(key);
-    if (!record?.source.runSlashCommand) {
-      return false;
-    }
-    return record.source.runSlashCommand(command);
+  /** The session's composer sends through the source and records what it sent on the model. */
+  private composerTarget(record: SessionRecord): ComposerTarget {
+    const { model, source } = record;
+    return {
+      send: async (submission) => {
+        const result = await source.submit(submission.input, crypto.randomUUID());
+        runInAction(() => {
+          recordCitations(model, result.submission.submissionId, submission);
+          setModelQueueState(model, result.queue, result.submission);
+        });
+      },
+      steer: async (submission) => {
+        const result = await source.steer({
+          text: submission.input.text,
+          attachments: [...submission.input.attachments],
+        });
+        runInAction(() => {
+          recordCitations(
+            model,
+            result.message.submissionId || result.message.messageId,
+            submission,
+          );
+        });
+      },
+      replaceQueued: async (submissionId: string, input: SubmitInput) => {
+        const queue = await source.updateQueue(
+          { type: 'replace', submissionId, input },
+          model.queue.revision,
+        );
+        runInAction(() => {
+          setModelQueueState(model, queue);
+        });
+      },
+      readDraft: source.readDraft?.bind(source),
+      saveDraft: source.saveDraft?.bind(source),
+      clearDraft: source.clearDraft?.bind(source),
+      listWorkspaceDirectory: source.listWorkspaceDirectory?.bind(source),
+      listSkills: source.listSkills?.bind(source),
+      runSlashCommand: source.runSlashCommand?.bind(source),
+    };
   }
 
   private async loadSnapshot(record: SessionRecord): Promise<void> {
@@ -690,46 +322,6 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       runInAction(() => {
         record.model.loading = false;
       });
-    }
-  }
-
-  private async executePendingUpload(
-    record: SessionRecord,
-    pendingId: string,
-    file: File,
-  ): Promise<Attachment | undefined> {
-    try {
-      const uploaded = await this.resourceData.upload(file, {
-        name: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        onProgress: (fraction) => {
-          runInAction(() => {
-            const idx = record.model.pendingUploads.findIndex((item) => item.id === pendingId);
-            const current = idx >= 0 ? record.model.pendingUploads[idx] : undefined;
-            if (current) {
-              record.model.pendingUploads[idx] = { ...current, progress: fraction };
-            }
-          });
-        },
-      });
-      this.dismissUpload(record.model.key, pendingId);
-      runInAction(() => {
-        if (!record.model.attachments.some((item) => item.resourceId === uploaded.resourceId)) {
-          record.model.attachments.push(uploaded);
-        }
-      });
-      this.persistDraft(record);
-      return uploaded;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      runInAction(() => {
-        const idx = record.model.pendingUploads.findIndex((item) => item.id === pendingId);
-        const current = idx >= 0 ? record.model.pendingUploads[idx] : undefined;
-        if (current) {
-          record.model.pendingUploads[idx] = { ...current, progress: 1, error: message };
-        }
-      });
-      return undefined;
     }
   }
 
@@ -757,10 +349,20 @@ export class SessionBaseService extends Disposable implements ISessionBaseServic
       }
     }
   }
+}
 
-  private persistDraft(record: SessionRecord): void {
-    if (!record.model.editingSubmissionId) {
-      record.source.saveDraft?.(snapshotModelDraft(record.model));
-    }
+/** Keeps a message's citations and typed text so the timeline shows them instead of the prompt. */
+function recordCitations(
+  model: SessionModel,
+  messageKey: string | undefined,
+  submission: ComposerSubmission,
+): void {
+  if (!messageKey || submission.citations.length === 0) {
+    return;
   }
+  model.messageCitations = {
+    ...model.messageCitations,
+    [messageKey]: submission.citations,
+  };
+  model.messageDisplayText = { ...model.messageDisplayText, [messageKey]: submission.displayText };
 }
