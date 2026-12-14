@@ -112,6 +112,15 @@
 | `216010` | `memory_invalid`                | `daemon/internal/modules/memory/contract`            | invalid memory entry                                             |
 | `216011` | `memory_caller_invalid`         | `daemon/internal/modules/memory/contract`            | invalid memory token                                             |
 | `299001` | `example_not_found`             | `daemon/internal/modules/example/contract`           | example record not found                                         |
+| `301001` | `resource_not_found`            | `server/internal/core/modules/resource/contract`     | resource not found                                               |
+| `301002` | `upload_not_found`              | `server/internal/core/modules/resource/contract`     | upload session not found                                         |
+| `301003` | `upload_expired`                | `server/internal/core/modules/resource/contract`     | upload session expired                                           |
+| `301004` | `upload_aborted`                | `server/internal/core/modules/resource/contract`     | upload session aborted                                           |
+| `301005` | `upload_object_missing`         | `server/internal/core/modules/resource/contract`     | uploaded object missing in storage                               |
+| `301006` | `upload_size_mismatch`          | `server/internal/core/modules/resource/contract`     | uploaded object size mismatch                                    |
+| `301007` | `upload_parts_incomplete`       | `server/internal/core/modules/resource/contract`     | multipart upload parts incomplete                                |
+| `301008` | `upload_not_multipart`          | `server/internal/core/modules/resource/contract`     | upload session is not multipart                                  |
+| `301009` | `resource_invalid_argument`     | `server/internal/core/modules/resource/contract`     | invalid resource argument                                        |
 | `400001` | `sandbox_not_ready`             | `sandboxes/internal/runtime`                         | sandbox is not ready                                             |
 | `400002` | `sandbox_draining`              | `sandboxes/internal/runtime`                         | sandbox is draining                                              |
 | `401001` | `daemon_unavailable`            | `sandboxes/internal/agent`                           | daemon is unavailable                                            |

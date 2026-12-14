@@ -8,8 +8,12 @@ if (!['wire', 'sqlc', 'proto'].includes(target)) {
 }
 
 function sqlcRoots() {
-  const config = readFileSync('daemon/sqlc.yaml', 'utf8');
-  return [...config.matchAll(/^\s*out:\s*(\S+)\s*$/gm)].map((match) => `daemon/${match[1]}`);
+  return ['daemon', 'server']
+    .filter((mod) => existsSync(`${mod}/sqlc.yaml`))
+    .flatMap((mod) => {
+      const config = readFileSync(`${mod}/sqlc.yaml`, 'utf8');
+      return [...config.matchAll(/^\s*out:\s*(\S+)\s*$/gm)].map((match) => `${mod}/${match[1]}`);
+    });
 }
 
 const outputs = {

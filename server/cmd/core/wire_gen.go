@@ -7,23 +7,46 @@
 package main
 
 import (
+	"context"
 	info2 "github.com/chovy-ai/batonai/server/internal/core/handler/info"
+	resource2 "github.com/chovy-ai/batonai/server/internal/core/handler/resource"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/info"
+	"github.com/chovy-ai/batonai/server/internal/core/modules/resource"
 	"github.com/chovy-ai/batonai/shared/logging"
 )
 
 // Injectors from wire.go:
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg *config) (*application, error) {
+func initApp(ctx context.Context, cfg *config) (*application, error) {
 	logger := logging.New(cfg)
 	deps := infoDeps()
 	service := info.New(deps)
 	handler := info2.New(service)
-	server, err := newServer(cfg, logger, handler)
+	mainResourceBundle, err := newOptionalResource(ctx, cfg, logger)
 	if err != nil {
 		return nil, err
 	}
-	mainApplication := newApplication(server, logger)
+	server, err := newServer(cfg, logger, handler, mainResourceBundle)
+	if err != nil {
+		return nil, err
+	}
+	mainApplication := newApplication(server, logger, mainResourceBundle)
 	return mainApplication, nil
+}
+
+func initResource(ctx context.Context, cfg *config) (*resourceBundle, error) {
+	service, err := newStore(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	blobService, err := newBlob(cfg)
+	if err != nil {
+		return nil, err
+	}
+	deps := resourceDeps(service, blobService)
+	contractService := resource.New(deps)
+	handler := resource2.New(contractService)
+	mainResourceBundle := newResourceBundle(handler, service)
+	return mainResourceBundle, nil
 }

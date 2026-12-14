@@ -10,6 +10,7 @@ import (
 	"syscall"
 
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/info/v1/infoservice"
+	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/resource/v1/resourceservice"
 	"github.com/chovy-ai/batonai/server/internal/framework/hertzsuite"
 	"github.com/chovy-ai/batonai/server/internal/framework/kitexsuite"
 	"github.com/chovy-ai/batonai/server/internal/gateway/route"
@@ -70,5 +71,9 @@ func newClients(cfg *config) (route.Clients, error) {
 	if err != nil {
 		return route.Clients{}, fmt.Errorf("create InfoService client: %w", err)
 	}
-	return route.Clients{Info: info}, nil
+	res, err := resourceservice.NewClient("core", opts...)
+	if err != nil {
+		return route.Clients{}, fmt.Errorf("create ResourceService client: %w", err)
+	}
+	return route.Clients{Info: info, Resource: res}, nil
 }
