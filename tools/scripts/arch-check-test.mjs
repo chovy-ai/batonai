@@ -1225,13 +1225,13 @@ export const style = { borderRadius: '4px' };
       'package.json': `{ "name": "fixture", "private": true }`,
       'pnpm-workspace.yaml': `
 patchedDependencies:
-  "example@1.0.0": patches/example@1.0.0.patch
+  "example@1.0.0": frontend/patches/example@1.0.0.patch
 `,
-      'patches/example@1.0.0.patch': `diff --git a/index.js b/index.js`,
-      'patches/manifest.yaml': `
+      'frontend/patches/example@1.0.0.patch': `diff --git a/index.js b/index.js`,
+      'frontend/patches/manifest.yaml': `
 patches:
   - package: "example@1.0.0"
-    patch: patches/example@1.0.0.patch
+    patch: frontend/patches/example@1.0.0.patch
     approved_by: user
     approved_at: "2026-12-13"
     reason: Fix upstream bug that cannot be worked around in app code.
@@ -1244,27 +1244,27 @@ patches:
   "name": "fixture",
   "pnpm": {
     "patchedDependencies": {
-      "sneaky@1.0.0": "patches/sneaky@1.0.0.patch"
+      "sneaky@1.0.0": "frontend/patches/sneaky@1.0.0.patch"
     }
   }
 }
 `,
       'pnpm-workspace.yaml': `
 patchedDependencies:
-  "unregistered@1.0.0": patches/unregistered@1.0.0.patch
+  "unregistered@1.0.0": frontend/patches/unregistered@1.0.0.patch
 `,
-      'patches/unregistered@1.0.0.patch': `diff --git a/index.js b/index.js`,
-      'patches/orphan@1.0.0.patch': `diff --git a/index.js b/index.js`,
-      'patches/manifest.yaml': `
+      'frontend/patches/unregistered@1.0.0.patch': `diff --git a/index.js b/index.js`,
+      'frontend/patches/orphan@1.0.0.patch': `diff --git a/index.js b/index.js`,
+      'frontend/patches/manifest.yaml': `
 patches:
   - package: "stale@1.0.0"
-    patch: patches/stale@1.0.0.patch
+    patch: frontend/patches/stale@1.0.0.patch
     approved_by: user
     approved_at: "2026-12-13"
     reason: Leftover entry after removing the patch.
     remove_when: Already removed.
   - package: "incomplete@1.0.0"
-    patch: patches/incomplete@1.0.0.patch
+    patch: frontend/patches/incomplete@1.0.0.patch
     approved_by: user
     approved_at: "2026-12-13"
     reason: ""

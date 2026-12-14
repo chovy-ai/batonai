@@ -43,7 +43,7 @@ catalogs:
 patchedDependencies:
   '@pierre/diffs@1.7.0-beta.4':
     hash: 37ee53ad71afa96ba615c18c3ddc19b0f2d1300ff7ebe273eb19410bdd3cc412
-    path: patches/@pierre__diffs@1.7.0-beta.4.patch
+    path: frontend/patches/@pierre__diffs@1.7.0-beta.4.patch
 
 importers:
 
