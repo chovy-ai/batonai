@@ -131,14 +131,6 @@
 | `301007` | `upload_parts_incomplete`               | `server/internal/core/modules/resource/contract`     | multipart upload parts incomplete                                |
 | `301008` | `upload_not_multipart`                  | `server/internal/core/modules/resource/contract`     | upload session is not multipart                                  |
 | `301009` | `resource_invalid_argument`             | `server/internal/core/modules/resource/contract`     | invalid resource argument                                        |
-| `302001` | `sandbox_not_found`                     | `server/internal/core/modules/sandbox/contract`      | sandbox not found                                                |
-| `302002` | `sandbox_permission_denied`             | `server/internal/core/modules/sandbox/contract`      | caller is not permitted to access this sandbox                   |
-| `302003` | `sandbox_invalid_argument`              | `server/internal/core/modules/sandbox/contract`      | invalid sandbox request                                          |
-| `302004` | `sandbox_unsupported_kind`              | `server/internal/core/modules/sandbox/contract`      | unsupported sandbox kind                                         |
-| `302005` | `sandbox_unsupported_protocol`          | `server/internal/core/modules/sandbox/contract`      | unsupported sandbox protocol version                             |
-| `302006` | `sandbox_vendor_unavailable`            | `server/internal/core/modules/sandbox/contract`      | sandbox vendor API failed                                        |
-| `302007` | `sandbox_unavailable`                   | `server/internal/core/modules/sandbox/contract`      | sandbox endpoint is unreachable                                  |
-| `302008` | `sandbox_unknown_native_session`        | `server/internal/core/modules/sandbox/contract`      | native session is not open on the sandbox executor               |
 | `303001` | `cloud_conversation_not_found`          | `server/internal/core/modules/conversation/contract` | conversation not found                                           |
 | `303002` | `cloud_conversation_permission_denied`  | `server/internal/core/modules/conversation/contract` | caller is not permitted to access this conversation              |
 | `303003` | `cloud_conversation_invalid_argument`   | `server/internal/core/modules/conversation/contract` | invalid conversation request                                     |

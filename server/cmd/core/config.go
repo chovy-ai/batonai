@@ -12,24 +12,18 @@ import (
 
 // config is the validated command line and environment configuration of the core process.
 type config struct {
-	listen              string
-	level               slog.Level
-	exitWait            time.Duration
-	showVersion         bool
-	databaseURL         string
-	redisURL            string
-	cosRegion           string
-	cosSecretID         string
-	cosSecretKey        string
-	cosPrivateBucket    string
-	cosPublicBucket     string
-	cosPublicBaseURL    string
-	serverPublicURL     string
-	authSecret          string
-	controlKeyMasterKey string
-	agent37BaseURL      string
-	agent37APIKey       string
-	agent37TemplateName string
+	listen           string
+	level            slog.Level
+	exitWait         time.Duration
+	showVersion      bool
+	databaseURL      string
+	redisURL         string
+	cosRegion        string
+	cosSecretID      string
+	cosSecretKey     string
+	cosPrivateBucket string
+	cosPublicBucket  string
+	cosPublicBaseURL string
 }
 
 // LogLevel satisfies logging.Config.
@@ -59,12 +53,6 @@ func parseConfig(args []string) (*config, error) {
 	flags.StringVar(&c.cosPrivateBucket, "cos-private-bucket", os.Getenv("COS_PRIVATE_BUCKET"), "Tencent Cloud COS private bucket (default: COS_PRIVATE_BUCKET)")
 	flags.StringVar(&c.cosPublicBucket, "cos-public-bucket", os.Getenv("COS_PUBLIC_BUCKET"), "Tencent Cloud COS public bucket (default: COS_PUBLIC_BUCKET)")
 	flags.StringVar(&c.cosPublicBaseURL, "cos-public-base-url", os.Getenv("COS_PUBLIC_BASE_URL"), "Optional public bucket base/CDN URL (default: COS_PUBLIC_BASE_URL)")
-	flags.StringVar(&c.serverPublicURL, "server-public-url", os.Getenv("BATONAI_PUBLIC_BASE_URL"), "Public gateway URL injected into sandboxes")
-	flags.StringVar(&c.authSecret, "auth-secret", os.Getenv("BATONAI_AUTH_SECRET"), "HMAC signing secret for sandbox tokens")
-	flags.StringVar(&c.controlKeyMasterKey, "control-key-master-key", os.Getenv("BATONAI_CONTROL_KEY_MASTER_KEY"), "AES-256 master key for encrypting sandbox control_key")
-	flags.StringVar(&c.agent37BaseURL, "agent37-base-url", os.Getenv("AGENT37_BASE_URL"), "Agent37 Cloud REST API base URL")
-	flags.StringVar(&c.agent37APIKey, "agent37-api-key", os.Getenv("AGENT37_API_KEY"), "Agent37 Cloud API key")
-	flags.StringVar(&c.agent37TemplateName, "agent37-template-name", envDefault("AGENT37_TEMPLATE_NAME", "batonai-agent"), "Agent37 sandbox template name")
 	level := flags.String("log-level", "info", "log level")
 	if err := flags.Parse(args); err != nil {
 		return nil, fmt.Errorf("parse flags: %w", err)
@@ -76,11 +64,4 @@ func parseConfig(args []string) (*config, error) {
 		return nil, fmt.Errorf("parse log level: %w", err)
 	}
 	return c, nil
-}
-
-func envDefault(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }

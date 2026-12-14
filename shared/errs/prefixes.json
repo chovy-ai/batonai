@@ -21,7 +21,6 @@
   "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"],
   "301": ["server/internal/core/modules/resource/contract"],
-  "302": ["server/internal/core/modules/sandbox/contract"],
   "303": ["server/internal/core/modules/conversation/contract"],
   "400": [
     "sandboxes/internal/runtime",

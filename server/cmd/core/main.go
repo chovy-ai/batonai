@@ -3,8 +3,6 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"os"
@@ -14,22 +12,17 @@ import (
 
 	"github.com/cloudwego/kitex/server"
 
-	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/cloudsandbox/v1/cloudsandboxservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/conversation/v1/conversationservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/info/v1/infoservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/resource/v1/resourceservice"
 	convconsumer "github.com/chovy-ai/batonai/server/internal/core/consumer/conversation"
-	"github.com/chovy-ai/batonai/server/internal/core/flow"
 	convhandler "github.com/chovy-ai/batonai/server/internal/core/handler/conversation"
 	infohandler "github.com/chovy-ai/batonai/server/internal/core/handler/info"
 	resourcehandler "github.com/chovy-ai/batonai/server/internal/core/handler/resource"
-	sandboxhandler "github.com/chovy-ai/batonai/server/internal/core/handler/sandbox"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/info"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/resource"
-	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox"
 	"github.com/chovy-ai/batonai/server/internal/framework/kitexsuite"
-	"github.com/chovy-ai/batonai/server/internal/framework/principal"
 	"github.com/chovy-ai/batonai/server/internal/infra/blob"
 	"github.com/chovy-ai/batonai/server/internal/infra/blob/blobimpl"
 	"github.com/chovy-ai/batonai/server/internal/infra/outbox"
@@ -45,7 +38,6 @@ const startupTimeout = 15 * time.Second
 
 type domainBundle struct {
 	resource     *resourcehandler.Handler
-	sandbox      *sandboxhandler.Handler
 	conversation *convhandler.Handler
 	startBG      func(ctx context.Context)
 	close        func()
@@ -105,23 +97,6 @@ func run() int {
 	return 0
 }
 
-type principalTokenSigner struct {
-	signer *principal.Signer
-}
-
-func (s principalTokenSigner) SignSandboxToken(workspaceID, sandboxID string, expiresAt time.Time) (string, error) {
-	token, err := s.signer.Sign(&principal.Principal{
-		Kind:        principal.KindSandbox,
-		WorkspaceID: workspaceID,
-		SandboxID:   sandboxID,
-		ExpiresAt:   expiresAt,
-	})
-	if err != nil {
-		return "", fmt.Errorf("sign sandbox principal token: %w", err)
-	}
-	return token, nil
-}
-
 func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (*domainBundle, error) {
 	if cfg.databaseURL == "" {
 		logger.Warn("database-backed services disabled: DATABASE_URL is not configured")
@@ -141,27 +116,14 @@ func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (
 	} else {
 		logger.Warn("resource service disabled: COS_* is not configured")
 	}
-	authSecret, masterKey := resolveCoreSecrets(cfg, logger)
 	ob := outboximpl.New(st.Pool(), logger, outboximpl.Options{})
-	sbSvc := sandbox.New(&sandbox.Deps{
-		Store:  st,
-		Signer: principalTokenSigner{signer: principal.NewSigner(authSecret)},
-		Config: sandbox.Config{
-			ServerPublicURL:     cfg.serverPublicURL,
-			ControlKeyMasterKey: masterKey,
-			Agent37BaseURL:      cfg.agent37BaseURL,
-			Agent37APIKey:       cfg.agent37APIKey,
-			Agent37TemplateName: cfg.agent37TemplateName,
-		},
-	})
 	convSvc := conversation.New(&conversation.Deps{
 		Store:  st,
 		Redis:  rdb,
 		Outbox: ob,
 		Logger: logger,
 	})
-	flows := flow.New(convSvc, sbSvc)
-	consumer := convconsumer.New(convSvc, flows, logger)
+	consumer := convconsumer.New(convSvc, logger)
 	consumer.Register(func(topic string, handler convconsumer.TopicHandler) {
 		ob.Register(topic, func(ctx context.Context, ev outbox.Event) error {
 			return handler(ctx, ev.Payload)
@@ -171,8 +133,7 @@ func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (
 	var bgWG sync.WaitGroup
 	return &domainBundle{
 		resource:     resHandler,
-		sandbox:      sandboxhandler.New(sbSvc),
-		conversation: convhandler.New(convSvc, flows),
+		conversation: convhandler.New(convSvc),
 		startBG: func(bgCtx context.Context) {
 			bgWG.Add(2)
 			go func() {
@@ -226,23 +187,6 @@ func buildResourceHandler(cfg *config, st store.Service) (*resourcehandler.Handl
 	return resourcehandler.New(resource.New(&resource.Deps{Store: st, Blob: cos})), nil
 }
 
-func resolveCoreSecrets(cfg *config, logger *slog.Logger) (authSecret, masterKey string) {
-	authSecret = cfg.authSecret
-	if authSecret == "" {
-		buf := make([]byte, 32)
-		if _, err := rand.Read(buf); err != nil {
-			panic("crypto/rand unavailable: " + err.Error())
-		}
-		authSecret = hex.EncodeToString(buf)
-		logger.Warn("BATONAI_AUTH_SECRET not set; using ephemeral per-process signing key")
-	}
-	masterKey = cfg.controlKeyMasterKey
-	if masterKey == "" {
-		masterKey = authSecret
-	}
-	return authSecret, masterKey
-}
-
 func runClosers(closers []func()) {
 	for _, fn := range slices.Backward(closers) {
 		fn()
@@ -288,11 +232,6 @@ func newServer(
 	if dom.resource != nil {
 		if err := resourceservice.RegisterService(svr, dom.resource); err != nil {
 			return nil, fmt.Errorf("register ResourceService: %w", err)
-		}
-	}
-	if dom.sandbox != nil {
-		if err := cloudsandboxservice.RegisterService(svr, dom.sandbox); err != nil {
-			return nil, fmt.Errorf("register CloudSandboxService: %w", err)
 		}
 	}
 	if dom.conversation != nil {
