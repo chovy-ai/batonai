@@ -2,7 +2,7 @@ import { cn } from '@batonai/ui';
 import { Button } from '@batonai/ui/components';
 import { ChevronDown, ChevronRight, FileText, Folder } from '@batonai/ui/icons';
 import type { MouseEvent } from 'react';
-import type { MemoryTreeNode } from '../memory/memory.interface';
+import type { MemoryTreeNode } from '../memory/contract/memory.interface';
 import { formatMemoryBytes } from './memory-format';
 
 export interface MemoryTreeRowProps {

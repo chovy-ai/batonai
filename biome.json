@@ -16,11 +16,15 @@
     },
     {
       "path": "./biome-plugins/disposal.grit",
-      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+      "includes": [
+        "**/internal/*-service.ts",
+        "**/internal/*-manager.ts",
+        "!**/packages/bedrock/**"
+      ]
     },
     {
       "path": "./biome-plugins/model-shape.grit",
-      "includes": ["**/impl/*-model.ts"]
+      "includes": ["**/internal/*-model.ts"]
     },
     {
       "path": "./biome-plugins/model-contract.grit",
@@ -35,24 +39,24 @@
         "**/packages/features/**",
         "**/packages/ui/**",
         "**/packages/session-base/**",
-        "!**/impl/**"
+        "!**/internal/**"
       ]
     },
     {
       "path": "./biome-plugins/service-shape.grit",
-      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
+      "includes": ["**/internal/*-service.ts", "!**/packages/bedrock/**"]
     },
     {
       "path": "./biome-plugins/manager-shape.grit",
-      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+      "includes": ["**/internal/*-manager.ts", "!**/packages/bedrock/**"]
     },
     {
       "path": "./biome-plugins/job-shape.grit",
-      "includes": ["**/impl/*-job.ts"]
+      "includes": ["**/internal/*-job.ts"]
     },
     {
       "path": "./biome-plugins/data-service-shape.grit",
-      "includes": ["**/packages/data-service/src/**/impl/*-data-service.ts"]
+      "includes": ["**/packages/data-service/src/**/internal/*-data-service.ts"]
     },
     {
       "path": "./biome-plugins/business-observer.grit",
@@ -374,8 +378,11 @@
     },
     {
       "includes": [
+        "**/packages/features/**/contract/**/*.ts",
         "**/packages/features/**/*.interface.ts",
+        "**/apps/*/src/renderer/**/contract/**/*.ts",
         "**/apps/*/src/renderer/**/*.interface.ts",
+        "**/packages/session-base/**/contract/**/*.ts",
         "**/packages/session-base/**/*.interface.ts"
       ],
       "linter": {

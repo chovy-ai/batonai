@@ -39,7 +39,7 @@ export function serviceInventory(files) {
         contracts.push({ file, name: match[2], description, source, offset: match.index });
       }
     }
-    if (/\/impl\/[^/]+-service\.ts$/.test(file)) {
+    if (/\/internal\/[^/]+-service\.ts$/.test(file)) {
       for (const match of source.matchAll(
         /^export class \w+[^{}]*?\bimplements\s+(I\w+Service)\b/gm,
       )) {
@@ -72,7 +72,8 @@ export const isComposition = (file) =>
 export const isImplementationEntry = (file) =>
   isComposition(file) || file === 'apps/desktop/src/renderer/startup/index.ts';
 
-export const moduleName = (file) => basename(dirname(file));
+export const contractModuleRoot = (file) =>
+  basename(dirname(file)) === 'contract' ? dirname(dirname(file)) : dirname(file);
 
 export function matchingService(service, candidate) {
   return (

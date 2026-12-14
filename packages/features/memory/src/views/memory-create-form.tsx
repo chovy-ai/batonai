@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Input, Textarea } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useId, useState } from 'react';
-import { IMemoryService } from '../memory/memory.interface';
+import { IMemoryService } from '../memory/contract/memory.interface';
 import { memoryMessages } from './memory-i18n';
 
 export interface MemoryCreateFormProps {

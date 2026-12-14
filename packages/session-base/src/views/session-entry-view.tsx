@@ -17,7 +17,7 @@ import {
   type DelegationTask,
   ISessionBaseService,
   type TimelineEntry,
-} from '../session-base/session-base.interface';
+} from '../session-base/contract/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import {
   buildEntryLabels,

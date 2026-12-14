@@ -1,8 +1,8 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
-import { IConversationListService } from './conversation-list/conversation-list.interface';
-import { ConversationListService } from './conversation-list/impl/conversation-list-service';
-import { ConversationListStartupJob } from './conversation-list/impl/conversation-list-startup-job';
+import { IConversationListService } from './conversation-list/contract/conversation-list.interface';
+import { ConversationListService } from './conversation-list/internal/conversation-list-service';
+import { ConversationListStartupJob } from './conversation-list/internal/conversation-list-startup-job';
 
 type RequiredServices =
   | 'agentConversationDataService'

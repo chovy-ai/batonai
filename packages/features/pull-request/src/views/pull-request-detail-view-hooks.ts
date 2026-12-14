@@ -1,7 +1,7 @@
 import { usePersistCallback } from '@batonai/ui';
 import type { PullRequestDetailGhostSeed, PullRequestDetailTabId } from '@batonai/ui/components';
 import { type UIEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { IPullRequestModel } from '../pull-request/pull-request.interface';
+import type { IPullRequestModel } from '../pull-request/contract/pull-request.interface';
 
 const condensedByPrKey = new Map<string, Partial<Record<PullRequestDetailTabId, boolean>>>();
 

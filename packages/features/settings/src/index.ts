@@ -1,1 +1,1 @@
-export * from './settings/settings.interface';
+export * from './settings/contract/settings.interface';

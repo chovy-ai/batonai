@@ -4,7 +4,7 @@ import { Badge, Button, SettingsSection } from '@batonai/ui/components';
 import { Archive, Plus, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useState } from 'react';
-import { AGENT_ROUTER_ID, ISettingsService } from '../settings/settings.interface';
+import { AGENT_ROUTER_ID, ISettingsService } from '../settings/contract/settings.interface';
 import { SettingsAgentCreateForm } from './settings-agent-create-form';
 import { settingsMessages } from './settings-i18n';
 

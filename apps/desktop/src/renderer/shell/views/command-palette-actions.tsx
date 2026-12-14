@@ -20,7 +20,7 @@ import {
 } from '@batonai/ui/icons';
 import type { NavigateFunction } from 'react-router';
 import type { desktopMessages } from '../../desktop-i18n';
-import type { IShellService } from '../shell.interface';
+import type { IShellService } from '../contract/shell.interface';
 import { buildThemePaletteItems } from './command-palette-theme-items';
 import { buildPullRequestsRouteUrl } from './use-app-shell-state';
 

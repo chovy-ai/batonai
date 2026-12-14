@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { WorkspaceFileTree } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useMemo, useState } from 'react';
-import { IConversationService } from '../conversation/conversation.interface';
+import { IConversationService } from '../conversation/contract/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 import { useWorkspaceFilesTree } from './use-workspace-files-tree';
 import {

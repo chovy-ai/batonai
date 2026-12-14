@@ -20,7 +20,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import type {
   ConversationSummary,
   IConversationService,
-} from '../conversation/conversation.interface';
+} from '../conversation/contract/conversation.interface';
 import type { ConversationDetailsViewProps } from './conversation-details-view';
 import { conversationMessages } from './conversation-i18n';
 

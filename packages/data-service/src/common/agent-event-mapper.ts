@@ -13,7 +13,7 @@ import type {
   Message,
   Turn,
   TurnContent,
-} from '../agent-conversation-data/agent-conversation-data.interface';
+} from '../agent-conversation-data/contract/agent-conversation-data.interface';
 import {
   answerSchema,
   approvalSchema,

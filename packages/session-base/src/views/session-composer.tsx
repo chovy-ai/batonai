@@ -12,7 +12,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useId, useMemo } from 'react';
-import { ISessionBaseService } from '../session-base/session-base.interface';
+import { ISessionBaseService } from '../session-base/contract/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import { SessionComposerCitationChip } from './session-composer-citation-chip';
 import { findDockedInteraction, toInteractionEntry } from './session-entry-helpers';

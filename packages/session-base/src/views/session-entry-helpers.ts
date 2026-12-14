@@ -9,7 +9,7 @@ import type {
   DelegationTask,
   ISessionModel,
   TimelineEntry,
-} from '../session-base/session-base.interface';
+} from '../session-base/contract/session-base.interface';
 
 type SessionTurnContent = ISessionModel['turns'][number];
 type SessionEvent = SessionTurnContent['events'][number];

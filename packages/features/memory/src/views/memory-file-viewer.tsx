@@ -4,7 +4,7 @@ import { Button, Spinner, Textarea } from '@batonai/ui/components';
 import { Check, RotateCcw, Trash2 } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useState } from 'react';
-import { IMemoryService, MEMORY_INDEX_PATH } from '../memory/memory.interface';
+import { IMemoryService, MEMORY_INDEX_PATH } from '../memory/contract/memory.interface';
 import { MemoryCreateForm } from './memory-create-form';
 import { formatMemoryTime } from './memory-format';
 import { memoryMessages } from './memory-i18n';

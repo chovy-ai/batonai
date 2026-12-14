@@ -1,1 +1,1 @@
-export * from './pull-request/pull-request.interface';
+export * from './pull-request/contract/pull-request.interface';

@@ -9,7 +9,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 import {
   formatChecksHeading,

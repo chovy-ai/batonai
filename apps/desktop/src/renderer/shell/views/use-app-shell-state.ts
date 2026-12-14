@@ -23,8 +23,8 @@ import {
 } from '@batonai/ui/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useMatch, useNavigate, useNavigationType } from 'react-router';
-import { IDesktopBridgeService } from '../../desktop-bridge/desktop-bridge.interface';
-import { IShellService } from '../shell.interface';
+import { IDesktopBridgeService } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import { IShellService } from '../contract/shell.interface';
 
 const DETAILS_SECTIONS_STORAGE_KEY = 'batonai.details.sections.v1';
 

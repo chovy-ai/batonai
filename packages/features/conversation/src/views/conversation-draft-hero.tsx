@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { DraftHeroHeadline, type DraftHeroProjectOption } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from 'react';
-import { IConversationService } from '../conversation/conversation.interface';
+import { IConversationService } from '../conversation/contract/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 
 export interface ConversationDraftHeroProps {

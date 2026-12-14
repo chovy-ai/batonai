@@ -16,7 +16,7 @@
 - **第一期只做 daemon，不开发 server**（2026-11-19）。daemon 是本机后端，负责执行 agent 和保存本地数据。对渲染进程来说它就是服务端，分为 `app`、`biz`、`platform`、`infra` 四层，见 9.3；面向 agent 的验证能力见 9.7；迁移步骤见[搭建计划](build-plan.md)的阶段 12。
 - **方向调整：agent 改到云端 sandbox 执行**（2026-12-13）。server 成为唯一可信的数据源和决策中心，sandbox 只执行命令、上报事实；技术栈为 nginx + Hertz + Kitex，第一期是 Hertz gateway 加一个后端服务的单体。见 [server 设计](server-design.md)，尚未实现。
 - **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
-- **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见[搭建计划](build-plan.md)的阶段 8。
+- **TS 服务约定已于 2026-11-18 修订、2026-12-14 更新目录形式**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块使用 `contract/` 放契约、`internal/` 放实现、model、manager（对齐 server 与 daemon，不再使用 `impl/`）；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见[搭建计划](build-plan.md)的阶段 8。
 - **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
 - **前端分层与渲染进程启动已实施**（7.10、7.11）。`infra` 提供连接和启动机制，`data-service` 交换外部业务数据，`features` 组织状态和视图。桌面端使用现有 daemon 状态页验证分层和无界面启动。
 - **React 组件规范已实施**（7.12）。组件规则由 Biome 和架构检查执行，脚手架生成 `observer` 视图。样式用 Tailwind 和 `@batonai/ui` 的共享组件（2026-11-18 修订，与 `design.md` 一致）。只有 ui 组件写单测（2026-11-19 修订）。
@@ -480,12 +480,12 @@ func Find(err error) (*Error, bool)
 - 命令：`make gen-codes`（`node scripts/gen-codes.mjs`），做法照 `gen-index`。它用一个只依赖标准库的 Go 小程序（`scripts/codes/main.go`，用 `go/parser`）扫描 `shared/`、`daemon/`、`server/` 里所有 `errs.New(...)` 调用，参数不是字面量时报错。
 - 输出两个文件，都提交仓库：
   - `docs/status-codes.md`：码表（`code`、`reason`、定义的包、说明），按 `code` 排序。
-  - `packages/infra/src/daemon-transport/status-codes.interface.ts`：TS 常量 `StatusCode`（如 `StatusCode.internal === 100001`）。多词属性使用 camelCase，如 `StatusCode.invalidArgument`，对应的日志 reason 是 `invalid_argument`。常量从 `@batonai/infra` 导出。码表是生成的数据，不算业务接口，所以放在 infra；feature 的 service 本来就可以引用 infra。
+  - `packages/infra/src/daemon-transport/contract/status-codes.interface.ts`：TS 常量 `StatusCode`（如 `StatusCode.internal === 100001`）。多词属性使用 camelCase，如 `StatusCode.invalidArgument`，对应的日志 reason 是 `invalid_argument`。常量从 `@batonai/infra` 导出。码表是生成的数据，不算业务接口，所以放在 infra；feature 的 service 本来就可以引用 infra。
 - 检查：`make codes-check`（`node scripts/gen-codes.mjs --check`）并入 `make lint` 和 `pnpm lint`。以下情况失败：`code` 重复；`reason` 重复；`code` 不是六位或前缀没有登记；定义所在的目录不在这个前缀登记的目录之下；两个输出文件和重新生成的结果不一致。
 
 **前端**
 
-- `DaemonRequestError` 定义在 `packages/infra/src/daemon-transport/daemon-transport.interface.ts`，从 `@batonai/infra` 导出：`code`（数字）、`message`（即 `msg`）、`traceId`（可能为空字符串）。
+- `DaemonRequestError` 定义在 `packages/infra/src/daemon-transport/contract/daemon-transport.interface.ts`，从 `@batonai/infra` 导出：`code`（数字）、`message`（即 `msg`）、`traceId`（可能为空字符串）。
 - `IDaemonTransportService.createClient` 返回 `DaemonClient<Service>`：每个方法成功时返回 `data`，失败时抛出 `DaemonRequestError`。实现是在 Connect 客户端外面包一层，不用 Connect 的拦截器：connect-es 2.3.0 会把拦截器里抛出的错误再包成 `ConnectError`。类型上把每个方法的返回值从响应消息换成它的 `data` 字段的类型；没有内容的方法返回 `undefined`。
 - 没有返回体的失败（Connect 客户端抛出的 `ConnectError`）在同一处转成 `DaemonRequestError`，`traceId` 取响应头 `X-Trace-Id`，没有就是空字符串。对应关系：
 
@@ -905,26 +905,27 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(session.Service), new(*Service)
 
 服务放置：跨平台的服务（契约和实现）放 `packages/core`，以后 Web 端可以直接复用或替换实现；只属于桌面端的服务放 `apps/desktop/src/{main,renderer}/services/`。2026-11-18 修订：跨平台的服务按 7.10 放进 infra、data-service 或 features。测试时用 `ServiceCollection` 注册假实现替换真实服务。
 
-**目录约定**（2026-11-18 修订，完整规则见 7.6）
+**目录约定**（2026-12-14 修订，完整规则见 7.6）
 
 ```
 packages/core/src/daemon-client/
-├── daemon-client.interface.ts          # 契约：IDaemonClientService 标识 + 接口 + 相关类型
-├── index.ts                            # 只导出契约
-└── impl/
+├── contract/
+│   └── daemon-client.interface.ts      # 契约：IDaemonClientService 标识 + 接口 + 相关类型
+├── index.ts                            # 可选：只导出契约
+└── internal/
     └── daemon-client-service.ts        # 实现：class DaemonClientService extends Disposable implements IDaemonClientService
 packages/core/src/register.ts           # registerCoreServices(registry)：唯一碰实现的导出
 apps/desktop/src/{main,renderer}/services.ts   # 各进程的组装入口
 ```
 
 ```ts
-// daemon-client.interface.ts（契约）
+// contract/daemon-client.interface.ts（契约）
 export interface IDaemonClientService extends BrandedService {
   getInfo(): Promise<DaemonInfo>;
 }
 export const IDaemonClientService = createServiceId<IDaemonClientService>()('daemonClientService');
 
-// impl/daemon-client-service.ts（实现）
+// internal/daemon-client-service.ts（实现）
 export class DaemonClientService extends Disposable implements IDaemonClientService {
   declare readonly _serviceBrand: undefined;
   static readonly deps = [ILoggerService, IDesktopBridgeService] as const; // 依赖清单，固定写在类的第一行
@@ -1023,42 +1024,43 @@ const registry = registerCoreServices(
 - Biome 的 `noRestrictedImports` 支持字符串模式，但不按文件系统解析模块归属，不能自动关联任意契约与实现。采用阶段 0 约定的小脚本方案，并接入 `pnpm lint`。
 - `pnpm test:boundaries` 写入临时违规样例，确认 `make lint` / `pnpm lint` 确实拒绝，再删除样例。运行结果见实施记录。
 - 2026-11-18 修订：TS 的边界规则改为按 `impl/` 目录判断，并新增目录、命名、服务写法、MobX 等约定检查；`test:boundaries` 改为固定的样例目录。详见 7.8，Go 部分不变。
+- 2026-12-14 修订：TS 模块组织统一对齐 server 与 daemon 业务模块，改用 `contract/`（放 `*.interface.ts` 及契约说明文档）+ `internal/`（放 service、model、manager、mapper、测试等实现），不再使用 `impl/`。
 
-### 7.6 TS：服务、Manager 与 Model 的约定（2026-11-18 确认）
+### 7.6 TS：服务、Manager 与 Model 的约定（2026-11-18 确认，2026-12-14 修订）
 
 **模块结构**
 
 ```
-packages/core/src/daemon-stream/
-├── daemon-stream.interface.ts        # 契约：IDaemonStreamService、IDaemonStreamModel、相关类型、服务标识
-├── index.ts                          # 只导出契约（只有包才需要；apps 里的模块没有 index.ts）
-└── impl/
+packages/infra/src/daemon-stream/
+├── contract/
+│   └── daemon-stream.interface.ts    # 契约：IDaemonStreamService、相关类型、服务标识
+├── index.ts                          # 可选：只导出契约
+└── internal/
     ├── daemon-stream-service.ts      # class DaemonStreamService extends Disposable implements IDaemonStreamService
-    ├── daemon-stream-model.ts        # class DaemonStreamModel implements IDaemonStreamModel
     ├── connection-manager.ts         # class ConnectionManager extends Disposable
     ├── subscription-manager.ts       # class SubscriptionManager extends Disposable
     └── daemon-stream-service.test.ts
 ```
 
-- 每个模块一个目录。**顶层只放 `<模块>.interface.ts` 和 `index.ts`**；service、model、manager、纯函数和测试都放在 `impl/` 里。
-- **一个 service 一个目录**（全仓库适用，2026-11-18 补充）：service 和它的 model、manager、mapper 放在同一个目录的 `impl/` 里；一个包里有几个 service 就有几个目录。manager 按归属放：只有哪个 service 创建它，就放在哪个 service 的目录里。
-- 契约由另一个包实现时（如 infra 定义的 `IDaemonEndpointService` 由桌面端提供），实现方的模块目录里只有 `impl/`，不再重复写契约。
+- 每个模块一个目录，对齐 server / daemon 的 `contract/` + `internal/` 形式。**契约放 `contract/<模块>.interface.ts`**（及相关 `.interface.ts` / 契约文档 `<模块>.md`）；service、model、manager、mapper、纯函数和测试都放在 `internal/` 里，不再使用 `impl/`；模块顶层最多保留可选的契约导出 `index.ts`。
+- **一个 service 一个目录**（全仓库适用，2026-11-18 补充）：service 和它的 model、manager、mapper 放在同一个目录的 `internal/` 里；一个包里有几个 service 就有几个目录。manager 按归属放：只有哪个 service 创建它，就放在哪个 service 的目录里。
+- 契约由另一个包实现时（如 infra 定义的 `IDaemonEndpointService` 由桌面端提供），实现方的模块目录里只有 `internal/`，不再重复写契约。
 - 2026-11-18 修订：`packages/core` 拆分为 infra、data-service、features（7.10）。本节示例里的 `packages/core/src/daemon-stream` 迁移到 `packages/infra/src/daemon-stream`，迁移后不再有 model（infra 不用 MobX，见 7.10）。
-- 主进程的服务同样每个一个目录：`apps/desktop/src/main/services/<模块>/{<模块>.interface.ts, impl/}`。
+- 主进程的服务同样每个一个目录：`apps/desktop/src/main/services/<模块>/{contract/<模块>.interface.ts, internal/}`。
 
 **命名**
 
-| 对象             | 文件                                                                               | 名字                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 服务契约         | `<模块>.interface.ts`                                                              | `IXxxService`，标识字符串 `'xxxService'`                                |
-| model 契约       | 同上（和服务契约放在一起）                                                         | `IXxxModel`                                                             |
-| 服务实现         | `impl/<模块>-service.ts`                                                           | `XxxService`                                                            |
-| model 实现       | `impl/<名字>-model.ts`                                                             | `XxxModel`                                                              |
-| manager          | `impl/<名字>-manager.ts`                                                           | `XxxManager`                                                            |
-| 数据服务（7.10） | 契约 `<模块>.interface.ts`，实现 `impl/<模块>-service.ts`，模块目录以 `-data` 结尾 | `IXxxDataService`，标识字符串 `'xxxDataService'`；实现 `XxxDataService` |
-| 数据转换（7.10） | `impl/<名字>-mapper.ts`                                                            | 纯函数                                                                  |
-| 测试             | `<被测文件名>.test.ts(x)`                                                          | —                                                                       |
-| 其他（纯函数）   | `impl/<名字>.ts`                                                                   | —                                                                       |
+| 对象             | 文件                                                                                            | 名字                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 服务契约         | `contract/<模块>.interface.ts`                                                                  | `IXxxService`，标识字符串 `'xxxService'`                                |
+| model 契约       | 同上（和服务契约放在一起）                                                                      | `IXxxModel`                                                             |
+| 服务实现         | `internal/<模块>-service.ts`                                                                    | `XxxService`                                                            |
+| model 实现       | `internal/<名字>-model.ts`                                                                      | `XxxModel`                                                              |
+| manager          | `internal/<名字>-manager.ts`                                                                    | `XxxManager`                                                            |
+| 数据服务（7.10） | 契约 `contract/<模块>.interface.ts`，实现 `internal/<模块>-service.ts`，模块目录以 `-data` 结尾 | `IXxxDataService`，标识字符串 `'xxxDataService'`；实现 `XxxDataService` |
+| 数据转换（7.10） | `internal/<名字>-mapper.ts`                                                                     | 纯函数                                                                  |
+| 测试             | `<被测文件名>.test.ts(x)`                                                                       | —                                                                       |
+| 其他（纯函数）   | `internal/<名字>.ts`                                                                            | —                                                                       |
 
 - 文件名一律中划线（kebab-case）。**除 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 外不允许其他点号后缀**（不写 `.service.ts`、`.model.ts`、`.manager.ts`）。
 - 2026-11-18 修订（7.12）：样式改用 Tailwind 类名，不再使用 `.module.css`，文件名规则不新增点号后缀。
@@ -1078,7 +1080,7 @@ packages/core/src/daemon-stream/
   - **按功能拆**：一个服务内部有几块相对独立的逻辑（如连接管理和订阅管理），各拆成一个 manager。
   - **多实例**：服务需要管理一组同类对象（如多个会话），用 `XxxManager` 负责这组对象的创建、查找和释放，对象本身也用 `createInstance` 创建。
   - 一两百行以内、逻辑单一的服务不用拆。
-- Manager 是 `impl/` 内部的 class，`extends Disposable`，写 `static readonly deps`；**由服务通过 `IInstantiationService.createInstance` 创建，不注册到容器，不从模块导出**。
+- Manager 是 `internal/` 内部的 class，`extends Disposable`，写 `static readonly deps`；**由服务通过 `IInstantiationService.createInstance` 创建，不注册到容器，不从模块导出**。
 
 ```ts
 export class DaemonStreamService extends Disposable implements IDaemonStreamService {
@@ -1104,19 +1106,19 @@ export class DaemonStreamService extends Disposable implements IDaemonStreamServ
 
 **Model（贫血模型）**
 
-- 契约里声明只读接口 `IXxxModel`（所有属性 `readonly`），**class 放在 `impl/`**。契约不依赖 MobX。
+- 契约里声明只读接口 `IXxxModel`（所有属性 `readonly`），**class 放在 `internal/`**。契约不依赖 MobX。
 - `class XxxModel implements IXxxModel`：只有字段和 getter，构造函数里调用 `makeAutoObservable(this)`。**getter 会自动成为 computed**；getter 必须是纯计算，不能有副作用。不允许普通方法、setter 和 action。
 - 性能优先（2026-11-21 修订）：尽量用性能最高的写法。可以传 overrides，即 `makeAutoObservable(this, { data: observable.ref })`：整体替换的字段用 `observable.ref`，Map 和数组只在增删时通知的用 `observable.shallow`，界面不读的字段写 `false`。数据量大的 model 按读取的粒度拆开（例如按轮次建索引），让一处变化只通知读它的组件（9.9）。
 - 服务通过契约只暴露 `readonly model: IXxxModel`；修改只发生在本模块的 service 或 manager 里，并且包在 `runInAction` 里。
 
 ```ts
-// daemon-stream.interface.ts
+// contract/daemon-stream.interface.ts
 export interface IDaemonStreamModel {
   readonly status: DaemonStreamStatus;
   readonly connected: boolean;
 }
 
-// impl/daemon-stream-model.ts
+// internal/daemon-stream-model.ts
 export class DaemonStreamModel implements IDaemonStreamModel {
   status: DaemonStreamStatus = 'connecting';
   get connected(): boolean {
@@ -1162,7 +1164,7 @@ export class DaemonStreamModel implements IDaemonStreamModel {
    - 模块名不是中划线或目录已存在时直接报错退出。
    - `pnpm test:scaffold` 在临时目录生成 feature 和各层服务，填好契约说明后执行 lint、类型检查和测试。
    - `new:feature` 创建 workspace 包、对外服务、注册入口和 Tailwind 视图，更新桌面端的组装和依赖。
-4. **模块索引自动生成**：`gen-index` 改为在各 `impl/*-service.ts` 里查找 `implements IXxxService` 来确定实现路径，去掉现在给 preload 和 `services.ts` 写死的例外；`--check` 发现索引过期时 lint 失败。
+4. **模块索引自动生成**：`gen-index` 改为在各 `internal/*-service.ts` 里查找 `implements IXxxService` 来确定实现路径，去掉现在给 preload 和 `services.ts` 写死的例外；`--check` 发现索引过期时 lint 失败。
 
 不加子目录 AGENTS.md，也不加只对某一个 AI 工具生效的 skill 或 hook。规则只维护一份，脚手架和 lint 对所有 AI 工具都有效。
 
@@ -1170,25 +1172,25 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 
 单个文件内的写法交给 **Biome GritQL 插件**（`biome-plugins/*.grit`，在 `biome.json` 的 `plugins` 里用 `includes` 限定路径）；路径、目录和跨文件关系交给**架构脚本**（拆成 `scripts/arch/<规则>.mjs`，入口仍接在 `pnpm lint` 里）；静态检查做不到的部分交给**测试**。
 
-| 编号       | 规则                                                                                                                                                                                                                                                                                                                                  | 工具                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| TS-SVC-01  | 非测试文件不能用对象字面量实现服务：`const x: IXxxService = {…}`、`{…} satisfies IXxxService`、`{…} as IXxxService`                                                                                                                                                                                                                   | GritQL                                                            |
-| TS-SVC-02  | `impl/*-service.ts` 导出的类以 `Service` 结尾、`extends Disposable`、`implements IXxxService`，第一个成员是 `static readonly deps`                                                                                                                                                                                                    | GritQL                                                            |
-| TS-SVC-03  | 非测试文件不能 `new XxxService(…)` / `new XxxManager(…)`，要用容器或 `createInstance`                                                                                                                                                                                                                                                 | GritQL                                                            |
-| TS-SVC-04  | 生产代码不能调用 `registerInstance`                                                                                                                                                                                                                                                                                                   | GritQL                                                            |
-| TS-SVC-05  | 重写了 `dispose()` 的服务或 manager 必须调用 `super.dispose()`                                                                                                                                                                                                                                                                        | GritQL                                                            |
-| TS-MGR-01  | `impl/*-manager.ts` 的类以 `Manager` 结尾、`extends Disposable`、有 `static readonly deps`；`createInstance(...)` 的结果必须交给 `this._register(...)`                                                                                                                                                                                | GritQL                                                            |
-| TS-MDL-01  | `impl/*-model.ts` 的类以 `Model` 结尾、`implements IXxxModel`、构造函数调用 `makeAutoObservable(this)`（可带 overrides，9.9 要改检查）；除构造函数和 getter 外没有其他成员方法，也没有 setter                                                                                                                                         | GritQL                                                            |
-| TS-MDL-02  | `*.interface.ts` 里 `IXxxModel` 的属性都是 `readonly`                                                                                                                                                                                                                                                                                 | GritQL                                                            |
-| TS-MDL-03  | `runInAction`、`makeAutoObservable`、`reaction` 只出现在 `impl/` 里                                                                                                                                                                                                                                                                   | GritQL                                                            |
-| TS-MOBX-01 | `apps/desktop/src/{main,preload}/**`、`packages/bedrock/**`、`**/*.interface.ts` 不能引入 `mobx`、`mobx-react-lite`；`mobx-react-lite` 只能在渲染进程和 `packages/ui` 的组件里用。阶段 10 修订：MobX 只能在 `packages/features/*` 和渲染进程里用，`mobx-react-lite` 只能在 features 的 `views/` 和渲染进程里用（见 7.10 TS-LAYER-04） | Biome `noRestrictedImports`（overrides 按路径配置）               |
-| TS-DIR-01  | `/impl/` 只能被本模块、`register.ts`、`services.ts` 引用（替代现在按同名文件配对的规则）                                                                                                                                                                                                                                              | 架构脚本                                                          |
-| TS-DIR-02  | 模块顶层只允许 `*.interface.ts` 和 `index.ts`；`*-service.ts`、`*-model.ts`、`*-manager.ts` 只能在 `impl/` 里                                                                                                                                                                                                                         | 架构脚本                                                          |
-| TS-DIR-03  | 每个 `IXxxService` 契约在某个 `impl/*-service.ts` 里有且只有一个生产实现                                                                                                                                                                                                                                                              | 架构脚本                                                          |
-| TS-NAME-01 | 文件名中划线；点号后缀只允许 `.interface`、`.test`；豁免范围见 7.6                                                                                                                                                                                                                                                                    | Biome `useFilenamingConvention`（大小写）+ 架构脚本（后缀白名单） |
-| TS-NAME-02 | 服务接口以 `Service` 结尾，`createServiceId` 的字符串与接口名一致；模块目录名是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonStreamService` → `daemon-stream/`）；model 接口以 `Model` 结尾                                                                                                                                     | 架构脚本                                                          |
-| TS-DOC-01  | 服务契约接口必须有文档注释，且不能残留 `TODO(new:service)`                                                                                                                                                                                                                                                                            | 架构脚本                                                          |
-| TS-DI-01   | 组合根注册的每个服务标识都出现在组装测试的服务列表里                                                                                                                                                                                                                                                                                  | 架构脚本                                                          |
+| 编号       | 规则                                                                                                                                                                                                                                                                                                                                                    | 工具                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| TS-SVC-01  | 非测试文件不能用对象字面量实现服务：`const x: IXxxService = {…}`、`{…} satisfies IXxxService`、`{…} as IXxxService`                                                                                                                                                                                                                                     | GritQL                                                            |
+| TS-SVC-02  | `internal/*-service.ts` 导出的类以 `Service` 结尾、`extends Disposable`、`implements IXxxService`，第一个成员是 `static readonly deps`                                                                                                                                                                                                                  | GritQL                                                            |
+| TS-SVC-03  | 非测试文件不能 `new XxxService(…)` / `new XxxManager(…)`，要用容器或 `createInstance`                                                                                                                                                                                                                                                                   | GritQL                                                            |
+| TS-SVC-04  | 生产代码不能调用 `registerInstance`                                                                                                                                                                                                                                                                                                                     | GritQL                                                            |
+| TS-SVC-05  | 重写了 `dispose()` 的服务或 manager 必须调用 `super.dispose()`                                                                                                                                                                                                                                                                                          | GritQL                                                            |
+| TS-MGR-01  | `internal/*-manager.ts` 的类以 `Manager` 结尾、`extends Disposable`、有 `static readonly deps`；`createInstance(...)` 的结果必须交给 `this._register(...)`                                                                                                                                                                                              | GritQL                                                            |
+| TS-MDL-01  | `internal/*-model.ts` 的类以 `Model` 结尾、`implements IXxxModel`、构造函数调用 `makeAutoObservable(this)`（可带 overrides，9.9 要改检查）；除构造函数和 getter 外没有其他成员方法，也没有 setter                                                                                                                                                       | GritQL                                                            |
+| TS-MDL-02  | `contract/*.interface.ts` 里 `IXxxModel` 的属性都是 `readonly`                                                                                                                                                                                                                                                                                          | GritQL                                                            |
+| TS-MDL-03  | `runInAction`、`makeAutoObservable`、`reaction` 只出现在 `internal/` 里                                                                                                                                                                                                                                                                                 | GritQL                                                            |
+| TS-MOBX-01 | `apps/desktop/src/{main,preload}/**`、`packages/bedrock/**`、`**/contract/**`、`**/*.interface.ts` 不能引入 `mobx`、`mobx-react-lite`；`mobx-react-lite` 只能在渲染进程和 `packages/ui` 的组件里用。阶段 10 修订：MobX 只能在 `packages/features/*` 和渲染进程里用，`mobx-react-lite` 只能在 features 的 `views/` 和渲染进程里用（见 7.10 TS-LAYER-04） | Biome `noRestrictedImports`（overrides 按路径配置）               |
+| TS-DIR-01  | `/internal/` 只能被本模块、`register.ts`、`services.ts` 引用（同时禁止引用 `/impl/`）                                                                                                                                                                                                                                                                   | 架构脚本                                                          |
+| TS-DIR-02  | 契约（`*.interface.ts`）放在 `contract/`，实现文件（`*-service.ts`、`*-model.ts`、`*-manager.ts` 等）放在 `internal/`，禁止使用 `impl/`；模块顶层最多保留 `index.ts`                                                                                                                                                                                    | 架构脚本                                                          |
+| TS-DIR-03  | 每个 `IXxxService` 契约在某个 `internal/*-service.ts` 里有且只有一个生产实现                                                                                                                                                                                                                                                                            | 架构脚本                                                          |
+| TS-NAME-01 | 文件名中划线；点号后缀只允许 `.interface`、`.test`；豁免范围见 7.6                                                                                                                                                                                                                                                                                      | Biome `useFilenamingConvention`（大小写）+ 架构脚本（后缀白名单） |
+| TS-NAME-02 | 服务接口以 `Service` 结尾，`createServiceId` 的字符串与接口名一致；模块目录名是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonStreamService` → `daemon-stream/`）；model 接口以 `Model` 结尾                                                                                                                                                       | 架构脚本                                                          |
+| TS-DOC-01  | 服务契约接口必须有文档注释，且不能残留 `TODO(new:service)`                                                                                                                                                                                                                                                                                              | 架构脚本                                                          |
+| TS-DI-01   | 组合根注册的每个服务标识都出现在组装测试的服务列表里                                                                                                                                                                                                                                                                                                    | 架构脚本                                                          |
 
 **测试兜底**
 
@@ -1211,7 +1213,7 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 所有报错（GritQL 插件的 message 和架构脚本的输出）使用统一格式，直接写出改法：
 
 ```
-[TS-SVC-02] packages/infra/src/daemon-stream/impl/daemon-stream-service.ts:12
+[TS-SVC-02] packages/infra/src/daemon-stream/internal/daemon-stream-service.ts:12
 DaemonStreamService 没有 implements IDaemonStreamService。
 修复：在类声明后加 implements <契约接口>。见 docs/architecture.md 7.6“服务”。
 ```
@@ -1374,22 +1376,23 @@ packages/data-service/src/
 ├── index.ts                              导出全部 DataService 契约和领域类型
 ├── register.ts                           configureDataServices()
 ├── daemon-info-data/
-│   ├── daemon-info-data.interface.ts     IDaemonInfoDataService + 领域类型 DaemonInfo
-│   └── impl/
+│   ├── contract/
+│   │   └── daemon-info-data.interface.ts IDaemonInfoDataService + 领域类型 DaemonInfo
+│   └── internal/
 │       ├── daemon-info-data-service.ts   deps: [IDaemonTransportService]
 │       ├── daemon-info-mapper.ts         proto → 领域类型，纯函数
 │       └── daemon-info-mapper.test.ts
 └── conversation-data/                    以后的业务领域，结构相同
 ```
 
-| 规则             | 说明                                                                                                                                                                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                                                                                                                                              |
-| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `impl/` 里                                                                                                                                                                                                         |
-| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `impl/*-mapper.ts` 里转换，只做隔离 proto 需要的最小转换，结构跟协议一致，键名改成驼峰（7.1“尽量少做数据转换”）；失败时原样抛出 `daemon-transport` 的 `DaemonRequestError`（3.1），响应内容不合法时抛出契约里定义的错误 |
-| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里                                                                                                                         |
-| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                                                                                                                                           |
-| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                                                                                                                                               |
+| 规则             | 说明                                                                                                                                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                                                                                                                                                  |
+| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `internal/` 里                                                                                                                                                                                                         |
+| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `internal/*-mapper.ts` 里转换，只做隔离 proto 需要的最小转换，结构跟协议一致，键名改成驼峰（7.1“尽量少做数据转换”）；失败时原样抛出 `daemon-transport` 的 `DaemonRequestError`（3.1），响应内容不合法时抛出契约里定义的错误 |
+| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里                                                                                                                             |
+| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                                                                                                                                               |
+| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                                                                                                                                                   |
 
 #### session-base
 
@@ -1403,7 +1406,7 @@ packages/data-service/src/
 
 #### features
 
-一个业务模块是一个包。包里可以有多个 service，每个 service 一个目录，它的 model 和 manager 放在自己目录的 `impl/` 里（7.6）：
+一个业务模块是一个包。包里可以有多个 service，每个 service 一个目录，契约放在 `contract/`，它的 model 和 manager 放在自己目录的 `internal/` 里（7.6）：
 
 ```
 packages/features/conversation/          @batonai/feature-conversation
@@ -1412,15 +1415,17 @@ packages/features/conversation/          @batonai/feature-conversation
     ├── index.ts                         只导出对外服务的契约
     ├── register.ts                      注册包里的全部 service
     ├── conversation/                    对外服务：目录名和包名相同
-    │   ├── conversation.interface.ts    IConversationService、IConversationModel
-    │   └── impl/
+    │   ├── contract/
+    │   │   └── conversation.interface.ts    IConversationService、IConversationModel
+    │   └── internal/
     │       ├── conversation-service.ts  deps: [IConversationDataService, ISessionService, …]
     │       ├── conversation-model.ts
     │       ├── message-manager.ts       只有 ConversationService 创建它，放在这里
     │       └── *.test.ts
     ├── session/                         内部服务：注册到容器，但不从 index.ts 导出
-    │   ├── session.interface.ts
-    │   └── impl/ …
+    │   ├── contract/
+    │   │   └── session.interface.ts
+    │   └── internal/ …
     └── views/
         ├── index.ts                     导出给 app 使用的入口组件
         └── conversation-panel.tsx
@@ -1432,7 +1437,7 @@ packages/features/conversation/          @batonai/feature-conversation
 | 容器         | 默认不用子容器：包里的 service 都注册到 app 的根容器；内部 service 的契约不从 `index.ts` 导出，其他包拿不到它的标识，也就用不了它。大 feature 可以由对外服务在内部启动一个子容器（见下）                                               |
 | 三个入口     | `.` 只有对外服务的契约，任何包都可以引用；`./views` 和 `./register` 只有 apps 能引用                                                                                                                                                   |
 | feature 之间 | service 可以依赖其他 feature 的对外契约，依赖写进 `package.json`，包之间不能有环；**跨 feature 复用的 UI 组件必须沉淀到 `packages/ui`**，禁止跨 feature 引用视图、复制视图或借 `apps/*` 中转透传视图（见 7.12「跨 feature 组件复用」） |
-| 视图         | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `impl/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力                                             |
+| 视图         | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `internal/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力                                         |
 | 数据和状态   | 业务数据只能通过 `IXxxDataService` 获取和写入；model 是界面状态的唯一来源，缓存和去重也放在这里                                                                                                                                        |
 | 测试         | service 的测试替换 `IXxxDataService`                                                                                                                                                                                                   |
 
@@ -1453,13 +1458,15 @@ feature 变大时，可以由**对外服务在内部启动一个子容器**，�
 ```
 packages/features/conversation/src/
 ├── conversation/                       对外服务
-│   ├── conversation.interface.ts
-│   └── impl/
+│   ├── contract/
+│   │   └── conversation.interface.ts
+│   └── internal/
 │       ├── conversation-service.ts     创建子容器，调用内部服务，汇总 model
 │       └── conversation-container.ts   子容器的注册表、服务标识列表和 job 列表
 ├── session/                            内部服务（注册在子容器）
-│   ├── session.interface.ts
-│   └── impl/ session-service.ts、session-job.ts
+│   ├── contract/
+│   │   └── session.interface.ts
+│   └── internal/ session-service.ts、session-job.ts
 └── message/ …
 ```
 
@@ -1475,7 +1482,7 @@ packages/features/conversation/src/
 | 类型检查 | 子容器内部的依赖在编译时检查：缺依赖、重复注册都会报错。“父容器真的提供了声明的服务”在编译时检查不了，由组装测试补上：创建对外服务后，逐个创建它子容器里的服务和 job                                                                                        |
 
 ```ts
-// conversation/impl/conversation-container.ts
+// conversation/internal/conversation-container.ts
 type ParentServices = 'instantiation' | 'lifecycleService' | 'conversationDataService';
 
 export const createConversationRegistry = () =>
@@ -1486,7 +1493,7 @@ export const createConversationRegistry = () =>
 export const conversationChildServiceIds = [ISessionService, IMessageService] as const;
 export const conversationChildJobs = [SessionJob, MessageJob] as const;
 
-// conversation/impl/conversation-service.ts 的构造函数
+// conversation/internal/conversation-service.ts 的构造函数
 const child = this._register(instantiation.createChild(createConversationRegistry()));
 for (const Job of conversationChildJobs) {
   this._register(lifecycle.addJob(child.createInstance(Job)));
@@ -1525,7 +1532,7 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 | TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约                                                               | 架构脚本                                            |
 | TS-FEAT-03  | `views/` 只能引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
 | TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                     | 架构脚本                                            |
-| TS-DS-01    | `impl/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                            | GritQL                                              |
+| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                        | GritQL                                              |
 | TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）  | 架构脚本（扩展 TS-NAME-02）                         |
 
 **只能靠引导和评审的**：业务数据不能经过 infra 的通用能力绕开 data-service。
@@ -1552,7 +1559,7 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 #### infra：`ILifecycleService` 和 `LifecycleJob`
 
 ```ts
-// packages/infra/src/lifecycle/lifecycle.interface.ts
+// packages/infra/src/lifecycle/contract/lifecycle.interface.ts
 export const LifecyclePhase = {
   Starting: 100,
   Ready: 200,
@@ -1591,10 +1598,10 @@ export interface ILifecycleService extends BrandedService {
 
 job 是启动编排，**本身不写业务逻辑**，只在对应阶段调用服务或 manager 的方法。按归属放在所属 service 或 manager 的目录里。
 
-| 归属    | 登记方式                                                                                                                                | 文件                                    |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| service | 包的 `register.ts` 导出 job 列表 `xxxJobs`（`[阶段, Job 类]`），app 在 `boot()` 之前统一 `registerJobs`；到了登记的阶段才创建           | `<service>/impl/<名字>-job.ts`          |
-| manager | manager 不在容器里，创建时机由服务决定，所以在构造函数里 `this._register(lifecycle.addJob(instantiation.createInstance(XxxJob, this)))` | 和 manager 同目录，`impl/<名字>-job.ts` |
+| 归属    | 登记方式                                                                                                                                | 文件                                        |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| service | 包的 `register.ts` 导出 job 列表 `xxxJobs`（`[阶段, Job 类]`），app 在 `boot()` 之前统一 `registerJobs`；到了登记的阶段才创建           | `<service>/internal/<名字>-job.ts`          |
+| manager | manager 不在容器里，创建时机由服务决定，所以在构造函数里 `this._register(lifecycle.addJob(instantiation.createInstance(XxxJob, this)))` | 和 manager 同目录，`internal/<名字>-job.ts` |
 
 - **运行中加入的 job 会补跑已经过去的阶段**：按阶段顺序立刻执行并等待，失败同样进入失败状态。manager 什么时候被创建都不会漏掉启动工作。
 - job 按实例登记：同一个 manager 的多个实例可以各自 `addJob` 同名的 job，互不影响；job 名只用于失败时的归因和耗时统计（同名 job 的耗时记在同一个名字下）。
@@ -1602,7 +1609,7 @@ job 是启动编排，**本身不写业务逻辑**，只在对应阶段调用服
 - infra 和 app 自己也可以有 job，例如 infra 的 `DaemonStreamJob` 在 `Ready` 阶段调用 `stream.start()`（原来写在 `App` 的 `useEffect` 里）。
 
 ```ts
-// packages/features/conversation/src/conversation/impl/conversation-job.ts
+// packages/features/conversation/src/conversation/internal/conversation-job.ts
 export class ConversationJob extends LifecycleJob {
   static readonly deps = [IConversationService, ISessionService] as const;
   protected _name = 'conversation';
@@ -1676,7 +1683,7 @@ startup.start();
 
 | 编号      | 规则                                                                                               | 工具             |
 | --------- | -------------------------------------------------------------------------------------------------- | ---------------- |
-| TS-JOB-01 | `impl/*-job.ts` 的类以 `Job` 结尾、`extends LifecycleJob`，第一个成员是 `static readonly deps`     | GritQL           |
+| TS-JOB-01 | `internal/*-job.ts` 的类以 `Job` 结尾、`extends LifecycleJob`，第一个成员是 `static readonly deps` | GritQL           |
 | TS-DI-01  | 扩展：组装测试也逐个创建 `rendererJobs` 里的 job                                                   | 测试             |
 | —         | 每个 feature 有一个**无界面启动测试**：用假的 DataService 组装容器，`boot()` 之后断言 model 的状态 | 测试             |
 | —         | 服务的构造函数不发起 IO；视图不用 `useEffect` 启动业务逻辑                                         | AGENTS.md 和评审 |
@@ -1842,17 +1849,17 @@ packages/ui/src/
 
 ### 8.3 这样设计为什么方便 AI 查找
 
-| AI 想找         | 怎么找                                                                  |
-| --------------- | ----------------------------------------------------------------------- |
-| 模块能做什么    | 读 `internal/<module>/<module>.go`，几十行，不会顺带读进实现            |
-| 实现在哪        | `internal/<module>/<module>impl/`，或 grep `<module>.Service)(nil)`     |
-| 所有模块列表    | 读 AGENTS.md 的模块索引                                                 |
-| 谁在用这个模块  | grep 契约包的 import 路径，结果全是消费方                               |
-| 全局怎么组装    | 读 `cmd/*/wire_gen.go`                                                  |
-| TS 服务能做什么 | 读 `*.interface.ts`                                                     |
-| TS 实现在哪     | 同一模块的 `impl/<模块>-service.ts`，或 grep `implements IXxxService`   |
-| TS 服务依赖什么 | 读实现类的第一行 `static readonly deps = [...]`，不用读构造函数和方法体 |
-| TS 服务在哪组装 | 各包的 `register.ts`、各进程的 `services.ts`                            |
+| AI 想找         | 怎么找                                                                    |
+| --------------- | ------------------------------------------------------------------------- |
+| 模块能做什么    | 读 `internal/<module>/<module>.go`，几十行，不会顺带读进实现              |
+| 实现在哪        | `internal/<module>/<module>impl/`，或 grep `<module>.Service)(nil)`       |
+| 所有模块列表    | 读 AGENTS.md 的模块索引                                                   |
+| 谁在用这个模块  | grep 契约包的 import 路径，结果全是消费方                                 |
+| 全局怎么组装    | 读 `cmd/*/wire_gen.go`                                                    |
+| TS 服务能做什么 | 读 `contract/*.interface.ts`                                              |
+| TS 实现在哪     | 同一模块的 `internal/<模块>-service.ts`，或 grep `implements IXxxService` |
+| TS 服务依赖什么 | 读实现类的第一行 `static readonly deps = [...]`，不用读构造函数和方法体   |
+| TS 服务在哪组装 | 各包的 `register.ts`、各进程的 `services.ts`                              |
 
 ## 9. 细化设计
 

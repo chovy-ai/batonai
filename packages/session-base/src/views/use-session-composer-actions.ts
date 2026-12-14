@@ -6,7 +6,10 @@ import {
   type ImageLightboxItem,
 } from '@batonai/ui/components';
 import { useMemo } from 'react';
-import type { ISessionBaseService, ISessionModel } from '../session-base/session-base.interface';
+import type {
+  ISessionBaseService,
+  ISessionModel,
+} from '../session-base/contract/session-base.interface';
 
 function formatPastedAttachmentMeta(
   text: string | undefined,

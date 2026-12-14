@@ -10,7 +10,7 @@ import { Button, SharedTooltipTrigger, Spinner } from '@batonai/ui/components';
 import { ArrowLeft, ArrowUpRight, Bot, Trash2, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { IConversationService } from '../conversation/conversation.interface';
+import { IConversationService } from '../conversation/contract/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 
 export interface EmbeddedThreadViewProps {

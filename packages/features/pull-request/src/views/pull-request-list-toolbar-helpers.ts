@@ -4,7 +4,7 @@ import type {
   IPullRequestService,
   PullRequestListPreferences,
   PullRequestSavedView,
-} from '../pull-request/pull-request.interface';
+} from '../pull-request/contract/pull-request.interface';
 
 function savedViewKey(prefs: PullRequestListPreferences): string {
   return JSON.stringify({ ...prefs, labels: [...prefs.labels].sort() });

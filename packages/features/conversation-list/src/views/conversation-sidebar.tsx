@@ -3,7 +3,7 @@ import { formatShortcut, useLocale, usePersistCallback } from '@batonai/ui';
 import { ConversationSidebarShell } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { IConversationListService } from '../conversation-list/conversation-list.interface';
+import { IConversationListService } from '../conversation-list/contract/conversation-list.interface';
 import {
   buildDraftViews,
   buildJumpIndexMap,

@@ -3,12 +3,12 @@ import { basename, dirname } from 'node:path';
 import { checkFrontendRules } from './frontend-rules.mjs';
 import { checkTypeScriptImports } from './ts-imports.mjs';
 import {
+  contractModuleRoot,
   isComposition,
   isLayerRegistration,
   isTest,
   kebabCase,
   matchingService,
-  moduleName,
   serviceInventory,
   sourceLine,
 } from './typescript-files.mjs';
@@ -16,7 +16,7 @@ import {
 export function checkTypeScript(files, reject) {
   const { contracts, implementations } = serviceInventory(files);
   const modules = new Set([
-    ...contracts.map(({ file }) => dirname(file)),
+    ...contracts.map(({ file }) => contractModuleRoot(file)),
     ...implementations.map(({ file }) => dirname(dirname(file))),
   ]);
 
@@ -47,20 +47,25 @@ function checkSourceFile(file, modules, reject) {
       'Use a kebab-case filename with an optional .interface, .test or .stories suffix.',
     );
   }
+  const segments = owner.split('/');
+  const inContract = segments.includes('contract');
+  const inInternal = segments.includes('internal');
+  const inImpl = segments.includes('impl');
   if (
+    inImpl ||
     ((modules.has(owner) || underMainServices) &&
-      !owner.split('/').includes('impl') &&
-      !name.endsWith('.interface.ts') &&
+      !inContract &&
+      !inInternal &&
       name !== 'index.ts') ||
-    (/-(?:service|manager|model)\.tsx?$/.test(name) &&
-      !isComposition(file) &&
-      !file.includes('/impl/'))
+    (inContract && !name.endsWith('.interface.ts') && name !== 'index.ts') ||
+    (name.endsWith('.interface.ts') && basename(owner) !== 'contract') ||
+    (/-(?:service|manager|model)\.tsx?$/.test(name) && !isComposition(file) && !inInternal)
   ) {
     reject(
       'TS-DIR-02',
       file,
       1,
-      'Keep contracts and index.ts at the module root and move implementation files to impl/.',
+      'Keep contracts in contract/ (*.interface.ts) and move implementation files to internal/ (do not use impl/).',
     );
   }
   if (!isTest(file) && source.includes('TODO(new:service)')) {
@@ -76,13 +81,14 @@ function checkContractInventory(contracts, implementations, reject) {
     const line = sourceLine(source, offset);
     const typeName = /^I([A-Z]\w*)Service$/.exec(name)?.[1];
     const expectedId = typeName && `${typeName[0].toLowerCase()}${typeName.slice(1)}Service`;
+    const modName = basename(contractModuleRoot(file));
     const declaration = new RegExp(
       `export\\s+const\\s+${name}\\s*=\\s*createServiceId<\\s*${name}\\s*>\\s*\\(\\s*\\)\\s*\\(\\s*(['"])${expectedId}\\1\\s*,?\\s*\\)`,
     );
     if (
       !typeName ||
-      kebabCase(typeName) !== moduleName(file) ||
-      basename(file) !== `${moduleName(file)}.interface.ts` ||
+      kebabCase(typeName) !== modName ||
+      basename(file) !== `${modName}.interface.ts` ||
       !declaration.test(source)
     ) {
       reject(
@@ -94,7 +100,7 @@ function checkContractInventory(contracts, implementations, reject) {
     }
     if (
       file.startsWith('packages/data-service/src/') &&
-      (!name.endsWith('DataService') || !typeName || kebabCase(typeName) !== moduleName(file))
+      (!name.endsWith('DataService') || !typeName || kebabCase(typeName) !== modName)
     ) {
       reject(
         'TS-NAME-03',
@@ -114,7 +120,7 @@ function checkContractInventory(contracts, implementations, reject) {
         'TS-DIR-03',
         file,
         line,
-        `Provide exactly one impl/*-service.ts implementing ${name}.`,
+        `Provide exactly one internal/*-service.ts implementing ${name}.`,
       );
     }
   }
@@ -122,8 +128,8 @@ function checkContractInventory(contracts, implementations, reject) {
     if (!contracts.some((contract) => matchingService(contract, { file, name }))) {
       reject('TS-DIR-03', file, 1, `Declare the ${name} service contract.`);
     }
-    if (basename(file) !== `${moduleName(dirname(file))}-service.ts`) {
-      reject('TS-DIR-02', file, 1, 'Name the implementation impl/<module>-service.ts.');
+    if (basename(file) !== `${basename(dirname(dirname(file)))}-service.ts`) {
+      reject('TS-DIR-02', file, 1, 'Name the implementation internal/<module>-service.ts.');
     }
   }
 }

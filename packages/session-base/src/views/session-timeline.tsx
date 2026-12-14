@@ -13,7 +13,10 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
-import { ISessionBaseService, type TimelineEntry } from '../session-base/session-base.interface';
+import {
+  ISessionBaseService,
+  type TimelineEntry,
+} from '../session-base/contract/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 import {
   buildAlwaysRenderIds,

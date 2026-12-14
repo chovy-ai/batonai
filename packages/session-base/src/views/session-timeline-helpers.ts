@@ -14,7 +14,7 @@ import type {
   ISessionBaseService,
   ISessionModel,
   TimelineEntry,
-} from '../session-base/session-base.interface';
+} from '../session-base/contract/session-base.interface';
 
 export function computeAutoFollowKey(entries: readonly TimelineEntry[]): string {
   const lastEntry = entries.at(-1);

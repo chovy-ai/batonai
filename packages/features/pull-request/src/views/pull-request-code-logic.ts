@@ -12,7 +12,7 @@ import {
   parseCodeReviewFiles,
   sortDiffFiles,
 } from '@batonai/ui/components';
-import type { IPullRequestDetailModel } from '../pull-request/pull-request.interface';
+import type { IPullRequestDetailModel } from '../pull-request/contract/pull-request.interface';
 import type { PullRequestTranslator } from './pull-request-view-labels';
 
 export interface CodeLineAnchor {

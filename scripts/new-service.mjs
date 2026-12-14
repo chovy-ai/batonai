@@ -74,10 +74,10 @@ export function serviceTemplate({ scope, name, model, managers }) {
   const contract = `I${service}`;
   const modelClass = `${title}Model`;
   const id = `${name[0]}${title.slice(1)}Service`;
-  const contractPath = `../${name}.interface`;
+  const contractPath = `../contract/${name}.interface`;
   const managerClasses = managers.map((manager) => `${pascal(manager)}Manager`);
   const files = {
-    [`${name}.interface.ts`]: `import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+    [`contract/${name}.interface.ts`]: `import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 
 ${
   model
@@ -97,7 +97,7 @@ export interface ${contract} extends BrandedService {${
     }}
 export const ${contract} = createServiceId<${contract}>()('${id}');
 `,
-    [`impl/${name}-service.ts`]: `${managers.length ? "import { IInstantiationService } from '@batonai/bedrock/di';\n" : ''}import { Disposable } from '@batonai/bedrock/dispose';
+    [`internal/${name}-service.ts`]: `${managers.length ? "import { IInstantiationService } from '@batonai/bedrock/di';\n" : ''}import { Disposable } from '@batonai/bedrock/dispose';
 import type { ${contract}${model ? `, I${modelClass}` : ''} } from '${contractPath}';
 ${model ? `import { ${modelClass} } from './${name}-model';\n` : ''}${managers.map((manager, index) => `import { ${managerClasses[index]} } from './${manager}-manager';\n`).join('')}
 export class ${service} extends Disposable implements ${contract} {
@@ -113,7 +113,7 @@ ${managerClasses.map((manager) => `    this._register(instantiation.createInstan
     : ''
 }}
 `,
-    [`impl/${name}-service.test.ts`]: `import { InstantiationService, ServiceRegistry, getService } from '@batonai/bedrock/di';
+    [`internal/${name}-service.test.ts`]: `import { InstantiationService, ServiceRegistry, getService } from '@batonai/bedrock/di';
 import { expect, it } from 'vitest';
 import { ${contract} } from '${contractPath}';
 import { ${service} } from './${name}-service';
@@ -131,11 +131,11 @@ ${model ? '    expect(service.model.ready).toBe(false);\n' : ''}  } finally {
 `,
   };
   if (scope === 'data-service') {
-    files[`impl/${name}-mapper.ts`] = `export function map${title}<Value>(value: Value): Value {
+    files[`internal/${name}-mapper.ts`] = `export function map${title}<Value>(value: Value): Value {
   return value;
 }
 `;
-    files[`impl/${name}-mapper.test.ts`] = `import { expect, it } from 'vitest';
+    files[`internal/${name}-mapper.test.ts`] = `import { expect, it } from 'vitest';
 import { map${title} } from './${name}-mapper';
 
 it('maps the source value', () => {
@@ -144,7 +144,7 @@ it('maps the source value', () => {
 `;
   }
   if (model) {
-    files[`impl/${name}-model.ts`] = `import { makeAutoObservable } from 'mobx';
+    files[`internal/${name}-model.ts`] = `import { makeAutoObservable } from 'mobx';
 import type { I${modelClass} } from '${contractPath}';
 
 export class ${modelClass} implements I${modelClass} {
@@ -157,7 +157,8 @@ export class ${modelClass} implements I${modelClass} {
 `;
   }
   for (const [index, manager] of managers.entries()) {
-    files[`impl/${manager}-manager.ts`] = `import { Disposable } from '@batonai/bedrock/dispose';
+    files[`internal/${manager}-manager.ts`] =
+      `import { Disposable } from '@batonai/bedrock/dispose';
 
 export class ${managerClasses[index]} extends Disposable {
   static readonly deps = [] as const;
@@ -190,12 +191,12 @@ function generate(settings) {
   if (serviceInventory(domainFiles()).contracts.some(({ name }) => name === contract)) {
     throw new Error(`Service contract already exists: ${contract}`);
   }
-  const contractImport = `/${name}.interface`;
+  const contractImport = `/contract/${name}.interface`;
   const importPath = `./${relative(dirname(registration), directory)}`;
   let composition = readFileSync(registration, 'utf8');
   composition = insertAfter(composition, 'register', `.register(${contract}, ${service})`);
   composition = insertAfter(composition, 'ids', `${contract},`);
-  composition = `import { ${contract} } from '${importPath}${contractImport}';\nimport { ${service} } from '${importPath}/impl/${name}-service';\n${composition}`;
+  composition = `import { ${contract} } from '${importPath}${contractImport}';\nimport { ${service} } from '${importPath}/internal/${name}-service';\n${composition}`;
 
   const edits = new Map([[registration, composition]]);
   if (scope === 'infra' || scope === 'data-service' || scope === 'session-base') {
@@ -205,7 +206,7 @@ function generate(settings) {
       insertAfter(
         readFileSync(index, 'utf8'),
         'exports',
-        `export * from './${name}/${name}.interface';`,
+        `export * from './${name}/contract/${name}.interface';`,
       ),
     );
   }
@@ -220,7 +221,8 @@ function generate(settings) {
   );
   mkdirSync(directory);
   try {
-    mkdirSync(`${directory}/impl`);
+    mkdirSync(`${directory}/contract`);
+    mkdirSync(`${directory}/internal`);
     for (const [file, content] of Object.entries(files)) {
       writeFileSync(`${directory}/${file}`, content);
     }

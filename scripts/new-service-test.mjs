@@ -3,10 +3,13 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readlinkSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,7 +33,11 @@ try {
     }
     const target = join(cwd, file);
     mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(file, target);
+    if (lstatSync(file).isSymbolicLink()) {
+      symlinkSync(readlinkSync(file), target);
+    } else {
+      copyFileSync(file, target);
+    }
   }
   run('pnpm', ['install', '--offline', '--frozen-lockfile', '--ignore-scripts']);
 
@@ -64,12 +71,12 @@ try {
   assert.match(duplicate.stderr, /Module already exists/);
 
   const contracts = [
-    `${directory}/sample-session.interface.ts`,
-    `${feature}/src/sample-status/sample-status.interface.ts`,
-    'packages/infra/src/sample-transport/sample-transport.interface.ts',
-    'packages/data-service/src/sample-report-data/sample-report-data.interface.ts',
-    'apps/desktop/src/main/services/sample-clock/sample-clock.interface.ts',
-    'apps/desktop/src/renderer/sample-view/sample-view.interface.ts',
+    `${directory}/contract/sample-session.interface.ts`,
+    `${feature}/src/sample-status/contract/sample-status.interface.ts`,
+    'packages/infra/src/sample-transport/contract/sample-transport.interface.ts',
+    'packages/data-service/src/sample-report-data/contract/sample-report-data.interface.ts',
+    'apps/desktop/src/main/services/sample-clock/contract/sample-clock.interface.ts',
+    'apps/desktop/src/renderer/sample-view/contract/sample-view.interface.ts',
   ];
   const unfinished = spawnSync('node', ['scripts/arch-check.mjs'], { cwd, encoding: 'utf8' });
   assert.notEqual(unfinished.status, 0);
@@ -94,7 +101,7 @@ try {
     '--filter=@batonai/data-service',
     '--filter=@batonai/desktop',
   ]);
-  const violation = `${feature}/src/sample-status/impl/strict-mode.test.ts`;
+  const violation = `${feature}/src/sample-status/internal/strict-mode.test.ts`;
   writeFileSync(
     join(cwd, violation),
     `import { it } from 'vitest';

@@ -6,7 +6,7 @@ import { formatShortcut, usePersistCallback, useTranslator } from '@batonai/ui';
 import type { WorkspaceRightPanelProps } from '@batonai/ui/components';
 import { useMemo, useRef } from 'react';
 import { desktopMessages } from '../../desktop-i18n';
-import { IShellService, type RightPanelSurface } from '../shell.interface';
+import { IShellService, type RightPanelSurface } from '../contract/shell.interface';
 
 type SurfaceTab = NonNullable<WorkspaceRightPanelProps['surfaces']>[number];
 type CreateAction = NonNullable<WorkspaceRightPanelProps['createActions']>[number];

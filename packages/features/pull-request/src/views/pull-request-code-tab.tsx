@@ -13,7 +13,7 @@ import {
   OrphanReviewThreads,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
 import { PullRequestCodeAnnotation } from './pull-request-code-annotation';
 import { usePullRequestCodeTabState } from './pull-request-code-fold';
 import type { CodeLineAnnotationPayload } from './pull-request-code-logic';

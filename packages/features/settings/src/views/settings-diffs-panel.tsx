@@ -16,7 +16,7 @@ import {
   type DiffColorSchemePreference,
   type DiffLayoutPreference,
   ISettingsService,
-} from '../settings/settings.interface';
+} from '../settings/contract/settings.interface';
 import { settingsMessages } from './settings-i18n';
 
 export const SettingsDiffsPanel = observer(function SettingsDiffsPanel() {
