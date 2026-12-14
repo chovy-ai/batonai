@@ -5220,6 +5220,16 @@ MCP 服务名为 `batonai_delegation`，工具为 `delegation_targets`、`delega
 | server 对沙箱的通用调用  | `drain`、`shutdown`      | `stop`、`terminate`      |
 | server 调沙箱用的凭据    | `control_key`            | `sandbox_token`、`token` |
 
+云端 agent（2026-12-14 登记，见 [cloud-agent-design.md](domains/cloud-agent-design.md)）：
+
+| 意思                                                       | 统一的词                                       | 不再用的说法                         |
+| ---------------------------------------------------------- | ---------------------------------------------- | ------------------------------------ |
+| 沙箱里只执行、不存业务数据的 daemon 入口                   | 执行器（executor）                             | 云端 daemon（指这个意思时）、runner  |
+| 执行器进程的一次启动和它的标识                             | 执行器实例，`instance_id`、`started_at`        | `stream_id`、`open_no`、`boot_id`    |
+| 执行器按会话给执行事件编的号，用于去重、确认、续传          | 上报序号，`report_seq`；已确认到的叫 `acked_report_seq` | 全局序号；和会话 `seq` 混用        |
+| 推送给客户端、让它按会话 `seq` 补读的那种                  | 提示                                           | 通知（指这个意思时）                 |
+| 推送给客户端、带着追加内容或进行中完整内容的那种           | 增量                                           | 流式推送                             |
+
 agent：
 
 | 意思                                                                      | 统一的词           | 不再用的说法          |
@@ -6545,6 +6555,8 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 > 状态：阶段 1–4 已实施并通过 `devtools/internal/sandboxserver` 本机端到端验收；阶段 4.5（provider 登录）、阶段 5–6（镜像与厂商接入）待实施。**server 一侧另行设计**，本节只定沙箱一端，以及沙箱对 server 的期望。协议已移入 `proto/batonai/sandbox/` 并生成代码。
 >
 > 2026-12-13：[server 设计](server-design.md) 确认了两条原则（1.1、S24–S26）：server 不为沙箱做特殊处理，沙箱是普通客户端；云端的 daemon 只当执行器，业务以 server 为准。本节怎么随之调整，等讨论对接沙箱时再定。
+>
+> 2026-12-14：对接沙箱的方案已定，见 [云端 agent 设计](domains/cloud-agent-design.md)：沙箱里的 daemon 换成执行器，执行事件改为经 WebSocket 上报给 server。9.11.6、9.11.8、9.11.13、9.11.15 已标出要改的地方；实施前，已实施的代码保持现状。
 
 #### 9.11.1 定位
 
@@ -6656,6 +6668,13 @@ type Kind interface {
 - 代理**不解析** daemon 的业务内容，不做转换（7.1）。
 - 空闲的判断见 9.11.8。
 
+**2026-12-14 调整（待实施，[cloud-agent-design](domains/cloud-agent-design.md) 5.1、5.4、第 6 节）**
+
+- `daemonprocess` 拉起的是执行器 `daemon/cmd/executor`，不再是完整的 daemon。握手行多了 `instance_id` 和 `started_at`。执行器没有要保护的数据，意外退出总是立刻重新拉起。
+- `daemonproxy` 不再转发 daemon 的业务 Connect 和业务 `/stream`，改为转发执行器服务（`ExecutorService`）和 provider 登录；`Drain` 之后拒绝 `Open` 和 `Send`。
+- 执行器不组装 `native`，上表“原生能力”一行去掉。
+- 上报改为沙箱主动连 gateway 的 WebSocket：沙箱程序从执行器的本机上报流取事件、装帧发给 server，再把 server 的确认交回执行器。server 不再用 WSS 连进沙箱。
+
 #### 9.11.7 生命周期
 
 **启动顺序**（`runtime`）
@@ -6704,6 +6723,12 @@ daemon 里的活分三类，对空闲的影响不同：
 - 对话：沙箱启动后先用 `ListConversations` 取一次，再订阅 `conversations` 主题跟踪变化（`conversation.summaries`），用对话已有的 `idle` / `running`。
 - 后台任务：`agentrun` 已经在跟踪 agent 的后台任务（`BackgroundTask`，进行中为 `in_progress`）。
 - 委派的子任务、定时维护：能不能从 daemon 现有的接口看出来，实现阶段 4 前核对。看不出来就由 daemon 补一个只读的查询，不让沙箱去猜。
+
+**2026-12-14 调整（待实施，[cloud-agent-design](domains/cloud-agent-design.md) 5.3、5.4）**
+
+- 数据来源改为执行器的只读 `GetStatus`：正在跑的轮次、进行中的后台任务、进行中的 provider 登录、未确认的事件数。不再读对话、委派、记忆的业务接口：这些搬到了 server，委派和定时维护是否在做由 server 判断。
+- “有人在用”一类里，代理上的业务 `/stream` 不再存在；进行中的 Connect 调用和 provider 登录照旧。
+- 补一条规则：还有没被 server 确认的事件，就不空闲；所有事件确认完之后，才能按上面的规则上报 `idle`。
 
 #### 9.11.9 数据和凭据
 
@@ -6785,6 +6810,7 @@ $BATONAI_SANDBOX_HOME/
 - 创建沙箱时注入 9.11.4 的环境变量；保存厂商给的沙箱 URL，经它调用 `SandboxService` 和 agent 的代理路由。
 - 按空闲决定休眠或回收，需要执行时先叫醒再调用。厂商的差别（E2B 的会话时长上限和续期、Agent37 的自动休眠）由 server 处理，沙箱一端不感知厂商。
 - daemon 的事件是由 server 存一份再推给客户端，还是只经 WSS 实时转发，是 server 方案的一部分。前者在沙箱休眠时客户端也能看历史，代价是 server 要存储并按 `seq` 去重。
+- 2026-12-14 已定（[cloud-agent-design](domains/cloud-agent-design.md)）：server 存一份。执行事件经沙箱主动连上的 WebSocket 上报，按会话的上报序号去重、确认；`AgentSandboxReportService` 里转交原生请求的部分不再需要。
 
 #### 9.11.14 新词（2026-12-13 确认，实施时登记到 9.8）
 
@@ -6800,7 +6826,7 @@ $BATONAI_SANDBOX_HOME/
 
 | 事项                                                       | 现状                                                                                                                                                                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| daemon 的事件由 server 存一份，还是只实时转发              | 属于 server 方案（9.11.13）                                                                                                                                                          |
+| daemon 的事件由 server 存一份，还是只实时转发              | 已定：server 存一份（9.11.13，[cloud-agent-design](domains/cloud-agent-design.md)）                                                                                                                                                        |
 | 委派的子任务、定时维护能否从 daemon 现有接口看出来         | 已核对并在阶段 4 落地：委派由 `DelegationService.ListSummaries` 与 `delegation` 主题可见；定时维护由 `MemoryService.ListMemoryStores` 新增只读 `dreaming_running` 字段可见（9.11.8） |
 | daemon 意外退出后的重启策略                                | 和桌面端一起定（第 13 节）                                                                                                                                                           |
 | daemon 的 provider 登录接口细节                            | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施                                                                                                                |
@@ -7050,3 +7076,4 @@ $BATONAI_SANDBOX_HOME/
 | 2026-12-13 | 公开接口由服务 proto 上的 `google.api.http` 声明、gateway 转发代码生成，对外 JSON 用下划线；Kitex 服务按领域定义，拆分时原服务保留模块的 `contract`、实现换成远程适配器；编排沿用 dokod 的写法；入口把 Principal 的字段作为参数传给模块，由模块授权，服务之间调用由 `kitexsuite.Client` 生成 `kind=service` 的 Principal（[server-design.md](server-design.md) S20–S23）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 用户确认；子代理评审发现原文“flow 换成 Kitex 适配器”违反检查规则、模块拿不到 Principal，按推荐修正                                                                                                                                                                                                    |
 | 2026-12-13 | server 设计和沙箱方案（9.11）对齐：server 不为沙箱做特殊处理，沙箱管理是 `core` 里的普通模块 `sandbox`，沙箱进程是一种客户端，调用的接口归各自的模块；沙箱调 server 用生成的 REST 客户端，server 调沙箱保留 Connect，只出现在 `sandbox` 模块的适配器里；云端的 daemon 只当执行器，执行内容由沙箱按 `seq` 上报给 server（[server-design.md](server-design.md) 1.1、S24–S26；9.11 的调整等讨论对接沙箱时再定）                                                                                                                                                                                                                                                                                                                                                                                                                                              | server 是唯一可信的数据源（S1），沙箱里的 daemon 不能再保存业务数据；给沙箱开专门的路由、认证和协议，会让 gateway 和 server 为一种客户端长出特例                                                                                                                                                      |
 | 2026-12-13 | server 实现时补的工具（[server-design.md](server-design.md) 13.4、S27）：`make gen` 是唯一的生成入口，`pnpm gen:proto` 改为调用它；`google.api.http` 的定义文件放进仓库；server 用 sqlc + goose，迁移文件放在服务的 `migrations/`，由部署时的 k8s Job 执行，不在服务启动时跑；加 Go 的 CI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Kitex 要从磁盘读这两个定义文件；多副本同时启动时不能各自迁移；Go 的检查现在只靠本机 lefthook                                                                                                                                                                                                          |
+| 2026-12-14 | 云端 agent 的数据上云和执行器（[cloud-agent-design.md](domains/cloud-agent-design.md) C1–C19）：不做过渡期的副本；沙箱里的 daemon 换成执行器 `daemon/cmd/executor`，只组装 `agentrun`、provider 和 `process`，按原生会话 ID 操作，命令按 server 给的 ID 幂等；11 种执行事件经沙箱主动连上 gateway 的 WebSocket，按会话的上报序号上报，执行器实例用 `instance_id` 加 `started_at` 区分；条目进行中的状态存 Redis，其余写 PostgreSQL；期 1 尽可能上报，执行器只在内存里缓冲；派发和一轮结束后的事走 outbox；推送分提示和增量两种 | server 是唯一可信的数据源（S1、S26）；跨境链路会断、命令会超时；多副本下进程里不能攒状态 |

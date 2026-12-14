@@ -15,5 +15,5 @@ Read the authoritative specs at the top level of `docs/` first. Do **not** treat
 
 ## Subdirectories
 
-- **[domains/](domains/)**: Per-domain design specs (`memory`, `delegation`, `github`, `im`, `resource`, `session-sink`, `task-board`).
+- **[domains/](domains/)**: Per-domain design specs (`cloud-agent`, `memory`, `delegation`, `github`, `im`, `resource`, `session-sink`, `task-board`).
 - **[archive/](archive/)**: Completed plans, migrations, UI ports, and historical verification logs. Kept for historical traceability only.

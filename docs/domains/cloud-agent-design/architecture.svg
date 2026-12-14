@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1220" width="720" height="1220" role="img" aria-label="Baton 上云整体架构：server 是唯一数据源，沙箱里只跑无状态的 daemon 执行器">
+<style>
+  svg { font-family: var(--font-sans, -apple-system, "PingFang SC", "Helvetica Neue", sans-serif); }
+  .region { fill: var(--muted, #f4f4f5); fill-opacity: .55; stroke: var(--border, #d4d4d8); }
+  .box { fill: var(--card, #ffffff); stroke: var(--border, #d4d4d8); }
+  .inner { fill: var(--secondary, #f4f4f5); stroke: var(--border, #d4d4d8); }
+  .dash { stroke-dasharray: 5 4; }
+  .t { font-size: 12.5px; fill: var(--foreground, #18181b); }
+  .b { font-size: 13.5px; font-weight: 600; fill: var(--foreground, #18181b); }
+  .h { font-size: 14.5px; font-weight: 700; fill: var(--foreground, #18181b); }
+  .m { font-size: 12px; fill: var(--muted-foreground, #71717a); }
+  .c { text-anchor: middle; }
+  .e { text-anchor: end; }
+  .ln { fill: none; stroke: var(--muted-foreground, #71717a); stroke-width: 1.5; }
+  .key { fill: none; stroke: var(--foreground, #18181b); stroke-width: 2; }
+  .att { fill: none; stroke: var(--muted-foreground, #71717a); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .ah { fill: var(--muted-foreground, #71717a); }
+  .ahk { fill: var(--foreground, #18181b); }
+  .num { fill: var(--foreground, #18181b); }
+  .numt { font-size: 11.5px; font-weight: 700; fill: var(--background, #ffffff); text-anchor: middle; }
+  .p1 { fill: var(--chart-1, #3b82f6); fill-opacity: .18; stroke: var(--chart-1, #3b82f6); }
+  .p2 { fill: var(--chart-3, #f59e0b); fill-opacity: .18; stroke: var(--chart-3, #f59e0b); }
+  .p0 { fill: var(--success, #22c55e); fill-opacity: .18; stroke: var(--success, #22c55e); }
+  .p3 { fill: var(--chart-5, #a855f7); fill-opacity: .18; stroke: var(--chart-5, #a855f7); }
+  .pt { font-size: 11px; font-weight: 600; fill: var(--foreground, #18181b); text-anchor: middle; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahk" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+
+<!-- ===== 顶部：客户端 ===== -->
+<rect class="box" x="36" y="8" width="420" height="44" rx="8"/>
+<text class="b c" x="246" y="35">客户端：桌面端 · web · CLI</text>
+<rect class="box dash" x="472" y="8" width="212" height="44" rx="8"/>
+<text class="m c" x="578" y="26">本机桌面端（不变）</text>
+<text class="m c" x="578" y="43">Electron + 完整 daemon（SQLite）</text>
+
+<!-- ① 客户端 → nginx -->
+<path class="ln" d="M400,52 V130" marker-end="url(#a)"/>
+<circle class="num" cx="400" cy="78" r="9"/><text class="numt" x="400" y="82">1</text>
+<text class="m" x="416" y="82">HTTPS REST + WebSocket</text>
+
+<!-- ===== 云端 server ===== -->
+<rect class="region" x="36" y="96" width="648" height="542" rx="12"/>
+<text class="h" x="52" y="120">云端 server · 唯一可信的数据源</text>
+<text class="m e" x="668" y="120">腾讯云 · 广州</text>
+
+<rect class="box" x="52" y="132" width="616" height="34" rx="6"/>
+<text class="t c" x="360" y="154">nginx 层：TLS · 分流 · 限流 · WebSocket 升级</text>
+<path class="ln" d="M400,166 V178" marker-end="url(#a)"/>
+
+<rect class="box" x="52" y="180" width="616" height="56" rx="6"/>
+<text class="b" x="66" y="202">Hertz gateway</text>
+<text class="t" x="66" y="224">认证 → Principal · 生成的转发 · 统一返回体 · WebSocket：客户端推送 + 沙箱上报</text>
+<path class="ln" d="M400,236 V250" marker-end="url(#a)"/>
+
+<rect class="box" x="52" y="252" width="616" height="306" rx="8"/>
+<text class="b" x="68" y="276">core 后端服务（Kitex，按模块划分）</text>
+
+<!-- conversation -->
+<rect class="inner" x="68" y="290" width="284" height="122" rx="6"/>
+<text class="b" x="82" y="312">conversation 会话</text>
+<rect class="p1" x="308" y="299" width="36" height="18" rx="4"/><text class="pt" x="326" y="312">期1</text>
+<text class="t" x="82" y="336">会话 · 原生会话的引用 · 轮次</text>
+<text class="t" x="82" y="356">条目快照 · 消息 · 交互</text>
+<text class="t" x="82" y="376">排队 · 变更流水 · 会话 seq</text>
+<text class="t" x="82" y="396">进行中的状态存 Redis · 按上报序号去重</text>
+
+<!-- sandbox module -->
+<rect class="inner" x="368" y="290" width="284" height="122" rx="6"/>
+<text class="b" x="382" y="312">sandbox 沙箱</text>
+<rect class="p1" x="608" y="299" width="36" height="18" rx="4"/><text class="pt" x="626" y="312">期1</text>
+<text class="t" x="382" y="336">沙箱记录 · 状态 · 空闲 · control_key</text>
+<text class="t" x="382" y="356">叫醒 · 休眠 · 回收</text>
+<text class="t" x="382" y="376">厂商适配：E2B · Agent37</text>
+<text class="t" x="382" y="396">sandboxapi：Connect 客户端</text>
+
+<!-- row 2 -->
+<rect class="inner" x="68" y="424" width="137" height="50" rx="6"/>
+<text class="b" x="80" y="446">agent</text>
+<rect class="p2" x="163" y="432" width="34" height="17" rx="4"/><text class="pt" x="180" y="444">期2</text>
+<text class="t" x="80" y="465">定义 · 技能</text>
+
+<rect class="inner" x="217" y="424" width="137" height="50" rx="6"/>
+<text class="b" x="229" y="446">memory</text>
+<rect class="p2" x="312" y="432" width="34" height="17" rx="4"/><text class="pt" x="329" y="444">期2</text>
+<text class="t" x="229" y="465">条目索引（SQL）</text>
+
+<rect class="inner" x="366" y="424" width="137" height="50" rx="6"/>
+<text class="b" x="378" y="446">resource</text>
+<rect class="p0" x="461" y="432" width="34" height="17" rx="4"/><text class="pt" x="478" y="444">已有</text>
+<text class="t" x="378" y="465">文件 · 上传 · 访问链接</text>
+
+<rect class="inner" x="515" y="424" width="137" height="50" rx="6"/>
+<text class="b" x="527" y="446">delegation</text>
+<rect class="p3" x="610" y="432" width="34" height="17" rx="4"/><text class="pt" x="627" y="444">期3</text>
+<text class="t" x="527" y="465">调用树</text>
+
+<!-- flow -->
+<rect class="inner" x="68" y="486" width="584" height="60" rx="6"/>
+<text class="b" x="82" y="508">flow 跨模块编排</text>
+<text class="t" x="82" y="530">派发一轮（经 outbox）：启动配置 + 交接内容 → 叫醒沙箱 → Open / Send</text>
+
+<!-- storage -->
+<path class="ln" d="M150,558 V572" marker-end="url(#a)"/>
+<path class="ln" d="M360,558 V572" marker-end="url(#a)"/>
+<path class="ln" d="M570,558 V572" marker-end="url(#a)"/>
+<rect class="box" x="52" y="574" width="196" height="48" rx="6"/>
+<text class="b" x="66" y="594">PostgreSQL</text>
+<text class="m" x="66" y="612">业务数据 · 按模块分 schema</text>
+<rect class="box" x="262" y="574" width="196" height="48" rx="6"/>
+<text class="b" x="276" y="594">Redis</text>
+<text class="m" x="276" y="612">条目进行中的状态 · 可丢</text>
+<rect class="box" x="472" y="574" width="196" height="48" rx="6"/>
+<text class="b" x="486" y="594">腾讯云 COS</text>
+<rect class="p0" x="622" y="582" width="34" height="17" rx="4"/><text class="pt" x="639" y="594">已有</text>
+<text class="m" x="486" y="612">附件、记忆正文</text>
+
+<!-- ===== 沙箱 ===== -->
+<rect class="region" x="36" y="720" width="648" height="486" rx="12"/>
+<text class="h" x="52" y="744">沙箱 · 每个云端工作区一个</text>
+<text class="m e" x="668" y="744">E2B / Agent37 · 海外</text>
+
+<rect class="box" x="52" y="756" width="616" height="164" rx="8"/>
+<text class="b" x="68" y="780">沙箱程序 sandboxes/cmd/agent</text>
+
+<rect class="inner" x="68" y="792" width="284" height="74" rx="6"/>
+<text class="b" x="82" y="814">上报器</text>
+<text class="t" x="82" y="834">主动连 WebSocket，按会话的上报序号上报</text>
+<text class="t" x="82" y="854">内存缓冲 · 确认后丢弃 · 未确认完不报 idle</text>
+
+<rect class="inner" x="368" y="792" width="284" height="74" rx="6"/>
+<text class="b" x="382" y="814">httpserver</text>
+<text class="t" x="382" y="834">校验 control_key · SandboxService</text>
+<text class="t" x="382" y="854">把命令代理给执行器</text>
+
+<rect class="inner" x="68" y="876" width="284" height="32" rx="6"/>
+<text class="t" x="82" y="897">registry：注册 · 上报状态和空闲</text>
+<rect class="inner" x="368" y="876" width="284" height="32" rx="6"/>
+<text class="t" x="382" y="897">daemonprocess：拉起、看护执行器</text>
+
+<!-- ④ 沙箱程序 ↔ 执行器 -->
+<path class="ln" d="M360,922 V946" marker-start="url(#a)" marker-end="url(#a)"/>
+<circle class="num" cx="340" cy="934" r="9"/><text class="numt" x="340" y="938">4</text>
+<text class="m" x="374" y="938">127.0.0.1 · 命令 · 上报流 + 确认 · 状态</text>
+
+<rect class="box" x="52" y="948" width="616" height="140" rx="8"/>
+<text class="b" x="68" y="972">daemon 执行器 · 新入口 daemon/cmd/executor</text>
+<text class="m e" x="652" y="972">不存业务数据</text>
+<rect class="inner" x="68" y="984" width="584" height="52" rx="6"/>
+<text class="t" x="82" y="1006">执行器服务（按原生会话 ID，按 ID 幂等）：Open · Send · Steer · Respond</text>
+<text class="t" x="82" y="1026">Interrupt · SetPermissionMode · StopBackgroundTasks · Close · GetStatus · 登录</text>
+<rect class="inner" x="68" y="1044" width="180" height="32" rx="6"/>
+<text class="t" x="82" y="1065">infra/agentrun（无表）</text>
+<rect class="inner" x="260" y="1044" width="220" height="32" rx="6"/>
+<text class="t" x="274" y="1065">providers：Claude Code · Codex</text>
+<rect class="inner" x="492" y="1044" width="160" height="32" rx="6"/>
+<text class="t" x="506" y="1065">infra/process</text>
+
+<path class="ln" d="M360,1088 V1102" marker-end="url(#a)"/>
+<rect class="box dash" x="52" y="1104" width="616" height="86" rx="8"/>
+<text class="b" x="68" y="1126">持久目录（只留在沙箱，不上云）</text>
+<text class="t" x="68" y="1148">home/：provider 登录态 · 原生对话记录（丢了走 recovery + 交接）</text>
+<text class="t" x="68" y="1168">workspaces/：代码仓库</text>
+
+<!-- ===== 跨区连线 ===== -->
+<!-- ② server → 沙箱：命令 -->
+<path class="key" d="M652,330 H700 V830 H654" marker-end="url(#k)"/>
+<circle class="num" cx="700" cy="680" r="9"/><text class="numt" x="700" y="684">2</text>
+
+<!-- ③ 沙箱 → server：上报 -->
+<path class="key" d="M68,822 H20 V208 H50" marker-end="url(#k)"/>
+<circle class="num" cx="20" cy="680" r="9"/><text class="numt" x="20" y="684">3</text>
+
+<!-- ⑤ 附件 -->
+<path class="att" d="M520,754 V624" marker-start="url(#a)" marker-end="url(#a)"/>
+<circle class="num" cx="520" cy="680" r="9"/><text class="numt" x="520" y="684">5</text>
+</svg>
