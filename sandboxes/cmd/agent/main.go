@@ -23,8 +23,11 @@ import (
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess/daemonprocessimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonproxy"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonproxy/daemonproxyimpl"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter/eventreporterimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/httpserver"
 	"github.com/chovy-ai/batonai/sandboxes/internal/httpserver/httpserverimpl"
+	"github.com/chovy-ai/batonai/sandboxes/internal/registry"
 	"github.com/chovy-ai/batonai/sandboxes/internal/registry/registryimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/runtime"
 	"github.com/chovy-ai/batonai/sandboxes/internal/runtime/runtimeimpl"
@@ -38,13 +41,17 @@ func run(args []string, getenv func(string) string) int {
 	flags := flag.NewFlagSet("agent", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var (
-		showVersion bool
-		daemonBin   string
-		idleGrace   time.Duration
-		logLevel    string
+		showVersion  bool
+		executorBin  string
+		daemonBin    string
+		registryMode string
+		idleGrace    time.Duration
+		logLevel     string
 	)
 	flags.BoolVar(&showVersion, "version", false, "print build version")
-	flags.StringVar(&daemonBin, "daemon-bin", "", "override daemon binary path")
+	flags.StringVar(&executorBin, "executor-bin", "", "override executor binary path")
+	flags.StringVar(&daemonBin, "daemon-bin", "", "override daemon binary path (legacy)")
+	flags.StringVar(&registryMode, "registry-mode", "", "registry client mode: rest or connect")
 	flags.DurationVar(&idleGrace, "idle-grace", agentimpl.DefaultNormalIdleGrace, "normal idle wait duration")
 	flags.StringVar(&logLevel, "log-level", "info", "log level (debug, info, warn, error)")
 	if err := flags.Parse(args); err != nil {
@@ -59,10 +66,16 @@ func run(args []string, getenv func(string) string) int {
 	if err != nil {
 		return writeFatal(handshake.ConfigInvalid, err)
 	}
+	if executorBin == "" {
+		executorBin = strings.TrimSpace(getenv("BATONAI_EXECUTOR_BIN"))
+	}
 	if daemonBin == "" {
 		daemonBin = strings.TrimSpace(getenv("BATONAI_DAEMON_BIN"))
 	}
-	resolvedDaemon, err := resolveDaemonBinary(daemonBin)
+	if registryMode == "" {
+		registryMode = strings.TrimSpace(getenv("BATONAI_SANDBOX_REGISTRY_MODE"))
+	}
+	resolvedBin, executorMode, err := resolveRuntimeBinary(executorBin, daemonBin)
 	if err != nil {
 		return writeFatal(handshake.ConfigInvalid, err)
 	}
@@ -80,11 +93,10 @@ func run(args []string, getenv func(string) string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	runner := assembleAgentSandbox(&cfg, resolvedDaemon, idleGrace, logger)
+	runner := assembleAgentSandbox(&cfg, resolvedBin, executorMode, registryMode, idleGrace, logger)
 	if err := runner.Run(ctx); err != nil {
 		reason := handshake.RuntimeUnrecoverable
-		var procErr *handshake.ProcessError
-		if errors.As(err, &procErr) && procErr.Reason != "" {
+		if procErr, ok := errors.AsType[*handshake.ProcessError](err); ok && procErr.Reason != "" {
 			reason = procErr.Reason
 		}
 		logger.Error("agent sandbox exited with error", "reason", reason, "error", err)
@@ -95,34 +107,26 @@ func run(args []string, getenv func(string) string) int {
 
 func assembleAgentSandbox(
 	cfg *runtime.Config,
-	daemonBinary string,
+	childBinary string,
+	executorMode bool,
+	registryMode string,
 	idleGrace time.Duration,
 	logger *slog.Logger,
 ) *runtimeimpl.Runner {
-	var (
-		mu      sync.RWMutex
-		kindRef *agentimpl.Kind
-		runRef  *runtimeimpl.Runner
-	)
-
+	refs := &sandboxRefs{}
 	procMgr := daemonprocessimpl.New(&daemonprocessimpl.Options{
-		Binary:          daemonBinary,
+		Binary:          childBinary,
 		SandboxHome:     cfg.HomeDir,
 		ExpectedVersion: buildinfo.Version,
+		AlwaysRestart:   executorMode,
 		Callbacks: daemonprocess.Callbacks{
 			OnReady: func(inst *daemonprocess.Instance) {
-				mu.RLock()
-				k := kindRef
-				mu.RUnlock()
-				if k != nil {
+				if k := refs.kind(); k != nil {
 					k.OnDaemonReady(inst)
 				}
 			},
 			OnExit: func(reason string, willRestart bool) {
-				mu.RLock()
-				k := kindRef
-				mu.RUnlock()
-				if k != nil {
+				if k := refs.kind(); k != nil {
 					k.OnDaemonExit(reason, willRestart)
 				}
 			},
@@ -130,69 +134,136 @@ func assembleAgentSandbox(
 	}, logger)
 
 	proxy := daemonproxyimpl.New(procMgr, func(act daemonproxy.Activity) {
-		mu.RLock()
-		k := kindRef
-		mu.RUnlock()
-		if k != nil {
+		if k := refs.kind(); k != nil {
 			k.OnProxyActivity(act)
 		}
 	}, logger)
 
-	reportClient := daemonproxyimpl.NewReportClient(nil, cfg.ServerURL, cfg.SandboxToken)
-	nativeBridge := daemonproxyimpl.NewNativeBridge(procMgr, reportClient, func() string {
-		mu.RLock()
-		r := runRef
-		mu.RUnlock()
-		if r == nil {
-			return ""
-		}
-		return r.SandboxID()
-	}, logger)
-
-	kind := agentimpl.New(agentimpl.Options{
-		Process:         procMgr,
-		Proxy:           proxy,
-		Native:          nativeBridge,
-		NormalIdleGrace: idleGrace,
-		BackgroundGrace: cfg.BackgroundGrace,
-	}, logger)
-
-	regClient := registryimpl.New(nil, cfg.ServerURL, cfg.SandboxToken)
+	kind := buildAgentKind(cfg, procMgr, proxy, refs, executorMode, idleGrace, logger)
+	regClient := buildRegistryClient(cfg, registryMode, executorMode)
 	serverFactory := func(controller httpserver.Controller, routes []runtime.Route) httpserver.Server {
 		return httpserverimpl.New(cfg.ListenAddr, cfg.ControlKey, controller, routes, logger)
 	}
-
 	runner := runtimeimpl.New(kind, regClient, serverFactory, logger, runtimeimpl.Options{
 		Version: buildinfo.Version,
 	})
-
-	mu.Lock()
-	kindRef = kind
-	runRef = runner
-	mu.Unlock()
+	refs.set(kind, runner)
 	kind.SetStatusNotifier(runner.NotifyStatusChange)
-
 	return runner
 }
 
-func resolveDaemonBinary(explicit string) (string, error) {
-	if explicit != "" {
-		if _, err := os.Stat(explicit); err != nil {
-			return "", fmt.Errorf("daemon binary %s: %w", explicit, err)
+type sandboxRefs struct {
+	mu      sync.RWMutex
+	kindRef *agentimpl.Kind
+	runRef  *runtimeimpl.Runner
+}
+
+func (r *sandboxRefs) set(k *agentimpl.Kind, run *runtimeimpl.Runner) {
+	r.mu.Lock()
+	r.kindRef = k
+	r.runRef = run
+	r.mu.Unlock()
+}
+
+func (r *sandboxRefs) kind() *agentimpl.Kind {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.kindRef
+}
+
+func (r *sandboxRefs) sandboxID() string {
+	r.mu.RLock()
+	run := r.runRef
+	r.mu.RUnlock()
+	if run == nil {
+		return ""
+	}
+	return run.SandboxID()
+}
+
+func buildAgentKind(
+	cfg *runtime.Config,
+	procMgr daemonprocess.Manager,
+	proxy daemonproxy.Proxy,
+	refs *sandboxRefs,
+	executorMode bool,
+	idleGrace time.Duration,
+	logger *slog.Logger,
+) *agentimpl.Kind {
+	opts := agentimpl.Options{
+		Process:         procMgr,
+		Proxy:           proxy,
+		ExecutorMode:    executorMode,
+		NormalIdleGrace: idleGrace,
+		BackgroundGrace: cfg.BackgroundGrace,
+	}
+	if executorMode {
+		opts.Reporter = eventreporterimpl.New(procMgr, cfg.ServerURL, cfg.SandboxToken, eventreporterimpl.Options{
+			OnStatusFunc: func(st eventreporter.ExecutorStatus) {
+				if k := refs.kind(); k != nil {
+					k.OnExecutorStatus(st)
+				}
+			},
+		}, logger)
+	} else {
+		reportClient := daemonproxyimpl.NewReportClient(nil, cfg.ServerURL, cfg.SandboxToken)
+		opts.Native = daemonproxyimpl.NewNativeBridge(procMgr, reportClient, refs.sandboxID, logger)
+	}
+	return agentimpl.New(&opts, logger)
+}
+
+func buildRegistryClient(cfg *runtime.Config, registryMode string, executorMode bool) registry.Client {
+	if useRESTRegistry(registryMode, executorMode) {
+		return registryimpl.NewREST(nil, cfg.ServerURL, cfg.SandboxToken)
+	}
+	return registryimpl.New(nil, cfg.ServerURL, cfg.SandboxToken)
+}
+
+func useRESTRegistry(mode string, executorMode bool) bool {
+	switch strings.ToLower(strings.TrimSpace(mode)) {
+	case "rest":
+		return true
+	case "connect":
+		return false
+	default:
+		return executorMode
+	}
+}
+
+func resolveRuntimeBinary(explicitExecutor, explicitDaemon string) (path string, executorMode bool, err error) {
+	if explicitExecutor != "" {
+		if _, statErr := os.Stat(explicitExecutor); statErr != nil {
+			return "", false, fmt.Errorf("executor binary %s: %w", explicitExecutor, statErr)
 		}
-		return explicit, nil
+		return explicitExecutor, true, nil
 	}
-	if exe, err := os.Executable(); err == nil {
-		sibling := filepath.Join(filepath.Dir(exe), "daemon")
-		if _, statErr := os.Stat(sibling); statErr == nil {
-			return sibling, nil
+	if explicitDaemon != "" {
+		if _, statErr := os.Stat(explicitDaemon); statErr != nil {
+			return "", false, fmt.Errorf("daemon binary %s: %w", explicitDaemon, statErr)
+		}
+		return explicitDaemon, strings.HasSuffix(filepath.Base(explicitDaemon), "executor"), nil
+	}
+	if exe, exeErr := os.Executable(); exeErr == nil {
+		dir := filepath.Dir(exe)
+		if sibling := filepath.Join(dir, "executor"); fileExists(sibling) {
+			return sibling, true, nil
+		}
+		if sibling := filepath.Join(dir, "daemon"); fileExists(sibling) {
+			return sibling, false, nil
 		}
 	}
-	found, err := exec.LookPath("daemon")
-	if err != nil {
-		return "", fmt.Errorf("locate daemon binary (set --daemon-bin or BATONAI_DAEMON_BIN): %w", err)
+	if found, lookErr := exec.LookPath("executor"); lookErr == nil {
+		return found, true, nil
 	}
-	return found, nil
+	if found, lookErr := exec.LookPath("daemon"); lookErr == nil {
+		return found, false, nil
+	}
+	return "", false, errors.New("locate executor or daemon binary (set --executor-bin / BATONAI_EXECUTOR_BIN)")
+}
+
+func fileExists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
 }
 
 func configureLogging(sandboxHome string, level slog.Level) (*slog.Logger, func() error, error) {

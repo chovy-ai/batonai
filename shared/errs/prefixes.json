@@ -17,9 +17,12 @@
   "214": ["daemon/internal/modules/delegation/contract"],
   "215": ["daemon/internal/modules/agentconversation/contract"],
   "216": ["daemon/internal/modules/memory/contract"],
+  "217": ["daemon/internal/infra/executor", "daemon/internal/infra/providerauth"],
   "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"],
   "301": ["server/internal/core/modules/resource/contract"],
+  "302": ["server/internal/core/modules/sandbox/contract"],
+  "303": ["server/internal/core/modules/conversation/contract"],
   "400": [
     "sandboxes/internal/runtime",
     "sandboxes/internal/httpserver",

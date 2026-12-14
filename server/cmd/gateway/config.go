@@ -6,16 +6,19 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
 	"time"
 )
 
-// config is the validated command line of the gateway.
+// config is the validated command line and environment configuration of the gateway.
 type config struct {
 	listen         string
 	coreAddress    string
 	maxBodyBytes   int
 	requestTimeout time.Duration
 	exitWait       time.Duration
+	authSecret     string
+	redisURL       string
 	level          slog.Level
 	showVersion    bool
 }
@@ -32,6 +35,8 @@ func parseConfig(args []string) (*config, error) {
 	flags.IntVar(&c.maxBodyBytes, "max-body-bytes", 1<<20, "request body limit")
 	flags.DurationVar(&c.requestTimeout, "request-timeout", 10*time.Second, "deadline of each forwarded call")
 	flags.DurationVar(&c.exitWait, "exit-wait", 10*time.Second, "how long shutdown waits for in-flight requests")
+	flags.StringVar(&c.authSecret, "auth-secret", os.Getenv("BATONAI_AUTH_SECRET"), "HMAC secret for verifying user/sandbox Bearer tokens")
+	flags.StringVar(&c.redisURL, "redis-url", os.Getenv("REDIS_URL"), "Redis URL for client WebSocket push Pub/Sub")
 	flags.BoolVar(&c.showVersion, "version", false, "print build version")
 	level := flags.String("log-level", "info", "log level")
 	if err := flags.Parse(args); err != nil {

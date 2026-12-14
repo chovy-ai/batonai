@@ -165,6 +165,9 @@ func classifyRoute(subPath string) (allowed, forbidden bool) {
 	if strings.HasPrefix(subPath, "/batonai.lab.") || strings.HasPrefix(subPath, "/grpc.reflection.") {
 		return false, true
 	}
+	if service, ok := strings.CutPrefix(subPath, "/batonai.executor.v1."); ok {
+		return classifyExecutorRoute(service)
+	}
 	if !strings.HasPrefix(subPath, "/batonai.daemon.v1.") {
 		return false, false
 	}
@@ -179,12 +182,33 @@ func classifyRoute(subPath string) (allowed, forbidden bool) {
 	return true, false
 }
 
+func classifyExecutorRoute(service string) (allowed, forbidden bool) {
+	serviceName, method, hasMethod := strings.Cut(service, "/")
+	if !hasMethod || method == "" || strings.Contains(method, "/") {
+		return false, false
+	}
+	switch serviceName {
+	case "ExecutorService":
+		// Local-only executor reporting/status methods must never be exposed externally (§5.4).
+		if method == "GetStatus" || method == "StreamEvents" || method == "AckEvents" {
+			return false, true
+		}
+		return true, false
+	case "ProviderAuthService":
+		return true, false
+	default:
+		return false, false
+	}
+}
+
 func isTurnCreatingProcedure(subPath string) bool {
 	switch subPath {
 	case "/batonai.daemon.v1.AgentConversationService/CreateConversation",
 		"/batonai.daemon.v1.AgentConversationService/CompactConversation",
 		"/batonai.daemon.v1.AgentConversationService/Submit",
-		"/batonai.daemon.v1.AgentConversationService/Steer":
+		"/batonai.daemon.v1.AgentConversationService/Steer",
+		"/batonai.executor.v1.ExecutorService/Open",
+		"/batonai.executor.v1.ExecutorService/Send":
 		return true
 	default:
 		return false

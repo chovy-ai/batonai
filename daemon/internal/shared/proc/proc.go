@@ -64,7 +64,7 @@ func ChildEnv(values []string, parent string) []string {
 	out := make([]string, 0, len(values)+1)
 	for _, item := range values {
 		key, _, _ := strings.Cut(item, "=")
-		if key != "BATONAI_DAEMON_TOKEN" && key != "TRACEPARENT" {
+		if key != "BATONAI_DAEMON_TOKEN" && key != "BATONAI_EXECUTOR_TOKEN" && key != "TRACEPARENT" {
 			out = append(out, item)
 		}
 	}

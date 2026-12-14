@@ -15,11 +15,11 @@ import (
 //go:generate go tool wire gen -generate_command="go tool wire"
 func initApp(cfg *config) (*application, error) {
 	logger := logging.New(cfg)
-	clients, err := newClients(cfg)
+	clients, err := newClients(cfg, logger)
 	if err != nil {
 		return nil, err
 	}
 	server := newServer(cfg, logger, clients)
-	mainApplication := newApplication(server, logger)
+	mainApplication := newApplication(server, logger, clients)
 	return mainApplication, nil
 }

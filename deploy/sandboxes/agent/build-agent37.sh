@@ -106,14 +106,14 @@ CGO_ENABLED=0 GOOS=linux GOARCH="${TARGET_ARCH}" \
   -ldflags="${COMMON_LDFLAGS}" \
   -o "${STAGE_DIR}/agent-sandbox" ./cmd/agent
 
-echo "==> Building daemon (linux/${TARGET_ARCH}, release channel, version=${VERSION}, commit=${COMMIT})"
+echo "==> Building executor (linux/${TARGET_ARCH}, stateless cloud executor, version=${VERSION}, commit=${COMMIT})"
 CGO_ENABLED=0 GOOS=linux GOARCH="${TARGET_ARCH}" \
   go build -C "${ROOT_DIR}/daemon" -trimpath \
   -ldflags="${COMMON_LDFLAGS} -X ${GO_PREFIX}/shared/buildinfo.Channel=release" \
-  -o "${STAGE_DIR}/daemon" ./cmd/daemon
+  -o "${STAGE_DIR}/executor" ./cmd/executor
 
 cp "${AGENT_DEPLOY_DIR}/Dockerfile" "${STAGE_DIR}/Dockerfile"
-ls -lh "${STAGE_DIR}/agent-sandbox" "${STAGE_DIR}/daemon"
+ls -lh "${STAGE_DIR}/agent-sandbox" "${STAGE_DIR}/executor"
 
 case "${MODE}" in
   stage)

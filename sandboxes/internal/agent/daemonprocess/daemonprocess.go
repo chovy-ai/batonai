@@ -5,16 +5,19 @@ import (
 	"context"
 	"crypto/tls"
 	"net/http"
+	"time"
 )
 
 // DefaultOrigin is the fixed synthetic browser origin used when the sandbox proxies renderer streams.
 const DefaultOrigin = "https://sandbox.batonai.internal"
 
-// Instance holds the immutable connection details of a running local daemon process.
+// Instance holds the immutable connection details of a running local daemon or executor process.
 type Instance struct {
 	Port       int
 	PID        int
 	Version    string
+	InstanceID string
+	StartedAt  time.Time
 	BaseURL    string
 	WSURL      string
 	Token      string

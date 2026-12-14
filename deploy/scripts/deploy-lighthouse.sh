@@ -45,6 +45,12 @@
 #   COS_PRIVATE_BUCKET  Tencent Cloud COS private bucket name (with -<APPID>)
 #   COS_PUBLIC_BUCKET   Tencent Cloud COS public bucket name (with -<APPID>)
 #   COS_PUBLIC_BASE_URL Optional custom/CDN base URL for the public bucket
+#   BATONAI_PUBLIC_BASE_URL Public HTTPS base URL injected into cloud sandboxes
+#   BATONAI_AUTH_SECRET Shared HMAC signing secret for user/sandbox Bearer tokens
+#   BATONAI_CONTROL_KEY_MASTER_KEY AES-256-GCM master key for sealing sandbox control keys
+#   AGENT37_API_KEY     Agent37 workspace API key for provisioning cloud sandboxes
+#   AGENT37_TEMPLATE_NAME Agent37 template name (default: batonai-agent)
+#   AGENT37_BASE_URL    Optional Agent37 API base URL override
 #   PUBLIC_IP           Optional public IP for post-deploy /v1/info smoke test
 #   SKIP_SMOKE_TEST     Set to true to skip the post-deploy /v1/info check
 
@@ -134,6 +140,14 @@ cos_env = {
     "COS_PUBLIC_BUCKET": os.environ.get("COS_PUBLIC_BUCKET", "").strip(),
     "COS_PUBLIC_BASE_URL": os.environ.get("COS_PUBLIC_BASE_URL", "").strip(),
 }
+cloud_agent_env = {
+    "BATONAI_PUBLIC_BASE_URL": os.environ.get("BATONAI_PUBLIC_BASE_URL", "").strip(),
+    "BATONAI_AUTH_SECRET": os.environ.get("BATONAI_AUTH_SECRET", "").strip(),
+    "BATONAI_CONTROL_KEY_MASTER_KEY": os.environ.get("BATONAI_CONTROL_KEY_MASTER_KEY", "").strip(),
+    "AGENT37_API_KEY": os.environ.get("AGENT37_API_KEY", "").strip(),
+    "AGENT37_TEMPLATE_NAME": os.environ.get("AGENT37_TEMPLATE_NAME", "").strip(),
+    "AGENT37_BASE_URL": os.environ.get("AGENT37_BASE_URL", "").strip(),
+}
 
 def format_env_line(key: str, val: str) -> str:
     if "\n" in val or "\r" in val:
@@ -181,6 +195,9 @@ if run_migrate:
             env_lines.append(format_env_line(k, v))
 if redis_url:
     env_lines.append(format_env_line("REDIS_URL", redis_url))
+for k, v in cloud_agent_env.items():
+    if v:
+        env_lines.append(format_env_line(k, v))
 
 env_b64 = base64.b64encode("".join(env_lines).encode()).decode()
 

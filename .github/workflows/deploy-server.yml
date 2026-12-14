@@ -220,6 +220,11 @@ jobs:
           COS_PRIVATE_BUCKET: ${{ vars.COS_PRIVATE_BUCKET }}
           COS_PUBLIC_BUCKET: ${{ vars.COS_PUBLIC_BUCKET }}
           COS_PUBLIC_BASE_URL: ${{ vars.COS_PUBLIC_BASE_URL }}
+          BATONAI_PUBLIC_BASE_URL: ${{ vars.BATONAI_PUBLIC_BASE_URL }}
+          BATONAI_AUTH_SECRET: ${{ secrets.BATONAI_AUTH_SECRET }}
+          BATONAI_CONTROL_KEY_MASTER_KEY: ${{ secrets.BATONAI_CONTROL_KEY_MASTER_KEY }}
+          AGENT37_API_KEY: ${{ secrets.AGENT37_API_KEY }}
+          AGENT37_TEMPLATE_NAME: ${{ vars.AGENT37_TEMPLATE_NAME }}
           SKIP_SMOKE_TEST: ${{ inputs.skip_smoke_test == true && 'true' || 'false' }}
         run: ./deploy/scripts/deploy-lighthouse.sh
 

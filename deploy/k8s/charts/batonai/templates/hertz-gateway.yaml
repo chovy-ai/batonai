@@ -44,6 +44,18 @@ spec:
             - {{ printf "--request-timeout=%s" .Values.hertzGateway.requestTimeout | quote }}
             - {{ printf "--exit-wait=%s" .Values.hertzGateway.exitWait | quote }}
             - {{ printf "--log-level=%s" .Values.hertzGateway.logLevel | quote }}
+          {{- if .Values.hertzGateway.existingSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.hertzGateway.existingSecret | quote }}
+          {{- end }}
+          {{- with .Values.hertzGateway.env }}
+          env:
+            {{- range $key, $val := . }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.hertzGateway.port }}

@@ -19,13 +19,15 @@ const (
 	waitBackground
 )
 
-// WorkState captures all daemon and proxy activity inputs for idle evaluation (§9.11.8).
+// WorkState captures all daemon/executor and proxy activity inputs for idle evaluation (§9.11.8).
 type WorkState struct {
 	ActiveStreams        int
 	ActiveRPCs           int
 	RunningConversations int
 	RunningDelegations   int
 	RunningAgentSessions int
+	ActiveLogins         int
+	UnackedEvents        int64
 	DreamingRunning      bool
 	BackgroundTasks      int
 }
@@ -36,6 +38,8 @@ func (w WorkState) hasDirectWork() bool {
 		w.RunningConversations > 0 ||
 		w.RunningDelegations > 0 ||
 		w.RunningAgentSessions > 0 ||
+		w.ActiveLogins > 0 ||
+		w.UnackedEvents > 0 ||
 		w.DreamingRunning
 }
 
@@ -154,12 +158,24 @@ func (t *IdleTracker) SetDreamingRunning(running bool) {
 	})
 }
 
+// SetExecutorActivity updates workload inputs polled from ExecutorService.GetStatus (§5.3-§5.4).
+func (t *IdleTracker) SetExecutorActivity(runningTurns, backgroundTasks, activeLogins int, unackedEvents int64) {
+	t.update(func(w *WorkState) {
+		w.RunningConversations = runningTurns
+		w.BackgroundTasks = backgroundTasks
+		w.ActiveLogins = activeLogins
+		w.UnackedEvents = unackedEvents
+	})
+}
+
 // ResetForDaemonRestart clears cached daemon work state and marks the sandbox busy.
 func (t *IdleTracker) ResetForDaemonRestart() {
 	t.update(func(w *WorkState) {
 		w.RunningConversations = 0
 		w.RunningDelegations = 0
 		w.RunningAgentSessions = 0
+		w.ActiveLogins = 0
+		w.UnackedEvents = 0
 		w.DreamingRunning = false
 		w.BackgroundTasks = 0
 	})

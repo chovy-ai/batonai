@@ -1,0 +1,400 @@
+syntax = "proto3";
+
+package batonai.conversation.v1;
+
+import "batonai/http/v1/annotations.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/conversation/v1;conversationv1";
+
+// ConversationService is the cloud source of truth for agent conversations, turns, items,
+// interactions, queues, background tasks, events, and sandbox execution event ingestion
+// (docs/domains/cloud-agent-design.md §4, §6, §7).
+service ConversationService {
+  rpc CreateConversation(CreateConversationRequest) returns (CreateConversationResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations"
+      body: "*"
+    };
+  }
+
+  rpc ListConversations(ListConversationsRequest) returns (ListConversationsResponse) {
+    option (google.api.http) = {get: "/v1/conversations"};
+  }
+
+  rpc GetConversation(GetConversationRequest) returns (GetConversationResponse) {
+    option (google.api.http) = {get: "/v1/conversations/{conversation_id}"};
+  }
+
+  rpc UpdateConversation(UpdateConversationRequest) returns (UpdateConversationResponse) {
+    option (google.api.http) = {
+      patch: "/v1/conversations/{conversation_id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteConversation(DeleteConversationRequest) returns (DeleteConversationResponse) {
+    option (google.api.http) = {delete: "/v1/conversations/{conversation_id}"};
+  }
+
+  rpc SubmitInput(SubmitInputRequest) returns (SubmitInputResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations/{conversation_id}/messages"
+      body: "*"
+    };
+  }
+
+  rpc Steer(SteerRequest) returns (SteerResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations/{conversation_id}/steer"
+      body: "*"
+    };
+  }
+
+  rpc Interrupt(InterruptRequest) returns (InterruptResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations/{conversation_id}/interrupt"
+      body: "*"
+    };
+  }
+
+  rpc RespondInteraction(RespondInteractionRequest) returns (RespondInteractionResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations/{conversation_id}/interactions/{interaction_id}/respond"
+      body: "*"
+    };
+  }
+
+  rpc ListTurns(ListTurnsRequest) returns (ListTurnsResponse) {
+    option (google.api.http) = {get: "/v1/conversations/{conversation_id}/turns"};
+  }
+
+  rpc ListItems(ListItemsRequest) returns (ListItemsResponse) {
+    option (google.api.http) = {get: "/v1/conversations/{conversation_id}/items"};
+  }
+
+  rpc GetItem(GetItemRequest) returns (GetItemResponse) {
+    option (google.api.http) = {get: "/v1/conversations/{conversation_id}/items/{item_id}"};
+  }
+
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse) {
+    option (google.api.http) = {get: "/v1/conversations/{conversation_id}/events"};
+  }
+
+  rpc ResumeQueue(ResumeQueueRequest) returns (ResumeQueueResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations/{conversation_id}/queue/resume"
+      body: "*"
+    };
+  }
+
+  rpc ClearQueue(ClearQueueRequest) returns (ClearQueueResponse) {
+    option (google.api.http) = {delete: "/v1/conversations/{conversation_id}/queue"};
+  }
+
+  rpc StopBackgroundTasks(StopBackgroundTasksRequest) returns (StopBackgroundTasksResponse) {
+    option (google.api.http) = {
+      post: "/v1/conversations/{conversation_id}/background-tasks/stop"
+      body: "*"
+    };
+  }
+
+  rpc SetProviderPermission(SetProviderPermissionRequest) returns (SetProviderPermissionResponse) {
+    option (google.api.http) = {
+      put: "/v1/conversation-permissions/{provider}"
+      body: "*"
+    };
+  }
+
+  // ReportExecutionEvents handles sequential WebSocket uplink frames sent by sandboxes (§6.1-§6.2).
+  rpc ReportExecutionEvents(ReportExecutionEventsRequest) returns (ReportExecutionEventsResponse) {
+    option (batonai.http.v1.ws_uplink) = {path: "/v1/conversations/report"};
+  }
+}
+
+message Conversation {
+  string id = 1;
+  string workspace_id = 2;
+  string sandbox_id = 3;
+  string provider = 4;
+  string cwd = 5;
+  string model = 6;
+  string reasoning_effort = 7;
+  string speed = 8;
+  string permission_mode = 9;
+  string active_native_session_id = 10;
+  int64 last_seq = 11;
+  string title = 12;
+  string title_state = 13;
+  bool pinned = 14;
+  bool archived = 15;
+  string running_turn_id = 16;
+  bool queue_paused = 17;
+  int64 queue_error_code = 18;
+  string queue_error_msg = 19;
+  int32 queued_count = 20;
+  google.protobuf.Timestamp created_at = 21;
+  google.protobuf.Timestamp last_turn_sent_at = 22;
+}
+
+message Turn {
+  string id = 1;
+  string conversation_id = 2;
+  int64 seq = 3;
+  string native_session_id = 4;
+  string instance_id = 5;
+  string status = 6;
+  int64 error_code = 7;
+  string error_msg = 8;
+  int64 input_tokens = 9;
+  int64 cached_input_tokens = 10;
+  int64 output_tokens = 11;
+  int64 reasoning_tokens = 12;
+  double cost_usd = 13;
+  google.protobuf.Timestamp started_at = 14;
+  google.protobuf.Timestamp ended_at = 15;
+}
+
+message TurnItem {
+  string conversation_id = 1;
+  string item_id = 2;
+  string turn_id = 3;
+  int64 seq = 4;
+  string kind = 5;
+  string status = 6;
+  string payload_json = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message ConversationEvent {
+  string conversation_id = 1;
+  int64 seq = 2;
+  string turn_id = 3;
+  string item_id = 4;
+  string type = 5;
+  string payload_json = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message CreateConversationRequest {
+  string sandbox_id = 1;
+  string provider = 2;
+  string cwd = 3;
+  string model = 4;
+  string reasoning_effort = 5;
+  string speed = 6;
+  string permission_mode = 7;
+  string title = 8;
+}
+
+message CreateConversationResponse {
+  Conversation conversation = 1;
+}
+
+message ListConversationsRequest {
+  bool include_archived = 1;
+  int32 limit = 2;
+}
+
+message ListConversationsResponse {
+  repeated Conversation conversations = 1;
+}
+
+message GetConversationRequest {
+  string conversation_id = 1;
+}
+
+message GetConversationResponse {
+  Conversation conversation = 1;
+}
+
+message UpdateConversationRequest {
+  string conversation_id = 1;
+  optional string title = 2;
+  optional bool pinned = 3;
+  optional bool archived = 4;
+  optional string provider = 5;
+  optional string model = 6;
+  optional string reasoning_effort = 7;
+  optional string speed = 8;
+  optional string permission_mode = 9;
+  optional int64 read_completion_seq = 10;
+}
+
+message UpdateConversationResponse {
+  Conversation conversation = 1;
+}
+
+message DeleteConversationRequest {
+  string conversation_id = 1;
+}
+
+message DeleteConversationResponse {}
+
+message SubmitInputRequest {
+  string conversation_id = 1;
+  string text = 2;
+  bool compact = 3;
+  string model = 4;
+  string reasoning_effort = 5;
+  string speed = 6;
+}
+
+message SubmitInputResponse {
+  string submission_id = 1;
+  string turn_id = 2;
+  bool queued = 3;
+}
+
+message SteerRequest {
+  string conversation_id = 1;
+  string text = 2;
+}
+
+message SteerResponse {
+  string message_id = 1;
+}
+
+message InterruptRequest {
+  string conversation_id = 1;
+}
+
+message InterruptResponse {}
+
+message AnswerValues {
+  repeated string values = 1;
+}
+
+message RespondInteractionRequest {
+  string conversation_id = 1;
+  string interaction_id = 2;
+  string status = 3;
+  string scope = 4;
+  map<string, AnswerValues> answers = 5;
+  string msg = 6;
+}
+
+message RespondInteractionResponse {}
+
+message ListTurnsRequest {
+  string conversation_id = 1;
+}
+
+message ListTurnsResponse {
+  repeated Turn turns = 1;
+}
+
+message ListItemsRequest {
+  string conversation_id = 1;
+  string turn_id = 2;
+}
+
+message ListItemsResponse {
+  repeated TurnItem items = 1;
+}
+
+message GetItemRequest {
+  string conversation_id = 1;
+  string item_id = 2;
+}
+
+message GetItemResponse {
+  TurnItem item = 1;
+}
+
+message ListEventsRequest {
+  string conversation_id = 1;
+  int64 after_seq = 2;
+  int32 limit = 3;
+}
+
+message ListEventsResponse {
+  repeated ConversationEvent events = 1;
+}
+
+message ResumeQueueRequest {
+  string conversation_id = 1;
+}
+
+message ResumeQueueResponse {
+  string turn_id = 1;
+}
+
+message ClearQueueRequest {
+  string conversation_id = 1;
+}
+
+message ClearQueueResponse {}
+
+message StopBackgroundTasksRequest {
+  string conversation_id = 1;
+  repeated string task_refs = 2;
+}
+
+message StopBackgroundTasksResponse {}
+
+message SetProviderPermissionRequest {
+  string provider = 1;
+  string permission_mode = 2;
+}
+
+message SetProviderPermissionResponse {}
+
+// WebSocket uplink frames wire-compatible with batonai.executor.v1.ReportFrame/ReportReply (§6.2).
+message ReportExecutionEventsRequest {
+  oneof body {
+    Hello hello = 1;
+    Events events = 2;
+  }
+}
+
+message Hello {
+  string instance_id = 1;
+  repeated SessionFloor sessions = 2;
+  google.protobuf.Timestamp started_at = 3;
+}
+
+message SessionFloor {
+  string conversation_id = 1;
+  int64 first_held_seq = 2;
+}
+
+message Events {
+  string instance_id = 1;
+  repeated SessionEvents sessions = 2;
+}
+
+message SessionEvents {
+  string conversation_id = 1;
+  int64 first_seq = 2;
+  repeated ExecutionEvent events = 3;
+}
+
+message ExecutionEvent {
+  string native_session_id = 1;
+  string turn_id = 2;
+  string type = 3;
+  string payload_json = 4;
+}
+
+message ReportExecutionEventsResponse {
+  oneof body {
+    Resume resume = 1;
+    Ack ack = 2;
+  }
+}
+
+message SessionCursor {
+  string conversation_id = 1;
+  int64 acked_seq = 2;
+  bool rejected = 3;
+}
+
+message Resume {
+  repeated SessionCursor sessions = 1;
+}
+
+message Ack {
+  repeated SessionCursor sessions = 1;
+}

@@ -51,6 +51,7 @@ type Options struct {
 	ReadyTimeout    time.Duration
 	ExitTimeout     time.Duration
 	MaxRestarts     int
+	AlwaysRestart   bool
 	HealthyWindow   time.Duration
 	RestartBackoff  func(attempt int) time.Duration
 	Callbacks       daemonprocess.Callbacks
@@ -212,6 +213,13 @@ func IsRestartable(reason string) bool {
 	}
 }
 
+func (m *Manager) shouldRestart(reason string, consecutiveFailures int) bool {
+	if m.opts.AlwaysRestart {
+		return true
+	}
+	return IsRestartable(reason) && consecutiveFailures < m.opts.MaxRestarts
+}
+
 func (m *Manager) superviseLoop(ctx context.Context, current *runningChild) {
 	consecutiveFailures := 0
 	for {
@@ -227,7 +235,7 @@ func (m *Manager) superviseLoop(ctx context.Context, current *runningChild) {
 				consecutiveFailures = 0
 			}
 			reason := exitFailureReason(&exit)
-			willRestart := IsRestartable(reason) && consecutiveFailures < m.opts.MaxRestarts
+			willRestart := m.shouldRestart(reason, consecutiveFailures)
 			m.logger.Error("daemon exited unexpectedly",
 				"code", exit.code, "reason", reason, "uptime", uptime, "will_restart", willRestart)
 
@@ -531,10 +539,16 @@ func buildInstance(ready *handshake.Ready, token, origin, expectedVersion string
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
+	var startedAt time.Time
+	if ready.StartedAt > 0 {
+		startedAt = time.UnixMilli(ready.StartedAt).UTC()
+	}
 	return &daemonprocess.Instance{
 		Port:       ready.Port,
 		PID:        ready.PID,
 		Version:    ready.Version,
+		InstanceID: ready.InstanceID,
+		StartedAt:  startedAt,
 		BaseURL:    "https://" + host,
 		WSURL:      "wss://" + host + "/stream",
 		Token:      token,

@@ -29,33 +29,60 @@ func generateGateway(plugin *protogen.Plugin, file *protogen.File, services []se
 	g.P()
 	for _, svc := range services {
 		client := file.GoImportPath + "/" + protogen.GoImportPath(strings.ToLower(svc.service.GoName))
-		name := svc.service.GoName + "Endpoints"
-		g.P("// ", name, " returns the public endpoints of ", svc.service.Desc.FullName(), ", each forwarded to client.")
-		g.P("func ", name, "(client ", g.QualifiedGoIdent(client.Ident("Client")), ") []", g.QualifiedGoIdent(hertzsuitePackage.Ident("Endpoint")), " {")
-		g.P("return []", g.QualifiedGoIdent(hertzsuitePackage.Ident("Endpoint")), "{")
-		for _, ep := range svc.endpoints {
-			input := g.QualifiedGoIdent(ep.method.Input.GoIdent)
-			g.P("{")
-			g.P("Method: ", strconv.Quote(ep.verb), ",")
-			g.P("Path: ", strconv.Quote(ep.route), ",")
-			if len(ep.params) > 0 {
-				quoted := make([]string, len(ep.params))
-				for i, p := range ep.params {
-					quoted[i] = strconv.Quote(p)
-				}
-				g.P("Params: []string{", strings.Join(quoted, ", "), "},")
-			}
-			if ep.body {
-				g.P("Body: true,")
-			}
-			g.P("New: func() ", g.QualifiedGoIdent(protoPackage.Ident("Message")), " { return new(", input, ") },")
-			g.P("Call: func(ctx ", g.QualifiedGoIdent(contextPackage.Ident("Context")), ", req ", g.QualifiedGoIdent(protoPackage.Ident("Message")), ") (", g.QualifiedGoIdent(protoPackage.Ident("Message")), ", error) {")
-			g.P("return client.", ep.method.GoName, "(ctx, req.(*", input, "))")
-			g.P("},")
-			g.P("},")
+		emitServiceEndpoints(g, client, svc)
+		if len(svc.uplinks) > 0 {
+			emitServiceUplinks(g, client, svc)
 		}
-		g.P("}")
-		g.P("}")
-		g.P()
 	}
+}
+
+func emitServiceEndpoints(g *protogen.GeneratedFile, client protogen.GoImportPath, svc service) {
+	name := svc.service.GoName + "Endpoints"
+	g.P("// ", name, " returns the public endpoints of ", svc.service.Desc.FullName(), ", each forwarded to client.")
+	g.P("func ", name, "(client ", g.QualifiedGoIdent(client.Ident("Client")), ") []", g.QualifiedGoIdent(hertzsuitePackage.Ident("Endpoint")), " {")
+	g.P("return []", g.QualifiedGoIdent(hertzsuitePackage.Ident("Endpoint")), "{")
+	for _, ep := range svc.endpoints {
+		input := g.QualifiedGoIdent(ep.method.Input.GoIdent)
+		g.P("{")
+		g.P("Method: ", strconv.Quote(ep.verb), ",")
+		g.P("Path: ", strconv.Quote(ep.route), ",")
+		if len(ep.params) > 0 {
+			quoted := make([]string, len(ep.params))
+			for i, p := range ep.params {
+				quoted[i] = strconv.Quote(p)
+			}
+			g.P("Params: []string{", strings.Join(quoted, ", "), "},")
+		}
+		if ep.body {
+			g.P("Body: true,")
+		}
+		g.P("New: func() ", g.QualifiedGoIdent(protoPackage.Ident("Message")), " { return new(", input, ") },")
+		g.P("Call: func(ctx ", g.QualifiedGoIdent(contextPackage.Ident("Context")), ", req ", g.QualifiedGoIdent(protoPackage.Ident("Message")), ") (", g.QualifiedGoIdent(protoPackage.Ident("Message")), ", error) {")
+		g.P("return client.", ep.method.GoName, "(ctx, req.(*", input, "))")
+		g.P("},")
+		g.P("},")
+	}
+	g.P("}")
+	g.P("}")
+	g.P()
+}
+
+func emitServiceUplinks(g *protogen.GeneratedFile, client protogen.GoImportPath, svc service) {
+	uplinkName := svc.service.GoName + "UplinkEndpoints"
+	g.P("// ", uplinkName, " returns the WebSocket uplink endpoints of ", svc.service.Desc.FullName(), ", each forwarded frame-by-frame to client.")
+	g.P("func ", uplinkName, "(client ", g.QualifiedGoIdent(client.Ident("Client")), ") []", g.QualifiedGoIdent(hertzsuitePackage.Ident("UplinkEndpoint")), " {")
+	g.P("return []", g.QualifiedGoIdent(hertzsuitePackage.Ident("UplinkEndpoint")), "{")
+	for _, ep := range svc.uplinks {
+		input := g.QualifiedGoIdent(ep.method.Input.GoIdent)
+		g.P("{")
+		g.P("Path: ", strconv.Quote(ep.route), ",")
+		g.P("New: func() ", g.QualifiedGoIdent(protoPackage.Ident("Message")), " { return new(", input, ") },")
+		g.P("Call: func(ctx ", g.QualifiedGoIdent(contextPackage.Ident("Context")), ", req ", g.QualifiedGoIdent(protoPackage.Ident("Message")), ") (", g.QualifiedGoIdent(protoPackage.Ident("Message")), ", error) {")
+		g.P("return client.", ep.method.GoName, "(ctx, req.(*", input, "))")
+		g.P("},")
+		g.P("},")
+	}
+	g.P("}")
+	g.P("}")
+	g.P()
 }

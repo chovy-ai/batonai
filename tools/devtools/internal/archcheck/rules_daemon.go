@@ -702,7 +702,7 @@ func checkDaemonConcurrency(f *sourceFile, owner daemonLoc) []Violation {
 }
 
 func isGatewayTransportInfra(name string) bool {
-	return name == "native" || name == "stream" || name == "ticket"
+	return name == "native" || name == "stream" || name == "ticket" || name == "executor" || name == "providerauth"
 }
 
 func isDTOImport(p string) bool {
