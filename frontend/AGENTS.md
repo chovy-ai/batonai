@@ -5,6 +5,7 @@ All TypeScript / Electron / React code lives under `frontend/`:
 - `frontend/apps/desktop/`: Electron main, preload, and renderer composition shell (`services.ts`, startup, sole `@batonai/ui/styles.css` import).
 - `frontend/packages/`: shared TS layers (`bedrock`, `proto`, `tsconfig`, `infra`, `data-service`, `session-base`, `ui`, `features/*`). `frontend/packages/proto/src/` is generated read-only (`pnpm gen:proto`).
 - `frontend/samples/`: JSON protocol response fixtures for data-service mapper tests.
+- `frontend/patches/`: approved pnpm dependency patches and `manifest.yaml` (declared in root `pnpm-workspace.yaml`).
 
 ## Services, Layers & Data Flow
 
@@ -27,7 +28,7 @@ All TypeScript / Electron / React code lives under `frontend/`:
 - **React components** ([§7.12](../docs/architecture.md#712-react-组件2026-11-18-确认)): components hold UI interaction state only; business state/logic live in services/managers. Wrap business components in `observer` and call `useService` where data is used (no prop-drilling services/models/business data, no React contexts). Wrap `ui` components in `memo` taking props and UI contexts. `useEffect` performs UI operations only, never business logic. Use `usePersistCallback` for callbacks to custom components and `useMemo` for objects/arrays. One exported component per file, max 200 lines.
 - **UI design & implementation**: before changing pages, layout, copy, feedback, shared components, or Storybook, read [docs/design.md](../docs/design.md) (check [shared compositions](../docs/design.md#共享组合) first). Use `@batonai/ui/components` and `@batonai/ui/icons`, Tailwind classes, and semantic tokens (`border-border` / `border-input` in `frontend/packages/ui/src/tokens.css`; shared focus ring `outline-ring/50`, inputs `ring-[3px]` in `frontend/packages/ui/src/styles.css`). Write no CSS files in features/apps; import `@batonai/ui/styles.css` once in the app renderer entry only. Keep low-level UI deps in `frontend/packages/ui`.
 - **Component tests**: only `frontend/packages/ui` components get unit tests (`<Component>.test.tsx`). Business and app renderer components get none; cover logic in service/model tests and headless startup tests.
-- **Dependency patches**: never add or expand `patches/*.patch`, `patchedDependencies`, or `overrides` without explicit user consent and documented reason. Approved patches go in root `pnpm-workspace.yaml` `patchedDependencies` (never `package.json`) and `patches/manifest.yaml` (`DEP-PATCH-01`).
+- **Dependency patches**: never add or expand `frontend/patches/*.patch`, `patchedDependencies`, or `overrides` without explicit user consent and documented reason. Approved patches go in root `pnpm-workspace.yaml` `patchedDependencies` (never `package.json`) and `frontend/patches/manifest.yaml` (`DEP-PATCH-01`).
 
 ## Verification
 

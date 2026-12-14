@@ -4,8 +4,8 @@ import { parse as parseYaml } from 'yaml';
 
 const RULE = 'DEP-PATCH-01';
 const WORKSPACE_FILE = 'pnpm-workspace.yaml';
-const PATCHES_DIR = 'patches';
-const MANIFEST_FILE = 'patches/manifest.yaml';
+const PATCHES_DIR = 'frontend/patches';
+const MANIFEST_FILE = 'frontend/patches/manifest.yaml';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const REQUIRED_FIELDS = ['package', 'patch', 'approved_by', 'approved_at', 'reason', 'remove_when'];
 
@@ -231,8 +231,9 @@ function readManifest(root, required, reject) {
 
 /**
  * Enforces DEP-PATCH-01: dependency patches may only be declared in pnpm-workspace.yaml,
- * and patches/*.patch, pnpm-workspace.yaml patchedDependencies, and patches/manifest.yaml
- * must stay in strict 1:1 correspondence with approval metadata and removal criteria.
+ * and frontend/patches/*.patch, pnpm-workspace.yaml patchedDependencies, and
+ * frontend/patches/manifest.yaml must stay in strict 1:1 correspondence with approval
+ * metadata and removal criteria.
  */
 export function checkDependencyPatches(reject, root = '.') {
   for (const pkgFile of listPackageJsonFiles(root)) {
