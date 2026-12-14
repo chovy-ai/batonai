@@ -22,6 +22,7 @@ import (
 	"github.com/cloudwego/kitex/server"
 	"github.com/cloudwego/kitex/transport"
 
+	"github.com/chovy-ai/batonai/server/internal/framework/principal"
 	"github.com/chovy-ai/batonai/server/internal/framework/trace"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -125,8 +126,9 @@ func toBizError(ctx context.Context, logger *slog.Logger, err error) kerrors.Biz
 
 // ClientConfig configures a client of one backend process.
 type ClientConfig struct {
-	Address string        // host:port of the destination's headless Service
-	Timeout time.Duration // per-call RPC timeout
+	Address     string        // host:port of the destination's headless Service
+	Timeout     time.Duration // per-call RPC timeout
+	ServiceName string        // optional caller identity for kind=service principals (S23)
 }
 
 // Client returns the options for calling a backend process through its generated client.
@@ -136,11 +138,30 @@ func Client(cfg ClientConfig) ([]client.Option, error) {
 	if err != nil {
 		return nil, err
 	}
+	caller := cfg.ServiceName
+	if caller == "" {
+		caller = "internal"
+	}
 	return []client.Option{
 		client.WithTransportProtocol(transport.GRPC),
 		client.WithMetaHandler(transmeta.ClientHTTP2Handler),
 		client.WithResolver(resolver),
 		client.WithLoadBalancer(loadbalance.NewWeightedRoundRobinBalancer()),
 		client.WithRPCTimeout(cfg.Timeout),
+		client.WithMiddleware(clientPrincipalMiddleware(caller)),
 	}, nil
+}
+
+func clientPrincipalMiddleware(serviceName string) endpoint.Middleware {
+	return func(next endpoint.Endpoint) endpoint.Endpoint {
+		return func(ctx context.Context, req, resp any) error {
+			if _, ok := principal.FromContext(ctx); !ok {
+				ctx = principal.WithPrincipal(ctx, &principal.Principal{
+					Kind:    principal.KindService,
+					Subject: serviceName,
+				})
+			}
+			return next(ctx, req, resp)
+		}
+	}
 }

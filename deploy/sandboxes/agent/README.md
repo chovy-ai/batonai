@@ -1,10 +1,10 @@
 # BatonAI Agent Sandbox (`deploy/sandboxes/agent/`)
 
-Container image, build script, and live verification runbook for deploying BatonAI's `agent` sandbox (`sandboxes/cmd/agent` + `daemon/cmd/daemon`) on **Agent37 Cloud** ([docs/architecture.md §9.11](../../../docs/architecture.md#911-沙箱-sandboxes2026-12-13-确认方案阶段-14-已实施)).
+Container image, build script, and live verification runbook for deploying BatonAI's `agent` sandbox (`sandboxes/cmd/agent` + stateless `daemon/cmd/executor`) on **Agent37 Cloud** ([docs/architecture.md §9.11](../../../docs/architecture.md#911-沙箱-sandboxes2026-12-13-确认方案阶段-14-已实施), [docs/domains/cloud-agent-design.md](../../../docs/domains/cloud-agent-design.md)).
 
 ## Agent37 Design Constraints
 
-- **Persistent volume masking**: Agent37 bind-mounts an empty persistent volume at `/home/node` at runtime. Anything baked into `/home/node` during `docker build` is hidden. All binaries (`agent-sandbox`, `daemon`) and global npm CLIs (`@anthropic-ai/claude-code`, `@openai/codex`) are installed under `/usr/local`, while `BATONAI_SANDBOX_HOME` is set to `/home/node/batonai`.
+- **Persistent volume masking**: Agent37 bind-mounts an empty persistent volume at `/home/node` at runtime. Anything baked into `/home/node` during `docker build` is hidden. All binaries (`agent-sandbox`, `executor`) and global npm CLIs (`@anthropic-ai/claude-code`, `@openai/codex`) are installed under `/usr/local`, while `BATONAI_SANDBOX_HOME` is set to `/home/node/batonai`.
 - **Non-root user**: Runs as `node` (uid `1000`, matching `/home/node` ownership and Claude Code CLI non-root requirements) with passwordless `sudo`.
 - **Dual edge + sandbox auth**: Agent37's edge (`https://{instanceId}.agent37.app`) authenticates `X-Agent37-Key: <AGENT37_API_KEY>` and forwards `Authorization: Bearer <BATONAI_SANDBOX_CONTROL_KEY>` unchanged to `agent-sandbox`.
 - **PID 1 entrypoint**: No `systemd`; `ENTRYPOINT ["/usr/local/bin/agent-sandbox"]` binds `0.0.0.0:8080` and supports cold-start re-entry cleanly.

@@ -3,7 +3,7 @@
 # BatonAI agent sandbox image for Agent37 Cloud (docs/architecture.md §9.11).
 #
 # Built via deploy/sandboxes/agent/build-agent37.sh, which cross-compiles
-# linux/amd64 static binaries (agent-sandbox + daemon) with matching Version/Commit
+# linux/amd64 static binaries (agent-sandbox + stateless executor) with matching Version/Commit
 # and stages them alongside this Dockerfile before invoking:
 #   - `docker build` (local smoke test)
 #   - `npx agent37 templates build` (Agent37 cloud template)
@@ -53,16 +53,17 @@ RUN npm install -g --no-audit --no-fund \
 
 # Prebuilt static linux/amd64 Go binaries from build-agent37.sh staging context.
 COPY --chmod=0755 agent-sandbox /usr/local/bin/agent-sandbox
-COPY --chmod=0755 daemon /usr/local/bin/daemon
+COPY --chmod=0755 executor /usr/local/bin/executor
 
 USER node
 WORKDIR /home/node
 
 # Default sandbox runtime settings; per-instance BATONAI_SERVER_URL,
-# BATONAI_SANDBOX_TOKEN, and BATONAI_SANDBOX_CONTROL_KEY are injected at instance creation.
+# BATONAI_SANDBOX_TOKEN, BATONAI_SANDBOX_CONTROL_KEY, and BATONAI_REGISTRY_MODE
+# are injected at instance creation.
 ENV BATONAI_SANDBOX_LISTEN=0.0.0.0:8080 \
     BATONAI_SANDBOX_HOME=/home/node/batonai \
-    BATONAI_DAEMON_BIN=/usr/local/bin/daemon
+    BATONAI_EXECUTOR_BIN=/usr/local/bin/executor
 
 EXPOSE 8080
 

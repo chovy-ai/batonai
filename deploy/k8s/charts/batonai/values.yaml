@@ -52,6 +52,10 @@ hertzGateway:
   preStopSleepSeconds: 15
   terminationGracePeriodSeconds: 30
   logLevel: info
+  # Optional Kubernetes Secret name containing sensitive env vars for gateway (e.g. REDIS_URL, BATONAI_AUTH_SECRET).
+  existingSecret: ""
+  # Optional non-sensitive env vars for gateway.
+  env: {}
   resources:
     requests:
       cpu: 50m
@@ -120,3 +124,5 @@ migrate:
 # Restricts direct Kitex traffic to core:8888 so only hertz-gateway pods can reach it (server-design.md §9.1).
 networkPolicy:
   enabled: true
+  # When true, also restricts core egress to DNS (53), HTTPS (443 for COS & Agent37), PG (5432), and Redis (6379).
+  restrictCoreEgress: false

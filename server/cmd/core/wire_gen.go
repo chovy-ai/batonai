@@ -9,9 +9,7 @@ package main
 import (
 	"context"
 	info2 "github.com/chovy-ai/batonai/server/internal/core/handler/info"
-	resource2 "github.com/chovy-ai/batonai/server/internal/core/handler/resource"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/info"
-	"github.com/chovy-ai/batonai/server/internal/core/modules/resource"
 	"github.com/chovy-ai/batonai/shared/logging"
 )
 
@@ -23,30 +21,14 @@ func initApp(ctx context.Context, cfg *config) (*application, error) {
 	deps := infoDeps()
 	service := info.New(deps)
 	handler := info2.New(service)
-	mainResourceBundle, err := newOptionalResource(ctx, cfg, logger)
+	mainDomainBundle, err := newOptionalDomains(ctx, cfg, logger)
 	if err != nil {
 		return nil, err
 	}
-	server, err := newServer(cfg, logger, handler, mainResourceBundle)
+	server, err := newServer(cfg, logger, handler, mainDomainBundle)
 	if err != nil {
 		return nil, err
 	}
-	mainApplication := newApplication(server, logger, mainResourceBundle)
+	mainApplication := newApplication(server, logger, mainDomainBundle)
 	return mainApplication, nil
-}
-
-func initResource(ctx context.Context, cfg *config) (*resourceBundle, error) {
-	service, err := newStore(ctx, cfg)
-	if err != nil {
-		return nil, err
-	}
-	blobService, err := newBlob(cfg)
-	if err != nil {
-		return nil, err
-	}
-	deps := resourceDeps(service, blobService)
-	contractService := resource.New(deps)
-	handler := resource2.New(contractService)
-	mainResourceBundle := newResourceBundle(handler, service)
-	return mainResourceBundle, nil
 }

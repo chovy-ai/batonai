@@ -2,7 +2,7 @@
 #   nginx (:80, public) -> hertz-gateway (:8080, edge+internal) -> kitex core (:8888, internal+egress).
 # Only port 80 is published on the host; hertz-gateway and core stay isolated on private Docker networks.
 # core (and the one-shot migrate job) attach to the `egress` bridge only for outbound calls to
-# Tencent Cloud COS and PostgreSQL without publishing any host port.
+# Tencent Cloud COS, PostgreSQL, Redis, and Agent37 Cloud API/sandboxes without publishing any host port.
 
 services:
   postgres:
@@ -74,6 +74,12 @@ services:
       COS_PRIVATE_BUCKET: ${COS_PRIVATE_BUCKET:-}
       COS_PUBLIC_BUCKET: ${COS_PUBLIC_BUCKET:-}
       COS_PUBLIC_BASE_URL: ${COS_PUBLIC_BASE_URL:-}
+      BATONAI_PUBLIC_BASE_URL: ${BATONAI_PUBLIC_BASE_URL:-}
+      BATONAI_AUTH_SECRET: ${BATONAI_AUTH_SECRET:-}
+      BATONAI_CONTROL_KEY_MASTER_KEY: ${BATONAI_CONTROL_KEY_MASTER_KEY:-}
+      AGENT37_API_KEY: ${AGENT37_API_KEY:-}
+      AGENT37_TEMPLATE_NAME: ${AGENT37_TEMPLATE_NAME:-}
+      AGENT37_BASE_URL: ${AGENT37_BASE_URL:-}
     read_only: true
     security_opt:
       - no-new-privileges:true
@@ -99,6 +105,7 @@ services:
       - --log-level=${LOG_LEVEL:-info}
     environment:
       REDIS_URL: ${REDIS_URL:-}
+      BATONAI_AUTH_SECRET: ${BATONAI_AUTH_SECRET:-}
     read_only: true
     security_opt:
       - no-new-privileges:true

@@ -23,6 +23,8 @@ type Ready struct {
 	PID        int    `json:"pid"`
 	CertSHA256 string `json:"cert_sha256"`
 	CertPEM    string `json:"cert_pem"`
+	InstanceID string `json:"instance_id,omitempty"`
+	StartedAt  int64  `json:"started_at,omitempty"`
 }
 
 // Fatal reports a reason a daemon process exited unsuccessfully.

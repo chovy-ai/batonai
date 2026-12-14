@@ -36,7 +36,31 @@ func checkWorkspaceImport(f *sourceFile, imp use) []Violation {
 	if v, ok := checkTestMockImport(f, imp); ok {
 		violations = append(violations, v)
 	}
+	if v, ok := checkExecutorCmdImport(f, imp); ok {
+		violations = append(violations, v)
+	}
 	return violations
+}
+
+func checkExecutorCmdImport(f *sourceFile, imp use) (Violation, bool) {
+	if f.IsTest {
+		return Violation{}, false
+	}
+	if f.Dir != "daemon/cmd/executor" && !strings.HasPrefix(f.Dir, "daemon/cmd/executor/") {
+		return Violation{}, false
+	}
+	rel := strings.TrimPrefix(imp.Path, repoPrefix)
+	if strings.HasPrefix(rel, "daemon/internal/modules/") || rel == "daemon/internal/infra/store" || strings.HasPrefix(rel, "daemon/internal/infra/store/") {
+		return formatViolation(
+			"GO-EXECUTOR",
+			f.File,
+			imp.Line,
+			fmt.Sprintf("daemon/cmd/executor imports %s; the cloud executor must stay free of business modules and SQLite store.", imp.Path),
+			"Keep executor wired only to infra/agentrun, infra/providers, infra/process, infra/executor, infra/providerauth, and gateway.",
+			"cloud-agent-design §5.1",
+		), true
+	}
+	return Violation{}, false
 }
 
 func checkDevtoolsImport(f *sourceFile, imp use) (Violation, bool) {

@@ -32,10 +32,14 @@ Cloud backend Go module (`github.com/chovy-ai/batonai/server`). Read [docs/serve
 ## Module index
 
 <!-- module-index:start -->
-| Module               | Contract                                        | Implementation                                  | Responsibility                                                                    |
-| -------------------- | ----------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------- |
-| server/blob          | server/internal/infra/blob/blob.go              | server/internal/infra/blob/blobimpl/            | defines object storage operations across private and public buckets               |
-| server/core/info     | server/internal/core/modules/info/contract/     | server/internal/core/modules/info/internal/     | defines read-only facts about the running core process                            |
-| server/core/resource | server/internal/core/modules/resource/contract/ | server/internal/core/modules/resource/internal/ | manages foundational binary and media resources with direct and resumable uploads |
-| server/store         | server/internal/infra/store/store.go            | server/internal/infra/store/storeimpl/          | owns the PostgreSQL connection pool and single-module repository transactions     |
+| Module                   | Contract                                            | Implementation                                      | Responsibility                                                                                   |
+| ------------------------ | --------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| server/blob              | server/internal/infra/blob/blob.go                  | server/internal/infra/blob/blobimpl/                | defines object storage operations across private and public buckets                              |
+| server/core/conversation | server/internal/core/modules/conversation/contract/ | server/internal/core/modules/conversation/internal/ | defines cloud agent conversations, turns, items, queues, execution event ingestion, and recovery |
+| server/core/info         | server/internal/core/modules/info/contract/         | server/internal/core/modules/info/internal/         | defines read-only facts about the running core process                                           |
+| server/core/resource     | server/internal/core/modules/resource/contract/     | server/internal/core/modules/resource/internal/     | manages foundational binary and media resources with direct and resumable uploads                |
+| server/core/sandbox      | server/internal/core/modules/sandbox/contract/      | server/internal/core/modules/sandbox/internal/      | defines cloud sandbox lifecycle, vendor orchestration, and executor RPC proxying                 |
+| server/outbox            | server/internal/infra/outbox/outbox.go              | server/internal/infra/outbox/outboximpl/            | provides PostgreSQL-backed transactional event publishing and background delivery                |
+| server/redis             | server/internal/infra/redis/redis.go                | server/internal/infra/redis/redisimpl/              | provides pooled Redis commands, Lua script execution, and pub/sub channels                       |
+| server/store             | server/internal/infra/store/store.go                | server/internal/infra/store/storeimpl/              | owns the PostgreSQL connection pool and single-module repository transactions                    |
 <!-- module-index:end -->

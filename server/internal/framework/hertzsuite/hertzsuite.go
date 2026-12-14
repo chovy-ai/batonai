@@ -11,15 +11,23 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/chovy-ai/batonai/server/internal/framework/principal"
 	"github.com/chovy-ai/batonai/server/internal/framework/trace"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
+
+// AuthConfig enables gateway bearer/query token authentication into Principal.
+type AuthConfig struct {
+	Verifier    func(token string) (principal.Principal, error)
+	PublicPaths []string // exact paths exempt from authentication, e.g. "/v1/info"
+}
 
 // Config configures the gateway's HTTP server.
 type Config struct {
@@ -27,6 +35,7 @@ type Config struct {
 	MaxBodyBytes   int           // request body limit; larger requests get HTTP 413
 	RequestTimeout time.Duration // deadline for each forwarded call
 	ExitWait       time.Duration // how long Shutdown waits for in-flight requests
+	Auth           *AuthConfig   // optional authentication middleware
 	Logger         *slog.Logger
 }
 
@@ -42,9 +51,10 @@ type Endpoint struct {
 
 // Server is the gateway's HTTP server. Mount endpoints before Serve; Serve is called once.
 type Server struct {
-	hertz  *server.Hertz
-	cfg    Config
-	logger *slog.Logger
+	hertz       *server.Hertz
+	cfg         Config
+	publicPaths map[string]struct{}
+	logger      *slog.Logger
 }
 
 // New builds the server without opening the listener.
@@ -56,8 +66,14 @@ func New(cfg Config) *Server {
 		server.WithHandleMethodNotAllowed(true),
 		server.WithDisablePrintRoute(true),
 	)
-	s := &Server{hertz: h, cfg: cfg, logger: cfg.Logger}
-	h.Use(withTrace, s.recoverPanic, s.accessLog)
+	pub := make(map[string]struct{})
+	if cfg.Auth != nil {
+		for _, p := range cfg.Auth.PublicPaths {
+			pub[p] = struct{}{}
+		}
+	}
+	s := &Server{hertz: h, cfg: cfg, publicPaths: pub, logger: cfg.Logger}
+	h.Use(withTrace, s.recoverPanic, s.accessLog, s.authenticate)
 	notFound := func(ctx context.Context, c *app.RequestContext) { s.reply(ctx, c, nil, errs.ErrMethodNotFound) }
 	h.NoRoute(notFound)
 	h.NoMethod(notFound)
@@ -87,6 +103,38 @@ func (s *Server) Serve(ctx context.Context) error {
 		return fmt.Errorf("shut down http: %w", err)
 	}
 	return nil
+}
+
+func (s *Server) authenticate(ctx context.Context, c *app.RequestContext) {
+	if s.cfg.Auth == nil || s.cfg.Auth.Verifier == nil {
+		c.Next(ctx)
+		return
+	}
+	if _, exempt := s.publicPaths[string(c.Path())]; exempt {
+		c.Next(ctx)
+		return
+	}
+	token := extractBearerToken(c)
+	if token == "" {
+		s.reply(ctx, c, nil, errs.ErrUnauthenticated)
+		c.Abort()
+		return
+	}
+	p, err := s.cfg.Auth.Verifier(token)
+	if err != nil {
+		s.reply(ctx, c, nil, errs.ErrUnauthenticated)
+		c.Abort()
+		return
+	}
+	c.Next(principal.WithPrincipal(ctx, &p))
+}
+
+func extractBearerToken(c *app.RequestContext) string {
+	authHeader := strings.TrimSpace(string(c.GetHeader("Authorization")))
+	if strings.HasPrefix(strings.ToLower(authHeader), "bearer ") {
+		return strings.TrimSpace(authHeader[7:])
+	}
+	return strings.TrimSpace(c.Query("token"))
 }
 
 func (s *Server) serve(e *Endpoint) app.HandlerFunc {

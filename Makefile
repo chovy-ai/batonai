@@ -3,8 +3,8 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 LDFLAGS := -X $(GO_PREFIX)/shared/buildinfo.Version=$(VERSION) -X $(GO_PREFIX)/shared/buildinfo.Commit=$(COMMIT)
 LINT_VERSION := v2.15.0
-.PHONY: build build-daemon build-daemon-release build-sandboxes build-server test lint fmt wire wire-check mock tidy gen gen-check gen-index index-check goarch-check arch-check check check-server check-daemon check-sandboxes lint-tool
-build: build-daemon build-sandboxes build-server
+.PHONY: build build-daemon build-daemon-release build-executor build-sandboxes build-server test lint fmt wire wire-check mock tidy gen gen-check gen-index index-check goarch-check arch-check check check-server check-daemon check-sandboxes lint-tool
+build: build-daemon build-executor build-sandboxes build-server
 # One binary per backend process: bin/gateway, bin/core (docs/server-design.md §13.4).
 build-server:
 	go build -C server -ldflags '$(LDFLAGS)' -o ../bin/ ./cmd/...
@@ -14,6 +14,8 @@ build-daemon:
 	go build -C daemon -tags dev -ldflags '$(LDFLAGS) -X $(GO_PREFIX)/shared/buildinfo.Channel=dev' -o ../bin/daemon ./cmd/daemon
 build-daemon-release:
 	go build -C daemon -ldflags '$(LDFLAGS) -X $(GO_PREFIX)/shared/buildinfo.Channel=release' -o ../bin/daemon-release ./cmd/daemon
+build-executor:
+	go build -C daemon -ldflags '$(LDFLAGS) -X $(GO_PREFIX)/shared/buildinfo.Channel=release' -o ../bin/executor ./cmd/executor
 test:
 	go test -race ./shared/... ./daemon/... ./server/... ./sandboxes/... ./tools/devtools/...
 	go test -race -tags dev -run 'TestDevBuild' ./daemon/cmd/daemon

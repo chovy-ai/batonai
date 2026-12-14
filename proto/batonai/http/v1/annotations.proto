@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package batonai.http.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/http/v1;httpv1";
+
+// WebSocketUplinkRule binds a unary Kitex RPC method to a gateway WebSocket endpoint.
+// The gateway upgrades the connection at `path`, reads binary protobuf request frames one by one,
+// invokes the Kitex method sequentially (waiting for each reply before reading the next frame),
+// and writes the binary protobuf response frame back to the client (docs/server-design.md S20).
+message WebSocketUplinkRule {
+  string path = 1;
+}
+
+extend google.protobuf.MethodOptions {
+  WebSocketUplinkRule ws_uplink = 50001;
+}

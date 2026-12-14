@@ -11,6 +11,8 @@ import (
 	"google.golang.org/protobuf/compiler/protogen"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
+
+	httpv1 "github.com/chovy-ai/batonai/shared/gen/batonai/http/v1"
 )
 
 var (
@@ -27,9 +29,16 @@ type endpoint struct {
 	body   bool     // body: "*" — the JSON body fills the request; otherwise the query string does
 }
 
+// uplinkEndpoint is one validated batonai.http.v1.ws_uplink binding of a unary method.
+type uplinkEndpoint struct {
+	method *protogen.Method
+	route  string
+}
+
 type service struct {
 	service   *protogen.Service
 	endpoints []endpoint
+	uplinks   []uplinkEndpoint
 }
 
 // collectServices validates the public/internal split of one file and returns its public services.
@@ -60,29 +69,74 @@ func collectServices(file *protogen.File) ([]service, error) {
 func collectService(file string, svc *protogen.Service, internal bool, seen map[string]string) (service, error) {
 	current := service{service: svc}
 	for _, method := range svc.Methods {
-		rule, ok := proto.GetExtension(method.Desc.Options(), annotations.E_Http).(*annotations.HttpRule)
-		if !ok {
-			rule = nil
+		if err := collectMethod(&current, file, svc, method, internal, seen); err != nil {
+			return service{}, err
 		}
-		where := fmt.Sprintf("%s: %s.%s", file, svc.Desc.Name(), method.Desc.Name())
-		if internal {
-			if rule != nil {
-				return service{}, fmt.Errorf("%s: internal methods must not declare google.api.http", where)
-			}
-			continue
-		}
-		ep, err := parseEndpoint(method, rule)
-		if err != nil {
-			return service{}, fmt.Errorf("%s: %w", where, err)
-		}
-		key := ep.verb + " " + ep.route
-		if other, dup := seen[key]; dup {
-			return service{}, fmt.Errorf("%s: %s is already bound by %s", where, key, other)
-		}
-		seen[key] = string(method.Desc.Name())
-		current.endpoints = append(current.endpoints, ep)
 	}
 	return current, nil
+}
+
+func collectMethod(current *service, file string, svc *protogen.Service, method *protogen.Method, internal bool, seen map[string]string) error {
+	rule, ok := proto.GetExtension(method.Desc.Options(), annotations.E_Http).(*annotations.HttpRule)
+	if !ok {
+		rule = nil
+	}
+	uplink, ok := proto.GetExtension(method.Desc.Options(), httpv1.E_WsUplink).(*httpv1.WebSocketUplinkRule)
+	if !ok {
+		uplink = nil
+	}
+	where := fmt.Sprintf("%s: %s.%s", file, svc.Desc.Name(), method.Desc.Name())
+	if internal {
+		if rule != nil || uplink != nil {
+			return fmt.Errorf("%s: internal methods must not declare google.api.http or batonai.http.v1.ws_uplink", where)
+		}
+		return nil
+	}
+	if rule != nil && uplink != nil {
+		return fmt.Errorf("%s: public methods cannot declare both google.api.http and batonai.http.v1.ws_uplink", where)
+	}
+	if uplink != nil {
+		ep, err := parseUplink(method, uplink)
+		if err != nil {
+			return fmt.Errorf("%s: %w", where, err)
+		}
+		if err := claimRoute(seen, "GET "+ep.route, where, string(method.Desc.Name())); err != nil {
+			return err
+		}
+		current.uplinks = append(current.uplinks, ep)
+		return nil
+	}
+	ep, err := parseEndpoint(method, rule)
+	if err != nil {
+		return fmt.Errorf("%s: %w", where, err)
+	}
+	if err := claimRoute(seen, ep.verb+" "+ep.route, where, string(method.Desc.Name())); err != nil {
+		return err
+	}
+	current.endpoints = append(current.endpoints, ep)
+	return nil
+}
+
+func claimRoute(seen map[string]string, key, where, methodName string) error {
+	if other, dup := seen[key]; dup {
+		return fmt.Errorf("%s: %s is already bound by %s", where, key, other)
+	}
+	seen[key] = methodName
+	return nil
+}
+
+func parseUplink(method *protogen.Method, rule *httpv1.WebSocketUplinkRule) (uplinkEndpoint, error) {
+	if method.Desc.IsStreamingClient() || method.Desc.IsStreamingServer() {
+		return uplinkEndpoint{}, errors.New("ws_uplink methods must be unary")
+	}
+	route, params, err := parseTemplate(method.Input, rule.GetPath())
+	if err != nil {
+		return uplinkEndpoint{}, err
+	}
+	if len(params) > 0 {
+		return uplinkEndpoint{}, fmt.Errorf("ws_uplink path %q must not contain path parameters", rule.GetPath())
+	}
+	return uplinkEndpoint{method: method, route: route}, nil
 }
 
 func parseEndpoint(method *protogen.Method, rule *annotations.HttpRule) (endpoint, error) {

@@ -1,0 +1,620 @@
+syntax = "proto3";
+
+package batonai.executor.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/executor/v1;executorv1";
+
+// ExecutorService exposes stateless coding-agent execution operations keyed by native_session_id
+// (docs/domains/cloud-agent-design.md §5.2). All mutating commands carry server-assigned IDs so
+// retries across cross-region links are idempotent (C13). Every unary response includes the
+// executor's instance_id and started_at so the server detects restarts monotonically (C19).
+service ExecutorService {
+  rpc Open(OpenRequest) returns (OpenResponse);
+  rpc Send(SendRequest) returns (SendResponse);
+  rpc Steer(SteerRequest) returns (SteerResponse);
+  rpc Respond(RespondRequest) returns (RespondResponse);
+  rpc SetPermissionMode(SetPermissionModeRequest) returns (SetPermissionModeResponse);
+  rpc Interrupt(InterruptRequest) returns (InterruptResponse);
+  rpc StopBackgroundTasks(StopBackgroundTasksRequest) returns (StopBackgroundTasksResponse);
+  rpc Close(CloseRequest) returns (CloseResponse);
+
+  // Read-only provider capabilities and metadata.
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+  rpc Probe(ProbeRequest) returns (ProbeResponse);
+  rpc ListRuntimeSkills(ListRuntimeSkillsRequest) returns (ListRuntimeSkillsResponse);
+  rpc ListRuntimeMCPServers(ListRuntimeMCPServersRequest) returns (ListRuntimeMCPServersResponse);
+  rpc ReadUsage(ReadUsageRequest) returns (ReadUsageResponse);
+  rpc GenerateTitle(GenerateTitleRequest) returns (GenerateTitleResponse);
+
+  // Local-only interfaces called exclusively by the sandbox runtime on 127.0.0.1 (§5.4).
+  // The sandbox proxy MUST NOT forward these externally.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+  rpc StreamEvents(StreamEventsRequest) returns (stream StreamEventsResponse);
+  rpc AckEvents(AckEventsRequest) returns (AckEventsResponse);
+}
+
+// ProviderAuthService manages in-sandbox coding-agent CLI authentication (Claude Code / Codex)
+// without persisting credentials or auth codes on the server (§5.5, architecture §9.11.9).
+service ProviderAuthService {
+  rpc GetAuthStatus(GetAuthStatusRequest) returns (GetAuthStatusResponse);
+  rpc StartLogin(StartLoginRequest) returns (StartLoginResponse);
+  rpc GetLoginSession(GetLoginSessionRequest) returns (GetLoginSessionResponse);
+  rpc SubmitAuthCode(SubmitAuthCodeRequest) returns (SubmitAuthCodeResponse);
+  rpc CancelLogin(CancelLoginRequest) returns (CancelLoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+}
+
+// ExecutorInstance identifies one lifetime of the executor process (C19).
+message ExecutorInstance {
+  string instance_id = 1;
+  google.protobuf.Timestamp started_at = 2;
+}
+
+message SkillFile {
+  string path = 1;
+  string content = 2;
+}
+
+message Skill {
+  string name = 1;
+  string description = 2;
+  string content = 3;
+  repeated SkillFile files = 4;
+}
+
+message MCPServer {
+  string name = 1;
+  string command = 2;
+  repeated string args = 3;
+  map<string, string> env = 4;
+  string url = 5;
+  string native_config_json = 6;
+}
+
+message LaunchConfig {
+  string instructions = 1;
+  map<string, string> env = 2;
+  repeated string args = 3;
+  repeated MCPServer mcp_servers = 4;
+  repeated string allowed_tools = 5;
+  repeated string disabled_runtime_skills = 6;
+  repeated Skill skills = 7;
+  repeated string writable_dirs = 8;
+  repeated string read_only_dirs = 9;
+  bool disable_native_memory = 10;
+  bool disable_network = 11;
+  bool isolate_mcp = 12;
+  bool disable_native_subagents = 13;
+}
+
+message OpenSpec {
+  string provider = 1;
+  string cwd = 2;
+  string home = 3;
+  string model = 4;
+  string reasoning_effort = 5;
+  string permission_mode = 6;
+  string native_ref = 7;
+  LaunchConfig launch = 8;
+}
+
+message AttachmentInput {
+  string url = 1;
+  string name = 2;
+  string mime_type = 3;
+}
+
+message TurnInput {
+  string text = 1;
+  LaunchConfig launch = 2;
+  bool compact = 3;
+  repeated AttachmentInput attachments = 4;
+  string model = 5;
+  string reasoning_effort = 6;
+  string speed = 7;
+}
+
+message OpenRequest {
+  string native_session_id = 1;
+  string conversation_id = 2;
+  OpenSpec spec = 3;
+}
+
+message OpenData {
+  ExecutorInstance instance = 1;
+  bool already_open = 2;
+}
+
+message OpenResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  OpenData data = 4;
+}
+
+message SendRequest {
+  string native_session_id = 1;
+  string turn_id = 2;
+  TurnInput input = 3;
+}
+
+message SendData {
+  ExecutorInstance instance = 1;
+  string status = 2;
+  bool deduplicated = 3;
+}
+
+message SendResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SendData data = 4;
+}
+
+message SteerRequest {
+  string native_session_id = 1;
+  string message_id = 2;
+  TurnInput input = 3;
+}
+
+message SteerData {
+  ExecutorInstance instance = 1;
+  bool deduplicated = 2;
+}
+
+message SteerResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SteerData data = 4;
+}
+
+message AnswerValues {
+  repeated string values = 1;
+}
+
+message InteractionResponsePayload {
+  string status = 1;
+  string scope = 2;
+  map<string, AnswerValues> answers = 3;
+  string msg = 4;
+}
+
+message RespondRequest {
+  string native_session_id = 1;
+  string interaction_id = 2;
+  InteractionResponsePayload response = 3;
+}
+
+message RespondData {
+  ExecutorInstance instance = 1;
+  bool deduplicated = 2;
+}
+
+message RespondResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RespondData data = 4;
+}
+
+message SetPermissionModeRequest {
+  string native_session_id = 1;
+  string permission_mode = 2;
+}
+
+message SetPermissionModeData {
+  ExecutorInstance instance = 1;
+}
+
+message SetPermissionModeResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SetPermissionModeData data = 4;
+}
+
+message InterruptRequest {
+  string native_session_id = 1;
+  string turn_id = 2;
+}
+
+message InterruptData {
+  ExecutorInstance instance = 1;
+  bool deduplicated = 2;
+}
+
+message InterruptResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  InterruptData data = 4;
+}
+
+message StopBackgroundTasksRequest {
+  string native_session_id = 1;
+  repeated string task_refs = 2;
+}
+
+message StopBackgroundTasksData {
+  ExecutorInstance instance = 1;
+}
+
+message StopBackgroundTasksResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  StopBackgroundTasksData data = 4;
+}
+
+message CloseRequest {
+  string native_session_id = 1;
+}
+
+message CloseData {
+  ExecutorInstance instance = 1;
+}
+
+message CloseResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CloseData data = 4;
+}
+
+message ReasoningEffortOption {
+  string value = 1;
+  string description = 2;
+}
+
+message SpeedOption {
+  string value = 1;
+  string description = 2;
+}
+
+message ModelInfo {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  bool is_default = 4;
+  repeated ReasoningEffortOption reasoning_efforts = 5;
+  string default_reasoning_effort = 6;
+  repeated SpeedOption speeds = 7;
+  string default_speed = 8;
+}
+
+message ListModelsRequest {
+  string provider = 1;
+}
+
+message ListModelsData {
+  ExecutorInstance instance = 1;
+  repeated ModelInfo models = 2;
+}
+
+message ListModelsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListModelsData data = 4;
+}
+
+message ProbeRequest {
+  string provider = 1;
+}
+
+message ProbeData {
+  ExecutorInstance instance = 1;
+  bool available = 2;
+  string path = 3;
+  string version = 4;
+  string reason = 5;
+}
+
+message ProbeResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ProbeData data = 4;
+}
+
+message RuntimeSkillInfo {
+  string name = 1;
+  string description = 2;
+  string path = 3;
+}
+
+message ListRuntimeSkillsRequest {
+  string provider = 1;
+}
+
+message ListRuntimeSkillsData {
+  ExecutorInstance instance = 1;
+  repeated RuntimeSkillInfo skills = 2;
+}
+
+message ListRuntimeSkillsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListRuntimeSkillsData data = 4;
+}
+
+message RuntimeMCPServerInfo {
+  MCPServer server = 1;
+  string path = 2;
+}
+
+message ListRuntimeMCPServersRequest {
+  string provider = 1;
+}
+
+message ListRuntimeMCPServersData {
+  ExecutorInstance instance = 1;
+  repeated RuntimeMCPServerInfo servers = 2;
+}
+
+message ListRuntimeMCPServersResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListRuntimeMCPServersData data = 4;
+}
+
+message ReadUsageRequest {
+  string provider = 1;
+  string native_ref = 2;
+  string cwd = 3;
+  bool force = 4;
+}
+
+message ReadUsageData {
+  ExecutorInstance instance = 1;
+  string usage_json = 2;
+}
+
+message ReadUsageResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReadUsageData data = 4;
+}
+
+message GenerateTitleRequest {
+  string provider = 1;
+  string model = 2;
+  string text = 3;
+}
+
+message GenerateTitleData {
+  ExecutorInstance instance = 1;
+  string title = 2;
+}
+
+message GenerateTitleResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GenerateTitleData data = 4;
+}
+
+// Local-only status for sandbox idle detection (§5.4, §9.11.8).
+message GetStatusRequest {}
+
+message GetStatusData {
+  ExecutorInstance instance = 1;
+  int32 running_turns = 2;
+  int32 active_background_tasks = 3;
+  int32 active_logins = 4;
+  int64 unacked_events = 5;
+  repeated SessionFloor held_sessions = 6;
+}
+
+message GetStatusResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetStatusData data = 4;
+}
+
+// Local-only streaming of numbered execution event batches from executor to sandbox runtime.
+message StreamEventsRequest {}
+
+message StreamEventsResponse {
+  string instance_id = 1;
+  repeated SessionEvents sessions = 2;
+}
+
+// Local-only forwarding of server Resume / Ack frames from sandbox runtime back to executor.
+message AckEventsRequest {
+  bool is_resume = 1;
+  repeated SessionCursor sessions = 2;
+}
+
+message AckEventsData {
+  ExecutorInstance instance = 1;
+}
+
+message AckEventsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  AckEventsData data = 4;
+}
+
+// Wire-compatible WebSocket uplink frames matching batonai.conversation.v1.ReportExecutionEvents*
+// (§6.2). Field numbers and wire types MUST stay aligned 1:1 with conversation_service.proto.
+message ReportFrame {
+  oneof body {
+    Hello hello = 1;
+    Events events = 2;
+  }
+}
+
+message Hello {
+  string instance_id = 1;
+  repeated SessionFloor sessions = 2;
+  google.protobuf.Timestamp started_at = 3;
+}
+
+message SessionFloor {
+  string conversation_id = 1;
+  int64 first_held_seq = 2;
+}
+
+message Events {
+  string instance_id = 1;
+  repeated SessionEvents sessions = 2;
+}
+
+message SessionEvents {
+  string conversation_id = 1;
+  int64 first_seq = 2;
+  repeated ExecutionEvent events = 3;
+}
+
+message ExecutionEvent {
+  string native_session_id = 1;
+  string turn_id = 2;
+  string type = 3;
+  string payload_json = 4;
+}
+
+message ReportReply {
+  oneof body {
+    Resume resume = 1;
+    Ack ack = 2;
+  }
+}
+
+message SessionCursor {
+  string conversation_id = 1;
+  int64 acked_seq = 2;
+  bool rejected = 3;
+}
+
+message Resume {
+  repeated SessionCursor sessions = 1;
+}
+
+message Ack {
+  repeated SessionCursor sessions = 1;
+}
+
+// ProviderAuthService messages (§5.5).
+message ProviderAccount {
+  string provider = 1;
+  bool logged_in = 2;
+  string account = 3;
+  string detail = 4;
+}
+
+message ProviderLoginSession {
+  string id = 1;
+  string provider = 2;
+  string status = 3;
+  string verification_url = 4;
+  string one_time_code = 5;
+  string account = 6;
+  string error_msg = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message GetAuthStatusRequest {
+  string provider = 1;
+}
+
+message GetAuthStatusData {
+  ExecutorInstance instance = 1;
+  repeated ProviderAccount accounts = 2;
+}
+
+message GetAuthStatusResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetAuthStatusData data = 4;
+}
+
+message StartLoginRequest {
+  string provider = 1;
+}
+
+message StartLoginData {
+  ExecutorInstance instance = 1;
+  ProviderLoginSession session = 2;
+}
+
+message StartLoginResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  StartLoginData data = 4;
+}
+
+message GetLoginSessionRequest {
+  string login_id = 1;
+}
+
+message GetLoginSessionData {
+  ExecutorInstance instance = 1;
+  ProviderLoginSession session = 2;
+}
+
+message GetLoginSessionResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetLoginSessionData data = 4;
+}
+
+message SubmitAuthCodeRequest {
+  string login_id = 1;
+  string code = 2;
+}
+
+message SubmitAuthCodeData {
+  ExecutorInstance instance = 1;
+  ProviderLoginSession session = 2;
+}
+
+message SubmitAuthCodeResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SubmitAuthCodeData data = 4;
+}
+
+message CancelLoginRequest {
+  string login_id = 1;
+}
+
+message CancelLoginData {
+  ExecutorInstance instance = 1;
+  ProviderLoginSession session = 2;
+}
+
+message CancelLoginResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CancelLoginData data = 4;
+}
+
+message LogoutRequest {
+  string provider = 1;
+}
+
+message LogoutData {
+  ExecutorInstance instance = 1;
+}
+
+message LogoutResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  LogoutData data = 4;
+}
