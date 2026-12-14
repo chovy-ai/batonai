@@ -8,7 +8,7 @@ import {
   type PullRequestReviewThreadCardLabels,
 } from '@batonai/ui/components';
 import { memo } from 'react';
-import type { PullRequestConversationItem } from '../pull-request/pull-request.interface';
+import type { PullRequestConversationItem } from '../pull-request/contract/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 import { translateReviewState } from './pull-request-view-labels';
 

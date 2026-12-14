@@ -20,7 +20,7 @@ import {
 } from '@batonai/ui/components';
 import { Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { IConversationService } from '../conversation/conversation.interface';
+import { IConversationService } from '../conversation/contract/conversation.interface';
 import { ConversationContextStrip } from './conversation-context-strip';
 import { ConversationDetailsView } from './conversation-details-view';
 import { ConversationDraftHero } from './conversation-draft-hero';

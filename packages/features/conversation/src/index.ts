@@ -1,1 +1,1 @@
-export * from './conversation/conversation.interface';
+export * from './conversation/contract/conversation.interface';

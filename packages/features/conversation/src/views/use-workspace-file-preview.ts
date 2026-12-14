@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { IConversationService } from '../conversation/conversation.interface';
+import type { IConversationService } from '../conversation/contract/conversation.interface';
 
 export type LoadedFilePreview =
   | { readonly kind: 'text'; readonly text: string; readonly truncated?: boolean }

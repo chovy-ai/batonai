@@ -1,6 +1,6 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
-import { SessionBaseService } from './session-base/impl/session-base-service';
-import { ISessionBaseService } from './session-base/session-base.interface';
+import { ISessionBaseService } from './session-base/contract/session-base.interface';
+import { SessionBaseService } from './session-base/internal/session-base-service';
 
 type RequiredServices = 'fileDataService';
 type ProvidedServices = (typeof sessionBaseServiceIds)[number]['name'];

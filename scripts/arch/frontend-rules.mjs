@@ -115,39 +115,56 @@ function checkManifest(file, kind, feature, graph, reject) {
     );
   }
   const index = join(dirname(file), 'src/index.ts');
-  const contract = `./${module}/${module}.interface`;
+  const contract = `./${module}/contract/${module}.interface`;
+  const contractBarrel = `./${module}/contract`;
   const barrel = `./${module}`;
   if (!existsSync(index)) {
     reject('TS-FEAT-02', file, 1, 'Expose the public service from src/index.ts.');
     return;
   }
-  checkFeatureBarrel(index, contract, barrel, reject);
+  checkFeatureBarrel(index, contract, contractBarrel, barrel, reject);
 }
 
-function checkFeatureBarrel(file, contract, barrel, reject) {
+function checkFeatureBarrel(file, contract, contractBarrel, barrel, reject) {
   const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
   const declarations = source
     .split(';')
     .map((part) => part.trim())
     .filter(Boolean);
+  const allowedTargets = new Set([
+    contract,
+    contractBarrel,
+    `${contractBarrel}/index`,
+    barrel,
+    `${barrel}/index`,
+  ]);
   if (
     !declarations.length ||
     declarations.some((declaration) => {
       const ref = moduleReferences(declaration)[0];
-      return (
-        !ref?.isExport ||
-        (ref.name !== contract && ref.name !== barrel && ref.name !== `${barrel}/index`)
-      );
+      return !ref?.isExport || !allowedTargets.has(ref.name);
     })
   ) {
     reject('TS-FEAT-02', file, 1, 'Re-export only the feature public service contract.');
   }
-  const module = join(dirname(file), barrel, 'index.ts');
-  if (existsSync(module)) {
-    const source = readFileSync(module, 'utf8');
-    const name = basename(contract);
-    if (moduleReferences(source).some((ref) => ref.name !== `./${name}`)) {
-      reject('TS-FEAT-02', module, 1, 'Re-export only the feature public service contract.');
+  const moduleIndex = join(dirname(file), barrel, 'index.ts');
+  const contractName = basename(contract);
+  if (existsSync(moduleIndex)) {
+    const moduleSource = readFileSync(moduleIndex, 'utf8');
+    const allowedModuleTargets = new Set([
+      `./contract/${contractName}`,
+      './contract',
+      './contract/index',
+    ]);
+    if (moduleReferences(moduleSource).some((ref) => !allowedModuleTargets.has(ref.name))) {
+      reject('TS-FEAT-02', moduleIndex, 1, 'Re-export only the feature public service contract.');
+    }
+  }
+  const contractIndex = join(dirname(file), contractBarrel, 'index.ts');
+  if (existsSync(contractIndex)) {
+    const contractSource = readFileSync(contractIndex, 'utf8');
+    if (moduleReferences(contractSource).some((ref) => ref.name !== `./${contractName}`)) {
+      reject('TS-FEAT-02', contractIndex, 1, 'Re-export only the feature public service contract.');
     }
   }
 }
@@ -202,7 +219,7 @@ function inspectReference(file, { name, line }, graph, reject) {
   }
   if (
     owner === 'data-service' &&
-    file.endsWith('.interface.ts') &&
+    (file.endsWith('.interface.ts') || file.includes('/contract/')) &&
     /^@batonai\/proto(?:\/|$)/.test(name)
   ) {
     reject('TS-LAYER-02', file, line, 'Keep protocol types in the data-service implementation.');
@@ -280,7 +297,9 @@ function checkViewReference(file, feature, target, name, line, reject) {
     `${root}index`,
     service,
     `${service}/index`,
-    `${service}/${module}.interface`,
+    `${service}/contract`,
+    `${service}/contract/index`,
+    `${service}/contract/${module}.interface`,
   ];
   const path = target?.replace(/\.ts$/, '');
   if (

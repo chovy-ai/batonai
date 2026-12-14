@@ -1,1 +1,1 @@
-export * from './session-base/session-base.interface';
+export * from './session-base/contract/session-base.interface';

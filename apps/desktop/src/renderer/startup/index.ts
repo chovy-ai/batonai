@@ -1,2 +1,2 @@
-export { AppStartup } from './impl/app-startup';
-export { appStartupJobs } from './impl/app-startup-jobs';
+export { AppStartup } from './internal/app-startup';
+export { appStartupJobs } from './internal/app-startup-jobs';

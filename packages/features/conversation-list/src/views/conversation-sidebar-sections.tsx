@@ -7,7 +7,7 @@ import {
   type ConversationSidebarRowLabels,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { IConversationListService } from '../conversation-list/conversation-list.interface';
+import { IConversationListService } from '../conversation-list/contract/conversation-list.interface';
 import { conversationListMessages } from './conversation-list-i18n';
 import { ConversationSidebarProjectGroups } from './conversation-sidebar-project-groups';
 import { ConversationSidebarRows } from './conversation-sidebar-rows';

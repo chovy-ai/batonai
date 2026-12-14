@@ -14,7 +14,7 @@ import {
 import { Check, ChevronDown, Folder, FolderPlus, Gauge } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type MouseEvent, useMemo, useState } from 'react';
-import { IConversationService } from '../conversation/conversation.interface';
+import { IConversationService } from '../conversation/contract/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 
 export interface ConversationContextStripProps {

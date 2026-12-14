@@ -7,7 +7,7 @@ import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
-import { IShellService } from '../shell.interface';
+import { IShellService } from '../contract/shell.interface';
 import { buildCommandPaletteGroups } from './command-palette-groups';
 
 export const CommandPaletteHost = observer(function CommandPaletteHost() {

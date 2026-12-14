@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type {
   ConversationDraftItem,
   ConversationSearchResult,
-} from '../conversation-list/conversation-list.interface';
+} from '../conversation-list/contract/conversation-list.interface';
 
 const MAX_RECENT_SEARCH_QUERIES = 6;
 

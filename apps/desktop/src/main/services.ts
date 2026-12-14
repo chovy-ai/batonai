@@ -1,24 +1,24 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
-import { ICertificateService } from './services/certificate/certificate.interface';
-import { CertificateService } from './services/certificate/impl/certificate-service';
-import { IDaemonChannelService } from './services/daemon-channel/daemon-channel.interface';
-import { DaemonChannelService } from './services/daemon-channel/impl/daemon-channel-service';
-import { IDaemonProcessService } from './services/daemon-process/daemon-process.interface';
-import { DaemonProcessService } from './services/daemon-process/impl/daemon-process-service';
-import { IDesktopEnvironmentService } from './services/desktop-environment/desktop-environment.interface';
-import { DesktopEnvironmentService } from './services/desktop-environment/impl/desktop-environment-service';
-import { IpcService } from './services/ipc/impl/ipc-service';
-import { IIpcService } from './services/ipc/ipc.interface';
-import { LifecycleService } from './services/lifecycle/impl/lifecycle-service';
-import { ILifecycleService } from './services/lifecycle/lifecycle.interface';
-import { NativeService } from './services/native/impl/native-service';
-import { INativeService } from './services/native/native.interface';
-import { ProtocolService } from './services/protocol/impl/protocol-service';
-import { IProtocolService } from './services/protocol/protocol.interface';
-import { WebPreviewService } from './services/web-preview/impl/web-preview-service';
-import { IWebPreviewService } from './services/web-preview/web-preview.interface';
-import { WindowService } from './services/window/impl/window-service';
-import { IWindowService } from './services/window/window.interface';
+import { ICertificateService } from './services/certificate/contract/certificate.interface';
+import { CertificateService } from './services/certificate/internal/certificate-service';
+import { IDaemonChannelService } from './services/daemon-channel/contract/daemon-channel.interface';
+import { DaemonChannelService } from './services/daemon-channel/internal/daemon-channel-service';
+import { IDaemonProcessService } from './services/daemon-process/contract/daemon-process.interface';
+import { DaemonProcessService } from './services/daemon-process/internal/daemon-process-service';
+import { IDesktopEnvironmentService } from './services/desktop-environment/contract/desktop-environment.interface';
+import { DesktopEnvironmentService } from './services/desktop-environment/internal/desktop-environment-service';
+import { IIpcService } from './services/ipc/contract/ipc.interface';
+import { IpcService } from './services/ipc/internal/ipc-service';
+import { ILifecycleService } from './services/lifecycle/contract/lifecycle.interface';
+import { LifecycleService } from './services/lifecycle/internal/lifecycle-service';
+import { INativeService } from './services/native/contract/native.interface';
+import { NativeService } from './services/native/internal/native-service';
+import { IProtocolService } from './services/protocol/contract/protocol.interface';
+import { ProtocolService } from './services/protocol/internal/protocol-service';
+import { IWebPreviewService } from './services/web-preview/contract/web-preview.interface';
+import { WebPreviewService } from './services/web-preview/internal/web-preview-service';
+import { IWindowService } from './services/window/contract/window.interface';
+import { WindowService } from './services/window/internal/window-service';
 export function createMainServices(entryDirectory: string) {
   const registry = new ServiceRegistry()
     // new:service:register

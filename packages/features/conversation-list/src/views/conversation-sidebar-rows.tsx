@@ -3,7 +3,7 @@ import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationSidebarRow, type ConversationSidebarRowLabels } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
-import { IConversationListService } from '../conversation-list/conversation-list.interface';
+import { IConversationListService } from '../conversation-list/contract/conversation-list.interface';
 import { conversationListMessages } from './conversation-list-i18n';
 import {
   formatCompactRelativeTime,

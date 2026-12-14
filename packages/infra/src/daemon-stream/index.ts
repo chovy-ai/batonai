@@ -1,1 +1,1 @@
-export * from './daemon-stream.interface';
+export * from './contract/daemon-stream.interface';

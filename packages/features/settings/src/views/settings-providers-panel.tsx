@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Badge, Button, SettingsRow, SettingsSection, Spinner } from '@batonai/ui/components';
 import { RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { ISettingsService, type ProviderRuntime } from '../settings/settings.interface';
+import { ISettingsService, type ProviderRuntime } from '../settings/contract/settings.interface';
 import { settingsMessages } from './settings-i18n';
 
 function formatProviderMeta(

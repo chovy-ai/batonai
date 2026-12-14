@@ -19,7 +19,7 @@ import {
   DEFAULT_USER_PREFERENCES,
   type HtmlPreviewWidthPreference,
   ISettingsService,
-} from '../settings/settings.interface';
+} from '../settings/contract/settings.interface';
 import { settingsMessages } from './settings-i18n';
 import { SettingsTypographySection } from './settings-typography-section';
 

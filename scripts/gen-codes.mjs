@@ -36,7 +36,7 @@ const ts = [
 
 for (const [path, generated] of [
   ['docs/status-codes.md', doc],
-  ['packages/infra/src/daemon-transport/status-codes.interface.ts', ts],
+  ['packages/infra/src/daemon-transport/contract/status-codes.interface.ts', ts],
 ]) {
   if (process.argv.includes('--check')) {
     if (readFileSync(path, 'utf8') !== generated) {

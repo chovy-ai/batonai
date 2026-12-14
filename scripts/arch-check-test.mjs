@@ -398,30 +398,31 @@ export const rendererJobs = [];
     badCount: 3,
     good: {
       'packages/features/probe/src/consumer.ts': `
-import { probe } from './probe';
+import { probe } from './probe/contract/probe.interface';
 export { probe };
 `,
-      'packages/features/probe/src/probe/impl/sibling.ts': `export { probe } from './probe';`,
-      'packages/features/probe/src/probe/index.ts': `export * from './probe.interface';`,
+      'packages/features/probe/src/probe/internal/sibling.ts': `export { probe } from './probe';`,
+      'packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
     },
     bad: {
       'packages/features/probe/src/consumer.ts': `
-import { probe } from './probe/impl/probe';
+import { probe } from './probe/internal/probe';
 export { probe };
 `,
       'packages/features/probe/src/private.ts': `export type { Probe } from '@batonai/core/src/probe';`,
-      'packages/features/probe/src/probe/index.ts': `export * from './impl/probe';`,
+      'packages/features/probe/src/probe/index.ts': `export * from './internal/probe';`,
     },
   },
   'TS-DIR-02': {
+    badCount: 3,
     good: {
-      'packages/features/probe/src/probe/impl/helpers.ts': `export const example = true;`,
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/helpers.ts': `export const example = true;`,
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
@@ -429,7 +430,8 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
     },
     bad: {
       'packages/features/probe/src/probe/helpers.ts': `export const example = true;`,
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/impl/legacy.ts': `export const legacy = true;`,
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
@@ -443,19 +445,19 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
   },
   'TS-DIR-03': {
     good: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
@@ -464,24 +466,24 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
   },
   'TS-DOC-01': {
     good: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** TODO(new:service) Describe the contract. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
@@ -490,7 +492,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
   },
   'TS-DS-01': {
     good: {
-      'packages/data-service/src/probe-data/impl/probe-data-service.ts': `
+      'packages/data-service/src/probe-data/internal/probe-data-service.ts': `
 export class ProbeDataService extends Disposable implements IProbeDataService {
   static readonly deps = [] as const;
   declare readonly _serviceBrand: undefined;
@@ -499,20 +501,20 @@ export class ProbeDataService extends Disposable implements IProbeDataService {
   }
 }
 `,
-      'packages/data-service/src/probe-data/probe-data.interface.ts': `
+      'packages/data-service/src/probe-data/contract/probe-data.interface.ts': `
 /** Serves probe data. */
 export interface IProbeDataService extends BrandedService {}
 export const IProbeDataService = createServiceId<IProbeDataService>()('probeDataService');
 `,
     },
     bad: {
-      'packages/data-service/src/probe-data/impl/probe-data-service.ts': `
+      'packages/data-service/src/probe-data/internal/probe-data-service.ts': `
 export class ProbeDataService extends Disposable implements IProbeDataService {
   static readonly deps = [] as const;
   cache = new Map();
 }
 `,
-      'packages/data-service/src/probe-data/probe-data.interface.ts': `
+      'packages/data-service/src/probe-data/contract/probe-data.interface.ts': `
 /** Serves probe data. */
 export interface IProbeDataService extends BrandedService {}
 export const IProbeDataService = createServiceId<IProbeDataService>()('probeDataService');
@@ -521,7 +523,7 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
   },
   'TS-SESSION-01': {
     good: {
-      'packages/session-base/src/session-base/impl/probe.ts': `
+      'packages/session-base/src/session-base/internal/probe.ts': `
 import { type Turn, IFileDataService as FileService } from '@batonai/data-service';
 import type * as Data from '@batonai/data-service';
 export type { Turn } from '@batonai/data-service';
@@ -532,7 +534,7 @@ type DataModule = typeof import('@batonai/data-service');
     },
     badCount: 10,
     bad: {
-      'packages/session-base/src/session-base/impl/probe.ts': `
+      'packages/session-base/src/session-base/internal/probe.ts': `
 import { IAgentConversationDataService } from '@batonai/data-service';
 export { IAgentDataService } from '@batonai/data-service';
 export * from '@batonai/data-service';
@@ -549,12 +551,12 @@ import Services = require('@batonai/data-service');
   'TS-DELEGATION-01': {
     badCount: 2,
     good: {
-      'packages/delegation-base/src/delegation-base/impl/probe.test.ts': `import { IFileDataService } from '@batonai/data-service';`,
-      'packages/delegation-base/src/delegation-base/impl/probe.ts': `import { type DelegationTask, IDelegationDataService } from '@batonai/data-service';`,
+      'packages/delegation-base/src/delegation-base/internal/probe.test.ts': `import { IFileDataService } from '@batonai/data-service';`,
+      'packages/delegation-base/src/delegation-base/internal/probe.ts': `import { type DelegationTask, IDelegationDataService } from '@batonai/data-service';`,
     },
     bad: {
-      'packages/delegation-base/src/delegation-base/impl/probe.ts': `import { IAgentSessionDataService } from '@batonai/data-service';`,
-      'packages/delegation-base/src/delegation-base/impl/file-reader.ts': `import { IFileDataService } from '@batonai/data-service';`,
+      'packages/delegation-base/src/delegation-base/internal/probe.ts': `import { IAgentSessionDataService } from '@batonai/data-service';`,
+      'packages/delegation-base/src/delegation-base/internal/file-reader.ts': `import { IFileDataService } from '@batonai/data-service';`,
     },
   },
   'TS-FEAT-01': {
@@ -573,16 +575,16 @@ import Services = require('@batonai/data-service');
   'TS-FEAT-02': {
     good: {
       'packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
-      'packages/features/probe/src/index.ts': `export * from './probe/probe.interface';`,
+      'packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
     },
     bad: {
       'packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
-      'packages/features/probe/src/index.ts': `export * from './internal/internal.interface';`,
+      'packages/features/probe/src/index.ts': `export * from './helper/contract/helper.interface';`,
     },
   },
   'TS-FEAT-03': {
     good: {
-      'packages/features/probe/src/views/probe-panel.tsx': `export { Panel } from './internal';`,
+      'packages/features/probe/src/views/probe-panel.tsx': `export { Panel } from './panel-body';`,
     },
     bad: {
       'packages/features/probe/src/views/probe-panel.tsx': `import { Info } from '@batonai/data-service';`,
@@ -591,23 +593,23 @@ import Services = require('@batonai/data-service');
   'TS-FEAT-04': {
     good: {
       'packages/features/other/package.json': `{"name": "@batonai/feature-other", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {}}`,
-      'packages/features/other/src/index.ts': `export * from './other/other.interface';`,
+      'packages/features/other/src/index.ts': `export * from './other/contract/other.interface';`,
       'packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {"@batonai/feature-other": "workspace:*"}}`,
-      'packages/features/probe/src/index.ts': `export * from './probe/probe.interface';`,
+      'packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
     },
     bad: {
       'packages/features/other/package.json': `{"name": "@batonai/feature-other", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {"@batonai/feature-probe": "workspace:*"}}`,
-      'packages/features/other/src/index.ts': `export * from './other/other.interface';`,
+      'packages/features/other/src/index.ts': `export * from './other/contract/other.interface';`,
       'packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {"@batonai/feature-other": "workspace:*"}}`,
-      'packages/features/probe/src/index.ts': `export * from './probe/probe.interface';`,
+      'packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
     },
   },
   'TS-JOB-01': {
     good: {
-      'packages/infra/src/probe/impl/probe-job.ts': `export class ProbeJob extends LifecycleJob { static readonly deps = [] as const; }`,
+      'packages/infra/src/probe/internal/probe-job.ts': `export class ProbeJob extends LifecycleJob { static readonly deps = [] as const; }`,
     },
     bad: {
-      'packages/infra/src/probe/impl/probe-job.ts': `export class ProbeJob extends Disposable { static readonly deps = [] as const; }`,
+      'packages/infra/src/probe/internal/probe-job.ts': `export class ProbeJob extends Disposable { static readonly deps = [] as const; }`,
     },
   },
   'TS-LAYER-01': {
@@ -649,14 +651,14 @@ import Services = require('@batonai/data-service');
   'TS-MDL-01': {
     badCount: 3,
     good: {
-      'packages/features/probe/src/probe/impl/probe-model.ts': `
+      'packages/features/probe/src/probe/internal/probe-model.ts': `
 export class ProbeModel implements IProbeModel {
   value = 1;
   constructor() { makeAutoObservable(this); }
   get updated() { return this.value + 1; }
 }
 `,
-      'packages/features/probe/src/probe/impl/readonly-probe-model.ts': `
+      'packages/features/probe/src/probe/internal/readonly-probe-model.ts': `
 export class ReadonlyProbeModel implements IReadonlyProbeModel {
   value = 1;
   constructor() { makeAutoObservable(this, { value: observable.ref }); }
@@ -664,7 +666,7 @@ export class ReadonlyProbeModel implements IReadonlyProbeModel {
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/impl/probe-model.ts': `
+      'packages/features/probe/src/probe/internal/probe-model.ts': `
 export class ProbeModel implements IProbeModel {
   value = 1;
   constructor() {}
@@ -676,16 +678,16 @@ export class ProbeModel implements IProbeModel {
   },
   'TS-MDL-02': {
     good: {
-      'packages/features/probe/src/probe/probe.interface.ts': `export interface IProbeModel { readonly value: number; }`,
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `export interface IProbeModel { readonly value: number; }`,
     },
     bad: {
-      'packages/features/probe/src/probe/probe.interface.ts': `export interface IProbeModel { value: number; }`,
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `export interface IProbeModel { value: number; }`,
     },
   },
   'TS-MDL-03': {
     badCount: 2,
     good: {
-      'packages/features/probe/src/probe/impl/probe.ts': `
+      'packages/features/probe/src/probe/internal/probe.ts': `
 runInAction(() => update());
 reaction(read, update);
 `,
@@ -700,7 +702,7 @@ reaction(read, update);
   'TS-MGR-01': {
     badCount: 2,
     good: {
-      'packages/features/probe/src/probe/impl/probe-manager.ts': `
+      'packages/features/probe/src/probe/internal/probe-manager.ts': `
 export class ProbeManager extends Disposable {
   static readonly deps = [] as const;
   constructor(instantiation: IInstantiationService) {
@@ -711,7 +713,7 @@ export class ProbeManager extends Disposable {
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/impl/probe-manager.ts': `
+      'packages/features/probe/src/probe/internal/probe-manager.ts': `
 export class Probe extends Disposable {
   start() { instantiation.createInstance(OtherManager, true); }
 }
@@ -729,7 +731,7 @@ export { app };
 import { observer } from 'mobx-react-lite';
 export { observer };
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `export interface IProbeModel { readonly value: number; }`,
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `export interface IProbeModel { readonly value: number; }`,
       'packages/ui/src/widget.tsx': `export { memo } from 'react';`,
     },
     bad: {
@@ -737,7 +739,7 @@ export { observer };
 import { configure } from 'mobx';
 export { configure };
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 import { observer } from 'mobx-react-lite';
 export { observer };
 `,
@@ -763,24 +765,24 @@ export { observer };
   },
   'TS-NAME-02': {
     good: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('wrongId');
@@ -789,24 +791,24 @@ export const IProbeService = createServiceId<IProbeService>()('wrongId');
   },
   'TS-NAME-03': {
     good: {
-      'packages/data-service/src/probe-data/impl/probe-data-service.ts': `
+      'packages/data-service/src/probe-data/internal/probe-data-service.ts': `
 export class ProbeDataService extends Disposable implements IProbeDataService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/data-service/src/probe-data/probe-data.interface.ts': `
+      'packages/data-service/src/probe-data/contract/probe-data.interface.ts': `
 /** Serves the probe. */
 export interface IProbeDataService extends BrandedService {}
 export const IProbeDataService = createServiceId<IProbeDataService>()('probeDataService');
 `,
     },
     bad: {
-      'packages/data-service/src/probe/impl/probe-service.ts': `
+      'packages/data-service/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/data-service/src/probe/probe.interface.ts': `
+      'packages/data-service/src/probe/contract/probe.interface.ts': `
 /** Serves the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
@@ -835,25 +837,25 @@ export { first, second, third };
   },
   'TS-SVC-02': {
     good: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/impl/probe-service.ts': `
+      'packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable {
   field = true;
   static readonly deps = [] as const;
 }
 `,
-      'packages/features/probe/src/probe/probe.interface.ts': `
+      'packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
@@ -882,7 +884,7 @@ export const manager = new ProbeManager();
   },
   'TS-SVC-05': {
     good: {
-      'packages/features/probe/src/probe/impl/probe-manager.ts': `
+      'packages/features/probe/src/probe/internal/probe-manager.ts': `
 export class ProbeManager extends Disposable {
   static readonly deps = [] as const;
   override dispose(): void { close(); super.dispose(); }
@@ -890,7 +892,7 @@ export class ProbeManager extends Disposable {
 `,
     },
     bad: {
-      'packages/features/probe/src/probe/impl/probe-manager.ts': `
+      'packages/features/probe/src/probe/internal/probe-manager.ts': `
 export class ProbeManager extends Disposable {
   static readonly deps = [] as const;
   override dispose(): void { close(); }

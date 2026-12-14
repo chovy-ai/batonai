@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Input, Textarea } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type MouseEvent, useId, useState } from 'react';
-import { type AgentProvider, ISettingsService } from '../settings/settings.interface';
+import { type AgentProvider, ISettingsService } from '../settings/contract/settings.interface';
 import { settingsMessages } from './settings-i18n';
 
 const PROVIDER_OPTIONS: readonly AgentProvider[] = ['claude', 'codex', 'antigravity'];

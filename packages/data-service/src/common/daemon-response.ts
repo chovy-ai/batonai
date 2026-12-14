@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AgentConversationDataError } from '../agent-conversation-data/agent-conversation-data.interface';
+import { AgentConversationDataError } from '../agent-conversation-data/contract/agent-conversation-data.interface';
 export const providerSchema = z.enum(['claude', 'codex', 'antigravity']);
 export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);

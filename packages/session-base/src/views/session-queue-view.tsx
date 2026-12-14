@@ -7,7 +7,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { ISessionBaseService } from '../session-base/session-base.interface';
+import { ISessionBaseService } from '../session-base/contract/session-base.interface';
 import { sessionBaseMessages } from './session-base-i18n';
 
 export interface SessionQueueViewProps {

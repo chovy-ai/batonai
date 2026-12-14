@@ -15,7 +15,7 @@ import {
 import { RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { ISettingsService, type SettingsSectionId } from '../settings/settings.interface';
+import { ISettingsService, type SettingsSectionId } from '../settings/contract/settings.interface';
 import { SettingsAboutPanel } from './settings-about-panel';
 import { SettingsAgentsPanel } from './settings-agents-panel';
 import { SettingsAppearancePanel } from './settings-appearance-panel';

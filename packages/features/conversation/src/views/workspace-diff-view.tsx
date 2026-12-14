@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { DiffSurface, type DiffViewMode } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useRef } from 'react';
-import { IConversationService } from '../conversation/conversation.interface';
+import { IConversationService } from '../conversation/contract/conversation.interface';
 import { conversationMessages } from './conversation-i18n';
 import { useWorkspaceDiffState } from './use-workspace-diff-state';
 

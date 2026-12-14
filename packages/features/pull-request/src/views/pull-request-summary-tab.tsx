@@ -8,7 +8,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type UIEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 import { PullRequestSummaryChecksSection } from './pull-request-summary-checks-section';
 import { PullRequestSummaryCommentsActions } from './pull-request-summary-comments-actions';

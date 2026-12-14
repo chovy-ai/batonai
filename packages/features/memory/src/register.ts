@@ -1,6 +1,6 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
-import { MemoryService } from './memory/impl/memory-service';
-import { IMemoryService } from './memory/memory.interface';
+import { IMemoryService } from './memory/contract/memory.interface';
+import { MemoryService } from './memory/internal/memory-service';
 
 type RequiredServices = 'agentDataService' | 'memoryDataService';
 type ProvidedServices = (typeof memoryServiceIds)[number]['name'];

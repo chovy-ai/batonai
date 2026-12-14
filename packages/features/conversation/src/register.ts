@@ -1,6 +1,6 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
-import { IConversationService } from './conversation/conversation.interface';
-import { ConversationService } from './conversation/impl/conversation-service';
+import { IConversationService } from './conversation/contract/conversation.interface';
+import { ConversationService } from './conversation/internal/conversation-service';
 
 type RequiredServices =
   | 'agentConversationDataService'

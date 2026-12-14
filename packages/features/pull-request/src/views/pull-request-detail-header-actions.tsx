@@ -10,7 +10,7 @@ import {
   PullRequestPrivateBadge,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import type { IPullRequestDetailModel } from '../pull-request/pull-request.interface';
+import type { IPullRequestDetailModel } from '../pull-request/contract/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 
 export interface PullRequestDetailHeaderActionsProps {

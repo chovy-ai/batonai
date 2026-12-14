@@ -1,18 +1,18 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
-import { IAppStorageService } from './app-storage/app-storage.interface';
-import { AppStorageService } from './app-storage/impl/app-storage-service';
-import { IDaemonStreamService } from './daemon-stream/daemon-stream.interface';
-import { DaemonStreamJob } from './daemon-stream/impl/daemon-stream-job';
-import { DaemonStreamService } from './daemon-stream/impl/daemon-stream-service';
-import { IDaemonTransportService } from './daemon-transport/daemon-transport.interface';
-import { DaemonTransportJob } from './daemon-transport/impl/daemon-transport-job';
-import { DaemonTransportService } from './daemon-transport/impl/daemon-transport-service';
-import { LifecycleService } from './lifecycle/impl/lifecycle-service';
+import { IAppStorageService } from './app-storage/contract/app-storage.interface';
+import { AppStorageService } from './app-storage/internal/app-storage-service';
+import { IDaemonStreamService } from './daemon-stream/contract/daemon-stream.interface';
+import { DaemonStreamJob } from './daemon-stream/internal/daemon-stream-job';
+import { DaemonStreamService } from './daemon-stream/internal/daemon-stream-service';
+import { IDaemonTransportService } from './daemon-transport/contract/daemon-transport.interface';
+import { DaemonTransportJob } from './daemon-transport/internal/daemon-transport-job';
+import { DaemonTransportService } from './daemon-transport/internal/daemon-transport-service';
 import {
   ILifecycleService,
   type JobContribution,
   LifecyclePhase,
-} from './lifecycle/lifecycle.interface';
+} from './lifecycle/contract/lifecycle.interface';
+import { LifecycleService } from './lifecycle/internal/lifecycle-service';
 
 type RequiredServices = 'instantiation' | 'daemonEndpointService';
 type InfraServices = (typeof infraServiceIds)[number]['name'];

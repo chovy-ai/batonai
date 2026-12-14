@@ -7,7 +7,7 @@ import {
   truncateQueryGraphemes,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 import { resolveUnavailableCopy } from './pull-request-view-labels';
 

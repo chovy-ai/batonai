@@ -12,7 +12,7 @@ import { WorkspaceRightPanel } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useMemo } from 'react';
 import { WebPreviewSurface } from '../../host-web-preview/views/web-preview-surface';
-import type { RightPanelSurface } from '../shell.interface';
+import type { RightPanelSurface } from '../contract/shell.interface';
 import { useRightPanelHost } from './use-right-panel-host';
 
 export interface RightPanelHostProps {

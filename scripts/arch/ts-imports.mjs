@@ -4,7 +4,7 @@ import { isImplementationEntry, sourceLine } from './typescript-files.mjs';
 
 export function checkTypeScriptImports(file, source, reject) {
   for (const { name, line, isExport } of moduleReferences(source)) {
-    if (name.startsWith('@batonai/') && /\/(?:src|impl)\//.test(name)) {
+    if (name.startsWith('@batonai/') && /\/(?:src|impl|internal)\//.test(name)) {
       reject('TS-DIR-01', file, line, `Import the public package contract instead of ${name}.`);
       continue;
     }
@@ -12,14 +12,14 @@ export function checkTypeScriptImports(file, source, reject) {
       continue;
     }
     const path = normalize(join(dirname(file), name));
-    const implementation = /^(.*?)\/impl(?:\/|$)/.exec(path);
+    const implementation = /^(.*?)\/(?:internal|impl)(?:\/|$)/.exec(path);
     if (!implementation) {
       continue;
     }
     const root = implementation[1];
     if (
       !isImplementationEntry(file) &&
-      (!file.startsWith(`${root}/impl/`) || (isExport && file.endsWith('/index.ts')))
+      (!file.startsWith(`${root}/internal/`) || (isExport && file.endsWith('/index.ts')))
     ) {
       reject('TS-DIR-01', file, line, `Import the module contract instead of ${name}.`);
     }

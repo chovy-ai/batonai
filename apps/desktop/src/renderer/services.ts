@@ -29,17 +29,17 @@ import {
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
 import { configureSessionBase, sessionBaseServiceIds } from '@batonai/session-base/register';
-import { DaemonEndpointService } from './daemon-endpoint/impl/daemon-endpoint-service';
+import { DaemonEndpointService } from './daemon-endpoint/internal/daemon-endpoint-service';
 import {
   type DesktopBridgeApi,
   IDesktopBridgeService,
-} from './desktop-bridge/desktop-bridge.interface';
-import { DesktopBridgeService } from './desktop-bridge/impl/desktop-bridge-service';
-import { HostFileService } from './host-file/impl/host-file-service';
-import { HostWebPreviewService } from './host-web-preview/impl/host-web-preview-service';
-import { ShellService } from './shell/impl/shell-service';
-import { ShellStartupJob } from './shell/impl/shell-startup-job';
-import { IShellService } from './shell/shell.interface';
+} from './desktop-bridge/contract/desktop-bridge.interface';
+import { DesktopBridgeService } from './desktop-bridge/internal/desktop-bridge-service';
+import { HostFileService } from './host-file/internal/host-file-service';
+import { HostWebPreviewService } from './host-web-preview/internal/host-web-preview-service';
+import { IShellService } from './shell/contract/shell.interface';
+import { ShellService } from './shell/internal/shell-service';
+import { ShellStartupJob } from './shell/internal/shell-startup-job';
 import { appStartupJobs } from './startup';
 
 export function createRendererServices(

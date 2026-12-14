@@ -7,7 +7,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
-import { IConversationListService } from '../conversation-list/conversation-list.interface';
+import { IConversationListService } from '../conversation-list/contract/conversation-list.interface';
 import { useConversationSidebarLabels } from './conversation-sidebar-labels';
 import { ConversationSidebarRows } from './conversation-sidebar-rows';
 

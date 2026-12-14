@@ -2,7 +2,7 @@ import { useService } from '@batonai/bedrock/di/react';
 import { useTranslator } from '@batonai/ui';
 import { Badge, SettingsRow, SettingsSection } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { ISettingsService } from '../settings/settings.interface';
+import { ISettingsService } from '../settings/contract/settings.interface';
 import { settingsMessages } from './settings-i18n';
 
 export const SettingsAboutPanel = observer(function SettingsAboutPanel() {

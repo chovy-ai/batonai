@@ -1,1 +1,1 @@
-export * from './memory/memory.interface';
+export * from './memory/contract/memory.interface';

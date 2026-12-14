@@ -11,7 +11,7 @@ import {
 import { ArrowDownUp, FolderGit2, Layers } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, type RefObject, useMemo } from 'react';
-import { IPullRequestService } from '../pull-request/pull-request.interface';
+import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
 import { pullRequestMessages } from './pull-request-i18n';
 import { usePullRequestSavedViews } from './pull-request-list-toolbar-helpers';
 import { buildFilterMenuOptions, buildSavedViewsLabels } from './pull-request-view-labels';

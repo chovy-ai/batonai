@@ -21,7 +21,7 @@ import {
 import { Brain, Plus, RefreshCw, Trash2 } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
-import { IMemoryService } from '../memory/memory.interface';
+import { IMemoryService } from '../memory/contract/memory.interface';
 import { MemoryFileTree } from './memory-file-tree';
 import { MemoryFileViewer } from './memory-file-viewer';
 import { memoryMessages } from './memory-i18n';

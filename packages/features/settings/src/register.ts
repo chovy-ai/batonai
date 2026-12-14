@@ -1,8 +1,8 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
-import { SettingsService } from './settings/impl/settings-service';
-import { SettingsStartupJob } from './settings/impl/settings-startup-job';
-import { ISettingsService } from './settings/settings.interface';
+import { ISettingsService } from './settings/contract/settings.interface';
+import { SettingsService } from './settings/internal/settings-service';
+import { SettingsStartupJob } from './settings/internal/settings-startup-job';
 
 type RequiredServices =
   | 'preferencesDataService'

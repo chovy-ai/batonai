@@ -11,7 +11,7 @@ import { expect, it } from 'vitest';
 import {
   type DesktopBridgeApi,
   IDesktopBridgeService,
-} from './desktop-bridge/desktop-bridge.interface';
+} from './desktop-bridge/contract/desktop-bridge.interface';
 import { createRendererServices, rendererJobs, rendererServiceIds } from './services';
 
 it('creates every renderer service and job and forwards calls to preload', async () => {

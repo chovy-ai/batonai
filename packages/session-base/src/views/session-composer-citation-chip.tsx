@@ -6,7 +6,7 @@ import {
   type AssistantCitationSourceAnchor,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { ISessionBaseService } from '../session-base/session-base.interface';
+import { ISessionBaseService } from '../session-base/contract/session-base.interface';
 
 export interface SessionComposerCitationChipProps {
   readonly sessionKey: string;

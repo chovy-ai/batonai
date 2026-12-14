@@ -5,7 +5,7 @@ import {
   replaceComposerTrigger,
 } from '@batonai/ui/components';
 import { useEffect, useState } from 'react';
-import type { ISessionBaseService } from '../session-base/session-base.interface';
+import type { ISessionBaseService } from '../session-base/contract/session-base.interface';
 
 export interface ComposerTriggerLabels {
   readonly compactCommandDesc: string;

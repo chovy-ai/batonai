@@ -26,7 +26,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
-import { IShellService } from '../shell.interface';
+import { IShellService } from '../contract/shell.interface';
 import { buildPullRequestsRouteUrl, getLastMainAppHref } from './use-app-shell-state';
 
 export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
