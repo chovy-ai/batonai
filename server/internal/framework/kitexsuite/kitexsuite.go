@@ -10,7 +10,6 @@ package kitexsuite
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"time"
 
@@ -53,30 +52,65 @@ func serverMiddleware(logger *slog.Logger) endpoint.Middleware {
 	return func(next endpoint.Endpoint) endpoint.Endpoint {
 		return func(ctx context.Context, req, resp any) error {
 			start := time.Now()
-			err := toBizError(ctx, logger, next(ctx, req, resp))
-			method := ""
-			if ri := rpcinfo.GetRPCInfo(ctx); ri != nil {
-				method = ri.Invocation().ServiceName() + "/" + ri.Invocation().MethodName()
-			}
-			code := int32(0)
-			if be, ok := kerrors.FromBizStatusError(err); ok {
-				code = be.BizStatusCode()
-			}
-			logger.InfoContext(ctx, "rpc", "method", method, "code", code,
-				"duration_ms", time.Since(start).Milliseconds(), "trace_id", trace.ID(ctx))
-			return err
+			err := next(ctx, req, resp)
+			ri := rpcinfo.GetRPCInfo(ctx)
+			code, outErr := attachBizError(ctx, logger, ri, err)
+			logRPC(ctx, logger, ri, code, time.Since(start))
+			return outErr
 		}
 	}
 }
 
+// attachBizError converts any returned error into a Kitex BizStatusError and records it on
+// rpcinfo.InvocationSetter so Kitex's gRPC transport emits biz-status trailers instead of
+// encoding the error as a gRPC Internal transport failure. It returns the business status code
+// for access logging and the error to return from the middleware.
+func attachBizError(
+	ctx context.Context,
+	logger *slog.Logger,
+	ri rpcinfo.RPCInfo,
+	err error,
+) (int32, error) {
+	if err == nil {
+		return recordedBizCode(ri), nil
+	}
+	bizErr := toBizError(ctx, logger, err)
+	if ri != nil {
+		if setter, ok := ri.Invocation().(rpcinfo.InvocationSetter); ok {
+			setter.SetBizStatusErr(bizErr)
+			return bizErr.BizStatusCode(), nil
+		}
+	}
+	return bizErr.BizStatusCode(), bizErr
+}
+
+func recordedBizCode(ri rpcinfo.RPCInfo) int32 {
+	if ri == nil {
+		return 0
+	}
+	if be := ri.Invocation().BizStatusErr(); be != nil {
+		return be.BizStatusCode()
+	}
+	return 0
+}
+
+func logRPC(ctx context.Context, logger *slog.Logger, ri rpcinfo.RPCInfo, code int32, dur time.Duration) {
+	method := ""
+	if ri != nil {
+		method = ri.Invocation().ServiceName() + "/" + ri.Invocation().MethodName()
+	}
+	logger.InfoContext(ctx, "rpc", "method", method, "code", code,
+		"duration_ms", dur.Milliseconds(), "trace_id", trace.ID(ctx))
+}
+
 // toBizError keeps a coded error's code and message, logging its occurrence fields; any other
 // error is logged in full and replaced by errs.ErrInternal so internals never leave the process.
-func toBizError(ctx context.Context, logger *slog.Logger, err error) error {
+func toBizError(ctx context.Context, logger *slog.Logger, err error) kerrors.BizStatusErrorIface {
 	if err == nil {
 		return nil
 	}
-	if _, ok := errors.AsType[kerrors.BizStatusErrorIface](err); ok {
-		return err
+	if be, ok := errors.AsType[kerrors.BizStatusErrorIface](err); ok {
+		return be
 	}
 	coded, ok := errs.Find(err)
 	if !ok {
@@ -86,7 +120,7 @@ func toBizError(ctx context.Context, logger *slog.Logger, err error) error {
 		logger.WarnContext(ctx, "rpc business error", "error", err, "code", coded.Code(),
 			"reason", coded.Reason(), "at", coded.At(), "fields", coded.Fields(), "trace_id", trace.ID(ctx))
 	}
-	return fmt.Errorf("return business error: %w", kerrors.NewBizStatusError(coded.Code(), coded.Error()))
+	return kerrors.NewBizStatusError(coded.Code(), coded.Error())
 }
 
 // ClientConfig configures a client of one backend process.
