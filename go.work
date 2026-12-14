@@ -2,7 +2,7 @@ go 1.27.4
 
 use (
 	./daemon
-	./devtools
+	./tools/devtools
 	./sandboxes
 	./server
 	./shared

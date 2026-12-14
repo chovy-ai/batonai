@@ -1,0 +1,18 @@
+appId: ai.batonai.desktop
+productName: BatonAI
+asar: true
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: ../../../bin/daemon-release
+    to: bin/daemon
+mac:
+  identity: null
+  target:
+    - target: dmg
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]

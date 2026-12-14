@@ -30,7 +30,7 @@ jobs:
           go-version-file: daemon/go.mod
           cache-dependency-path: |
             daemon/go.sum
-            devtools/go.sum
+            tools/devtools/go.sum
             shared/go.sum
             server/go.sum
       - name: Install dependencies
@@ -57,7 +57,7 @@ jobs:
         with:
           name: frontend-browser-failures
           path: |
-            packages/ui/out/visual-test-results
-            packages/ui/stories/__screenshots__
+            frontend/packages/ui/out/visual-test-results
+            frontend/packages/ui/stories/__screenshots__
           if-no-files-found: ignore
           retention-days: 7

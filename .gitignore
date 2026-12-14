@@ -4,6 +4,6 @@ out/
 dist/
 /bin/
 .tools/
-apps/desktop/release/
+frontend/apps/desktop/release/
 *.log
 .DS_Store

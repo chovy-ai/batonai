@@ -5,8 +5,8 @@
 !go.work.sum
 !daemon/go.mod
 !daemon/go.sum
-!devtools/go.mod
-!devtools/go.sum
+!tools/devtools/go.mod
+!tools/devtools/go.sum
 !sandboxes/go.mod
 !sandboxes/go.sum
 !server/

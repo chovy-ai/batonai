@@ -20,9 +20,9 @@
       "outputs": ["out/**"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/**/src/**",
-        "$TURBO_ROOT$/packages/**/package.json",
-        "$TURBO_ROOT$/packages/tsconfig/*.json",
+        "$TURBO_ROOT$/frontend/packages/**/src/**",
+        "$TURBO_ROOT$/frontend/packages/**/package.json",
+        "$TURBO_ROOT$/frontend/packages/tsconfig/*.json",
         "$TURBO_ROOT$/pnpm-lock.yaml"
       ]
     },
@@ -34,27 +34,27 @@
     "typecheck": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/**/src/**",
-        "$TURBO_ROOT$/packages/**/package.json",
-        "$TURBO_ROOT$/packages/tsconfig/*.json",
+        "$TURBO_ROOT$/frontend/packages/**/src/**",
+        "$TURBO_ROOT$/frontend/packages/**/package.json",
+        "$TURBO_ROOT$/frontend/packages/tsconfig/*.json",
         "$TURBO_ROOT$/pnpm-lock.yaml"
       ]
     },
     "lint": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/**/src/**",
-        "$TURBO_ROOT$/packages/**/package.json",
-        "$TURBO_ROOT$/packages/tsconfig/*.json",
+        "$TURBO_ROOT$/frontend/packages/**/src/**",
+        "$TURBO_ROOT$/frontend/packages/**/package.json",
+        "$TURBO_ROOT$/frontend/packages/tsconfig/*.json",
         "$TURBO_ROOT$/pnpm-lock.yaml"
       ]
     },
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/**/src/**",
-        "$TURBO_ROOT$/packages/**/package.json",
-        "$TURBO_ROOT$/packages/tsconfig/*.json",
+        "$TURBO_ROOT$/frontend/packages/**/src/**",
+        "$TURBO_ROOT$/frontend/packages/**/package.json",
+        "$TURBO_ROOT$/frontend/packages/tsconfig/*.json",
         "$TURBO_ROOT$/pnpm-lock.yaml"
       ]
     }

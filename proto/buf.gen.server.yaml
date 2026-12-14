@@ -1,6 +1,6 @@
 version: v2
-# Gateway forwarding code for cloud server domains; scripts/gen-proto.mjs passes the domain paths.
+# Gateway forwarding code for cloud server domains; tools/scripts/gen-proto.mjs passes the domain paths.
 plugins:
-  - local: [go, run, -C, ../devtools, ./cmd/protoc-gen-batonai-http]
+  - local: [go, run, -C, ../tools/devtools, ./cmd/protoc-gen-batonai-http]
     out: ../server/gen/gateway
     opt: target=gateway

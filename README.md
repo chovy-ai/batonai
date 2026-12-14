@@ -15,15 +15,15 @@ pnpm dev
 
 ## UI 基础
 
-改动 UI 或 Storybook 前查阅 [BatonAI UI 设计规范](design.md)，用文档中的布局、组件状态和验收规则指导实现。
+改动 UI 或 Storybook 前查阅 [BatonAI UI 设计规范](docs/design.md)，用文档中的布局、组件状态和验收规则指导实现。
 
-`packages/ui` 提供 `@batonai/ui/components`、`@batonai/ui/icons` 和 `@batonai/ui/styles.css`。基础组件采用 shadcn/ui 的模式并在仓库内维护，通用图标来自 Lucide。亮暗主题在共享样式中定义同一组语义变量。Vite 负责生成 Tailwind CSS，桌面端按系统明暗设置选择主题。
+`frontend/packages/ui` 提供 `@batonai/ui/components`、`@batonai/ui/icons` 和 `@batonai/ui/styles.css`。基础组件采用 shadcn/ui 的模式并在仓库内维护，通用图标来自 Lucide。亮暗主题在共享样式中定义同一组语义变量。Vite 负责生成 Tailwind CSS，桌面端按系统明暗设置选择主题。
 
-设计 token 使用 `--baton-*` 命名，集中在 [tokens.css](packages/ui/src/tokens.css)。[styles.css](packages/ui/src/styles.css) 的 `@theme` 将这些值映射到 `bg-primary` 等组件使用的工具类。
+设计 token 使用 `--baton-*` 命名，集中在 [tokens.css](frontend/packages/ui/src/tokens.css)。[styles.css](frontend/packages/ui/src/styles.css) 的 `@theme` 将这些值映射到 `bg-primary` 等组件使用的工具类。
 
-在仓库根目录运行 `pnpm storybook`，打开 <http://127.0.0.1:6006> 浏览基础组件、主题变量和图标。用顶部工具栏切换亮暗主题。`pnpm build:storybook` 将静态预览输出到 `packages/ui/out/storybook/`。
+在仓库根目录运行 `pnpm storybook`，打开 <http://127.0.0.1:6006> 浏览基础组件、主题变量和图标。用顶部工具栏切换亮暗主题。`pnpm build:storybook` 将静态预览输出到 `frontend/packages/ui/out/storybook/`。
 
-新页面放在 `apps/desktop/src/renderer`。页面从共享入口导入已使用的基础组件，涉及 daemon 的请求和状态留在桌面端。可以参考 `daemon-status.tsx` 的加载、成功和连接失败状态。
+新页面放在 `frontend/apps/desktop/src/renderer`。页面从共享入口导入已使用的基础组件，涉及 daemon 的请求和状态留在桌面端。可以参考 `daemon-status.tsx` 的加载、成功和连接失败状态。
 
 ## 验证与打包
 
@@ -39,7 +39,7 @@ pnpm build
 pnpm --filter @batonai/desktop dist
 ```
 
-安装包输出到 `apps/desktop/release/`。首版安装包未签名，没有配置自动更新。协议检查可通过 `PROTO_BASE=<git-ref> pnpm breaking:proto` 指定比较基线。
+安装包输出到 `frontend/apps/desktop/release/`。首版安装包未签名，没有配置自动更新。协议检查可通过 `PROTO_BASE=<git-ref> pnpm breaking:proto` 指定比较基线。
 
 修改接口后运行 `pnpm gen:proto`；修改 Go 组装后运行 `make wire`；修改契约接口后运行 `make mock`；新增模块后运行 `make gen-index`。
 
@@ -67,13 +67,13 @@ pnpm dev:attach
 
 ## 代码入口
 
+- [文档索引](docs/README.md)：现行权威规范、领域设计与历史归档导航。
 - [产品形态说明](docs/product-shape.md)：单入口助理、worker 层级、调用模型与会话管理的产品约束。
+- [云端服务端设计](docs/server-design.md)：Hertz gateway、Kitex 服务、Postgres 与 `GO-SRV-*` 架构边界。
 - [业务层设计](docs/business-layer-design.md)：daemon 业务层从零重做的模块划分：会话、智能体定义、记忆、调用树。
-- [委派调用树（方案三）](docs/delegation-tree-plan.md)：把委派扩展成最多两层的调用树，含交回、提问逐级转交和按整棵树处理。
 - [架构方案](docs/architecture.md)：能力边界、协议、模块与依赖注入约定。
-- [搭建计划](docs/build-plan.md)：各阶段的任务、验收和完成记录。
-- [实施与验收记录](docs/bootstrap-validation.md)：实际工具验证、迁移映射、测试结果与限制。
-- [模块导航](AGENTS.md)：先读契约，再按需读实现。
-- Go：`daemon/`、`server/`、`shared/`；前端：`apps/desktop/`、`packages/`；协议唯一来源：`proto/`。
+- [历史计划与验收记录](docs/archive/README.md)：阶段性搭建计划、迁移与验收归档。
+- [模块导航](AGENTS.md)：先读契约，再按需进入各子目录 `AGENTS.md` 与实现。
+- Go：`daemon/`、`server/`、`sandboxes/`、`shared/`；前端：`frontend/apps/`、`frontend/packages/`；协议唯一来源：`proto/`；部署：`deploy/`；工程工具：`tools/`。
 
 第一版不包含 Web 应用、daemon 到 server 的实际连接、数据库、账号、自动更新或 CI。
