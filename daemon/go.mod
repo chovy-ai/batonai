@@ -101,4 +101,4 @@ tool (
 
 replace github.com/chovy-ai/batonai/shared => ../shared
 
-replace github.com/chovy-ai/batonai/devtools => ../devtools
+replace github.com/chovy-ai/batonai/devtools => ../tools/devtools

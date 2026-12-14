@@ -1,0 +1,17 @@
+# Approved dependency patches. Every entry in pnpm-workspace.yaml patchedDependencies
+# and every file under frontend/patches/*.patch must match one record here (enforced by DEP-PATCH-01).
+# Do not add or expand a patch without explicit human approval and a documented reason.
+patches:
+  - package: "@pierre/diffs@1.7.0-beta.4"
+    patch: frontend/patches/@pierre__diffs@1.7.0-beta.4.patch
+    approved_by: user
+    approved_at: "2026-12-13"
+    reason: >-
+      Matches T3 Code's @pierre/diffs patch: (1) caches decoded worker highlight rows in RowSource
+      so RowCells WeakMap identity checks stay valid during virtualized CodeView renders;
+      (2) preserves leading/trailing whitespace and identical spaced paths in parsePatchFiles;
+      (3) exposes DOM-free subpath exports (./types, ./utils/getFiletypeFromFileName,
+      ./utils/parsePatchFiles) required for upcoming mobile support.
+    remove_when: >-
+      Upstream @pierre/diffs releases a version that caches decoded worker rows, preserves
+      whitespace-edged diff paths, and publishes the DOM-free subpath exports.

@@ -28,7 +28,7 @@ WORKDIR /src
 # Copy workspace & module manifests first for layer caching.
 COPY go.work go.work.sum ./
 COPY daemon/go.mod daemon/go.sum ./daemon/
-COPY devtools/go.mod devtools/go.sum ./devtools/
+COPY tools/devtools/go.mod tools/devtools/go.sum ./tools/devtools/
 COPY sandboxes/go.mod sandboxes/go.sum ./sandboxes/
 COPY server/go.mod server/go.sum ./server/
 COPY shared/go.mod shared/go.sum ./shared/

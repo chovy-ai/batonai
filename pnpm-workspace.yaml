@@ -1,7 +1,7 @@
 packages:
-  - apps/*
-  - packages/*
-  - packages/features/*
+  - frontend/apps/*
+  - frontend/packages/*
+  - frontend/packages/features/*
 catalog:
   "@bufbuild/protobuf": 2.17.0
   "@connectrpc/connect": 2.3.0
@@ -17,4 +17,4 @@ catalog:
 onlyBuiltDependencies:
   - electron
 patchedDependencies:
-  "@pierre/diffs@1.7.0-beta.4": patches/@pierre__diffs@1.7.0-beta.4.patch
+  "@pierre/diffs@1.7.0-beta.4": frontend/patches/@pierre__diffs@1.7.0-beta.4.patch
