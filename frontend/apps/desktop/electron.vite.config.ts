@@ -2,8 +2,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 
-/** The cloud server the renderer uploads attachments to; BATONAI_SERVER_URL at build time. */
-const cloudServerUrl = cloudServer(process.env.BATONAI_SERVER_URL);
+/** The deployed cloud server (Lighthouse, no domain or TLS yet); same as the daemon default. */
+const defaultServerUrl = 'http://101.33.221.22';
+/**
+ * The cloud server the renderer uploads attachments to: BATONAI_SERVER_URL at build time, the
+ * deployed server when unset, and no cloud when set to an empty string.
+ */
+const cloudServerUrl = cloudServer(process.env.BATONAI_SERVER_URL ?? defaultServerUrl);
 /** Presigned object storage URLs (Tencent COS) that uploads and previews use. */
 const objectStorage = 'https://*.myqcloud.com';
 

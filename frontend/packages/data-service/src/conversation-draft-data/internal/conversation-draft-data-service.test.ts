@@ -84,3 +84,28 @@ it('retains mentioned target IDs in durable retry submissions', () => {
   expect(service.readOutbox('conversation')[0]?.item.mentions).toEqual(item.mentions);
   service.dispose();
 });
+
+it('drops a stored draft in an older shape instead of failing', () => {
+  const contents = new Map<string, string>([
+    ['conversation-input:v1:old', '{"editor":{"text":"hi","files":[],"dirty":{}},"pending":[]}'],
+    ['conversation-input:v1:broken', '{'],
+  ]);
+  const container = new InstantiationService(
+    new ServiceRegistry()
+      .registerInstance(IAppStorageService, {
+        _serviceBrand: undefined,
+        read: (key) => contents.get(key) ?? null,
+        write: (key, value) => contents.set(key, value),
+        remove: (key) => contents.delete(key),
+      })
+      .register(IConversationDraftDataService, ConversationDraftDataService),
+  );
+  try {
+    const service = getService(container, IConversationDraftDataService);
+    expect(service.read('old')).toEqual({ pending: [] });
+    expect(service.read('broken')).toEqual({ pending: [] });
+    expect(contents.size).toBe(0);
+  } finally {
+    container.dispose();
+  }
+});

@@ -10,7 +10,7 @@ import type {
   PendingSubmissionDraft,
 } from '../contract/conversation-draft-data.interface';
 
-const keyPrefix = 'conversation-input:v2:';
+const keyPrefix = 'conversation-input:v1:';
 const attachment = z.object({
   resourceId: z.string(),
   name: z.string(),
@@ -119,9 +119,18 @@ export class ConversationDraftDataService
     super();
   }
 
+  /** A stored draft that no longer matches the schema (an older shape) is dropped. */
   read(key: string): ConversationDraftRecord {
     const raw = this.storage.read(keyPrefix + key);
-    return raw === null ? { pending: [] } : recordSchema.parse(JSON.parse(raw));
+    if (raw === null) {
+      return { pending: [] };
+    }
+    const parsed = recordSchema.safeParse(parseJson(raw));
+    if (!parsed.success) {
+      this.remove(key);
+      return { pending: [] };
+    }
+    return parsed.data;
   }
 
   readOutbox(key: string): readonly PendingSubmissionDraft[] {
@@ -207,5 +216,13 @@ export class ConversationDraftDataService
       return;
     }
     this.storage.write(keyPrefix + key, JSON.stringify(record));
+  }
+}
+
+function parseJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
   }
 }

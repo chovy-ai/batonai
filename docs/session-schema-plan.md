@@ -92,8 +92,8 @@ CREATE TABLE message_attachment (
 
 **新增**：
 
-- **daemon `infra/cloudresource`**：连 server 的资源客户端，只有 `Fetch(ctx, resourceIDs) ([]string, error)` 一个能力（按顺序返回本地路径），负责取地址、下载、校验 sha256 和缓存。server 地址从 `daemon.json` 的 `cloud.server_url` 读（Q5），没有默认值；没配时带附件的消息发送失败。
-- **前端资源上传**：`infra/cloud-transport`（调 server 公开接口、PUT 预签名地址）和 `data-service/resource-data`（算 SHA-256、秒传、直传或分片续传、完成上传、批量换下载地址）。输入框的 `attachments` 状态改为存 `resource_id`；已发消息的图片预览用签名下载地址。server 地址在构建时由环境变量 `BATONAI_SERVER_URL` 给出，同时放开 renderer CSP 的 server 和 `*.myqcloud.com`。gateway 和 COS 桶要给 `app://batonai` 配 CORS。
+- **daemon `infra/cloudresource`**：连 server 的资源客户端，只有 `Fetch(ctx, resourceIDs) ([]string, error)` 一个能力（按顺序返回本地路径），负责取地址、下载、校验 sha256 和缓存。server 地址从 `daemon.json` 的 `cloud.server_url` 读（Q5），默认是当前部署的 Lighthouse 地址 `http://101.33.221.22`；显式配成空字符串时带附件的消息发送失败。
+- **前端资源上传**：`infra/cloud-transport`（调 server 公开接口、PUT 预签名地址）和 `data-service/resource-data`（算 SHA-256、秒传、直传或分片续传、完成上传、批量换下载地址）。输入框的 `attachments` 状态改为存 `resource_id`；已发消息的图片预览用签名下载地址。server 地址在构建时由环境变量 `BATONAI_SERVER_URL` 给出，不设时用和 daemon 相同的默认地址，设成空字符串表示不连云端；有地址时放开 renderer CSP 的 server 和 `*.myqcloud.com`。gateway 和 COS 桶要给 `app://batonai` 配 CORS。打包后的 renderer 来源 `app://batonai` 注册为安全来源，访问 http 的 server 会被当成混合内容，正式使用前 server 要换成 https 域名。草稿结构变了但存储键不升级，读到旧结构的草稿直接丢弃。
 
 **去掉**：
 

@@ -73,8 +73,12 @@ type Agents struct {
 	IdleTimeoutMinutes int      `json:"idle_timeout_minutes"`
 }
 
-// Cloud locates the BatonAI cloud server. ServerURL is the gateway's absolute http(s) base URL;
-// empty means not configured, and features that need the cloud (message attachments) fail.
+// DefaultServerURL is the deployed cloud server (Lighthouse, no domain or TLS yet).
+const DefaultServerURL = "http://101.33.221.22"
+
+// Cloud locates the BatonAI cloud server. ServerURL is the gateway's absolute http(s) base URL,
+// DefaultServerURL unless daemon.json sets it; an explicit empty value turns cloud features
+// (message attachments) off and they fail.
 type Cloud struct {
 	ServerURL string `json:"server_url"`
 }
@@ -206,6 +210,7 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 			MaxRunningTurns: DefaultMaxRunningTurns, MaxIdleProcesses: DefaultMaxIdleProcesses,
 			IdleTimeoutMinutes: DefaultIdleTimeoutMinutes,
 		},
+		Cloud: Cloud{ServerURL: DefaultServerURL},
 	}
 	var fields map[string]json.RawMessage
 	if data != nil {

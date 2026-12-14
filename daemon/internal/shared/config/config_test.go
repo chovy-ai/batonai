@@ -73,3 +73,27 @@ func TestConfigurationPriorities(t *testing.T) {
 		})
 	}
 }
+
+func TestCloudServerURL(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		data []byte
+		want string
+	}{
+		{"default", nil, DefaultServerURL},
+		{"file", []byte(`{"cloud":{"server_url":"https://cloud.example.com"}}`), "https://cloud.example.com"},
+		{"off", []byte(`{"cloud":{"server_url":""}}`), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			cfg, err := Resolve(Flags{}, "test-token", "fixture/tls", tc.data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := cfg.CloudSettings().ServerURL; got != tc.want {
+				t.Fatalf("server url = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
