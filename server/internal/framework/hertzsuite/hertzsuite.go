@@ -11,6 +11,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"strings"
 	"time"
 
@@ -73,7 +74,7 @@ func New(cfg Config) *Server {
 		}
 	}
 	s := &Server{hertz: h, cfg: cfg, publicPaths: pub, logger: cfg.Logger}
-	h.Use(withTrace, s.recoverPanic, s.accessLog, s.authenticate)
+	h.Use(withTrace, s.recoverPanic, s.accessLog, withCORS, s.authenticate)
 	notFound := func(ctx context.Context, c *app.RequestContext) { s.reply(ctx, c, nil, errs.ErrMethodNotFound) }
 	h.NoRoute(notFound)
 	h.NoMethod(notFound)
@@ -155,6 +156,23 @@ func withTrace(ctx context.Context, c *app.RequestContext) {
 	id := trace.New()
 	c.Header(trace.Header, id)
 	c.Next(trace.WithID(ctx, id))
+}
+
+func withCORS(ctx context.Context, c *app.RequestContext) {
+	if origin := strings.TrimSpace(string(c.GetHeader("Origin"))); origin != "" {
+		c.Header("Access-Control-Allow-Origin", origin)
+		c.Header("Vary", "Origin")
+		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+		c.Header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+		c.Header("Access-Control-Expose-Headers", trace.Header)
+		c.Header("Access-Control-Max-Age", "600")
+	}
+	if string(c.Method()) == http.MethodOptions {
+		c.Status(http.StatusNoContent)
+		c.Abort()
+		return
+	}
+	c.Next(ctx)
 }
 
 func (s *Server) recoverPanic(ctx context.Context, c *app.RequestContext) {

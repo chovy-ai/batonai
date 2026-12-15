@@ -95,4 +95,13 @@ func TestAuthMiddlewareBearerAndQueryToken(t *testing.T) {
 	if wsPrincipal.WorkspaceID != "ws-1" || wsPrincipal.UserID != "u-1" {
 		t.Fatalf("unexpected ws principal: %+v", wsPrincipal)
 	}
+
+	// CORS preflight OPTIONS bypasses auth and returns CORS headers.
+	wOpt := ut.PerformRequest(s.hertz.Engine, "OPTIONS", "/v1/private", nil, ut.Header{Key: "Origin", Value: "http://127.0.0.1:5173"})
+	if wOpt.Result().StatusCode() != http.StatusNoContent {
+		t.Fatalf("preflight status = %d, want 204", wOpt.Result().StatusCode())
+	}
+	if got := string(wOpt.Result().Header.Peek("Access-Control-Allow-Origin")); got != "http://127.0.0.1:5173" {
+		t.Fatalf("allow-origin = %q, want http://127.0.0.1:5173", got)
+	}
 }

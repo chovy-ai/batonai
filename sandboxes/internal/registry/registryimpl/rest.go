@@ -14,7 +14,12 @@ import (
 
 	"github.com/chovy-ai/batonai/sandboxes/internal/registry"
 	"github.com/chovy-ai/batonai/sandboxes/internal/runtime"
+	"github.com/chovy-ai/batonai/shared/errs"
 )
+
+// codeSandboxNotFound matches server sandbox.ErrNotFound (302001). A freshly provisioned
+// sandbox can boot and call Register before the server commits the sandbox row, so it is retried.
+const codeSandboxNotFound int32 = 302001
 
 // RESTClient calls the cloud server's public REST sandbox endpoints (/v1/sandboxes/...)
 // authenticated with `Authorization: Bearer <BATONAI_SANDBOX_TOKEN>` (docs/server-design.md S25).
@@ -68,6 +73,9 @@ func (c *RESTClient) Register(ctx context.Context, kind, version string, protoco
 		return "", fmt.Errorf("register sandbox: %w", err)
 	}
 	if env.Code != 0 {
+		if isRetryableRegisterCode(env.Code) {
+			return "", fmt.Errorf("register sandbox: transient server error code=%d msg=%s", env.Code, env.Msg)
+		}
 		return "", fmt.Errorf("%w: code=%d msg=%s", registry.ErrRejected, env.Code, env.Msg)
 	}
 	if env.Data.SandboxID == "" {
@@ -104,6 +112,18 @@ func (c *RESTClient) ReportStatus(ctx context.Context, status runtime.Status) er
 		return fmt.Errorf("report sandbox status: code=%d msg=%s", env.Code, env.Msg)
 	}
 	return nil
+}
+
+func isRetryableRegisterCode(code int32) bool {
+	switch code {
+	case codeSandboxNotFound,
+		errs.ErrInternal.Code(),
+		errs.ErrTimeout.Code(),
+		errs.ErrUnavailable.Code():
+		return true
+	default:
+		return false
+	}
 }
 
 func (c *RESTClient) postJSON(ctx context.Context, path string, payload any, out any) error {
