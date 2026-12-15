@@ -66,20 +66,10 @@ function resolveSurfaceStatus(
   conversation: IConversationService,
 ): SurfaceTab['status'] {
   if (surface.kind === 'subtasks') {
-    if (conversation.model.waitingSubtasks.length > 0) {
-      return 'waiting';
-    }
-    const running = conversation.model.subtasks.some(
-      (item) => item.status === 'running' || item.status === 'queued',
-    );
-    return running ? 'running' : 'idle';
+    return conversation.getSubtaskStatus();
   }
   if (surface.kind === 'thread') {
-    const task = conversation.model.subtasks.find((item) => item.owner.id === surface.targetId);
-    if (task?.interaction?.status === 'pending') {
-      return 'waiting';
-    }
-    return task?.status === 'running' || task?.status === 'queued' ? 'running' : 'idle';
+    return conversation.getSubtaskStatus(surface.targetId);
   }
   return 'idle';
 }

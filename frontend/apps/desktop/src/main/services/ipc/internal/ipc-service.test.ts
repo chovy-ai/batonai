@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { openDirectoryInEditorChannel, windowSetThemeChannel } from '../../../../ipc-channels';
-import type { IDaemonProcessService } from '../../daemon-process/contract/daemon-process.interface';
-import type { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
-import type { IWebPreviewService } from '../../web-preview/contract/web-preview.interface';
+import type { IDaemonProcessService } from '../../daemon-process';
+import type { IDesktopEnvironmentService } from '../../desktop-environment';
+import type { IWebPreviewService } from '../../web-preview';
 import { IpcService } from './ipc-service';
 
 const fixture = vi.hoisted(() => ({

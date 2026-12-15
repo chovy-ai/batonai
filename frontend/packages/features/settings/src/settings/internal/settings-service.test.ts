@@ -1,18 +1,19 @@
+import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import {
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
-  type IAgentDataService,
-  type IConversationPresentationDataService,
-  type IGithubAuthDataService,
-  type IPreferencesDataService,
-  type IProviderDataService,
-  type IPullRequestPresentationDataService,
-  type ISkillDataService,
+  IAgentDataService,
+  IConversationPresentationDataService,
+  IGithubAuthDataService,
+  IPreferencesDataService,
+  IProviderDataService,
+  IPullRequestPresentationDataService,
+  ISkillDataService,
   type PullRequestLayoutPreferences,
   type UserPreferences,
 } from '@batonai/data-service';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_COMPOSER_PREFERENCES } from '../contract/settings.interface';
+import { DEFAULT_COMPOSER_PREFERENCES, ISettingsService } from '../contract/settings.interface';
 import { SettingsService } from './settings-service';
 
 function createMocks() {
@@ -111,15 +112,18 @@ function createMocks() {
     listSkills: vi.fn(async () => []),
   } as unknown as ISkillDataService;
 
-  const service = new SettingsService(
-    preferencesData,
-    conversationPresentation,
-    pullRequestPresentation,
-    providerData,
-    githubAuthData,
-    agentData,
-    skillData,
+  const container = new InstantiationService(
+    new ServiceRegistry()
+      .registerInstance(IPreferencesDataService, preferencesData)
+      .registerInstance(IConversationPresentationDataService, conversationPresentation)
+      .registerInstance(IPullRequestPresentationDataService, pullRequestPresentation)
+      .registerInstance(IProviderDataService, providerData)
+      .registerInstance(IGithubAuthDataService, githubAuthData)
+      .registerInstance(IAgentDataService, agentData)
+      .registerInstance(ISkillDataService, skillData)
+      .register(ISettingsService, SettingsService),
   );
+  const service = getService(container, ISettingsService);
 
   return {
     service,

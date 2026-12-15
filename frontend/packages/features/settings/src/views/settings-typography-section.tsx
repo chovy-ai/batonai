@@ -13,10 +13,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ChangeEvent } from 'react';
-import {
-  DEFAULT_USER_PREFERENCES,
-  ISettingsService,
-} from '../settings/contract/settings.interface';
+import { DEFAULT_USER_PREFERENCES, ISettingsService } from '../settings';
 import { settingsMessages } from './settings-i18n';
 
 const INTERFACE_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20] as const;

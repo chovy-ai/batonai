@@ -4,7 +4,7 @@ import { Button, Input, ScrollArea, Spinner } from '@batonai/ui/components';
 import { Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type MouseEvent, useState } from 'react';
-import { IMemoryService } from '../memory/contract/memory.interface';
+import { IMemoryService } from '../memory';
 import { formatMemoryTime } from './memory-format';
 import { memoryMessages } from './memory-i18n';
 import { MemoryListPanel } from './memory-list-panel';

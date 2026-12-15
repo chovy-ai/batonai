@@ -1,5 +1,5 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import { StatusCode } from '../../daemon-transport/contract/status-codes.interface';
+import { StatusCode } from '../../daemon-transport';
 import {
   type CloudPutOptions,
   CloudRequestError,

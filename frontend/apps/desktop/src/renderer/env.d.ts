@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { DesktopBridgeApi } from './desktop-bridge/contract/desktop-bridge.interface';
+import type { DesktopBridgeApi } from './desktop-bridge';
 
 declare global {
   interface ImportMetaEnv {

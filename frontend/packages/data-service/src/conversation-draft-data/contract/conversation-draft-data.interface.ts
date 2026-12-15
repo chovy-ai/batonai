@@ -5,7 +5,7 @@ import type {
   Provider,
   Settings,
   SubmitInput,
-} from '../../agent-conversation-data/contract/agent-conversation-data.interface';
+} from '../../agent-conversation-data';
 
 export interface PendingSubmissionDraft {
   readonly requestId: string;

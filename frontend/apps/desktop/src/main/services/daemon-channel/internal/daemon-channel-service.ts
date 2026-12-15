@@ -2,7 +2,7 @@ import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable } from '@batonai/bedrock/dispose';
 import type { ClientFrameSchema, NativeRequest } from '@batonai/proto/daemon/v1/stream';
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { INativeService } from '../../native/contract/native.interface';
+import { INativeService } from '../../native';
 import type { IDaemonChannelService } from '../contract/daemon-channel.interface';
 import { ConnectionManager } from './connection-manager';
 

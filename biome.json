@@ -9,7 +9,6 @@
         "**/packages/data-service/**",
         "**/packages/features/**",
         "**/packages/ui/**",
-        "**/packages/session-base/**",
         "!**/*.test.ts",
         "!**/*.test.tsx"
       ]
@@ -38,7 +37,6 @@
         "**/packages/data-service/**",
         "**/packages/features/**",
         "**/packages/ui/**",
-        "**/packages/session-base/**",
         "!**/internal/**"
       ]
     },
@@ -63,18 +61,12 @@
       "includes": [
         "**/packages/features/*/src/views/**/*.tsx",
         "**/apps/*/src/renderer/**/*.tsx",
-        "**/packages/session-base/src/views/**/*.tsx",
         "!**/*.test.tsx"
       ]
     },
     {
       "path": "./tools/biome-plugins/stable-props.grit",
-      "includes": [
-        "**/apps/**/*.tsx",
-        "**/packages/features/**/*.tsx",
-        "**/packages/session-base/**/*.tsx",
-        "!**/*.test.tsx"
-      ]
+      "includes": ["**/apps/**/*.tsx", "**/packages/features/**/*.tsx", "!**/*.test.tsx"]
     },
     {
       "path": "./tools/biome-plugins/component-context.grit",
@@ -87,8 +79,6 @@
         "**/packages/infra/**/*.tsx",
         "**/packages/data-service/**/*.ts",
         "**/packages/data-service/**/*.tsx",
-        "**/packages/session-base/**/*.ts",
-        "**/packages/session-base/**/*.tsx",
         "!**/*.test.ts",
         "!**/*.test.tsx"
       ]
@@ -102,8 +92,6 @@
         "**/apps/web/src/**/*.jsx",
         "**/packages/features/*/src/views/**/*.tsx",
         "**/packages/features/*/src/views/**/*.jsx",
-        "**/packages/session-base/src/views/**/*.tsx",
-        "**/packages/session-base/src/views/**/*.jsx",
         "!**/*.test.tsx"
       ]
     },
@@ -226,8 +214,6 @@
         "**/packages/data-service/**/*.tsx",
         "**/packages/features/**/*.tsx",
         "**/packages/ui/**/*.tsx",
-        "**/packages/session-base/**/*.ts",
-        "**/packages/session-base/**/*.tsx",
         "!**/env.d.ts",
         "!**/*.config.ts"
       ],
@@ -255,9 +241,7 @@
         "**/packages/features/**/*.ts",
         "**/packages/features/**/*.tsx",
         "**/packages/ui/**/*.ts",
-        "**/packages/ui/**/*.tsx",
-        "**/packages/session-base/**/*.ts",
-        "**/packages/session-base/**/*.tsx"
+        "**/packages/ui/**/*.tsx"
       ],
       "linter": {
         "rules": {
@@ -307,12 +291,7 @@
       }
     },
     {
-      "includes": [
-        "**/apps/*/src/renderer/**",
-        "**/packages/features/**",
-        "**/packages/ui/**",
-        "**/packages/session-base/**"
-      ],
+      "includes": ["**/apps/*/src/renderer/**", "**/packages/features/**", "**/packages/ui/**"],
       "linter": {
         "rules": {
           "style": {
@@ -342,11 +321,7 @@
       }
     },
     {
-      "includes": [
-        "**/packages/features/**/*.ts",
-        "**/apps/*/src/renderer/**/*.ts",
-        "**/packages/session-base/**/*.ts"
-      ],
+      "includes": ["**/packages/features/**/*.ts", "**/apps/*/src/renderer/**/*.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -381,9 +356,7 @@
         "**/packages/features/**/contract/**/*.ts",
         "**/packages/features/**/*.interface.ts",
         "**/apps/*/src/renderer/**/contract/**/*.ts",
-        "**/apps/*/src/renderer/**/*.interface.ts",
-        "**/packages/session-base/**/contract/**/*.ts",
-        "**/packages/session-base/**/*.interface.ts"
+        "**/apps/*/src/renderer/**/*.interface.ts"
       ],
       "linter": {
         "rules": {
@@ -421,8 +394,6 @@
         "**/packages/features/*/src/**/*.tsx",
         "**/packages/ui/src/**/*.ts",
         "**/packages/ui/src/**/*.tsx",
-        "**/packages/session-base/src/**/*.ts",
-        "**/packages/session-base/src/**/*.tsx",
         "!**/*.test.ts",
         "!**/*.test.tsx",
         "!**/test-support/**"
@@ -572,9 +543,7 @@
         "frontend/packages/bedrock/src/**/index.*.ts",
         "frontend/packages/bedrock/src/di/context.web.tsx",
         "frontend/packages/features/*/src/**/index.ts",
-        "frontend/packages/session-base/src/**/index.ts",
-        "frontend/packages/features/*/src/register.ts",
-        "frontend/packages/session-base/src/register.ts"
+        "frontend/packages/features/*/src/register.ts"
       ],
       "linter": {
         "rules": {

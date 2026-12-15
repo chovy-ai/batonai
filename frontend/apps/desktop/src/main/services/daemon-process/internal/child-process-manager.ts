@@ -3,8 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Disposable } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
-import { ICertificateService } from '../../certificate/contract/certificate.interface';
-import { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
+import { ICertificateService } from '../../certificate';
+import { IDesktopEnvironmentService } from '../../desktop-environment';
 import {
   DaemonExitError,
   daemonLogDirectory,

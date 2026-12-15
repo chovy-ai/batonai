@@ -1,35 +1,10 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+import type { ShellDetailsSectionsRecord, ShellRightPanelSurface } from '@batonai/data-service';
 import type { DaemonStreamStatus } from '@batonai/infra';
 import type { WorkspaceRightPanelTab } from '@batonai/ui/components';
 
 export type RightPanelTab = WorkspaceRightPanelTab;
-
-export type RightPanelSurface =
-  | { readonly id: 'subtasks'; readonly kind: 'subtasks' }
-  | { readonly id: 'diff'; readonly kind: 'diff' }
-  | { readonly id: 'files'; readonly kind: 'files'; readonly folderTrail?: string }
-  | {
-      readonly id: `file:${string}`;
-      readonly kind: 'file';
-      readonly path: string;
-      readonly grantId?: string;
-      readonly revealLine?: number;
-    }
-  | {
-      readonly id: `preview:${string}`;
-      readonly kind: 'preview';
-      readonly url?: string;
-      readonly title?: string;
-    }
-  | {
-      readonly id: `thread:${string}`;
-      readonly kind: 'thread';
-      readonly threadKind: 'subtask' | 'side-chat';
-      readonly targetId: string;
-      readonly ownerKind?: 'agentconversation' | 'agent';
-      readonly agentId?: string;
-      readonly title?: string;
-    };
+export type RightPanelSurface = ShellRightPanelSurface;
 
 export interface IShellModel {
   readonly sidebarOpen: boolean;
@@ -43,6 +18,7 @@ export interface IShellModel {
   readonly rightPanelMaximized: boolean;
   readonly addSurfaceMenuRequestId: number;
   readonly detailsPanelOpen: boolean;
+  readonly detailsVisibleSections: ShellDetailsSectionsRecord;
   readonly commandPaletteOpen: boolean;
   readonly jumpHintsVisible: boolean;
   readonly renamingConversationId?: string;
@@ -84,6 +60,7 @@ export interface IShellService extends BrandedService {
   requestAddSurfaceMenu(): void;
   setDetailsPanelOpen(open: boolean): void;
   toggleDetailsPanel(): void;
+  setDetailsSectionVisible(section: string, visible: boolean): void;
   setCommandPaletteOpen(open: boolean): void;
   setJumpHintsVisible(visible: boolean): void;
   requestRenameConversation(conversationId?: string): void;

@@ -1,5 +1,5 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
-import type { FileRef } from '../../agent-conversation-data/contract/agent-conversation-data.interface';
+import type { FileRef } from '../../agent-conversation-data';
 
 export interface FileUploadOptions {
   readonly name: string;

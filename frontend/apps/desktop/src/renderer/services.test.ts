@@ -8,10 +8,7 @@ import {
 } from '@batonai/data-service';
 import { IDaemonEndpointService } from '@batonai/infra';
 import { expect, it } from 'vitest';
-import {
-  type DesktopBridgeApi,
-  IDesktopBridgeService,
-} from './desktop-bridge/contract/desktop-bridge.interface';
+import { type DesktopBridgeApi, IDesktopBridgeService } from './desktop-bridge';
 import { createRendererServices, rendererJobs, rendererServiceIds } from './services';
 
 it('creates every renderer service and job and forwards calls to preload', async () => {

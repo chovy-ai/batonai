@@ -8,7 +8,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
-import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
+import { IPullRequestService } from '../pull-request';
 import { pullRequestMessages } from './pull-request-i18n';
 import { buildTimelineLabels, mapTimelineRowItems } from './pull-request-view-labels';
 

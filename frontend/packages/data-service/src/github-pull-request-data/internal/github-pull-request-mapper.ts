@@ -13,10 +13,7 @@ import type {
   GitHubUser as ProtoGitHubUser,
 } from '@batonai/proto/daemon/v1/github';
 import type { Timestamp } from '@bufbuild/protobuf/wkt';
-import type {
-  GitHubLabel,
-  GitHubPageInfo,
-} from '../../github-repo-data/contract/github-repo-data.interface';
+import type { GitHubLabel, GitHubPageInfo } from '../../github-repo-data';
 import {
   type GitHubCheckRun,
   type GitHubComment,

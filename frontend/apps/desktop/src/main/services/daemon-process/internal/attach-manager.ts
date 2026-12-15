@@ -1,11 +1,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import { request } from 'node:https';
 import { Disposable } from '@batonai/bedrock/dispose';
-import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge/contract/desktop-bridge.interface';
-import {
-  type DaemonCertificate,
-  ICertificateService,
-} from '../../certificate/contract/certificate.interface';
+import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge';
+import { type DaemonCertificate, ICertificateService } from '../../certificate';
 import { parseEndpoint, type ReadyDaemon } from './handshake';
 
 export class AttachManager extends Disposable {

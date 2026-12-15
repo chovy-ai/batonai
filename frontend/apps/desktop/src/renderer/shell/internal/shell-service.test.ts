@@ -1,18 +1,31 @@
 import { Emitter } from '@batonai/bedrock/event';
-import type { DaemonStreamStatus, IAppStorageService, IDaemonStreamService } from '@batonai/infra';
+import type {
+  IShellLayoutDataService,
+  ShellDetailsSectionsRecord,
+  ShellLayoutRecord,
+  ShellRightPanelStoreRecord,
+} from '@batonai/data-service';
+import type { DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
 import { expect, it } from 'vitest';
 import { ShellService } from './shell-service';
 
-function createMemoryStorage(): IAppStorageService {
-  const store = new Map<string, string>();
+function createMemoryLayoutData(): IShellLayoutDataService {
+  let layout: ShellLayoutRecord | undefined;
+  let rightPanel: ShellRightPanelStoreRecord | undefined;
+  let detailsSections: ShellDetailsSectionsRecord = {};
   return {
     _serviceBrand: undefined,
-    read: (key) => store.get(key) ?? null,
-    write: (key, value) => {
-      store.set(key, value);
+    readLayout: () => layout,
+    saveLayout: (next) => {
+      layout = next;
     },
-    remove: (key) => {
-      store.delete(key);
+    readRightPanelStore: () => rightPanel,
+    saveRightPanelStore: (next) => {
+      rightPanel = next;
+    },
+    readDetailsSections: () => detailsSections,
+    saveDetailsSections: (next) => {
+      detailsSections = next;
     },
   };
 }
@@ -43,9 +56,9 @@ function createFakeStream() {
 }
 
 it('clamps widths, persists layout, and tracks daemon stream status', () => {
-  const storage = createMemoryStorage();
+  const layoutData = createMemoryLayoutData();
   const fake = createFakeStream();
-  const service = new ShellService(storage, fake.stream);
+  const service = new ShellService(layoutData, fake.stream);
   try {
     service.start();
     expect(service.model.sidebarWidth).toBe(256);
@@ -60,6 +73,9 @@ it('clamps widths, persists layout, and tracks daemon stream status', () => {
     expect(service.model.rightPanelTab).toBe('diff');
     expect(service.model.rightPanelWidth).toBe(360);
 
+    service.setDetailsSectionVisible('tasks', false);
+    expect(service.model.detailsVisibleSections).toEqual({ tasks: false });
+
     fake.emitStatus('connected');
     expect(service.model.daemonStatus).toBe('connected');
 
@@ -69,13 +85,14 @@ it('clamps widths, persists layout, and tracks daemon stream status', () => {
     service.dispose();
   }
 
-  const restored = new ShellService(storage, fake.stream);
+  const restored = new ShellService(layoutData, fake.stream);
   try {
     restored.start();
     expect(restored.model.sidebarWidth).toBe(208);
     expect(restored.model.rightPanelOpen).toBe(true);
     expect(restored.model.rightPanelTab).toBe('diff');
     expect(restored.model.rightPanelWidth).toBe(360);
+    expect(restored.model.detailsVisibleSections).toEqual({ tasks: false });
   } finally {
     restored.dispose();
   }

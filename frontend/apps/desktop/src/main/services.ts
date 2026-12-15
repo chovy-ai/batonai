@@ -1,23 +1,23 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
-import { ICertificateService } from './services/certificate/contract/certificate.interface';
+import { ICertificateService } from './services/certificate';
 import { CertificateService } from './services/certificate/internal/certificate-service';
-import { IDaemonChannelService } from './services/daemon-channel/contract/daemon-channel.interface';
+import { IDaemonChannelService } from './services/daemon-channel';
 import { DaemonChannelService } from './services/daemon-channel/internal/daemon-channel-service';
-import { IDaemonProcessService } from './services/daemon-process/contract/daemon-process.interface';
+import { IDaemonProcessService } from './services/daemon-process';
 import { DaemonProcessService } from './services/daemon-process/internal/daemon-process-service';
-import { IDesktopEnvironmentService } from './services/desktop-environment/contract/desktop-environment.interface';
+import { IDesktopEnvironmentService } from './services/desktop-environment';
 import { DesktopEnvironmentService } from './services/desktop-environment/internal/desktop-environment-service';
-import { IIpcService } from './services/ipc/contract/ipc.interface';
+import { IIpcService } from './services/ipc';
 import { IpcService } from './services/ipc/internal/ipc-service';
-import { ILifecycleService } from './services/lifecycle/contract/lifecycle.interface';
+import { ILifecycleService } from './services/lifecycle';
 import { LifecycleService } from './services/lifecycle/internal/lifecycle-service';
-import { INativeService } from './services/native/contract/native.interface';
+import { INativeService } from './services/native';
 import { NativeService } from './services/native/internal/native-service';
-import { IProtocolService } from './services/protocol/contract/protocol.interface';
+import { IProtocolService } from './services/protocol';
 import { ProtocolService } from './services/protocol/internal/protocol-service';
-import { IWebPreviewService } from './services/web-preview/contract/web-preview.interface';
+import { IWebPreviewService } from './services/web-preview';
 import { WebPreviewService } from './services/web-preview/internal/web-preview-service';
-import { IWindowService } from './services/window/contract/window.interface';
+import { IWindowService } from './services/window';
 import { WindowService } from './services/window/internal/window-service';
 export function createMainServices(entryDirectory: string) {
   const registry = new ServiceRegistry()

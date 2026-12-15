@@ -2,7 +2,7 @@ import type { EventEmitter } from 'node:events';
 import { NativeRequestSchema } from '@batonai/proto/daemon/v1/stream';
 import { create } from '@bufbuild/protobuf';
 import { expect, it, vi } from 'vitest';
-import type { IWindowService } from '../../window/contract/window.interface';
+import type { IWindowService } from '../../window';
 
 const notifications = vi.hoisted(() => ({
   current: undefined as EventEmitter | undefined,

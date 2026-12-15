@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { IConversationListService } from '@batonai/feature-conversation-list';
+import { IConversationService } from '@batonai/feature-conversation';
 import { IPullRequestService } from '@batonai/feature-pull-request';
+import { buildPullRequestsRouteUrl } from '@batonai/feature-pull-request/views';
 import { ISettingsService } from '@batonai/feature-settings';
 import { formatShortcut, usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
 import {
@@ -27,11 +28,11 @@ import { observer } from 'mobx-react-lite';
 import { useMatch, useNavigate } from 'react-router';
 import { desktopMessages } from '../../desktop-i18n';
 import { IShellService } from '../contract/shell.interface';
-import { buildPullRequestsRouteUrl, getLastMainAppHref } from './use-app-shell-state';
+import { getLastMainAppHref } from './use-app-shell-state';
 
 export const SidebarUtilityFooter = observer(function SidebarUtilityFooter() {
   const shell = useService(IShellService);
-  const conversationList = useService(IConversationListService);
+  const conversationList = useService(IConversationService).list;
   const pullRequest = useService(IPullRequestService);
   const settings = useService(ISettingsService);
   const t = useTranslator(desktopMessages);

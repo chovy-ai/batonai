@@ -1,4 +1,6 @@
-import type { IConversationListService } from '@batonai/feature-conversation-list';
+import type { IConversationListService } from '@batonai/feature-conversation';
+import type { PullRequestListPreferences } from '@batonai/feature-pull-request';
+import { buildPullRequestsRouteUrl } from '@batonai/feature-pull-request/views';
 import type { ISettingsService } from '@batonai/feature-settings';
 import { formatShortcut, type useTheme } from '@batonai/ui';
 import type { WorkspaceCommandPaletteProps } from '@batonai/ui/components';
@@ -22,13 +24,13 @@ import type { NavigateFunction } from 'react-router';
 import type { desktopMessages } from '../../desktop-i18n';
 import type { IShellService } from '../contract/shell.interface';
 import { buildThemePaletteItems } from './command-palette-theme-items';
-import { buildPullRequestsRouteUrl } from './use-app-shell-state';
 
 export type PaletteGroup = NonNullable<WorkspaceCommandPaletteProps['groups']>[number];
 export type PaletteItem = PaletteGroup['items'][number];
 
 export interface BuildCommandPaletteGroupsInput {
   readonly list: IConversationListService;
+  readonly pullRequestPrefs?: PullRequestListPreferences;
   readonly shell: IShellService;
   readonly settings: ISettingsService;
   readonly theme: ReturnType<typeof useTheme>;
@@ -91,7 +93,7 @@ export function buildActionItems(
       title: t('commandOpenPullRequests'),
       searchTerms: ['pr', 'prs', 'pull', 'requests', 'github', 'review', 'merge', 'branch'],
       icon: <GitPullRequestArrow className="size-4" />,
-      onSelect: () => void navigate(buildPullRequestsRouteUrl()),
+      onSelect: () => void navigate(buildPullRequestsRouteUrl(input.pullRequestPrefs)),
     },
     {
       id: 'action:sidebar',

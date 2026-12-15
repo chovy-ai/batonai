@@ -1,16 +1,16 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { IConversationListService } from '@batonai/feature-conversation-list';
+import { IConversationService } from '@batonai/feature-conversation';
 import { IPullRequestService } from '@batonai/feature-pull-request';
-import { PullRequestsWorkspace } from '@batonai/feature-pull-request/views';
+import {
+  PullRequestsWorkspace,
+  parsePullRequestRefFromParams,
+  parsePullRequestSearchPatch,
+  writePullRequestPrefsToParams,
+} from '@batonai/feature-pull-request/views';
 import { usePersistCallback } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
-import {
-  parsePullRequestRefFromParams,
-  parsePullRequestSearchPatch,
-  writePullRequestPrefsToParams,
-} from './use-app-shell-state';
 
 export interface PullRequestsRouteProps {
   readonly isCompact: boolean;
@@ -20,7 +20,7 @@ export const PullRequestsRoute = observer(function PullRequestsRoute({
   isCompact,
 }: PullRequestsRouteProps) {
   const service = useService(IPullRequestService);
-  const conversationList = useService(IConversationListService);
+  const conversationList = useService(IConversationService).list;
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSearchRef = useRef(searchParams.toString());
   const mountedRef = useRef(false);

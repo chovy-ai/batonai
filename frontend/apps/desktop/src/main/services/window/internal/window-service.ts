@@ -1,7 +1,7 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { BrowserWindow, nativeTheme, shell } from 'electron';
 import { windowFullscreenChangedChannel } from '../../../../ipc-channels';
-import { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
+import { IDesktopEnvironmentService } from '../../desktop-environment';
 import type { IWindowService } from '../contract/window.interface';
 
 const DARK_WINDOW_BACKGROUND = '#000000';

@@ -1,6 +1,6 @@
 import type { FileRef as WireFile } from '@batonai/proto/daemon/v1/file';
 import { z } from 'zod';
-import type { FileRef } from '../agent-conversation-data/contract/agent-conversation-data.interface';
+import type { FileRef } from '../agent-conversation-data';
 import { conversationFields } from './conversation-fields';
 import { required, sequence } from './daemon-response';
 export const fileRefSchema = z

@@ -1,7 +1,7 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDaemonSubscription } from '@batonai/infra';
 import type { Answer, Interaction } from '../../common/session-types';
-import type { ProviderModel } from '../../provider-data/contract/provider-data.interface';
+import type { ProviderModel } from '../../provider-data';
 
 export interface DelegationOwner {
   readonly id: string;

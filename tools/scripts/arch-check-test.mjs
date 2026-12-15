@@ -395,13 +395,16 @@ export const rendererJobs = [];
     },
   },
   'TS-DIR-01': {
-    badCount: 3,
+    badCount: 4,
     good: {
       'frontend/packages/features/probe/src/consumer.ts': `
-import { probe } from './probe/contract/probe.interface';
+import { probe } from './probe';
 export { probe };
 `,
-      'frontend/packages/features/probe/src/probe/internal/sibling.ts': `export { probe } from './probe';`,
+      'frontend/packages/features/probe/src/probe/internal/sibling.ts': `
+export { probe } from './probe';
+export type { IProbe } from '../contract/probe.interface';
+`,
       'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
     },
     bad: {
@@ -409,13 +412,15 @@ export { probe };
 import { probe } from './probe/internal/probe';
 export { probe };
 `,
+      'frontend/packages/features/probe/src/deep-contract.ts': `export { probe } from './probe/contract/probe.interface';`,
       'frontend/packages/features/probe/src/private.ts': `export type { Probe } from '@batonai/core/src/probe';`,
       'frontend/packages/features/probe/src/probe/index.ts': `export * from './internal/probe';`,
     },
   },
   'TS-DIR-02': {
-    badCount: 3,
+    badCount: 4,
     good: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/helpers.ts': `export const example = true;`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
@@ -441,10 +446,21 @@ export class ProbeService extends Disposable implements IProbeService {
 export interface IProbeService extends BrandedService {}
 export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
+      'frontend/packages/features/probe/src/missing/internal/missing-service.ts': `
+export class MissingService extends Disposable implements IMissingService {
+  static readonly deps = [] as const;
+}
+`,
+      'frontend/packages/features/probe/src/missing/contract/missing.interface.ts': `
+/** Missing root index.ts. */
+export interface IMissingService extends BrandedService {}
+export const IMissingService = createServiceId<IMissingService>()('missingService');
+`,
     },
   },
   'TS-DIR-03': {
     good: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -457,6 +473,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/contract/probe.interface.ts': `
 /** Provides a flag read by the probe. */
 export interface IProbeService extends BrandedService {}
@@ -466,6 +483,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
   },
   'TS-DOC-01': {
     good: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -478,6 +496,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -492,6 +511,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
   },
   'TS-DS-01': {
     good: {
+      'frontend/packages/data-service/src/probe-data/index.ts': `export * from './contract/probe-data.interface';`,
       'frontend/packages/data-service/src/probe-data/internal/probe-data-service.ts': `
 export class ProbeDataService extends Disposable implements IProbeDataService {
   static readonly deps = [] as const;
@@ -508,6 +528,7 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
 `,
     },
     bad: {
+      'frontend/packages/data-service/src/probe-data/index.ts': `export * from './contract/probe-data.interface';`,
       'frontend/packages/data-service/src/probe-data/internal/probe-data-service.ts': `
 export class ProbeDataService extends Disposable implements IProbeDataService {
   static readonly deps = [] as const;
@@ -521,98 +542,49 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
 `,
     },
   },
-  'TS-SESSION-01': {
-    good: {
-      'frontend/packages/session-base/src/session-base/internal/probe.ts': `
-import { type Turn, IFileDataService as FileService } from '@batonai/data-service';
-import { IResourceDataService } from '@batonai/data-service';
-import type * as Data from '@batonai/data-service';
-export type { Turn } from '@batonai/data-service';
-export { type Turn, IFileDataService as FileService } from '@batonai/data-service';
-export type * from '@batonai/data-service';
-type DataModule = typeof import('@batonai/data-service');
-`,
-    },
-    badCount: 10,
-    bad: {
-      'frontend/packages/session-base/src/session-base/internal/probe.ts': `
-import { IAgentConversationDataService } from '@batonai/data-service';
-export { IAgentDataService } from '@batonai/data-service';
-export * from '@batonai/data-service';
-export * as Data from '@batonai/data-service';
-import '@batonai/data-service';
-import * as Data from '@batonai/data-service';
-import Data from '@batonai/data-service';
-async function load() { return import('@batonai/data-service'); }
-const data = require('@batonai/data-service');
-import Services = require('@batonai/data-service');
-`,
-    },
-  },
-  'TS-DELEGATION-01': {
-    badCount: 2,
-    good: {
-      'frontend/packages/delegation-base/src/delegation-base/internal/probe.test.ts': `import { IFileDataService } from '@batonai/data-service';`,
-      'frontend/packages/delegation-base/src/delegation-base/internal/probe.ts': `import { type DelegationTask, IDelegationDataService } from '@batonai/data-service';`,
-    },
-    bad: {
-      'frontend/packages/delegation-base/src/delegation-base/internal/probe.ts': `import { IAgentSessionDataService } from '@batonai/data-service';`,
-      'frontend/packages/delegation-base/src/delegation-base/internal/file-reader.ts': `import { IFileDataService } from '@batonai/data-service';`,
-    },
-  },
   'TS-FEAT-01': {
     good: {
-      'frontend/packages/features/agent/stories/agent-config-fixture.ts': `import { configureSessionBase } from '@batonai/session-base/register'; import { configureDelegationBase } from '@batonai/delegation-base/register';`,
-      'frontend/packages/features/example/src/test-support/assembly.test.ts': `import { configureSessionBase } from '@batonai/session-base/register';`,
       'frontend/packages/features/probe/src/probe.ts': `import { foo } from '@batonai/feature-other';`,
     },
-    badCount: 3,
+    badCount: 2,
     bad: {
       'frontend/packages/features/probe/src/probe.ts': `import { Panel } from '@batonai/feature-other/views';`,
-      'frontend/packages/features/agent/stories/unrelated.ts': `import { configureSessionBase } from '@batonai/session-base/register';`,
-      'frontend/packages/features/agent/stories/agent-config-view.ts': `import { configureDelegationBase } from '@batonai/delegation-base/register';`,
+      'frontend/packages/features/probe/src/register-leak.ts': `import { configureOther } from '@batonai/feature-other/register';`,
     },
   },
   'TS-FEAT-02': {
     good: {
       'frontend/packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
-      'frontend/packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
-      'frontend/packages/session-base/package.json': `{"name": "@batonai/session-base", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
-      'frontend/packages/session-base/src/index.ts': `export * from './session-base/contract/session-base.interface';
-export * from './session-composer/contract/session-composer.interface';`,
+      'frontend/packages/features/probe/src/index.ts': `export * from './probe';`,
     },
-    badCount: 2,
+    badCount: 1,
     bad: {
       'frontend/packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
-      'frontend/packages/features/probe/src/index.ts': `export * from './helper/contract/helper.interface';`,
-      'frontend/packages/session-base/package.json': `{"name": "@batonai/session-base", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}`,
-      'frontend/packages/session-base/src/index.ts': `export * from './session-base/contract/session-base.interface';
-export * from './session-other/contract/session-other.interface';`,
+      'frontend/packages/features/probe/src/index.ts': `export * from './helper';`,
     },
   },
   'TS-FEAT-03': {
     good: {
       'frontend/packages/features/probe/src/views/probe-panel.tsx': `export { Panel } from './panel-body';`,
-      'frontend/packages/session-base/src/views/probe-composer.tsx': `import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';`,
     },
     badCount: 2,
     bad: {
       'frontend/packages/features/probe/src/views/probe-panel.tsx': `import { Info } from '@batonai/data-service';`,
-      'frontend/packages/features/probe/src/views/probe-composer.tsx': `import { ISessionComposerService } from '../session-composer/contract/session-composer.interface';`,
+      'frontend/packages/features/probe/src/views/probe-internal.tsx': `import { IHelperService } from '../helper';`,
     },
   },
   'TS-FEAT-04': {
     good: {
       'frontend/packages/features/other/package.json': `{"name": "@batonai/feature-other", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {}}`,
-      'frontend/packages/features/other/src/index.ts': `export * from './other/contract/other.interface';`,
+      'frontend/packages/features/other/src/index.ts': `export * from './other';`,
       'frontend/packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {"@batonai/feature-other": "workspace:*"}}`,
-      'frontend/packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
+      'frontend/packages/features/probe/src/index.ts': `export * from './probe';`,
     },
     bad: {
       'frontend/packages/features/other/package.json': `{"name": "@batonai/feature-other", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {"@batonai/feature-probe": "workspace:*"}}`,
-      'frontend/packages/features/other/src/index.ts': `export * from './other/contract/other.interface';`,
+      'frontend/packages/features/other/src/index.ts': `export * from './other';`,
       'frontend/packages/features/probe/package.json': `{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {"@batonai/feature-other": "workspace:*"}}`,
-      'frontend/packages/features/probe/src/index.ts': `export * from './probe/contract/probe.interface';`,
+      'frontend/packages/features/probe/src/index.ts': `export * from './probe';`,
     },
   },
   'TS-JOB-01': {
@@ -657,6 +629,17 @@ export * from './session-other/contract/session-other.interface';`,
     },
     bad: {
       'frontend/packages/infra/src/probe.ts': `import { observable } from 'mobx';`,
+    },
+  },
+  'TS-LAYER-05': {
+    badCount: 2,
+    good: {
+      'frontend/packages/data-service/src/probe-data/internal/probe.ts': `import { IAppStorageService } from '@batonai/infra';`,
+      'frontend/apps/desktop/src/renderer/probe.ts': `import { IShellLayoutDataService } from '@batonai/data-service';`,
+    },
+    bad: {
+      'frontend/apps/desktop/src/renderer/probe.ts': `import { IAppStorageService } from '@batonai/infra';`,
+      'frontend/packages/features/probe/src/probe/internal/probe.ts': `import { IAppStorageService } from '@batonai/infra';`,
     },
   },
   'TS-MDL-01': {
@@ -776,6 +759,7 @@ export { observer };
   },
   'TS-NAME-02': {
     good: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -788,6 +772,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -802,6 +787,7 @@ export const IProbeService = createServiceId<IProbeService>()('wrongId');
   },
   'TS-NAME-03': {
     good: {
+      'frontend/packages/data-service/src/probe-data/index.ts': `export * from './contract/probe-data.interface';`,
       'frontend/packages/data-service/src/probe-data/internal/probe-data-service.ts': `
 export class ProbeDataService extends Disposable implements IProbeDataService {
   static readonly deps = [] as const;
@@ -814,6 +800,7 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
 `,
     },
     bad: {
+      'frontend/packages/data-service/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/data-service/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -848,6 +835,7 @@ export { first, second, third };
   },
   'TS-SVC-02': {
     good: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable implements IProbeService {
   static readonly deps = [] as const;
@@ -860,6 +848,7 @@ export const IProbeService = createServiceId<IProbeService>()('probeService');
 `,
     },
     bad: {
+      'frontend/packages/features/probe/src/probe/index.ts': `export * from './contract/probe.interface';`,
       'frontend/packages/features/probe/src/probe/internal/probe-service.ts': `
 export class ProbeService extends Disposable {
   field = true;

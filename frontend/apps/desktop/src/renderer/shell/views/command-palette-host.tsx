@@ -1,5 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { IConversationListService } from '@batonai/feature-conversation-list';
+import { IConversationService } from '@batonai/feature-conversation';
+import { IPullRequestService } from '@batonai/feature-pull-request';
 import { ISettingsService } from '@batonai/feature-settings';
 import { usePersistCallback, useTheme, useTranslator } from '@batonai/ui';
 import { WorkspaceCommandPalette } from '@batonai/ui/components';
@@ -12,7 +13,8 @@ import { buildCommandPaletteGroups } from './command-palette-groups';
 
 export const CommandPaletteHost = observer(function CommandPaletteHost() {
   const shell = useService(IShellService);
-  const list = useService(IConversationListService);
+  const list = useService(IConversationService).list;
+  const pullRequest = useService(IPullRequestService);
   const settings = useService(ISettingsService);
   const t = useTranslator(desktopMessages);
   const theme = useTheme();
@@ -43,6 +45,7 @@ export const CommandPaletteHost = observer(function CommandPaletteHost() {
     () =>
       buildCommandPaletteGroups({
         list,
+        pullRequestPrefs: pullRequest.model.list.preferences,
         shell,
         settings,
         theme,
@@ -57,6 +60,7 @@ export const CommandPaletteHost = observer(function CommandPaletteHost() {
       list.model.projects,
       list.model.visibleProjects,
       navigate,
+      pullRequest.model.list.preferences,
       settings,
       shell,
       t,

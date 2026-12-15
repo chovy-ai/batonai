@@ -1,8 +1,5 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
-import type {
-  Provider,
-  Settings,
-} from '../../agent-conversation-data/contract/agent-conversation-data.interface';
+import type { Provider, Settings } from '../../agent-conversation-data';
 
 export type ModelPreference = Pick<Settings, 'model' | 'reasoningEffort' | 'speed'>;
 export interface ModelPreferences {

@@ -1,4 +1,3 @@
 @import "@batonai/ui/styles.css";
-@source "../../../../packages/session-base/src";
 @source "../../../../packages/features";
 @source ".";

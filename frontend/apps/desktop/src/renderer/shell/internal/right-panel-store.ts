@@ -1,4 +1,4 @@
-import type { IAppStorageService } from '@batonai/infra';
+import type { IShellLayoutDataService, ShellRightPanelStoreRecord } from '@batonai/data-service';
 import type { RightPanelSurface } from '../contract/shell.interface';
 import {
   DEFAULT_RIGHT_PANEL_WIDTH,
@@ -16,16 +16,10 @@ export interface ScopedRightPanelState {
   maximized: boolean;
 }
 
-interface PersistedRightPanelV2 {
-  version: 2;
-  byScope: Record<string, ScopedRightPanelState>;
-}
-
-const STORAGE_KEY = 'batonai.rightPanel.v2';
 const MAX_CLOSED_STACK = 20;
 
 function clampWidth(width: number): number {
-  if (!Number.isFinite(width)) {
+  if (!Number.isFinite(width) || width <= 0) {
     return DEFAULT_RIGHT_PANEL_WIDTH;
   }
   return Math.max(MIN_RIGHT_PANEL_WIDTH, Math.min(MAX_RIGHT_PANEL_WIDTH, Math.round(width)));
@@ -41,40 +35,12 @@ function createDefaultScopeState(): ScopedRightPanelState {
   };
 }
 
-function isValidSurface(candidate: unknown): candidate is RightPanelSurface {
-  if (!candidate || typeof candidate !== 'object') {
-    return false;
-  }
-  const obj = candidate as Record<string, unknown>;
-  if (typeof obj.id !== 'string' || typeof obj.kind !== 'string') {
-    return false;
-  }
-  switch (obj.kind) {
-    case 'subtasks':
-    case 'diff':
-    case 'files':
-      return obj.id === obj.kind;
-    case 'file':
-      return typeof obj.path === 'string' && obj.id.startsWith('file:');
-    case 'preview':
-      return obj.id.startsWith('preview:');
-    case 'thread':
-      return (
-        obj.id.startsWith('thread:') &&
-        typeof obj.targetId === 'string' &&
-        (obj.threadKind === 'subtask' || obj.threadKind === 'side-chat')
-      );
-    default:
-      return false;
-  }
-}
-
 export class RightPanelStore {
   private scopeKey = 'global';
   private readonly byScope = new Map<string, ScopedRightPanelState>();
   private readonly closedStacks = new Map<string, RightPanelSurface[]>();
 
-  constructor(private readonly storage: IAppStorageService) {}
+  constructor(private readonly layoutData: IShellLayoutDataService) {}
 
   get activeScopeKey(): string {
     return this.scopeKey;
@@ -91,33 +57,18 @@ export class RightPanelStore {
 
   restore(): void {
     try {
-      const raw = this.storage.read(STORAGE_KEY);
-      if (!raw) {
-        return;
-      }
-      const parsed = JSON.parse(raw) as Partial<PersistedRightPanelV2>;
-      if (parsed.version !== 2 || !parsed.byScope || typeof parsed.byScope !== 'object') {
+      const parsed = this.layoutData.readRightPanelStore();
+      if (!parsed) {
         return;
       }
       this.byScope.clear();
       for (const [key, value] of Object.entries(parsed.byScope)) {
-        if (!value || typeof value !== 'object') {
-          continue;
-        }
-        const surfaces = Array.isArray(value.surfaces) ? value.surfaces.filter(isValidSurface) : [];
-        const activeSurfaceId =
-          typeof value.activeSurfaceId === 'string' &&
-          surfaces.some((s) => s.id === value.activeSurfaceId)
-            ? value.activeSurfaceId
-            : (surfaces[0]?.id ?? null);
         this.byScope.set(key, {
-          isOpen: Boolean(value.isOpen),
-          activeSurfaceId,
-          surfaces,
-          width: clampWidth(
-            typeof value.width === 'number' ? value.width : DEFAULT_RIGHT_PANEL_WIDTH,
-          ),
-          maximized: Boolean(value.maximized),
+          isOpen: value.isOpen,
+          activeSurfaceId: value.activeSurfaceId,
+          surfaces: [...value.surfaces],
+          width: clampWidth(value.width),
+          maximized: value.maximized,
         });
       }
     } catch {
@@ -301,8 +252,8 @@ export class RightPanelStore {
       for (const [key, value] of this.byScope.entries()) {
         byScope[key] = value;
       }
-      const payload: PersistedRightPanelV2 = { version: 2, byScope };
-      this.storage.write(STORAGE_KEY, JSON.stringify(payload));
+      const payload: ShellRightPanelStoreRecord = { version: 2, byScope };
+      this.layoutData.saveRightPanelStore(payload);
     } catch {
       // Ignore storage errors in restricted environments.
     }

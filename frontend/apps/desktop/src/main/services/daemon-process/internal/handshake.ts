@@ -1,7 +1,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge/contract/desktop-bridge.interface';
-import type { DaemonCertificate } from '../../certificate/contract/certificate.interface';
+import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge';
+import type { DaemonCertificate } from '../../certificate';
 
 // Daemon parent-process limits from architecture §9.3.8 and shared/handshake.
 export const READY_BUDGET_MS = 30_000;

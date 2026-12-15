@@ -6,6 +6,7 @@ import type {
   ConversationResource,
   ConversationSummary,
   ConversationUsage,
+  DelegationStatus,
   DelegationTask,
   FavoriteModelRef,
   FileEdit,
@@ -18,8 +19,29 @@ import type {
   WorkspaceDirectory,
   WorkspacePreview,
 } from '@batonai/data-service';
+import type { IComposerModel, IComposerService } from '../../composer';
+import type {
+  ConversationDraftItem,
+  ConversationSearchResult,
+  IConversationListModel,
+  IConversationListService,
+} from '../../conversation-list';
+import type { ISessionModel, ISessionService, TimelineEntry } from '../../session';
 
-export type { ConversationSummary };
+export type {
+  ConversationDraftItem,
+  ConversationSearchResult,
+  ConversationSummary,
+  DelegationStatus,
+  DelegationTask,
+  IComposerModel,
+  IComposerService,
+  IConversationListModel,
+  IConversationListService,
+  ISessionModel,
+  ISessionService,
+  TimelineEntry,
+};
 
 export type ConversationViewMode = 'empty' | 'draft' | 'conversation';
 
@@ -46,9 +68,24 @@ export interface IConversationModel {
   readonly error?: string;
 }
 
+export interface ConversationLineageLink {
+  readonly id: string;
+  readonly title: string;
+  readonly relation: 'parent' | 'fork' | 'side';
+}
+
+export interface ConversationLineage {
+  readonly parentConversation?: { readonly id: string; readonly title: string };
+  readonly relatedConversations: readonly ConversationLineageLink[];
+}
+
 /** Manages the active conversation or draft page, model and permission settings, details resources, and subtasks. */
 export interface IConversationService extends BrandedService {
   readonly model: IConversationModel;
+  readonly list: IConversationListService;
+  readonly sessions: ISessionService;
+  readonly composers: IComposerService;
+  start(): void;
   loadProviders(): Promise<void>;
   openConversation(conversationId: string): Promise<void>;
   openDraft(draftId: string, project?: Pick<FolderProject, 'path'>): Promise<void>;
@@ -69,6 +106,8 @@ export interface IConversationService extends BrandedService {
   refreshResources(): Promise<void>;
   loadMoreResources(): Promise<void>;
   refreshSubtasks(): Promise<void>;
+  getSubtaskStatus(targetId?: string): 'waiting' | 'running' | 'idle';
+  deriveLineage(conversationId?: string, untitledFallback?: string): ConversationLineage;
   stopBackgroundTasks(): Promise<void>;
   toggleFavoriteModel(provider: Provider, modelId: string): void;
   answerSubtaskApproval(

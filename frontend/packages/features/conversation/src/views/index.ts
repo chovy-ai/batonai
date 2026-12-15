@@ -5,6 +5,10 @@ export {
 export { ConversationModelControls } from './conversation-model-controls';
 export { ConversationPage, type ConversationPageProps } from './conversation-page';
 export {
+  ConversationSidebar,
+  type ConversationSidebarProps,
+} from './conversation-sidebar';
+export {
   ConversationSubtasksView,
   type ConversationSubtasksViewProps,
   type SubtaskThreadTarget,

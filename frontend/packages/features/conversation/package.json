@@ -16,7 +16,6 @@
     "@batonai/bedrock": "workspace:*",
     "@batonai/data-service": "workspace:*",
     "@batonai/infra": "workspace:*",
-    "@batonai/session-base": "workspace:*",
     "@batonai/ui": "workspace:*",
     "mobx": "6.16.1",
     "mobx-react-lite": "4.1.1",

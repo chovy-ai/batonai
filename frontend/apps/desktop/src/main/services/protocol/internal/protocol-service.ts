@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { Disposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import { net, protocol } from 'electron';
-import { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
+import { IDesktopEnvironmentService } from '../../desktop-environment';
 import type { IProtocolService } from '../contract/protocol.interface';
 
 import { resolveAsset } from './resolve-asset';

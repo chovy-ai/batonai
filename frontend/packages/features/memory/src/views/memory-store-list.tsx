@@ -4,7 +4,7 @@ import { Badge, Button, ScrollArea } from '@batonai/ui/components';
 import { Bot } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
-import { AGENT_ROUTER_ID, IMemoryService } from '../memory/contract/memory.interface';
+import { AGENT_ROUTER_ID, IMemoryService } from '../memory';
 import { memoryMessages } from './memory-i18n';
 
 export const MemoryStoreList = observer(function MemoryStoreList() {

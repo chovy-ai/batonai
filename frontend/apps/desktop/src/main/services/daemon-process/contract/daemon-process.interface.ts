@@ -1,7 +1,7 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDisposable } from '@batonai/bedrock/dispose';
-import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge/contract/desktop-bridge.interface';
-import type { DaemonCertificate } from '../../certificate/contract/certificate.interface';
+import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge';
+import type { DaemonCertificate } from '../../certificate';
 /** Owns the daemon child process and ephemeral credentials for one app instance. */
 export interface IDaemonProcessService extends BrandedService {
   /** Spawns the child and waits up to 30 seconds for readiness; rejects and cleans up on failure. */

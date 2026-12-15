@@ -15,19 +15,33 @@ import type {
   GitHubUser,
   PullRequestChecksStatus,
   PullRequestCommentFilter,
+  PullRequestDraftFilter,
+  PullRequestInvolvementFilter,
   PullRequestLayoutPreferences,
   PullRequestListPreferences,
+  PullRequestListStateFilter,
   PullRequestMergeMethod,
   PullRequestPendingCommentDraft,
   PullRequestRef,
   PullRequestReviewEvent,
+  PullRequestReviewStatus,
   PullRequestSavedView,
   PullRequestSortMode,
   PullRequestStatus,
 } from '@batonai/data-service';
 import type { PullRequestChangeBreakdown } from '@batonai/ui/components';
 
-export type { PullRequestListPreferences, PullRequestSavedView };
+export type {
+  PullRequestChecksStatus,
+  PullRequestDraftFilter,
+  PullRequestInvolvementFilter,
+  PullRequestListPreferences,
+  PullRequestListStateFilter,
+  PullRequestRef,
+  PullRequestReviewStatus,
+  PullRequestSavedView,
+  PullRequestSortMode,
+};
 
 export type PullRequestEffectiveMenuValues = Pick<
   PullRequestListPreferences,

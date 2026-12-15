@@ -1,32 +1,18 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, normalize } from 'node:path';
+import { dirname, join, normalize } from 'node:path';
 import { parseSync, Visitor } from 'oxc-parser';
 import { checkReactRendering } from './react-rendering.mjs';
 import { moduleReferences } from './ts-imports.mjs';
 import { featureName, isTest, sourceLine } from './typescript-files.mjs';
 
-const commonLayers = ['infra', 'data-service', 'ui', 'session-base', 'delegation-base'];
+const commonLayers = ['infra', 'data-service', 'ui'];
 const allowedDependencies = {
   infra: ['bedrock', 'proto', 'tsconfig'],
   'data-service': ['bedrock', 'infra', 'proto', 'tsconfig'],
-  'session-base': ['bedrock', 'infra', 'data-service', 'ui', 'tsconfig'],
-  'delegation-base': ['bedrock', 'infra', 'data-service', 'session-base', 'ui', 'tsconfig'],
-  feature: [
-    'delegation-base',
-    'session-base',
-    'bedrock',
-    'infra',
-    'data-service',
-    'ui',
-    'tsconfig',
-    'feature',
-  ],
+  feature: ['bedrock', 'infra', 'data-service', 'ui', 'tsconfig', 'feature'],
   ui: ['bedrock', 'tsconfig'],
 };
 const featureEntries = ['.', './register', './views'];
-// Public modules a base package exposes besides the one named after it; its entry and views may
-// use their contracts too (session-base: the composer, 2026-12-14).
-const secondaryModules = { 'session-base': ['session-composer'] };
 const viewDependencies = new Set([
   '@batonai/ui',
   '@batonai/ui/components',
@@ -50,7 +36,7 @@ export function checkFrontendRules(files, reject) {
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     inspectComponents(file, source, reject);
-    checkSessionImports(file, source, reject);
+    checkStorageImports(file, source, reject);
     checkReactRendering(file, source, reject);
     for (const reference of moduleReferences(source)) {
       inspectReference(file, reference, graph, reject);
@@ -96,17 +82,17 @@ function checkManifest(file, kind, feature, graph, reject) {
     checkDependency(kind, name, file, 1, reject);
     recordFeatureEdge(graph, feature, name, file, 1);
   }
-  if (!feature && kind !== 'session-base' && kind !== 'delegation-base') {
+  if (!feature) {
     return;
   }
-  const module = feature ?? kind;
+  const module = feature;
   const allowed = {
     '.': './src/index.ts',
     './register': './src/register.ts',
     './views': './src/views/index.ts',
   };
   if (
-    manifest.name !== (!feature ? `@batonai/${kind}` : `@batonai/feature-${feature}`) ||
+    manifest.name !== `@batonai/feature-${feature}` ||
     Object.keys(manifest.exports ?? {}).length !== featureEntries.length ||
     featureEntries.some((entry) => manifest.exports?.[entry] !== allowed[entry])
   ) {
@@ -118,33 +104,21 @@ function checkManifest(file, kind, feature, graph, reject) {
     );
   }
   const index = join(dirname(file), 'src/index.ts');
-  const contract = `./${module}/contract/${module}.interface`;
-  const contractBarrel = `./${module}/contract`;
   const barrel = `./${module}`;
   if (!existsSync(index)) {
     reject('TS-FEAT-02', file, 1, 'Expose the public service from src/index.ts.');
     return;
   }
-  const secondary = (secondaryModules[module] ?? []).map(
-    (name) => `./${name}/contract/${name}.interface`,
-  );
-  checkFeatureBarrel(index, contract, contractBarrel, barrel, secondary, reject);
+  checkFeatureBarrel(index, barrel, reject);
 }
 
-function checkFeatureBarrel(file, contract, contractBarrel, barrel, secondary, reject) {
+function checkFeatureBarrel(file, barrel, reject) {
   const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
   const declarations = source
     .split(';')
     .map((part) => part.trim())
     .filter(Boolean);
-  const allowedTargets = new Set([
-    contract,
-    contractBarrel,
-    `${contractBarrel}/index`,
-    barrel,
-    `${barrel}/index`,
-    ...secondary,
-  ]);
+  const allowedTargets = new Set([barrel, `${barrel}/index`]);
   if (
     !declarations.length ||
     declarations.some((declaration) => {
@@ -152,27 +126,7 @@ function checkFeatureBarrel(file, contract, contractBarrel, barrel, secondary, r
       return !ref?.isExport || !allowedTargets.has(ref.name);
     })
   ) {
-    reject('TS-FEAT-02', file, 1, 'Re-export only the feature public service contract.');
-  }
-  const moduleIndex = join(dirname(file), barrel, 'index.ts');
-  const contractName = basename(contract);
-  if (existsSync(moduleIndex)) {
-    const moduleSource = readFileSync(moduleIndex, 'utf8');
-    const allowedModuleTargets = new Set([
-      `./contract/${contractName}`,
-      './contract',
-      './contract/index',
-    ]);
-    if (moduleReferences(moduleSource).some((ref) => !allowedModuleTargets.has(ref.name))) {
-      reject('TS-FEAT-02', moduleIndex, 1, 'Re-export only the feature public service contract.');
-    }
-  }
-  const contractIndex = join(dirname(file), contractBarrel, 'index.ts');
-  if (existsSync(contractIndex)) {
-    const contractSource = readFileSync(contractIndex, 'utf8');
-    if (moduleReferences(contractSource).some((ref) => ref.name !== `./${contractName}`)) {
-      reject('TS-FEAT-02', contractIndex, 1, 'Re-export only the feature public service contract.');
-    }
+    reject('TS-FEAT-02', file, 1, 'Re-export only the feature public service root index.');
   }
 }
 
@@ -244,40 +198,8 @@ function inspectReference(file, { name, line }, graph, reject) {
   checkCommonEntry(file, name, owner, feature, target, line, reject);
 }
 
-function checkCommonEntry(file, name, owner, feature, target, line, reject) {
-  const storyComposition =
-    file === 'frontend/packages/features/agent/stories/agent-config-fixture.ts';
-  if (
-    ['@batonai/session-base/register', '@batonai/delegation-base/register'].includes(name) &&
-    owner !== 'app' &&
-    !isTest(file) &&
-    !storyComposition
-  ) {
-    reject('TS-FEAT-01', file, line, 'Only apps can import session-base registration.');
-  }
-  if (
-    name === '@batonai/session-base/views' &&
-    owner !== 'app' &&
-    !((feature || owner === 'delegation-base') && file.includes('/src/views/'))
-  ) {
-    reject('TS-FEAT-01', file, line, 'Only apps and feature views can import session-base views.');
-  }
-  if (
-    name === '@batonai/delegation-base/views' &&
-    owner !== 'app' &&
-    !(feature && file.includes('/src/views/'))
-  ) {
-    reject(
-      'TS-FEAT-01',
-      file,
-      line,
-      'Only apps and feature views can import delegation-base views.',
-    );
-  }
-  if (
-    (feature || owner === 'session-base' || owner === 'delegation-base') &&
-    file.includes('/src/views/')
-  ) {
+function checkCommonEntry(file, name, _owner, feature, target, line, reject) {
+  if (feature && file.includes('/src/views/')) {
     checkViewReference(file, feature, target, name, line, reject);
   }
 }
@@ -297,29 +219,14 @@ function checkRelativeDependency(file, target, owner, line, reject) {
 }
 
 function checkViewReference(file, feature, target, name, line, reject) {
-  const ownLayer = layer(file);
-  const root = feature
-    ? `frontend/packages/features/${feature}/src/`
-    : `frontend/packages/${ownLayer}/src/`;
-  const module = feature ?? ownLayer;
-  const service = root + module;
-  const ownContract = [
-    `${root}index`,
-    service,
-    `${service}/index`,
-    `${service}/contract`,
-    `${service}/contract/index`,
-    `${service}/contract/${module}.interface`,
-    ...(secondaryModules[module] ?? []).map((name) => `${root}${name}/contract/${name}.interface`),
-  ];
+  const root = `frontend/packages/features/${feature}/src/`;
+  const service = root + feature;
+  const ownContract = [`${root}index`, service, `${service}/index`];
   const path = target?.replace(/\.ts$/, '');
   if (
     path?.startsWith(`${root}views/`) ||
     ownContract.includes(path) ||
     viewDependencies.has(name) ||
-    ((feature || ownLayer === 'delegation-base') && name === '@batonai/session-base/views') ||
-    (feature && name === '@batonai/delegation-base/views') ||
-    (!feature && name === `@batonai/${ownLayer}`) ||
     name === `@batonai/feature-${feature}` ||
     (isTest(file) && ['vitest', 'react-dom/client'].includes(name))
   ) {
@@ -418,7 +325,7 @@ function stylesheets(root) {
 /** Components are styled with Tailwind classes and shared components; the theme lives in packages/ui. */
 function checkStylesheets(root, kind, reject) {
   for (const file of stylesheets(`${root}/src`)) {
-    if (kind === 'feature' || kind === 'session-base' || kind === 'delegation-base') {
+    if (kind === 'feature') {
       reject(
         'TS-CSS-01',
         file,
@@ -455,64 +362,31 @@ function checkThemeImports(imports, reject) {
   }
 }
 
-function checkSessionImports(file, source, reject) {
-  const delegation = file.startsWith('frontend/packages/delegation-base/');
-  if (!delegation && !file.startsWith('frontend/packages/session-base/')) {
+function checkStorageImports(file, source, reject) {
+  const owner = layer(file);
+  if (owner !== 'feature' && owner !== 'app' && owner !== 'ui') {
     return;
   }
-  const report = (node, target) => {
-    const name = target?.value ?? target?.quasis?.[0]?.value?.cooked;
-    if (name === '@batonai/data-service') {
+  const inspect = (node) => {
+    const target = node.source?.value;
+    if (target !== '@batonai/infra') {
+      return;
+    }
+    const usesAppStorage = node.specifiers?.some((specifier) => {
+      const name = specifier.imported ?? specifier.local;
+      return (name?.name ?? name?.value) === 'IAppStorageService';
+    });
+    if (usesAppStorage) {
       reject(
-        delegation ? 'TS-DELEGATION-01' : 'TS-SESSION-01',
+        'TS-LAYER-05',
         file,
         sourceLine(source, node.start),
-        delegation
-          ? 'Delegation base may import only data types and IDelegationDataService; tests may assemble IFileDataService.'
-          : 'Session base may import only data types, IFileDataService and IResourceDataService.',
+        'Use a DataService instead of importing IAppStorageService outside infra and data-service.',
       );
     }
   };
-  const declaration = (node) => {
-    if (node.importKind === 'type' || node.exportKind === 'type') {
-      return;
-    }
-    const allowed =
-      node.specifiers?.length &&
-      node.specifiers.every((specifier) => {
-        const name = specifier.imported ?? specifier.local;
-        return (
-          specifier.importKind === 'type' ||
-          specifier.exportKind === 'type' ||
-          (delegation &&
-            isTest(file) &&
-            specifier.type === 'ImportSpecifier' &&
-            (name?.name ?? name?.value) === 'IFileDataService') ||
-          ((specifier.type === 'ImportSpecifier' || specifier.type === 'ExportSpecifier') &&
-            (delegation
-              ? ['IDelegationDataService']
-              : ['IFileDataService', 'IResourceDataService']
-            ).includes(name?.name ?? name?.value))
-        );
-      });
-    if (!allowed) {
-      report(node, node.source);
-    }
-  };
   new Visitor({
-    ImportDeclaration: declaration,
-    ExportNamedDeclaration: declaration,
-    ExportAllDeclaration: declaration,
-    ImportExpression: (node) => report(node, node.source),
-    CallExpression: (node) => {
-      if (node.callee.type === 'Identifier' && node.callee.name === 'require') {
-        report(node, node.arguments[0]);
-      }
-    },
-    TSImportEqualsDeclaration: (node) => {
-      if (node.importKind !== 'type' && node.moduleReference.type === 'TSExternalModuleReference') {
-        report(node, node.moduleReference.expression);
-      }
-    },
+    ImportDeclaration: inspect,
+    ExportNamedDeclaration: inspect,
   }).visit(parseSync(file, source).program);
 }

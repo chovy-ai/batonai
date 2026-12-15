@@ -6,10 +6,6 @@ import { domainFiles, serviceInventory } from './arch/typescript-files.mjs';
 
 const scopes = {
   infra: ['frontend/packages/infra/src', 'frontend/packages/infra/src/register.ts'],
-  'session-base': [
-    'frontend/packages/session-base/src',
-    'frontend/packages/session-base/src/register.ts',
-  ],
   'data-service': [
     'frontend/packages/data-service/src',
     'frontend/packages/data-service/src/register.ts',
@@ -21,7 +17,7 @@ const scopes = {
   ],
 };
 const usage =
-  'pnpm new:service <infra|data-service|session-base|feature:<name>|main|renderer> <module-name> [--model] [--manager a,b] [--dry-run]';
+  'pnpm new:service <infra|data-service|feature:<name>|main|renderer> <module-name> [--model] [--manager a,b] [--dry-run]';
 export const kebabName = /^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/;
 export const pascal = (name) =>
   name
@@ -50,8 +46,8 @@ function options(args) {
   for (let i = 0; i < flags.length; i++) {
     switch (flags[i]) {
       case '--model':
-        if (!feature && scope !== 'renderer' && scope !== 'session-base') {
-          throw new Error('MobX models are available in session-base, features and renderer.');
+        if (!feature && scope !== 'renderer') {
+          throw new Error('MobX models are available in features and renderer.');
         }
         model = true;
         break;
@@ -86,6 +82,7 @@ export function serviceTemplate({ scope, name, model, managers }) {
   const contractPath = `../contract/${name}.interface`;
   const managerClasses = managers.map((manager) => `${pascal(manager)}Manager`);
   const files = {
+    'index.ts': `export * from './contract/${name}.interface';\n`,
     [`contract/${name}.interface.ts`]: `import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 
 ${
@@ -200,23 +197,18 @@ function generate(settings) {
   if (serviceInventory(domainFiles()).contracts.some(({ name }) => name === contract)) {
     throw new Error(`Service contract already exists: ${contract}`);
   }
-  const contractImport = `/contract/${name}.interface`;
   const importPath = `./${relative(dirname(registration), directory)}`;
   let composition = readFileSync(registration, 'utf8');
   composition = insertAfter(composition, 'register', `.register(${contract}, ${service})`);
   composition = insertAfter(composition, 'ids', `${contract},`);
-  composition = `import { ${contract} } from '${importPath}${contractImport}';\nimport { ${service} } from '${importPath}/internal/${name}-service';\n${composition}`;
+  composition = `import { ${contract} } from '${importPath}';\nimport { ${service} } from '${importPath}/internal/${name}-service';\n${composition}`;
 
   const edits = new Map([[registration, composition]]);
-  if (scope === 'infra' || scope === 'data-service' || scope === 'session-base') {
+  if (scope === 'infra' || scope === 'data-service') {
     const index = `${root}/index.ts`;
     edits.set(
       index,
-      insertAfter(
-        readFileSync(index, 'utf8'),
-        'exports',
-        `export * from './${name}/contract/${name}.interface';`,
-      ),
+      insertAfter(readFileSync(index, 'utf8'), 'exports', `export * from './${name}';`),
     );
   }
   const created = Object.keys(files).map((file) => `${directory}/${file}`);

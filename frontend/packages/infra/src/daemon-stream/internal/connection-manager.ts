@@ -8,8 +8,8 @@ import {
   toBinary,
   toJsonString,
 } from '@bufbuild/protobuf';
-import { IDaemonEndpointService } from '../../daemon-endpoint/contract/daemon-endpoint.interface';
-import { IDaemonTransportService } from '../../daemon-transport/contract/daemon-transport.interface';
+import { IDaemonEndpointService } from '../../daemon-endpoint';
+import { IDaemonTransportService } from '../../daemon-transport';
 import type { DaemonStreamStatus } from '../contract/daemon-stream.interface';
 import type { SubscriptionManager } from './subscription-manager';
 

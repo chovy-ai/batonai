@@ -29,10 +29,10 @@ function featureFiles(name, title, contract, service) {
     'vitest.config.ts': readFileSync(`${example}/vitest.config.ts`, 'utf8'),
     'src/env.d.ts': readFileSync(`${example}/src/env.d.ts`, 'utf8'),
     'src/test-support/setup.ts': readFileSync(`${example}/src/test-support/setup.ts`, 'utf8'),
-    'src/index.ts': `export * from './${name}/contract/${name}.interface';\n`,
+    'src/index.ts': `export * from './${name}';\n`,
     'src/register.ts': `import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import type { JobContribution } from '@batonai/infra';
-import { ${contract} } from './${name}/contract/${name}.interface';
+import { ${contract} } from './${name}';
 import { ${service} } from './${name}/internal/${name}-service';
 
 type RequiredServices = 'instantiation';
@@ -56,7 +56,7 @@ export const ${jobs}: readonly JobContribution[] = [];
     'src/views/index.ts': `export { ${title}Panel } from './${name}-panel';\n`,
     [`src/views/${name}-panel.tsx`]: `import { useService } from '@batonai/bedrock/di/react';
 import { observer } from 'mobx-react-lite';
-import { ${contract} } from '../${name}/contract/${name}.interface';
+import { ${contract} } from '../${name}';
 
 export const ${title}Panel = observer(function ${title}Panel() {
   const { ready } = useService(${contract}).model;

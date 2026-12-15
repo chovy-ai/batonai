@@ -1,4 +1,5 @@
-import type {
+import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
+import {
   IAgentConversationDataService,
   IConversationDraftDataService,
   IConversationPresentationDataService,
@@ -6,12 +7,11 @@ import type {
   IProviderDataService,
   ISkillDataService,
 } from '@batonai/data-service';
-import type {
-  ComposerTarget,
-  ISessionBaseService,
-  ISessionComposerService,
-} from '@batonai/session-base';
 import { describe, expect, it, vi } from 'vitest';
+import { type ComposerTarget, IComposerService } from '../../composer';
+import { IConversationListService } from '../../conversation-list';
+import { ISessionService } from '../../session';
+import { IConversationService } from '../contract/conversation.interface';
 import { ConversationService } from './conversation-service';
 
 describe('ConversationService', () => {
@@ -128,23 +128,29 @@ describe('ConversationService', () => {
       open: vi.fn().mockResolvedValue(undefined),
       destroy: vi.fn(),
       session: vi.fn().mockReturnValue(undefined),
-    } as unknown as ISessionBaseService;
+    } as unknown as ISessionService;
 
     const composers = {
       open: vi.fn(),
       destroy: vi.fn(),
-    } as unknown as ISessionComposerService;
+    } as unknown as IComposerService;
 
-    const service = new ConversationService(
-      conversationData,
-      providerData,
-      draftData,
-      presentation,
-      delegationData,
-      skillData,
-      sessionBase,
-      composers,
+    const list = {} as unknown as IConversationListService;
+    const container = new InstantiationService(
+      new ServiceRegistry()
+        .registerInstance(IAgentConversationDataService, conversationData)
+        .registerInstance(IProviderDataService, providerData)
+        .registerInstance(IConversationDraftDataService, draftData)
+        .registerInstance(IConversationPresentationDataService, presentation)
+        .registerInstance(IDelegationDataService, delegationData)
+        .registerInstance(ISkillDataService, skillData)
+        .registerInstance(IConversationListService, list)
+        .registerInstance(ISessionService, sessionBase)
+        .registerInstance(IComposerService, composers)
+        .register(IConversationService, ConversationService),
     );
+    const service = getService(container, IConversationService);
+    service.start();
 
     await service.openDraft('d1', { path: '/repo' });
     expect(composers.open).toHaveBeenCalledWith('draft:d1', expect.anything());
@@ -186,6 +192,6 @@ describe('ConversationService', () => {
       expect.objectContaining({ input: { text: 'From composer', attachments: [] } }),
     );
 
-    service.dispose();
+    container.dispose();
   });
 });

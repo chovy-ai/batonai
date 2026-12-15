@@ -1,7 +1,7 @@
 import { Disposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import { app, type Event } from 'electron';
-import { IDaemonProcessService } from '../../daemon-process/contract/daemon-process.interface';
-import { IWindowService } from '../../window/contract/window.interface';
+import { IDaemonProcessService } from '../../daemon-process';
+import { IWindowService } from '../../window';
 import type { ILifecycleService } from '../contract/lifecycle.interface';
 export class LifecycleService extends Disposable implements ILifecycleService {
   static readonly deps = [IDaemonProcessService, IWindowService] as const;

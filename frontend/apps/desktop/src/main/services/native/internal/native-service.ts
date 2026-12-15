@@ -1,7 +1,7 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import type { NativeRequest, ShowNotification } from '@batonai/proto/daemon/v1/stream';
 import { app, Notification, Tray } from 'electron';
-import { IWindowService } from '../../window/contract/window.interface';
+import { IWindowService } from '../../window';
 import type { INativeService } from '../contract/native.interface';
 
 export class NativeService extends Disposable implements INativeService {

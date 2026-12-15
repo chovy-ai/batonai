@@ -17,7 +17,7 @@ import {
   type SidebarConversationSortOrder,
   type SidebarProjectSortOrder,
   type TimestampFormat,
-} from '../settings/contract/settings.interface';
+} from '../settings';
 import { settingsMessages } from './settings-i18n';
 
 export const SettingsGeneralPanel = observer(function SettingsGeneralPanel() {

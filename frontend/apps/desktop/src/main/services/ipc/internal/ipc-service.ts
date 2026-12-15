@@ -16,9 +16,9 @@ import {
   windowFullscreenStateChannel,
   windowSetThemeChannel,
 } from '../../../../ipc-channels';
-import { IDaemonProcessService } from '../../daemon-process/contract/daemon-process.interface';
-import { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
-import { IWebPreviewService } from '../../web-preview/contract/web-preview.interface';
+import { IDaemonProcessService } from '../../daemon-process';
+import { IDesktopEnvironmentService } from '../../desktop-environment';
+import { IWebPreviewService } from '../../web-preview';
 import type { IIpcService } from '../contract/ipc.interface';
 
 import { directoryEditorUrl } from './directory-editor-url';

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { StatusCode } from '../../daemon-transport/contract/status-codes.interface';
+import { StatusCode } from '../../daemon-transport';
 import { CloudRequestError } from '../contract/cloud-transport.interface';
 import { CloudTransportService } from './cloud-transport-service';
 

@@ -10,7 +10,7 @@ import {
 import { Check, Code2, Copy, Eye, FolderTree, TextWrap } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useMemo, useState } from 'react';
-import { IConversationService } from '../conversation/contract/conversation.interface';
+import { IConversationService } from '../conversation';
 import { conversationMessages } from './conversation-i18n';
 import { useWorkspaceFilePreview } from './use-workspace-file-preview';
 import { WorkspaceFilePreviewBody } from './workspace-file-preview-body';

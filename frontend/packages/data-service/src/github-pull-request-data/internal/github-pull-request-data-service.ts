@@ -1,11 +1,7 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IDaemonTransportService } from '@batonai/infra';
 import { GitHubIssueService, GitHubPullRequestService } from '@batonai/proto/daemon/v1/github';
-import type {
-  GitHubLabel,
-  GitHubPageInput,
-  GitHubRepoRef,
-} from '../../github-repo-data/contract/github-repo-data.interface';
+import type { GitHubLabel, GitHubPageInput, GitHubRepoRef } from '../../github-repo-data';
 import {
   type GitHubCheckJobLog,
   type GitHubComment,

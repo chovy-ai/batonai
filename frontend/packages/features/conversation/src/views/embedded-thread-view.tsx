@@ -1,17 +1,15 @@
 import { useService } from '@batonai/bedrock/di/react';
-import {
-  SessionComposer,
-  SessionEntryView,
-  SessionQueueView,
-  SessionTimeline,
-} from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, SharedTooltipTrigger, Spinner } from '@batonai/ui/components';
 import { ArrowLeft, ArrowUpRight, Bot, Trash2, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { IConversationService } from '../conversation/contract/conversation.interface';
+import { IConversationService } from '../conversation';
 import { conversationMessages } from './conversation-i18n';
+import { SessionComposer } from './session-composer';
+import { SessionEntryView } from './session-entry-view';
+import { SessionQueueView } from './session-queue-view';
+import { SessionTimeline } from './session-timeline';
 
 export interface EmbeddedThreadViewProps {
   readonly targetId: string;

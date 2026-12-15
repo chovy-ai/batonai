@@ -2,13 +2,9 @@ import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
 import {
   configureConversationFeature,
+  conversationJobs,
   conversationServiceIds,
 } from '@batonai/feature-conversation/register';
-import {
-  configureConversationListFeature,
-  conversationListJobs,
-  conversationListServiceIds,
-} from '@batonai/feature-conversation-list/register';
 import { configureMemoryFeature, memoryServiceIds } from '@batonai/feature-memory/register';
 import {
   configurePullRequestFeature,
@@ -28,16 +24,12 @@ import {
 } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
-import { configureSessionBase, sessionBaseServiceIds } from '@batonai/session-base/register';
 import { DaemonEndpointService } from './daemon-endpoint/internal/daemon-endpoint-service';
-import {
-  type DesktopBridgeApi,
-  IDesktopBridgeService,
-} from './desktop-bridge/contract/desktop-bridge.interface';
+import { type DesktopBridgeApi, IDesktopBridgeService } from './desktop-bridge';
 import { DesktopBridgeService } from './desktop-bridge/internal/desktop-bridge-service';
 import { HostFileService } from './host-file/internal/host-file-service';
 import { HostWebPreviewService } from './host-web-preview/internal/host-web-preview-service';
-import { IShellService } from './shell/contract/shell.interface';
+import { IShellService } from './shell';
 import { ShellService } from './shell/internal/shell-service';
 import { ShellStartupJob } from './shell/internal/shell-startup-job';
 import { appStartupJobs } from './startup';
@@ -55,9 +47,7 @@ export function createRendererServices(
     .register(IHostFileService, HostFileService);
   const withInfra = configureInfraServices(useBinaryFormat, cloudServerUrl)(registry);
   const withData = configureDataServices(withInfra);
-  const withSessionBase = configureSessionBase(withData);
-  const withConversationList = configureConversationListFeature(withSessionBase);
-  const withConversation = configureConversationFeature(withConversationList);
+  const withConversation = configureConversationFeature(withData);
   const withMemory = configureMemoryFeature(withConversation);
   const withPullRequest = configurePullRequestFeature(withMemory);
   const withSettings = configureSettingsFeature(withPullRequest);
@@ -71,8 +61,6 @@ export const rendererServiceIds = [
   IHostFileService,
   ...infraServiceIds,
   ...dataServiceIds,
-  ...sessionBaseServiceIds,
-  ...conversationListServiceIds,
   ...conversationServiceIds,
   ...memoryServiceIds,
   ...pullRequestServiceIds,
@@ -86,7 +74,7 @@ export const rendererServiceIds = [
 export const rendererJobs = [
   ...infraJobs,
   ...appStartupJobs,
-  ...conversationListJobs,
+  ...conversationJobs,
   ...pullRequestJobs,
   ...settingsJobs,
   [LifecyclePhase.Ready, ShellStartupJob],

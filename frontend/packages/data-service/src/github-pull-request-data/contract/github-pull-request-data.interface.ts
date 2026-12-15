@@ -4,7 +4,7 @@ import type {
   GitHubPageInfo,
   GitHubPageInput,
   GitHubRepoRef,
-} from '../../github-repo-data/contract/github-repo-data.interface';
+} from '../../github-repo-data';
 
 export interface PullRequestRef {
   readonly repo: GitHubRepoRef;
