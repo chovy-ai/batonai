@@ -194,4 +194,88 @@ describe('ConversationService', () => {
 
     container.dispose();
   });
+
+  it('keeps an available provider on openDraft when saved lastProvider is unavailable', async () => {
+    const conversationData = {
+      listResources: vi.fn().mockResolvedValue({ entries: [] }),
+    } as unknown as IAgentConversationDataService;
+
+    const providerData = {
+      listProviders: vi.fn().mockResolvedValue([
+        { provider: 'claude', available: false, version: '', command: 'claude' },
+        { provider: 'codex', available: false, version: '', command: 'codex' },
+        { provider: 'antigravity', available: true, version: '1.0', command: 'agy' },
+      ]),
+      listModels: vi.fn().mockResolvedValue([
+        {
+          id: '',
+          name: 'Antigravity Default',
+          description: 'Default',
+          isDefault: true,
+          reasoningEfforts: [],
+          defaultReasoningEffort: 'medium',
+          speeds: [],
+        },
+      ]),
+    } as unknown as IProviderDataService;
+
+    const draftData = {
+      read: vi.fn().mockReturnValue({ pending: [] }),
+      saveEditor: vi.fn(),
+      remove: vi.fn(),
+    } as unknown as IConversationDraftDataService;
+
+    const presentation = {
+      readModels: vi.fn().mockReturnValue({
+        lastProvider: 'codex',
+        byProvider: { codex: { model: 'gpt-5', reasoningEffort: 'low', speed: '' } },
+      }),
+      saveModels: vi.fn(),
+    } as unknown as IConversationPresentationDataService;
+
+    const delegationData = {
+      subscribe: vi.fn().mockReturnValue({ dispose: vi.fn(), ready: Promise.resolve(true) }),
+      getTasks: vi.fn().mockResolvedValue([]),
+    } as unknown as IDelegationDataService;
+
+    const skillData = {
+      listSkills: vi.fn().mockResolvedValue([]),
+      listRuntimeSkills: vi.fn().mockResolvedValue([]),
+    } as unknown as ISkillDataService;
+
+    const sessionBase = {
+      open: vi.fn().mockResolvedValue(undefined),
+      destroy: vi.fn(),
+      session: vi.fn().mockReturnValue(undefined),
+    } as unknown as ISessionService;
+
+    const composers = {
+      open: vi.fn(),
+      destroy: vi.fn(),
+    } as unknown as IComposerService;
+
+    const list = {} as unknown as IConversationListService;
+    const container = new InstantiationService(
+      new ServiceRegistry()
+        .registerInstance(IAgentConversationDataService, conversationData)
+        .registerInstance(IProviderDataService, providerData)
+        .registerInstance(IConversationDraftDataService, draftData)
+        .registerInstance(IConversationPresentationDataService, presentation)
+        .registerInstance(IDelegationDataService, delegationData)
+        .registerInstance(ISkillDataService, skillData)
+        .registerInstance(IConversationListService, list)
+        .registerInstance(ISessionService, sessionBase)
+        .registerInstance(IComposerService, composers)
+        .register(IConversationService, ConversationService),
+    );
+    const service = getService(container, IConversationService);
+    service.start();
+    await service.loadProviders();
+    expect(service.model.provider).toBe('antigravity');
+
+    await service.openDraft('d2');
+    expect(service.model.provider).toBe('antigravity');
+
+    container.dispose();
+  });
 });

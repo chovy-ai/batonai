@@ -9,20 +9,36 @@ import (
 )
 
 type rawEventPayload struct {
-	Item  *rawItem  `json:"item,omitempty"`
-	Delta *rawDelta `json:"delta,omitempty"`
+	Item  json.RawMessage `json:"item,omitempty"`
+	Delta *rawDelta       `json:"delta,omitempty"`
 }
 
 type rawItem struct {
-	ID     string  `json:"id"`
-	Text   *string `json:"text,omitempty"`
-	Output string  `json:"output,omitempty"`
+	ItemID   string  `json:"item_id"`
+	LegacyID string  `json:"id"`
+	Text     *string `json:"text,omitempty"`
+	Output   string  `json:"output,omitempty"`
+}
+
+func (i *rawItem) itemID() string {
+	if i.ItemID != "" {
+		return i.ItemID
+	}
+	return i.LegacyID
 }
 
 type rawDelta struct {
-	ID    string `json:"id"`
-	Field string `json:"field"`
-	Text  string `json:"text"`
+	ItemID   string `json:"item_id"`
+	LegacyID string `json:"id"`
+	Field    string `json:"field"`
+	Text     string `json:"text"`
+}
+
+func (d *rawDelta) itemID() string {
+	if d.ItemID != "" {
+		return d.ItemID
+	}
+	return d.LegacyID
 }
 
 // HandleHello computes per-session Resume cursors for an executor instance and repairs Redis cursor
@@ -311,26 +327,28 @@ func parseProgressInput(seq int64, ev contract.ExecutionEvent) ProgressApplyInpu
 		return in
 	}
 	if ev.Type == "item.delta" && payload.Delta != nil {
-		in.ItemID = payload.Delta.ID
+		in.ItemID = payload.Delta.itemID()
 		in.Field = payload.Delta.Field
 		in.Delta = payload.Delta.Text
 		in.DeltaUTF16 = utf16Len(payload.Delta.Text)
 		return in
 	}
-	if ev.Type == "item.updated" && payload.Item != nil {
-		in.ItemID = payload.Item.ID
-		if raw, err := json.Marshal(payload.Item); err == nil {
-			in.ItemJSON = string(raw)
+	if ev.Type == "item.updated" && len(payload.Item) > 0 {
+		var item rawItem
+		if err := json.Unmarshal(payload.Item, &item); err != nil {
+			return in
 		}
-		if payload.Item.Text != nil && *payload.Item.Text != "" {
+		in.ItemID = item.itemID()
+		in.ItemJSON = string(payload.Item)
+		if item.Text != nil && *item.Text != "" {
 			in.HasText = true
-			in.Text = *payload.Item.Text
-			in.TextUTF16 = utf16Len(*payload.Item.Text)
+			in.Text = *item.Text
+			in.TextUTF16 = utf16Len(*item.Text)
 		}
-		if payload.Item.Output != "" {
+		if item.Output != "" {
 			in.HasOutput = true
-			in.Output = payload.Item.Output
-			in.OutUTF16 = utf16Len(payload.Item.Output)
+			in.Output = item.Output
+			in.OutUTF16 = utf16Len(item.Output)
 		}
 	}
 	return in

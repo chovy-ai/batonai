@@ -13,6 +13,7 @@ import {
   ISkillDataService,
   type PermissionMode,
   type Provider,
+  type ProviderRuntime,
   type Settings,
   type SubmitInput,
   type WorkspaceDirectory,
@@ -126,10 +127,7 @@ export class ConversationService extends Disposable implements IConversationServ
   async loadProviders(): Promise<void> {
     const providers = await this.providerData.listProviders();
     const prefs = this.readModelsSafely();
-    const preferredProvider =
-      prefs.lastProvider && providers.some((p) => p.provider === prefs.lastProvider && p.available)
-        ? prefs.lastProvider
-        : (providers.find((p) => p.available)?.provider ?? providers[0]?.provider ?? 'claude');
+    const preferredProvider = this.resolvePreferredProvider(prefs, providers);
 
     runInAction(() => {
       this.state.providers = [...providers];
@@ -202,7 +200,7 @@ export class ConversationService extends Disposable implements IConversationServ
     }
 
     const prefs = this.readModelsSafely();
-    const provider = prefs.lastProvider ?? this.state.provider;
+    const provider = this.resolvePreferredProvider(prefs, this.state.providers);
     const savedModel = prefs.byProvider[provider];
 
     const draftKey = `draft:${draftId}`;
@@ -602,6 +600,25 @@ export class ConversationService extends Disposable implements IConversationServ
     } catch {
       return { byProvider: {} };
     }
+  }
+
+  private resolvePreferredProvider(
+    prefs: ReturnType<IConversationPresentationDataService['readModels']>,
+    providers: readonly ProviderRuntime[],
+  ): Provider {
+    if (providers.length === 0) {
+      return prefs.lastProvider ?? this.state.provider;
+    }
+    if (
+      prefs.lastProvider &&
+      providers.some((p) => p.provider === prefs.lastProvider && p.available)
+    ) {
+      return prefs.lastProvider;
+    }
+    if (providers.some((p) => p.provider === this.state.provider && p.available)) {
+      return this.state.provider;
+    }
+    return providers.find((p) => p.available)?.provider ?? providers[0]?.provider ?? 'claude';
   }
 
   private saveModelPreference(provider: Provider, settings: Settings): void {
