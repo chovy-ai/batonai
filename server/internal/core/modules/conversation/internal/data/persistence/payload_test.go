@@ -17,7 +17,6 @@ func TestCommandPayloadsDecodeIntoExecutorRequests(t *testing.T) {
 	t.Parallel()
 	launch := &biz.LaunchPayload{Instructions: "be helpful", DisableNativeSubagents: true}
 	turn := biz.TurnCommandPayload{
-		CloseNativeSessionID: "ns-old",
 		Open: biz.OpenPayload{ConversationID: "c-1", Spec: biz.OpenSpecPayload{
 			Provider: "claude", Cwd: "/work", Model: "m", ReasoningEffort: "high",
 			PermissionMode: "default", NativeRef: "ref", Launch: launch,
@@ -55,6 +54,7 @@ func TestCommandPayloadsDecodeIntoExecutorRequests(t *testing.T) {
 			Status: "answered", Scope: "once", Answers: map[string]biz.AnswerValuesPayload{"q": {Values: []string{"a"}}}, Msg: "ok",
 		}}, &executorv1.RespondRequest{}},
 		{"interrupt", biz.InterruptPayload{TurnID: "t-1"}, &executorv1.InterruptRequest{}},
+		{"set_permission_mode", biz.SetPermissionModePayload{PermissionMode: "plan"}, &executorv1.SetPermissionModeRequest{}},
 		{"stop_background_tasks", biz.StopBackgroundTasksPayload{TaskRefs: []string{"bg-1"}}, &executorv1.StopBackgroundTasksRequest{}},
 	}
 	for _, tc := range cases {

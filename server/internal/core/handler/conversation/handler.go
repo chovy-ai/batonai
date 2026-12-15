@@ -423,6 +423,18 @@ func (h *Handler) ClaimCommand(ctx context.Context, req *conversationv1.ClaimCom
 	return &conversationv1.ClaimCommandResponse{Result: res}, nil
 }
 
+// FailCommand ends the turn of a claimed command whose Open or Send the executor rejected.
+func (h *Handler) FailCommand(ctx context.Context, req *conversationv1.FailCommandRequest) (*conversationv1.FailCommandResponse, error) {
+	sandboxID, err := requireSandboxCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.svc.FailTurnCommand(ctx, sandboxID, req.GetCommandId(), req.GetCode(), req.GetMsg()); err != nil {
+		return nil, fmt.Errorf("fail command: %w", err)
+	}
+	return &conversationv1.FailCommandResponse{}, nil
+}
+
 func requireWorkspaceCaller(ctx context.Context) (workspaceID, userID string, err error) {
 	p, ok := principal.FromContext(ctx)
 	if !ok {

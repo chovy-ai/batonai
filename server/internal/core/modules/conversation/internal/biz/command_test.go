@@ -25,7 +25,7 @@ func (s *cmdStore) GetSession(context.Context, string) (contract.Conversation, e
 
 func (s *cmdStore) GetTurn(context.Context, string) (contract.Turn, error) { return s.turn, nil }
 
-func (s *cmdStore) PrepareTurnNative(_ context.Context, _, _, newNativeID, _, _ string, _ bool, _ string, _ time.Time) (string, string, error) {
+func (s *cmdStore) PrepareTurnNative(_ context.Context, _, _, newNativeID, _, _ string, _ bool, _, _ string, _ time.Time) (string, string, error) {
 	return newNativeID, "", nil
 }
 

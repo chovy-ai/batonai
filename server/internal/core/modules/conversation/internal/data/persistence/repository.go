@@ -129,28 +129,47 @@ func (r *Repository) ListSessionsBySandbox(ctx context.Context, sandboxID string
 }
 
 // UpdateSession applies partial patches to a conversation session.
-func (r *Repository) UpdateSession(ctx context.Context, in *contract.UpdateInput) (contract.Conversation, error) {
+func (r *Repository) UpdateSession(ctx context.Context, in *contract.UpdateInput, permCmd *biz.CommandRecord, now time.Time) (contract.Conversation, error) {
 	titleState := ""
 	if in.Title != nil {
 		titleState = contract.TitleStateManual
 	}
-	_, err := r.store.Pool().Exec(ctx, `
-		UPDATE conversation.session
-		SET title = COALESCE($2, title),
-		    title_state = CASE WHEN $3 <> '' THEN $3 ELSE title_state END,
-		    pinned = COALESCE($4, pinned),
-		    archived = COALESCE($5, archived),
-		    provider = COALESCE($6, provider),
-		    model = COALESCE($7, model),
-		    reasoning_effort = COALESCE($8, reasoning_effort),
-		    speed = COALESCE($9, speed),
-		    permission_mode = COALESCE($10, permission_mode),
-		    read_completion_seq = COALESCE($11, read_completion_seq)
-		WHERE id = $1
-	`, in.ConversationID, in.Title, titleState, in.Pinned, in.Archived, in.Provider, in.Model,
-		in.ReasoningEffort, in.Speed, in.PermissionMode, in.ReadCompletionSeq)
+	err := r.inTx(ctx, "update session tx", func(ctx context.Context, tx pgx.Tx) error {
+		var activeNativeID, oldMode string
+		if err := tx.QueryRow(ctx, `
+			SELECT active_native_session_id, permission_mode FROM conversation.session WHERE id = $1 FOR UPDATE
+		`, in.ConversationID).Scan(&activeNativeID, &oldMode); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return biz.ErrRecordNotFound
+			}
+			return fmt.Errorf("lock session for update: %w", err)
+		}
+		if _, err := tx.Exec(ctx, `
+			UPDATE conversation.session
+			SET title = COALESCE($2, title),
+			    title_state = CASE WHEN $3 <> '' THEN $3 ELSE title_state END,
+			    pinned = COALESCE($4, pinned),
+			    archived = COALESCE($5, archived),
+			    provider = COALESCE($6, provider),
+			    model = COALESCE($7, model),
+			    reasoning_effort = COALESCE($8, reasoning_effort),
+			    speed = COALESCE($9, speed),
+			    permission_mode = COALESCE($10, permission_mode),
+			    read_completion_seq = COALESCE($11, read_completion_seq)
+			WHERE id = $1
+		`, in.ConversationID, in.Title, titleState, in.Pinned, in.Archived, in.Provider, in.Model,
+			in.ReasoningEffort, in.Speed, in.PermissionMode, in.ReadCompletionSeq); err != nil {
+			return fmt.Errorf("update session: %w", err)
+		}
+		if permCmd == nil || in.PermissionMode == nil || *in.PermissionMode == oldMode || activeNativeID == "" {
+			return nil
+		}
+		cmd := *permCmd
+		cmd.NativeSessionID = activeNativeID
+		return r.insertCommandLocked(ctx, tx, in.ConversationID, &cmd, now)
+	})
 	if err != nil {
-		return contract.Conversation{}, fmt.Errorf("update session: %w", err)
+		return contract.Conversation{}, err
 	}
 	return r.GetSession(ctx, in.ConversationID)
 }
@@ -594,7 +613,7 @@ func (r *Repository) PrepareTurnNative(
 	ctx context.Context,
 	sessionID, turnID, newNativeID, provider, home string,
 	retireOld bool,
-	reason string,
+	reason, closeCmdID string,
 	now time.Time,
 ) (nativeID, retiredID string, err error) {
 	err = r.inTx(ctx, "prepare turn native tx", func(ctx context.Context, tx pgx.Tx) error {
@@ -609,7 +628,16 @@ func (r *Repository) PrepareTurnNative(
 		if _, execErr := tx.Exec(ctx, `UPDATE conversation.turn SET native_session_id = $2 WHERE id = $1`, turnID, nativeID); execErr != nil {
 			return fmt.Errorf("bind turn native session: %w", execErr)
 		}
-		return nil
+		if retiredID == "" || closeCmdID == "" {
+			return nil
+		}
+		// Close the retired native session on the sandbox; this command comes before the turn's.
+		return r.insertCommandLocked(ctx, tx, sessionID, &biz.CommandRecord{
+			ID:              closeCmdID,
+			Kind:            contract.CommandKindClose,
+			NativeSessionID: retiredID,
+			Payload:         "{}",
+		}, now)
 	})
 	return nativeID, retiredID, err
 }

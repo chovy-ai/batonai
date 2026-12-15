@@ -113,7 +113,20 @@ func (m *Manager) Update(ctx context.Context, in *contract.UpdateInput) (contrac
 	if _, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID); err != nil {
 		return contract.Conversation{}, err
 	}
-	updated, err := m.store.UpdateSession(ctx, in)
+	var permCmd *CommandRecord
+	if in.PermissionMode != nil && *in.PermissionMode != "" {
+		cmdID, idErr := m.ids.NewID()
+		if idErr != nil {
+			return contract.Conversation{}, fmt.Errorf("generate permission command id: %w", idErr)
+		}
+		payload, encErr := EncodePayload(SetPermissionModePayload{PermissionMode: *in.PermissionMode})
+		if encErr != nil {
+			return contract.Conversation{}, encErr
+		}
+		// The repository writes it only when the mode changes and a native session is open.
+		permCmd = &CommandRecord{ID: cmdID, Kind: contract.CommandKindSetPermissionMode, Payload: payload}
+	}
+	updated, err := m.store.UpdateSession(ctx, in, permCmd, m.clock.Now().UTC())
 	if err != nil {
 		return contract.Conversation{}, fmt.Errorf("update conversation: %w", err)
 	}
@@ -580,7 +593,7 @@ func (m *Manager) resolveTurnNative(
 	choice := ChooseNative(active, sess.Provider, "")
 	if choice.Keep && active != nil {
 		if turn.NativeSessionID == "" {
-			if _, _, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, active.ID, sess.Provider, "", false, "", m.clock.Now().UTC()); err != nil {
+			if _, _, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, active.ID, sess.Provider, "", false, "", "", m.clock.Now().UTC()); err != nil {
 				return "", "", "", "", fmt.Errorf("bind existing native session: %w", err)
 			}
 		}
@@ -591,7 +604,11 @@ func (m *Manager) resolveTurnNative(
 	if idErr != nil {
 		return "", "", "", "", fmt.Errorf("generate native session id: %w", idErr)
 	}
-	nativeID, retiredID, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, newNativeID, sess.Provider, "", choice.Retire, choice.Reason, m.clock.Now().UTC())
+	closeCmdID, idErr := m.ids.NewID()
+	if idErr != nil {
+		return "", "", "", "", fmt.Errorf("generate close command id: %w", idErr)
+	}
+	nativeID, retiredID, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, newNativeID, sess.Provider, "", choice.Retire, choice.Reason, closeCmdID, m.clock.Now().UTC())
 	if err != nil {
 		return "", "", "", "", fmt.Errorf("prepare native session: %w", err)
 	}

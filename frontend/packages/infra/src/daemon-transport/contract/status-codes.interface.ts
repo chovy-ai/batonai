@@ -142,6 +142,7 @@ export const StatusCode = {
   cloudConversationInteractionClosed: 303005,
   cloudConversationQueuePaused: 303006,
   cloudConversationCommandNotFound: 303007,
+  cloudConversationTurnNotDispatched: 303008,
   sandboxNotReady: 400001,
   sandboxDraining: 400002,
   daemonUnavailable: 401001,

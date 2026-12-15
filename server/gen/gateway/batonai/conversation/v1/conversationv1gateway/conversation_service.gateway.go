@@ -203,6 +203,16 @@ func ConversationServiceEndpoints(client conversationservice.Client) []hertzsuit
 				return client.ClaimCommand(ctx, req.(*v1.ClaimCommandRequest))
 			},
 		},
+		{
+			Method: "POST",
+			Path:   "/v1/commands/:command_id/fail",
+			Params: []string{"command_id"},
+			Body:   true,
+			New:    func() proto.Message { return new(v1.FailCommandRequest) },
+			Call: func(ctx context.Context, req proto.Message) (proto.Message, error) {
+				return client.FailCommand(ctx, req.(*v1.FailCommandRequest))
+			},
+		},
 	}
 }
 

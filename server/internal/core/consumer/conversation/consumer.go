@@ -12,7 +12,10 @@ import (
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation/contract"
 )
 
-const defaultPurgeInterval = time.Hour
+const (
+	defaultPurgeInterval = time.Hour
+	defaultSweepInterval = time.Minute
+)
 
 // TopicHandler handles one JSON-encoded outbox payload.
 type TopicHandler func(ctx context.Context, payload []byte) error
@@ -23,6 +26,7 @@ type Consumer struct {
 	flows         *flow.Flows
 	logger        *slog.Logger
 	purgeInterval time.Duration
+	sweepInterval time.Duration
 }
 
 // New constructs a conversation Consumer.
@@ -35,6 +39,7 @@ func New(conversations contract.Service, flows *flow.Flows, logger *slog.Logger)
 		flows:         flows,
 		logger:        logger.With("module", "conversation-consumer"),
 		purgeInterval: defaultPurgeInterval,
+		sweepInterval: defaultSweepInterval,
 	}
 }
 
@@ -45,19 +50,28 @@ func (c *Consumer) Register(register func(topic string, handler TopicHandler)) {
 	register(contract.OutboxTopicCommandCreated, c.handleCommandCreated)
 }
 
-// RunMaintenance periodically purges change-log events older than 24h (§7.3) and finished commands older than 7 days (7.2).
+// RunMaintenance purges change-log events older than 24h (§7.3) and finished commands older than
+// 7 days (7.2) every hour, and every minute fails running turns whose command was never written.
 func (c *Consumer) RunMaintenance(ctx context.Context) error {
-	ticker := time.NewTicker(c.purgeInterval)
-	defer ticker.Stop()
+	purge := time.NewTicker(c.purgeInterval)
+	defer purge.Stop()
+	sweep := time.NewTicker(c.sweepInterval)
+	defer sweep.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-ticker.C:
+		case <-purge.C:
 			if n, err := c.conversations.PurgeExpiredEvents(ctx); err != nil {
 				c.logger.WarnContext(ctx, "purge expired conversation events failed", "error", err)
 			} else if n > 0 {
 				c.logger.InfoContext(ctx, "purged expired conversation events", "deleted", n)
+			}
+		case <-sweep.C:
+			if n, err := c.conversations.FailUndispatchedTurns(ctx); err != nil {
+				c.logger.WarnContext(ctx, "fail undispatched turns failed", "error", err)
+			} else if n > 0 {
+				c.logger.WarnContext(ctx, "failed turns whose command was never written", "turns", n)
 			}
 		}
 	}

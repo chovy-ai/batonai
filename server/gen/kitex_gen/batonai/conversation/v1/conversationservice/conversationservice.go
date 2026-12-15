@@ -155,6 +155,13 @@ var serviceMethods = map[string]kitex.MethodInfo{
 		false,
 		kitex.WithStreamingMode(kitex.StreamingUnary),
 	),
+	"FailCommand": kitex.NewMethodInfo(
+		failCommandHandler,
+		newFailCommandArgs,
+		newFailCommandResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingUnary),
+	),
 	"ReportExecutionEvents": kitex.NewMethodInfo(
 		reportExecutionEventsHandler,
 		newReportExecutionEventsArgs,
@@ -2448,6 +2455,117 @@ func (p *ClaimCommandResult) GetResult() interface{} {
 	return p.Success
 }
 
+func failCommandHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	switch s := arg.(type) {
+	case *streaming.Args:
+		st := s.Stream
+		req := new(v1.FailCommandRequest)
+		if err := st.RecvMsg(req); err != nil {
+			return err
+		}
+		resp, err := handler.(v1.ConversationService).FailCommand(ctx, req)
+		if err != nil {
+			return err
+		}
+		return st.SendMsg(resp)
+	case *FailCommandArgs:
+		success, err := handler.(v1.ConversationService).FailCommand(ctx, s.Req)
+		if err != nil {
+			return err
+		}
+		realResult := result.(*FailCommandResult)
+		realResult.Success = success
+		return nil
+	default:
+		return errInvalidMessageType
+	}
+}
+func newFailCommandArgs() interface{} {
+	return &FailCommandArgs{}
+}
+
+func newFailCommandResult() interface{} {
+	return &FailCommandResult{}
+}
+
+type FailCommandArgs struct {
+	Req *v1.FailCommandRequest
+}
+
+func (p *FailCommandArgs) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetReq() {
+		return out, nil
+	}
+	return proto.Marshal(p.Req)
+}
+
+func (p *FailCommandArgs) Unmarshal(in []byte) error {
+	msg := new(v1.FailCommandRequest)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Req = msg
+	return nil
+}
+
+var FailCommandArgs_Req_DEFAULT *v1.FailCommandRequest
+
+func (p *FailCommandArgs) GetReq() *v1.FailCommandRequest {
+	if !p.IsSetReq() {
+		return FailCommandArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *FailCommandArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *FailCommandArgs) GetFirstArgument() interface{} {
+	return p.Req
+}
+
+type FailCommandResult struct {
+	Success *v1.FailCommandResponse
+}
+
+var FailCommandResult_Success_DEFAULT *v1.FailCommandResponse
+
+func (p *FailCommandResult) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetSuccess() {
+		return out, nil
+	}
+	return proto.Marshal(p.Success)
+}
+
+func (p *FailCommandResult) Unmarshal(in []byte) error {
+	msg := new(v1.FailCommandResponse)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Success = msg
+	return nil
+}
+
+func (p *FailCommandResult) GetSuccess() *v1.FailCommandResponse {
+	if !p.IsSetSuccess() {
+		return FailCommandResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *FailCommandResult) SetSuccess(x interface{}) {
+	p.Success = x.(*v1.FailCommandResponse)
+}
+
+func (p *FailCommandResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *FailCommandResult) GetResult() interface{} {
+	return p.Success
+}
+
 func reportExecutionEventsHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
 	switch s := arg.(type) {
 	case *streaming.Args:
@@ -2764,6 +2882,16 @@ func (p *kClient) ClaimCommand(ctx context.Context, Req *v1.ClaimCommandRequest)
 	_args.Req = Req
 	var _result ClaimCommandResult
 	if err = p.c.Call(ctx, "ClaimCommand", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) FailCommand(ctx context.Context, Req *v1.FailCommandRequest) (r *v1.FailCommandResponse, err error) {
+	var _args FailCommandArgs
+	_args.Req = Req
+	var _result FailCommandResult
+	if err = p.c.Call(ctx, "FailCommand", &_args, &_result); err != nil {
 		return
 	}
 	return _result.GetSuccess(), nil

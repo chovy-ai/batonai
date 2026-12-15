@@ -99,7 +99,7 @@ func (r *Repository) MarkCommandsDelivered(ctx context.Context, sandboxID string
 }
 
 // ClaimCommand claims a turn command under the session lock (C23). A command whose turn already
-// ended is cancelled here; repeated claims return the first result.
+// ended is cancelled here.
 func (r *Repository) ClaimCommand(ctx context.Context, sandboxID, commandID, instanceID string, now time.Time) (string, error) {
 	var sessionID string
 	if err := r.store.Pool().QueryRow(ctx, `
@@ -110,50 +110,68 @@ func (r *Repository) ClaimCommand(ctx context.Context, sandboxID, commandID, ins
 		}
 		return "", fmt.Errorf("load command for claim: %w", err)
 	}
-	result := contract.ClaimResultCancelled
+	var result string
 	err := r.inTx(ctx, "claim command tx", func(ctx context.Context, tx pgx.Tx) error {
 		if err := lockSessionTx(ctx, tx, sessionID); err != nil {
 			if errors.Is(err, biz.ErrRecordNotFound) {
-				result = contract.ClaimResultCancelled
+				result = contract.ClaimResultCancelled // the conversation was deleted
 				return nil
 			}
 			return err
 		}
-		var status, turnID string
-		if err := tx.QueryRow(ctx, `SELECT status, turn_id FROM conversation.command WHERE id = $1 FOR UPDATE`, commandID).Scan(&status, &turnID); err != nil {
-			return fmt.Errorf("lock command for claim: %w", err)
-		}
-		switch status {
-		case contract.CommandStatusClaimed:
-			result = contract.ClaimResultExecute
-			return nil
-		case contract.CommandStatusCancelled:
-			result = contract.ClaimResultCancelled
-			return nil
-		}
-		tag, err := tx.Exec(ctx, `
-			UPDATE conversation.turn SET instance_id = $2 WHERE id = $1 AND status = $3
-		`, turnID, instanceID, contract.TurnStatusRunning)
-		if err != nil {
-			return fmt.Errorf("record turn instance on claim: %w", err)
-		}
-		next := contract.CommandStatusClaimed
-		result = contract.ClaimResultExecute
-		if tag.RowsAffected() == 0 {
-			next = contract.CommandStatusCancelled
-			result = contract.ClaimResultCancelled
-		}
-		if _, err := tx.Exec(ctx, `
-			UPDATE conversation.command SET status = $2, claimed_at = $3 WHERE id = $1
-		`, commandID, next, now); err != nil {
-			return fmt.Errorf("update command on claim: %w", err)
-		}
-		return nil
+		var err error
+		result, err = claimLockedTx(ctx, tx, commandID, instanceID, now)
+		return err
 	})
 	if err != nil {
 		return "", err
 	}
 	return result, nil
+}
+
+// claimLockedTx decides a claim with the session row locked.
+func claimLockedTx(ctx context.Context, tx pgx.Tx, commandID, instanceID string, now time.Time) (string, error) {
+	var status, turnID string
+	if err := tx.QueryRow(ctx, `SELECT status, turn_id FROM conversation.command WHERE id = $1 FOR UPDATE`, commandID).Scan(&status, &turnID); err != nil {
+		return "", fmt.Errorf("lock command for claim: %w", err)
+	}
+	switch status {
+	case contract.CommandStatusClaimed:
+		return reclaimResultTx(ctx, tx, turnID, instanceID)
+	case contract.CommandStatusCancelled:
+		return contract.ClaimResultCancelled, nil
+	}
+	tag, err := tx.Exec(ctx, `
+		UPDATE conversation.turn SET instance_id = $2 WHERE id = $1 AND status = $3
+	`, turnID, instanceID, contract.TurnStatusRunning)
+	if err != nil {
+		return "", fmt.Errorf("record turn instance on claim: %w", err)
+	}
+	next, result := contract.CommandStatusClaimed, contract.ClaimResultExecute
+	if tag.RowsAffected() == 0 {
+		next, result = contract.CommandStatusCancelled, contract.ClaimResultCancelled
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE conversation.command SET status = $2, claimed_at = $3 WHERE id = $1
+	`, commandID, next, now); err != nil {
+		return "", fmt.Errorf("update command on claim: %w", err)
+	}
+	return result, nil
+}
+
+// reclaimResultTx answers a repeated claim: run again only on the instance that claimed it while
+// the turn still runs (the executor deduplicates Send); a restarted executor must not run a claimed
+// turn a second time (C24).
+func reclaimResultTx(ctx context.Context, tx pgx.Tx, turnID, instanceID string) (string, error) {
+	var turnStatus, turnInst string
+	err := tx.QueryRow(ctx, `SELECT status, instance_id FROM conversation.turn WHERE id = $1`, turnID).Scan(&turnStatus, &turnInst)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("load claimed turn: %w", err)
+	}
+	if turnStatus == contract.TurnStatusRunning && turnInst == instanceID {
+		return contract.ClaimResultExecute, nil
+	}
+	return contract.ClaimResultCancelled, nil
 }
 
 // PurgeCommandsBefore deletes finished commands created before cutoff: claimed or cancelled turn
@@ -168,6 +186,112 @@ func (r *Repository) PurgeCommandsBefore(ctx context.Context, cutoff time.Time) 
 		return 0, fmt.Errorf("purge finished commands: %w", err)
 	}
 	return tag.RowsAffected(), nil
+}
+
+// FailClaimedTurnCommand ends the running turn of a claimed turn command that belongs to sandboxID.
+func (r *Repository) FailClaimedTurnCommand(
+	ctx context.Context,
+	sandboxID, commandID string,
+	code int64,
+	msg, nextTurnID string,
+	now time.Time,
+) (sessionID string, lastSeq int64, err error) {
+	var turnID, status string
+	if err := r.store.Pool().QueryRow(ctx, `
+		SELECT session_id, turn_id, status FROM conversation.command WHERE id = $1 AND sandbox_id = $2 AND kind = $3
+	`, commandID, sandboxID, contract.CommandKindTurn).Scan(&sessionID, &turnID, &status); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "", 0, biz.ErrRecordNotFound
+		}
+		return "", 0, fmt.Errorf("load command for failure: %w", err)
+	}
+	if status != contract.CommandStatusClaimed {
+		return sessionID, 0, nil
+	}
+	err = r.inTx(ctx, "fail claimed turn tx", func(ctx context.Context, tx pgx.Tx) error {
+		wsID, curSeq, running, lockErr := lockSessionWithTurnTx(ctx, tx, sessionID, turnID)
+		if lockErr != nil || !running {
+			return lockErr
+		}
+		lastSeq, err = r.endTurnLocked(ctx, tx, wsID, sessionID, curSeq, turnID, contract.TurnStatusFailed, code, msg, nextTurnID, now)
+		return err
+	})
+	if errors.Is(err, biz.ErrRecordNotFound) {
+		return sessionID, 0, nil
+	}
+	return sessionID, lastSeq, err
+}
+
+// ListUndispatchedTurns lists running turns started before startedBefore that have no turn command.
+func (r *Repository) ListUndispatchedTurns(ctx context.Context, startedBefore time.Time, limit int) ([]biz.TurnRef, error) {
+	rows, err := r.store.Pool().Query(ctx, `
+		SELECT t.session_id, t.id FROM conversation.turn t
+		WHERE t.status = $1 AND t.started_at < $2
+		  AND NOT EXISTS (SELECT 1 FROM conversation.command c WHERE c.turn_id = t.id AND c.kind = $3)
+		ORDER BY t.started_at ASC
+		LIMIT $4
+	`, contract.TurnStatusRunning, startedBefore, contract.CommandKindTurn, limit)
+	if err != nil {
+		return nil, fmt.Errorf("query undispatched turns: %w", err)
+	}
+	defer rows.Close()
+	var out []biz.TurnRef
+	for rows.Next() {
+		var ref biz.TurnRef
+		if err := rows.Scan(&ref.SessionID, &ref.TurnID); err != nil {
+			return nil, fmt.Errorf("scan undispatched turn: %w", err)
+		}
+		out = append(out, ref)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate undispatched turns: %w", err)
+	}
+	return out, nil
+}
+
+// FailUndispatchedTurn fails turnID if it still runs without a turn command (checked under the
+// session lock, so a late CreateTurnCommand either wins or sees the turn ended).
+func (r *Repository) FailUndispatchedTurn(ctx context.Context, sessionID, turnID string, code int64, msg, nextTurnID string, now time.Time) (int64, error) {
+	var lastSeq int64
+	err := r.inTx(ctx, "fail undispatched turn tx", func(ctx context.Context, tx pgx.Tx) error {
+		wsID, curSeq, running, err := lockSessionWithTurnTx(ctx, tx, sessionID, turnID)
+		if err != nil || !running {
+			return err
+		}
+		var exists bool
+		if err := tx.QueryRow(ctx, `
+			SELECT EXISTS (SELECT 1 FROM conversation.command WHERE turn_id = $1 AND kind = $2)
+		`, turnID, contract.CommandKindTurn).Scan(&exists); err != nil {
+			return fmt.Errorf("check turn command: %w", err)
+		}
+		if exists {
+			return nil
+		}
+		lastSeq, err = r.endTurnLocked(ctx, tx, wsID, sessionID, curSeq, turnID, contract.TurnStatusFailed, code, msg, nextTurnID, now)
+		return err
+	})
+	if errors.Is(err, biz.ErrRecordNotFound) {
+		return 0, nil
+	}
+	return lastSeq, err
+}
+
+// lockSessionWithTurnTx locks the session row and reports whether turnID is still running.
+func lockSessionWithTurnTx(ctx context.Context, tx pgx.Tx, sessionID, turnID string) (wsID string, curSeq int64, running bool, err error) {
+	if err := tx.QueryRow(ctx, `SELECT workspace_id, last_seq FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "", 0, false, biz.ErrRecordNotFound
+		}
+		return "", 0, false, fmt.Errorf("lock session: %w", err)
+	}
+	var status string
+	if err := tx.QueryRow(ctx, `SELECT status FROM conversation.turn WHERE id = $1`, turnID).Scan(&status); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return wsID, curSeq, false, nil
+		}
+		return "", 0, false, fmt.Errorf("load turn: %w", err)
+	}
+	return wsID, curSeq, status == contract.TurnStatusRunning, nil
 }
 
 // RequestInterrupt interrupts the running turn under the session lock (C23). Before the turn's

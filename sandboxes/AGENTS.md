@@ -17,13 +17,14 @@ Cloud sandbox executor Go module (`github.com/chovy-ai/batonai/sandboxes`). See 
 ## Module index
 
 <!-- module-index:start -->
-| Module                        | Contract                                                | Implementation                                            | Responsibility                                                                     |
-| ----------------------------- | ------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| sandboxes/agent               | sandboxes/internal/agent/agent.go                       | sandboxes/internal/agent/agentimpl/                       | defines the agent sandbox kind contract and error codes                            |
-| sandboxes/agent/daemonprocess | sandboxes/internal/agent/daemonprocess/daemonprocess.go | sandboxes/internal/agent/daemonprocess/daemonprocessimpl/ | defines the local daemon process supervisor contract for agent sandboxes           |
-| sandboxes/agent/daemonproxy   | sandboxes/internal/agent/daemonproxy/daemonproxy.go     | sandboxes/internal/agent/daemonproxy/daemonproxyimpl/     | defines the reverse proxy and native-request bridge contracts for agent sandboxes  |
-| sandboxes/agent/eventreporter | sandboxes/internal/agent/eventreporter/eventreporter.go | sandboxes/internal/agent/eventreporter/eventreporterimpl/ | defines the WebSocket execution-event uplink and executor status observer contract |
-| sandboxes/httpserver          | sandboxes/internal/httpserver/httpserver.go             | sandboxes/internal/httpserver/httpserverimpl/             | defines the sandbox HTTP server and control endpoint contract                      |
-| sandboxes/registry            | sandboxes/internal/registry/registry.go                 | sandboxes/internal/registry/registryimpl/                 | defines the client contract for sandbox registration and status reporting          |
-| sandboxes/runtime             | sandboxes/internal/runtime/runtime.go                   | sandboxes/internal/runtime/runtimeimpl/                   | defines the sandbox lifecycle contract, configuration, and Kind interface          |
+| Module                        | Contract                                                | Implementation                                            | Responsibility                                                                        |
+| ----------------------------- | ------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| sandboxes/agent               | sandboxes/internal/agent/agent.go                       | sandboxes/internal/agent/agentimpl/                       | defines the agent sandbox kind contract and error codes                               |
+| sandboxes/agent/commandqueue  | sandboxes/internal/agent/commandqueue/commandqueue.go   | sandboxes/internal/agent/commandqueue/commandqueueimpl/   | defines the agent sandbox's local command queue, fed by server push and fallback pull |
+| sandboxes/agent/daemonprocess | sandboxes/internal/agent/daemonprocess/daemonprocess.go | sandboxes/internal/agent/daemonprocess/daemonprocessimpl/ | defines the local daemon process supervisor contract for agent sandboxes              |
+| sandboxes/agent/daemonproxy   | sandboxes/internal/agent/daemonproxy/daemonproxy.go     | sandboxes/internal/agent/daemonproxy/daemonproxyimpl/     | defines the reverse proxy and native-request bridge contracts for agent sandboxes     |
+| sandboxes/agent/eventreporter | sandboxes/internal/agent/eventreporter/eventreporter.go | sandboxes/internal/agent/eventreporter/eventreporterimpl/ | defines the WebSocket execution-event uplink and executor status observer contract    |
+| sandboxes/httpserver          | sandboxes/internal/httpserver/httpserver.go             | sandboxes/internal/httpserver/httpserverimpl/             | defines the sandbox HTTP server and control endpoint contract                         |
+| sandboxes/registry            | sandboxes/internal/registry/registry.go                 | sandboxes/internal/registry/registryimpl/                 | defines the client contract for sandbox registration and status reporting             |
+| sandboxes/runtime             | sandboxes/internal/runtime/runtime.go                   | sandboxes/internal/runtime/runtimeimpl/                   | defines the sandbox lifecycle contract, configuration, and Kind interface             |
 <!-- module-index:end -->

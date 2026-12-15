@@ -119,7 +119,7 @@ type Store interface {
 	CreateSession(ctx context.Context, sess *contract.Conversation) error
 	GetSession(ctx context.Context, id string) (contract.Conversation, error)
 	ListSessions(ctx context.Context, workspaceID string, includeArchived bool, limit int) ([]contract.Conversation, error)
-	UpdateSession(ctx context.Context, in *contract.UpdateInput) (contract.Conversation, error)
+	UpdateSession(ctx context.Context, in *contract.UpdateInput, permCmd *CommandRecord, now time.Time) (contract.Conversation, error)
 	DeleteSession(ctx context.Context, id string, closeCmd *CommandRecord, now time.Time) error
 	ListSessionsBySandbox(ctx context.Context, sandboxID string) ([]contract.Conversation, error)
 
@@ -134,6 +134,9 @@ type Store interface {
 	MarkCommandsDelivered(ctx context.Context, sandboxID string, ids []string, now time.Time) error
 	ClaimCommand(ctx context.Context, sandboxID, commandID, instanceID string, now time.Time) (string, error)
 	PurgeCommandsBefore(ctx context.Context, cutoff time.Time) (int64, error)
+	FailClaimedTurnCommand(ctx context.Context, sandboxID, commandID string, code int64, msg, nextTurnID string, now time.Time) (sessionID string, lastSeq int64, err error)
+	ListUndispatchedTurns(ctx context.Context, startedBefore time.Time, limit int) ([]TurnRef, error)
+	FailUndispatchedTurn(ctx context.Context, sessionID, turnID string, code int64, msg, nextTurnID string, now time.Time) (lastSeq int64, err error)
 
 	ListTurns(ctx context.Context, sessionID string) ([]contract.Turn, error)
 	GetTurn(ctx context.Context, turnID string) (contract.Turn, error)
@@ -151,7 +154,7 @@ type Store interface {
 	GetProviderPermission(ctx context.Context, workspaceID, userID, provider string) (string, error)
 
 	GetNativeSession(ctx context.Context, id string) (NativeRecord, error)
-	PrepareTurnNative(ctx context.Context, sessionID, turnID, newNativeID, provider, home string, retireOld bool, reason string, now time.Time) (nativeID, retiredID string, err error)
+	PrepareTurnNative(ctx context.Context, sessionID, turnID, newNativeID, provider, home string, retireOld bool, reason, closeCmdID string, now time.Time) (nativeID, retiredID string, err error)
 	AdvanceReportCursor(ctx context.Context, sessionID, instanceID string, ackedSeq int64) error
 	ApplyDurableSegment(ctx context.Context, sessionID, instanceID string, firstSeq int64, expectedFloor int64, events []contract.ExecutionEvent, flushedItems map[string]InProgressItem, nextTurnID string, now time.Time) (DurableSegmentResult, error)
 	RecoverSessionAfterRestart(ctx context.Context, sessionID, newInstanceID string, flushedItems map[string]InProgressItem, now time.Time) (lastSeq int64, recovered bool, itemIDs []string, err error)

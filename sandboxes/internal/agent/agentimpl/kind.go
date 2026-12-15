@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/commandqueue"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonproxy"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter"
@@ -20,6 +21,7 @@ type Options struct {
 	Proxy           daemonproxy.Proxy
 	Native          daemonproxy.NativeBridge
 	Reporter        eventreporter.Reporter
+	Commands        commandqueue.Queue
 	ExecutorMode    bool
 	NormalIdleGrace time.Duration
 	BackgroundGrace time.Duration
@@ -32,6 +34,7 @@ type Kind struct {
 	proxy        daemonproxy.Proxy
 	native       daemonproxy.NativeBridge
 	reporter     eventreporter.Reporter
+	commands     commandqueue.Queue
 	executorMode bool
 	idle         *IdleTracker
 	monitor      *DaemonMonitor
@@ -54,6 +57,7 @@ func New(opts *Options, logger *slog.Logger) *Kind {
 		proxy:          opts.Proxy,
 		native:         opts.Native,
 		reporter:       opts.Reporter,
+		commands:       opts.Commands,
 		executorMode:   opts.ExecutorMode,
 		logger:         logger.With("module", "agent"),
 		onStatusChange: opts.OnStatusChange,
@@ -114,6 +118,9 @@ func (k *Kind) OnDaemonReady(inst *daemonprocess.Instance) {
 	if k.reporter != nil {
 		k.reporter.NotifyExecutorReady(inst)
 	}
+	if k.commands != nil {
+		k.commands.NotifyExecutorReady()
+	}
 	if k.monitor != nil {
 		k.monitor.NotifyDaemonReady()
 	}
@@ -144,6 +151,9 @@ func (k *Kind) Start(ctx context.Context) error {
 	if k.reporter != nil {
 		k.reporter.Start(ctx)
 	}
+	if k.commands != nil {
+		k.commands.Start(ctx)
+	}
 	if k.monitor != nil {
 		k.monitor.Start(ctx)
 	}
@@ -167,20 +177,28 @@ func (k *Kind) Status() runtime.Status {
 	}
 }
 
-// Routes returns the reverse-proxy route mounted at /agent/v1/daemon/.
+// Routes returns the reverse-proxy route mounted at /agent/v1/daemon/ and, in executor mode, the
+// command delivery route.
 func (k *Kind) Routes() []runtime.Route {
-	return []runtime.Route{
+	routes := []runtime.Route{
 		{
 			Pattern:      daemonproxy.RoutePrefix,
 			Handler:      k.proxy,
 			RequireReady: true,
 		},
 	}
+	if k.commands != nil {
+		routes = append(routes, k.commands.Route())
+	}
+	return routes
 }
 
 // Drain stops accepting new streams and turn-creating RPCs while allowing in-flight work to finish.
 func (k *Kind) Drain(_ context.Context) error {
 	k.proxy.SetDraining(true)
+	if k.commands != nil {
+		k.commands.SetDraining(true)
+	}
 	return nil
 }
 
@@ -189,6 +207,9 @@ func (k *Kind) Stop(ctx context.Context) error {
 	k.idle.Stop()
 	if k.monitor != nil {
 		k.monitor.Stop()
+	}
+	if k.commands != nil {
+		k.commands.Stop()
 	}
 	if k.reporter != nil {
 		k.reporter.Stop()

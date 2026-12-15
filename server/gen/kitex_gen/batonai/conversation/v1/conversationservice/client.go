@@ -31,6 +31,7 @@ type Client interface {
 	PullCommands(ctx context.Context, Req *v1.PullCommandsRequest, callOptions ...callopt.Option) (r *v1.PullCommandsResponse, err error)
 	AckCommands(ctx context.Context, Req *v1.AckCommandsRequest, callOptions ...callopt.Option) (r *v1.AckCommandsResponse, err error)
 	ClaimCommand(ctx context.Context, Req *v1.ClaimCommandRequest, callOptions ...callopt.Option) (r *v1.ClaimCommandResponse, err error)
+	FailCommand(ctx context.Context, Req *v1.FailCommandRequest, callOptions ...callopt.Option) (r *v1.FailCommandResponse, err error)
 	ReportExecutionEvents(ctx context.Context, Req *v1.ReportExecutionEventsRequest, callOptions ...callopt.Option) (r *v1.ReportExecutionEventsResponse, err error)
 }
 
@@ -161,6 +162,11 @@ func (p *kConversationServiceClient) AckCommands(ctx context.Context, Req *v1.Ac
 func (p *kConversationServiceClient) ClaimCommand(ctx context.Context, Req *v1.ClaimCommandRequest, callOptions ...callopt.Option) (r *v1.ClaimCommandResponse, err error) {
 	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
 	return p.kClient.ClaimCommand(ctx, Req)
+}
+
+func (p *kConversationServiceClient) FailCommand(ctx context.Context, Req *v1.FailCommandRequest, callOptions ...callopt.Option) (r *v1.FailCommandResponse, err error) {
+	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
+	return p.kClient.FailCommand(ctx, Req)
 }
 
 func (p *kConversationServiceClient) ReportExecutionEvents(ctx context.Context, Req *v1.ReportExecutionEventsRequest, callOptions ...callopt.Option) (r *v1.ReportExecutionEventsResponse, err error) {

@@ -72,12 +72,22 @@ type SendPayload struct {
 	Input  TurnInputPayload `json:"input"`
 }
 
-// TurnCommandPayload is the payload of a turn command: Open (idempotent) then Send, after closing
-// the native session this turn retired, if any.
+// TurnCommandPayload is the payload of a turn command: Open (idempotent) then Send. A native
+// session this turn retired is closed by its own close command written just before.
 type TurnCommandPayload struct {
-	CloseNativeSessionID string      `json:"close_native_session_id,omitempty"`
-	Open                 OpenPayload `json:"open"`
-	Send                 SendPayload `json:"send"`
+	Open OpenPayload `json:"open"`
+	Send SendPayload `json:"send"`
+}
+
+// SetPermissionModePayload mirrors executor.v1.SetPermissionModeRequest without native_session_id.
+type SetPermissionModePayload struct {
+	PermissionMode string `json:"permission_mode"`
+}
+
+// TurnRef identifies a turn and its conversation.
+type TurnRef struct {
+	SessionID string
+	TurnID    string
 }
 
 // SteerPayload mirrors executor.v1.SteerRequest without native_session_id.
@@ -144,7 +154,7 @@ func (m *Manager) CreateTurnCommand(ctx context.Context, conversationID, turnID 
 	if turn.Status != contract.TurnStatusRunning {
 		return "", nil
 	}
-	nativeID, nativeRef, retiredID, handoff, err := m.resolveTurnNative(ctx, &sess, &turn)
+	nativeID, nativeRef, _, handoff, err := m.resolveTurnNative(ctx, &sess, &turn)
 	if err != nil {
 		return "", err
 	}
@@ -169,7 +179,6 @@ func (m *Manager) CreateTurnCommand(ctx context.Context, conversationID, turnID 
 	launch := &LaunchPayload{Instructions: contract.RouterInstructions, DisableNativeSubagents: true}
 	input.Launch = launch
 	payload, err := EncodePayload(TurnCommandPayload{
-		CloseNativeSessionID: retiredID,
 		Open: OpenPayload{
 			ConversationID: sess.ID,
 			Spec: OpenSpecPayload{
@@ -249,6 +258,68 @@ func (m *Manager) ClaimCommand(ctx context.Context, sandboxID, commandID, instan
 		return "", fmt.Errorf("claim command: %w", err)
 	}
 	return res, nil
+}
+
+// FailTurnCommand ends a claimed turn whose Open or Send the executor rejected (C24): no execution
+// event will arrive for it, so the sandbox reports the failure here.
+func (m *Manager) FailTurnCommand(ctx context.Context, sandboxID, commandID string, code int64, msg string) error {
+	if sandboxID == "" || commandID == "" {
+		return fmt.Errorf("fail turn command: %w", contract.ErrInvalidArgument)
+	}
+	nextTurnID, err := m.ids.NewID()
+	if err != nil {
+		return fmt.Errorf("generate next turn id: %w", err)
+	}
+	if code == 0 {
+		code = int64(contract.ErrTurnNotDispatched.Code())
+	}
+	sessionID, seq, err := m.store.FailClaimedTurnCommand(ctx, sandboxID, commandID, code, msg, nextTurnID, m.clock.Now().UTC())
+	if err != nil {
+		if errors.Is(err, ErrRecordNotFound) {
+			return fmt.Errorf("fail turn command: %w", contract.ErrCommandNotFound.With("command_id", commandID))
+		}
+		return fmt.Errorf("fail turn command: %w", err)
+	}
+	m.publishSessionHint(ctx, sessionID, seq)
+	return nil
+}
+
+// FailUndispatchedTurns fails running turns whose command was never written (the outbox gave up),
+// so the conversation does not stay busy forever. Returns how many turns it ended.
+func (m *Manager) FailUndispatchedTurns(ctx context.Context) (int64, error) {
+	now := m.clock.Now().UTC()
+	refs, err := m.store.ListUndispatchedTurns(ctx, now.Add(-contract.TurnDispatchTimeout), maxCommandBatch)
+	if err != nil {
+		return 0, fmt.Errorf("list undispatched turns: %w", err)
+	}
+	var n int64
+	for _, ref := range refs {
+		nextTurnID, idErr := m.ids.NewID()
+		if idErr != nil {
+			return n, fmt.Errorf("generate next turn id: %w", idErr)
+		}
+		seq, failErr := m.store.FailUndispatchedTurn(ctx, ref.SessionID, ref.TurnID,
+			int64(contract.ErrTurnNotDispatched.Code()), contract.ErrTurnNotDispatched.Error(), nextTurnID, now)
+		if failErr != nil {
+			return n, fmt.Errorf("fail undispatched turn %s: %w", ref.TurnID, failErr)
+		}
+		if seq > 0 {
+			n++
+			m.publishSessionHint(ctx, ref.SessionID, seq)
+		}
+	}
+	return n, nil
+}
+
+func (m *Manager) publishSessionHint(ctx context.Context, sessionID string, seq int64) {
+	if seq <= 0 {
+		return
+	}
+	sess, err := m.store.GetSession(ctx, sessionID)
+	if err != nil {
+		return
+	}
+	m.publishHint(ctx, sess.WorkspaceID, sess.ID, seq)
 }
 
 // maxCommandBatch bounds one push or pull.

@@ -30,6 +30,11 @@ const (
 	CommandKindInterrupt           = "interrupt"
 	CommandKindStopBackgroundTasks = "stop_background_tasks"
 	CommandKindClose               = "close"
+	CommandKindSetPermissionMode   = "set_permission_mode"
+
+	// TurnDispatchTimeout is how long a running turn may wait for its command before maintenance
+	// fails it; the outbox gives up well before this.
+	TurnDispatchTimeout = 5 * time.Minute
 
 	CommandStatusPending   = "pending"
 	CommandStatusDelivered = "delivered"
@@ -87,6 +92,7 @@ var (
 	ErrInteractionClosed = errs.New(303005, "cloud_conversation_interaction_closed", "interaction has already been resolved")
 	ErrQueuePaused       = errs.New(303006, "cloud_conversation_queue_paused", "conversation queue is paused")
 	ErrCommandNotFound   = errs.New(303007, "cloud_conversation_command_not_found", "command not found for this sandbox")
+	ErrTurnNotDispatched = errs.New(303008, "cloud_conversation_turn_not_dispatched", "turn could not be started on the sandbox")
 )
 
 // Conversation summarizes one cloud agent conversation session.
@@ -315,8 +321,13 @@ type Service interface {
 	ListPendingCommands(ctx context.Context, sandboxID string, limit int) ([]Command, error)
 	// MarkCommandsDelivered moves the sandbox's pending commands with these ids to delivered.
 	MarkCommandsDelivered(ctx context.Context, sandboxID string, ids []string) error
-	// ClaimCommand claims a turn command before execution; repeated claims return the same result.
+	// ClaimCommand claims a turn command before execution. A repeated claim executes again only
+	// from the same executor instance while the turn still runs (the executor deduplicates Send).
 	ClaimCommand(ctx context.Context, sandboxID, commandID, instanceID string) (string, error)
+	// FailTurnCommand ends a claimed turn whose Open or Send the executor rejected.
+	FailTurnCommand(ctx context.Context, sandboxID, commandID string, code int64, msg string) error
+	// FailUndispatchedTurns fails running turns whose command was not written within TurnDispatchTimeout.
+	FailUndispatchedTurns(ctx context.Context) (int64, error)
 	PrepareTitleGeneration(ctx context.Context, conversationID string) (TitlePlan, error)
 	ApplyGeneratedTitle(ctx context.Context, conversationID, title string) error
 	PurgeExpiredEvents(ctx context.Context) (int64, error)

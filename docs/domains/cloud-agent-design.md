@@ -48,7 +48,7 @@
 | C21  | 下发链路里只有确定的命令：用户排队的消息（`session_submission`）只属于用户和 server，随时可改；server 开一轮时才生成命令，命令生成后不再改（7.1）                                      | 2026-12-14 |
 | C22  | 命令存在 `conversation.command`：uuid 去重，会话内的序号保序。server 推送、尽力送达，推送的应答就是确认收到；沙箱兜底轮询：启动、重连时各一次，之后每 30 秒（7.1、7.2）                | 2026-12-14 |
 | C23  | 开一轮的命令要先 claim 再执行。claim 是请求-应答，server 的事务先锁会话行。控制命令（中断、steer、回答交互等）不排队、不 claim，收到就执行（7.1）                                      | 2026-12-14 |
-| C24  | agent 开始跑就算这一轮派发出去了，成败由执行上报带结果标识报给 server；claim 之后不自动重跑（7.6）                                                                                     | 2026-12-14 |
+| C24  | agent 开始跑就算这一轮派发出去了，成败由执行上报带结果标识报给 server；claim 之后不自动重跑（7.6）。执行器拒绝 `Open`、`Send` 时沙箱调 `FailCommand` 结束这一轮                        | 2026-12-14 |
 | C25  | 沙箱一侧的命令队列存在沙箱程序的 SQLite（持久目录）；执行器仍然不存数据（5.4）                                                                                                         | 2026-12-14 |
 | C26  | `control_key` 期 1 明文存在 `sandbox` 表，不加密                                                                                                                                       | 2026-12-14 |
 
@@ -232,12 +232,15 @@ service ExecutorService {
 
 上报流和确认只在本机，不经过代理转出去。
 
-**本地命令队列**（C25）：沙箱程序在持久目录 `sandbox/` 下用 SQLite（modernc，和 daemon 一样）存收到的命令，按命令 ID 去重，结构大致是 `command(id, conversation_id, kind, seq, payload, state, received_at, claimed_at, sent_at)`。
+**本地命令队列**（C25，`sandboxes/internal/agent/commandqueue`）：沙箱程序在持久目录下用 SQLite（modernc，和 daemon 一样）存收到的命令（`sandbox/commands.db`），按命令 ID 去重，表是 `command(id, conversation_id, seq, kind, turn_id, native_session_id, payload, status, error, received_at, finished_at)`，`status` 是 `queued` / `done` / `dropped` / `failed`。
 
-- 开一轮的命令：同一个会话按 `seq` 依次 claim，上一轮结束才 claim 下一条；收到就下载附件（期 2，预签名 URL 会过期，不能等）。
-- 控制命令：收到就调执行器，不 claim。
-- 沙箱程序在 claim 之后、`Send` 之前崩溃：重启后找出“已 claim、没 `Send`”的命令。执行器还是同一个实例就补 `Send`（按 `turn_id` 去重）；换了实例就由 server 按 7.6 结算。
-- 沙箱被重建、库没了：server 上还没确认收到的命令，下次拉取会重新拿到；已经 claim 的由 server 按 7.6 结算。
+- 同一个会话的命令（开一轮的和控制命令）按 `seq` 依次处理，前一条结束才处理下一条，所以 steer、中断一定排在它们作用的那一轮的 `Send` 之后；不同会话互不阻塞。
+- 开一轮的命令先 claim：`execute` 就调 `Open`、`Send`；`cancelled` 就丢掉（`dropped`）。控制命令不 claim，直接调执行器。
+- 执行器没起来、调用没通：命令留在队列里，每 2 秒重试。执行器拒绝（返回码非 0）：控制命令记成 `failed`；开一轮的命令调 `FailCommand`，server 把这一轮结束成 `failed`（不会再有执行事件）。
+- 沙箱程序在 claim 之后、`Send` 之前崩溃：命令还在队列里，重启后再 claim。server 只在执行器还是同一个实例、这一轮还在跑时回 `execute`（执行器按 `turn_id` 去重）；换了实例就回 `cancelled`，由 server 按 7.6 结算。
+- `Drain` 之后不再 claim 新的轮次，控制命令照常执行。
+- 拉取：启动时、执行器起来（含重启）时各一次，之后每 30 秒；结束了的命令留 7 天。
+- 沙箱被重建、库没了：server 上还没确认收到的命令，下次拉取会重新拿到；已经确认收到、还没 claim 的轮次会一直在跑，用户中断就结算（中断还没 claim 的轮次直接结束）。
 
 ### 5.5 provider 登录
 
@@ -336,7 +339,9 @@ message Ack { repeated SessionCursor sessions = 1; }
 
 **控制命令**：中断、steer、回答交互、切换权限级别、停止后台任务、关闭原生会话，都在各自的写事务里写一条命令和 outbox `conversation.command_created`（门铃，触发第 2 步），经第 2、3 步送达，沙箱收到就调执行器，不 claim，`delivered` 就是终态。中断还没 claim 的轮次（包括命令还没写的）不发命令：轮次改成 `interrupted`、它的命令改成 `cancelled`、排队的下一条接着开，沙箱 claim 时被拒，丢掉这条。删会话时有活跃的原生会话就写一条 `close`。
 
-**`payload` 的格式**：JSON，字段名和 `batonai.executor.v1` 的请求一致（snake_case），沙箱用 protojson 解码；不重复 `native_session_id`，它在命令本身上。开一轮的 `payload` 是 `{close_native_session_id, open: OpenRequest, send: SendRequest}`，先关掉这一轮换下来的原生会话（有的话），再 `Open`、`Send`。
+**`payload` 的格式**：JSON，字段名和 `batonai.executor.v1` 的请求一致（snake_case），沙箱用 protojson 解码；不重复 `native_session_id`，它在命令本身上。开一轮的 `payload` 是 `{open: OpenRequest, send: SendRequest}`。这一轮换掉的旧原生会话，在换的同一个事务里写一条 `close`，排在这一轮的命令前面。改权限级别时有活跃的原生会话就写 `set_permission_mode`。
+
+**失败**：执行器拒绝 `Open`、`Send` 时，沙箱调 `FailCommand`，server 把这一轮结束成 `failed`、排队的下一条接着开。开一轮的命令一直没写成（outbox 重试用完）：consumer 每分钟检查一次，在跑超过 5 分钟还没有命令的轮次结束成 `failed`（`303008`）。
 
 **不进命令表的**：只改 server 数据的操作（建会话、改标题、置顶、归档、已读、改排队的消息）；要拿返回值的只读查询（`GenerateTitle`、`ListModels`、`Probe` 等），由 `sandbox` 模块直接调用。
 
@@ -347,9 +352,10 @@ rpc DeliverCommands(DeliverCommandsRequest) returns (DeliverCommandsResponse);  
 rpc PullCommands(PullCommandsRequest) returns (PullCommandsResponse);   // 发给自己的 pending 命令
 rpc AckCommands(AckCommandsRequest) returns (AckCommandsResponse);      // pending → delivered
 rpc ClaimCommand(ClaimCommandRequest) returns (ClaimCommandResponse);   // id、instance_id → execute / cancelled
+rpc FailCommand(FailCommandRequest) returns (FailCommandResponse);      // 执行器拒绝了 Open / Send
 ```
 
-实际接口：server → 沙箱是 `proto/batonai/sandbox/agent/v1/command.proto`；沙箱 → server 是 `conversation/v1` 的 `POST /v1/commands/pull`、`/v1/commands/ack`、`/v1/commands/{command_id}/claim`。
+实际接口：server → 沙箱是 `proto/batonai/sandbox/agent/v1/command.proto`；沙箱 → server 是 `conversation/v1` 的 `POST /v1/commands/pull`、`/v1/commands/ack`、`/v1/commands/{command_id}/claim`、`/v1/commands/{command_id}/fail`。
 
 跨模块的操作放在 `flow`（S18），由 consumer 触发：
 

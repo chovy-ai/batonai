@@ -133,6 +133,15 @@ service ConversationService {
     };
   }
 
+  // FailCommand reports that the executor rejected Open or Send of a claimed turn command, so the
+  // turn ends as failed (no execution event will arrive for it).
+  rpc FailCommand(FailCommandRequest) returns (FailCommandResponse) {
+    option (google.api.http) = {
+      post: "/v1/commands/{command_id}/fail"
+      body: "*"
+    };
+  }
+
   // ReportExecutionEvents handles sequential WebSocket uplink frames sent by sandboxes (§6.1-§6.2).
   rpc ReportExecutionEvents(ReportExecutionEventsRequest) returns (ReportExecutionEventsResponse) {
     option (batonai.http.v1.ws_uplink) = {path: "/v1/conversations/report"};
@@ -402,6 +411,15 @@ message ClaimCommandResponse {
   // result is "execute" or "cancelled".
   string result = 1;
 }
+
+message FailCommandRequest {
+  string command_id = 1;
+  // Business code the executor returned; 0 means the server picks a generic one.
+  int64 code = 2;
+  string msg = 3;
+}
+
+message FailCommandResponse {}
 
 // WebSocket uplink frames wire-compatible with batonai.executor.v1.ReportFrame/ReportReply (§6.2).
 message ReportExecutionEventsRequest {
