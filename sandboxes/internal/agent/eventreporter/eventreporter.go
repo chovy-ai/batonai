@@ -24,6 +24,7 @@ type InstanceProvider interface {
 // forwards Resume/Ack frames back into the executor, and reports executor status for idle tracking.
 type Reporter interface {
 	Start(ctx context.Context)
+	MarkRegistered()
 	NotifyExecutorReady(inst *daemonprocess.Instance)
 	Stop()
 }

@@ -17,9 +17,10 @@ import (
 )
 
 const (
-	wakeCheckInterval = 5 * time.Second
-	wakeJumpThreshold = time.Minute
-	stopTimeout       = 15 * time.Second
+	wakeCheckInterval    = 5 * time.Second
+	wakeJumpThreshold    = time.Minute
+	stopTimeout          = 15 * time.Second
+	defaultNotFoundGrace = 2 * time.Minute
 )
 
 // ServerFactory constructs the sandbox HTTP server bound to the runner controller.
@@ -29,11 +30,12 @@ type ServerFactory func(controller httpserver.Controller, routes []runtime.Route
 type Options struct {
 	Version string
 	// DiskID identifies the persistent disk and is sent with Register (C27).
-	DiskID       string
-	StartTimeout time.Duration
-	Backoff      func(attempt int) time.Duration
-	OnRegistered func(sandboxID string)
-	OnServerUp   func(addr string)
+	DiskID        string
+	StartTimeout  time.Duration
+	NotFoundGrace time.Duration
+	Backoff       func(attempt int) time.Duration
+	OnRegistered  func(sandboxID string)
+	OnServerUp    func(addr string)
 }
 
 // Runner executes the sandbox lifecycle defined in architecture §9.11.7.
@@ -71,6 +73,9 @@ func New(kind runtime.Kind, reg registry.Client, serverFactory ServerFactory, lo
 	}
 	if opts.StartTimeout <= 0 {
 		opts.StartTimeout = handshake.ReadyBudget
+	}
+	if opts.NotFoundGrace <= 0 {
+		opts.NotFoundGrace = defaultNotFoundGrace
 	}
 	if opts.Backoff == nil {
 		opts.Backoff = registry.Backoff
@@ -230,6 +235,7 @@ func (r *Runner) startKind(ctx context.Context) {
 }
 
 func (r *Runner) registerLoop(ctx context.Context, onFatal func(error)) {
+	var notFoundSince time.Time
 	for attempt := 0; ; attempt++ {
 		id, err := r.registry.Register(ctx, r.kind.Name(), r.opts.Version, runtime.ProtocolVersion, r.opts.DiskID)
 		if err == nil {
@@ -250,6 +256,17 @@ func (r *Runner) registerLoop(ctx context.Context, onFatal func(error)) {
 		if errors.Is(err, registry.ErrRejected) {
 			r.handleRejection(ctx, err, onFatal)
 			return
+		}
+		if errors.Is(err, registry.ErrNotFound) {
+			if notFoundSince.IsZero() {
+				notFoundSince = time.Now()
+			} else if time.Since(notFoundSince) >= r.opts.NotFoundGrace {
+				r.logger.Error("sandbox record missing beyond grace window; stopping orphan process", "grace", r.opts.NotFoundGrace, "error", err)
+				r.handleRejection(ctx, err, onFatal)
+				return
+			}
+		} else {
+			notFoundSince = time.Time{}
 		}
 		delay := r.opts.Backoff(attempt)
 		r.logger.Warn("sandbox register failed; retrying", "attempt", attempt+1, "delay", delay, "error", err)

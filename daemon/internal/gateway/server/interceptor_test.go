@@ -113,3 +113,23 @@ func runConnect(t *testing.T, handle func(context.Context, *connect.Request[daem
 	}
 	return w, log
 }
+
+func TestConnectQuietProcedureLogsAtDebugOnSuccess(t *testing.T) {
+	t.Parallel()
+	const proc = "/batonai.executor.v1.ExecutorService/GetStatus"
+	var logs bytes.Buffer
+	access := accessLog{
+		clock: clock.System{}, ids: idgen.UUIDv7{}, tracer: trace.New(),
+		logger: slog.New(trace.WithContext(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelInfo}))),
+	}
+	handler := connect.NewUnaryHandler(proc, func(ctx context.Context, _ *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error) {
+		return reply.Of(ctx, &daemonv1.GetInfoResponse{Data: &daemonv1.GetInfoData{Info: &daemonv1.DaemonInfo{Version: "test"}}}, nil), nil
+	}, envelope.JSONCodec(), connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, proc, strings.NewReader("{}"))
+	req.Header.Set("Content-Type", "application/json; charset=utf-8")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, req)
+	if w.Code != http.StatusOK || logs.Len() != 0 {
+		t.Fatalf("expected HTTP 200 with no INFO log for quiet procedure, got HTTP %d logs=%q", w.Code, logs.String())
+	}
+}

@@ -18,6 +18,12 @@ import (
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
+// isQuietAccessProcedure reports high-frequency polling/health RPCs whose successful responses
+// are logged at DEBUG instead of INFO to avoid flooding executor logs while idle.
+func isQuietAccessProcedure(procedure string) bool {
+	return procedure == "/batonai.executor.v1.ExecutorService/GetStatus"
+}
+
 type accessLog struct {
 	clock  clock.Clock
 	ids    idgen.Generator
@@ -46,6 +52,10 @@ func (a *accessLog) wrap(next connect.UnaryFunc) connect.UnaryFunc {
 			res.Header().Set(trace.Header, trace.ID(ctx))
 			if result.Err != nil {
 				a.recordFailure(ctx, attrs, result.Coded, result.Err)
+				return
+			}
+			if isQuietAccessProcedure(req.Spec().Procedure) {
+				a.logger.DebugContext(ctx, "Connect request", append(attrs, "code", 0)...)
 				return
 			}
 			a.logger.InfoContext(ctx, "Connect request", append(attrs, "code", 0)...)

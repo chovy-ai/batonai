@@ -146,6 +146,7 @@ func assembleAgentSandbox(
 	}, logger)
 
 	var queue *commandqueueimpl.Queue
+	var reporter *eventreporterimpl.Reporter
 	closeQueue := func() {}
 	if executorMode {
 		// The local command queue lives in the persistent sandbox home (C25).
@@ -158,8 +159,9 @@ func assembleAgentSandbox(
 			commandqueueimpl.NewExecutor(procMgr),
 			commandqueueimpl.Options{}, logger)
 		closeQueue = queue.Stop
+		reporter = buildEventReporter(cfg, procMgr, refs, logger)
 	}
-	kind := buildAgentKind(cfg, procMgr, proxy, refs, queue, idleGrace, logger)
+	kind := buildAgentKind(cfg, procMgr, proxy, refs, queue, reporter, idleGrace, logger)
 	regClient := buildRegistryClient(cfg, registryMode, executorMode)
 	serverFactory := func(controller httpserver.Controller, routes []runtime.Route) httpserver.Server {
 		return httpserverimpl.New(cfg.ListenAddr, cfg.ControlKey, controller, routes, logger)
@@ -175,6 +177,9 @@ func assembleAgentSandbox(
 		OnRegistered: func(string) {
 			if queue != nil {
 				queue.MarkRegistered()
+			}
+			if reporter != nil {
+				reporter.MarkRegistered()
 			}
 		},
 	})
@@ -212,12 +217,29 @@ func (r *sandboxRefs) sandboxID() string {
 	return run.SandboxID()
 }
 
+func buildEventReporter(
+	cfg *runtime.Config,
+	procMgr daemonprocess.Manager,
+	refs *sandboxRefs,
+	logger *slog.Logger,
+) *eventreporterimpl.Reporter {
+	return eventreporterimpl.New(procMgr, cfg.ServerURL, cfg.SandboxToken, eventreporterimpl.Options{
+		WaitForRegistration: true,
+		OnStatusFunc: func(st eventreporter.ExecutorStatus) {
+			if k := refs.kind(); k != nil {
+				k.OnExecutorStatus(st)
+			}
+		},
+	}, logger)
+}
+
 func buildAgentKind(
 	cfg *runtime.Config,
 	procMgr daemonprocess.Manager,
 	proxy daemonproxy.Proxy,
 	refs *sandboxRefs,
 	queue *commandqueueimpl.Queue,
+	reporter eventreporter.Reporter,
 	idleGrace time.Duration,
 	logger *slog.Logger,
 ) *agentimpl.Kind {
@@ -231,13 +253,7 @@ func buildAgentKind(
 	}
 	if executorMode {
 		opts.Commands = queue
-		opts.Reporter = eventreporterimpl.New(procMgr, cfg.ServerURL, cfg.SandboxToken, eventreporterimpl.Options{
-			OnStatusFunc: func(st eventreporter.ExecutorStatus) {
-				if k := refs.kind(); k != nil {
-					k.OnExecutorStatus(st)
-				}
-			},
-		}, logger)
+		opts.Reporter = reporter
 	} else {
 		reportClient := daemonproxyimpl.NewReportClient(nil, cfg.ServerURL, cfg.SandboxToken)
 		opts.Native = daemonproxyimpl.NewNativeBridge(procMgr, reportClient, refs.sandboxID, logger)

@@ -46,6 +46,7 @@ export interface SessionComposerProps {
   readonly onPreviewImage?: (src: string, alt?: string, index?: number) => void;
   readonly onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void;
   readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
+  readonly canSteer?: boolean;
   readonly placeholder?: string;
   readonly cwd?: string;
 }
@@ -67,6 +68,7 @@ export const SessionComposer = observer(function SessionComposer({
   onPreviewImage,
   onPreviewGallery,
   onSubmitOverride,
+  canSteer = true,
   placeholder,
   cwd,
 }: SessionComposerProps) {
@@ -86,6 +88,7 @@ export const SessionComposer = observer(function SessionComposer({
     composerPreferences.runningAction,
     onPreviewImage,
     onPreviewGallery,
+    canSteer,
   );
   const docked = findDockedInteraction(session);
   const dockedEntry = useMemo(() => toInteractionEntry(docked), [docked]);
@@ -110,6 +113,7 @@ export const SessionComposer = observer(function SessionComposer({
         composerPreferences.runningAction,
         labels.primary,
         actions,
+        canSteer,
       );
   const activeSuggestionId =
     triggers.trigger && triggers.options.length > 0 && triggers.activeIndex >= 0

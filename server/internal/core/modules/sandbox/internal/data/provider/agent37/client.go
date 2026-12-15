@@ -47,7 +47,7 @@ func New(cfg Config) *Client {
 	}
 	httpClient := cfg.HTTPClient
 	if httpClient == nil {
-		httpClient = &http.Client{Timeout: 30 * time.Second}
+		httpClient = &http.Client{Timeout: 45 * time.Second}
 	}
 	return &Client{
 		baseURL:         baseURL,

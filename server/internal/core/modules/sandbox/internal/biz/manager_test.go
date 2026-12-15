@@ -12,9 +12,10 @@ import (
 )
 
 type memStore struct {
-	mu       sync.Mutex
-	rows     map[string]Record
-	diskLost []contract.DiskLostEvent
+	mu        sync.Mutex
+	rows      map[string]Record
+	diskLost  []contract.DiskLostEvent
+	insertErr error
 }
 
 func newMemStore() *memStore { return &memStore{rows: make(map[string]Record)} }
@@ -22,6 +23,9 @@ func newMemStore() *memStore { return &memStore{rows: make(map[string]Record)} }
 func (s *memStore) Insert(_ context.Context, rec *Record) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.insertErr != nil {
+		return s.insertErr
+	}
 	s.rows[rec.Sandbox.ID] = *rec
 	return nil
 }
@@ -147,6 +151,8 @@ type stubVendor struct {
 	lastInstanceType string
 	started          int
 	created          int
+	deleted          []string
+	deleteCtxErr     error
 	startErr         error
 }
 
@@ -169,7 +175,12 @@ func (v *stubVendor) StartInstance(_ context.Context, id string) (VendorInstance
 	}
 	return VendorInstance{VendorInstanceID: id, EndpointURL: "https://a37-1b.agent37.app"}, nil
 }
-func (v *stubVendor) DeleteInstance(_ context.Context, _ string) error { return nil }
+
+func (v *stubVendor) DeleteInstance(ctx context.Context, id string) error {
+	v.deleteCtxErr = ctx.Err()
+	v.deleted = append(v.deleted, id)
+	return nil
+}
 
 type stubSigner struct{}
 
@@ -423,5 +434,29 @@ func TestMultiTemplateCatalogValidationAndReplacement(t *testing.T) {
 	}
 	if vendor.lastTemplate != "batonai-agent-go" || vendor.lastInstanceType != "vm" {
 		t.Fatalf("replacement did not preserve template: got (%q, %q)", vendor.lastTemplate, vendor.lastInstanceType)
+	}
+}
+
+func TestCreateCleansUpOrphanVendorInstanceWhenPersistFails(t *testing.T) {
+	t.Parallel()
+	st := newMemStore()
+	st.insertErr = context.DeadlineExceeded
+	vendor := &stubVendor{}
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	mgr := NewManager(st, vendor, nil, stubSigner{}, fixedID("sb-orphan"), fixedClock{t: now}, ManagerConfig{
+		ServerPublicURL: "https://api.example.com",
+	})
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, err := mgr.Create(ctx, &contract.CreateInput{WorkspaceID: "ws-1", UserID: "u-1"})
+	if err == nil {
+		t.Fatal("expected Create error when Insert fails")
+	}
+	if len(vendor.deleted) != 1 || vendor.deleted[0] != "a37-1" {
+		t.Fatalf("expected orphan vendor instance a37-1 to be deleted, got %v", vendor.deleted)
+	}
+	if vendor.deleteCtxErr != nil {
+		t.Fatalf("cleanup DeleteInstance should use uncanceled context, got err=%v", vendor.deleteCtxErr)
 	}
 }

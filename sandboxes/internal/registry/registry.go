@@ -19,6 +19,11 @@ const (
 // ErrRejected reports that the server permanently rejected the sandbox kind or protocol version.
 var ErrRejected = errors.New("sandbox registration rejected by server")
 
+// ErrNotFound reports that the server does not recognize this sandbox record (code 302001).
+// It is retryable briefly during startup while the server commits the sandbox row, and becomes
+// fatal after the runner's not-found grace window expires.
+var ErrNotFound = errors.New("sandbox not found on server")
+
 // Client calls the server's SandboxRegistryService (§9.11.5).
 type Client interface {
 	// Register announces the process; diskID identifies the persistent disk (C27).

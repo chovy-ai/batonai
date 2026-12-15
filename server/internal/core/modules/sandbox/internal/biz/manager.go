@@ -193,6 +193,9 @@ func (m *Manager) Create(ctx context.Context, in *contract.CreateInput) (contrac
 		ControlKey: controlKey,
 	}
 	if err := m.store.Insert(ctx, &rec); err != nil {
+		if cleanErr := m.cleanupOrphanInstance(ctx, vInst.VendorInstanceID); cleanErr != nil {
+			return contract.Sandbox{}, fmt.Errorf("persist sandbox record: %w; cleanup orphan vendor instance %s: %w", err, vInst.VendorInstanceID, cleanErr)
+		}
 		return contract.Sandbox{}, fmt.Errorf("persist sandbox record: %w", err)
 	}
 	return rec.Sandbox, nil
@@ -599,6 +602,20 @@ func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID string, 
 	return vInst, controlKey, nil
 }
 
+// cleanupOrphanInstance best-effort deletes a freshly provisioned vendor instance when persisting
+// its database row fails or the caller context has already been canceled.
+func (m *Manager) cleanupOrphanInstance(ctx context.Context, vendorInstanceID string) error {
+	if m.vendor == nil || vendorInstanceID == "" {
+		return nil
+	}
+	cleanCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+	if err := m.vendor.DeleteInstance(cleanCtx, vendorInstanceID); err != nil {
+		return fmt.Errorf("delete orphan vendor instance %s: %w", vendorInstanceID, err)
+	}
+	return nil
+}
+
 // replaceInstance provisions a new vendor instance for a sandbox whose instance the vendor lost.
 // The old disk is gone, so conversations on it are closed through OutboxTopicDiskLost (C27).
 func (m *Manager) replaceInstance(ctx context.Context, rec *Record) (contract.Sandbox, error) {
@@ -620,6 +637,9 @@ func (m *Manager) replaceInstance(ctx context.Context, rec *Record) (contract.Sa
 		return contract.Sandbox{}, err
 	}
 	if err := m.store.ReplaceVendorInstance(ctx, rec.Sandbox.ID, vInst, controlKey, contract.StateProvisioning, now); err != nil {
+		if cleanErr := m.cleanupOrphanInstance(ctx, vInst.VendorInstanceID); cleanErr != nil {
+			return contract.Sandbox{}, fmt.Errorf("record replaced vendor instance: %w; cleanup orphan vendor instance %s: %w", err, vInst.VendorInstanceID, cleanErr)
+		}
 		return contract.Sandbox{}, fmt.Errorf("record replaced vendor instance: %w", err)
 	}
 	sb := rec.Sandbox

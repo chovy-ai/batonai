@@ -80,6 +80,7 @@ function renderComposerDock(
           <SessionComposer
             composerKey={sessionKey}
             cwd={model.cwd}
+            canSteer={model.provider !== 'antigravity'}
             composerPreferences={props.composerPreferences ?? model.composerPreferences}
             attachedDrawers={
               isConversation ? (
