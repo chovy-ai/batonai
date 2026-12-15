@@ -76,6 +76,9 @@ func runExecutor() int {
 	if err != nil {
 		return startupFatal(handshake.HomeUnavailable, err)
 	}
+	if err := paths.EnsureRuntime(); err != nil {
+		return startupFatal(handshake.HomeUnavailable, err)
+	}
 	data, err := readConfig(paths)
 	if err != nil {
 		return startupFatal(handshake.HomeUnavailable, err)

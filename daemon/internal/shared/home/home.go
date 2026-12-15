@@ -68,6 +68,17 @@ func (p Paths) Worktrees() string { return filepath.Join(p.Root, "worktrees") }
 // IssueWorkspaces returns the directory storing isolated workspaces for issues without a repository.
 func (p Paths) IssueWorkspaces() string { return filepath.Join(p.Root, "workspaces", "issues") }
 
+// EnsureRuntime initializes the private runtime directories (root, tls, logs, run) without
+// creating SQLite data directories or acquiring the local daemon lock.
+func (p Paths) EnsureRuntime() error {
+	for _, dir := range []string{p.Root, p.TLS(), p.Logs(), p.Run()} {
+		if err := ensurePrivate(dir); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Lock initializes the private directories and holds an OS lock until release or process exit.
 func (p Paths) Lock() (release func() error, err error) {
 	if err := ensurePrivate(p.Root); err != nil {

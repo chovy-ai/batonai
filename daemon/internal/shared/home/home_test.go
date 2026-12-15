@@ -51,6 +51,23 @@ func TestLockCreatesPrivateTreeForUnusualPaths(t *testing.T) {
 	}
 }
 
+func TestEnsureRuntimeCreatesRuntimeTreeWithoutLock(t *testing.T) {
+	t.Parallel()
+	paths := Paths{Root: filepath.Join(t.TempDir(), "executor")}
+	if err := paths.EnsureRuntime(); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{paths.Root, paths.TLS(), paths.Logs(), paths.Run()} {
+		info, err := os.Stat(dir)
+		if err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 {
+			t.Errorf("%s: %v %v", dir, info, err)
+		}
+	}
+	if _, err := os.Stat(paths.Data()); !os.IsNotExist(err) {
+		t.Errorf("data dir should not be created by EnsureRuntime: %v", err)
+	}
+}
+
 func TestLockRejectsFileHome(t *testing.T) {
 	t.Parallel()
 	file := filepath.Join(t.TempDir(), "file")
