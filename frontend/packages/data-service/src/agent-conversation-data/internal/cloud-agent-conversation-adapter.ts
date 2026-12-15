@@ -78,6 +78,16 @@ function buildTurnMap(rawTurns: unknown[]): {
 }
 
 function appendTurnEvent(turnEntry: TurnContent, ev: ConversationEvent): void {
+  if (ev.type === 'turn.completed') {
+    turnEntry.turn = {
+      ...turnEntry.turn,
+      status: ev.payload.status,
+      reason: ev.payload.reason ?? turnEntry.turn.reason,
+      usage: ev.payload.usage ?? turnEntry.turn.usage,
+      completedAt: ev.payload.completedAt ?? turnEntry.turn.completedAt,
+    };
+    return;
+  }
   if (ev.type === 'message.created') {
     if (!turnEntry.messages.some((m) => m.messageId === ev.payload.messageId)) {
       turnEntry.messages.push(ev.payload);

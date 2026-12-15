@@ -132,6 +132,86 @@ func TestCodexDeviceLoginFlow(t *testing.T) {
 	}
 }
 
+func TestObserveLoginLineStripsANSI(t *testing.T) {
+	t.Parallel()
+	svc := New(nil, clock.System{}, idgen.UUIDv7{}, slog.New(slog.DiscardHandler), Options{})
+	entry := &activeLogin{
+		session: providerauth.LoginSession{Status: providerauth.LoginStatusStarting},
+		ready:   make(chan struct{}),
+	}
+	svc.observeLoginLine(entry, "Open \x1b[94mhttps://auth.openai.com/codex/device\x1b[0m")
+	svc.observeLoginLine(entry, "Enter code: \x1b[1;94mWXYZ-56789\x1b[0m")
+	snap := entry.snapshot()
+	if snap.VerificationURL != "https://auth.openai.com/codex/device" {
+		t.Fatalf("VerificationURL = %q, want clean URL without ANSI", snap.VerificationURL)
+	}
+	if snap.OneTimeCode != "WXYZ-56789" {
+		t.Fatalf("OneTimeCode = %q, want WXYZ-56789", snap.OneTimeCode)
+	}
+}
+
+func TestAntigravityStatusAndLogin(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+
+	var loginProc *fakeProc
+	pm := &fakeProcManager{
+		onStart: func(spec *process.Spec, sink process.Sink) (process.Handle, error) {
+			if spec.Path != "/usr/local/bin/agy" {
+				t.Errorf("unexpected binary %q", spec.Path)
+			}
+			switch strings.Join(spec.Args, " ") {
+			case "login --status":
+				return startFakeLineProc(ctx, t, "status-agy", sink, "Signed in as user@example.com (Google OAuth).\n", true).handle, nil
+			case "login --no-browser":
+				loginProc = startFakeLineProc(ctx, t, "login-agy", sink, "Open this URL:\n  https://accounts.google.com/o/oauth2/auth?code_challenge=abc\n", false)
+				return loginProc.handle, nil
+			default:
+				t.Errorf("unexpected args %v", spec.Args)
+				return process.Handle{}, errors.New("unexpected args")
+			}
+		},
+	}
+
+	svc := New(pm, clock.System{}, idgen.UUIDv7{}, slog.New(slog.DiscardHandler), Options{
+		LookPath:   func(name string) (string, error) { return "/usr/local/bin/" + name, nil },
+		StartupTTL: 2 * time.Second,
+		SessionTTL: 10 * time.Second,
+	})
+
+	accounts, err := svc.GetAuthStatus(ctx, "antigravity")
+	if err != nil {
+		t.Fatalf("GetAuthStatus: %v", err)
+	}
+	if len(accounts) != 1 || !accounts[0].LoggedIn || accounts[0].Account != "user@example.com" {
+		t.Fatalf("unexpected accounts: %+v", accounts)
+	}
+
+	sess, err := svc.StartLogin(ctx, "antigravity", nil)
+	if err != nil {
+		t.Fatalf("StartLogin: %v", err)
+	}
+	if sess.VerificationURL != "https://accounts.google.com/o/oauth2/auth?code_challenge=abc" {
+		t.Fatalf("VerificationURL = %q", sess.VerificationURL)
+	}
+	loginProc.finish(ctx, t, 0)
+	waitForStatus(ctx, t, svc, sess.ID, providerauth.LoginStatusCompleted)
+}
+
+func startFakeLineProc(ctx context.Context, t *testing.T, id string, sink process.Sink, line string, autoFinish bool) *fakeProc {
+	t.Helper()
+	p := newFakeProc(id, sink)
+	go func() {
+		if _, err := io.WriteString(p.outW, line); err != nil {
+			t.Errorf("write %s: %v", id, err)
+		}
+		if autoFinish {
+			p.finish(ctx, t, 0)
+		}
+	}()
+	return p
+}
+
 func readStdinAsync(t *testing.T, r io.Reader) <-chan string {
 	t.Helper()
 	ch := make(chan string, 1)

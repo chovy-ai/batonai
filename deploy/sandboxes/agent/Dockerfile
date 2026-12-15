@@ -51,6 +51,11 @@ RUN npm install -g --no-audit --no-fund \
     && npm cache clean --force \
     && rm -rf /root/.npm /tmp/npm-*
 
+# Install Antigravity CLI (agy) into /usr/local/bin so it survives /home/node volume mounts.
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
+    && rm -rf /root/.cache/antigravity \
+    && agy --version
+
 # Prebuilt static linux/amd64 Go binaries from build-agent37.sh staging context.
 COPY --chmod=0755 agent-sandbox /usr/local/bin/agent-sandbox
 COPY --chmod=0755 executor /usr/local/bin/executor

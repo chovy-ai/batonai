@@ -67,8 +67,8 @@ describe('CloudSandboxDataService', () => {
           id: 'login-1',
           provider: 'codex',
           status: 'awaiting_code',
-          [wire.verificationUrl]: 'https://auth.openai.com/device',
-          [wire.oneTimeCode]: 'ABCD-1234',
+          [wire.verificationUrl]: '\u001b[94mhttps://auth.openai.com/device\u001b[0m',
+          [wire.oneTimeCode]: '\u001b[1mABCD-1234\u001b[0m',
         },
       });
     const service = new CloudSandboxDataService(makeCloud(request));
@@ -80,6 +80,7 @@ describe('CloudSandboxDataService', () => {
     const login = await service.startProviderLogin('sb-1', 'codex');
     expect(login.id).toBe('login-1');
     expect(login.status).toBe('awaiting_code');
+    expect(login.verificationUrl).toBe('https://auth.openai.com/device');
     expect(login.oneTimeCode).toBe('ABCD-1234');
   });
 });

@@ -7,6 +7,7 @@ import {
   listCloudConversations,
   subscribeCloudConversation,
 } from './cloud-agent-conversation-adapter';
+import { mapCloudEvent } from './cloud-agent-conversation-mapper';
 
 const wire = {
   sandboxId: 'sandbox_id',
@@ -165,5 +166,26 @@ describe('cloud agent conversation adapter', () => {
     onFrame?.({ type: 'hint', hint: { [wire.conversationId]: 'c1', seq: 2 } });
     await vi.waitFor(() => expect(pushes).toHaveLength(2));
     sub.dispose();
+  });
+
+  it('maps turn.completed failure payload with turn_status and nested failure object', () => {
+    const turnStatusKey = 'turn_status';
+    const ev = mapCloudEvent({
+      [wire.conversationId]: 'c1',
+      seq: 8,
+      [wire.turnId]: 't1',
+      [wire.itemId]: '',
+      type: 'turn.completed',
+      [wire.payloadJson]: JSON.stringify({
+        [turnStatusKey]: 'failed',
+        failure: { code: 202010, msg: 'Not logged in' },
+      }),
+      [wire.createdAt]: '2026-12-15T00:00:00Z',
+    });
+    expect(ev?.type).toBe('turn.completed');
+    if (ev?.type === 'turn.completed') {
+      expect(ev.payload.status).toBe('failed');
+      expect(ev.payload.reason).toEqual({ code: 202010, msg: 'Not logged in' });
+    }
   });
 });

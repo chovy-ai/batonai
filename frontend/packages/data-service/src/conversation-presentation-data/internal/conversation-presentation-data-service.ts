@@ -12,9 +12,9 @@ import type {
 
 const provider = z.enum(['codex', 'claude', 'antigravity']);
 const modelPreference = z.object({
-  model: z.string(),
-  reasoningEffort: z.string(),
-  speed: z.string(),
+  model: z.string().default(''),
+  reasoningEffort: z.string().default(''),
+  speed: z.string().default(''),
 });
 const preferences = z.object({
   lastProvider: provider.optional(),

@@ -225,6 +225,21 @@ function toLoginStatus(value: unknown): CloudProviderLoginStatus {
   }
 }
 
+function stripAnsi(value: string): string {
+  let out = '';
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) === 27 && value[i + 1] === '[') {
+      i += 2;
+      while (i < value.length && !/[A-Za-z]/.test(value[i] ?? '')) {
+        i += 1;
+      }
+      continue;
+    }
+    out += value[i] ?? '';
+  }
+  return out.trim();
+}
+
 function mapLoginSession(value: unknown): CloudProviderLoginSession {
   const obj = asRecord(value, 'providerLoginSession');
   const id = str(obj.id);
@@ -236,10 +251,10 @@ function mapLoginSession(value: unknown): CloudProviderLoginSession {
     id,
     provider,
     status: toLoginStatus(obj.status),
-    verificationUrl: str(obj.verification_url),
-    oneTimeCode: str(obj.one_time_code),
-    account: str(obj.account),
-    errorMsg: str(obj.error_msg),
+    verificationUrl: stripAnsi(str(obj.verification_url)),
+    oneTimeCode: stripAnsi(str(obj.one_time_code)),
+    account: stripAnsi(str(obj.account)),
+    errorMsg: stripAnsi(str(obj.error_msg)),
     createdAt: typeof obj.created_at === 'string' ? obj.created_at : undefined,
     updatedAt: typeof obj.updated_at === 'string' ? obj.updated_at : undefined,
   };

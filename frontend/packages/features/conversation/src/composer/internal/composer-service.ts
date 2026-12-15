@@ -7,7 +7,7 @@ import {
   type WorkspaceEntry,
 } from '@batonai/data-service';
 import { type AssistantCitation, formatCitationsForPrompt } from '@batonai/ui/components';
-import { runInAction } from 'mobx';
+import { observable, runInAction } from 'mobx';
 import type {
   ComposerSkillSuggestion,
   ComposerSubmission,
@@ -26,30 +26,34 @@ interface ComposerRecord {
 export class ComposerService extends Disposable implements IComposerService {
   static readonly deps = [IResourceDataService] as const;
   declare readonly _serviceBrand: undefined;
-  private readonly composers = new Map<string, ComposerRecord>();
+  private readonly composers = observable.map<string, ComposerRecord>({}, { deep: false });
 
   constructor(private readonly resourceData: IResourceDataService) {
     super();
   }
 
   override dispose(): void {
-    this.composers.clear();
+    runInAction(() => {
+      this.composers.clear();
+    });
     super.dispose();
   }
 
   open(key: string, target: ComposerTarget): void {
     const model = new ComposerModel(key);
     const saved = target.readDraft?.();
-    if (saved) {
-      runInAction(() => {
+    runInAction(() => {
+      if (saved) {
         restoreDraft(model, saved);
-      });
-    }
-    this.composers.set(key, { model, target, pendingFiles: new Map() });
+      }
+      this.composers.set(key, { model, target, pendingFiles: new Map() });
+    });
   }
 
   destroy(key: string): void {
-    this.composers.delete(key);
+    runInAction(() => {
+      this.composers.delete(key);
+    });
   }
 
   composer(key: string): IComposerModel | undefined {
