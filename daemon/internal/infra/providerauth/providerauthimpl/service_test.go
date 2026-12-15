@@ -132,6 +132,24 @@ func TestCodexDeviceLoginFlow(t *testing.T) {
 	}
 }
 
+func TestObserveLoginLineStripsANSI(t *testing.T) {
+	t.Parallel()
+	svc := New(nil, clock.System{}, idgen.UUIDv7{}, slog.New(slog.DiscardHandler), Options{})
+	entry := &activeLogin{
+		session: providerauth.LoginSession{Status: providerauth.LoginStatusStarting},
+		ready:   make(chan struct{}),
+	}
+	svc.observeLoginLine(entry, "Open \x1b[94mhttps://auth.openai.com/codex/device\x1b[0m")
+	svc.observeLoginLine(entry, "Enter code: \x1b[1;94mWXYZ-56789\x1b[0m")
+	snap := entry.snapshot()
+	if snap.VerificationURL != "https://auth.openai.com/codex/device" {
+		t.Fatalf("VerificationURL = %q, want clean URL without ANSI", snap.VerificationURL)
+	}
+	if snap.OneTimeCode != "WXYZ-56789" {
+		t.Fatalf("OneTimeCode = %q, want WXYZ-56789", snap.OneTimeCode)
+	}
+}
+
 func readStdinAsync(t *testing.T, r io.Reader) <-chan string {
 	t.Helper()
 	ch := make(chan string, 1)

@@ -92,18 +92,20 @@ export function mapCloudTurn(
   if (!obj || !turnId) {
     return undefined;
   }
-  const statusRaw = str(obj.status);
+  const statusRaw = str(obj.status) || str(obj.turn_status);
   const status: Turn['status'] =
     statusRaw === 'completed' || statusRaw === 'interrupted' || statusRaw === 'failed'
       ? statusRaw
       : (defaults?.status ?? 'running');
-  const errorCode = num(obj.error_code);
-  const errorMsg = str(obj.error_msg);
-  const inputTokens = num(obj.input_tokens);
-  const cachedInputTokens = num(obj.cached_input_tokens);
-  const outputTokens = num(obj.output_tokens);
-  const reasoningTokens = num(obj.reasoning_tokens);
-  const costUsd = num(obj.cost_usd);
+  const failureObj = asRecord(obj.failure);
+  const errorCode = num(failureObj?.code ?? obj.error_code);
+  const errorMsg = str(failureObj?.msg) || str(obj.error_msg);
+  const usageObj = asRecord(obj.usage) ?? obj;
+  const inputTokens = num(usageObj.input_tokens);
+  const cachedInputTokens = num(usageObj.cached_input_tokens);
+  const outputTokens = num(usageObj.output_tokens);
+  const reasoningTokens = num(usageObj.reasoning_tokens);
+  const costUsd = num(usageObj.cost_usd);
   const hasUsage =
     inputTokens > 0 ||
     cachedInputTokens > 0 ||

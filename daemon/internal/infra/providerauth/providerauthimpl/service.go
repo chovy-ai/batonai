@@ -49,6 +49,7 @@ type Service struct {
 	sessionTTL time.Duration
 	urlRE      *regexp.Regexp
 	codeRE     *regexp.Regexp
+	ansiRE     *regexp.Regexp
 
 	mu               sync.Mutex
 	logins           map[string]*activeLogin
@@ -104,6 +105,7 @@ func New(processes process.Manager, clk clock.Clock, ids idgen.Generator, logger
 		sessionTTL:       sessionTTL,
 		urlRE:            regexp.MustCompile(`https?://[^\s"'<>]+`),
 		codeRE:           regexp.MustCompile(`\b[A-Z0-9]{4,5}-[A-Z0-9]{4,5}\b`),
+		ansiRE:           regexp.MustCompile(`\x1b\[[0-9;?]*[A-Za-z]`),
 		logins:           make(map[string]*activeLogin),
 		activeByProvider: make(map[string]string),
 	}
@@ -339,6 +341,7 @@ func (s *Service) monitorLogin(ctx context.Context, entry *activeLogin, handle p
 }
 
 func (s *Service) observeLoginLine(entry *activeLogin, line string) {
+	line = s.ansiRE.ReplaceAllString(line, "")
 	entry.mu.Lock()
 	if entry.session.Status.IsTerminal() {
 		entry.mu.Unlock()

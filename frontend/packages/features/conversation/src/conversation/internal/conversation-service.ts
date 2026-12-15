@@ -125,7 +125,7 @@ export class ConversationService extends Disposable implements IConversationServ
 
   async loadProviders(): Promise<void> {
     const providers = await this.providerData.listProviders();
-    const prefs = this.presentation.readModels();
+    const prefs = this.readModelsSafely();
     const preferredProvider =
       prefs.lastProvider && providers.some((p) => p.provider === prefs.lastProvider && p.available)
         ? prefs.lastProvider
@@ -201,9 +201,15 @@ export class ConversationService extends Disposable implements IConversationServ
       this.closePage();
     }
 
-    const prefs = this.presentation.readModels();
+    const prefs = this.readModelsSafely();
     const provider = prefs.lastProvider ?? this.state.provider;
     const savedModel = prefs.byProvider[provider];
+
+    const draftKey = `draft:${draftId}`;
+    this.composers.open(
+      draftKey,
+      createDraftComposerTarget(draftKey, this.draftData, (input) => this.submitDraft(input)),
+    );
 
     runInAction(() => {
       this.state.mode = 'draft';
@@ -224,11 +230,6 @@ export class ConversationService extends Disposable implements IConversationServ
     });
     this.syncPresentationPreferences();
 
-    const draftKey = `draft:${draftId}`;
-    this.composers.open(
-      draftKey,
-      createDraftComposerTarget(draftKey, this.draftData, (input) => this.submitDraft(input)),
-    );
     if (this.state.providers.length === 0) {
       void this.loadProviders();
     } else {
@@ -265,7 +266,7 @@ export class ConversationService extends Disposable implements IConversationServ
   }
 
   async setProvider(provider: Provider): Promise<void> {
-    const prefs = this.presentation.readModels();
+    const prefs = this.readModelsSafely();
     const saved = prefs.byProvider[provider];
     runInAction(() => {
       this.state.provider = provider;
@@ -595,9 +596,17 @@ export class ConversationService extends Disposable implements IConversationServ
     }
   }
 
+  private readModelsSafely(): ReturnType<IConversationPresentationDataService['readModels']> {
+    try {
+      return this.presentation.readModels();
+    } catch {
+      return { byProvider: {} };
+    }
+  }
+
   private saveModelPreference(provider: Provider, settings: Settings): void {
     try {
-      const current = this.presentation.readModels();
+      const current = this.readModelsSafely();
       this.presentation.saveModels({
         lastProvider: provider,
         byProvider: {
@@ -619,7 +628,11 @@ export class ConversationService extends Disposable implements IConversationServ
       const models = await this.providerData.listModels(provider);
       runInAction(() => {
         this.state.models = [...models];
-        if (!this.state.settings.model && models.length > 0) {
+        const currentKnown = models.some((item) => item.id === this.state.settings.model);
+        const shouldResetModel =
+          models.length > 0 &&
+          (!this.state.settings.model || (this.state.mode !== 'conversation' && !currentKnown));
+        if (shouldResetModel) {
           const fallback = models.find((item) => item.isDefault) ?? models[0];
           if (fallback) {
             this.state.settings = {

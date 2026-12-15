@@ -38,6 +38,21 @@ it('creates and disposes the conversation-presentation-data service', () => {
       { provider: 'codex', modelId: 'gpt-5' },
     ]);
 
+    // Legacy model preferences without `speed` (e.g. older `serviceTier` key) still load cleanly.
+    values.set(
+      'conversation-model-preferences:v1',
+      JSON.stringify({
+        lastProvider: 'claude',
+        byProvider: {
+          claude: { model: 'claude-sonnet-4', reasoningEffort: 'low', serviceTier: 'fast' },
+        },
+      }),
+    );
+    expect(service.readModels()).toEqual({
+      lastProvider: 'claude',
+      byProvider: { claude: { model: 'claude-sonnet-4', reasoningEffort: 'low', speed: '' } },
+    });
+
     // Wrong-shape storage is rejected by Zod validation.
     values.set('conversation-pinned-projects:v1', JSON.stringify({ ids: ['a'] }));
     expect(() => service.readPinnedProjects()).toThrow();

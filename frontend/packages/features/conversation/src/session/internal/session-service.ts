@@ -32,7 +32,7 @@ const OLDER_TURN_PAGE_SIZE = 20;
 export class SessionService extends Disposable implements ISessionService {
   static readonly deps = [IFileDataService, IResourceDataService, IComposerService] as const;
   declare readonly _serviceBrand: undefined;
-  private readonly sessions = new Map<string, SessionRecord>();
+  private readonly sessions = observable.map<string, SessionRecord>({}, { deep: false });
   /** Signed attachment URLs; written only after a signing request returns. */
   private readonly attachmentUrls = observable.map<string, string>();
   /** Attachments asked for once; a failed signing is not retried until the app restarts. */
@@ -59,7 +59,9 @@ export class SessionService extends Disposable implements ISessionService {
     this.destroy(key);
     const model = new SessionModel(key);
     const record: SessionRecord = { model, source, lastSeq: 0 };
-    this.sessions.set(key, record);
+    runInAction(() => {
+      this.sessions.set(key, record);
+    });
     this.composers.open(key, this.composerTarget(record));
 
     record.subscription = source.subscribe((events, toSeq) => {
@@ -88,7 +90,9 @@ export class SessionService extends Disposable implements ISessionService {
       return;
     }
     existing.subscription?.dispose();
-    this.sessions.delete(key);
+    runInAction(() => {
+      this.sessions.delete(key);
+    });
     this.composers.destroy(key);
   }
 
