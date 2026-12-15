@@ -181,6 +181,43 @@ func TestExecutorIdempotencyAndBufferReplay(t *testing.T) {
 	}
 }
 
+func TestBufferPreservesSeqAcrossTurnsAfterFullAck(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	ar := newFakeAgentRun()
+	svc, err := New(ar, nil, clock.System{}, idgen.UUIDv7{}, slog.New(slog.DiscardHandler), Options{})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if _, err := svc.Open(ctx, "nat-1", "conv-1", &agentrun.Spec{Provider: agentrun.ProviderAntigravity}); err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	if _, err := svc.Send(ctx, "nat-1", "turn-1", &agentrun.Input{Text: "first"}); err != nil {
+		t.Fatalf("Send turn-1: %v", err)
+	}
+	ar.emit(ctx, t, "handle-1", &agentrun.Event{Type: agentrun.EventTurnStarted})
+	ar.emit(ctx, t, "handle-1", &agentrun.Event{Type: agentrun.EventTurnCompleted, TurnStatus: agentrun.TurnCompleted})
+	b1, err := svc.NextBatch(ctx)
+	if err != nil || len(b1.Sessions) != 1 || b1.Sessions[0].FirstSeq != 1 || len(b1.Sessions[0].Events) != 2 {
+		t.Fatalf("turn-1 batch = %+v, err = %v", b1, err)
+	}
+	svc.AckEvents(false, []executor.SessionCursor{{ConversationID: "conv-1", AckedSeq: 2}})
+
+	// Turn 2 after full ack must continue report_seq monotonically from 3, not reset to 1.
+	if _, err := svc.Send(ctx, "nat-1", "turn-2", &agentrun.Input{Text: "second"}); err != nil {
+		t.Fatalf("Send turn-2: %v", err)
+	}
+	ar.emit(ctx, t, "handle-1", &agentrun.Event{Type: agentrun.EventTurnStarted})
+	ar.emit(ctx, t, "handle-1", &agentrun.Event{Type: agentrun.EventTurnCompleted, TurnStatus: agentrun.TurnCompleted})
+	b2, err := svc.NextBatch(ctx)
+	if err != nil {
+		t.Fatalf("NextBatch turn-2: %v", err)
+	}
+	if len(b2.Sessions) != 1 || b2.Sessions[0].FirstSeq != 3 || len(b2.Sessions[0].Events) != 2 {
+		t.Fatalf("turn-2 batch = %+v, want FirstSeq=3 len=2", b2)
+	}
+}
+
 func TestBufferSoftCapCoalescesProgressKeepsDurable(t *testing.T) {
 	t.Parallel()
 	buf := newEventBuffer("inst-1", 512, 256, 256*1024)
