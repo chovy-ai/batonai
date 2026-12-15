@@ -257,9 +257,12 @@ export class ConversationService extends Disposable implements IConversationServ
     });
 
     if (this.state.draftId) {
-      this.draftData.remove(`draft:${this.state.draftId}`);
+      const submittedDraftId = this.state.draftId;
+      this.draftData.remove(`draft:${submittedDraftId}`);
+      this.list.removeDraft(submittedDraftId);
     }
     await this.openConversation(created.conversationId);
+    this.list.setActiveSelection({ conversationId: created.conversationId });
     return created;
   }
 

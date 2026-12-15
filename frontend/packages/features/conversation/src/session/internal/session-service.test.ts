@@ -313,6 +313,59 @@ describe('SessionService', () => {
     const grouped = model?.timelineEntries.find((e) => e.kind === 'delegation_group');
     expect(grouped?.kind === 'delegation_group' ? grouped.items.length : 0).toBe(2);
 
+    // Live interaction.resolved with minimal payload preserves request details from interaction.requested.
+    pushEvents?.(
+      [
+        {
+          seq: 26,
+          turnId: 't3',
+          turnSeq: 6,
+          itemId: 'cmd-1',
+          final: false,
+          createdAt: '2026-12-12T00:02:05Z',
+          firstSeq: 26,
+          firstAt: '2026-12-12T00:02:05Z',
+          type: 'interaction.requested',
+          payload: {
+            interactionId: 'int-live-1',
+            turnId: 't3',
+            itemId: 'cmd-1',
+            kind: 'approval',
+            status: 'pending',
+            detached: false,
+            request: { tool: 'pwd', command: 'pwd', cwd: '', paths: [], reason: '', input: {} },
+            createdAt: '2026-12-12T00:02:05Z',
+          },
+        },
+        {
+          seq: 27,
+          turnId: 't3',
+          turnSeq: 7,
+          itemId: '',
+          final: false,
+          createdAt: '2026-12-12T00:02:06Z',
+          firstSeq: 27,
+          firstAt: '2026-12-12T00:02:06Z',
+          type: 'interaction.resolved',
+          payload: {
+            interactionId: 'int-live-1',
+            turnId: 't3',
+            kind: 'approval',
+            status: 'approved',
+            detached: false,
+            request: { tool: '', command: '', cwd: '', paths: [], reason: '', input: undefined },
+            createdAt: '2026-12-12T00:02:06Z',
+            resolvedAt: '2026-12-12T00:02:06Z',
+          },
+        },
+      ],
+      27,
+    );
+    const turn3 = model?.turns.find((t) => t.turn.turnId === 't3');
+    const mergedInt = turn3?.interactions.find((i) => i.interactionId === 'int-live-1');
+    expect(mergedInt?.status).toBe('approved');
+    expect(mergedInt?.request).toMatchObject({ tool: 'pwd', command: 'pwd' });
+
     service.destroy('c1');
     expect(composers.destroy).toHaveBeenCalledWith('c1');
     service.dispose();

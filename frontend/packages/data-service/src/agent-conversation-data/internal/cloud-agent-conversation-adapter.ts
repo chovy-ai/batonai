@@ -16,6 +16,7 @@ import type {
   ConversationSnapshot,
   ConversationSummary,
   EventPage,
+  Interaction,
   ListPush,
   Message,
   PermissionMode,
@@ -77,6 +78,27 @@ function buildTurnMap(rawTurns: unknown[]): {
   return { turnMap, orderedTurns };
 }
 
+function hasInteractionRequestDetails(interaction: Interaction): boolean {
+  const req = interaction.request;
+  if ('questions' in req) {
+    return req.questions.length > 0;
+  }
+  return Boolean(req.tool || req.command || req.reason || req.paths.length > 0);
+}
+
+function mergeInteraction(existing: Interaction, incoming: Interaction): Interaction {
+  const useIncomingReq = hasInteractionRequestDetails(incoming);
+  return {
+    ...existing,
+    ...incoming,
+    kind: useIncomingReq ? incoming.kind : existing.kind,
+    itemId: incoming.itemId ?? existing.itemId,
+    createdAt: existing.createdAt || incoming.createdAt,
+    request: useIncomingReq ? incoming.request : existing.request,
+    answer: incoming.answer ?? existing.answer,
+  };
+}
+
 function appendTurnEvent(turnEntry: TurnContent, ev: ConversationEvent): void {
   if (ev.type === 'turn.completed') {
     turnEntry.turn = {
@@ -99,7 +121,8 @@ function appendTurnEvent(turnEntry: TurnContent, ev: ConversationEvent): void {
       (item) => item.interactionId === ev.payload.interactionId,
     );
     if (idx >= 0) {
-      turnEntry.interactions[idx] = ev.payload;
+      const existing = turnEntry.interactions[idx];
+      turnEntry.interactions[idx] = existing ? mergeInteraction(existing, ev.payload) : ev.payload;
     } else {
       turnEntry.interactions.push(ev.payload);
     }
@@ -408,10 +431,14 @@ export async function saveCloudProviderPermission(
   deps: CloudConversationDeps,
   provider: Provider,
   mode: PermissionMode,
+  conversationId?: string,
 ): Promise<void> {
   await deps.cloud.request('PUT', `/v1/conversation-permissions/${encodeURIComponent(provider)}`, {
     [cloudFields.permissionMode]: mode,
   });
+  if (conversationId) {
+    await updateCloudSettings(deps, conversationId, { permissionMode: mode });
+  }
 }
 
 export async function deleteCloudConversation(

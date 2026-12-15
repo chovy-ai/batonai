@@ -532,7 +532,7 @@ export class AgentConversationDataService
   ) {
     const cloud = this.cloudDeps;
     if (cloud) {
-      return saveCloudProviderPermission(cloud, provider, permissionMode);
+      return saveCloudProviderPermission(cloud, provider, permissionMode, conversationId);
     }
     const client = await this.client();
     await client.saveProviderPermission({ provider, permissionMode, conversationId });

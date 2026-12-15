@@ -4,7 +4,9 @@ import type { ICloudSandboxDataService } from '../../cloud-sandbox-data';
 import type { ConversationPush } from '../contract/agent-conversation-data.interface';
 import {
   createCloudConversation,
+  getCloudConversation,
   listCloudConversations,
+  saveCloudProviderPermission,
   subscribeCloudConversation,
 } from './cloud-agent-conversation-adapter';
 import { mapCloudEvent } from './cloud-agent-conversation-mapper';
@@ -187,5 +189,101 @@ describe('cloud agent conversation adapter', () => {
       expect(ev.payload.status).toBe('failed');
       expect(ev.payload.reason).toEqual({ code: 202010, msg: 'Not logged in' });
     }
+  });
+
+  it('updates both provider default and active conversation permission_mode', async () => {
+    const request = vi.fn().mockResolvedValue({});
+    const deps = {
+      cloud: {
+        _serviceBrand: undefined,
+        configured: true,
+        authenticated: true,
+        serverUrl: 'http://101.33.221.22',
+        authToken: 'tok',
+        request,
+        put: vi.fn(),
+      } as ICloudTransportService,
+      stream: {} as ICloudStreamService,
+      sandbox: {} as ICloudSandboxDataService,
+    };
+
+    await saveCloudProviderPermission(deps, 'antigravity', 'full_access', 'conv-1');
+    expect(request).toHaveBeenNthCalledWith(1, 'PUT', '/v1/conversation-permissions/antigravity', {
+      [wire.permissionMode]: 'full_access',
+    });
+    expect(request).toHaveBeenNthCalledWith(2, 'PATCH', '/v1/conversations/conv-1', {
+      [wire.permissionMode]: 'full_access',
+    });
+  });
+
+  it('preserves approval request details when interaction.resolved omits request payload', async () => {
+    const interactionIdKey = 'interaction_id';
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({
+        conversation: {
+          id: 'c1',
+          provider: 'antigravity',
+          title: 'Perm test',
+          cwd: '/home/node/batonai/workspaces',
+          [wire.lastSeq]: 3,
+          [wire.createdAt]: '2026-12-15T00:00:00Z',
+        },
+      })
+      .mockResolvedValueOnce({ turns: [{ id: 't1', seq: 1, status: 'completed' }] })
+      .mockResolvedValueOnce({ items: [] })
+      .mockResolvedValueOnce({
+        events: [
+          {
+            [wire.conversationId]: 'c1',
+            seq: 2,
+            [wire.turnId]: 't1',
+            [wire.itemId]: 'item-1',
+            type: 'interaction.requested',
+            [wire.payloadJson]: JSON.stringify({
+              interaction: {
+                [interactionIdKey]: 'int-1',
+                kind: 'approval',
+                status: 'pending',
+                [wire.itemId]: 'item-1',
+                approval: { tool: 'pwd', command: 'pwd', cwd: '', paths: [], reason: '' },
+              },
+            }),
+            [wire.createdAt]: '2026-12-15T00:00:01Z',
+          },
+          {
+            [wire.conversationId]: 'c1',
+            seq: 3,
+            [wire.turnId]: 't1',
+            [wire.itemId]: '',
+            type: 'interaction.resolved',
+            [wire.payloadJson]: JSON.stringify({
+              [interactionIdKey]: 'int-1',
+              status: 'approved',
+            }),
+            [wire.createdAt]: '2026-12-15T00:00:02Z',
+          },
+        ],
+      });
+
+    const deps = {
+      cloud: {
+        _serviceBrand: undefined,
+        configured: true,
+        authenticated: true,
+        serverUrl: 'http://101.33.221.22',
+        authToken: 'tok',
+        request,
+        put: vi.fn(),
+      } as ICloudTransportService,
+      stream: {} as ICloudStreamService,
+      sandbox: {} as ICloudSandboxDataService,
+    };
+
+    const snap = await getCloudConversation(deps, 'c1');
+    const resolved = snap.turns[0]?.interactions[0];
+    expect(resolved?.status).toBe('approved');
+    expect(resolved?.kind).toBe('approval');
+    expect(resolved?.request).toMatchObject({ tool: 'pwd', command: 'pwd' });
   });
 });
