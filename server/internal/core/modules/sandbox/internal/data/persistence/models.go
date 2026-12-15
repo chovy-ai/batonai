@@ -28,4 +28,5 @@ type SandboxSandbox struct {
 	DiskID            string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	Template          string
 }

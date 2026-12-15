@@ -139,6 +139,7 @@
 | `302006` | `sandbox_vendor_unavailable`             | `server/internal/core/modules/sandbox/contract`      | sandbox vendor API failed                                          |
 | `302007` | `sandbox_unavailable`                    | `server/internal/core/modules/sandbox/contract`      | sandbox endpoint is unreachable                                    |
 | `302008` | `sandbox_unknown_native_session`         | `server/internal/core/modules/sandbox/contract`      | native session is not open on the sandbox executor                 |
+| `302009` | `sandbox_unknown_template`               | `server/internal/core/modules/sandbox/contract`      | unknown sandbox template                                           |
 | `303001` | `cloud_conversation_not_found`           | `server/internal/core/modules/conversation/contract` | conversation not found                                             |
 | `303002` | `cloud_conversation_permission_denied`   | `server/internal/core/modules/conversation/contract` | caller is not permitted to access this conversation                |
 | `303003` | `cloud_conversation_invalid_argument`    | `server/internal/core/modules/conversation/contract` | invalid conversation request                                       |

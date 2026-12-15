@@ -49,8 +49,10 @@
 #   BATONAI_AUTH_SECRET Shared HMAC signing secret for user/sandbox Bearer tokens
 #   BATONAI_CONTROL_KEY_MASTER_KEY AES-256-GCM master key for sealing sandbox control keys
 #   AGENT37_API_KEY     Agent37 workspace API key for provisioning cloud sandboxes
-#   AGENT37_TEMPLATE_NAME Agent37 template name (default: batonai-agent)
+#   AGENT37_TEMPLATE_NAME Legacy default Agent37 template name override
 #   AGENT37_BASE_URL    Optional Agent37 API base URL override
+#   BATONAI_SANDBOX_DEFAULT_TEMPLATE Optional default sandbox template ID override
+#   BATONAI_SANDBOX_TEMPLATES_JSON Optional JSON array overriding sandbox templates
 #   PUBLIC_IP           Optional public IP for post-deploy /v1/info smoke test
 #   SKIP_SMOKE_TEST     Set to true to skip the post-deploy /v1/info check
 
@@ -147,6 +149,8 @@ cloud_agent_env = {
     "AGENT37_API_KEY": os.environ.get("AGENT37_API_KEY", "").strip(),
     "AGENT37_TEMPLATE_NAME": os.environ.get("AGENT37_TEMPLATE_NAME", "").strip(),
     "AGENT37_BASE_URL": os.environ.get("AGENT37_BASE_URL", "").strip(),
+    "BATONAI_SANDBOX_DEFAULT_TEMPLATE": os.environ.get("BATONAI_SANDBOX_DEFAULT_TEMPLATE", "").strip(),
+    "BATONAI_SANDBOX_TEMPLATES_JSON": os.environ.get("BATONAI_SANDBOX_TEMPLATES_JSON", "").strip(),
 }
 
 def format_env_line(key: str, val: str) -> str:

@@ -1,6 +1,8 @@
 # BatonAI Agent Sandbox (`deploy/sandboxes/agent/`)
 
-Container image, build script, and live verification runbook for deploying BatonAI's `agent` sandbox (`sandboxes/cmd/agent` + stateless `daemon/cmd/executor`) on **Agent37 Cloud** ([docs/architecture.md §9.11](../../../docs/architecture.md#911-沙箱-sandboxes2026-12-13-确认方案阶段-14-已实施), [docs/domains/cloud-agent-design.md](../../../docs/domains/cloud-agent-design.md)).
+Base `agent` template (`batonai-agent`, default) for deploying BatonAI's coding-agent sandbox (`sandboxes/cmd/agent` + stateless `daemon/cmd/executor`) on **Agent37 Cloud** ([docs/architecture.md §9.11](../../../docs/architecture.md#911-沙箱-sandboxes2026-12-13-确认方案阶段-14-已实施), [docs/domains/cloud-agent-design.md](../../../docs/domains/cloud-agent-design.md)).
+
+> For the multi-template catalog layout and unified `build.sh` / `verify.sh` commands, see [`deploy/sandboxes/README.md`](../README.md). `build-agent37.sh` and `verify-agent37.sh` in this directory are kept as compatibility wrappers targeting `--template agent`.
 
 ## Agent37 Design Constraints
 

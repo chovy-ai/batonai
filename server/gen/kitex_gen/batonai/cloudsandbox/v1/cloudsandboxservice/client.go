@@ -14,6 +14,7 @@ type Client interface {
 	CreateSandbox(ctx context.Context, Req *v1.CreateSandboxRequest, callOptions ...callopt.Option) (r *v1.CreateSandboxResponse, err error)
 	GetSandbox(ctx context.Context, Req *v1.GetSandboxRequest, callOptions ...callopt.Option) (r *v1.GetSandboxResponse, err error)
 	ListSandboxes(ctx context.Context, Req *v1.ListSandboxesRequest, callOptions ...callopt.Option) (r *v1.ListSandboxesResponse, err error)
+	ListSandboxTemplates(ctx context.Context, Req *v1.ListSandboxTemplatesRequest, callOptions ...callopt.Option) (r *v1.ListSandboxTemplatesResponse, err error)
 	RegisterSandbox(ctx context.Context, Req *v1.RegisterSandboxRequest, callOptions ...callopt.Option) (r *v1.RegisterSandboxResponse, err error)
 	ReportSandboxStatus(ctx context.Context, Req *v1.ReportSandboxStatusRequest, callOptions ...callopt.Option) (r *v1.ReportSandboxStatusResponse, err error)
 	DrainSandbox(ctx context.Context, Req *v1.DrainSandboxRequest, callOptions ...callopt.Option) (r *v1.DrainSandboxResponse, err error)
@@ -70,6 +71,11 @@ func (p *kCloudSandboxServiceClient) GetSandbox(ctx context.Context, Req *v1.Get
 func (p *kCloudSandboxServiceClient) ListSandboxes(ctx context.Context, Req *v1.ListSandboxesRequest, callOptions ...callopt.Option) (r *v1.ListSandboxesResponse, err error) {
 	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
 	return p.kClient.ListSandboxes(ctx, Req)
+}
+
+func (p *kCloudSandboxServiceClient) ListSandboxTemplates(ctx context.Context, Req *v1.ListSandboxTemplatesRequest, callOptions ...callopt.Option) (r *v1.ListSandboxTemplatesResponse, err error) {
+	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
+	return p.kClient.ListSandboxTemplates(ctx, Req)
 }
 
 func (p *kCloudSandboxServiceClient) RegisterSandbox(ctx context.Context, Req *v1.RegisterSandboxRequest, callOptions ...callopt.Option) (r *v1.RegisterSandboxResponse, err error) {

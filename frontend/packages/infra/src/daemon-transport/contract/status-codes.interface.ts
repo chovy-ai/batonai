@@ -135,6 +135,7 @@ export const StatusCode = {
   sandboxVendorUnavailable: 302006,
   sandboxUnavailable: 302007,
   sandboxUnknownNativeSession: 302008,
+  sandboxUnknownTemplate: 302009,
   cloudConversationNotFound: 303001,
   cloudConversationPermissionDenied: 303002,
   cloudConversationInvalidArgument: 303003,

@@ -1,0 +1,25 @@
+# Declarative configuration for the base BatonAI Agent sandbox template.
+id: agent
+display_name: Agent (Base)
+description: Lightweight coding-agent sandbox with Node.js 24, git, gh, ripgrep, Python 3, Claude Code, and Codex CLIs.
+kind: agent
+is_default: true
+tags:
+  - node
+  - base
+agent37:
+  template_name: batonai-agent
+  default_port: 8080
+  instance_type: default
+build:
+  dockerfile: Dockerfile
+  local_tag: batonai-agent-sandbox:local
+  binaries:
+    - agent-sandbox
+    - executor
+  build_args:
+    NODE_IMAGE: node:24-bookworm-slim
+    CLAUDE_CODE_VERSION: "2.1.346"
+    CODEX_VERSION: "0.177.4"
+verify:
+  check_command: "id; git --version; gh --version | head -n 1; node --version; claude --version; codex --version; ls -la /home/node/batonai"

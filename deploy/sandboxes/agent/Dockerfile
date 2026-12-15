@@ -2,7 +2,7 @@
 
 # BatonAI agent sandbox image for Agent37 Cloud (docs/architecture.md §9.11).
 #
-# Built via deploy/sandboxes/agent/build-agent37.sh, which cross-compiles
+# Built via deploy/sandboxes/build.sh --template agent, which cross-compiles
 # linux/amd64 static binaries (agent-sandbox + stateless executor) with matching Version/Commit
 # and stages them alongside this Dockerfile before invoking:
 #   - `docker build` (local smoke test)
