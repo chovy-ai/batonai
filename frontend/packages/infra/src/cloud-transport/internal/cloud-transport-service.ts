@@ -88,6 +88,9 @@ export class CloudTransportService extends Disposable implements ICloudTransport
       const abort = () => request.abort();
       request.open('PUT', url);
       for (const [name, value] of Object.entries(headers ?? {})) {
+        if (FORBIDDEN_XHR_HEADERS.has(name.toLowerCase())) {
+          continue;
+        }
         request.setRequestHeader(name, value);
       }
       request.upload.onprogress = (event) => {
@@ -129,6 +132,8 @@ function failure(cause: unknown, signal?: AbortSignal): CloudRequestError {
   }
   return new CloudRequestError(StatusCode.unavailable, 'Cloud server unreachable', '', { cause });
 }
+
+const FORBIDDEN_XHR_HEADERS = new Set(['content-length', 'host']);
 
 const traceIdKey = 'trace_id';
 
