@@ -93,6 +93,9 @@ func (c *Client) CreateInstance(ctx context.Context, req *biz.VendorCreateReques
 		"template": tpl,
 		"env":      req.Env,
 	}
+	if req.InstanceType != "" {
+		payload["type"] = req.InstanceType
+	}
 	var resp instanceResponse
 	if err := c.doJSON(ctx, http.MethodPost, "/v1/instances", payload, &resp); err != nil {
 		return biz.VendorInstance{}, fmt.Errorf("agent37 create instance: %w", err)

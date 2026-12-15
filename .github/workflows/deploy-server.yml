@@ -9,6 +9,7 @@ on:
       - "go.work"
       - "go.work.sum"
       - "deploy/docker/**"
+      - "deploy/sandboxes/*/template.yaml"
       - "deploy/lighthouse/**"
       - "deploy/scripts/build-push-tcr.sh"
       - "deploy/scripts/deploy-lighthouse.sh"
@@ -225,6 +226,7 @@ jobs:
           BATONAI_CONTROL_KEY_MASTER_KEY: ${{ secrets.BATONAI_CONTROL_KEY_MASTER_KEY }}
           AGENT37_API_KEY: ${{ secrets.AGENT37_API_KEY }}
           AGENT37_TEMPLATE_NAME: ${{ vars.AGENT37_TEMPLATE_NAME }}
+          BATONAI_SANDBOX_DEFAULT_TEMPLATE: ${{ vars.BATONAI_SANDBOX_DEFAULT_TEMPLATE }}
           SKIP_SMOKE_TEST: ${{ inputs.skip_smoke_test == true && 'true' || 'false' }}
         run: ./deploy/scripts/deploy-lighthouse.sh
 

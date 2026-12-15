@@ -25,6 +25,10 @@ service CloudSandboxService {
     option (google.api.http) = {get: "/v1/sandboxes"};
   }
 
+  rpc ListSandboxTemplates(ListSandboxTemplatesRequest) returns (ListSandboxTemplatesResponse) {
+    option (google.api.http) = {get: "/v1/sandbox-templates"};
+  }
+
   rpc RegisterSandbox(RegisterSandboxRequest) returns (RegisterSandboxResponse) {
     option (google.api.http) = {
       post: "/v1/sandboxes/register"
@@ -120,6 +124,28 @@ message Sandbox {
   // reason are what the sandbox last reported.
   string state = 15;
   google.protobuf.Timestamp reported_at = 16;
+  string template = 17;
+}
+
+message SandboxTemplate {
+  string id = 1;
+  string display_name = 2;
+  string description = 3;
+  string kind = 4;
+  string vendor = 5;
+  string vendor_template_name = 6;
+  int32 default_port = 7;
+  string instance_type = 8;
+  bool is_default = 9;
+  repeated string tags = 10;
+}
+
+message ListSandboxTemplatesRequest {
+  string kind = 1;
+}
+
+message ListSandboxTemplatesResponse {
+  repeated SandboxTemplate templates = 1;
 }
 
 message CreateSandboxRequest {

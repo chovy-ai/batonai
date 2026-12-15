@@ -39,6 +39,14 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 COPY shared/ ./shared/
 COPY server/ ./server/
+COPY deploy/sandboxes/ ./deploy/sandboxes/
+
+RUN mkdir -p /out/sandboxes && \
+    for f in deploy/sandboxes/*/template.yaml; do \
+      dir="$(basename "$(dirname "$f")")"; \
+      mkdir -p "/out/sandboxes/${dir}"; \
+      cp "$f" "/out/sandboxes/${dir}/template.yaml"; \
+    done
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
@@ -56,6 +64,9 @@ RUN apk add --no-cache ca-certificates tzdata && \
     adduser -u 10001 -S -G batonai -H -s /sbin/nologin batonai
 
 COPY --from=builder /out/server /usr/local/bin/batonai-server
+COPY --from=builder /out/sandboxes /etc/batonai/sandboxes
+
+ENV BATONAI_SANDBOX_TEMPLATES_DIR=/etc/batonai/sandboxes
 
 USER 10001:10001
 

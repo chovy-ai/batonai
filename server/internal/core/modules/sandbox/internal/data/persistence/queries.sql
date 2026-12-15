@@ -2,24 +2,24 @@
 INSERT INTO sandbox.sandbox (
     id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
     control_key, state, status, idle, reason, version, reported_at, instance_id,
-    instance_started_at, disk_id, created_at, updated_at
+    instance_started_at, disk_id, created_at, updated_at, template
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7,
     $8, $9, $10, $11, $12, $13, $14, $15,
-    $16, $17, $18, $19
+    $16, $17, $18, $19, $20
 );
 
 -- name: GetSandbox :one
 SELECT id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
        control_key, state, status, idle, reason, version, reported_at, instance_id,
-       instance_started_at, disk_id, created_at, updated_at
+       instance_started_at, disk_id, created_at, updated_at, template
 FROM sandbox.sandbox
 WHERE id = $1;
 
 -- name: ListSandboxesByWorkspace :many
 SELECT id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
        control_key, state, status, idle, reason, version, reported_at, instance_id,
-       instance_started_at, disk_id, created_at, updated_at
+       instance_started_at, disk_id, created_at, updated_at, template
 FROM sandbox.sandbox
 WHERE workspace_id = $1
 ORDER BY created_at DESC;
@@ -27,7 +27,7 @@ ORDER BY created_at DESC;
 -- name: ListSandboxesByUser :many
 SELECT id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
        control_key, state, status, idle, reason, version, reported_at, instance_id,
-       instance_started_at, disk_id, created_at, updated_at
+       instance_started_at, disk_id, created_at, updated_at, template
 FROM sandbox.sandbox
 WHERE user_id = $1
 ORDER BY created_at DESC;
@@ -57,7 +57,7 @@ WHERE id = $1
   AND (instance_started_at IS NULL OR instance_started_at < $3)
 RETURNING id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
           control_key, state, status, idle, reason, version, reported_at, instance_id,
-          instance_started_at, disk_id, created_at, updated_at;
+          instance_started_at, disk_id, created_at, updated_at, template;
 
 -- name: UpdateSandboxState :exec
 UPDATE sandbox.sandbox

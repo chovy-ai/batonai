@@ -44,6 +44,7 @@ type Sandbox struct {
 	// reason are what the sandbox last reported.
 	State         string                 `protobuf:"bytes,15,opt,name=state,proto3" json:"state,omitempty"`
 	ReportedAt    *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=reported_at,json=reportedAt,proto3" json:"reported_at,omitempty"`
+	Template      string                 `protobuf:"bytes,17,opt,name=template,proto3" json:"template,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -190,6 +191,217 @@ func (x *Sandbox) GetReportedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Sandbox) GetTemplate() string {
+	if x != nil {
+		return x.Template
+	}
+	return ""
+}
+
+type SandboxTemplate struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	DisplayName        string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Description        string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Kind               string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	Vendor             string                 `protobuf:"bytes,5,opt,name=vendor,proto3" json:"vendor,omitempty"`
+	VendorTemplateName string                 `protobuf:"bytes,6,opt,name=vendor_template_name,json=vendorTemplateName,proto3" json:"vendor_template_name,omitempty"`
+	DefaultPort        int32                  `protobuf:"varint,7,opt,name=default_port,json=defaultPort,proto3" json:"default_port,omitempty"`
+	InstanceType       string                 `protobuf:"bytes,8,opt,name=instance_type,json=instanceType,proto3" json:"instance_type,omitempty"`
+	IsDefault          bool                   `protobuf:"varint,9,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
+	Tags               []string               `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *SandboxTemplate) Reset() {
+	*x = SandboxTemplate{}
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SandboxTemplate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SandboxTemplate) ProtoMessage() {}
+
+func (x *SandboxTemplate) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SandboxTemplate.ProtoReflect.Descriptor instead.
+func (*SandboxTemplate) Descriptor() ([]byte, []int) {
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SandboxTemplate) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetVendor() string {
+	if x != nil {
+		return x.Vendor
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetVendorTemplateName() string {
+	if x != nil {
+		return x.VendorTemplateName
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetDefaultPort() int32 {
+	if x != nil {
+		return x.DefaultPort
+	}
+	return 0
+}
+
+func (x *SandboxTemplate) GetInstanceType() string {
+	if x != nil {
+		return x.InstanceType
+	}
+	return ""
+}
+
+func (x *SandboxTemplate) GetIsDefault() bool {
+	if x != nil {
+		return x.IsDefault
+	}
+	return false
+}
+
+func (x *SandboxTemplate) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+type ListSandboxTemplatesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSandboxTemplatesRequest) Reset() {
+	*x = ListSandboxTemplatesRequest{}
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSandboxTemplatesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSandboxTemplatesRequest) ProtoMessage() {}
+
+func (x *ListSandboxTemplatesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSandboxTemplatesRequest.ProtoReflect.Descriptor instead.
+func (*ListSandboxTemplatesRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ListSandboxTemplatesRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type ListSandboxTemplatesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Templates     []*SandboxTemplate     `protobuf:"bytes,1,rep,name=templates,proto3" json:"templates,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSandboxTemplatesResponse) Reset() {
+	*x = ListSandboxTemplatesResponse{}
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSandboxTemplatesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSandboxTemplatesResponse) ProtoMessage() {}
+
+func (x *ListSandboxTemplatesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSandboxTemplatesResponse.ProtoReflect.Descriptor instead.
+func (*ListSandboxTemplatesResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListSandboxTemplatesResponse) GetTemplates() []*SandboxTemplate {
+	if x != nil {
+		return x.Templates
+	}
+	return nil
+}
+
 type CreateSandboxRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
@@ -201,7 +413,7 @@ type CreateSandboxRequest struct {
 
 func (x *CreateSandboxRequest) Reset() {
 	*x = CreateSandboxRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[1]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -213,7 +425,7 @@ func (x *CreateSandboxRequest) String() string {
 func (*CreateSandboxRequest) ProtoMessage() {}
 
 func (x *CreateSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[1]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -226,7 +438,7 @@ func (x *CreateSandboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSandboxRequest.ProtoReflect.Descriptor instead.
 func (*CreateSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{1}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CreateSandboxRequest) GetKind() string {
@@ -259,7 +471,7 @@ type CreateSandboxResponse struct {
 
 func (x *CreateSandboxResponse) Reset() {
 	*x = CreateSandboxResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[2]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -271,7 +483,7 @@ func (x *CreateSandboxResponse) String() string {
 func (*CreateSandboxResponse) ProtoMessage() {}
 
 func (x *CreateSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[2]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -284,7 +496,7 @@ func (x *CreateSandboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSandboxResponse.ProtoReflect.Descriptor instead.
 func (*CreateSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{2}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateSandboxResponse) GetSandbox() *Sandbox {
@@ -303,7 +515,7 @@ type GetSandboxRequest struct {
 
 func (x *GetSandboxRequest) Reset() {
 	*x = GetSandboxRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[3]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -315,7 +527,7 @@ func (x *GetSandboxRequest) String() string {
 func (*GetSandboxRequest) ProtoMessage() {}
 
 func (x *GetSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[3]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -328,7 +540,7 @@ func (x *GetSandboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSandboxRequest.ProtoReflect.Descriptor instead.
 func (*GetSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{3}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetSandboxRequest) GetSandboxId() string {
@@ -347,7 +559,7 @@ type GetSandboxResponse struct {
 
 func (x *GetSandboxResponse) Reset() {
 	*x = GetSandboxResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[4]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -359,7 +571,7 @@ func (x *GetSandboxResponse) String() string {
 func (*GetSandboxResponse) ProtoMessage() {}
 
 func (x *GetSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[4]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -372,7 +584,7 @@ func (x *GetSandboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSandboxResponse.ProtoReflect.Descriptor instead.
 func (*GetSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{4}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetSandboxResponse) GetSandbox() *Sandbox {
@@ -390,7 +602,7 @@ type ListSandboxesRequest struct {
 
 func (x *ListSandboxesRequest) Reset() {
 	*x = ListSandboxesRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[5]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -402,7 +614,7 @@ func (x *ListSandboxesRequest) String() string {
 func (*ListSandboxesRequest) ProtoMessage() {}
 
 func (x *ListSandboxesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[5]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -415,7 +627,7 @@ func (x *ListSandboxesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSandboxesRequest.ProtoReflect.Descriptor instead.
 func (*ListSandboxesRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{5}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{8}
 }
 
 type ListSandboxesResponse struct {
@@ -427,7 +639,7 @@ type ListSandboxesResponse struct {
 
 func (x *ListSandboxesResponse) Reset() {
 	*x = ListSandboxesResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[6]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -439,7 +651,7 @@ func (x *ListSandboxesResponse) String() string {
 func (*ListSandboxesResponse) ProtoMessage() {}
 
 func (x *ListSandboxesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[6]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -452,7 +664,7 @@ func (x *ListSandboxesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSandboxesResponse.ProtoReflect.Descriptor instead.
 func (*ListSandboxesResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{6}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListSandboxesResponse) GetSandboxes() []*Sandbox {
@@ -475,7 +687,7 @@ type RegisterSandboxRequest struct {
 
 func (x *RegisterSandboxRequest) Reset() {
 	*x = RegisterSandboxRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[7]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -487,7 +699,7 @@ func (x *RegisterSandboxRequest) String() string {
 func (*RegisterSandboxRequest) ProtoMessage() {}
 
 func (x *RegisterSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[7]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -500,7 +712,7 @@ func (x *RegisterSandboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterSandboxRequest.ProtoReflect.Descriptor instead.
 func (*RegisterSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{7}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RegisterSandboxRequest) GetKind() string {
@@ -540,7 +752,7 @@ type RegisterSandboxResponse struct {
 
 func (x *RegisterSandboxResponse) Reset() {
 	*x = RegisterSandboxResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[8]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -552,7 +764,7 @@ func (x *RegisterSandboxResponse) String() string {
 func (*RegisterSandboxResponse) ProtoMessage() {}
 
 func (x *RegisterSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[8]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -565,7 +777,7 @@ func (x *RegisterSandboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterSandboxResponse.ProtoReflect.Descriptor instead.
 func (*RegisterSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{8}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *RegisterSandboxResponse) GetSandboxId() string {
@@ -587,7 +799,7 @@ type ReportSandboxStatusRequest struct {
 
 func (x *ReportSandboxStatusRequest) Reset() {
 	*x = ReportSandboxStatusRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[9]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -599,7 +811,7 @@ func (x *ReportSandboxStatusRequest) String() string {
 func (*ReportSandboxStatusRequest) ProtoMessage() {}
 
 func (x *ReportSandboxStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[9]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -612,7 +824,7 @@ func (x *ReportSandboxStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportSandboxStatusRequest.ProtoReflect.Descriptor instead.
 func (*ReportSandboxStatusRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{9}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ReportSandboxStatusRequest) GetSandboxId() string {
@@ -651,7 +863,7 @@ type ReportSandboxStatusResponse struct {
 
 func (x *ReportSandboxStatusResponse) Reset() {
 	*x = ReportSandboxStatusResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[10]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -663,7 +875,7 @@ func (x *ReportSandboxStatusResponse) String() string {
 func (*ReportSandboxStatusResponse) ProtoMessage() {}
 
 func (x *ReportSandboxStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[10]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -676,7 +888,7 @@ func (x *ReportSandboxStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportSandboxStatusResponse.ProtoReflect.Descriptor instead.
 func (*ReportSandboxStatusResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{10}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{13}
 }
 
 type DrainSandboxRequest struct {
@@ -688,7 +900,7 @@ type DrainSandboxRequest struct {
 
 func (x *DrainSandboxRequest) Reset() {
 	*x = DrainSandboxRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[11]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -700,7 +912,7 @@ func (x *DrainSandboxRequest) String() string {
 func (*DrainSandboxRequest) ProtoMessage() {}
 
 func (x *DrainSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[11]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -713,7 +925,7 @@ func (x *DrainSandboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DrainSandboxRequest.ProtoReflect.Descriptor instead.
 func (*DrainSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{11}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DrainSandboxRequest) GetSandboxId() string {
@@ -731,7 +943,7 @@ type DrainSandboxResponse struct {
 
 func (x *DrainSandboxResponse) Reset() {
 	*x = DrainSandboxResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[12]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -743,7 +955,7 @@ func (x *DrainSandboxResponse) String() string {
 func (*DrainSandboxResponse) ProtoMessage() {}
 
 func (x *DrainSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[12]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -756,7 +968,7 @@ func (x *DrainSandboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DrainSandboxResponse.ProtoReflect.Descriptor instead.
 func (*DrainSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{12}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{15}
 }
 
 type ShutdownSandboxRequest struct {
@@ -768,7 +980,7 @@ type ShutdownSandboxRequest struct {
 
 func (x *ShutdownSandboxRequest) Reset() {
 	*x = ShutdownSandboxRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[13]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -780,7 +992,7 @@ func (x *ShutdownSandboxRequest) String() string {
 func (*ShutdownSandboxRequest) ProtoMessage() {}
 
 func (x *ShutdownSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[13]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -793,7 +1005,7 @@ func (x *ShutdownSandboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShutdownSandboxRequest.ProtoReflect.Descriptor instead.
 func (*ShutdownSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{13}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ShutdownSandboxRequest) GetSandboxId() string {
@@ -811,7 +1023,7 @@ type ShutdownSandboxResponse struct {
 
 func (x *ShutdownSandboxResponse) Reset() {
 	*x = ShutdownSandboxResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[14]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -823,7 +1035,7 @@ func (x *ShutdownSandboxResponse) String() string {
 func (*ShutdownSandboxResponse) ProtoMessage() {}
 
 func (x *ShutdownSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[14]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -836,7 +1048,7 @@ func (x *ShutdownSandboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShutdownSandboxResponse.ProtoReflect.Descriptor instead.
 func (*ShutdownSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{14}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{17}
 }
 
 type DeleteSandboxRequest struct {
@@ -848,7 +1060,7 @@ type DeleteSandboxRequest struct {
 
 func (x *DeleteSandboxRequest) Reset() {
 	*x = DeleteSandboxRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[15]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -860,7 +1072,7 @@ func (x *DeleteSandboxRequest) String() string {
 func (*DeleteSandboxRequest) ProtoMessage() {}
 
 func (x *DeleteSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[15]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -873,7 +1085,7 @@ func (x *DeleteSandboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSandboxRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{15}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeleteSandboxRequest) GetSandboxId() string {
@@ -891,7 +1103,7 @@ type DeleteSandboxResponse struct {
 
 func (x *DeleteSandboxResponse) Reset() {
 	*x = DeleteSandboxResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[16]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +1115,7 @@ func (x *DeleteSandboxResponse) String() string {
 func (*DeleteSandboxResponse) ProtoMessage() {}
 
 func (x *DeleteSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[16]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -916,7 +1128,7 @@ func (x *DeleteSandboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSandboxResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{16}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{19}
 }
 
 type ProviderAccount struct {
@@ -931,7 +1143,7 @@ type ProviderAccount struct {
 
 func (x *ProviderAccount) Reset() {
 	*x = ProviderAccount{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[17]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -943,7 +1155,7 @@ func (x *ProviderAccount) String() string {
 func (*ProviderAccount) ProtoMessage() {}
 
 func (x *ProviderAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[17]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -956,7 +1168,7 @@ func (x *ProviderAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProviderAccount.ProtoReflect.Descriptor instead.
 func (*ProviderAccount) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{17}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ProviderAccount) GetProvider() string {
@@ -1004,7 +1216,7 @@ type ProviderLoginSession struct {
 
 func (x *ProviderLoginSession) Reset() {
 	*x = ProviderLoginSession{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[18]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1016,7 +1228,7 @@ func (x *ProviderLoginSession) String() string {
 func (*ProviderLoginSession) ProtoMessage() {}
 
 func (x *ProviderLoginSession) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[18]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1029,7 +1241,7 @@ func (x *ProviderLoginSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProviderLoginSession.ProtoReflect.Descriptor instead.
 func (*ProviderLoginSession) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{18}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ProviderLoginSession) GetId() string {
@@ -1105,7 +1317,7 @@ type GetProviderAuthStatusRequest struct {
 
 func (x *GetProviderAuthStatusRequest) Reset() {
 	*x = GetProviderAuthStatusRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[19]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1117,7 +1329,7 @@ func (x *GetProviderAuthStatusRequest) String() string {
 func (*GetProviderAuthStatusRequest) ProtoMessage() {}
 
 func (x *GetProviderAuthStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[19]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1130,7 +1342,7 @@ func (x *GetProviderAuthStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProviderAuthStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetProviderAuthStatusRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{19}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetProviderAuthStatusRequest) GetSandboxId() string {
@@ -1156,7 +1368,7 @@ type GetProviderAuthStatusResponse struct {
 
 func (x *GetProviderAuthStatusResponse) Reset() {
 	*x = GetProviderAuthStatusResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[20]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1168,7 +1380,7 @@ func (x *GetProviderAuthStatusResponse) String() string {
 func (*GetProviderAuthStatusResponse) ProtoMessage() {}
 
 func (x *GetProviderAuthStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[20]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1181,7 +1393,7 @@ func (x *GetProviderAuthStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProviderAuthStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetProviderAuthStatusResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{20}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetProviderAuthStatusResponse) GetAccounts() []*ProviderAccount {
@@ -1201,7 +1413,7 @@ type StartProviderLoginRequest struct {
 
 func (x *StartProviderLoginRequest) Reset() {
 	*x = StartProviderLoginRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[21]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1213,7 +1425,7 @@ func (x *StartProviderLoginRequest) String() string {
 func (*StartProviderLoginRequest) ProtoMessage() {}
 
 func (x *StartProviderLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[21]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1226,7 +1438,7 @@ func (x *StartProviderLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartProviderLoginRequest.ProtoReflect.Descriptor instead.
 func (*StartProviderLoginRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{21}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *StartProviderLoginRequest) GetSandboxId() string {
@@ -1252,7 +1464,7 @@ type StartProviderLoginResponse struct {
 
 func (x *StartProviderLoginResponse) Reset() {
 	*x = StartProviderLoginResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[22]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1476,7 @@ func (x *StartProviderLoginResponse) String() string {
 func (*StartProviderLoginResponse) ProtoMessage() {}
 
 func (x *StartProviderLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[22]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,7 +1489,7 @@ func (x *StartProviderLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartProviderLoginResponse.ProtoReflect.Descriptor instead.
 func (*StartProviderLoginResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{22}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *StartProviderLoginResponse) GetSession() *ProviderLoginSession {
@@ -1297,7 +1509,7 @@ type GetProviderLoginSessionRequest struct {
 
 func (x *GetProviderLoginSessionRequest) Reset() {
 	*x = GetProviderLoginSessionRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[23]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1309,7 +1521,7 @@ func (x *GetProviderLoginSessionRequest) String() string {
 func (*GetProviderLoginSessionRequest) ProtoMessage() {}
 
 func (x *GetProviderLoginSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[23]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1322,7 +1534,7 @@ func (x *GetProviderLoginSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProviderLoginSessionRequest.ProtoReflect.Descriptor instead.
 func (*GetProviderLoginSessionRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{23}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetProviderLoginSessionRequest) GetSandboxId() string {
@@ -1348,7 +1560,7 @@ type GetProviderLoginSessionResponse struct {
 
 func (x *GetProviderLoginSessionResponse) Reset() {
 	*x = GetProviderLoginSessionResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[24]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1360,7 +1572,7 @@ func (x *GetProviderLoginSessionResponse) String() string {
 func (*GetProviderLoginSessionResponse) ProtoMessage() {}
 
 func (x *GetProviderLoginSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[24]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1373,7 +1585,7 @@ func (x *GetProviderLoginSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProviderLoginSessionResponse.ProtoReflect.Descriptor instead.
 func (*GetProviderLoginSessionResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{24}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetProviderLoginSessionResponse) GetSession() *ProviderLoginSession {
@@ -1394,7 +1606,7 @@ type SubmitProviderAuthCodeRequest struct {
 
 func (x *SubmitProviderAuthCodeRequest) Reset() {
 	*x = SubmitProviderAuthCodeRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[25]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1406,7 +1618,7 @@ func (x *SubmitProviderAuthCodeRequest) String() string {
 func (*SubmitProviderAuthCodeRequest) ProtoMessage() {}
 
 func (x *SubmitProviderAuthCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[25]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1419,7 +1631,7 @@ func (x *SubmitProviderAuthCodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitProviderAuthCodeRequest.ProtoReflect.Descriptor instead.
 func (*SubmitProviderAuthCodeRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{25}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SubmitProviderAuthCodeRequest) GetSandboxId() string {
@@ -1452,7 +1664,7 @@ type SubmitProviderAuthCodeResponse struct {
 
 func (x *SubmitProviderAuthCodeResponse) Reset() {
 	*x = SubmitProviderAuthCodeResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[26]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1464,7 +1676,7 @@ func (x *SubmitProviderAuthCodeResponse) String() string {
 func (*SubmitProviderAuthCodeResponse) ProtoMessage() {}
 
 func (x *SubmitProviderAuthCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[26]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1477,7 +1689,7 @@ func (x *SubmitProviderAuthCodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitProviderAuthCodeResponse.ProtoReflect.Descriptor instead.
 func (*SubmitProviderAuthCodeResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{26}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SubmitProviderAuthCodeResponse) GetSession() *ProviderLoginSession {
@@ -1497,7 +1709,7 @@ type CancelProviderLoginRequest struct {
 
 func (x *CancelProviderLoginRequest) Reset() {
 	*x = CancelProviderLoginRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[27]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1509,7 +1721,7 @@ func (x *CancelProviderLoginRequest) String() string {
 func (*CancelProviderLoginRequest) ProtoMessage() {}
 
 func (x *CancelProviderLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[27]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1522,7 +1734,7 @@ func (x *CancelProviderLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelProviderLoginRequest.ProtoReflect.Descriptor instead.
 func (*CancelProviderLoginRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{27}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CancelProviderLoginRequest) GetSandboxId() string {
@@ -1548,7 +1760,7 @@ type CancelProviderLoginResponse struct {
 
 func (x *CancelProviderLoginResponse) Reset() {
 	*x = CancelProviderLoginResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[28]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1560,7 +1772,7 @@ func (x *CancelProviderLoginResponse) String() string {
 func (*CancelProviderLoginResponse) ProtoMessage() {}
 
 func (x *CancelProviderLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[28]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1573,7 +1785,7 @@ func (x *CancelProviderLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelProviderLoginResponse.ProtoReflect.Descriptor instead.
 func (*CancelProviderLoginResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{28}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CancelProviderLoginResponse) GetSession() *ProviderLoginSession {
@@ -1593,7 +1805,7 @@ type LogoutProviderRequest struct {
 
 func (x *LogoutProviderRequest) Reset() {
 	*x = LogoutProviderRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[29]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1605,7 +1817,7 @@ func (x *LogoutProviderRequest) String() string {
 func (*LogoutProviderRequest) ProtoMessage() {}
 
 func (x *LogoutProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[29]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1618,7 +1830,7 @@ func (x *LogoutProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutProviderRequest.ProtoReflect.Descriptor instead.
 func (*LogoutProviderRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{29}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *LogoutProviderRequest) GetSandboxId() string {
@@ -1643,7 +1855,7 @@ type LogoutProviderResponse struct {
 
 func (x *LogoutProviderResponse) Reset() {
 	*x = LogoutProviderResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[30]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1655,7 +1867,7 @@ func (x *LogoutProviderResponse) String() string {
 func (*LogoutProviderResponse) ProtoMessage() {}
 
 func (x *LogoutProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[30]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1668,7 +1880,7 @@ func (x *LogoutProviderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutProviderResponse.ProtoReflect.Descriptor instead.
 func (*LogoutProviderResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{30}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{33}
 }
 
 type ReportProviderLoginProgressRequest struct {
@@ -1685,7 +1897,7 @@ type ReportProviderLoginProgressRequest struct {
 
 func (x *ReportProviderLoginProgressRequest) Reset() {
 	*x = ReportProviderLoginProgressRequest{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[31]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1697,7 +1909,7 @@ func (x *ReportProviderLoginProgressRequest) String() string {
 func (*ReportProviderLoginProgressRequest) ProtoMessage() {}
 
 func (x *ReportProviderLoginProgressRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[31]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1710,7 +1922,7 @@ func (x *ReportProviderLoginProgressRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ReportProviderLoginProgressRequest.ProtoReflect.Descriptor instead.
 func (*ReportProviderLoginProgressRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{31}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ReportProviderLoginProgressRequest) GetSandboxId() string {
@@ -1763,7 +1975,7 @@ type ReportProviderLoginProgressResponse struct {
 
 func (x *ReportProviderLoginProgressResponse) Reset() {
 	*x = ReportProviderLoginProgressResponse{}
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[32]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1775,7 +1987,7 @@ func (x *ReportProviderLoginProgressResponse) String() string {
 func (*ReportProviderLoginProgressResponse) ProtoMessage() {}
 
 func (x *ReportProviderLoginProgressResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[32]
+	mi := &file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1788,14 +2000,14 @@ func (x *ReportProviderLoginProgressResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ReportProviderLoginProgressResponse.ProtoReflect.Descriptor instead.
 func (*ReportProviderLoginProgressResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{32}
+	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP(), []int{35}
 }
 
 var File_batonai_cloudsandbox_v1_cloudsandbox_service_proto protoreflect.FileDescriptor
 
 const file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDesc = "" +
 	"\n" +
-	"2batonai/cloudsandbox/v1/cloudsandbox_service.proto\x12\x17batonai.cloudsandbox.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x04\n" +
+	"2batonai/cloudsandbox/v1/cloudsandbox_service.proto\x12\x17batonai.cloudsandbox.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe9\x04\n" +
 	"\aSandbox\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x12\n" +
@@ -1817,7 +2029,25 @@ const file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDesc = "" +
 	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x14\n" +
 	"\x05state\x18\x0f \x01(\tR\x05state\x12;\n" +
 	"\vreported_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"reportedAt\"^\n" +
+	"reportedAt\x12\x1a\n" +
+	"\btemplate\x18\x11 \x01(\tR\btemplate\"\xbf\x02\n" +
+	"\x0fSandboxTemplate\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x12\x16\n" +
+	"\x06vendor\x18\x05 \x01(\tR\x06vendor\x120\n" +
+	"\x14vendor_template_name\x18\x06 \x01(\tR\x12vendorTemplateName\x12!\n" +
+	"\fdefault_port\x18\a \x01(\x05R\vdefaultPort\x12#\n" +
+	"\rinstance_type\x18\b \x01(\tR\finstanceType\x12\x1d\n" +
+	"\n" +
+	"is_default\x18\t \x01(\bR\tisDefault\x12\x12\n" +
+	"\x04tags\x18\n" +
+	" \x03(\tR\x04tags\"1\n" +
+	"\x1bListSandboxTemplatesRequest\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\"f\n" +
+	"\x1cListSandboxTemplatesResponse\x12F\n" +
+	"\ttemplates\x18\x01 \x03(\v2(.batonai.cloudsandbox.v1.SandboxTemplateR\ttemplates\"^\n" +
 	"\x14CreateSandboxRequest\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06vendor\x18\x02 \x01(\tR\x06vendor\x12\x1a\n" +
@@ -1920,12 +2150,13 @@ const file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDesc = "" +
 	"\x06status\x18\x04 \x01(\tR\x06status\x12\x18\n" +
 	"\aaccount\x18\x05 \x01(\tR\aaccount\x12\x1b\n" +
 	"\terror_msg\x18\x06 \x01(\tR\berrorMsg\"%\n" +
-	"#ReportProviderLoginProgressResponse2\xce\x14\n" +
+	"#ReportProviderLoginProgressResponse2\xf3\x15\n" +
 	"\x13CloudSandboxService\x12\x88\x01\n" +
 	"\rCreateSandbox\x12-.batonai.cloudsandbox.v1.CreateSandboxRequest\x1a..batonai.cloudsandbox.v1.CreateSandboxResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/sandboxes\x12\x89\x01\n" +
 	"\n" +
 	"GetSandbox\x12*.batonai.cloudsandbox.v1.GetSandboxRequest\x1a+.batonai.cloudsandbox.v1.GetSandboxResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/sandboxes/{sandbox_id}\x12\x85\x01\n" +
-	"\rListSandboxes\x12-.batonai.cloudsandbox.v1.ListSandboxesRequest\x1a..batonai.cloudsandbox.v1.ListSandboxesResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/sandboxes\x12\x97\x01\n" +
+	"\rListSandboxes\x12-.batonai.cloudsandbox.v1.ListSandboxesRequest\x1a..batonai.cloudsandbox.v1.ListSandboxesResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/sandboxes\x12\xa2\x01\n" +
+	"\x14ListSandboxTemplates\x124.batonai.cloudsandbox.v1.ListSandboxTemplatesRequest\x1a5.batonai.cloudsandbox.v1.ListSandboxTemplatesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/sandbox-templates\x12\x97\x01\n" +
 	"\x0fRegisterSandbox\x12/.batonai.cloudsandbox.v1.RegisterSandboxRequest\x1a0.batonai.cloudsandbox.v1.RegisterSandboxResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/sandboxes/register\x12\xae\x01\n" +
 	"\x13ReportSandboxStatus\x123.batonai.cloudsandbox.v1.ReportSandboxStatusRequest\x1a4.batonai.cloudsandbox.v1.ReportSandboxStatusResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/sandboxes/{sandbox_id}/status\x12\x98\x01\n" +
 	"\fDrainSandbox\x12,.batonai.cloudsandbox.v1.DrainSandboxRequest\x1a-.batonai.cloudsandbox.v1.DrainSandboxResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/sandboxes/{sandbox_id}/drain\x12\xa4\x01\n" +
@@ -1951,93 +2182,99 @@ func file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescGZIP() []byt
 	return file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDescData
 }
 
-var file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_goTypes = []any{
 	(*Sandbox)(nil),                             // 0: batonai.cloudsandbox.v1.Sandbox
-	(*CreateSandboxRequest)(nil),                // 1: batonai.cloudsandbox.v1.CreateSandboxRequest
-	(*CreateSandboxResponse)(nil),               // 2: batonai.cloudsandbox.v1.CreateSandboxResponse
-	(*GetSandboxRequest)(nil),                   // 3: batonai.cloudsandbox.v1.GetSandboxRequest
-	(*GetSandboxResponse)(nil),                  // 4: batonai.cloudsandbox.v1.GetSandboxResponse
-	(*ListSandboxesRequest)(nil),                // 5: batonai.cloudsandbox.v1.ListSandboxesRequest
-	(*ListSandboxesResponse)(nil),               // 6: batonai.cloudsandbox.v1.ListSandboxesResponse
-	(*RegisterSandboxRequest)(nil),              // 7: batonai.cloudsandbox.v1.RegisterSandboxRequest
-	(*RegisterSandboxResponse)(nil),             // 8: batonai.cloudsandbox.v1.RegisterSandboxResponse
-	(*ReportSandboxStatusRequest)(nil),          // 9: batonai.cloudsandbox.v1.ReportSandboxStatusRequest
-	(*ReportSandboxStatusResponse)(nil),         // 10: batonai.cloudsandbox.v1.ReportSandboxStatusResponse
-	(*DrainSandboxRequest)(nil),                 // 11: batonai.cloudsandbox.v1.DrainSandboxRequest
-	(*DrainSandboxResponse)(nil),                // 12: batonai.cloudsandbox.v1.DrainSandboxResponse
-	(*ShutdownSandboxRequest)(nil),              // 13: batonai.cloudsandbox.v1.ShutdownSandboxRequest
-	(*ShutdownSandboxResponse)(nil),             // 14: batonai.cloudsandbox.v1.ShutdownSandboxResponse
-	(*DeleteSandboxRequest)(nil),                // 15: batonai.cloudsandbox.v1.DeleteSandboxRequest
-	(*DeleteSandboxResponse)(nil),               // 16: batonai.cloudsandbox.v1.DeleteSandboxResponse
-	(*ProviderAccount)(nil),                     // 17: batonai.cloudsandbox.v1.ProviderAccount
-	(*ProviderLoginSession)(nil),                // 18: batonai.cloudsandbox.v1.ProviderLoginSession
-	(*GetProviderAuthStatusRequest)(nil),        // 19: batonai.cloudsandbox.v1.GetProviderAuthStatusRequest
-	(*GetProviderAuthStatusResponse)(nil),       // 20: batonai.cloudsandbox.v1.GetProviderAuthStatusResponse
-	(*StartProviderLoginRequest)(nil),           // 21: batonai.cloudsandbox.v1.StartProviderLoginRequest
-	(*StartProviderLoginResponse)(nil),          // 22: batonai.cloudsandbox.v1.StartProviderLoginResponse
-	(*GetProviderLoginSessionRequest)(nil),      // 23: batonai.cloudsandbox.v1.GetProviderLoginSessionRequest
-	(*GetProviderLoginSessionResponse)(nil),     // 24: batonai.cloudsandbox.v1.GetProviderLoginSessionResponse
-	(*SubmitProviderAuthCodeRequest)(nil),       // 25: batonai.cloudsandbox.v1.SubmitProviderAuthCodeRequest
-	(*SubmitProviderAuthCodeResponse)(nil),      // 26: batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse
-	(*CancelProviderLoginRequest)(nil),          // 27: batonai.cloudsandbox.v1.CancelProviderLoginRequest
-	(*CancelProviderLoginResponse)(nil),         // 28: batonai.cloudsandbox.v1.CancelProviderLoginResponse
-	(*LogoutProviderRequest)(nil),               // 29: batonai.cloudsandbox.v1.LogoutProviderRequest
-	(*LogoutProviderResponse)(nil),              // 30: batonai.cloudsandbox.v1.LogoutProviderResponse
-	(*ReportProviderLoginProgressRequest)(nil),  // 31: batonai.cloudsandbox.v1.ReportProviderLoginProgressRequest
-	(*ReportProviderLoginProgressResponse)(nil), // 32: batonai.cloudsandbox.v1.ReportProviderLoginProgressResponse
-	(*timestamppb.Timestamp)(nil),               // 33: google.protobuf.Timestamp
+	(*SandboxTemplate)(nil),                     // 1: batonai.cloudsandbox.v1.SandboxTemplate
+	(*ListSandboxTemplatesRequest)(nil),         // 2: batonai.cloudsandbox.v1.ListSandboxTemplatesRequest
+	(*ListSandboxTemplatesResponse)(nil),        // 3: batonai.cloudsandbox.v1.ListSandboxTemplatesResponse
+	(*CreateSandboxRequest)(nil),                // 4: batonai.cloudsandbox.v1.CreateSandboxRequest
+	(*CreateSandboxResponse)(nil),               // 5: batonai.cloudsandbox.v1.CreateSandboxResponse
+	(*GetSandboxRequest)(nil),                   // 6: batonai.cloudsandbox.v1.GetSandboxRequest
+	(*GetSandboxResponse)(nil),                  // 7: batonai.cloudsandbox.v1.GetSandboxResponse
+	(*ListSandboxesRequest)(nil),                // 8: batonai.cloudsandbox.v1.ListSandboxesRequest
+	(*ListSandboxesResponse)(nil),               // 9: batonai.cloudsandbox.v1.ListSandboxesResponse
+	(*RegisterSandboxRequest)(nil),              // 10: batonai.cloudsandbox.v1.RegisterSandboxRequest
+	(*RegisterSandboxResponse)(nil),             // 11: batonai.cloudsandbox.v1.RegisterSandboxResponse
+	(*ReportSandboxStatusRequest)(nil),          // 12: batonai.cloudsandbox.v1.ReportSandboxStatusRequest
+	(*ReportSandboxStatusResponse)(nil),         // 13: batonai.cloudsandbox.v1.ReportSandboxStatusResponse
+	(*DrainSandboxRequest)(nil),                 // 14: batonai.cloudsandbox.v1.DrainSandboxRequest
+	(*DrainSandboxResponse)(nil),                // 15: batonai.cloudsandbox.v1.DrainSandboxResponse
+	(*ShutdownSandboxRequest)(nil),              // 16: batonai.cloudsandbox.v1.ShutdownSandboxRequest
+	(*ShutdownSandboxResponse)(nil),             // 17: batonai.cloudsandbox.v1.ShutdownSandboxResponse
+	(*DeleteSandboxRequest)(nil),                // 18: batonai.cloudsandbox.v1.DeleteSandboxRequest
+	(*DeleteSandboxResponse)(nil),               // 19: batonai.cloudsandbox.v1.DeleteSandboxResponse
+	(*ProviderAccount)(nil),                     // 20: batonai.cloudsandbox.v1.ProviderAccount
+	(*ProviderLoginSession)(nil),                // 21: batonai.cloudsandbox.v1.ProviderLoginSession
+	(*GetProviderAuthStatusRequest)(nil),        // 22: batonai.cloudsandbox.v1.GetProviderAuthStatusRequest
+	(*GetProviderAuthStatusResponse)(nil),       // 23: batonai.cloudsandbox.v1.GetProviderAuthStatusResponse
+	(*StartProviderLoginRequest)(nil),           // 24: batonai.cloudsandbox.v1.StartProviderLoginRequest
+	(*StartProviderLoginResponse)(nil),          // 25: batonai.cloudsandbox.v1.StartProviderLoginResponse
+	(*GetProviderLoginSessionRequest)(nil),      // 26: batonai.cloudsandbox.v1.GetProviderLoginSessionRequest
+	(*GetProviderLoginSessionResponse)(nil),     // 27: batonai.cloudsandbox.v1.GetProviderLoginSessionResponse
+	(*SubmitProviderAuthCodeRequest)(nil),       // 28: batonai.cloudsandbox.v1.SubmitProviderAuthCodeRequest
+	(*SubmitProviderAuthCodeResponse)(nil),      // 29: batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse
+	(*CancelProviderLoginRequest)(nil),          // 30: batonai.cloudsandbox.v1.CancelProviderLoginRequest
+	(*CancelProviderLoginResponse)(nil),         // 31: batonai.cloudsandbox.v1.CancelProviderLoginResponse
+	(*LogoutProviderRequest)(nil),               // 32: batonai.cloudsandbox.v1.LogoutProviderRequest
+	(*LogoutProviderResponse)(nil),              // 33: batonai.cloudsandbox.v1.LogoutProviderResponse
+	(*ReportProviderLoginProgressRequest)(nil),  // 34: batonai.cloudsandbox.v1.ReportProviderLoginProgressRequest
+	(*ReportProviderLoginProgressResponse)(nil), // 35: batonai.cloudsandbox.v1.ReportProviderLoginProgressResponse
+	(*timestamppb.Timestamp)(nil),               // 36: google.protobuf.Timestamp
 }
 var file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_depIdxs = []int32{
-	33, // 0: batonai.cloudsandbox.v1.Sandbox.instance_started_at:type_name -> google.protobuf.Timestamp
-	33, // 1: batonai.cloudsandbox.v1.Sandbox.created_at:type_name -> google.protobuf.Timestamp
-	33, // 2: batonai.cloudsandbox.v1.Sandbox.updated_at:type_name -> google.protobuf.Timestamp
-	33, // 3: batonai.cloudsandbox.v1.Sandbox.reported_at:type_name -> google.protobuf.Timestamp
-	0,  // 4: batonai.cloudsandbox.v1.CreateSandboxResponse.sandbox:type_name -> batonai.cloudsandbox.v1.Sandbox
-	0,  // 5: batonai.cloudsandbox.v1.GetSandboxResponse.sandbox:type_name -> batonai.cloudsandbox.v1.Sandbox
-	0,  // 6: batonai.cloudsandbox.v1.ListSandboxesResponse.sandboxes:type_name -> batonai.cloudsandbox.v1.Sandbox
-	33, // 7: batonai.cloudsandbox.v1.ProviderLoginSession.created_at:type_name -> google.protobuf.Timestamp
-	33, // 8: batonai.cloudsandbox.v1.ProviderLoginSession.updated_at:type_name -> google.protobuf.Timestamp
-	17, // 9: batonai.cloudsandbox.v1.GetProviderAuthStatusResponse.accounts:type_name -> batonai.cloudsandbox.v1.ProviderAccount
-	18, // 10: batonai.cloudsandbox.v1.StartProviderLoginResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
-	18, // 11: batonai.cloudsandbox.v1.GetProviderLoginSessionResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
-	18, // 12: batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
-	18, // 13: batonai.cloudsandbox.v1.CancelProviderLoginResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
-	1,  // 14: batonai.cloudsandbox.v1.CloudSandboxService.CreateSandbox:input_type -> batonai.cloudsandbox.v1.CreateSandboxRequest
-	3,  // 15: batonai.cloudsandbox.v1.CloudSandboxService.GetSandbox:input_type -> batonai.cloudsandbox.v1.GetSandboxRequest
-	5,  // 16: batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxes:input_type -> batonai.cloudsandbox.v1.ListSandboxesRequest
-	7,  // 17: batonai.cloudsandbox.v1.CloudSandboxService.RegisterSandbox:input_type -> batonai.cloudsandbox.v1.RegisterSandboxRequest
-	9,  // 18: batonai.cloudsandbox.v1.CloudSandboxService.ReportSandboxStatus:input_type -> batonai.cloudsandbox.v1.ReportSandboxStatusRequest
-	11, // 19: batonai.cloudsandbox.v1.CloudSandboxService.DrainSandbox:input_type -> batonai.cloudsandbox.v1.DrainSandboxRequest
-	13, // 20: batonai.cloudsandbox.v1.CloudSandboxService.ShutdownSandbox:input_type -> batonai.cloudsandbox.v1.ShutdownSandboxRequest
-	15, // 21: batonai.cloudsandbox.v1.CloudSandboxService.DeleteSandbox:input_type -> batonai.cloudsandbox.v1.DeleteSandboxRequest
-	19, // 22: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderAuthStatus:input_type -> batonai.cloudsandbox.v1.GetProviderAuthStatusRequest
-	21, // 23: batonai.cloudsandbox.v1.CloudSandboxService.StartProviderLogin:input_type -> batonai.cloudsandbox.v1.StartProviderLoginRequest
-	23, // 24: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderLoginSession:input_type -> batonai.cloudsandbox.v1.GetProviderLoginSessionRequest
-	25, // 25: batonai.cloudsandbox.v1.CloudSandboxService.SubmitProviderAuthCode:input_type -> batonai.cloudsandbox.v1.SubmitProviderAuthCodeRequest
-	27, // 26: batonai.cloudsandbox.v1.CloudSandboxService.CancelProviderLogin:input_type -> batonai.cloudsandbox.v1.CancelProviderLoginRequest
-	29, // 27: batonai.cloudsandbox.v1.CloudSandboxService.LogoutProvider:input_type -> batonai.cloudsandbox.v1.LogoutProviderRequest
-	31, // 28: batonai.cloudsandbox.v1.CloudSandboxService.ReportProviderLoginProgress:input_type -> batonai.cloudsandbox.v1.ReportProviderLoginProgressRequest
-	2,  // 29: batonai.cloudsandbox.v1.CloudSandboxService.CreateSandbox:output_type -> batonai.cloudsandbox.v1.CreateSandboxResponse
-	4,  // 30: batonai.cloudsandbox.v1.CloudSandboxService.GetSandbox:output_type -> batonai.cloudsandbox.v1.GetSandboxResponse
-	6,  // 31: batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxes:output_type -> batonai.cloudsandbox.v1.ListSandboxesResponse
-	8,  // 32: batonai.cloudsandbox.v1.CloudSandboxService.RegisterSandbox:output_type -> batonai.cloudsandbox.v1.RegisterSandboxResponse
-	10, // 33: batonai.cloudsandbox.v1.CloudSandboxService.ReportSandboxStatus:output_type -> batonai.cloudsandbox.v1.ReportSandboxStatusResponse
-	12, // 34: batonai.cloudsandbox.v1.CloudSandboxService.DrainSandbox:output_type -> batonai.cloudsandbox.v1.DrainSandboxResponse
-	14, // 35: batonai.cloudsandbox.v1.CloudSandboxService.ShutdownSandbox:output_type -> batonai.cloudsandbox.v1.ShutdownSandboxResponse
-	16, // 36: batonai.cloudsandbox.v1.CloudSandboxService.DeleteSandbox:output_type -> batonai.cloudsandbox.v1.DeleteSandboxResponse
-	20, // 37: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderAuthStatus:output_type -> batonai.cloudsandbox.v1.GetProviderAuthStatusResponse
-	22, // 38: batonai.cloudsandbox.v1.CloudSandboxService.StartProviderLogin:output_type -> batonai.cloudsandbox.v1.StartProviderLoginResponse
-	24, // 39: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderLoginSession:output_type -> batonai.cloudsandbox.v1.GetProviderLoginSessionResponse
-	26, // 40: batonai.cloudsandbox.v1.CloudSandboxService.SubmitProviderAuthCode:output_type -> batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse
-	28, // 41: batonai.cloudsandbox.v1.CloudSandboxService.CancelProviderLogin:output_type -> batonai.cloudsandbox.v1.CancelProviderLoginResponse
-	30, // 42: batonai.cloudsandbox.v1.CloudSandboxService.LogoutProvider:output_type -> batonai.cloudsandbox.v1.LogoutProviderResponse
-	32, // 43: batonai.cloudsandbox.v1.CloudSandboxService.ReportProviderLoginProgress:output_type -> batonai.cloudsandbox.v1.ReportProviderLoginProgressResponse
-	29, // [29:44] is the sub-list for method output_type
-	14, // [14:29] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	36, // 0: batonai.cloudsandbox.v1.Sandbox.instance_started_at:type_name -> google.protobuf.Timestamp
+	36, // 1: batonai.cloudsandbox.v1.Sandbox.created_at:type_name -> google.protobuf.Timestamp
+	36, // 2: batonai.cloudsandbox.v1.Sandbox.updated_at:type_name -> google.protobuf.Timestamp
+	36, // 3: batonai.cloudsandbox.v1.Sandbox.reported_at:type_name -> google.protobuf.Timestamp
+	1,  // 4: batonai.cloudsandbox.v1.ListSandboxTemplatesResponse.templates:type_name -> batonai.cloudsandbox.v1.SandboxTemplate
+	0,  // 5: batonai.cloudsandbox.v1.CreateSandboxResponse.sandbox:type_name -> batonai.cloudsandbox.v1.Sandbox
+	0,  // 6: batonai.cloudsandbox.v1.GetSandboxResponse.sandbox:type_name -> batonai.cloudsandbox.v1.Sandbox
+	0,  // 7: batonai.cloudsandbox.v1.ListSandboxesResponse.sandboxes:type_name -> batonai.cloudsandbox.v1.Sandbox
+	36, // 8: batonai.cloudsandbox.v1.ProviderLoginSession.created_at:type_name -> google.protobuf.Timestamp
+	36, // 9: batonai.cloudsandbox.v1.ProviderLoginSession.updated_at:type_name -> google.protobuf.Timestamp
+	20, // 10: batonai.cloudsandbox.v1.GetProviderAuthStatusResponse.accounts:type_name -> batonai.cloudsandbox.v1.ProviderAccount
+	21, // 11: batonai.cloudsandbox.v1.StartProviderLoginResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
+	21, // 12: batonai.cloudsandbox.v1.GetProviderLoginSessionResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
+	21, // 13: batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
+	21, // 14: batonai.cloudsandbox.v1.CancelProviderLoginResponse.session:type_name -> batonai.cloudsandbox.v1.ProviderLoginSession
+	4,  // 15: batonai.cloudsandbox.v1.CloudSandboxService.CreateSandbox:input_type -> batonai.cloudsandbox.v1.CreateSandboxRequest
+	6,  // 16: batonai.cloudsandbox.v1.CloudSandboxService.GetSandbox:input_type -> batonai.cloudsandbox.v1.GetSandboxRequest
+	8,  // 17: batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxes:input_type -> batonai.cloudsandbox.v1.ListSandboxesRequest
+	2,  // 18: batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxTemplates:input_type -> batonai.cloudsandbox.v1.ListSandboxTemplatesRequest
+	10, // 19: batonai.cloudsandbox.v1.CloudSandboxService.RegisterSandbox:input_type -> batonai.cloudsandbox.v1.RegisterSandboxRequest
+	12, // 20: batonai.cloudsandbox.v1.CloudSandboxService.ReportSandboxStatus:input_type -> batonai.cloudsandbox.v1.ReportSandboxStatusRequest
+	14, // 21: batonai.cloudsandbox.v1.CloudSandboxService.DrainSandbox:input_type -> batonai.cloudsandbox.v1.DrainSandboxRequest
+	16, // 22: batonai.cloudsandbox.v1.CloudSandboxService.ShutdownSandbox:input_type -> batonai.cloudsandbox.v1.ShutdownSandboxRequest
+	18, // 23: batonai.cloudsandbox.v1.CloudSandboxService.DeleteSandbox:input_type -> batonai.cloudsandbox.v1.DeleteSandboxRequest
+	22, // 24: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderAuthStatus:input_type -> batonai.cloudsandbox.v1.GetProviderAuthStatusRequest
+	24, // 25: batonai.cloudsandbox.v1.CloudSandboxService.StartProviderLogin:input_type -> batonai.cloudsandbox.v1.StartProviderLoginRequest
+	26, // 26: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderLoginSession:input_type -> batonai.cloudsandbox.v1.GetProviderLoginSessionRequest
+	28, // 27: batonai.cloudsandbox.v1.CloudSandboxService.SubmitProviderAuthCode:input_type -> batonai.cloudsandbox.v1.SubmitProviderAuthCodeRequest
+	30, // 28: batonai.cloudsandbox.v1.CloudSandboxService.CancelProviderLogin:input_type -> batonai.cloudsandbox.v1.CancelProviderLoginRequest
+	32, // 29: batonai.cloudsandbox.v1.CloudSandboxService.LogoutProvider:input_type -> batonai.cloudsandbox.v1.LogoutProviderRequest
+	34, // 30: batonai.cloudsandbox.v1.CloudSandboxService.ReportProviderLoginProgress:input_type -> batonai.cloudsandbox.v1.ReportProviderLoginProgressRequest
+	5,  // 31: batonai.cloudsandbox.v1.CloudSandboxService.CreateSandbox:output_type -> batonai.cloudsandbox.v1.CreateSandboxResponse
+	7,  // 32: batonai.cloudsandbox.v1.CloudSandboxService.GetSandbox:output_type -> batonai.cloudsandbox.v1.GetSandboxResponse
+	9,  // 33: batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxes:output_type -> batonai.cloudsandbox.v1.ListSandboxesResponse
+	3,  // 34: batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxTemplates:output_type -> batonai.cloudsandbox.v1.ListSandboxTemplatesResponse
+	11, // 35: batonai.cloudsandbox.v1.CloudSandboxService.RegisterSandbox:output_type -> batonai.cloudsandbox.v1.RegisterSandboxResponse
+	13, // 36: batonai.cloudsandbox.v1.CloudSandboxService.ReportSandboxStatus:output_type -> batonai.cloudsandbox.v1.ReportSandboxStatusResponse
+	15, // 37: batonai.cloudsandbox.v1.CloudSandboxService.DrainSandbox:output_type -> batonai.cloudsandbox.v1.DrainSandboxResponse
+	17, // 38: batonai.cloudsandbox.v1.CloudSandboxService.ShutdownSandbox:output_type -> batonai.cloudsandbox.v1.ShutdownSandboxResponse
+	19, // 39: batonai.cloudsandbox.v1.CloudSandboxService.DeleteSandbox:output_type -> batonai.cloudsandbox.v1.DeleteSandboxResponse
+	23, // 40: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderAuthStatus:output_type -> batonai.cloudsandbox.v1.GetProviderAuthStatusResponse
+	25, // 41: batonai.cloudsandbox.v1.CloudSandboxService.StartProviderLogin:output_type -> batonai.cloudsandbox.v1.StartProviderLoginResponse
+	27, // 42: batonai.cloudsandbox.v1.CloudSandboxService.GetProviderLoginSession:output_type -> batonai.cloudsandbox.v1.GetProviderLoginSessionResponse
+	29, // 43: batonai.cloudsandbox.v1.CloudSandboxService.SubmitProviderAuthCode:output_type -> batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse
+	31, // 44: batonai.cloudsandbox.v1.CloudSandboxService.CancelProviderLogin:output_type -> batonai.cloudsandbox.v1.CancelProviderLoginResponse
+	33, // 45: batonai.cloudsandbox.v1.CloudSandboxService.LogoutProvider:output_type -> batonai.cloudsandbox.v1.LogoutProviderResponse
+	35, // 46: batonai.cloudsandbox.v1.CloudSandboxService.ReportProviderLoginProgress:output_type -> batonai.cloudsandbox.v1.ReportProviderLoginProgressResponse
+	31, // [31:47] is the sub-list for method output_type
+	15, // [15:31] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_init() }
@@ -2051,7 +2288,7 @@ func file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDesc), len(file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   33,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
@@ -2072,6 +2309,7 @@ type CloudSandboxService interface {
 	CreateSandbox(ctx context.Context, req *CreateSandboxRequest) (res *CreateSandboxResponse, err error)
 	GetSandbox(ctx context.Context, req *GetSandboxRequest) (res *GetSandboxResponse, err error)
 	ListSandboxes(ctx context.Context, req *ListSandboxesRequest) (res *ListSandboxesResponse, err error)
+	ListSandboxTemplates(ctx context.Context, req *ListSandboxTemplatesRequest) (res *ListSandboxTemplatesResponse, err error)
 	RegisterSandbox(ctx context.Context, req *RegisterSandboxRequest) (res *RegisterSandboxResponse, err error)
 	ReportSandboxStatus(ctx context.Context, req *ReportSandboxStatusRequest) (res *ReportSandboxStatusResponse, err error)
 	DrainSandbox(ctx context.Context, req *DrainSandboxRequest) (res *DrainSandboxResponse, err error)

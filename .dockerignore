@@ -11,6 +11,7 @@
 !sandboxes/go.sum
 !server/
 !shared/
+!deploy/sandboxes/
 
 # Drop local artifacts and test caches inside allowlisted dirs.
 **/.DS_Store

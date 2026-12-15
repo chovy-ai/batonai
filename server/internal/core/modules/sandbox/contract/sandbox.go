@@ -54,7 +54,22 @@ var (
 	ErrVendorUnavailable   = errs.New(302006, "sandbox_vendor_unavailable", "sandbox vendor API failed")
 	ErrSandboxUnavailable  = errs.New(302007, "sandbox_unavailable", "sandbox endpoint is unreachable")
 	ErrUnknownNative       = errs.New(302008, "sandbox_unknown_native_session", "native session is not open on the sandbox executor")
+	ErrUnknownTemplate     = errs.New(302009, "sandbox_unknown_template", "unknown sandbox template")
 )
+
+// Template describes one configured cloud sandbox template available for provisioning.
+type Template struct {
+	ID                 string
+	DisplayName        string
+	Description        string
+	Kind               string
+	Vendor             string
+	VendorTemplateName string
+	DefaultPort        int32
+	InstanceType       string
+	IsDefault          bool
+	Tags               []string
+}
 
 // Sandbox is the durable cloud record for one provisioned sandbox instance.
 type Sandbox struct {
@@ -63,6 +78,7 @@ type Sandbox struct {
 	UserID            string
 	Kind              string
 	Vendor            string
+	Template          string
 	VendorInstanceID  string
 	EndpointURL       string
 	State             string
@@ -171,6 +187,8 @@ type Service interface {
 	Create(ctx context.Context, in *CreateInput) (Sandbox, error)
 	Get(ctx context.Context, workspaceID, sandboxID string) (Sandbox, error)
 	List(ctx context.Context, workspaceID string) ([]Sandbox, error)
+	// ListTemplates returns configured sandbox templates, optionally filtered by kind.
+	ListTemplates(ctx context.Context, kind string) ([]Template, error)
 	// PickForUser returns the user's newest sandbox that is not deleted (phase 1: one per user).
 	PickForUser(ctx context.Context, workspaceID, userID string) (Sandbox, error)
 	// EnsureAwake wakes a paused sandbox through the vendor API before the server calls it.

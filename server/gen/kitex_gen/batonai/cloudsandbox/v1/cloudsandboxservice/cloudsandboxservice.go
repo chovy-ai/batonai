@@ -36,6 +36,13 @@ var serviceMethods = map[string]kitex.MethodInfo{
 		false,
 		kitex.WithStreamingMode(kitex.StreamingUnary),
 	),
+	"ListSandboxTemplates": kitex.NewMethodInfo(
+		listSandboxTemplatesHandler,
+		newListSandboxTemplatesArgs,
+		newListSandboxTemplatesResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingUnary),
+	),
 	"RegisterSandbox": kitex.NewMethodInfo(
 		registerSandboxHandler,
 		newRegisterSandboxArgs,
@@ -516,6 +523,117 @@ func (p *ListSandboxesResult) IsSetSuccess() bool {
 }
 
 func (p *ListSandboxesResult) GetResult() interface{} {
+	return p.Success
+}
+
+func listSandboxTemplatesHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	switch s := arg.(type) {
+	case *streaming.Args:
+		st := s.Stream
+		req := new(v1.ListSandboxTemplatesRequest)
+		if err := st.RecvMsg(req); err != nil {
+			return err
+		}
+		resp, err := handler.(v1.CloudSandboxService).ListSandboxTemplates(ctx, req)
+		if err != nil {
+			return err
+		}
+		return st.SendMsg(resp)
+	case *ListSandboxTemplatesArgs:
+		success, err := handler.(v1.CloudSandboxService).ListSandboxTemplates(ctx, s.Req)
+		if err != nil {
+			return err
+		}
+		realResult := result.(*ListSandboxTemplatesResult)
+		realResult.Success = success
+		return nil
+	default:
+		return errInvalidMessageType
+	}
+}
+func newListSandboxTemplatesArgs() interface{} {
+	return &ListSandboxTemplatesArgs{}
+}
+
+func newListSandboxTemplatesResult() interface{} {
+	return &ListSandboxTemplatesResult{}
+}
+
+type ListSandboxTemplatesArgs struct {
+	Req *v1.ListSandboxTemplatesRequest
+}
+
+func (p *ListSandboxTemplatesArgs) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetReq() {
+		return out, nil
+	}
+	return proto.Marshal(p.Req)
+}
+
+func (p *ListSandboxTemplatesArgs) Unmarshal(in []byte) error {
+	msg := new(v1.ListSandboxTemplatesRequest)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Req = msg
+	return nil
+}
+
+var ListSandboxTemplatesArgs_Req_DEFAULT *v1.ListSandboxTemplatesRequest
+
+func (p *ListSandboxTemplatesArgs) GetReq() *v1.ListSandboxTemplatesRequest {
+	if !p.IsSetReq() {
+		return ListSandboxTemplatesArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *ListSandboxTemplatesArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *ListSandboxTemplatesArgs) GetFirstArgument() interface{} {
+	return p.Req
+}
+
+type ListSandboxTemplatesResult struct {
+	Success *v1.ListSandboxTemplatesResponse
+}
+
+var ListSandboxTemplatesResult_Success_DEFAULT *v1.ListSandboxTemplatesResponse
+
+func (p *ListSandboxTemplatesResult) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetSuccess() {
+		return out, nil
+	}
+	return proto.Marshal(p.Success)
+}
+
+func (p *ListSandboxTemplatesResult) Unmarshal(in []byte) error {
+	msg := new(v1.ListSandboxTemplatesResponse)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Success = msg
+	return nil
+}
+
+func (p *ListSandboxTemplatesResult) GetSuccess() *v1.ListSandboxTemplatesResponse {
+	if !p.IsSetSuccess() {
+		return ListSandboxTemplatesResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *ListSandboxTemplatesResult) SetSuccess(x interface{}) {
+	p.Success = x.(*v1.ListSandboxTemplatesResponse)
+}
+
+func (p *ListSandboxTemplatesResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ListSandboxTemplatesResult) GetResult() interface{} {
 	return p.Success
 }
 
@@ -1886,6 +2004,16 @@ func (p *kClient) ListSandboxes(ctx context.Context, Req *v1.ListSandboxesReques
 	_args.Req = Req
 	var _result ListSandboxesResult
 	if err = p.c.Call(ctx, "ListSandboxes", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) ListSandboxTemplates(ctx context.Context, Req *v1.ListSandboxTemplatesRequest) (r *v1.ListSandboxTemplatesResponse, err error) {
+	var _args ListSandboxTemplatesArgs
+	_args.Req = Req
+	var _result ListSandboxTemplatesResult
+	if err = p.c.Call(ctx, "ListSandboxTemplates", &_args, &_result); err != nil {
 		return
 	}
 	return _result.GetSuccess(), nil

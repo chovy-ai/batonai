@@ -144,17 +144,11 @@ func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (
 	}
 	authSecret := resolveAuthSecret(cfg, logger)
 	ob := outboximpl.New(st.Pool(), logger, outboximpl.Options{})
-	sbSvc := sandbox.New(&sandbox.Deps{
-		Outbox: ob,
-		Store:  st,
-		Signer: principalTokenSigner{signer: principal.NewSigner(authSecret)},
-		Config: sandbox.Config{
-			ServerPublicURL:     cfg.serverPublicURL,
-			Agent37BaseURL:      cfg.agent37BaseURL,
-			Agent37APIKey:       cfg.agent37APIKey,
-			Agent37TemplateName: cfg.agent37TemplateName,
-		},
-	})
+	sbSvc, err := buildSandboxService(cfg, st, ob, authSecret)
+	if err != nil {
+		runClosers(closers)
+		return nil, err
+	}
 	convSvc := conversation.New(&conversation.Deps{
 		Store:  st,
 		Redis:  rdb,
@@ -230,6 +224,27 @@ func buildResourceHandler(cfg *config, st store.Service) (*resourcehandler.Handl
 		return nil, err
 	}
 	return resourcehandler.New(resource.New(&resource.Deps{Store: st, Blob: cos})), nil
+}
+
+func buildSandboxService(cfg *config, st store.Service, ob outbox.Writer, authSecret string) (sandbox.Service, error) {
+	sbSvc, err := sandbox.New(&sandbox.Deps{
+		Outbox: ob,
+		Store:  st,
+		Signer: principalTokenSigner{signer: principal.NewSigner(authSecret)},
+		Config: sandbox.Config{
+			ServerPublicURL:        cfg.serverPublicURL,
+			Agent37BaseURL:         cfg.agent37BaseURL,
+			Agent37APIKey:          cfg.agent37APIKey,
+			Agent37TemplateName:    cfg.agent37TemplateName,
+			SandboxTemplatesDir:    cfg.sandboxTemplatesDir,
+			SandboxTemplatesJSON:   cfg.sandboxTemplatesJSON,
+			SandboxDefaultTemplate: cfg.sandboxDefaultTemplate,
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("configure sandbox module: %w", err)
+	}
+	return sbSvc, nil
 }
 
 func resolveAuthSecret(cfg *config, logger *slog.Logger) string {

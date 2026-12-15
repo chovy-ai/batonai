@@ -142,15 +142,19 @@ func (s *memStore) update(id string, fn func(*Record)) error {
 }
 
 type stubVendor struct {
-	lastEnv  map[string]string
-	started  int
-	created  int
-	startErr error
+	lastEnv          map[string]string
+	lastTemplate     string
+	lastInstanceType string
+	started          int
+	created          int
+	startErr         error
 }
 
 func (v *stubVendor) Name() string { return contract.VendorAgent37 }
 func (v *stubVendor) CreateInstance(_ context.Context, req *VendorCreateRequest) (VendorInstance, error) {
 	v.lastEnv = req.Env
+	v.lastTemplate = req.Template
+	v.lastInstanceType = req.InstanceType
 	v.created++
 	if v.created > 1 {
 		return VendorInstance{VendorInstanceID: "a37-2", EndpointURL: "https://a37-2.agent37.app"}, nil
@@ -350,5 +354,74 @@ func TestRegisterDetectsReplacedDisk(t *testing.T) {
 	}
 	if len(st.diskLost) != 1 || st.diskLost[0].Reason != contract.DiskLostReasonDiskReplaced {
 		t.Fatalf("disk lost events = %+v, want one disk_replaced", st.diskLost)
+	}
+}
+
+func TestMultiTemplateCatalogValidationAndReplacement(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	st := newMemStore()
+	vendor := &stubVendor{}
+	now := time.Date(2026, 12, 15, 8, 0, 0, 0, time.UTC)
+	mgr := NewManager(st, vendor, nil, stubSigner{}, fixedID("sb-go"), fixedClock{t: now}, ManagerConfig{
+		ServerPublicURL: "https://api.batonai.dev",
+		Templates: []contract.Template{
+			{
+				ID:                 "agent",
+				DisplayName:        "Agent (Base)",
+				Kind:               contract.KindAgent,
+				Vendor:             contract.VendorAgent37,
+				VendorTemplateName: "batonai-agent",
+				DefaultPort:        8080,
+				InstanceType:       "default",
+				IsDefault:          true,
+				Tags:               []string{"node"},
+			},
+			{
+				ID:                 "agent-go",
+				DisplayName:        "Agent (Go)",
+				Kind:               contract.KindAgent,
+				Vendor:             contract.VendorAgent37,
+				VendorTemplateName: "batonai-agent-go",
+				DefaultPort:        8080,
+				InstanceType:       "vm",
+				IsDefault:          false,
+				Tags:               []string{"go", "node"},
+			},
+		},
+	})
+
+	list, err := mgr.ListTemplates(ctx, "")
+	if err != nil || len(list) != 2 || list[0].ID != "agent" || list[1].ID != "agent-go" {
+		t.Fatalf("ListTemplates = %+v err=%v", list, err)
+	}
+	if _, err := mgr.ListTemplates(ctx, "unknown-kind"); !errors.Is(err, contract.ErrUnsupportedKind) {
+		t.Fatalf("ListTemplates invalid kind err = %v, want ErrUnsupportedKind", err)
+	}
+
+	if _, err := mgr.Create(ctx, &contract.CreateInput{WorkspaceID: "ws-1", UserID: "u-1", Template: "nonexistent"}); !errors.Is(err, contract.ErrUnknownTemplate) {
+		t.Fatalf("Create unknown template err = %v, want ErrUnknownTemplate", err)
+	}
+
+	sb, err := mgr.Create(ctx, &contract.CreateInput{WorkspaceID: "ws-1", UserID: "u-1", Template: "agent-go"})
+	if err != nil {
+		t.Fatalf("Create(agent-go): %v", err)
+	}
+	if sb.Template != "agent-go" || vendor.lastTemplate != "batonai-agent-go" || vendor.lastInstanceType != "vm" {
+		t.Fatalf("unexpected template resolution: sb=%+v vendor=(%q,%q)", sb, vendor.lastTemplate, vendor.lastInstanceType)
+	}
+
+	// Replacing a lost vendor instance must reuse the sandbox's recorded template.
+	if err := st.UpdateState(ctx, "sb-go", contract.StatePaused, now); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+	vendor.lastTemplate = ""
+	vendor.lastInstanceType = ""
+	vendor.startErr = fmt.Errorf("gone: %w", ErrVendorInstanceNotFound)
+	if _, err := mgr.EnsureAwake(ctx, "sb-go"); err != nil {
+		t.Fatalf("EnsureAwake: %v", err)
+	}
+	if vendor.lastTemplate != "batonai-agent-go" || vendor.lastInstanceType != "vm" {
+		t.Fatalf("replacement did not preserve template: got (%q, %q)", vendor.lastTemplate, vendor.lastInstanceType)
 	}
 }

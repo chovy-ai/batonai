@@ -1,4 +1,4 @@
-name: Deploy Agent37 Sandbox Template
+name: Deploy Agent37 Sandbox Templates
 
 on:
   push:
@@ -9,20 +9,25 @@ on:
       - "shared/**"
       - "go.work"
       - "go.work.sum"
-      - "deploy/sandboxes/agent/**"
+      - "deploy/sandboxes/**"
       - ".github/workflows/deploy-sandbox-agent37.yml"
   workflow_dispatch:
     inputs:
-      template_name:
-        description: "Agent37 template name (defaults to vars.AGENT37_TEMPLATE_NAME or batonai-agent)"
+      templates:
+        description: "Templates to publish ('all' or comma-separated IDs, e.g. 'agent')"
+        required: false
+        type: string
+        default: "all"
+      template_name_override:
+        description: "Optional Agent37 template name override (only when publishing a single template)"
         required: false
         type: string
         default: ""
-      default_port:
-        description: "Agent37 default HTTP port"
+      default_port_override:
+        description: "Optional Agent37 default HTTP port override (only when publishing a single template)"
         required: false
         type: string
-        default: "8080"
+        default: ""
 
 permissions:
   contents: read
@@ -32,16 +37,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish-template:
-    name: Build and publish Agent37 sandbox template
+  plan-and-build:
+    name: Plan templates & build sandbox binaries
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_templates: ${{ steps.plan.outputs.has_templates }}
+      version: ${{ steps.meta.outputs.version }}
+      commit: ${{ steps.meta.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
+      - name: Validate and plan target sandbox templates
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TEMPLATES: ${{ inputs.templates }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 deploy/sandboxes/templates.py validate
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            matrix="$(python3 deploy/sandboxes/templates.py matrix --select "${INPUT_TEMPLATES:-all}")"
+          else
+            if [[ -n "${BEFORE_SHA}" && "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]]; then
+              matrix="$(git diff --name-only "${BEFORE_SHA}" "${CURRENT_SHA}" | python3 deploy/sandboxes/templates.py matrix --changed-files-stdin)"
+            else
+              matrix="$(python3 deploy/sandboxes/templates.py matrix --select all)"
+            fi
+          fi
+          count="$(printf '%s' "${matrix}" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')"
+          echo "Planned ${count} template(s): ${matrix}"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          if [[ "${count}" -gt 0 ]]; then
+            echo "has_templates=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_templates=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve build metadata
+        id: meta
+        if: steps.plan.outputs.has_templates == 'true'
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse --short HEAD)"
+          version="$(git describe --tags --always --dirty 2>/dev/null || echo "${commit}")"
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.plan.outputs.has_templates == 'true'
         with:
           go-version-file: sandboxes/go.mod
           cache-dependency-path: |
@@ -49,50 +98,85 @@ jobs:
             daemon/go.sum
             shared/go.sum
 
+      - name: Build shared Linux binaries once
+        if: steps.plan.outputs.has_templates == 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          COMMIT: ${{ steps.meta.outputs.commit }}
+        run: |
+          set -euo pipefail
+          mkdir -p prebuilt-binaries
+          GO_PREFIX="github.com/chovy-ai/batonai"
+          COMMON_LDFLAGS="-s -w -X ${GO_PREFIX}/shared/buildinfo.Version=${VERSION} -X ${GO_PREFIX}/shared/buildinfo.Commit=${COMMIT}"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+            go build -C sandboxes -trimpath -ldflags="${COMMON_LDFLAGS}" \
+            -o "${PWD}/prebuilt-binaries/agent-sandbox" ./cmd/agent
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+            go build -C daemon -trimpath -ldflags="${COMMON_LDFLAGS} -X ${GO_PREFIX}/shared/buildinfo.Channel=release" \
+            -o "${PWD}/prebuilt-binaries/executor" ./cmd/executor
+          ls -lh prebuilt-binaries
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.has_templates == 'true'
+        with:
+          name: sandbox-binaries
+          path: prebuilt-binaries/
+          retention-days: 1
+
+  publish-template:
+    name: Publish ${{ matrix.id }} (${{ matrix.template_name }})
+    needs: [plan-and-build]
+    if: needs.plan-and-build.outputs.has_templates == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan-and-build.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
-      - name: Resolve template metadata
-        id: meta
-        env:
-          INPUT_TEMPLATE_NAME: ${{ inputs.template_name }}
-          VAR_TEMPLATE_NAME: ${{ vars.AGENT37_TEMPLATE_NAME }}
-          INPUT_DEFAULT_PORT: ${{ inputs.default_port }}
-        run: |
-          set -euo pipefail
-          template="${INPUT_TEMPLATE_NAME:-${VAR_TEMPLATE_NAME:-batonai-agent}}"
-          port="${INPUT_DEFAULT_PORT:-8080}"
-          commit="$(git rev-parse --short HEAD)"
-          version="$(git describe --tags --always --dirty 2>/dev/null || echo "${commit}")"
-          echo "template_name=${template}" >> "$GITHUB_OUTPUT"
-          echo "default_port=${port}" >> "$GITHUB_OUTPUT"
-          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: sandbox-binaries
+          path: prebuilt-binaries
 
-      - name: Build binaries and publish Agent37 template
+      - name: Publish Agent37 template
         env:
           AGENT37_API_KEY: ${{ secrets.AGENT37_API_KEY }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          COMMIT: ${{ steps.meta.outputs.commit }}
+          VERSION: ${{ needs.plan-and-build.outputs.version }}
+          COMMIT: ${{ needs.plan-and-build.outputs.commit }}
+          INPUT_NAME_OVERRIDE: ${{ inputs.template_name_override }}
+          INPUT_PORT_OVERRIDE: ${{ inputs.default_port_override }}
         run: |
           set -euo pipefail
           if [[ -z "${AGENT37_API_KEY}" ]]; then
             echo "Repository secret AGENT37_API_KEY must be set." >&2
             exit 1
           fi
-          ./deploy/sandboxes/agent/build-agent37.sh \
-            --push \
-            --name "${{ steps.meta.outputs.template_name }}" \
-            --default-port "${{ steps.meta.outputs.default_port }}"
+          chmod +x prebuilt-binaries/agent-sandbox prebuilt-binaries/executor
+          args=(--push --template "${{ matrix.id }}" --prebuilt-dir "${PWD}/prebuilt-binaries")
+          if [[ -n "${INPUT_NAME_OVERRIDE}" ]]; then
+            args+=(--name "${INPUT_NAME_OVERRIDE}")
+          fi
+          if [[ -n "${INPUT_PORT_OVERRIDE}" ]]; then
+            args+=(--default-port "${INPUT_PORT_OVERRIDE}")
+          fi
+          ./deploy/sandboxes/build.sh "${args[@]}"
 
       - name: Publish workflow summary
         run: |
           {
-            echo "### Agent37 Sandbox Template Published"
+            echo "### Agent37 Sandbox Template Published: \`${{ matrix.id }}\`"
             echo ""
-            echo "- **Template**: \`${{ steps.meta.outputs.template_name }}\`"
-            echo "- **Default port**: \`${{ steps.meta.outputs.default_port }}\`"
-            echo "- **Version**: \`${{ steps.meta.outputs.version }}\`"
-            echo "- **Commit**: \`${{ steps.meta.outputs.commit }}\`"
+            echo "- **Template ID**: \`${{ matrix.id }}\`"
+            echo "- **Agent37 Template**: \`${{ inputs.template_name_override || matrix.template_name }}\`"
+            echo "- **Default port**: \`${{ inputs.default_port_override || matrix.default_port }}\`"
+            echo "- **Instance type**: \`${{ matrix.instance_type }}\`"
+            echo "- **Version**: \`${{ needs.plan-and-build.outputs.version }}\`"
+            echo "- **Commit**: \`${{ needs.plan-and-build.outputs.commit }}\`"
           } >> "$GITHUB_STEP_SUMMARY"

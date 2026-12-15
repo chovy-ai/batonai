@@ -12,23 +12,26 @@ import (
 
 // config is the validated command line and environment configuration of the core process.
 type config struct {
-	listen              string
-	level               slog.Level
-	exitWait            time.Duration
-	showVersion         bool
-	databaseURL         string
-	redisURL            string
-	cosRegion           string
-	cosSecretID         string
-	cosSecretKey        string
-	cosPrivateBucket    string
-	cosPublicBucket     string
-	cosPublicBaseURL    string
-	serverPublicURL     string
-	authSecret          string
-	agent37BaseURL      string
-	agent37APIKey       string
-	agent37TemplateName string
+	listen                 string
+	level                  slog.Level
+	exitWait               time.Duration
+	showVersion            bool
+	databaseURL            string
+	redisURL               string
+	cosRegion              string
+	cosSecretID            string
+	cosSecretKey           string
+	cosPrivateBucket       string
+	cosPublicBucket        string
+	cosPublicBaseURL       string
+	serverPublicURL        string
+	authSecret             string
+	agent37BaseURL         string
+	agent37APIKey          string
+	agent37TemplateName    string
+	sandboxTemplatesDir    string
+	sandboxTemplatesJSON   string
+	sandboxDefaultTemplate string
 }
 
 // LogLevel satisfies logging.Config.
@@ -62,7 +65,10 @@ func parseConfig(args []string) (*config, error) {
 	flags.StringVar(&c.authSecret, "auth-secret", os.Getenv("BATONAI_AUTH_SECRET"), "HMAC signing secret for sandbox tokens")
 	flags.StringVar(&c.agent37BaseURL, "agent37-base-url", os.Getenv("AGENT37_BASE_URL"), "Agent37 Cloud REST API base URL")
 	flags.StringVar(&c.agent37APIKey, "agent37-api-key", os.Getenv("AGENT37_API_KEY"), "Agent37 Cloud API key")
-	flags.StringVar(&c.agent37TemplateName, "agent37-template-name", envDefault("AGENT37_TEMPLATE_NAME", "batonai-agent"), "Agent37 sandbox template name")
+	flags.StringVar(&c.agent37TemplateName, "agent37-template-name", os.Getenv("AGENT37_TEMPLATE_NAME"), "Legacy default Agent37 sandbox template name")
+	flags.StringVar(&c.sandboxTemplatesDir, "sandbox-templates-dir", os.Getenv("BATONAI_SANDBOX_TEMPLATES_DIR"), "Directory containing <id>/template.yaml sandbox definitions")
+	flags.StringVar(&c.sandboxTemplatesJSON, "sandbox-templates-json", os.Getenv("BATONAI_SANDBOX_TEMPLATES_JSON"), "Optional JSON array overriding configured sandbox templates")
+	flags.StringVar(&c.sandboxDefaultTemplate, "sandbox-default-template", os.Getenv("BATONAI_SANDBOX_DEFAULT_TEMPLATE"), "Optional default sandbox template ID or vendor template name")
 	level := flags.String("log-level", "info", "log level")
 	if err := flags.Parse(args); err != nil {
 		return nil, fmt.Errorf("parse flags: %w", err)
@@ -74,11 +80,4 @@ func parseConfig(args []string) (*config, error) {
 		return nil, fmt.Errorf("parse log level: %w", err)
 	}
 	return c, nil
-}
-
-func envDefault(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }

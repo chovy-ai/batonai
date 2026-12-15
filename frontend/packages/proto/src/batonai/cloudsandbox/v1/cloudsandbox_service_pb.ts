@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/cloudsandbox/v1/cloudsandbox_service.proto.
  */
 export const file_batonai_cloudsandbox_v1_cloudsandbox_service: GenFile = /*@__PURE__*/
-  fileDesc("CjJiYXRvbmFpL2Nsb3Vkc2FuZGJveC92MS9jbG91ZHNhbmRib3hfc2VydmljZS5wcm90bxIXYmF0b25haS5jbG91ZHNhbmRib3gudjEiqAMKB1NhbmRib3gSCgoCaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEgwKBGtpbmQYAyABKAkSDgoGdmVuZG9yGAQgASgJEhoKEnZlbmRvcl9pbnN0YW5jZV9pZBgFIAEoCRIUCgxlbmRwb2ludF91cmwYBiABKAkSDgoGc3RhdHVzGAcgASgJEgwKBGlkbGUYCCABKAgSDgoGcmVhc29uGAkgASgJEg8KB3ZlcnNpb24YCiABKAkSEwoLaW5zdGFuY2VfaWQYCyABKAkSNwoTaW5zdGFuY2Vfc3RhcnRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFc3RhdGUYDyABKAkSLwoLcmVwb3J0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKFENyZWF0ZVNhbmRib3hSZXF1ZXN0EgwKBGtpbmQYASABKAkSDgoGdmVuZG9yGAIgASgJEhAKCHRlbXBsYXRlGAMgASgJIkoKFUNyZWF0ZVNhbmRib3hSZXNwb25zZRIxCgdzYW5kYm94GAEgASgLMiAuYmF0b25haS5jbG91ZHNhbmRib3gudjEuU2FuZGJveCInChFHZXRTYW5kYm94UmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJIkcKEkdldFNhbmRib3hSZXNwb25zZRIxCgdzYW5kYm94GAEgASgLMiAuYmF0b25haS5jbG91ZHNhbmRib3gudjEuU2FuZGJveCIWChRMaXN0U2FuZGJveGVzUmVxdWVzdCJMChVMaXN0U2FuZGJveGVzUmVzcG9uc2USMwoJc2FuZGJveGVzGAEgAygLMiAuYmF0b25haS5jbG91ZHNhbmRib3gudjEuU2FuZGJveCJaChZSZWdpc3RlclNhbmRib3hSZXF1ZXN0EgwKBGtpbmQYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIQCghwcm90b2NvbBgDIAEoDRIPCgdkaXNrX2lkGAQgASgJIi0KF1JlZ2lzdGVyU2FuZGJveFJlc3BvbnNlEhIKCnNhbmRib3hfaWQYASABKAkiXgoaUmVwb3J0U2FuZGJveFN0YXR1c1JlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDAoEaWRsZRgDIAEoCBIOCgZyZWFzb24YBCABKAkiHQobUmVwb3J0U2FuZGJveFN0YXR1c1Jlc3BvbnNlIikKE0RyYWluU2FuZGJveFJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCSIWChREcmFpblNhbmRib3hSZXNwb25zZSIsChZTaHV0ZG93blNhbmRib3hSZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkiGQoXU2h1dGRvd25TYW5kYm94UmVzcG9uc2UiKgoURGVsZXRlU2FuZGJveFJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCSIXChVEZWxldGVTYW5kYm94UmVzcG9uc2UiVwoPUHJvdmlkZXJBY2NvdW50EhAKCHByb3ZpZGVyGAEgASgJEhEKCWxvZ2dlZF9pbhgCIAEoCBIPCgdhY2NvdW50GAMgASgJEg4KBmRldGFpbBgEIAEoCSL5AQoUUHJvdmlkZXJMb2dpblNlc3Npb24SCgoCaWQYASABKAkSEAoIcHJvdmlkZXIYAiABKAkSDgoGc3RhdHVzGAMgASgJEhgKEHZlcmlmaWNhdGlvbl91cmwYBCABKAkSFQoNb25lX3RpbWVfY29kZRgFIAEoCRIPCgdhY2NvdW50GAYgASgJEhEKCWVycm9yX21zZxgHIAEoCRIuCgpjcmVhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJEChxHZXRQcm92aWRlckF1dGhTdGF0dXNSZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkSEAoIcHJvdmlkZXIYAiABKAkiWwodR2V0UHJvdmlkZXJBdXRoU3RhdHVzUmVzcG9uc2USOgoIYWNjb3VudHMYASADKAsyKC5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5Qcm92aWRlckFjY291bnQiQQoZU3RhcnRQcm92aWRlckxvZ2luUmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJEhAKCHByb3ZpZGVyGAIgASgJIlwKGlN0YXJ0UHJvdmlkZXJMb2dpblJlc3BvbnNlEj4KB3Nlc3Npb24YASABKAsyLS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5Qcm92aWRlckxvZ2luU2Vzc2lvbiJGCh5HZXRQcm92aWRlckxvZ2luU2Vzc2lvblJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCRIQCghsb2dpbl9pZBgCIAEoCSJhCh9HZXRQcm92aWRlckxvZ2luU2Vzc2lvblJlc3BvbnNlEj4KB3Nlc3Npb24YASABKAsyLS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5Qcm92aWRlckxvZ2luU2Vzc2lvbiJTCh1TdWJtaXRQcm92aWRlckF1dGhDb2RlUmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJEhAKCGxvZ2luX2lkGAIgASgJEgwKBGNvZGUYAyABKAkiYAoeU3VibWl0UHJvdmlkZXJBdXRoQ29kZVJlc3BvbnNlEj4KB3Nlc3Npb24YASABKAsyLS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5Qcm92aWRlckxvZ2luU2Vzc2lvbiJCChpDYW5jZWxQcm92aWRlckxvZ2luUmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJEhAKCGxvZ2luX2lkGAIgASgJIl0KG0NhbmNlbFByb3ZpZGVyTG9naW5SZXNwb25zZRI+CgdzZXNzaW9uGAEgASgLMi0uYmF0b25haS5jbG91ZHNhbmRib3gudjEuUHJvdmlkZXJMb2dpblNlc3Npb24iPQoVTG9nb3V0UHJvdmlkZXJSZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkSEAoIcHJvdmlkZXIYAiABKAkiGAoWTG9nb3V0UHJvdmlkZXJSZXNwb25zZSKQAQoiUmVwb3J0UHJvdmlkZXJMb2dpblByb2dyZXNzUmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJEhAKCGxvZ2luX2lkGAIgASgJEhAKCHByb3ZpZGVyGAMgASgJEg4KBnN0YXR1cxgEIAEoCRIPCgdhY2NvdW50GAUgASgJEhEKCWVycm9yX21zZxgGIAEoCSIlCiNSZXBvcnRQcm92aWRlckxvZ2luUHJvZ3Jlc3NSZXNwb25zZTLOFAoTQ2xvdWRTYW5kYm94U2VydmljZRKIAQoNQ3JlYXRlU2FuZGJveBItLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkNyZWF0ZVNhbmRib3hSZXF1ZXN0Gi4uYmF0b25haS5jbG91ZHNhbmRib3gudjEuQ3JlYXRlU2FuZGJveFJlc3BvbnNlIhiC0+STAhI6ASoiDS92MS9zYW5kYm94ZXMSiQEKCkdldFNhbmRib3gSKi5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5HZXRTYW5kYm94UmVxdWVzdBorLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkdldFNhbmRib3hSZXNwb25zZSIigtPkkwIcEhovdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfRKFAQoNTGlzdFNhbmRib3hlcxItLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkxpc3RTYW5kYm94ZXNSZXF1ZXN0Gi4uYmF0b25haS5jbG91ZHNhbmRib3gudjEuTGlzdFNhbmRib3hlc1Jlc3BvbnNlIhWC0+STAg8SDS92MS9zYW5kYm94ZXMSlwEKD1JlZ2lzdGVyU2FuZGJveBIvLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlJlZ2lzdGVyU2FuZGJveFJlcXVlc3QaMC5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5SZWdpc3RlclNhbmRib3hSZXNwb25zZSIhgtPkkwIbOgEqIhYvdjEvc2FuZGJveGVzL3JlZ2lzdGVyEq4BChNSZXBvcnRTYW5kYm94U3RhdHVzEjMuYmF0b25haS5jbG91ZHNhbmRib3gudjEuUmVwb3J0U2FuZGJveFN0YXR1c1JlcXVlc3QaNC5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5SZXBvcnRTYW5kYm94U3RhdHVzUmVzcG9uc2UiLILT5JMCJjoBKiIhL3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vc3RhdHVzEpgBCgxEcmFpblNhbmRib3gSLC5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5EcmFpblNhbmRib3hSZXF1ZXN0Gi0uYmF0b25haS5jbG91ZHNhbmRib3gudjEuRHJhaW5TYW5kYm94UmVzcG9uc2UiK4LT5JMCJToBKiIgL3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vZHJhaW4SpAEKD1NodXRkb3duU2FuZGJveBIvLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlNodXRkb3duU2FuZGJveFJlcXVlc3QaMC5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5TaHV0ZG93blNhbmRib3hSZXNwb25zZSIugtPkkwIoOgEqIiMvdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9zaHV0ZG93bhKSAQoNRGVsZXRlU2FuZGJveBItLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkRlbGV0ZVNhbmRib3hSZXF1ZXN0Gi4uYmF0b25haS5jbG91ZHNhbmRib3gudjEuRGVsZXRlU2FuZGJveFJlc3BvbnNlIiKC0+STAhwqGi92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9ErgBChVHZXRQcm92aWRlckF1dGhTdGF0dXMSNS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5HZXRQcm92aWRlckF1dGhTdGF0dXNSZXF1ZXN0GjYuYmF0b25haS5jbG91ZHNhbmRib3gudjEuR2V0UHJvdmlkZXJBdXRoU3RhdHVzUmVzcG9uc2UiMILT5JMCKhIoL3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vcHJvdmlkZXItYXV0aBK4AQoSU3RhcnRQcm92aWRlckxvZ2luEjIuYmF0b25haS5jbG91ZHNhbmRib3gudjEuU3RhcnRQcm92aWRlckxvZ2luUmVxdWVzdBozLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlN0YXJ0UHJvdmlkZXJMb2dpblJlc3BvbnNlIjmC0+STAjM6ASoiLi92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9L3Byb3ZpZGVyLWF1dGgvbG9naW4SzwEKF0dldFByb3ZpZGVyTG9naW5TZXNzaW9uEjcuYmF0b25haS5jbG91ZHNhbmRib3gudjEuR2V0UHJvdmlkZXJMb2dpblNlc3Npb25SZXF1ZXN0GjguYmF0b25haS5jbG91ZHNhbmRib3gudjEuR2V0UHJvdmlkZXJMb2dpblNlc3Npb25SZXNwb25zZSJBgtPkkwI7EjkvdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9wcm92aWRlci1hdXRoL2xvZ2luL3tsb2dpbl9pZH0S1AEKFlN1Ym1pdFByb3ZpZGVyQXV0aENvZGUSNi5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5TdWJtaXRQcm92aWRlckF1dGhDb2RlUmVxdWVzdBo3LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlN1Ym1pdFByb3ZpZGVyQXV0aENvZGVSZXNwb25zZSJJgtPkkwJDOgEqIj4vdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9wcm92aWRlci1hdXRoL2xvZ2luL3tsb2dpbl9pZH0vY29kZRLNAQoTQ2FuY2VsUHJvdmlkZXJMb2dpbhIzLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkNhbmNlbFByb3ZpZGVyTG9naW5SZXF1ZXN0GjQuYmF0b25haS5jbG91ZHNhbmRib3gudjEuQ2FuY2VsUHJvdmlkZXJMb2dpblJlc3BvbnNlIkuC0+STAkU6ASoiQC92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9L3Byb3ZpZGVyLWF1dGgvbG9naW4ve2xvZ2luX2lkfS9jYW5jZWwSrQEKDkxvZ291dFByb3ZpZGVyEi4uYmF0b25haS5jbG91ZHNhbmRib3gudjEuTG9nb3V0UHJvdmlkZXJSZXF1ZXN0Gi8uYmF0b25haS5jbG91ZHNhbmRib3gudjEuTG9nb3V0UHJvdmlkZXJSZXNwb25zZSI6gtPkkwI0OgEqIi8vdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9wcm92aWRlci1hdXRoL2xvZ291dBLWAQobUmVwb3J0UHJvdmlkZXJMb2dpblByb2dyZXNzEjsuYmF0b25haS5jbG91ZHNhbmRib3gudjEuUmVwb3J0UHJvdmlkZXJMb2dpblByb2dyZXNzUmVxdWVzdBo8LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlJlcG9ydFByb3ZpZGVyTG9naW5Qcm9ncmVzc1Jlc3BvbnNlIjyC0+STAjY6ASoiMS92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9L3Byb3ZpZGVyLWF1dGgvcHJvZ3Jlc3NCWVpXZ2l0aHViLmNvbS9jaG92eS1haS9iYXRvbmFpL3NlcnZlci9nZW4va2l0ZXhfZ2VuL2JhdG9uYWkvY2xvdWRzYW5kYm94L3YxO2Nsb3Vkc2FuZGJveHYxYgZwcm90bzM", [file_google_api_annotations, file_google_protobuf_timestamp]);
+  fileDesc("CjJiYXRvbmFpL2Nsb3Vkc2FuZGJveC92MS9jbG91ZHNhbmRib3hfc2VydmljZS5wcm90bxIXYmF0b25haS5jbG91ZHNhbmRib3gudjEiugMKB1NhbmRib3gSCgoCaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEgwKBGtpbmQYAyABKAkSDgoGdmVuZG9yGAQgASgJEhoKEnZlbmRvcl9pbnN0YW5jZV9pZBgFIAEoCRIUCgxlbmRwb2ludF91cmwYBiABKAkSDgoGc3RhdHVzGAcgASgJEgwKBGlkbGUYCCABKAgSDgoGcmVhc29uGAkgASgJEg8KB3ZlcnNpb24YCiABKAkSEwoLaW5zdGFuY2VfaWQYCyABKAkSNwoTaW5zdGFuY2Vfc3RhcnRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFc3RhdGUYDyABKAkSLwoLcmVwb3J0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCHRlbXBsYXRlGBEgASgJItMBCg9TYW5kYm94VGVtcGxhdGUSCgoCaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGtpbmQYBCABKAkSDgoGdmVuZG9yGAUgASgJEhwKFHZlbmRvcl90ZW1wbGF0ZV9uYW1lGAYgASgJEhQKDGRlZmF1bHRfcG9ydBgHIAEoBRIVCg1pbnN0YW5jZV90eXBlGAggASgJEhIKCmlzX2RlZmF1bHQYCSABKAgSDAoEdGFncxgKIAMoCSIrChtMaXN0U2FuZGJveFRlbXBsYXRlc1JlcXVlc3QSDAoEa2luZBgBIAEoCSJbChxMaXN0U2FuZGJveFRlbXBsYXRlc1Jlc3BvbnNlEjsKCXRlbXBsYXRlcxgBIAMoCzIoLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlNhbmRib3hUZW1wbGF0ZSJGChRDcmVhdGVTYW5kYm94UmVxdWVzdBIMCgRraW5kGAEgASgJEg4KBnZlbmRvchgCIAEoCRIQCgh0ZW1wbGF0ZRgDIAEoCSJKChVDcmVhdGVTYW5kYm94UmVzcG9uc2USMQoHc2FuZGJveBgBIAEoCzIgLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlNhbmRib3giJwoRR2V0U2FuZGJveFJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCSJHChJHZXRTYW5kYm94UmVzcG9uc2USMQoHc2FuZGJveBgBIAEoCzIgLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlNhbmRib3giFgoUTGlzdFNhbmRib3hlc1JlcXVlc3QiTAoVTGlzdFNhbmRib3hlc1Jlc3BvbnNlEjMKCXNhbmRib3hlcxgBIAMoCzIgLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlNhbmRib3giWgoWUmVnaXN0ZXJTYW5kYm94UmVxdWVzdBIMCgRraW5kGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSEAoIcHJvdG9jb2wYAyABKA0SDwoHZGlza19pZBgEIAEoCSItChdSZWdpc3RlclNhbmRib3hSZXNwb25zZRISCgpzYW5kYm94X2lkGAEgASgJIl4KGlJlcG9ydFNhbmRib3hTdGF0dXNSZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkSDgoGc3RhdHVzGAIgASgJEgwKBGlkbGUYAyABKAgSDgoGcmVhc29uGAQgASgJIh0KG1JlcG9ydFNhbmRib3hTdGF0dXNSZXNwb25zZSIpChNEcmFpblNhbmRib3hSZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkiFgoURHJhaW5TYW5kYm94UmVzcG9uc2UiLAoWU2h1dGRvd25TYW5kYm94UmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJIhkKF1NodXRkb3duU2FuZGJveFJlc3BvbnNlIioKFERlbGV0ZVNhbmRib3hSZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkiFwoVRGVsZXRlU2FuZGJveFJlc3BvbnNlIlcKD1Byb3ZpZGVyQWNjb3VudBIQCghwcm92aWRlchgBIAEoCRIRCglsb2dnZWRfaW4YAiABKAgSDwoHYWNjb3VudBgDIAEoCRIOCgZkZXRhaWwYBCABKAki+QEKFFByb3ZpZGVyTG9naW5TZXNzaW9uEgoKAmlkGAEgASgJEhAKCHByb3ZpZGVyGAIgASgJEg4KBnN0YXR1cxgDIAEoCRIYChB2ZXJpZmljYXRpb25fdXJsGAQgASgJEhUKDW9uZV90aW1lX2NvZGUYBSABKAkSDwoHYWNjb3VudBgGIAEoCRIRCgllcnJvcl9tc2cYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRAocR2V0UHJvdmlkZXJBdXRoU3RhdHVzUmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJEhAKCHByb3ZpZGVyGAIgASgJIlsKHUdldFByb3ZpZGVyQXV0aFN0YXR1c1Jlc3BvbnNlEjoKCGFjY291bnRzGAEgAygLMiguYmF0b25haS5jbG91ZHNhbmRib3gudjEuUHJvdmlkZXJBY2NvdW50IkEKGVN0YXJ0UHJvdmlkZXJMb2dpblJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCRIQCghwcm92aWRlchgCIAEoCSJcChpTdGFydFByb3ZpZGVyTG9naW5SZXNwb25zZRI+CgdzZXNzaW9uGAEgASgLMi0uYmF0b25haS5jbG91ZHNhbmRib3gudjEuUHJvdmlkZXJMb2dpblNlc3Npb24iRgoeR2V0UHJvdmlkZXJMb2dpblNlc3Npb25SZXF1ZXN0EhIKCnNhbmRib3hfaWQYASABKAkSEAoIbG9naW5faWQYAiABKAkiYQofR2V0UHJvdmlkZXJMb2dpblNlc3Npb25SZXNwb25zZRI+CgdzZXNzaW9uGAEgASgLMi0uYmF0b25haS5jbG91ZHNhbmRib3gudjEuUHJvdmlkZXJMb2dpblNlc3Npb24iUwodU3VibWl0UHJvdmlkZXJBdXRoQ29kZVJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCRIQCghsb2dpbl9pZBgCIAEoCRIMCgRjb2RlGAMgASgJImAKHlN1Ym1pdFByb3ZpZGVyQXV0aENvZGVSZXNwb25zZRI+CgdzZXNzaW9uGAEgASgLMi0uYmF0b25haS5jbG91ZHNhbmRib3gudjEuUHJvdmlkZXJMb2dpblNlc3Npb24iQgoaQ2FuY2VsUHJvdmlkZXJMb2dpblJlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCRIQCghsb2dpbl9pZBgCIAEoCSJdChtDYW5jZWxQcm92aWRlckxvZ2luUmVzcG9uc2USPgoHc2Vzc2lvbhgBIAEoCzItLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlByb3ZpZGVyTG9naW5TZXNzaW9uIj0KFUxvZ291dFByb3ZpZGVyUmVxdWVzdBISCgpzYW5kYm94X2lkGAEgASgJEhAKCHByb3ZpZGVyGAIgASgJIhgKFkxvZ291dFByb3ZpZGVyUmVzcG9uc2UikAEKIlJlcG9ydFByb3ZpZGVyTG9naW5Qcm9ncmVzc1JlcXVlc3QSEgoKc2FuZGJveF9pZBgBIAEoCRIQCghsb2dpbl9pZBgCIAEoCRIQCghwcm92aWRlchgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDwoHYWNjb3VudBgFIAEoCRIRCgllcnJvcl9tc2cYBiABKAkiJQojUmVwb3J0UHJvdmlkZXJMb2dpblByb2dyZXNzUmVzcG9uc2Uy8xUKE0Nsb3VkU2FuZGJveFNlcnZpY2USiAEKDUNyZWF0ZVNhbmRib3gSLS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5DcmVhdGVTYW5kYm94UmVxdWVzdBouLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkNyZWF0ZVNhbmRib3hSZXNwb25zZSIYgtPkkwISOgEqIg0vdjEvc2FuZGJveGVzEokBCgpHZXRTYW5kYm94EiouYmF0b25haS5jbG91ZHNhbmRib3gudjEuR2V0U2FuZGJveFJlcXVlc3QaKy5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5HZXRTYW5kYm94UmVzcG9uc2UiIoLT5JMCHBIaL3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0ShQEKDUxpc3RTYW5kYm94ZXMSLS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5MaXN0U2FuZGJveGVzUmVxdWVzdBouLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkxpc3RTYW5kYm94ZXNSZXNwb25zZSIVgtPkkwIPEg0vdjEvc2FuZGJveGVzEqIBChRMaXN0U2FuZGJveFRlbXBsYXRlcxI0LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkxpc3RTYW5kYm94VGVtcGxhdGVzUmVxdWVzdBo1LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkxpc3RTYW5kYm94VGVtcGxhdGVzUmVzcG9uc2UiHYLT5JMCFxIVL3YxL3NhbmRib3gtdGVtcGxhdGVzEpcBCg9SZWdpc3RlclNhbmRib3gSLy5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5SZWdpc3RlclNhbmRib3hSZXF1ZXN0GjAuYmF0b25haS5jbG91ZHNhbmRib3gudjEuUmVnaXN0ZXJTYW5kYm94UmVzcG9uc2UiIYLT5JMCGzoBKiIWL3YxL3NhbmRib3hlcy9yZWdpc3RlchKuAQoTUmVwb3J0U2FuZGJveFN0YXR1cxIzLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlJlcG9ydFNhbmRib3hTdGF0dXNSZXF1ZXN0GjQuYmF0b25haS5jbG91ZHNhbmRib3gudjEuUmVwb3J0U2FuZGJveFN0YXR1c1Jlc3BvbnNlIiyC0+STAiY6ASoiIS92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9L3N0YXR1cxKYAQoMRHJhaW5TYW5kYm94EiwuYmF0b25haS5jbG91ZHNhbmRib3gudjEuRHJhaW5TYW5kYm94UmVxdWVzdBotLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkRyYWluU2FuZGJveFJlc3BvbnNlIiuC0+STAiU6ASoiIC92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9L2RyYWluEqQBCg9TaHV0ZG93blNhbmRib3gSLy5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5TaHV0ZG93blNhbmRib3hSZXF1ZXN0GjAuYmF0b25haS5jbG91ZHNhbmRib3gudjEuU2h1dGRvd25TYW5kYm94UmVzcG9uc2UiLoLT5JMCKDoBKiIjL3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vc2h1dGRvd24SkgEKDURlbGV0ZVNhbmRib3gSLS5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5EZWxldGVTYW5kYm94UmVxdWVzdBouLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkRlbGV0ZVNhbmRib3hSZXNwb25zZSIigtPkkwIcKhovdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfRK4AQoVR2V0UHJvdmlkZXJBdXRoU3RhdHVzEjUuYmF0b25haS5jbG91ZHNhbmRib3gudjEuR2V0UHJvdmlkZXJBdXRoU3RhdHVzUmVxdWVzdBo2LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkdldFByb3ZpZGVyQXV0aFN0YXR1c1Jlc3BvbnNlIjCC0+STAioSKC92MS9zYW5kYm94ZXMve3NhbmRib3hfaWR9L3Byb3ZpZGVyLWF1dGgSuAEKElN0YXJ0UHJvdmlkZXJMb2dpbhIyLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlN0YXJ0UHJvdmlkZXJMb2dpblJlcXVlc3QaMy5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5TdGFydFByb3ZpZGVyTG9naW5SZXNwb25zZSI5gtPkkwIzOgEqIi4vdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9wcm92aWRlci1hdXRoL2xvZ2luEs8BChdHZXRQcm92aWRlckxvZ2luU2Vzc2lvbhI3LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkdldFByb3ZpZGVyTG9naW5TZXNzaW9uUmVxdWVzdBo4LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkdldFByb3ZpZGVyTG9naW5TZXNzaW9uUmVzcG9uc2UiQYLT5JMCOxI5L3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vcHJvdmlkZXItYXV0aC9sb2dpbi97bG9naW5faWR9EtQBChZTdWJtaXRQcm92aWRlckF1dGhDb2RlEjYuYmF0b25haS5jbG91ZHNhbmRib3gudjEuU3VibWl0UHJvdmlkZXJBdXRoQ29kZVJlcXVlc3QaNy5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5TdWJtaXRQcm92aWRlckF1dGhDb2RlUmVzcG9uc2UiSYLT5JMCQzoBKiI+L3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vcHJvdmlkZXItYXV0aC9sb2dpbi97bG9naW5faWR9L2NvZGUSzQEKE0NhbmNlbFByb3ZpZGVyTG9naW4SMy5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5DYW5jZWxQcm92aWRlckxvZ2luUmVxdWVzdBo0LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkNhbmNlbFByb3ZpZGVyTG9naW5SZXNwb25zZSJLgtPkkwJFOgEqIkAvdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9wcm92aWRlci1hdXRoL2xvZ2luL3tsb2dpbl9pZH0vY2FuY2VsEq0BCg5Mb2dvdXRQcm92aWRlchIuLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkxvZ291dFByb3ZpZGVyUmVxdWVzdBovLmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLkxvZ291dFByb3ZpZGVyUmVzcG9uc2UiOoLT5JMCNDoBKiIvL3YxL3NhbmRib3hlcy97c2FuZGJveF9pZH0vcHJvdmlkZXItYXV0aC9sb2dvdXQS1gEKG1JlcG9ydFByb3ZpZGVyTG9naW5Qcm9ncmVzcxI7LmJhdG9uYWkuY2xvdWRzYW5kYm94LnYxLlJlcG9ydFByb3ZpZGVyTG9naW5Qcm9ncmVzc1JlcXVlc3QaPC5iYXRvbmFpLmNsb3Vkc2FuZGJveC52MS5SZXBvcnRQcm92aWRlckxvZ2luUHJvZ3Jlc3NSZXNwb25zZSI8gtPkkwI2OgEqIjEvdjEvc2FuZGJveGVzL3tzYW5kYm94X2lkfS9wcm92aWRlci1hdXRoL3Byb2dyZXNzQllaV2dpdGh1Yi5jb20vY2hvdnktYWkvYmF0b25haS9zZXJ2ZXIvZ2VuL2tpdGV4X2dlbi9iYXRvbmFpL2Nsb3Vkc2FuZGJveC92MTtjbG91ZHNhbmRib3h2MWIGcHJvdG8z", [file_google_api_annotations, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.Sandbox
@@ -101,6 +101,11 @@ export type Sandbox = Message<"batonai.cloudsandbox.v1.Sandbox"> & {
    * @generated from field: google.protobuf.Timestamp reported_at = 16;
    */
   reportedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string template = 17;
+   */
+  template: string;
 };
 
 /**
@@ -109,6 +114,102 @@ export type Sandbox = Message<"batonai.cloudsandbox.v1.Sandbox"> & {
  */
 export const SandboxSchema: GenMessage<Sandbox> = /*@__PURE__*/
   messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 0);
+
+/**
+ * @generated from message batonai.cloudsandbox.v1.SandboxTemplate
+ */
+export type SandboxTemplate = Message<"batonai.cloudsandbox.v1.SandboxTemplate"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string display_name = 2;
+   */
+  displayName: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string vendor = 5;
+   */
+  vendor: string;
+
+  /**
+   * @generated from field: string vendor_template_name = 6;
+   */
+  vendorTemplateName: string;
+
+  /**
+   * @generated from field: int32 default_port = 7;
+   */
+  defaultPort: number;
+
+  /**
+   * @generated from field: string instance_type = 8;
+   */
+  instanceType: string;
+
+  /**
+   * @generated from field: bool is_default = 9;
+   */
+  isDefault: boolean;
+
+  /**
+   * @generated from field: repeated string tags = 10;
+   */
+  tags: string[];
+};
+
+/**
+ * Describes the message batonai.cloudsandbox.v1.SandboxTemplate.
+ * Use `create(SandboxTemplateSchema)` to create a new message.
+ */
+export const SandboxTemplateSchema: GenMessage<SandboxTemplate> = /*@__PURE__*/
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 1);
+
+/**
+ * @generated from message batonai.cloudsandbox.v1.ListSandboxTemplatesRequest
+ */
+export type ListSandboxTemplatesRequest = Message<"batonai.cloudsandbox.v1.ListSandboxTemplatesRequest"> & {
+  /**
+   * @generated from field: string kind = 1;
+   */
+  kind: string;
+};
+
+/**
+ * Describes the message batonai.cloudsandbox.v1.ListSandboxTemplatesRequest.
+ * Use `create(ListSandboxTemplatesRequestSchema)` to create a new message.
+ */
+export const ListSandboxTemplatesRequestSchema: GenMessage<ListSandboxTemplatesRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 2);
+
+/**
+ * @generated from message batonai.cloudsandbox.v1.ListSandboxTemplatesResponse
+ */
+export type ListSandboxTemplatesResponse = Message<"batonai.cloudsandbox.v1.ListSandboxTemplatesResponse"> & {
+  /**
+   * @generated from field: repeated batonai.cloudsandbox.v1.SandboxTemplate templates = 1;
+   */
+  templates: SandboxTemplate[];
+};
+
+/**
+ * Describes the message batonai.cloudsandbox.v1.ListSandboxTemplatesResponse.
+ * Use `create(ListSandboxTemplatesResponseSchema)` to create a new message.
+ */
+export const ListSandboxTemplatesResponseSchema: GenMessage<ListSandboxTemplatesResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 3);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.CreateSandboxRequest
@@ -135,7 +236,7 @@ export type CreateSandboxRequest = Message<"batonai.cloudsandbox.v1.CreateSandbo
  * Use `create(CreateSandboxRequestSchema)` to create a new message.
  */
 export const CreateSandboxRequestSchema: GenMessage<CreateSandboxRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 1);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 4);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.CreateSandboxResponse
@@ -152,7 +253,7 @@ export type CreateSandboxResponse = Message<"batonai.cloudsandbox.v1.CreateSandb
  * Use `create(CreateSandboxResponseSchema)` to create a new message.
  */
 export const CreateSandboxResponseSchema: GenMessage<CreateSandboxResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 2);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 5);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.GetSandboxRequest
@@ -169,7 +270,7 @@ export type GetSandboxRequest = Message<"batonai.cloudsandbox.v1.GetSandboxReque
  * Use `create(GetSandboxRequestSchema)` to create a new message.
  */
 export const GetSandboxRequestSchema: GenMessage<GetSandboxRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 3);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 6);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.GetSandboxResponse
@@ -186,7 +287,7 @@ export type GetSandboxResponse = Message<"batonai.cloudsandbox.v1.GetSandboxResp
  * Use `create(GetSandboxResponseSchema)` to create a new message.
  */
 export const GetSandboxResponseSchema: GenMessage<GetSandboxResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 4);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 7);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ListSandboxesRequest
@@ -199,7 +300,7 @@ export type ListSandboxesRequest = Message<"batonai.cloudsandbox.v1.ListSandboxe
  * Use `create(ListSandboxesRequestSchema)` to create a new message.
  */
 export const ListSandboxesRequestSchema: GenMessage<ListSandboxesRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 5);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 8);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ListSandboxesResponse
@@ -216,7 +317,7 @@ export type ListSandboxesResponse = Message<"batonai.cloudsandbox.v1.ListSandbox
  * Use `create(ListSandboxesResponseSchema)` to create a new message.
  */
 export const ListSandboxesResponseSchema: GenMessage<ListSandboxesResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 6);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 9);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.RegisterSandboxRequest
@@ -250,7 +351,7 @@ export type RegisterSandboxRequest = Message<"batonai.cloudsandbox.v1.RegisterSa
  * Use `create(RegisterSandboxRequestSchema)` to create a new message.
  */
 export const RegisterSandboxRequestSchema: GenMessage<RegisterSandboxRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 7);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 10);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.RegisterSandboxResponse
@@ -267,7 +368,7 @@ export type RegisterSandboxResponse = Message<"batonai.cloudsandbox.v1.RegisterS
  * Use `create(RegisterSandboxResponseSchema)` to create a new message.
  */
 export const RegisterSandboxResponseSchema: GenMessage<RegisterSandboxResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 8);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 11);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ReportSandboxStatusRequest
@@ -299,7 +400,7 @@ export type ReportSandboxStatusRequest = Message<"batonai.cloudsandbox.v1.Report
  * Use `create(ReportSandboxStatusRequestSchema)` to create a new message.
  */
 export const ReportSandboxStatusRequestSchema: GenMessage<ReportSandboxStatusRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 9);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 12);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ReportSandboxStatusResponse
@@ -312,7 +413,7 @@ export type ReportSandboxStatusResponse = Message<"batonai.cloudsandbox.v1.Repor
  * Use `create(ReportSandboxStatusResponseSchema)` to create a new message.
  */
 export const ReportSandboxStatusResponseSchema: GenMessage<ReportSandboxStatusResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 10);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 13);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.DrainSandboxRequest
@@ -329,7 +430,7 @@ export type DrainSandboxRequest = Message<"batonai.cloudsandbox.v1.DrainSandboxR
  * Use `create(DrainSandboxRequestSchema)` to create a new message.
  */
 export const DrainSandboxRequestSchema: GenMessage<DrainSandboxRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 11);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 14);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.DrainSandboxResponse
@@ -342,7 +443,7 @@ export type DrainSandboxResponse = Message<"batonai.cloudsandbox.v1.DrainSandbox
  * Use `create(DrainSandboxResponseSchema)` to create a new message.
  */
 export const DrainSandboxResponseSchema: GenMessage<DrainSandboxResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 12);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 15);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ShutdownSandboxRequest
@@ -359,7 +460,7 @@ export type ShutdownSandboxRequest = Message<"batonai.cloudsandbox.v1.ShutdownSa
  * Use `create(ShutdownSandboxRequestSchema)` to create a new message.
  */
 export const ShutdownSandboxRequestSchema: GenMessage<ShutdownSandboxRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 13);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 16);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ShutdownSandboxResponse
@@ -372,7 +473,7 @@ export type ShutdownSandboxResponse = Message<"batonai.cloudsandbox.v1.ShutdownS
  * Use `create(ShutdownSandboxResponseSchema)` to create a new message.
  */
 export const ShutdownSandboxResponseSchema: GenMessage<ShutdownSandboxResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 14);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 17);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.DeleteSandboxRequest
@@ -389,7 +490,7 @@ export type DeleteSandboxRequest = Message<"batonai.cloudsandbox.v1.DeleteSandbo
  * Use `create(DeleteSandboxRequestSchema)` to create a new message.
  */
 export const DeleteSandboxRequestSchema: GenMessage<DeleteSandboxRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 15);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 18);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.DeleteSandboxResponse
@@ -402,7 +503,7 @@ export type DeleteSandboxResponse = Message<"batonai.cloudsandbox.v1.DeleteSandb
  * Use `create(DeleteSandboxResponseSchema)` to create a new message.
  */
 export const DeleteSandboxResponseSchema: GenMessage<DeleteSandboxResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 16);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 19);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ProviderAccount
@@ -434,7 +535,7 @@ export type ProviderAccount = Message<"batonai.cloudsandbox.v1.ProviderAccount">
  * Use `create(ProviderAccountSchema)` to create a new message.
  */
 export const ProviderAccountSchema: GenMessage<ProviderAccount> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 17);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 20);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ProviderLoginSession
@@ -491,7 +592,7 @@ export type ProviderLoginSession = Message<"batonai.cloudsandbox.v1.ProviderLogi
  * Use `create(ProviderLoginSessionSchema)` to create a new message.
  */
 export const ProviderLoginSessionSchema: GenMessage<ProviderLoginSession> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 18);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 21);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.GetProviderAuthStatusRequest
@@ -513,7 +614,7 @@ export type GetProviderAuthStatusRequest = Message<"batonai.cloudsandbox.v1.GetP
  * Use `create(GetProviderAuthStatusRequestSchema)` to create a new message.
  */
 export const GetProviderAuthStatusRequestSchema: GenMessage<GetProviderAuthStatusRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 19);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 22);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.GetProviderAuthStatusResponse
@@ -530,7 +631,7 @@ export type GetProviderAuthStatusResponse = Message<"batonai.cloudsandbox.v1.Get
  * Use `create(GetProviderAuthStatusResponseSchema)` to create a new message.
  */
 export const GetProviderAuthStatusResponseSchema: GenMessage<GetProviderAuthStatusResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 20);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 23);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.StartProviderLoginRequest
@@ -552,7 +653,7 @@ export type StartProviderLoginRequest = Message<"batonai.cloudsandbox.v1.StartPr
  * Use `create(StartProviderLoginRequestSchema)` to create a new message.
  */
 export const StartProviderLoginRequestSchema: GenMessage<StartProviderLoginRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 21);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 24);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.StartProviderLoginResponse
@@ -569,7 +670,7 @@ export type StartProviderLoginResponse = Message<"batonai.cloudsandbox.v1.StartP
  * Use `create(StartProviderLoginResponseSchema)` to create a new message.
  */
 export const StartProviderLoginResponseSchema: GenMessage<StartProviderLoginResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 22);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 25);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.GetProviderLoginSessionRequest
@@ -591,7 +692,7 @@ export type GetProviderLoginSessionRequest = Message<"batonai.cloudsandbox.v1.Ge
  * Use `create(GetProviderLoginSessionRequestSchema)` to create a new message.
  */
 export const GetProviderLoginSessionRequestSchema: GenMessage<GetProviderLoginSessionRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 23);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 26);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.GetProviderLoginSessionResponse
@@ -608,7 +709,7 @@ export type GetProviderLoginSessionResponse = Message<"batonai.cloudsandbox.v1.G
  * Use `create(GetProviderLoginSessionResponseSchema)` to create a new message.
  */
 export const GetProviderLoginSessionResponseSchema: GenMessage<GetProviderLoginSessionResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 24);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 27);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.SubmitProviderAuthCodeRequest
@@ -635,7 +736,7 @@ export type SubmitProviderAuthCodeRequest = Message<"batonai.cloudsandbox.v1.Sub
  * Use `create(SubmitProviderAuthCodeRequestSchema)` to create a new message.
  */
 export const SubmitProviderAuthCodeRequestSchema: GenMessage<SubmitProviderAuthCodeRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 25);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 28);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.SubmitProviderAuthCodeResponse
@@ -652,7 +753,7 @@ export type SubmitProviderAuthCodeResponse = Message<"batonai.cloudsandbox.v1.Su
  * Use `create(SubmitProviderAuthCodeResponseSchema)` to create a new message.
  */
 export const SubmitProviderAuthCodeResponseSchema: GenMessage<SubmitProviderAuthCodeResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 26);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 29);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.CancelProviderLoginRequest
@@ -674,7 +775,7 @@ export type CancelProviderLoginRequest = Message<"batonai.cloudsandbox.v1.Cancel
  * Use `create(CancelProviderLoginRequestSchema)` to create a new message.
  */
 export const CancelProviderLoginRequestSchema: GenMessage<CancelProviderLoginRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 27);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 30);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.CancelProviderLoginResponse
@@ -691,7 +792,7 @@ export type CancelProviderLoginResponse = Message<"batonai.cloudsandbox.v1.Cance
  * Use `create(CancelProviderLoginResponseSchema)` to create a new message.
  */
 export const CancelProviderLoginResponseSchema: GenMessage<CancelProviderLoginResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 28);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 31);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.LogoutProviderRequest
@@ -713,7 +814,7 @@ export type LogoutProviderRequest = Message<"batonai.cloudsandbox.v1.LogoutProvi
  * Use `create(LogoutProviderRequestSchema)` to create a new message.
  */
 export const LogoutProviderRequestSchema: GenMessage<LogoutProviderRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 29);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 32);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.LogoutProviderResponse
@@ -726,7 +827,7 @@ export type LogoutProviderResponse = Message<"batonai.cloudsandbox.v1.LogoutProv
  * Use `create(LogoutProviderResponseSchema)` to create a new message.
  */
 export const LogoutProviderResponseSchema: GenMessage<LogoutProviderResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 30);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 33);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ReportProviderLoginProgressRequest
@@ -768,7 +869,7 @@ export type ReportProviderLoginProgressRequest = Message<"batonai.cloudsandbox.v
  * Use `create(ReportProviderLoginProgressRequestSchema)` to create a new message.
  */
 export const ReportProviderLoginProgressRequestSchema: GenMessage<ReportProviderLoginProgressRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 31);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 34);
 
 /**
  * @generated from message batonai.cloudsandbox.v1.ReportProviderLoginProgressResponse
@@ -781,7 +882,7 @@ export type ReportProviderLoginProgressResponse = Message<"batonai.cloudsandbox.
  * Use `create(ReportProviderLoginProgressResponseSchema)` to create a new message.
  */
 export const ReportProviderLoginProgressResponseSchema: GenMessage<ReportProviderLoginProgressResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 32);
+  messageDesc(file_batonai_cloudsandbox_v1_cloudsandbox_service, 35);
 
 /**
  * CloudSandboxService exposes sandbox lifecycle, registration, status reporting, and provider
@@ -813,6 +914,14 @@ export const CloudSandboxService: GenService<{
     methodKind: "unary";
     input: typeof ListSandboxesRequestSchema;
     output: typeof ListSandboxesResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.cloudsandbox.v1.CloudSandboxService.ListSandboxTemplates
+   */
+  listSandboxTemplates: {
+    methodKind: "unary";
+    input: typeof ListSandboxTemplatesRequestSchema;
+    output: typeof ListSandboxTemplatesResponseSchema;
   },
   /**
    * @generated from rpc batonai.cloudsandbox.v1.CloudSandboxService.RegisterSandbox

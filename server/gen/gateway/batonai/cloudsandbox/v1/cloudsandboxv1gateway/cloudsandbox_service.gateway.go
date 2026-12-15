@@ -42,6 +42,14 @@ func CloudSandboxServiceEndpoints(client cloudsandboxservice.Client) []hertzsuit
 			},
 		},
 		{
+			Method: "GET",
+			Path:   "/v1/sandbox-templates",
+			New:    func() proto.Message { return new(v1.ListSandboxTemplatesRequest) },
+			Call: func(ctx context.Context, req proto.Message) (proto.Message, error) {
+				return client.ListSandboxTemplates(ctx, req.(*v1.ListSandboxTemplatesRequest))
+			},
+		},
+		{
 			Method: "POST",
 			Path:   "/v1/sandboxes/register",
 			Body:   true,

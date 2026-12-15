@@ -75,6 +75,22 @@ func (h *Handler) ListSandboxes(ctx context.Context, _ *cloudsandboxv1.ListSandb
 	return &cloudsandboxv1.ListSandboxesResponse{Sandboxes: out}, nil
 }
 
+// ListSandboxTemplates lists configured sandbox templates available for provisioning.
+func (h *Handler) ListSandboxTemplates(ctx context.Context, req *cloudsandboxv1.ListSandboxTemplatesRequest) (*cloudsandboxv1.ListSandboxTemplatesResponse, error) {
+	if _, _, err := requireWorkspaceCaller(ctx); err != nil {
+		return nil, err
+	}
+	templates, err := h.svc.ListTemplates(ctx, req.GetKind())
+	if err != nil {
+		return nil, fmt.Errorf("list sandbox templates: %w", err)
+	}
+	out := make([]*cloudsandboxv1.SandboxTemplate, 0, len(templates))
+	for i := range templates {
+		out = append(out, toProtoSandboxTemplate(&templates[i]))
+	}
+	return &cloudsandboxv1.ListSandboxTemplatesResponse{Templates: out}, nil
+}
+
 // RegisterSandbox records a sandbox process startup announcement (caller must be kind=sandbox).
 func (h *Handler) RegisterSandbox(ctx context.Context, req *cloudsandboxv1.RegisterSandboxRequest) (*cloudsandboxv1.RegisterSandboxResponse, error) {
 	sandboxID, err := requireSandboxCaller(ctx, "")
@@ -300,6 +316,7 @@ func toProtoSandbox(sb *contract.Sandbox) *cloudsandboxv1.Sandbox {
 		CreatedAt:        timestamppb.New(sb.CreatedAt),
 		UpdatedAt:        timestamppb.New(sb.UpdatedAt),
 		State:            sb.State,
+		Template:         sb.Template,
 	}
 	if sb.ReportedAt != nil {
 		out.ReportedAt = timestamppb.New(*sb.ReportedAt)
@@ -308,6 +325,21 @@ func toProtoSandbox(sb *contract.Sandbox) *cloudsandboxv1.Sandbox {
 		out.InstanceStartedAt = timestamppb.New(*sb.InstanceStartedAt)
 	}
 	return out
+}
+
+func toProtoSandboxTemplate(tpl *contract.Template) *cloudsandboxv1.SandboxTemplate {
+	return &cloudsandboxv1.SandboxTemplate{
+		Id:                 tpl.ID,
+		DisplayName:        tpl.DisplayName,
+		Description:        tpl.Description,
+		Kind:               tpl.Kind,
+		Vendor:             tpl.Vendor,
+		VendorTemplateName: tpl.VendorTemplateName,
+		DefaultPort:        tpl.DefaultPort,
+		InstanceType:       tpl.InstanceType,
+		IsDefault:          tpl.IsDefault,
+		Tags:               tpl.Tags,
+	}
 }
 
 func toProtoLoginSession(s *contract.ProviderLoginSession) *cloudsandboxv1.ProviderLoginSession {

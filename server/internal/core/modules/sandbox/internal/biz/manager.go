@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/contract"
@@ -50,9 +52,10 @@ var ErrVendorInstanceNotFound = errors.New("vendor instance not found")
 
 // VendorCreateRequest provisions one remote cloud sandbox instance.
 type VendorCreateRequest struct {
-	Name     string
-	Template string
-	Env      map[string]string
+	Name         string
+	Template     string
+	InstanceType string
+	Env          map[string]string
 }
 
 // VendorInstance describes a vendor-provisioned sandbox instance.
@@ -101,22 +104,24 @@ type Clock interface {
 	Now() time.Time
 }
 
-// ManagerConfig configures default template, public server URL, and token lifetimes.
+// ManagerConfig configures available templates, default template, public server URL, and token lifetimes.
 type ManagerConfig struct {
 	ServerPublicURL string
 	DefaultTemplate string
+	Templates       []contract.Template
 	TokenTTL        time.Duration
 }
 
 // Manager implements contract.Service.
 type Manager struct {
-	store  Store
-	vendor Vendor
-	client SandboxClient
-	signer TokenSigner
-	ids    IDGen
-	clock  Clock
-	cfg    ManagerConfig
+	store     Store
+	vendor    Vendor
+	client    SandboxClient
+	signer    TokenSigner
+	ids       IDGen
+	clock     Clock
+	cfg       ManagerConfig
+	templates []contract.Template
 }
 
 var _ contract.Service = (*Manager)(nil)
@@ -129,7 +134,17 @@ func NewManager(store Store, vendor Vendor, client SandboxClient, signer TokenSi
 	if cfg.TokenTTL <= 0 {
 		cfg.TokenTTL = 30 * 24 * time.Hour
 	}
-	return &Manager{store: store, vendor: vendor, client: client, signer: signer, ids: ids, clock: clk, cfg: cfg}
+	templates := normalizeCatalog(cfg.Templates, cfg.DefaultTemplate)
+	return &Manager{
+		store:     store,
+		vendor:    vendor,
+		client:    client,
+		signer:    signer,
+		ids:       ids,
+		clock:     clk,
+		cfg:       cfg,
+		templates: templates,
+	}
 }
 
 // Create provisions a new cloud sandbox through the vendor API. The sandbox token and control_key
@@ -148,12 +163,16 @@ func (m *Manager) Create(ctx context.Context, in *contract.CreateInput) (contrac
 	if m.vendor == nil {
 		return contract.Sandbox{}, fmt.Errorf("create sandbox: %w", contract.ErrVendorUnavailable)
 	}
+	tpl, err := m.resolveTemplate(kind, in.Template)
+	if err != nil {
+		return contract.Sandbox{}, fmt.Errorf("create sandbox: %w", err)
+	}
 	sandboxID, err := m.ids.NewID()
 	if err != nil {
 		return contract.Sandbox{}, fmt.Errorf("generate sandbox id: %w", err)
 	}
 	now := m.clock.Now().UTC()
-	vInst, controlKey, err := m.provision(ctx, in.WorkspaceID, sandboxID, in.Template, now)
+	vInst, controlKey, err := m.provision(ctx, in.WorkspaceID, sandboxID, &tpl, now)
 	if err != nil {
 		return contract.Sandbox{}, err
 	}
@@ -164,6 +183,7 @@ func (m *Manager) Create(ctx context.Context, in *contract.CreateInput) (contrac
 			UserID:           in.UserID,
 			Kind:             kind,
 			Vendor:           m.vendor.Name(),
+			Template:         tpl.ID,
 			VendorInstanceID: vInst.VendorInstanceID,
 			EndpointURL:      vInst.EndpointURL,
 			State:            contract.StateProvisioning,
@@ -197,6 +217,24 @@ func (m *Manager) List(ctx context.Context, workspaceID string) ([]contract.Sand
 		return nil, fmt.Errorf("list workspace sandboxes: %w", err)
 	}
 	return liveSandboxes(recs), nil
+}
+
+// ListTemplates returns configured sandbox templates, optionally filtered by kind.
+func (m *Manager) ListTemplates(_ context.Context, kind string) ([]contract.Template, error) {
+	kind = strings.TrimSpace(kind)
+	if kind != "" && kind != contract.KindAgent {
+		return nil, fmt.Errorf("list sandbox templates: %w", contract.ErrUnsupportedKind.With("kind", kind))
+	}
+	out := make([]contract.Template, 0, len(m.templates))
+	for i := range m.templates {
+		if kind != "" && m.templates[i].Kind != kind {
+			continue
+		}
+		tpl := m.templates[i]
+		tpl.Tags = slices.Clone(tpl.Tags)
+		out = append(out, tpl)
+	}
+	return out, nil
 }
 
 // PickForUser returns the user's newest sandbox in workspaceID that is not deleted.
@@ -534,7 +572,7 @@ func randomHex(numBytes int) (string, error) {
 }
 
 // provision creates a vendor instance for sandboxID with a fresh control key and sandbox token.
-func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID, template string, now time.Time) (VendorInstance, string, error) {
+func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID string, tpl *contract.Template, now time.Time) (VendorInstance, string, error) {
 	controlKey, err := randomHex(32)
 	if err != nil {
 		return VendorInstance{}, "", fmt.Errorf("generate control key: %w", err)
@@ -543,12 +581,10 @@ func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID, templat
 	if err != nil {
 		return VendorInstance{}, "", fmt.Errorf("sign sandbox token: %w", err)
 	}
-	if template == "" {
-		template = m.cfg.DefaultTemplate
-	}
 	vInst, err := m.vendor.CreateInstance(ctx, &VendorCreateRequest{
-		Name:     "batonai-" + sandboxID,
-		Template: template,
+		Name:         "batonai-" + sandboxID,
+		Template:     tpl.VendorTemplateName,
+		InstanceType: tpl.InstanceType,
 		Env: map[string]string{
 			"BATONAI_SERVER_URL":          m.cfg.ServerPublicURL,
 			"BATONAI_SANDBOX_TOKEN":       sbToken,
@@ -567,7 +603,19 @@ func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID, templat
 // The old disk is gone, so conversations on it are closed through OutboxTopicDiskLost (C27).
 func (m *Manager) replaceInstance(ctx context.Context, rec *Record) (contract.Sandbox, error) {
 	now := m.clock.Now().UTC()
-	vInst, controlKey, err := m.provision(ctx, rec.Sandbox.WorkspaceID, rec.Sandbox.ID, "", now)
+	kind := rec.Sandbox.Kind
+	if kind == "" {
+		kind = contract.KindAgent
+	}
+	tpl, err := m.resolveTemplate(kind, rec.Sandbox.Template)
+	if err != nil {
+		// Fall back to default template only if the previously recorded template was retired.
+		tpl, err = m.resolveTemplate(kind, "")
+		if err != nil {
+			return contract.Sandbox{}, fmt.Errorf("resolve replacement sandbox template: %w", err)
+		}
+	}
+	vInst, controlKey, err := m.provision(ctx, rec.Sandbox.WorkspaceID, rec.Sandbox.ID, &tpl, now)
 	if err != nil {
 		return contract.Sandbox{}, err
 	}
@@ -582,4 +630,59 @@ func (m *Manager) replaceInstance(ctx context.Context, rec *Record) (contract.Sa
 	sb.InstanceStartedAt = nil
 	sb.UpdatedAt = now
 	return sb, nil
+}
+
+func (m *Manager) resolveTemplate(kind, requested string) (contract.Template, error) {
+	key := strings.TrimSpace(requested)
+	if key == "" {
+		for i := range m.templates {
+			if m.templates[i].Kind == kind && m.templates[i].IsDefault {
+				return m.templates[i], nil
+			}
+		}
+		for i := range m.templates {
+			if m.templates[i].Kind == kind {
+				return m.templates[i], nil
+			}
+		}
+		return contract.Template{}, fmt.Errorf("resolve default sandbox template: %w", contract.ErrUnknownTemplate.With("kind", kind))
+	}
+	for i := range m.templates {
+		t := &m.templates[i]
+		if t.Kind != kind {
+			continue
+		}
+		if t.ID == key || t.VendorTemplateName == key {
+			return *t, nil
+		}
+	}
+	return contract.Template{}, fmt.Errorf("resolve sandbox template %q: %w", key, contract.ErrUnknownTemplate.With("template", key))
+}
+
+func normalizeCatalog(in []contract.Template, defaultVendorTemplate string) []contract.Template {
+	if len(in) == 0 {
+		vendorName := strings.TrimSpace(defaultVendorTemplate)
+		if vendorName == "" {
+			vendorName = "batonai-agent"
+		}
+		return []contract.Template{
+			{
+				ID:                 "agent",
+				DisplayName:        "Agent (Base)",
+				Description:        "Default BatonAI coding-agent sandbox.",
+				Kind:               contract.KindAgent,
+				Vendor:             contract.VendorAgent37,
+				VendorTemplateName: vendorName,
+				DefaultPort:        8080,
+				InstanceType:       "default",
+				IsDefault:          true,
+			},
+		}
+	}
+	out := make([]contract.Template, len(in))
+	for i := range in {
+		out[i] = in[i]
+		out[i].Tags = slices.Clone(in[i].Tags)
+	}
+	return out
 }
