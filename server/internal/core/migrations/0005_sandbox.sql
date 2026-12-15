@@ -1,6 +1,9 @@
 -- +goose Up
 CREATE SCHEMA IF NOT EXISTS sandbox;
 
+-- Drop any legacy table left over from the removed 0002_sandbox migration before recreating.
+DROP TABLE IF EXISTS sandbox.sandbox;
+
 -- state is written only by the server; status, idle, reason, version and reported_at only by the
 -- sandbox's Register and ReportStatus (docs/domains/cloud-agent-design.md 7.2).
 CREATE TABLE sandbox.sandbox (
