@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useTranslator } from '@batonai/ui';
 import {
   type AssistantCitation,
   type AssistantCitationSourceAnchor,
@@ -27,6 +27,10 @@ import {
 
 const HEADER_SENTINEL = { kind: '__header__' as const, id: '__timeline-header__' };
 type TimelineViewportRow = TimelineEntry | typeof HEADER_SENTINEL;
+
+function getViewportRowKey(row: TimelineViewportRow): string {
+  return row.id;
+}
 
 export interface SessionTimelineProps {
   readonly sessionKey: string;
@@ -103,7 +107,6 @@ export const SessionTimeline = observer(function SessionTimeline({
     [bridge.activeMatch?.entryId, pinnedCitationId],
   );
 
-  const getItemKey = usePersistCallback((row: TimelineViewportRow) => row.id);
   const renderVirtualEntry = useMemo(
     () => (row: TimelineViewportRow) =>
       row.kind === '__header__'
@@ -132,7 +135,7 @@ export const SessionTimeline = observer(function SessionTimeline({
           ref={viewportRef}
           sessionKey={sessionKey}
           items={viewportItems}
-          getItemKey={getItemKey}
+          getItemKey={getViewportRowKey}
           renderItem={renderVirtualEntry}
           alwaysRenderIds={alwaysRenderIds}
           autoFollowKey={computeAutoFollowKey(entries)}

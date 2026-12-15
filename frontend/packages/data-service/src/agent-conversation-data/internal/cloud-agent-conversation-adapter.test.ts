@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ICloudSandboxDataService } from '../../cloud-sandbox-data';
 import type { ConversationPush } from '../contract/agent-conversation-data.interface';
 import {
+  compactCloudConversation,
   createCloudConversation,
   getCloudConversation,
   listCloudConversations,
@@ -285,5 +286,29 @@ describe('cloud agent conversation adapter', () => {
     expect(resolved?.status).toBe('approved');
     expect(resolved?.kind).toBe('approval');
     expect(resolved?.request).toMatchObject({ tool: 'pwd', command: 'pwd' });
+  });
+
+  it('triggers cloud compaction via POST /messages with compact flag', async () => {
+    const request = vi.fn().mockResolvedValue({ [wire.turnId]: 'turn-compact-1' });
+    const deps = {
+      cloud: {
+        _serviceBrand: undefined,
+        configured: true,
+        authenticated: true,
+        serverUrl: 'http://101.33.221.22',
+        authToken: 'tok',
+        request,
+        put: vi.fn(),
+      } as ICloudTransportService,
+      stream: {} as ICloudStreamService,
+      sandbox: {} as ICloudSandboxDataService,
+    };
+
+    const turnId = await compactCloudConversation(deps, 'conv-9');
+    expect(turnId).toBe('turn-compact-1');
+    expect(request).toHaveBeenCalledWith('POST', '/v1/conversations/conv-9/messages', {
+      text: '/compact',
+      compact: true,
+    });
   });
 });

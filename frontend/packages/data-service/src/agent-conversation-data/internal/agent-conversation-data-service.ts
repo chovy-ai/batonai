@@ -69,6 +69,7 @@ import {
 import {
   answerCloudInteraction,
   type CloudConversationDeps,
+  compactCloudConversation,
   createCloudConversation,
   deleteCloudConversation,
   getCloudConversation,
@@ -408,6 +409,10 @@ export class AgentConversationDataService
   }
 
   async compactConversation(conversationId: string, clientRequestId: string): Promise<string> {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return compactCloudConversation(cloud, conversationId);
+    }
     const client = await this.client();
     return required(await client.compactConversation({ conversationId, clientRequestId })).turnId;
   }

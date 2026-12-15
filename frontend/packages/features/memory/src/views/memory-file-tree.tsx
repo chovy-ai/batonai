@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Input, ScrollArea, Spinner } from '@batonai/ui/components';
 import { Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type ChangeEvent, type MouseEvent, useState } from 'react';
+import { type ChangeEvent, type MouseEvent, useMemo, useState } from 'react';
 import { IMemoryService } from '../memory';
 import { formatMemoryTime } from './memory-format';
 import { memoryMessages } from './memory-i18n';
@@ -57,8 +57,9 @@ export const MemoryFileTree = observer(function MemoryFileTree() {
     memory.setViewMode('trash');
   });
 
-  const formatDeleted = usePersistCallback((iso: string) =>
-    t('deletedAt', { time: formatMemoryTime(iso) }),
+  const formatDeleted = useMemo(
+    () => (iso: string) => t('deletedAt', { time: formatMemoryTime(iso) }),
+    [t],
   );
 
   const { model } = memory;
