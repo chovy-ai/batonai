@@ -1,10 +1,11 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
-import { ISettingsService } from './settings/contract/settings.interface';
+import { ISettingsService } from './settings';
 import { SettingsService } from './settings/internal/settings-service';
 import { SettingsStartupJob } from './settings/internal/settings-startup-job';
 
 type RequiredServices =
+  | 'instantiation'
   | 'preferencesDataService'
   | 'conversationPresentationDataService'
   | 'pullRequestPresentationDataService'

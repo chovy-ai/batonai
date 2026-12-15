@@ -17,12 +17,10 @@
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
     "@batonai/feature-conversation": "workspace:*",
-    "@batonai/feature-conversation-list": "workspace:*",
     "@batonai/feature-memory": "workspace:*",
     "@batonai/feature-pull-request": "workspace:*",
     "@batonai/feature-settings": "workspace:*",
     "@batonai/proto": "workspace:*",
-    "@batonai/session-base": "workspace:*",
     "@batonai/ui": "workspace:*",
     "@bufbuild/protobuf": "catalog:",
     "react": "catalog:",

@@ -1,4 +1,4 @@
-import { LifecyclePhase } from '../../lifecycle/contract/lifecycle.interface';
+import { LifecyclePhase } from '../../lifecycle';
 import { LifecycleJob } from '../../lifecycle-job/lifecycle-job';
 import { IDaemonStreamService } from '../contract/daemon-stream.interface';
 

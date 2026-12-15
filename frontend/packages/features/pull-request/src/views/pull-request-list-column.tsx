@@ -3,7 +3,7 @@ import { cn, usePersistCallback, useTranslator } from '@batonai/ui';
 import { PullRequestListHeader, PullRequestSearchField } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useRef } from 'react';
-import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
+import { IPullRequestService } from '../pull-request';
 import { pullRequestMessages } from './pull-request-i18n';
 import { PullRequestListBody } from './pull-request-list-body';
 import { usePullRequestCondensedTopbar } from './pull-request-list-column-hooks';

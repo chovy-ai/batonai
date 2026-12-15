@@ -3,7 +3,7 @@ import type {
   PullRequestChecksStatus,
   PullRequestReviewEvent,
   PullRequestReviewStatus,
-} from '../../github-pull-request-data/contract/github-pull-request-data.interface';
+} from '../../github-pull-request-data';
 
 export type PullRequestListStateFilter = 'open' | 'closed' | 'merged' | 'all';
 export type PullRequestInvolvementFilter = 'all' | 'reviewing' | 'authored';

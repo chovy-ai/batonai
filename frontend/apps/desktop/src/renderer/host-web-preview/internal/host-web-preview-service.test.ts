@@ -1,7 +1,7 @@
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { expect, it } from 'vitest';
-import { IDesktopBridgeService } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import { IDesktopBridgeService } from '../../desktop-bridge';
 import { HostWebPreviewService } from './host-web-preview-service';
 
 it('creates and disposes the host-web-preview service', () => {

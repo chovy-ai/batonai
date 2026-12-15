@@ -1,8 +1,3 @@
-import type {
-  SessionComposerProps,
-  SessionComposerSubmitPayload,
-  SessionEntryViewProps,
-} from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   type AssistantCitation,
@@ -17,12 +12,11 @@ import {
   type ThreadNowRowProps,
 } from '@batonai/ui/components';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type {
-  ConversationSummary,
-  IConversationService,
-} from '../conversation/contract/conversation.interface';
+import type { ConversationSummary, IConversationService } from '../conversation';
 import type { ConversationDetailsViewProps } from './conversation-details-view';
 import { conversationMessages } from './conversation-i18n';
+import type { SessionComposerProps, SessionComposerSubmitPayload } from './session-composer';
+import type { SessionEntryViewProps } from './session-entry-view';
 
 export interface ConversationPageProps {
   readonly conversationId?: string;

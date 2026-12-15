@@ -9,7 +9,7 @@ import {
   windowFullscreenStateChannel,
   windowSetThemeChannel,
 } from '../ipc-channels';
-import type { DesktopBridgeApi } from '../renderer/desktop-bridge/contract/desktop-bridge.interface';
+import type { DesktopBridgeApi } from '../renderer/desktop-bridge';
 
 let navigationListener: ((destination: string) => void) | undefined;
 let pendingDestination: string | undefined;

@@ -14,9 +14,9 @@ import {
   toJsonString,
 } from '@bufbuild/protobuf';
 import WebSocket from 'ws';
-import { ICertificateService } from '../../certificate/contract/certificate.interface';
-import { IDaemonProcessService } from '../../daemon-process/contract/daemon-process.interface';
-import { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
+import { ICertificateService } from '../../certificate';
+import { IDaemonProcessService } from '../../daemon-process';
+import { IDesktopEnvironmentService } from '../../desktop-environment';
 
 type SendFrame = (kind: MessageInitShape<typeof ClientFrameSchema>['kind']) => void;
 

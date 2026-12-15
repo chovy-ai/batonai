@@ -10,7 +10,7 @@ import {
   type ParsedCodeReviewFile,
 } from '@batonai/ui/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { IPullRequestService } from '../pull-request/contract/pull-request.interface';
+import type { IPullRequestService } from '../pull-request';
 import {
   buildCodeAnnotationsByPath,
   buildCodeToolbarLabels,

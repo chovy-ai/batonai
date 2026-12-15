@@ -12,7 +12,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
+import { IPullRequestService } from '../pull-request';
 import {
   buildInlineThreadLabels,
   type CodeLineAnchor,

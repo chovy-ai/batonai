@@ -1,10 +1,4 @@
 import { useService } from '@batonai/bedrock/di/react';
-import {
-  SessionComposer,
-  SessionEntryView,
-  SessionQueueView,
-  SessionTimeline,
-} from '@batonai/session-base/views';
 import { cn, usePersistCallback } from '@batonai/ui';
 import {
   Button,
@@ -20,11 +14,15 @@ import {
 } from '@batonai/ui/components';
 import { Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { IConversationService } from '../conversation/contract/conversation.interface';
+import { IConversationService } from '../conversation';
 import { ConversationContextStrip } from './conversation-context-strip';
 import { ConversationDetailsView } from './conversation-details-view';
 import { ConversationDraftHero } from './conversation-draft-hero';
 import { ConversationModelControls } from './conversation-model-controls';
+import { SessionComposer } from './session-composer';
+import { SessionEntryView } from './session-entry-view';
+import { SessionQueueView } from './session-queue-view';
+import { SessionTimeline } from './session-timeline';
 import {
   type ConversationPageProps,
   useConversationPageActions,

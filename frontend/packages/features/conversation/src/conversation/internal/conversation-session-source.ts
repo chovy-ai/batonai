@@ -5,7 +5,7 @@ import type {
   Provider,
   Settings,
 } from '@batonai/data-service';
-import type { SessionSource } from '@batonai/session-base';
+import type { SessionSource } from '../../session';
 
 export interface ConversationSourceDeps {
   readonly conversationId: string;

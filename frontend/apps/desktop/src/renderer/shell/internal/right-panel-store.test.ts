@@ -1,25 +1,26 @@
-import type { IAppStorageService } from '@batonai/infra';
+import type { IShellLayoutDataService, ShellRightPanelStoreRecord } from '@batonai/data-service';
 import { describe, expect, it } from 'vitest';
 import { RightPanelStore } from './right-panel-store';
 
-function createMemoryStorage(): IAppStorageService {
-  const map = new Map<string, string>();
+function createMemoryLayoutData(): IShellLayoutDataService {
+  let rightPanel: ShellRightPanelStoreRecord | undefined;
   return {
     _serviceBrand: undefined,
-    read: (key) => map.get(key) ?? null,
-    write: (key, value) => {
-      map.set(key, value);
+    readLayout: () => undefined,
+    saveLayout: () => {},
+    readRightPanelStore: () => rightPanel,
+    saveRightPanelStore: (next) => {
+      rightPanel = next;
     },
-    remove: (key) => {
-      map.delete(key);
-    },
+    readDetailsSections: () => ({}),
+    saveDetailsSections: () => {},
   };
 }
 
 describe('RightPanelStore', () => {
   it('isolates surfaces, active tab, and width per conversation scope and persists to v2 storage', () => {
-    const storage = createMemoryStorage();
-    const store = new RightPanelStore(storage);
+    const layoutData = createMemoryLayoutData();
+    const store = new RightPanelStore(layoutData);
 
     store.setScope('c:conv-a');
     store.openSurface({ id: 'files', kind: 'files' });
@@ -38,7 +39,7 @@ describe('RightPanelStore', () => {
     expect(store.current.activeSurfaceId).toBe('file:src/app.ts');
     expect(store.current.width).toBe(620);
 
-    const restored = new RightPanelStore(storage);
+    const restored = new RightPanelStore(layoutData);
     restored.restore();
     restored.setScope('c:conv-a');
     expect(restored.current.surfaces.map((s) => s.id)).toEqual(['files', 'file:src/app.ts']);
@@ -46,7 +47,7 @@ describe('RightPanelStore', () => {
   });
 
   it('activates adjacent tabs on close, enters empty state on last close, reorders, and reopens closed tabs', () => {
-    const store = new RightPanelStore(createMemoryStorage());
+    const store = new RightPanelStore(createMemoryLayoutData());
     store.setScope('c:1');
     store.openSurface({ id: 'subtasks', kind: 'subtasks' });
     store.openSurface({ id: 'files', kind: 'files' });

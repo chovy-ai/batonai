@@ -1,3 +1,4 @@
+import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   type Answer,
@@ -8,7 +9,6 @@ import {
   IAgentConversationDataService,
   IConversationDraftDataService,
   IConversationPresentationDataService,
-  IDelegationDataService,
   IProviderDataService,
   ISkillDataService,
   type PermissionMode,
@@ -18,16 +18,20 @@ import {
   type WorkspaceDirectory,
   type WorkspacePreview,
 } from '@batonai/data-service';
-import type { IDaemonSubscription } from '@batonai/infra';
-import {
-  type ComposerTarget,
-  ISessionBaseService,
-  ISessionComposerService,
-} from '@batonai/session-base';
 import { runInAction } from 'mobx';
-import type { IConversationModel, IConversationService } from '../contract/conversation.interface';
+import { type ComposerTarget, IComposerService } from '../../composer';
+import { IConversationListService } from '../../conversation-list';
+import { ISessionService } from '../../session';
+import type {
+  ConversationLineage,
+  ConversationLineageLink,
+  IConversationModel,
+  IConversationService,
+} from '../contract/conversation.interface';
+import { ArtifactsManager } from './artifacts-manager';
 import { ConversationModel, DEFAULT_SETTINGS } from './conversation-model';
 import { createConversationSessionSource } from './conversation-session-source';
+import { DelegationManager } from './delegation-manager';
 
 /** A new conversation's composer: its draft lives in draft storage until the first send creates it. */
 function createDraftComposerTarget(
@@ -70,52 +74,53 @@ function createDraftComposerTarget(
 
 export class ConversationService extends Disposable implements IConversationService {
   static readonly deps = [
+    IInstantiationService,
     IAgentConversationDataService,
     IProviderDataService,
     IConversationDraftDataService,
     IConversationPresentationDataService,
-    IDelegationDataService,
     ISkillDataService,
-    ISessionBaseService,
-    ISessionComposerService,
+    IConversationListService,
+    ISessionService,
+    IComposerService,
   ] as const;
   declare readonly _serviceBrand: undefined;
   private readonly state = new ConversationModel();
   readonly model: IConversationModel = this.state;
-  private resourceSubscription?: IDaemonSubscription;
+  readonly list: IConversationListService;
+  readonly sessions: ISessionService;
+  readonly composers: IComposerService;
+  private readonly delegation: DelegationManager;
+  private readonly artifacts: ArtifactsManager;
   private readonly embeddedKeys = new Set<string>();
+  private started = false;
 
   constructor(
+    instantiation: IInstantiationService,
     private readonly conversationData: IAgentConversationDataService,
     private readonly providerData: IProviderDataService,
     private readonly draftData: IConversationDraftDataService,
     private readonly presentation: IConversationPresentationDataService,
-    private readonly delegationData: IDelegationDataService,
     private readonly skillData: ISkillDataService,
-    private readonly sessionBase: ISessionBaseService,
-    private readonly composers: ISessionComposerService,
+    list: IConversationListService,
+    private readonly sessionBase: ISessionService,
+    composers: IComposerService,
   ) {
     super();
+    this.list = list;
+    this.sessions = sessionBase;
+    this.composers = composers;
+    this.delegation = this._register(instantiation.createInstance(DelegationManager, this.state));
+    this.artifacts = this._register(instantiation.createInstance(ArtifactsManager, this.state));
+  }
+
+  start(): void {
+    if (this.started) {
+      return;
+    }
+    this.started = true;
     this.syncPresentationPreferences();
-    this._register(
-      this.delegationData.subscribe((push) => {
-        if (push.type === 'delegation_task.updated' && this.state.conversationId) {
-          const belongsToConversation =
-            push.task.parent.id === this.state.conversationId ||
-            push.task.rootSessionId === this.state.conversationId;
-          if (belongsToConversation) {
-            runInAction(() => {
-              const idx = this.state.subtasks.findIndex((item) => item.taskId === push.task.taskId);
-              if (idx >= 0) {
-                this.state.subtasks[idx] = push.task;
-              } else {
-                this.state.subtasks.push(push.task);
-              }
-            });
-          }
-        }
-      }),
-    );
+    this.delegation.start();
   }
 
   async loadProviders(): Promise<void> {
@@ -140,8 +145,7 @@ export class ConversationService extends Disposable implements IConversationServ
       return;
     }
     this.closePage();
-    this.resourceSubscription?.dispose();
-    this.resourceSubscription = undefined;
+    this.artifacts.clearSubscription();
 
     runInAction(() => {
       this.state.mode = 'conversation';
@@ -177,19 +181,9 @@ export class ConversationService extends Disposable implements IConversationServ
 
     try {
       await this.sessionBase.open(`conversation:${conversationId}`, source);
-      this.resourceSubscription = this.conversationData.subscribeConversation(
-        conversationId,
-        (push) => {
-          if (
-            push.type === 'conversation.events' &&
-            push.events?.some((event) => event.type === 'conversation.resources_changed')
-          ) {
-            void this.refreshResources();
-          }
-        },
-      );
-      void this.refreshResources();
-      void this.refreshSubtasks();
+      this.artifacts.subscribeResources(conversationId);
+      void this.artifacts.refreshResources();
+      void this.delegation.refreshSubtasks();
       void this.refreshUsage(false);
     } catch (error) {
       runInAction(() => {
@@ -288,11 +282,10 @@ export class ConversationService extends Disposable implements IConversationServ
 
   async setModel(modelId: string): Promise<void> {
     const found = this.state.models.find((item) => item.id === modelId);
-    const patch: Partial<Settings> = {
+    await this.applySettingsPatch({
       model: modelId,
       reasoningEffort: found?.defaultReasoningEffort ?? this.state.settings.reasoningEffort,
-    };
-    await this.applySettingsPatch(patch);
+    });
   }
 
   async setReasoningEffort(effort: string): Promise<void> {
@@ -372,67 +365,64 @@ export class ConversationService extends Disposable implements IConversationServ
     }
   }
 
-  async refreshResources(): Promise<void> {
-    if (!this.state.conversationId) {
-      return;
-    }
-    try {
-      const page = await this.conversationData.listResources(this.state.conversationId);
-      runInAction(() => {
-        this.state.resources = [...page.entries];
-        this.state.resourcesNextBefore = page.nextBefore;
-      });
-    } catch {
-      // Ignore transient resource load errors.
-    }
+  refreshResources(): Promise<void> {
+    return this.artifacts.refreshResources();
   }
 
-  async loadMoreResources(): Promise<void> {
-    const id = this.state.conversationId;
-    const before = this.state.resourcesNextBefore;
-    if (!id || before === undefined) {
-      return;
-    }
-    try {
-      const page = await this.conversationData.listResources(id, before);
-      runInAction(() => {
-        this.state.resources = [...this.state.resources, ...page.entries];
-        this.state.resourcesNextBefore = page.nextBefore;
-      });
-    } catch {
-      // Ignore transient resource load errors.
-    }
+  loadMoreResources(): Promise<void> {
+    return this.artifacts.loadMoreResources();
   }
 
-  async refreshSubtasks(): Promise<void> {
-    const sessionKey = this.state.sessionKey;
-    if (!sessionKey) {
-      return;
+  refreshSubtasks(): Promise<void> {
+    return this.delegation.refreshSubtasks();
+  }
+
+  getSubtaskStatus(targetId?: string): 'waiting' | 'running' | 'idle' {
+    return this.delegation.getSubtaskStatus(targetId);
+  }
+
+  deriveLineage(
+    conversationId?: string,
+    untitledFallback = 'New conversation',
+  ): ConversationLineage {
+    if (!conversationId) {
+      return { relatedConversations: [] };
     }
-    const sessionModel = this.sessionBase.session(sessionKey);
-    const ids = new Set<string>();
-    for (const entry of sessionModel?.timelineEntries ?? []) {
-      if (entry.kind === 'delegation' && entry.item.sessionId) {
-        ids.add(entry.item.sessionId);
-      } else if (entry.kind === 'delegation_group') {
-        for (const item of entry.items) {
-          if (item.sessionId) {
-            ids.add(item.sessionId);
-          }
-        }
+    const conversations = this.list.model.conversations;
+    const current = conversations.find((item) => item.conversationId === conversationId);
+    const parentId =
+      current?.fork?.sourceConversationId ??
+      current?.side?.sourceConversationId ??
+      current?.parentSessionId;
+    const parent = parentId
+      ? conversations.find((item) => item.conversationId === parentId)
+      : undefined;
+    const parentConversation = parent
+      ? { id: parent.conversationId, title: parent.title.trim() || untitledFallback }
+      : undefined;
+    const relatedConversations: ConversationLineageLink[] = [];
+    if (parentConversation) {
+      relatedConversations.push({ ...parentConversation, relation: 'parent' });
+    }
+    for (const item of conversations) {
+      if (item.conversationId === conversationId) {
+        continue;
+      }
+      if (item.fork?.sourceConversationId === conversationId) {
+        relatedConversations.push({
+          id: item.conversationId,
+          title: item.title.trim() || untitledFallback,
+          relation: 'fork',
+        });
+      } else if (item.side?.sourceConversationId === conversationId) {
+        relatedConversations.push({
+          id: item.conversationId,
+          title: item.title.trim() || untitledFallback,
+          relation: 'side',
+        });
       }
     }
-    if (ids.size === 0) {
-      return;
-    }
-    try {
-      const tasks = await this.delegationData.getTasks([...ids]);
-      runInAction(() => {
-        this.state.subtasks = [...tasks];
-      });
-    } catch {
-      // Ignore transient delegation load errors.
-    }
+    return { parentConversation, relatedConversations };
   }
 
   async stopBackgroundTasks(): Promise<void> {
@@ -461,79 +451,41 @@ export class ConversationService extends Disposable implements IConversationServ
     }
   }
 
-  async answerSubtaskApproval(
+  answerSubtaskApproval(
     taskId: string,
     interactionId: string,
     status: 'approved' | 'declined',
     scope: 'once' | 'session' | 'root_session' = 'once',
   ): Promise<void> {
-    await this.delegationData.answerApproval(taskId, interactionId, status, scope);
+    return this.delegation.answerSubtaskApproval(taskId, interactionId, status, scope);
   }
 
-  async answerSubtaskQuestion(
-    taskId: string,
-    interactionId: string,
-    answer: Answer,
-  ): Promise<void> {
-    await this.delegationData.answerQuestion(taskId, interactionId, answer);
+  answerSubtaskQuestion(taskId: string, interactionId: string, answer: Answer): Promise<void> {
+    return this.delegation.answerSubtaskQuestion(taskId, interactionId, answer);
   }
 
-  async listWorkspaceDirectory(
+  listWorkspaceDirectory(
     path: string,
     signal?: AbortSignal,
     grantId?: string,
   ): Promise<WorkspaceDirectory> {
-    if (!this.state.conversationId) {
-      return { path, entries: [], truncated: false };
-    }
-    return this.conversationData.listWorkspaceDirectory(
-      this.state.conversationId,
-      path,
-      signal,
-      grantId,
-    );
+    return this.artifacts.listWorkspaceDirectory(path, signal, grantId);
   }
 
-  async readWorkspaceFile(
+  readWorkspaceFile(
     path: string,
     signal?: AbortSignal,
     grantId?: string,
   ): Promise<WorkspacePreview> {
-    if (!this.state.conversationId) {
-      throw new Error('No active conversation.');
-    }
-    return this.conversationData.readWorkspaceFile(
-      this.state.conversationId,
-      path,
-      signal,
-      grantId,
-    );
+    return this.artifacts.readWorkspaceFile(path, signal, grantId);
   }
 
-  async readChange(seq: number, index: number, signal?: AbortSignal): Promise<FileEdit> {
-    if (!this.state.conversationId) {
-      throw new Error('No active conversation.');
-    }
-    return this.conversationData.readChange(this.state.conversationId, seq, index, signal);
+  readChange(seq: number, index: number, signal?: AbortSignal): Promise<FileEdit> {
+    return this.artifacts.readChange(seq, index, signal);
   }
 
-  async loadChangeDiff(itemId: string, changeIndex: number): Promise<void> {
-    const key = this.state.sessionKey;
-    if (!key || !this.state.conversationId) {
-      return;
-    }
-    const seq = this.sessionBase.findItemEventSeq(key, itemId);
-    if (seq === undefined) {
-      return;
-    }
-    try {
-      const edit = await this.readChange(seq, changeIndex);
-      if (edit.diff !== undefined) {
-        this.sessionBase.cacheChangeDiff(key, itemId, changeIndex, edit.diff);
-      }
-    } catch {
-      // Ignore transient diff load errors.
-    }
+  loadChangeDiff(itemId: string, changeIndex: number): Promise<void> {
+    return this.artifacts.loadChangeDiff(itemId, changeIndex);
   }
 
   async createSideChat(quote?: string): Promise<ConversationSummary | undefined> {
@@ -625,8 +577,6 @@ export class ConversationService extends Disposable implements IConversationServ
   }
 
   override dispose(): void {
-    this.resourceSubscription?.dispose();
-    this.resourceSubscription = undefined;
     for (const key of this.embeddedKeys) {
       this.sessionBase.destroy(key);
     }

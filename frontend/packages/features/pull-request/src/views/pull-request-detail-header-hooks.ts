@@ -1,7 +1,7 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { type PullRequestMergeMethodKind, toastManager } from '@batonai/ui/components';
 import { useEffect, useState } from 'react';
-import type { IPullRequestService } from '../pull-request/contract/pull-request.interface';
+import type { IPullRequestService } from '../pull-request';
 import { pullRequestMessages } from './pull-request-i18n';
 
 export function usePullRequestDetailHeaderActions(

@@ -1,6 +1,6 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import type { IHostWebPreviewService, WebPreviewCommand } from '@batonai/infra/host-web-preview';
-import { IDesktopBridgeService } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import { IDesktopBridgeService } from '../../desktop-bridge';
 
 export class HostWebPreviewService extends Disposable implements IHostWebPreviewService {
   static readonly deps = [IDesktopBridgeService] as const;

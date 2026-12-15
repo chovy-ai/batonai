@@ -2,7 +2,7 @@ import { cn } from '@batonai/ui';
 import { Button } from '@batonai/ui/components';
 import { Trash2 } from '@batonai/ui/icons';
 import type { MouseEvent } from 'react';
-import type { MemoryHit, MemoryTrashEntry } from '../memory/contract/memory.interface';
+import type { MemoryHit, MemoryTrashEntry } from '../memory';
 
 export type MemoryListPanelProps =
   | {

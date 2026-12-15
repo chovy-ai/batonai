@@ -56,7 +56,7 @@ import type {
   IPullRequestDetailModel,
   PullRequestAvailability,
   PullRequestChecksSummary,
-} from '../pull-request/contract/pull-request.interface';
+} from '../pull-request';
 import type { pullRequestMessages } from './pull-request-i18n';
 
 export type PullRequestTranslator =

@@ -11,7 +11,7 @@ import {
 import { Check, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useId, useState } from 'react';
-import { AGENT_ROUTER_ID, ISettingsService } from '../settings/contract/settings.interface';
+import { AGENT_ROUTER_ID, ISettingsService } from '../settings';
 import { SettingsAgentWorkersSection } from './settings-agent-workers-section';
 import { settingsMessages } from './settings-i18n';
 

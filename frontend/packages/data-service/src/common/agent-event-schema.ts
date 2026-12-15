@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ConversationEvent } from '../agent-conversation-data/contract/agent-conversation-data.interface';
+import type { ConversationEvent } from '../agent-conversation-data';
 import { attachmentSchema } from './attachment';
 import { conversationFields } from './conversation-fields';
 import { parse } from './daemon-response';

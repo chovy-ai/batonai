@@ -1,7 +1,7 @@
 import { defer } from '@batonai/bedrock/promise';
 import { LifecycleJob, LifecyclePhase } from '@batonai/infra';
 import { expect, it, vi } from 'vitest';
-import type { DesktopBridgeApi } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import type { DesktopBridgeApi } from '../../desktop-bridge';
 import { createRendererServices } from '../../services';
 import { AppStartup } from './app-startup';
 

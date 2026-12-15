@@ -1,5 +1,4 @@
-import { ConversationPage } from '@batonai/feature-conversation/views';
-import { ConversationSidebar } from '@batonai/feature-conversation-list/views';
+import { ConversationPage, ConversationSidebar } from '@batonai/feature-conversation/views';
 import { MemoryPage } from '@batonai/feature-memory/views';
 import { SettingsModal } from '@batonai/feature-settings/views';
 import { cn, formatShortcut, useTranslator } from '@batonai/ui';

@@ -1,6 +1,6 @@
 import { Barrier } from '@batonai/bedrock/async';
 import { AbstractJob } from '@batonai/bedrock/launch';
-import type { LifecyclePhase } from '../lifecycle/contract/lifecycle.interface';
+import type { LifecyclePhase } from '../lifecycle';
 
 /** Base for startup orchestration. Waits for work registered in the current phase. */
 export abstract class LifecycleJob extends AbstractJob<LifecyclePhase> {

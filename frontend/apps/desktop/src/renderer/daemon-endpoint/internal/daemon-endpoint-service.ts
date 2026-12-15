@@ -1,6 +1,6 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import type { IDaemonEndpointService } from '@batonai/infra';
-import { IDesktopBridgeService } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import { IDesktopBridgeService } from '../../desktop-bridge';
 
 export class DaemonEndpointService extends Disposable implements IDaemonEndpointService {
   static readonly deps = [IDesktopBridgeService] as const;

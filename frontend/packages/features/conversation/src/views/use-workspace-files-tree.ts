@@ -1,6 +1,6 @@
 import { usePersistCallback } from '@batonai/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { IConversationService } from '../conversation/contract/conversation.interface';
+import type { IConversationService } from '../conversation';
 
 export interface DirItem {
   readonly name: string;

@@ -1,3 +1,4 @@
+import type { ShellDetailsSectionsRecord } from '@batonai/data-service';
 import type { DaemonStreamStatus } from '@batonai/infra';
 import { makeAutoObservable } from 'mobx';
 import type { IShellModel, RightPanelSurface, RightPanelTab } from '../contract/shell.interface';
@@ -21,6 +22,7 @@ export class ShellModel implements IShellModel {
   rightPanelMaximized = false;
   addSurfaceMenuRequestId = 0;
   detailsPanelOpen = false;
+  detailsVisibleSections: ShellDetailsSectionsRecord = {};
   commandPaletteOpen = false;
   jumpHintsVisible = false;
   renamingConversationId?: string = undefined;

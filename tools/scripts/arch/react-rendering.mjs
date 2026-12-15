@@ -20,12 +20,7 @@ export function checkReactRendering(file, source, reject) {
   if (
     !file.endsWith('.tsx') ||
     isTest(file) ||
-    !(
-      shared ||
-      /^frontend\/(?:apps|packages\/features|packages\/session-base|packages\/delegation-base)\//.test(
-        file,
-      )
-    )
+    !(shared || /^frontend\/(?:apps|packages\/features)\//.test(file))
   ) {
     return;
   }

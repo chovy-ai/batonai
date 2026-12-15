@@ -11,7 +11,7 @@ import {
 import { RotateCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
-import { IPullRequestService } from '../pull-request/contract/pull-request.interface';
+import { IPullRequestService } from '../pull-request';
 import { pullRequestMessages } from './pull-request-i18n';
 import { mapDetailedCheckStatus, translateDetailedCheckStatus } from './pull-request-view-labels';
 

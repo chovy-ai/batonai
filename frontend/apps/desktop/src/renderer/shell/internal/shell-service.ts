@@ -1,5 +1,6 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import { IAppStorageService, IDaemonStreamService } from '@batonai/infra';
+import { IShellLayoutDataService, type ShellLayoutRecord } from '@batonai/data-service';
+import { IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import type {
   IShellModel,
@@ -10,16 +11,7 @@ import type {
 import { RightPanelStore, type ScopedRightPanelState } from './right-panel-store';
 import { MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH, ShellModel } from './shell-model';
 
-const STORAGE_KEY = 'batonai.shell.layout.v1';
 const VALID_TABS = new Set<RightPanelTab>(['subtasks', 'diff', 'files', 'preview', 'terminal']);
-
-interface PersistedLayout {
-  sidebarOpen?: boolean;
-  sidebarWidth?: number;
-  rightPanelOpen?: boolean;
-  rightPanelTab?: RightPanelTab;
-  rightPanelWidth?: number;
-}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
@@ -60,7 +52,7 @@ function activeSurfaceToTab(
 }
 
 export class ShellService extends Disposable implements IShellService {
-  static readonly deps = [IAppStorageService, IDaemonStreamService] as const;
+  static readonly deps = [IShellLayoutDataService, IDaemonStreamService] as const;
   declare readonly _serviceBrand: undefined;
   private readonly state = new ShellModel();
   private readonly rightPanelStore: RightPanelStore;
@@ -68,11 +60,11 @@ export class ShellService extends Disposable implements IShellService {
   private started = false;
 
   constructor(
-    private readonly storage: IAppStorageService,
+    private readonly layoutData: IShellLayoutDataService,
     private readonly stream: IDaemonStreamService,
   ) {
     super();
-    this.rightPanelStore = new RightPanelStore(storage);
+    this.rightPanelStore = new RightPanelStore(layoutData);
   }
 
   start(): void {
@@ -228,6 +220,18 @@ export class ShellService extends Disposable implements IShellService {
     this.setDetailsPanelOpen(!this.state.detailsPanelOpen);
   }
 
+  setDetailsSectionVisible(section: string, visible: boolean): void {
+    const next = { ...this.state.detailsVisibleSections, [section]: visible };
+    runInAction(() => {
+      this.state.detailsVisibleSections = next;
+    });
+    try {
+      this.layoutData.saveDetailsSections(next);
+    } catch {
+      // Ignore storage persistence errors in restricted environments.
+    }
+  }
+
   setCommandPaletteOpen(open: boolean): void {
     runInAction(() => {
       this.state.commandPaletteOpen = open;
@@ -262,16 +266,14 @@ export class ShellService extends Disposable implements IShellService {
 
   private restoreLayout(): void {
     try {
-      const raw = this.storage.read(STORAGE_KEY);
-      if (!raw) {
-        return;
-      }
-      const parsed = JSON.parse(raw) as PersistedLayout;
+      const sections = this.layoutData.readDetailsSections();
+      const parsed = this.layoutData.readLayout();
       runInAction(() => {
-        if (typeof parsed.sidebarOpen === 'boolean') {
+        this.state.detailsVisibleSections = sections;
+        if (parsed && typeof parsed.sidebarOpen === 'boolean') {
           this.state.sidebarOpen = parsed.sidebarOpen;
         }
-        if (typeof parsed.sidebarWidth === 'number') {
+        if (parsed && typeof parsed.sidebarWidth === 'number') {
           this.state.sidebarWidth = clamp(
             parsed.sidebarWidth,
             MIN_SIDEBAR_WIDTH,
@@ -279,7 +281,7 @@ export class ShellService extends Disposable implements IShellService {
           );
         }
       });
-      if (this.rightPanelStore.current.surfaces.length === 0) {
+      if (parsed && this.rightPanelStore.current.surfaces.length === 0) {
         if (parsed.rightPanelTab && VALID_TABS.has(parsed.rightPanelTab) && parsed.rightPanelOpen) {
           this.rightPanelStore.openSurface(tabToSurface(parsed.rightPanelTab));
         } else if (typeof parsed.rightPanelOpen === 'boolean') {
@@ -296,14 +298,14 @@ export class ShellService extends Disposable implements IShellService {
 
   private persistLayout(): void {
     try {
-      const payload: PersistedLayout = {
+      const payload: ShellLayoutRecord = {
         sidebarOpen: this.state.sidebarOpen,
         sidebarWidth: this.state.sidebarWidth,
         rightPanelOpen: this.state.rightPanelOpen,
         rightPanelTab: this.state.rightPanelTab,
         rightPanelWidth: this.state.rightPanelWidth,
       };
-      this.storage.write(STORAGE_KEY, JSON.stringify(payload));
+      this.layoutData.saveLayout(payload);
     } catch {
       // Ignore storage write errors in restricted environments.
     }

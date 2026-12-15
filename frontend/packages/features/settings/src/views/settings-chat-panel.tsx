@@ -17,7 +17,7 @@ import {
   ISettingsService,
   type SideThreadOpenTarget,
   type ToolCallVisibilityPreference,
-} from '../settings/contract/settings.interface';
+} from '../settings';
 import { settingsMessages } from './settings-i18n';
 
 export const SettingsChatPanel = observer(function SettingsChatPanel() {

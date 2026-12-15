@@ -9,7 +9,7 @@ import {
   Settings2,
   Sparkles,
 } from '@batonai/ui/icons';
-import type { SettingsSectionId } from '../settings/contract/settings.interface';
+import type { SettingsSectionId } from '../settings';
 import type { settingsMessages } from './settings-i18n';
 
 export function buildSettingsNavGroups(t: typeof settingsMessages.t): readonly SettingsNavGroup[] {

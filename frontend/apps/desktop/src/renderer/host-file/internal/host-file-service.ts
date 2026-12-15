@@ -1,6 +1,6 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import type { IHostFileService } from '@batonai/infra';
-import { IDesktopBridgeService } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import { IDesktopBridgeService } from '../../desktop-bridge';
 
 export class HostFileService extends Disposable implements IHostFileService {
   static readonly deps = [IDesktopBridgeService] as const;

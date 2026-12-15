@@ -1034,7 +1034,7 @@ const registry = registerCoreServices(
 packages/infra/src/daemon-stream/
 ├── contract/
 │   └── daemon-stream.interface.ts    # 契约：IDaemonStreamService、相关类型、服务标识
-├── index.ts                          # 可选：只导出契约
+├── index.ts                          # 必填：只重导出 contract/*.interface
 └── internal/
     ├── daemon-stream-service.ts      # class DaemonStreamService extends Disposable implements IDaemonStreamService
     ├── connection-manager.ts         # class ConnectionManager extends Disposable
@@ -1042,7 +1042,7 @@ packages/infra/src/daemon-stream/
     └── daemon-stream-service.test.ts
 ```
 
-- 每个模块一个目录，对齐 server / daemon 的 `contract/` + `internal/` 形式。**契约放 `contract/<模块>.interface.ts`**（及相关 `.interface.ts` / 契约文档 `<模块>.md`）；service、model、manager、mapper、纯函数和测试都放在 `internal/` 里，不再使用 `impl/`；模块顶层最多保留可选的契约导出 `index.ts`。
+- 每个模块一个目录，对齐 server / daemon 的 `contract/` + `internal/` 形式。**契约放 `contract/<模块>.interface.ts`**（及相关 `.interface.ts` / 契约文档 `<模块>.md`）；service、model、manager、mapper、纯函数和测试都放在 `internal/` 里，不再使用 `impl/`；**所有含 `contract/` 的模块必须在根目录提供 `index.ts`，且只重导出 `contract/*.interface`**。模块外部（含包根 `index.ts`、`register.ts`、`views/` 及同包其他模块）必须从模块根 `<模块>` 导入契约，禁止深引 `<模块>/contract/*` 与 `<模块>/internal/*`（组合根除外）。
 - **一个 service 一个目录**（全仓库适用，2026-11-18 补充）：service 和它的 model、manager、mapper 放在同一个目录的 `internal/` 里；一个包里有几个 service 就有几个目录。manager 按归属放：只有哪个 service 创建它，就放在哪个 service 的目录里。
 - 契约由另一个包实现时（如 infra 定义的 `IDaemonEndpointService` 由桌面端提供），实现方的模块目录里只有 `internal/`，不再重复写契约。
 - 2026-11-18 修订：`packages/core` 拆分为 infra、data-service、features（7.10）。本节示例里的 `packages/core/src/daemon-stream` 迁移到 `packages/infra/src/daemon-stream`，迁移后不再有 model（infra 不用 MobX，见 7.10）。
@@ -1184,8 +1184,8 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 | TS-MDL-02  | `contract/*.interface.ts` 里 `IXxxModel` 的属性都是 `readonly`                                                                                                                                                                                                                                                                                          | GritQL                                                            |
 | TS-MDL-03  | `runInAction`、`makeAutoObservable`、`reaction` 只出现在 `internal/` 里                                                                                                                                                                                                                                                                                 | GritQL                                                            |
 | TS-MOBX-01 | `apps/desktop/src/{main,preload}/**`、`packages/bedrock/**`、`**/contract/**`、`**/*.interface.ts` 不能引入 `mobx`、`mobx-react-lite`；`mobx-react-lite` 只能在渲染进程和 `packages/ui` 的组件里用。阶段 10 修订：MobX 只能在 `packages/features/*` 和渲染进程里用，`mobx-react-lite` 只能在 features 的 `views/` 和渲染进程里用（见 7.10 TS-LAYER-04） | Biome `noRestrictedImports`（overrides 按路径配置）               |
-| TS-DIR-01  | `/internal/` 只能被本模块、`register.ts`、`services.ts` 引用（同时禁止引用 `/impl/`）                                                                                                                                                                                                                                                                   | 架构脚本                                                          |
-| TS-DIR-02  | 契约（`*.interface.ts`）放在 `contract/`，实现文件（`*-service.ts`、`*-model.ts`、`*-manager.ts` 等）放在 `internal/`，禁止使用 `impl/`；模块顶层最多保留 `index.ts`                                                                                                                                                                                    | 架构脚本                                                          |
+| TS-DIR-01  | `/internal/` 只能被本模块、`register.ts`、`services.ts` 引用（同时禁止引用 `/impl/`）；`/contract/` 只能被本模块内部（`index.ts`、`contract/`、`internal/`）引用，外部必须经由模块根 `<module>` 导入                                                                                                                                                    | 架构脚本                                                          |
+| TS-DIR-02  | 契约（`*.interface.ts`）放在 `contract/`，实现文件（`*-service.ts`、`*-model.ts`、`*-manager.ts` 等）放在 `internal/`，禁止使用 `impl/`；含 `contract/` 的模块必须在根目录提供 `index.ts` 且只重导出 `contract/*.interface`                                                                                                                             | 架构脚本                                                          |
 | TS-DIR-03  | 每个 `IXxxService` 契约在某个 `internal/*-service.ts` 里有且只有一个生产实现                                                                                                                                                                                                                                                                            | 架构脚本                                                          |
 | TS-NAME-01 | 文件名中划线；点号后缀只允许 `.interface`、`.test`；豁免范围见 7.6                                                                                                                                                                                                                                                                                      | Biome `useFilenamingConvention`（大小写）+ 架构脚本（后缀白名单） |
 | TS-NAME-02 | 服务接口以 `Service` 结尾，`createServiceId` 的字符串与接口名一致；模块目录名是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonStreamService` → `daemon-stream/`）；model 接口以 `Model` 结尾                                                                                                                                                       | 架构脚本                                                          |
@@ -1347,8 +1347,8 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 箭头指向使用方，只能从左往右依赖：
 
 ```
-bedrock ─→ infra ─→ data-service ─→ session-base ─→ delegation-base ─→ features/* ─→ apps/*
-                         ↑ proto          ↑ ui
+bedrock ─→ infra ─→ data-service ─→ features/* ─→ apps/*
+                         ↑ proto         ↑ ui
 ```
 
 | 层           | 位置 / 包名                                                                 | 放什么                                                                                                                                              | 可以依赖                                                                           | 不允许                                                                                                               |
@@ -1522,18 +1522,19 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 在 7.8 的检查之外新增以下规则，报错格式和样例目录同 7.8：
 
-| 编号        | 规则                                                                                                                                                                                              | 工具                                                |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                                                                           | 架构脚本                                            |
-| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                                                                         | Biome `noRestrictedImports`（overrides 按路径配置） |
-| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                                                                      | Biome `noRestrictedGlobals`（overrides 按路径配置） |
-| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                                                                                 | Biome `noRestrictedImports`                         |
-| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                                                                              | 架构脚本                                            |
-| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约；session-base 另外导出 `session-composer` 模块的契约（2026-12-14）                                               | 架构脚本                                            |
-| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约（session-base 还可引用 `session-composer` 的契约）、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
-| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                                                                        | 架构脚本                                            |
-| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                                                                           | GritQL                                              |
-| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）                                                     | 架构脚本（扩展 TS-NAME-02）                         |
+| 编号        | 规则                                                                                                                                             | 工具                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                          | 架构脚本                                            |
+| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                        | Biome `noRestrictedImports`（overrides 按路径配置） |
+| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                     | Biome `noRestrictedGlobals`（overrides 按路径配置） |
+| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                                | Biome `noRestrictedImports`                         |
+| TS-LAYER-05 | `IAppStorageService` 只能在 `infra` 和 `data-service` 中引用；`features`、`ui`、`apps` 必须经由 `data-service` 读写持久化状态                    | 架构脚本                                            |
+| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                             | 架构脚本                                            |
+| TS-FEAT-02  | feature 的 `index.ts` 只重导出对外服务目录根入口 `./<module>`（目录名 = 包名去掉 `feature-`）                                                    | 架构脚本                                            |
+| TS-FEAT-03  | `views/` 只能引用本包对外服务的根入口、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
+| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                       | 架构脚本                                            |
+| TS-DS-01    | `internal/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                          | GritQL                                              |
+| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）    | 架构脚本（扩展 TS-NAME-02）                         |
 
 **只能靠引导和评审的**：业务数据不能经过 infra 的通用能力绕开 data-service。
 

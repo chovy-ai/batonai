@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { checkFrontendRules } from './frontend-rules.mjs';
-import { checkTypeScriptImports } from './ts-imports.mjs';
+import { checkTypeScriptImports, moduleReferences } from './ts-imports.mjs';
 import {
   contractModuleRoot,
   isComposition,
@@ -81,7 +81,8 @@ function checkContractInventory(contracts, implementations, reject) {
     const line = sourceLine(source, offset);
     const typeName = /^I([A-Z]\w*)Service$/.exec(name)?.[1];
     const expectedId = typeName && `${typeName[0].toLowerCase()}${typeName.slice(1)}Service`;
-    const modName = basename(contractModuleRoot(file));
+    const modRoot = contractModuleRoot(file);
+    const modName = basename(modRoot);
     const declaration = new RegExp(
       `export\\s+const\\s+${name}\\s*=\\s*createServiceId<\\s*${name}\\s*>\\s*\\(\\s*\\)\\s*\\(\\s*(['"])${expectedId}\\1\\s*,?\\s*\\)`,
     );
@@ -97,6 +98,9 @@ function checkContractInventory(contracts, implementations, reject) {
         line,
         'Align the service interface, DI identifier, module directory and contract filename.',
       );
+    }
+    if (basename(dirname(file)) === 'contract') {
+      checkModuleIndex(modRoot, modName, reject);
     }
     if (
       file.startsWith('frontend/packages/data-service/src/') &&
@@ -131,6 +135,40 @@ function checkContractInventory(contracts, implementations, reject) {
     if (basename(file) !== `${basename(dirname(dirname(file)))}-service.ts`) {
       reject('TS-DIR-02', file, 1, 'Name the implementation internal/<module>-service.ts.');
     }
+  }
+}
+
+function checkModuleIndex(modRoot, modName, reject) {
+  const indexPath = `${modRoot}/index.ts`;
+  if (!existsSync(indexPath)) {
+    reject(
+      'TS-DIR-02',
+      indexPath,
+      1,
+      'Provide an index.ts at the module root that re-exports contract/*.interface.',
+    );
+    return;
+  }
+  const source = readFileSync(indexPath, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+  const declarations = source
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const refs = declarations.map((declaration) => moduleReferences(declaration)[0]);
+  const primary = `./contract/${modName}.interface`;
+  const validContractExport = (ref) =>
+    Boolean(ref?.isExport && /^\.\/contract\/[a-z][a-z0-9-]*\.interface$/.test(ref.name));
+  if (
+    !declarations.length ||
+    refs.some((ref) => !validContractExport(ref)) ||
+    !refs.some((ref) => ref?.name === primary)
+  ) {
+    reject(
+      'TS-DIR-02',
+      indexPath,
+      1,
+      `Re-export only contract/*.interface (including ${primary}) from the module root index.ts.`,
+    );
   }
 }
 

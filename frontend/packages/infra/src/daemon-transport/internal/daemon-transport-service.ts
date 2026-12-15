@@ -4,7 +4,7 @@ import { DaemonService } from '@batonai/proto/daemon/v1';
 import type { DescService } from '@bufbuild/protobuf';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
-import { IDaemonEndpointService } from '../../daemon-endpoint/contract/daemon-endpoint.interface';
+import { IDaemonEndpointService } from '../../daemon-endpoint';
 import {
   type DaemonClient,
   DaemonRequestError,

@@ -1,66 +1,44 @@
+import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable } from '@batonai/bedrock/dispose';
-import { Emitter } from '@batonai/bedrock/event';
-import {
-  AGENT_ROUTER_ID,
-  type AgentDefinition,
-  type AgentInput,
-  type ComposerPreferences,
-  DEFAULT_USER_PREFERENCES,
-  IAgentDataService,
-  IConversationPresentationDataService,
-  IGithubAuthDataService,
-  IPreferencesDataService,
-  IProviderDataService,
-  IPullRequestPresentationDataService,
-  ISkillDataService,
-  type UserPreferences,
+import type {
+  AgentDefinition,
+  AgentInput,
+  ComposerPreferences,
+  UserPreferences,
 } from '@batonai/data-service';
-import { applyUiPreferences, setTimestampFormat, themeManager } from '@batonai/ui';
 import { runInAction } from 'mobx';
-import {
-  DEFAULT_COMPOSER_PREFERENCES,
-  type ISettingsModel,
-  type ISettingsService,
-  type SettingsSectionId,
+import type {
+  ISettingsModel,
+  ISettingsService,
+  SettingsSectionId,
 } from '../contract/settings.interface';
+import { AgentSkillManager } from './agent-skill-manager';
+import { PreferencesManager } from './preferences-manager';
+import { ProviderDiagnosticsManager } from './provider-diagnostics-manager';
 import { SettingsModel } from './settings-model';
 
-function getDocumentRoot(): HTMLElement | undefined {
-  return typeof document === 'undefined' ? undefined : document.documentElement;
-}
-
 export class SettingsService extends Disposable implements ISettingsService {
-  static readonly deps = [
-    IPreferencesDataService,
-    IConversationPresentationDataService,
-    IPullRequestPresentationDataService,
-    IProviderDataService,
-    IGithubAuthDataService,
-    IAgentDataService,
-    ISkillDataService,
-  ] as const;
+  static readonly deps = [IInstantiationService] as const;
 
   declare readonly _serviceBrand: undefined;
   private readonly state = new SettingsModel();
-  private readonly preferencesChanged = this._register(new Emitter<[UserPreferences]>());
-  private readonly composerPreferencesChanged = this._register(
-    new Emitter<[ComposerPreferences]>(),
-  );
+  private readonly preferences: PreferencesManager;
+  private readonly providers: ProviderDiagnosticsManager;
+  private readonly agentSkills: AgentSkillManager;
   private started = false;
 
-  readonly onDidChangePreferences = this.preferencesChanged.event;
-  readonly onDidChangeComposerPreferences = this.composerPreferencesChanged.event;
+  readonly onDidChangePreferences;
+  readonly onDidChangeComposerPreferences;
 
-  constructor(
-    private readonly preferencesData: IPreferencesDataService,
-    private readonly conversationPresentation: IConversationPresentationDataService,
-    private readonly pullRequestPresentation: IPullRequestPresentationDataService,
-    private readonly providerData: IProviderDataService,
-    private readonly githubAuthData: IGithubAuthDataService,
-    private readonly agentData?: IAgentDataService,
-    private readonly skillData?: ISkillDataService,
-  ) {
+  constructor(instantiation: IInstantiationService) {
     super();
+    this.preferences = this._register(instantiation.createInstance(PreferencesManager, this.state));
+    this.providers = this._register(
+      instantiation.createInstance(ProviderDiagnosticsManager, this.state),
+    );
+    this.agentSkills = this._register(instantiation.createInstance(AgentSkillManager, this.state));
+    this.onDidChangePreferences = this.preferences.onDidChangePreferences;
+    this.onDidChangeComposerPreferences = this.preferences.onDidChangeComposerPreferences;
   }
 
   get model(): ISettingsModel {
@@ -72,13 +50,7 @@ export class SettingsService extends Disposable implements ISettingsService {
       return;
     }
     this.started = true;
-    const preferences = this.readSafePreferences();
-    const composerPreferences = this.readSafeComposerPreferences();
-    runInAction(() => {
-      this.state.preferences = preferences;
-      this.state.composerPreferences = composerPreferences;
-    });
-    this.applyRuntimeEffects(preferences);
+    this.preferences.restore();
   }
 
   open(section?: SettingsSectionId): void {
@@ -87,15 +59,7 @@ export class SettingsService extends Disposable implements ISettingsService {
       this.state.open = true;
       this.state.activeSection = targetSection;
     });
-    if (targetSection === 'providers' && this.state.providers.length === 0) {
-      void this.refreshProviders();
-    }
-    if (targetSection === 'agents' && this.state.agents.length === 0) {
-      void this.refreshAgents();
-    }
-    if (targetSection === 'about' && !this.state.githubAuth) {
-      void this.refreshGithubAuth();
-    }
+    this.ensureSectionLoaded(targetSection);
   }
 
   close(): void {
@@ -116,332 +80,78 @@ export class SettingsService extends Disposable implements ISettingsService {
     runInAction(() => {
       this.state.activeSection = section;
     });
-    if (section === 'providers' && this.state.providers.length === 0) {
-      void this.refreshProviders();
-    }
-    if (section === 'agents' && this.state.agents.length === 0) {
-      void this.refreshAgents();
-    }
-    if (section === 'about' && !this.state.githubAuth) {
-      void this.refreshGithubAuth();
-    }
+    this.ensureSectionLoaded(section);
   }
 
   updatePreferences(patch: Partial<UserPreferences>): void {
-    const next: UserPreferences = {
-      ...this.state.preferences,
-      ...patch,
-    };
-    this.preferencesData.savePreferences(next);
-    runInAction(() => {
-      this.state.preferences = next;
-    });
-    this.applyRuntimeEffects(next);
-    this.syncPullRequestLayout(patch, next);
-    this.preferencesChanged.fire(next);
+    this.preferences.updatePreferences(patch);
   }
 
   resetPreference<K extends keyof UserPreferences>(key: K): void {
-    this.updatePreferences({ [key]: DEFAULT_USER_PREFERENCES[key] } as Partial<UserPreferences>);
+    this.preferences.resetPreference(key);
   }
 
   updateComposerPreferences(patch: Partial<ComposerPreferences>): void {
-    const next: ComposerPreferences = {
-      ...this.state.composerPreferences,
-      ...patch,
-    };
-    this.conversationPresentation.saveComposerPreferences(next);
-    runInAction(() => {
-      this.state.composerPreferences = next;
-    });
-    this.composerPreferencesChanged.fire(next);
+    this.preferences.updateComposerPreferences(patch);
   }
 
   resetComposerPreference<K extends keyof ComposerPreferences>(key: K): void {
-    this.updateComposerPreferences({
-      [key]: DEFAULT_COMPOSER_PREFERENCES[key],
-    } as Partial<ComposerPreferences>);
+    this.preferences.resetComposerPreference(key);
   }
 
   restoreDefaults(): void {
-    const preferences = this.preferencesData.resetPreferences();
-    this.conversationPresentation.saveComposerPreferences(DEFAULT_COMPOSER_PREFERENCES);
-    themeManager.setMode('system');
-    runInAction(() => {
-      this.state.preferences = preferences;
-      this.state.composerPreferences = DEFAULT_COMPOSER_PREFERENCES;
-    });
-    this.applyRuntimeEffects(preferences);
-    this.syncPullRequestLayout(
-      {
-        diffLayout: preferences.diffLayout,
-        diffHideTestFiles: preferences.diffHideTestFiles,
-        wordWrap: preferences.wordWrap,
-      },
-      preferences,
-    );
-    this.preferencesChanged.fire(preferences);
-    this.composerPreferencesChanged.fire(DEFAULT_COMPOSER_PREFERENCES);
+    this.preferences.restoreDefaults();
   }
 
-  async refreshProviders(): Promise<void> {
-    runInAction(() => {
-      this.state.providersLoading = true;
-      this.state.providersError = undefined;
-    });
-    try {
-      const providers = await this.providerData.listProviders();
-      runInAction(() => {
-        this.state.providers = providers;
-        this.state.providersLoading = false;
-      });
-    } catch (error) {
-      runInAction(() => {
-        this.state.providersLoading = false;
-        this.state.providersError = error instanceof Error ? error.message : String(error);
-      });
-    }
+  refreshProviders(): Promise<void> {
+    return this.providers.refreshProviders();
   }
 
-  async refreshAgents(): Promise<void> {
-    if (!this.agentData) {
-      return;
-    }
-    runInAction(() => {
-      this.state.agentsLoading = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      const [active, archived, skills] = await Promise.all([
-        this.agentData.listAgents(false),
-        this.agentData.listAgents(true),
-        this.skillData ? this.skillData.listSkills() : Promise.resolve([]),
-      ]);
-      const sortedActive = [...active].sort((a, b) => {
-        if (a.agentId === AGENT_ROUTER_ID && b.agentId !== AGENT_ROUTER_ID) {
-          return -1;
-        }
-        if (b.agentId === AGENT_ROUTER_ID && a.agentId !== AGENT_ROUTER_ID) {
-          return 1;
-        }
-        return a.name.localeCompare(b.name);
-      });
-      runInAction(() => {
-        this.state.agents = sortedActive;
-        this.state.archivedAgents = archived;
-        this.state.skills = skills;
-        this.state.agentsLoading = false;
-      });
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsLoading = false;
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-    }
+  refreshAgents(): Promise<void> {
+    return this.agentSkills.refreshAgents();
   }
 
-  async updateRouterInstructions(instructions: string): Promise<boolean> {
-    const updated = await this.updateAgent(AGENT_ROUTER_ID, { instructions });
-    return Boolean(updated);
+  updateRouterInstructions(instructions: string): Promise<boolean> {
+    return this.agentSkills.updateRouterInstructions(instructions);
   }
 
-  async createAgent(input: AgentInput): Promise<AgentDefinition | undefined> {
-    if (!this.agentData) {
-      return undefined;
-    }
-    runInAction(() => {
-      this.state.agentsMutating = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      const created = await this.agentData.createAgent(input);
-      await this.refreshAgents();
-      return created;
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-      return undefined;
-    } finally {
-      runInAction(() => {
-        this.state.agentsMutating = false;
-      });
-    }
+  createAgent(input: AgentInput): Promise<AgentDefinition | undefined> {
+    return this.agentSkills.createAgent(input);
   }
 
-  async updateAgent(agentId: string, input: AgentInput): Promise<AgentDefinition | undefined> {
-    if (!this.agentData) {
-      return undefined;
-    }
-    runInAction(() => {
-      this.state.agentsMutating = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      const updated = await this.agentData.updateAgent(agentId, input);
-      await this.refreshAgents();
-      return updated;
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-      return undefined;
-    } finally {
-      runInAction(() => {
-        this.state.agentsMutating = false;
-      });
-    }
+  updateAgent(agentId: string, input: AgentInput): Promise<AgentDefinition | undefined> {
+    return this.agentSkills.updateAgent(agentId, input);
   }
 
-  async archiveAgent(agentId: string): Promise<boolean> {
-    if (!this.agentData) {
-      return false;
-    }
-    runInAction(() => {
-      this.state.agentsMutating = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      await this.agentData.archiveAgent(agentId);
-      await this.refreshAgents();
-      return true;
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-      return false;
-    } finally {
-      runInAction(() => {
-        this.state.agentsMutating = false;
-      });
-    }
+  archiveAgent(agentId: string): Promise<boolean> {
+    return this.agentSkills.archiveAgent(agentId);
   }
 
-  async restoreAgent(agentId: string): Promise<boolean> {
-    if (!this.agentData) {
-      return false;
-    }
-    runInAction(() => {
-      this.state.agentsMutating = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      await this.agentData.restoreAgent(agentId);
-      await this.refreshAgents();
-      return true;
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-      return false;
-    } finally {
-      runInAction(() => {
-        this.state.agentsMutating = false;
-      });
-    }
+  restoreAgent(agentId: string): Promise<boolean> {
+    return this.agentSkills.restoreAgent(agentId);
   }
 
-  async setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<boolean> {
-    if (!this.agentData) {
-      return false;
-    }
-    runInAction(() => {
-      this.state.agentsMutating = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      await this.agentData.setAgentSkills(agentId, skillIds);
-      await this.refreshAgents();
-      return true;
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-      return false;
-    } finally {
-      runInAction(() => {
-        this.state.agentsMutating = false;
-      });
-    }
+  setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<boolean> {
+    return this.agentSkills.setAgentSkills(agentId, skillIds);
   }
 
-  async setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<boolean> {
-    if (!this.agentData) {
-      return false;
-    }
-    runInAction(() => {
-      this.state.agentsMutating = true;
-      this.state.agentsError = undefined;
-    });
-    try {
-      await this.agentData.setAgentSkillEnabled(agentId, skillId, enabled);
-      await this.refreshAgents();
-      return true;
-    } catch (error) {
-      runInAction(() => {
-        this.state.agentsError = error instanceof Error ? error.message : String(error);
-      });
-      return false;
-    } finally {
-      runInAction(() => {
-        this.state.agentsMutating = false;
-      });
-    }
+  setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<boolean> {
+    return this.agentSkills.setAgentSkillEnabled(agentId, skillId, enabled);
   }
 
-  async refreshGithubAuth(): Promise<void> {
-    try {
-      const status = await this.githubAuthData.getStatus();
-      runInAction(() => {
-        this.state.githubAuth = status;
-      });
-    } catch {
-      // Optional diagnostic status; keep previous snapshot when unavailable.
-    }
+  refreshGithubAuth(): Promise<void> {
+    return this.providers.refreshGithubAuth();
   }
 
-  private readSafePreferences(): UserPreferences {
-    try {
-      return this.preferencesData.readPreferences();
-    } catch {
-      return DEFAULT_USER_PREFERENCES;
+  private ensureSectionLoaded(section: SettingsSectionId): void {
+    if (section === 'providers' && this.state.providers.length === 0) {
+      void this.providers.refreshProviders();
     }
-  }
-
-  private readSafeComposerPreferences(): ComposerPreferences {
-    try {
-      return this.conversationPresentation.readComposerPreferences();
-    } catch {
-      return DEFAULT_COMPOSER_PREFERENCES;
+    if (section === 'agents' && this.state.agents.length === 0) {
+      void this.agentSkills.refreshAgents();
     }
-  }
-
-  private applyRuntimeEffects(preferences: UserPreferences): void {
-    setTimestampFormat(preferences.timestampFormat);
-    applyUiPreferences(getDocumentRoot(), preferences);
-  }
-
-  private syncPullRequestLayout(
-    patch: Partial<UserPreferences>,
-    preferences: UserPreferences,
-  ): void {
-    if (
-      patch.diffLayout === undefined &&
-      patch.diffHideTestFiles === undefined &&
-      patch.wordWrap === undefined
-    ) {
-      return;
-    }
-    try {
-      const layout = this.pullRequestPresentation.readLayout();
-      this.pullRequestPresentation.saveLayout({
-        ...layout,
-        diffViewMode: preferences.diffLayout,
-        hideTestFiles: preferences.diffHideTestFiles,
-        diffWrapLines: preferences.wordWrap,
-      });
-    } catch {
-      // Ignore profile layout sync errors when storage is unavailable.
+    if (section === 'about' && !this.state.githubAuth) {
+      void this.providers.refreshGithubAuth();
     }
   }
 }

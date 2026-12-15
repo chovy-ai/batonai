@@ -1,7 +1,7 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IDaemonTransportService } from '@batonai/infra';
 import { ProviderService } from '@batonai/proto/daemon/v1/provider';
-import type { Provider } from '../../agent-conversation-data/contract/agent-conversation-data.interface';
+import type { Provider } from '../../agent-conversation-data';
 import { parse, providerSchema, required } from '../../common/daemon-response';
 import type {
   IProviderDataService,

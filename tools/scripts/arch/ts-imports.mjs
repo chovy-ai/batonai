@@ -4,7 +4,7 @@ import { isImplementationEntry, sourceLine } from './typescript-files.mjs';
 
 export function checkTypeScriptImports(file, source, reject) {
   for (const { name, line, isExport } of moduleReferences(source)) {
-    if (name.startsWith('@batonai/') && /\/(?:src|impl|internal)\//.test(name)) {
+    if (name.startsWith('@batonai/') && /\/(?:src|impl|internal|contract)\//.test(name)) {
       reject('TS-DIR-01', file, line, `Import the public package contract instead of ${name}.`);
       continue;
     }
@@ -13,15 +13,22 @@ export function checkTypeScriptImports(file, source, reject) {
     }
     const path = normalize(join(dirname(file), name));
     const implementation = /^(.*?)\/(?:internal|impl)(?:\/|$)/.exec(path);
-    if (!implementation) {
+    if (implementation) {
+      const root = implementation[1];
+      if (
+        !isImplementationEntry(file) &&
+        (!file.startsWith(`${root}/internal/`) || (isExport && file.endsWith('/index.ts')))
+      ) {
+        reject('TS-DIR-01', file, line, `Import the module contract instead of ${name}.`);
+      }
       continue;
     }
-    const root = implementation[1];
-    if (
-      !isImplementationEntry(file) &&
-      (!file.startsWith(`${root}/internal/`) || (isExport && file.endsWith('/index.ts')))
-    ) {
-      reject('TS-DIR-01', file, line, `Import the module contract instead of ${name}.`);
+    const contract = /^(.*?)\/contract(?:\/|$)/.exec(path);
+    if (contract) {
+      const root = contract[1];
+      if (!file.startsWith(`${root}/`)) {
+        reject('TS-DIR-01', file, line, `Import the module root index instead of ${name}.`);
+      }
     }
   }
 }

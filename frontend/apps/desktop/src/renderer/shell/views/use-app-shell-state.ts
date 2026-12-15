@@ -1,371 +1,38 @@
 import { useService } from '@batonai/bedrock/di/react';
-import type {
-  PullRequestChecksStatus,
-  PullRequestDraftFilter,
-  PullRequestInvolvementFilter,
-  PullRequestListPreferences,
-  PullRequestListStateFilter,
-  PullRequestRef,
-  PullRequestReviewStatus,
-  PullRequestSortMode,
-} from '@batonai/data-service';
+import { IConversationService } from '@batonai/feature-conversation';
 import type { ConversationPageProps } from '@batonai/feature-conversation/views';
-import { IConversationListService } from '@batonai/feature-conversation-list';
-import { IPullRequestService } from '@batonai/feature-pull-request';
 import { ISettingsService } from '@batonai/feature-settings';
-import { IAppStorageService, IHostFileService } from '@batonai/infra';
-import { ISessionBaseService } from '@batonai/session-base';
+import { IHostFileService } from '@batonai/infra';
 import { usePersistCallback } from '@batonai/ui';
-import {
-  type DetailsResourceItem,
-  type ParsedTodoItem,
-  parseTodoWriteInput,
-} from '@batonai/ui/components';
+import type { DetailsResourceItem } from '@batonai/ui/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useMatch, useNavigate, useNavigationType } from 'react-router';
-import { IDesktopBridgeService } from '../../desktop-bridge/contract/desktop-bridge.interface';
+import { IDesktopBridgeService } from '../../desktop-bridge';
 import { IShellService } from '../contract/shell.interface';
-
-const DETAILS_SECTIONS_STORAGE_KEY = 'batonai.details.sections.v1';
+import { handleRightPanelShortcut } from './shell-shortcuts';
 
 let lastMainAppHref = '/';
-let cachedPullRequestPrefs: PullRequestListPreferences | undefined;
 
 export function getLastMainAppHref(): string {
   return lastMainAppHref;
 }
 
-const VALID_PR_STATES = new Set<PullRequestListStateFilter>(['open', 'closed', 'merged', 'all']);
-const VALID_PR_INVOLVEMENTS = new Set<PullRequestInvolvementFilter>([
-  'all',
-  'reviewing',
-  'authored',
-]);
-const VALID_PR_SORTS = new Set<PullRequestSortMode>([
-  'ready',
-  'blocked',
-  'updated',
-  'newest',
-  'oldest',
-  'largest',
-  'smallest',
-]);
-const VALID_PR_DRAFTS = new Set<PullRequestDraftFilter>(['all', 'only', 'hide']);
-const VALID_PR_REVIEWS = new Set<PullRequestReviewStatus | 'all'>([
-  'all',
-  'none',
-  'pending',
-  'approved',
-  'changes_requested',
-]);
-const VALID_PR_CHECKS = new Set<PullRequestChecksStatus | 'all'>([
-  'all',
-  'none',
-  'pending',
-  'running',
-  'passed',
-  'failed',
-  'cancelled',
-]);
-
-export function parsePullRequestRefFromParams(
-  repoParam: string | null,
-  numberParam: string | null,
-): PullRequestRef | undefined {
-  if (!repoParam || !numberParam) {
-    return undefined;
-  }
-  const num = Number.parseInt(numberParam, 10);
-  if (!Number.isFinite(num) || num <= 0) {
-    return undefined;
-  }
-  const parts = repoParam.split('/').filter(Boolean);
-  if (parts.length === 2) {
-    return {
-      repo: { host: 'github.com', owner: parts[0] ?? '', repo: parts[1] ?? '' },
-      number: num,
-    };
-  }
-  if (parts.length === 3) {
-    return {
-      repo: { host: parts[0] ?? 'github.com', owner: parts[1] ?? '', repo: parts[2] ?? '' },
-      number: num,
-    };
-  }
-  return undefined;
-}
-
-export function parsePullRequestSearchPatch(
-  params: URLSearchParams,
-): Partial<PullRequestListPreferences> {
-  const patch: Record<string, unknown> = {};
-  const state = params.get('state') as PullRequestListStateFilter | null;
-  if (state && VALID_PR_STATES.has(state)) {
-    patch.state = state;
-  }
-  const involvement = params.get('involvement') as PullRequestInvolvementFilter | null;
-  if (involvement && VALID_PR_INVOLVEMENTS.has(involvement)) {
-    patch.involvement = involvement;
-  }
-  const sort = params.get('sort') as PullRequestSortMode | null;
-  if (sort && VALID_PR_SORTS.has(sort)) {
-    patch.sort = sort;
-  }
-  const project = params.get('project');
-  if (project !== null) {
-    patch.repositoryKey = project;
-  }
-  const author = params.get('author');
-  if (author !== null) {
-    patch.author = author;
-  }
-  const draft = params.get('draft') as PullRequestDraftFilter | null;
-  if (draft && VALID_PR_DRAFTS.has(draft)) {
-    patch.draft = draft;
-  }
-  const review = params.get('review') as PullRequestReviewStatus | 'all' | null;
-  if (review && VALID_PR_REVIEWS.has(review)) {
-    patch.reviewStatus = review;
-  }
-  const checks = params.get('checks') as PullRequestChecksStatus | 'all' | null;
-  if (checks && VALID_PR_CHECKS.has(checks)) {
-    patch.checksStatus = checks;
-  }
-  const q = params.get('q');
-  if (q !== null) {
-    patch.searchQuery = q;
-  }
-  const labels = params.getAll('labels').filter(Boolean);
-  if (labels.length > 0) {
-    patch.labels = labels;
-  }
-  return patch as Partial<PullRequestListPreferences>;
-}
-
-export function writePullRequestPrefsToParams(
-  params: URLSearchParams,
-  prefs: PullRequestListPreferences,
-): void {
-  const setOrDelete = (key: string, value: string, defaultValue: string) => {
-    if (value && value !== defaultValue) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-  };
-  setOrDelete('state', prefs.state, 'open');
-  setOrDelete('involvement', prefs.involvement, 'all');
-  setOrDelete('sort', prefs.sort, 'ready');
-  setOrDelete('project', prefs.repositoryKey, '');
-  setOrDelete('author', prefs.author, '');
-  setOrDelete('draft', prefs.draft, 'all');
-  setOrDelete('review', prefs.reviewStatus, 'all');
-  setOrDelete('checks', prefs.checksStatus, 'all');
-  setOrDelete('q', prefs.searchQuery.trim(), '');
-  params.delete('labels');
-  for (const label of prefs.labels) {
-    params.append('labels', label);
-  }
-}
-
-export function buildPullRequestsRouteUrl(
-  prefs: PullRequestListPreferences | undefined = cachedPullRequestPrefs,
-): string {
-  if (!prefs) {
-    return '/pulls';
-  }
-  const params = new URLSearchParams();
-  writePullRequestPrefsToParams(params, prefs);
-  const query = params.toString();
-  return query ? `/pulls?${query}` : '/pulls';
-}
 type DetailsVisibleSections = NonNullable<ConversationPageProps['detailsVisibleSections']>;
-type RelatedConversations = NonNullable<ConversationPageProps['relatedConversations']>;
 type SubtaskOpenItem = Parameters<NonNullable<ConversationPageProps['onOpenSubtask']>>[0];
-
-function consumeKeyEvent(event: KeyboardEvent): void {
-  event.preventDefault();
-  event.stopPropagation();
-}
-
-function handleAltPanelShortcut(event: KeyboardEvent, key: string, shell: IShellService): void {
-  if (key === 'b') {
-    consumeKeyEvent(event);
-    shell.toggleRightPanel();
-  } else if (key === 'e') {
-    consumeKeyEvent(event);
-    if (!shell.model.rightPanelOpen) {
-      shell.openRightPanel();
-    }
-    shell.toggleRightPanelMaximized();
-  }
-}
-
-function handleModPanelShortcut(
-  event: KeyboardEvent,
-  key: string,
-  shell: IShellService,
-  settings: ISettingsService,
-): void {
-  if (key === ',') {
-    consumeKeyEvent(event);
-    settings.toggle();
-    return;
-  }
-  if (key === 'i') {
-    consumeKeyEvent(event);
-    shell.toggleDetailsPanel();
-    return;
-  }
-  if (key === 'd') {
-    consumeKeyEvent(event);
-    if (shell.model.rightPanelOpen && shell.model.rightPanelActiveSurfaceId === 'diff') {
-      shell.closeSurface('diff');
-    } else {
-      shell.openSurface({ id: 'diff', kind: 'diff' });
-    }
-    return;
-  }
-  if (!shell.model.rightPanelOpen) {
-    return;
-  }
-  if (key === 't') {
-    consumeKeyEvent(event);
-    shell.requestAddSurfaceMenu();
-  } else if (key === 'w' && shell.model.rightPanelActiveSurfaceId) {
-    consumeKeyEvent(event);
-    shell.closeSurface(shell.model.rightPanelActiveSurfaceId);
-  }
-}
-
-function handleRightPanelShortcut(
-  event: KeyboardEvent,
-  isMac: boolean,
-  shell: IShellService,
-  settings: ISettingsService,
-): void {
-  const mod = isMac ? event.metaKey : event.ctrlKey;
-  if (event.isComposing || !mod) {
-    return;
-  }
-  const key = event.key.toLowerCase();
-  if (event.altKey && !event.shiftKey) {
-    handleAltPanelShortcut(event, key, shell);
-  } else if (!event.altKey && event.shiftKey && key === 't') {
-    consumeKeyEvent(event);
-    shell.reopenLastClosedSurface();
-  } else if (!event.altKey && !event.shiftKey) {
-    handleModPanelShortcut(event, key, shell, settings);
-  }
-}
-
-function readStoredDetailsSections(storage: IAppStorageService): DetailsVisibleSections {
-  try {
-    const raw = storage.read(DETAILS_SECTIONS_STORAGE_KEY);
-    if (!raw) {
-      return {};
-    }
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as DetailsVisibleSections) : {};
-  } catch {
-    return {};
-  }
-}
-
-function extractLatestTodos(
-  sessionBase: ISessionBaseService,
-  conversationId?: string,
-): readonly ParsedTodoItem[] {
-  if (!conversationId) {
-    return [];
-  }
-  const entries = sessionBase.session(`conversation:${conversationId}`)?.timelineEntries;
-  if (!entries || entries.length === 0) {
-    return [];
-  }
-  for (let i = entries.length - 1; i >= 0; i--) {
-    const entry = entries[i];
-    if (entry?.kind !== 'work_group') {
-      continue;
-    }
-    for (let j = entry.items.length - 1; j >= 0; j--) {
-      const item = entry.items[j];
-      if (item?.kind === 'tool_call' && item.tool === 'TodoWrite') {
-        const parsed = parseTodoWriteInput(item.input);
-        if (parsed && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    }
-  }
-  return [];
-}
-
-function deriveLineage(
-  conversationList: IConversationListService,
-  conversationId?: string,
-  untitledFallback = 'New conversation',
-): {
-  parentConversation?: ConversationPageProps['parentConversation'];
-  relatedConversations: RelatedConversations;
-} {
-  if (!conversationId) {
-    return { relatedConversations: [] };
-  }
-  const conversations = conversationList.model.conversations;
-  const current = conversations.find((item) => item.conversationId === conversationId);
-  const parentId =
-    current?.fork?.sourceConversationId ??
-    current?.side?.sourceConversationId ??
-    current?.parentSessionId;
-  const parent = parentId
-    ? conversations.find((item) => item.conversationId === parentId)
-    : undefined;
-  const parentConversation = parent
-    ? { id: parent.conversationId, title: parent.title.trim() || untitledFallback }
-    : undefined;
-  const related: { id: string; title: string; relation: 'parent' | 'fork' | 'side' }[] = [];
-  if (parentConversation) {
-    related.push({ ...parentConversation, relation: 'parent' });
-  }
-  for (const item of conversations) {
-    if (item.conversationId === conversationId) {
-      continue;
-    }
-    if (item.fork?.sourceConversationId === conversationId) {
-      related.push({
-        id: item.conversationId,
-        title: item.title.trim() || untitledFallback,
-        relation: 'fork',
-      });
-    } else if (item.side?.sourceConversationId === conversationId) {
-      related.push({
-        id: item.conversationId,
-        title: item.title.trim() || untitledFallback,
-        relation: 'side',
-      });
-    }
-  }
-  return { parentConversation, relatedConversations: related };
-}
 
 export function useAppShellState(untitledLabel = 'New conversation') {
   const shell = useService(IShellService);
-  const conversationList = useService(IConversationListService);
-  const pullRequest = useService(IPullRequestService);
+  const conversation = useService(IConversationService);
+  const conversationList = conversation.list;
   const settings = useService(ISettingsService);
   const desktopBridge = useService(IDesktopBridgeService);
   const hostFile = useService(IHostFileService);
-  const storage = useService(IAppStorageService);
-  const sessionBase = useService(ISessionBaseService);
   const navigate = useNavigate();
   const location = useLocation();
   const navigationType = useNavigationType();
   const activeConversationId = useMatch('/c/:conversationId')?.params.conversationId;
   const activeDraftId = useMatch('/draft/:draftId')?.params.draftId;
   const isMemoryRoute = Boolean(useMatch('/memory'));
-
-  cachedPullRequestPrefs = pullRequest.model.list.preferences;
 
   useEffect(() => {
     if (location.pathname !== '/pulls') {
@@ -420,8 +87,10 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     ? conversationList.model.drafts.find((item) => item.draftId === activeDraftId)
     : undefined;
   const hasUndoNotice = Boolean(conversationList.model.undoNotice);
-  const lineage = deriveLineage(conversationList, activeConversationId, untitledLabel);
-  const todos = extractLatestTodos(sessionBase, activeConversationId);
+  const lineage = conversation.deriveLineage(activeConversationId, untitledLabel);
+  const todos = activeConversationId
+    ? (conversation.sessions.session(`conversation:${activeConversationId}`)?.latestTodos ?? [])
+    : [];
 
   const historyRef = useRef({ index: 0, keys: [location.key] });
   const [historyNav, setHistoryNav] = useState({ canBack: false, canForward: false });
@@ -430,9 +99,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   const [resourceLightbox, setResourceLightbox] = useState<{ src: string; alt: string } | null>(
     null,
   );
-  const [detailsVisibleSections, setDetailsVisibleSections] = useState<DetailsVisibleSections>(() =>
-    readStoredDetailsSections(storage),
-  );
+  const detailsVisibleSections = shell.model.detailsVisibleSections as DetailsVisibleSections;
   const [isCompact, setIsCompact] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(max-width: 980px)').matches
@@ -542,15 +209,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   });
   const toggleDetailsSection = usePersistCallback(
     (section: keyof DetailsVisibleSections, visible: boolean) => {
-      setDetailsVisibleSections((prev) => {
-        const next = { ...prev, [section]: visible };
-        try {
-          storage.write(DETAILS_SECTIONS_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage persistence errors.
-        }
-        return next;
-      });
+      shell.setDetailsSectionVisible(section, visible);
     },
   );
   const openInEditor = usePersistCallback((cwd: string) => {
@@ -573,7 +232,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
       if (!fileId) {
         return;
       }
-      const url = sessionBase.fileUrl(fileId);
+      const url = conversation.sessions.fileUrl(fileId);
       if (/\.(?:png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i.test(item.label)) {
         setResourceLightbox({ src: url, alt: item.label });
       } else if (typeof window !== 'undefined') {

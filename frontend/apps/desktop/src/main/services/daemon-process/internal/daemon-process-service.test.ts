@@ -2,8 +2,8 @@ import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ICertificateService } from '../../certificate/contract/certificate.interface';
-import { IDesktopEnvironmentService } from '../../desktop-environment/contract/desktop-environment.interface';
+import { ICertificateService } from '../../certificate';
+import { IDesktopEnvironmentService } from '../../desktop-environment';
 
 const mocks = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock('node:child_process', () => ({ spawn: mocks.spawn }));

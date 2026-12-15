@@ -1,6 +1,6 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import type { JobContribution } from '@batonai/infra';
-import { IPullRequestService } from './pull-request/contract/pull-request.interface';
+import { IPullRequestService } from './pull-request';
 import { PullRequestService } from './pull-request/internal/pull-request-service';
 
 type RequiredServices =

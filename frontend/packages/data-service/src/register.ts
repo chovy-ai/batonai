@@ -1,33 +1,35 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
-import { IAgentConversationDataService } from './agent-conversation-data/contract/agent-conversation-data.interface';
+import { IAgentConversationDataService } from './agent-conversation-data';
 import { AgentConversationDataService } from './agent-conversation-data/internal/agent-conversation-data-service';
-import { IAgentDataService } from './agent-data/contract/agent-data.interface';
+import { IAgentDataService } from './agent-data';
 import { AgentDataService } from './agent-data/internal/agent-data-service';
-import { IConversationDraftDataService } from './conversation-draft-data/contract/conversation-draft-data.interface';
+import { IConversationDraftDataService } from './conversation-draft-data';
 import { ConversationDraftDataService } from './conversation-draft-data/internal/conversation-draft-data-service';
-import { IConversationPresentationDataService } from './conversation-presentation-data/contract/conversation-presentation-data.interface';
+import { IConversationPresentationDataService } from './conversation-presentation-data';
 import { ConversationPresentationDataService } from './conversation-presentation-data/internal/conversation-presentation-data-service';
-import { IDelegationDataService } from './delegation-data/contract/delegation-data.interface';
+import { IDelegationDataService } from './delegation-data';
 import { DelegationDataService } from './delegation-data/internal/delegation-data-service';
-import { IFileDataService } from './file-data/contract/file-data.interface';
+import { IFileDataService } from './file-data';
 import { FileDataService } from './file-data/internal/file-data-service';
-import { IGithubAuthDataService } from './github-auth-data/contract/github-auth-data.interface';
+import { IGithubAuthDataService } from './github-auth-data';
 import { GithubAuthDataService } from './github-auth-data/internal/github-auth-data-service';
-import { IGithubPullRequestDataService } from './github-pull-request-data/contract/github-pull-request-data.interface';
+import { IGithubPullRequestDataService } from './github-pull-request-data';
 import { GithubPullRequestDataService } from './github-pull-request-data/internal/github-pull-request-data-service';
-import { IGithubRepoDataService } from './github-repo-data/contract/github-repo-data.interface';
+import { IGithubRepoDataService } from './github-repo-data';
 import { GithubRepoDataService } from './github-repo-data/internal/github-repo-data-service';
-import { IMemoryDataService } from './memory-data/contract/memory-data.interface';
+import { IMemoryDataService } from './memory-data';
 import { MemoryDataService } from './memory-data/internal/memory-data-service';
-import { IPreferencesDataService } from './preferences-data/contract/preferences-data.interface';
+import { IPreferencesDataService } from './preferences-data';
 import { PreferencesDataService } from './preferences-data/internal/preferences-data-service';
-import { IProviderDataService } from './provider-data/contract/provider-data.interface';
+import { IProviderDataService } from './provider-data';
 import { ProviderDataService } from './provider-data/internal/provider-data-service';
-import { IPullRequestPresentationDataService } from './pull-request-presentation-data/contract/pull-request-presentation-data.interface';
+import { IPullRequestPresentationDataService } from './pull-request-presentation-data';
 import { PullRequestPresentationDataService } from './pull-request-presentation-data/internal/pull-request-presentation-data-service';
-import { IResourceDataService } from './resource-data/contract/resource-data.interface';
+import { IResourceDataService } from './resource-data';
 import { ResourceDataService } from './resource-data/internal/resource-data-service';
-import { ISkillDataService } from './skill-data/contract/skill-data.interface';
+import { IShellLayoutDataService } from './shell-layout-data';
+import { ShellLayoutDataService } from './shell-layout-data/internal/shell-layout-data-service';
+import { ISkillDataService } from './skill-data';
 import { SkillDataService } from './skill-data/internal/skill-data-service';
 
 type RequiredServices =
@@ -45,6 +47,7 @@ export const configureDataServices: DataRegistration = defineModule(
   (registry: ServiceRegistry<RequiredServices>) =>
     registry
       // new:service:register
+      .register(IShellLayoutDataService, ShellLayoutDataService)
       .register(IResourceDataService, ResourceDataService)
       .register(IPreferencesDataService, PreferencesDataService)
       .register(IDelegationDataService, DelegationDataService)
@@ -64,6 +67,7 @@ export const configureDataServices: DataRegistration = defineModule(
 
 export const dataServiceIds = [
   // new:service:ids
+  IShellLayoutDataService,
   IResourceDataService,
   IPreferencesDataService,
   IDelegationDataService,
