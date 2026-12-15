@@ -1,3 +1,4 @@
+import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IShellLayoutDataService, type ShellLayoutRecord } from '@batonai/data-service';
 import { IDaemonStreamService } from '@batonai/infra';
@@ -8,7 +9,7 @@ import type {
   RightPanelSurface,
   RightPanelTab,
 } from '../contract/shell.interface';
-import { RightPanelStore, type ScopedRightPanelState } from './right-panel-store';
+import { RightPanelManager } from './right-panel-manager';
 import { MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH, ShellModel } from './shell-model';
 
 const VALID_TABS = new Set<RightPanelTab>(['subtasks', 'diff', 'files', 'preview', 'terminal']);
@@ -30,41 +31,25 @@ function tabToSurface(tab: RightPanelTab): RightPanelSurface {
   }
 }
 
-function activeSurfaceToTab(
-  surfaces: readonly RightPanelSurface[],
-  activeId: string | null,
-): RightPanelTab {
-  const active = surfaces.find((item) => item.id === activeId);
-  if (!active) {
-    return 'subtasks';
-  }
-  switch (active.kind) {
-    case 'diff':
-      return 'diff';
-    case 'files':
-    case 'file':
-      return 'files';
-    case 'preview':
-      return 'preview';
-    default:
-      return 'subtasks';
-  }
-}
-
 export class ShellService extends Disposable implements IShellService {
-  static readonly deps = [IShellLayoutDataService, IDaemonStreamService] as const;
+  static readonly deps = [
+    IInstantiationService,
+    IShellLayoutDataService,
+    IDaemonStreamService,
+  ] as const;
   declare readonly _serviceBrand: undefined;
   private readonly state = new ShellModel();
-  private readonly rightPanelStore: RightPanelStore;
+  private readonly rightPanel: RightPanelManager;
   readonly model: IShellModel = this.state;
   private started = false;
 
   constructor(
+    instantiation: IInstantiationService,
     private readonly layoutData: IShellLayoutDataService,
     private readonly stream: IDaemonStreamService,
   ) {
     super();
-    this.rightPanelStore = new RightPanelStore(layoutData);
+    this.rightPanel = this._register(instantiation.createInstance(RightPanelManager, this.state));
   }
 
   start(): void {
@@ -72,9 +57,8 @@ export class ShellService extends Disposable implements IShellService {
       return;
     }
     this.started = true;
-    this.rightPanelStore.restore();
+    this.rightPanel.restore();
     this.restoreLayout();
-    this.syncRightPanelState(this.rightPanelStore.current);
     this._register(
       this.stream.onDidChangeStatus((status) => {
         runInAction(() => {
@@ -106,26 +90,20 @@ export class ShellService extends Disposable implements IShellService {
   }
 
   setActiveScope(scopeKey: string): void {
-    if (this.state.activeScopeKey === scopeKey) {
-      return;
-    }
-    const next = this.rightPanelStore.setScope(scopeKey);
-    runInAction(() => {
-      this.state.activeScopeKey = this.rightPanelStore.activeScopeKey;
-    });
-    this.syncRightPanelState(next);
+    this.rightPanel.setScope(scopeKey);
   }
 
   openRightPanel(tab?: RightPanelTab): void {
-    const next = tab
-      ? this.rightPanelStore.openSurface(tabToSurface(tab))
-      : this.rightPanelStore.setOpen(true);
-    this.syncRightPanelState(next);
+    if (tab) {
+      this.rightPanel.openSurface(tabToSurface(tab));
+    } else {
+      this.rightPanel.setOpen(true);
+    }
     this.persistLayout();
   }
 
   closeRightPanel(): void {
-    this.syncRightPanelState(this.rightPanelStore.setOpen(false));
+    this.rightPanel.setOpen(false);
     this.persistLayout();
   }
 
@@ -138,16 +116,16 @@ export class ShellService extends Disposable implements IShellService {
   }
 
   setRightPanelWidth(width: number): void {
-    this.syncRightPanelState(this.rightPanelStore.setWidth(width));
+    this.rightPanel.setWidth(width);
     this.persistLayout();
   }
 
   toggleRightPanelMaximized(): void {
-    this.syncRightPanelState(this.rightPanelStore.toggleMaximized());
+    this.rightPanel.toggleMaximized();
   }
 
   openSurface(surface: RightPanelSurface): void {
-    this.syncRightPanelState(this.rightPanelStore.openSurface(surface));
+    this.rightPanel.openSurface(surface);
     this.persistLayout();
   }
 
@@ -155,36 +133,36 @@ export class ShellService extends Disposable implements IShellService {
     surfaceId: string,
     updater: (surface: RightPanelSurface) => RightPanelSurface,
   ): void {
-    this.syncRightPanelState(this.rightPanelStore.updateSurface(surfaceId, updater));
+    this.rightPanel.updateSurface(surfaceId, updater);
   }
 
   activateSurface(surfaceId: string): void {
-    this.syncRightPanelState(this.rightPanelStore.activateSurface(surfaceId));
+    this.rightPanel.activateSurface(surfaceId);
     this.persistLayout();
   }
 
   closeSurface(surfaceId: string): void {
-    this.syncRightPanelState(this.rightPanelStore.closeSurface(surfaceId));
+    this.rightPanel.closeSurface(surfaceId);
     this.persistLayout();
   }
 
   closeSurfaces(surfaceIds: readonly string[]): void {
-    this.syncRightPanelState(this.rightPanelStore.closeSurfaces(surfaceIds));
+    this.rightPanel.closeSurfaces(surfaceIds);
     this.persistLayout();
   }
 
   closeOtherSurfaces(surfaceId: string): void {
-    this.syncRightPanelState(this.rightPanelStore.closeOtherSurfaces(surfaceId));
+    this.rightPanel.closeOtherSurfaces(surfaceId);
     this.persistLayout();
   }
 
   closeSurfacesToRight(surfaceId: string): void {
-    this.syncRightPanelState(this.rightPanelStore.closeSurfacesToRight(surfaceId));
+    this.rightPanel.closeSurfacesToRight(surfaceId);
     this.persistLayout();
   }
 
   closeAllSurfaces(): void {
-    this.syncRightPanelState(this.rightPanelStore.closeAllSurfaces());
+    this.rightPanel.closeAllSurfaces();
     this.persistLayout();
   }
 
@@ -193,18 +171,18 @@ export class ShellService extends Disposable implements IShellService {
     targetId: string,
     edge: 'left' | 'right' = 'left',
   ): void {
-    this.syncRightPanelState(this.rightPanelStore.moveSurfaces(sourceIds, targetId, edge));
+    this.rightPanel.moveSurfaces(sourceIds, targetId, edge);
   }
 
   reopenLastClosedSurface(): void {
-    this.syncRightPanelState(this.rightPanelStore.reopenLastClosed());
+    this.rightPanel.reopenLastClosed();
     this.persistLayout();
   }
 
   requestAddSurfaceMenu(): void {
     runInAction(() => {
       if (!this.state.rightPanelOpen) {
-        this.syncRightPanelState(this.rightPanelStore.setOpen(true));
+        this.rightPanel.setOpen(true);
       }
       this.state.addSurfaceMenuRequestId += 1;
     });
@@ -253,17 +231,6 @@ export class ShellService extends Disposable implements IShellService {
     });
   }
 
-  private syncRightPanelState(next: ScopedRightPanelState): void {
-    runInAction(() => {
-      this.state.rightPanelOpen = next.isOpen;
-      this.state.rightPanelSurfaces = [...next.surfaces];
-      this.state.rightPanelActiveSurfaceId = next.activeSurfaceId;
-      this.state.rightPanelWidth = next.width;
-      this.state.rightPanelMaximized = next.maximized;
-      this.state.rightPanelTab = activeSurfaceToTab(next.surfaces, next.activeSurfaceId);
-    });
-  }
-
   private restoreLayout(): void {
     try {
       const sections = this.layoutData.readDetailsSections();
@@ -281,14 +248,14 @@ export class ShellService extends Disposable implements IShellService {
           );
         }
       });
-      if (parsed && this.rightPanelStore.current.surfaces.length === 0) {
+      if (parsed && this.state.rightPanelSurfaces.length === 0) {
         if (parsed.rightPanelTab && VALID_TABS.has(parsed.rightPanelTab) && parsed.rightPanelOpen) {
-          this.rightPanelStore.openSurface(tabToSurface(parsed.rightPanelTab));
+          this.rightPanel.openSurface(tabToSurface(parsed.rightPanelTab));
         } else if (typeof parsed.rightPanelOpen === 'boolean') {
-          this.rightPanelStore.setOpen(parsed.rightPanelOpen);
+          this.rightPanel.setOpen(parsed.rightPanelOpen);
         }
         if (typeof parsed.rightPanelWidth === 'number') {
-          this.rightPanelStore.setWidth(parsed.rightPanelWidth);
+          this.rightPanel.setWidth(parsed.rightPanelWidth);
         }
       }
     } catch {

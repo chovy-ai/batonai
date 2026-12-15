@@ -17,7 +17,7 @@ import {
   applySnapshotToModel,
   prependTurnsToModel,
   setModelQueueState,
-} from './session-event-reducer';
+} from './apply-session-event';
 import { SessionModel } from './session-model';
 
 interface SessionRecord {
@@ -144,23 +144,8 @@ export class SessionService extends Disposable implements ISessionService {
 
   findItemEventSeq(key: string, itemId: string): number | undefined {
     const record = this.sessions.get(key);
-    if (!record) {
-      return undefined;
-    }
-    let seq: number | undefined;
-    for (const turn of record.model.turns) {
-      for (const event of turn.events) {
-        const id =
-          event.itemId ||
-          (event.type === 'item.started' || event.type === 'item.completed'
-            ? event.payload.itemId
-            : '');
-        if (id === itemId) {
-          seq = event.seq;
-        }
-      }
-    }
-    return seq;
+    const seq = record?.model.itemsById.get(itemId)?.lastSeq;
+    return seq && seq > 0 ? seq : undefined;
   }
 
   cacheChangeDiff(key: string, itemId: string, changeIndex: number, diff: string): void {

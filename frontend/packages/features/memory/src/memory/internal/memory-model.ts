@@ -4,7 +4,7 @@ import type {
   MemoryHit,
   MemoryTrashEntry,
 } from '@batonai/data-service';
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, observable } from 'mobx';
 import type { IMemoryModel, MemoryTreeNode, MemoryViewMode } from '../contract/memory.interface';
 import { buildMemoryFileTree } from './memory-tree';
 
@@ -29,7 +29,13 @@ export class MemoryModel implements IMemoryModel {
   error?: string = undefined;
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      agents: observable.ref,
+      entries: observable.ref,
+      trashEntries: observable.ref,
+      searchHits: observable.ref,
+      selectedEntry: observable.ref,
+    });
   }
 
   get selectedAgent(): AgentDefinition | undefined {

@@ -17,7 +17,6 @@ import { type DelegationTask, IConversationService, type TimelineEntry } from '.
 import { sessionBaseMessages } from './session-base-i18n';
 import {
   buildEntryLabels,
-  buildItemTimestamps,
   buildQuoteCitation,
   filterWorkGroupItems,
   findWorkGroupStartedAt,
@@ -68,8 +67,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
     composers.addCitation(sessionKey, buildQuoteCitation(entry.item.itemId, text));
   });
   const handleFork = usePersistCallback(() => onForkTurn?.(entry.turnId));
-  const turnContent = model?.turns.find((item) => item.turn.turnId === entry.turnId);
-  const timestamps = buildItemTimestamps(turnContent?.events);
+  const turnModel = model?.turnsById.get(entry.turnId);
 
   switch (entry.kind) {
     case 'user_message': {
@@ -99,7 +97,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
     case 'assistant_text': {
       const meta = resolveAssistantMeta(
         entry.item.status,
-        turnContent?.turn,
+        turnModel?.turn,
         t as unknown as (key: never) => string,
       );
       return (
@@ -131,10 +129,8 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
       return (
         <WorkActivityGroup
           status={entry.status}
-          startedAt={findWorkGroupStartedAt(timestamps, visibleItems)}
-          items={visibleItems.map((item) =>
-            mapWorkItem(item, fileUrl, timestamps, model?.loadedChangeDiffs),
-          )}
+          startedAt={findWorkGroupStartedAt(visibleItems)}
+          items={visibleItems.map((item) => mapWorkItem(item, fileUrl, model?.loadedChangeDiffs))}
           highlighted={highlighted}
           loadFullDiffLabel={t('loadFullDiff')}
           openDiffLabel={t('openDiff')}
@@ -148,7 +144,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
     case 'delegation':
       return (
         <SubagentRow
-          {...mapSubagentItem(entry.item, timestamps, subtasks)}
+          {...mapSubagentItem(entry.item, subtasks)}
           inspectLabel={t('inspectSubagent')}
           highlighted={highlighted}
           onNavigate={props.onInspectSubagent}
@@ -158,7 +154,7 @@ export const SessionEntryView = observer(function SessionEntryView(props: Sessio
     case 'delegation_group':
       return (
         <SubagentGroup
-          items={entry.items.map((item) => mapSubagentItem(item, timestamps, subtasks))}
+          items={entry.items.map((item) => mapSubagentItem(item, subtasks))}
           inspectLabel={t('inspectSubagent')}
           highlighted={highlighted}
           onNavigate={props.onInspectSubagent}

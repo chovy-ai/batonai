@@ -10,7 +10,7 @@ import type {
   ProviderRuntime,
   Settings,
 } from '@batonai/data-service';
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, observable } from 'mobx';
 import type { ConversationViewMode, IConversationModel } from '../contract/conversation.interface';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,7 +40,17 @@ export class ConversationModel implements IConversationModel {
   error?: string = undefined;
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      summary: observable.ref,
+      settings: observable.ref,
+      providers: observable.ref,
+      models: observable.ref,
+      usage: observable.ref,
+      resources: observable.ref,
+      composerPreferences: observable.ref,
+      favoriteModels: observable.ref,
+      subtasks: observable.shallow,
+    });
   }
 
   get sessionKey(): string | undefined {

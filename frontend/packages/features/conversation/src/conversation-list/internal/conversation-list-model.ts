@@ -1,5 +1,5 @@
 import type { ConversationSummary, FolderProject } from '@batonai/data-service';
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, observable } from 'mobx';
 import type {
   ConversationDraftItem,
   ConversationProjectGroup,
@@ -46,7 +46,18 @@ export class ConversationListModel implements IConversationListModel {
   conversationSortOrder: SidebarConversationSortOrder = 'updated_at';
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      projects: observable.ref,
+      conversations: observable.ref,
+      drafts: observable.ref,
+      selectedProjectIds: observable.ref,
+      pinnedProjectIds: observable.ref,
+      hiddenProjectIds: observable.ref,
+      expandedSections: observable.shallow,
+      projectLimits: observable.shallow,
+      serverSearchResults: observable.ref,
+      undoNotice: observable.ref,
+    });
   }
 
   get visibleProjects(): readonly FolderProject[] {

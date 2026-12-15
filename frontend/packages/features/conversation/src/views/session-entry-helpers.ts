@@ -11,8 +11,6 @@ import type {
   TimelineEntry,
 } from '../conversation';
 
-type SessionTurnContent = ISessionModel['turns'][number];
-type SessionEvent = SessionTurnContent['events'][number];
 type SessionInteraction = ISessionModel['pendingInteractions'][number];
 export type SessionApprovalRequest = {
   readonly tool: string;
@@ -44,56 +42,12 @@ const WORK_KINDS = new Set([
   'background_task',
 ]);
 
-export interface ItemTimestampRange {
-  readonly firstAt: string;
-  readonly createdAt: string;
-  readonly seq?: number;
-}
-
-export function buildItemTimestamps(
-  events?: readonly SessionEvent[],
-): ReadonlyMap<string, ItemTimestampRange> {
-  const map = new Map<string, ItemTimestampRange>();
-  if (!events) {
-    return map;
-  }
-  for (const event of events) {
-    const itemId =
-      event.itemId ||
-      (event.type === 'item.started' || event.type === 'item.completed'
-        ? event.payload.itemId
-        : '');
-    if (!itemId) {
-      continue;
-    }
-    const existing = map.get(itemId);
-    const firstAt = existing?.firstAt ?? event.firstAt ?? event.createdAt;
-    map.set(itemId, { firstAt, createdAt: event.createdAt, seq: event.seq });
-  }
-  return map;
-}
-
-export function findItemEventSeq(
-  turns: readonly SessionTurnContent[],
-  itemId: string,
-): number | undefined {
-  for (const turn of turns) {
-    const range = buildItemTimestamps(turn.events).get(itemId);
-    if (range?.seq !== undefined) {
-      return range.seq;
-    }
-  }
-  return undefined;
-}
-
 export function findWorkGroupStartedAt(
-  timestamps: ReadonlyMap<string, ItemTimestampRange>,
-  items: readonly { readonly itemId: string }[],
+  items: readonly { readonly firstAt?: string }[],
 ): string | undefined {
   for (const item of items) {
-    const range = timestamps.get(item.itemId);
-    if (range?.firstAt) {
-      return range.firstAt;
+    if (item.firstAt) {
+      return item.firstAt;
     }
   }
   return undefined;
@@ -102,7 +56,6 @@ export function findWorkGroupStartedAt(
 export function mapWorkItem(
   item: Extract<TimelineEntry, { kind: 'work_group' }>['items'][number],
   fileUrl: (fileId: string) => string,
-  timestamps?: ReadonlyMap<string, ItemTimestampRange>,
   loadedDiffs?: Readonly<Record<string, string>>,
 ): WorkItemView {
   const title =
@@ -111,7 +64,6 @@ export function mapWorkItem(
     item.changes?.[0]?.path ??
     (item.kind === 'reasoning' ? 'Reasoning' : item.kind);
   const kind = (WORK_KINDS.has(item.kind) ? item.kind : 'tool_call') as WorkItemView['kind'];
-  const range = timestamps?.get(item.itemId);
   const changes = item.changes?.map((change, index) => {
     const loaded = loadedDiffs?.[`${item.itemId}:${index}`];
     return {
@@ -147,8 +99,8 @@ export function mapWorkItem(
     error: item.error ? { code: item.error.code, msg: item.error.msg } : undefined,
     durationMs: item.durationMs,
     elapsedMs: item.elapsedMs,
-    startedAt: range?.firstAt,
-    createdAt: range?.createdAt,
+    startedAt: item.firstAt || undefined,
+    createdAt: item.updatedAt || undefined,
     changesIncomplete: allDiffsLoaded ? false : item.changesIncomplete,
     changes,
     imageUrl: item.fileId ? fileUrl(item.fileId) : undefined,
@@ -167,10 +119,8 @@ function toSubagentRowStatus(
 
 export function mapSubagentItem(
   item: Extract<TimelineEntry, { kind: 'delegation' }>['item'],
-  timestamps: ReadonlyMap<string, ItemTimestampRange>,
   subtasks?: readonly DelegationTask[],
 ): SubagentGroupItem {
-  const range = timestamps.get(item.itemId);
   const task = subtasks?.find(
     (candidate) =>
       (item.sessionId &&
@@ -184,7 +134,7 @@ export function mapSubagentItem(
     status: toSubagentRowStatus(task?.status, item.status),
     lastMessagePreview: task?.lastMessagePreview || undefined,
     rounds: task?.rounds,
-    startedAt: range?.firstAt,
+    startedAt: item.firstAt || undefined,
     durationMs: item.durationMs ?? item.elapsedMs,
   };
 }
@@ -226,18 +176,6 @@ function resolveAssistantStatus(itemStatus: string, turnStatus?: string): Assist
   return 'completed';
 }
 
-function turnContainsItemId(turn: SessionTurnContent | undefined, itemId: string): boolean {
-  if (!turn) {
-    return false;
-  }
-  return turn.events.some(
-    (event) =>
-      event.itemId === itemId ||
-      ((event.type === 'item.started' || event.type === 'item.completed') &&
-        event.payload.itemId === itemId),
-  );
-}
-
 export function findDockedInteraction(
   model: ISessionModel | undefined,
 ): SessionInteraction | undefined {
@@ -252,8 +190,8 @@ export function findDockedInteraction(
       if (!interaction.itemId) {
         return interaction;
       }
-      const turn = model.turns.find((item) => item.turn.turnId === interaction.turnId);
-      if (!turnContainsItemId(turn, interaction.itemId)) {
+      const turn = model.turnsById.get(interaction.turnId);
+      if (!turn?.items.some((item) => item.itemId === interaction.itemId)) {
         return interaction;
       }
     }
@@ -378,7 +316,7 @@ export function buildQuoteCitation(itemId: string, text: string) {
 
 export function resolveAssistantMeta(
   itemStatus: string,
-  turn: SessionTurnContent['turn'] | undefined,
+  turn: ISessionModel['turns'][number]['turn'] | undefined,
   t: (key: never) => string,
 ) {
   const status = resolveAssistantStatus(itemStatus, turn?.status);

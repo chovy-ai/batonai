@@ -1,6 +1,6 @@
 import type { Attachment, ConversationReference } from '@batonai/data-service';
 import type { AssistantCitation } from '@batonai/ui/components';
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, observable } from 'mobx';
 import type {
   ComposerDraftState,
   IComposerModel,
@@ -24,7 +24,15 @@ export class ComposerModel implements IComposerModel {
 
   constructor(key: string) {
     this.key = key;
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      citations: observable.shallow,
+      attachments: observable.shallow,
+      pendingUploads: observable.shallow,
+      references: observable.shallow,
+      pastedResourceIds: observable.shallow,
+      pastedTextByResourceId: observable.ref,
+      savedBeforeEdit: observable.ref,
+    });
   }
 
   get canSend(): boolean {

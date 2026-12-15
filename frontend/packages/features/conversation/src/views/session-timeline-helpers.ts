@@ -265,10 +265,10 @@ export function useSessionTimelineScrollBridge(input: {
 
   const activeTurnStartedAt = useMemo(
     () =>
-      model?.isRunning
-        ? model.turns.find((item) => item.turn.turnId === model.activeTurnId)?.turn.startedAt
+      model?.isRunning && model.activeTurnId
+        ? model.turnsById.get(model.activeTurnId)?.turn.startedAt
         : undefined,
-    [model?.activeTurnId, model?.isRunning, model?.turns],
+    [model?.activeTurnId, model?.isRunning, model?.turnsById],
   );
 
   return {

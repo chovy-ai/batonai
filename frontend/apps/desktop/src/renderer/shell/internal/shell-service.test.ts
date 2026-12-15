@@ -1,11 +1,12 @@
+import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { Emitter } from '@batonai/bedrock/event';
-import type {
+import {
   IShellLayoutDataService,
-  ShellDetailsSectionsRecord,
-  ShellLayoutRecord,
-  ShellRightPanelStoreRecord,
+  type ShellDetailsSectionsRecord,
+  type ShellLayoutRecord,
+  type ShellRightPanelStoreRecord,
 } from '@batonai/data-service';
-import type { DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
+import { type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
 import { expect, it } from 'vitest';
 import { ShellService } from './shell-service';
 
@@ -55,10 +56,21 @@ function createFakeStream() {
   };
 }
 
+function createShellService(
+  layoutData: IShellLayoutDataService,
+  stream: IDaemonStreamService,
+): ShellService {
+  const registry = new ServiceRegistry()
+    .registerInstance(IShellLayoutDataService, layoutData)
+    .registerInstance(IDaemonStreamService, stream);
+  const instantiation = new InstantiationService(registry);
+  return instantiation.createInstance(ShellService);
+}
+
 it('clamps widths, persists layout, and tracks daemon stream status', () => {
   const layoutData = createMemoryLayoutData();
   const fake = createFakeStream();
-  const service = new ShellService(layoutData, fake.stream);
+  const service = createShellService(layoutData, fake.stream);
   try {
     service.start();
     expect(service.model.sidebarWidth).toBe(256);
@@ -85,7 +97,7 @@ it('clamps widths, persists layout, and tracks daemon stream status', () => {
     service.dispose();
   }
 
-  const restored = new ShellService(layoutData, fake.stream);
+  const restored = createShellService(layoutData, fake.stream);
   try {
     restored.start();
     expect(restored.model.sidebarWidth).toBe(208);
