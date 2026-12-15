@@ -3,6 +3,7 @@ package biz
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strconv"
 	"testing"
 	"time"
@@ -92,5 +93,49 @@ func TestCreateTurnCommandSkipsEndedTurn(t *testing.T) {
 	sandboxID, err := m.CreateTurnCommand(t.Context(), "c-1", "t-1")
 	if err != nil || sandboxID != "" || len(st.created) != 0 {
 		t.Fatalf("sandbox=%q err=%v created=%d, want nothing for an ended turn", sandboxID, err, len(st.created))
+	}
+}
+
+type closeStore struct {
+	Store
+	sessions []contract.Conversation
+	closed   []string
+}
+
+func (s *closeStore) ListSessionsBySandbox(context.Context, string) ([]contract.Conversation, error) {
+	return s.sessions, nil
+}
+
+func (s *closeStore) GetSession(_ context.Context, id string) (contract.Conversation, error) {
+	for i := range s.sessions {
+		if s.sessions[i].ID == id {
+			return s.sessions[i], nil
+		}
+	}
+	return contract.Conversation{}, ErrRecordNotFound
+}
+
+func (s *closeStore) CloseSession(_ context.Context, id, _ string, _ time.Time) (int64, error) {
+	s.closed = append(s.closed, id)
+	return 1, nil
+}
+
+func TestCloseSandboxConversationsOnlyClosesOlderOpenOnes(t *testing.T) {
+	t.Parallel()
+	cut := time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC)
+	already := cut.Add(-time.Minute)
+	st := &closeStore{sessions: []contract.Conversation{
+		{ID: "old", WorkspaceID: "ws-1", CreatedAt: cut.Add(-time.Hour)},
+		{ID: "closed", WorkspaceID: "ws-1", CreatedAt: cut.Add(-time.Hour), ClosedAt: &already},
+		{ID: "new", WorkspaceID: "ws-1", CreatedAt: cut},
+	}}
+	m := NewManager(st, nil, nil, &seqIDs{}, fixedClock{}, nil)
+	n, err := m.CloseSandboxConversations(t.Context(), "sb-1", cut, contract.CloseReasonSandboxReplaced)
+	if err != nil || n != 1 || len(st.closed) != 1 || st.closed[0] != "old" {
+		t.Fatalf("closed=%v n=%d err=%v, want only old", st.closed, n, err)
+	}
+
+	if _, err := m.ResumeQueue(t.Context(), "ws-1", "closed"); !errors.Is(err, contract.ErrClosed) {
+		t.Fatalf("ResumeQueue on closed conversation err = %v, want ErrClosed", err)
 	}
 }

@@ -167,6 +167,9 @@ func (c *Client) doJSON(ctx context.Context, method, path string, body any, out 
 	if err != nil {
 		return fmt.Errorf("read agent37 response: %w", err)
 	}
+	if resp.StatusCode == http.StatusNotFound {
+		return fmt.Errorf("agent37 api status %d: %w", resp.StatusCode, biz.ErrVendorInstanceNotFound)
+	}
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("agent37 api status %d: %s", resp.StatusCode, strings.TrimSpace(string(rawResp)))
 	}

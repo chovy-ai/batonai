@@ -25,7 +25,22 @@ const (
 	StatusStarting = "starting"
 	StatusRunning  = "running"
 	StatusFailed   = "failed"
+
+	// OutboxTopicDiskLost is written when the sandbox's persistent disk is gone: its vendor
+	// instance was replaced, or the sandbox was deleted (C27). Payload: DiskLostEvent.
+	OutboxTopicDiskLost = "sandbox.disk_lost"
+
+	DiskLostReasonInstanceReplaced = "instance_replaced"
+	DiskLostReasonDeleted          = "deleted"
 )
+
+// DiskLostEvent is the payload of OutboxTopicDiskLost: conversations created on the sandbox before
+// At ran on the lost disk.
+type DiskLostEvent struct {
+	SandboxID string    `json:"sandbox_id"`
+	Reason    string    `json:"reason"`
+	At        time.Time `json:"at"`
+}
 
 // Business error codes (prefix 302 registered in shared/errs/prefixes.json).
 var (

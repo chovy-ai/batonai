@@ -11,19 +11,22 @@ import (
 
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/contract"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/internal/biz"
+	"github.com/chovy-ai/batonai/server/internal/infra/outbox"
 	"github.com/chovy-ai/batonai/server/internal/infra/store"
 )
 
 // Repository implements biz.Store over PostgreSQL via sqlc.
 type Repository struct {
-	q *Queries
+	store  store.Service
+	q      *Queries
+	outbox outbox.Writer
 }
 
 var _ biz.Store = (*Repository)(nil)
 
 // NewRepository constructs a PostgreSQL sandbox repository.
-func NewRepository(st store.Service) *Repository {
-	return &Repository{q: New(st.Pool())}
+func NewRepository(st store.Service, ob outbox.Writer) *Repository {
+	return &Repository{store: st, q: New(st.Pool()), outbox: ob}
 }
 
 // Insert persists a new sandbox record.
@@ -135,6 +138,42 @@ func (r *Repository) UpdateState(ctx context.Context, id, state string, updatedA
 	return nil
 }
 
+// ReplaceVendorInstance points the sandbox at a new vendor instance and writes OutboxTopicDiskLost
+// in the same transaction (C27).
+func (r *Repository) ReplaceVendorInstance(ctx context.Context, id string, inst biz.VendorInstance, controlKey, state string, at time.Time) error {
+	err := r.store.InTx(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		if err := r.q.WithTx(tx).ReplaceSandboxVendorInstance(ctx, ReplaceSandboxVendorInstanceParams{
+			ID:               id,
+			VendorInstanceID: inst.VendorInstanceID,
+			EndpointUrl:      inst.EndpointURL,
+			ControlKey:       controlKey,
+			State:            state,
+			UpdatedAt:        at,
+		}); err != nil {
+			return fmt.Errorf("update vendor instance: %w", err)
+		}
+		return r.enqueueDiskLostTx(ctx, tx, id, contract.DiskLostReasonInstanceReplaced, at)
+	})
+	if err != nil {
+		return fmt.Errorf("replace sandbox vendor instance: %w", err)
+	}
+	return nil
+}
+
+// MarkDeleted soft-deletes the sandbox and writes OutboxTopicDiskLost in the same transaction.
+func (r *Repository) MarkDeleted(ctx context.Context, id string, at time.Time) error {
+	err := r.store.InTx(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		if err := r.q.WithTx(tx).UpdateSandboxState(ctx, UpdateSandboxStateParams{ID: id, State: contract.StateDeleted, UpdatedAt: at}); err != nil {
+			return fmt.Errorf("update sandbox state: %w", err)
+		}
+		return r.enqueueDiskLostTx(ctx, tx, id, contract.DiskLostReasonDeleted, at)
+	})
+	if err != nil {
+		return fmt.Errorf("mark sandbox deleted: %w", err)
+	}
+	return nil
+}
+
 // UpdateInstanceIfNewer atomically advances instance_id only when startedAt is strictly newer (C19).
 func (r *Repository) UpdateInstanceIfNewer(ctx context.Context, id, instanceID string, startedAt, updatedAt time.Time) (biz.Record, bool, error) {
 	ts := startedAt
@@ -155,6 +194,14 @@ func (r *Repository) UpdateInstanceIfNewer(ctx context.Context, id, instanceID s
 		return biz.Record{}, false, getErr
 	}
 	return rec, false, nil
+}
+
+func (r *Repository) enqueueDiskLostTx(ctx context.Context, tx pgx.Tx, id, reason string, at time.Time) error {
+	ev := contract.DiskLostEvent{SandboxID: id, Reason: reason, At: at}
+	if err := r.outbox.EnqueueTx(ctx, tx, contract.OutboxTopicDiskLost, id+"/"+at.Format(time.RFC3339Nano), ev); err != nil {
+		return fmt.Errorf("enqueue sandbox disk lost: %w", err)
+	}
+	return nil
 }
 
 func fromRows(rows []SandboxSandbox) []biz.Record {

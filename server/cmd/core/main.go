@@ -19,6 +19,7 @@ import (
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/info/v1/infoservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/resource/v1/resourceservice"
 	convconsumer "github.com/chovy-ai/batonai/server/internal/core/consumer/conversation"
+	sbconsumer "github.com/chovy-ai/batonai/server/internal/core/consumer/sandbox"
 	"github.com/chovy-ai/batonai/server/internal/core/flow"
 	convhandler "github.com/chovy-ai/batonai/server/internal/core/handler/conversation"
 	infohandler "github.com/chovy-ai/batonai/server/internal/core/handler/info"
@@ -144,6 +145,7 @@ func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (
 	authSecret := resolveAuthSecret(cfg, logger)
 	ob := outboximpl.New(st.Pool(), logger, outboximpl.Options{})
 	sbSvc := sandbox.New(&sandbox.Deps{
+		Outbox: ob,
 		Store:  st,
 		Signer: principalTokenSigner{signer: principal.NewSigner(authSecret)},
 		Config: sandbox.Config{
@@ -162,6 +164,11 @@ func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (
 	flows := flow.New(convSvc, sbSvc)
 	consumer := convconsumer.New(convSvc, flows, logger)
 	consumer.Register(func(topic string, handler convconsumer.TopicHandler) {
+		ob.Register(topic, func(ctx context.Context, ev outbox.Event) error {
+			return handler(ctx, ev.Payload)
+		})
+	})
+	sbconsumer.New(flows).Register(func(topic string, handler sbconsumer.TopicHandler) {
 		ob.Register(topic, func(ctx context.Context, ev outbox.Event) error {
 			return handler(ctx, ev.Payload)
 		})

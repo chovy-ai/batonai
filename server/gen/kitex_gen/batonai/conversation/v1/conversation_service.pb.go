@@ -49,8 +49,12 @@ type Conversation struct {
 	QueuedCount           int32                  `protobuf:"varint,20,opt,name=queued_count,json=queuedCount,proto3" json:"queued_count,omitempty"`
 	CreatedAt             *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	LastTurnSentAt        *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=last_turn_sent_at,json=lastTurnSentAt,proto3" json:"last_turn_sent_at,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Set when the conversation's sandbox disk was lost; a closed conversation accepts no more turns.
+	ClosedAt *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=closed_at,json=closedAt,proto3" json:"closed_at,omitempty"`
+	// sandbox_replaced or sandbox_deleted.
+	CloseReason   string `protobuf:"bytes,24,opt,name=close_reason,json=closeReason,proto3" json:"close_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Conversation) Reset() {
@@ -235,6 +239,20 @@ func (x *Conversation) GetLastTurnSentAt() *timestamppb.Timestamp {
 		return x.LastTurnSentAt
 	}
 	return nil
+}
+
+func (x *Conversation) GetClosedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ClosedAt
+	}
+	return nil
+}
+
+func (x *Conversation) GetCloseReason() string {
+	if x != nil {
+		return x.CloseReason
+	}
+	return ""
 }
 
 type Turn struct {
@@ -3430,7 +3448,7 @@ var File_batonai_conversation_v1_conversation_service_proto protoreflect.FileDes
 
 const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\n" +
-	"2batonai/conversation/v1/conversation_service.proto\x12\x17batonai.conversation.v1\x1a!batonai/http/v1/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8f\x06\n" +
+	"2batonai/conversation/v1/conversation_service.proto\x12\x17batonai.conversation.v1\x1a!batonai/http/v1/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xeb\x06\n" +
 	"\fConversation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x1d\n" +
@@ -3457,7 +3475,9 @@ const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\fqueued_count\x18\x14 \x01(\x05R\vqueuedCount\x129\n" +
 	"\n" +
 	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12E\n" +
-	"\x11last_turn_sent_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastTurnSentAt\"\xa2\x04\n" +
+	"\x11last_turn_sent_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastTurnSentAt\x127\n" +
+	"\tclosed_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\bclosedAt\x12!\n" +
+	"\fclose_reason\x18\x18 \x01(\tR\vcloseReason\"\xa2\x04\n" +
 	"\x04Turn\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x10\n" +
@@ -3784,80 +3804,81 @@ var file_batonai_conversation_v1_conversation_service_proto_goTypes = []any{
 var file_batonai_conversation_v1_conversation_service_proto_depIdxs = []int32{
 	59, // 0: batonai.conversation.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
 	59, // 1: batonai.conversation.v1.Conversation.last_turn_sent_at:type_name -> google.protobuf.Timestamp
-	59, // 2: batonai.conversation.v1.Turn.started_at:type_name -> google.protobuf.Timestamp
-	59, // 3: batonai.conversation.v1.Turn.ended_at:type_name -> google.protobuf.Timestamp
-	59, // 4: batonai.conversation.v1.TurnItem.updated_at:type_name -> google.protobuf.Timestamp
-	59, // 5: batonai.conversation.v1.ConversationEvent.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: batonai.conversation.v1.CreateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
-	0,  // 7: batonai.conversation.v1.ListConversationsResponse.conversations:type_name -> batonai.conversation.v1.Conversation
-	0,  // 8: batonai.conversation.v1.GetConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
-	0,  // 9: batonai.conversation.v1.UpdateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
-	58, // 10: batonai.conversation.v1.RespondInteractionRequest.answers:type_name -> batonai.conversation.v1.RespondInteractionRequest.AnswersEntry
-	1,  // 11: batonai.conversation.v1.ListTurnsResponse.turns:type_name -> batonai.conversation.v1.Turn
-	2,  // 12: batonai.conversation.v1.ListItemsResponse.items:type_name -> batonai.conversation.v1.TurnItem
-	2,  // 13: batonai.conversation.v1.GetItemResponse.item:type_name -> batonai.conversation.v1.TurnItem
-	3,  // 14: batonai.conversation.v1.ListEventsResponse.events:type_name -> batonai.conversation.v1.ConversationEvent
-	39, // 15: batonai.conversation.v1.PullCommandsResponse.commands:type_name -> batonai.conversation.v1.Command
-	49, // 16: batonai.conversation.v1.ReportExecutionEventsRequest.hello:type_name -> batonai.conversation.v1.Hello
-	51, // 17: batonai.conversation.v1.ReportExecutionEventsRequest.events:type_name -> batonai.conversation.v1.Events
-	50, // 18: batonai.conversation.v1.Hello.sessions:type_name -> batonai.conversation.v1.SessionFloor
-	59, // 19: batonai.conversation.v1.Hello.started_at:type_name -> google.protobuf.Timestamp
-	52, // 20: batonai.conversation.v1.Events.sessions:type_name -> batonai.conversation.v1.SessionEvents
-	53, // 21: batonai.conversation.v1.SessionEvents.events:type_name -> batonai.conversation.v1.ExecutionEvent
-	56, // 22: batonai.conversation.v1.ReportExecutionEventsResponse.resume:type_name -> batonai.conversation.v1.Resume
-	57, // 23: batonai.conversation.v1.ReportExecutionEventsResponse.ack:type_name -> batonai.conversation.v1.Ack
-	55, // 24: batonai.conversation.v1.Resume.sessions:type_name -> batonai.conversation.v1.SessionCursor
-	55, // 25: batonai.conversation.v1.Ack.sessions:type_name -> batonai.conversation.v1.SessionCursor
-	20, // 26: batonai.conversation.v1.RespondInteractionRequest.AnswersEntry.value:type_name -> batonai.conversation.v1.AnswerValues
-	4,  // 27: batonai.conversation.v1.ConversationService.CreateConversation:input_type -> batonai.conversation.v1.CreateConversationRequest
-	6,  // 28: batonai.conversation.v1.ConversationService.ListConversations:input_type -> batonai.conversation.v1.ListConversationsRequest
-	8,  // 29: batonai.conversation.v1.ConversationService.GetConversation:input_type -> batonai.conversation.v1.GetConversationRequest
-	10, // 30: batonai.conversation.v1.ConversationService.UpdateConversation:input_type -> batonai.conversation.v1.UpdateConversationRequest
-	12, // 31: batonai.conversation.v1.ConversationService.DeleteConversation:input_type -> batonai.conversation.v1.DeleteConversationRequest
-	14, // 32: batonai.conversation.v1.ConversationService.SubmitInput:input_type -> batonai.conversation.v1.SubmitInputRequest
-	16, // 33: batonai.conversation.v1.ConversationService.Steer:input_type -> batonai.conversation.v1.SteerRequest
-	18, // 34: batonai.conversation.v1.ConversationService.Interrupt:input_type -> batonai.conversation.v1.InterruptRequest
-	21, // 35: batonai.conversation.v1.ConversationService.RespondInteraction:input_type -> batonai.conversation.v1.RespondInteractionRequest
-	23, // 36: batonai.conversation.v1.ConversationService.ListTurns:input_type -> batonai.conversation.v1.ListTurnsRequest
-	25, // 37: batonai.conversation.v1.ConversationService.ListItems:input_type -> batonai.conversation.v1.ListItemsRequest
-	27, // 38: batonai.conversation.v1.ConversationService.GetItem:input_type -> batonai.conversation.v1.GetItemRequest
-	29, // 39: batonai.conversation.v1.ConversationService.ListEvents:input_type -> batonai.conversation.v1.ListEventsRequest
-	31, // 40: batonai.conversation.v1.ConversationService.ResumeQueue:input_type -> batonai.conversation.v1.ResumeQueueRequest
-	33, // 41: batonai.conversation.v1.ConversationService.ClearQueue:input_type -> batonai.conversation.v1.ClearQueueRequest
-	35, // 42: batonai.conversation.v1.ConversationService.StopBackgroundTasks:input_type -> batonai.conversation.v1.StopBackgroundTasksRequest
-	37, // 43: batonai.conversation.v1.ConversationService.SetProviderPermission:input_type -> batonai.conversation.v1.SetProviderPermissionRequest
-	40, // 44: batonai.conversation.v1.ConversationService.PullCommands:input_type -> batonai.conversation.v1.PullCommandsRequest
-	42, // 45: batonai.conversation.v1.ConversationService.AckCommands:input_type -> batonai.conversation.v1.AckCommandsRequest
-	44, // 46: batonai.conversation.v1.ConversationService.ClaimCommand:input_type -> batonai.conversation.v1.ClaimCommandRequest
-	46, // 47: batonai.conversation.v1.ConversationService.FailCommand:input_type -> batonai.conversation.v1.FailCommandRequest
-	48, // 48: batonai.conversation.v1.ConversationService.ReportExecutionEvents:input_type -> batonai.conversation.v1.ReportExecutionEventsRequest
-	5,  // 49: batonai.conversation.v1.ConversationService.CreateConversation:output_type -> batonai.conversation.v1.CreateConversationResponse
-	7,  // 50: batonai.conversation.v1.ConversationService.ListConversations:output_type -> batonai.conversation.v1.ListConversationsResponse
-	9,  // 51: batonai.conversation.v1.ConversationService.GetConversation:output_type -> batonai.conversation.v1.GetConversationResponse
-	11, // 52: batonai.conversation.v1.ConversationService.UpdateConversation:output_type -> batonai.conversation.v1.UpdateConversationResponse
-	13, // 53: batonai.conversation.v1.ConversationService.DeleteConversation:output_type -> batonai.conversation.v1.DeleteConversationResponse
-	15, // 54: batonai.conversation.v1.ConversationService.SubmitInput:output_type -> batonai.conversation.v1.SubmitInputResponse
-	17, // 55: batonai.conversation.v1.ConversationService.Steer:output_type -> batonai.conversation.v1.SteerResponse
-	19, // 56: batonai.conversation.v1.ConversationService.Interrupt:output_type -> batonai.conversation.v1.InterruptResponse
-	22, // 57: batonai.conversation.v1.ConversationService.RespondInteraction:output_type -> batonai.conversation.v1.RespondInteractionResponse
-	24, // 58: batonai.conversation.v1.ConversationService.ListTurns:output_type -> batonai.conversation.v1.ListTurnsResponse
-	26, // 59: batonai.conversation.v1.ConversationService.ListItems:output_type -> batonai.conversation.v1.ListItemsResponse
-	28, // 60: batonai.conversation.v1.ConversationService.GetItem:output_type -> batonai.conversation.v1.GetItemResponse
-	30, // 61: batonai.conversation.v1.ConversationService.ListEvents:output_type -> batonai.conversation.v1.ListEventsResponse
-	32, // 62: batonai.conversation.v1.ConversationService.ResumeQueue:output_type -> batonai.conversation.v1.ResumeQueueResponse
-	34, // 63: batonai.conversation.v1.ConversationService.ClearQueue:output_type -> batonai.conversation.v1.ClearQueueResponse
-	36, // 64: batonai.conversation.v1.ConversationService.StopBackgroundTasks:output_type -> batonai.conversation.v1.StopBackgroundTasksResponse
-	38, // 65: batonai.conversation.v1.ConversationService.SetProviderPermission:output_type -> batonai.conversation.v1.SetProviderPermissionResponse
-	41, // 66: batonai.conversation.v1.ConversationService.PullCommands:output_type -> batonai.conversation.v1.PullCommandsResponse
-	43, // 67: batonai.conversation.v1.ConversationService.AckCommands:output_type -> batonai.conversation.v1.AckCommandsResponse
-	45, // 68: batonai.conversation.v1.ConversationService.ClaimCommand:output_type -> batonai.conversation.v1.ClaimCommandResponse
-	47, // 69: batonai.conversation.v1.ConversationService.FailCommand:output_type -> batonai.conversation.v1.FailCommandResponse
-	54, // 70: batonai.conversation.v1.ConversationService.ReportExecutionEvents:output_type -> batonai.conversation.v1.ReportExecutionEventsResponse
-	49, // [49:71] is the sub-list for method output_type
-	27, // [27:49] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	59, // 2: batonai.conversation.v1.Conversation.closed_at:type_name -> google.protobuf.Timestamp
+	59, // 3: batonai.conversation.v1.Turn.started_at:type_name -> google.protobuf.Timestamp
+	59, // 4: batonai.conversation.v1.Turn.ended_at:type_name -> google.protobuf.Timestamp
+	59, // 5: batonai.conversation.v1.TurnItem.updated_at:type_name -> google.protobuf.Timestamp
+	59, // 6: batonai.conversation.v1.ConversationEvent.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: batonai.conversation.v1.CreateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
+	0,  // 8: batonai.conversation.v1.ListConversationsResponse.conversations:type_name -> batonai.conversation.v1.Conversation
+	0,  // 9: batonai.conversation.v1.GetConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
+	0,  // 10: batonai.conversation.v1.UpdateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
+	58, // 11: batonai.conversation.v1.RespondInteractionRequest.answers:type_name -> batonai.conversation.v1.RespondInteractionRequest.AnswersEntry
+	1,  // 12: batonai.conversation.v1.ListTurnsResponse.turns:type_name -> batonai.conversation.v1.Turn
+	2,  // 13: batonai.conversation.v1.ListItemsResponse.items:type_name -> batonai.conversation.v1.TurnItem
+	2,  // 14: batonai.conversation.v1.GetItemResponse.item:type_name -> batonai.conversation.v1.TurnItem
+	3,  // 15: batonai.conversation.v1.ListEventsResponse.events:type_name -> batonai.conversation.v1.ConversationEvent
+	39, // 16: batonai.conversation.v1.PullCommandsResponse.commands:type_name -> batonai.conversation.v1.Command
+	49, // 17: batonai.conversation.v1.ReportExecutionEventsRequest.hello:type_name -> batonai.conversation.v1.Hello
+	51, // 18: batonai.conversation.v1.ReportExecutionEventsRequest.events:type_name -> batonai.conversation.v1.Events
+	50, // 19: batonai.conversation.v1.Hello.sessions:type_name -> batonai.conversation.v1.SessionFloor
+	59, // 20: batonai.conversation.v1.Hello.started_at:type_name -> google.protobuf.Timestamp
+	52, // 21: batonai.conversation.v1.Events.sessions:type_name -> batonai.conversation.v1.SessionEvents
+	53, // 22: batonai.conversation.v1.SessionEvents.events:type_name -> batonai.conversation.v1.ExecutionEvent
+	56, // 23: batonai.conversation.v1.ReportExecutionEventsResponse.resume:type_name -> batonai.conversation.v1.Resume
+	57, // 24: batonai.conversation.v1.ReportExecutionEventsResponse.ack:type_name -> batonai.conversation.v1.Ack
+	55, // 25: batonai.conversation.v1.Resume.sessions:type_name -> batonai.conversation.v1.SessionCursor
+	55, // 26: batonai.conversation.v1.Ack.sessions:type_name -> batonai.conversation.v1.SessionCursor
+	20, // 27: batonai.conversation.v1.RespondInteractionRequest.AnswersEntry.value:type_name -> batonai.conversation.v1.AnswerValues
+	4,  // 28: batonai.conversation.v1.ConversationService.CreateConversation:input_type -> batonai.conversation.v1.CreateConversationRequest
+	6,  // 29: batonai.conversation.v1.ConversationService.ListConversations:input_type -> batonai.conversation.v1.ListConversationsRequest
+	8,  // 30: batonai.conversation.v1.ConversationService.GetConversation:input_type -> batonai.conversation.v1.GetConversationRequest
+	10, // 31: batonai.conversation.v1.ConversationService.UpdateConversation:input_type -> batonai.conversation.v1.UpdateConversationRequest
+	12, // 32: batonai.conversation.v1.ConversationService.DeleteConversation:input_type -> batonai.conversation.v1.DeleteConversationRequest
+	14, // 33: batonai.conversation.v1.ConversationService.SubmitInput:input_type -> batonai.conversation.v1.SubmitInputRequest
+	16, // 34: batonai.conversation.v1.ConversationService.Steer:input_type -> batonai.conversation.v1.SteerRequest
+	18, // 35: batonai.conversation.v1.ConversationService.Interrupt:input_type -> batonai.conversation.v1.InterruptRequest
+	21, // 36: batonai.conversation.v1.ConversationService.RespondInteraction:input_type -> batonai.conversation.v1.RespondInteractionRequest
+	23, // 37: batonai.conversation.v1.ConversationService.ListTurns:input_type -> batonai.conversation.v1.ListTurnsRequest
+	25, // 38: batonai.conversation.v1.ConversationService.ListItems:input_type -> batonai.conversation.v1.ListItemsRequest
+	27, // 39: batonai.conversation.v1.ConversationService.GetItem:input_type -> batonai.conversation.v1.GetItemRequest
+	29, // 40: batonai.conversation.v1.ConversationService.ListEvents:input_type -> batonai.conversation.v1.ListEventsRequest
+	31, // 41: batonai.conversation.v1.ConversationService.ResumeQueue:input_type -> batonai.conversation.v1.ResumeQueueRequest
+	33, // 42: batonai.conversation.v1.ConversationService.ClearQueue:input_type -> batonai.conversation.v1.ClearQueueRequest
+	35, // 43: batonai.conversation.v1.ConversationService.StopBackgroundTasks:input_type -> batonai.conversation.v1.StopBackgroundTasksRequest
+	37, // 44: batonai.conversation.v1.ConversationService.SetProviderPermission:input_type -> batonai.conversation.v1.SetProviderPermissionRequest
+	40, // 45: batonai.conversation.v1.ConversationService.PullCommands:input_type -> batonai.conversation.v1.PullCommandsRequest
+	42, // 46: batonai.conversation.v1.ConversationService.AckCommands:input_type -> batonai.conversation.v1.AckCommandsRequest
+	44, // 47: batonai.conversation.v1.ConversationService.ClaimCommand:input_type -> batonai.conversation.v1.ClaimCommandRequest
+	46, // 48: batonai.conversation.v1.ConversationService.FailCommand:input_type -> batonai.conversation.v1.FailCommandRequest
+	48, // 49: batonai.conversation.v1.ConversationService.ReportExecutionEvents:input_type -> batonai.conversation.v1.ReportExecutionEventsRequest
+	5,  // 50: batonai.conversation.v1.ConversationService.CreateConversation:output_type -> batonai.conversation.v1.CreateConversationResponse
+	7,  // 51: batonai.conversation.v1.ConversationService.ListConversations:output_type -> batonai.conversation.v1.ListConversationsResponse
+	9,  // 52: batonai.conversation.v1.ConversationService.GetConversation:output_type -> batonai.conversation.v1.GetConversationResponse
+	11, // 53: batonai.conversation.v1.ConversationService.UpdateConversation:output_type -> batonai.conversation.v1.UpdateConversationResponse
+	13, // 54: batonai.conversation.v1.ConversationService.DeleteConversation:output_type -> batonai.conversation.v1.DeleteConversationResponse
+	15, // 55: batonai.conversation.v1.ConversationService.SubmitInput:output_type -> batonai.conversation.v1.SubmitInputResponse
+	17, // 56: batonai.conversation.v1.ConversationService.Steer:output_type -> batonai.conversation.v1.SteerResponse
+	19, // 57: batonai.conversation.v1.ConversationService.Interrupt:output_type -> batonai.conversation.v1.InterruptResponse
+	22, // 58: batonai.conversation.v1.ConversationService.RespondInteraction:output_type -> batonai.conversation.v1.RespondInteractionResponse
+	24, // 59: batonai.conversation.v1.ConversationService.ListTurns:output_type -> batonai.conversation.v1.ListTurnsResponse
+	26, // 60: batonai.conversation.v1.ConversationService.ListItems:output_type -> batonai.conversation.v1.ListItemsResponse
+	28, // 61: batonai.conversation.v1.ConversationService.GetItem:output_type -> batonai.conversation.v1.GetItemResponse
+	30, // 62: batonai.conversation.v1.ConversationService.ListEvents:output_type -> batonai.conversation.v1.ListEventsResponse
+	32, // 63: batonai.conversation.v1.ConversationService.ResumeQueue:output_type -> batonai.conversation.v1.ResumeQueueResponse
+	34, // 64: batonai.conversation.v1.ConversationService.ClearQueue:output_type -> batonai.conversation.v1.ClearQueueResponse
+	36, // 65: batonai.conversation.v1.ConversationService.StopBackgroundTasks:output_type -> batonai.conversation.v1.StopBackgroundTasksResponse
+	38, // 66: batonai.conversation.v1.ConversationService.SetProviderPermission:output_type -> batonai.conversation.v1.SetProviderPermissionResponse
+	41, // 67: batonai.conversation.v1.ConversationService.PullCommands:output_type -> batonai.conversation.v1.PullCommandsResponse
+	43, // 68: batonai.conversation.v1.ConversationService.AckCommands:output_type -> batonai.conversation.v1.AckCommandsResponse
+	45, // 69: batonai.conversation.v1.ConversationService.ClaimCommand:output_type -> batonai.conversation.v1.ClaimCommandResponse
+	47, // 70: batonai.conversation.v1.ConversationService.FailCommand:output_type -> batonai.conversation.v1.FailCommandResponse
+	54, // 71: batonai.conversation.v1.ConversationService.ReportExecutionEvents:output_type -> batonai.conversation.v1.ReportExecutionEventsResponse
+	50, // [50:72] is the sub-list for method output_type
+	28, // [28:50] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_batonai_conversation_v1_conversation_service_proto_init() }

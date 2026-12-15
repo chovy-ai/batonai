@@ -276,6 +276,97 @@ func (r *Repository) FailUndispatchedTurn(ctx context.Context, sessionID, turnID
 	return lastSeq, err
 }
 
+// CloseSession closes a conversation whose sandbox disk is gone (C27): unclaimed commands are
+// cancelled, the running turn is interrupted, queued input, background tasks and pending
+// interactions are ended. Returns lastSeq 0 when it was already closed.
+func (r *Repository) CloseSession(ctx context.Context, sessionID, reason string, now time.Time) (int64, error) {
+	var lastSeq int64
+	err := r.inTx(ctx, "close session tx", func(ctx context.Context, tx pgx.Tx) error {
+		var wsID string
+		var curSeq int64
+		var closedAt *time.Time
+		if err := tx.QueryRow(ctx, `
+			SELECT workspace_id, last_seq, closed_at FROM conversation.session WHERE id = $1 FOR UPDATE
+		`, sessionID).Scan(&wsID, &curSeq, &closedAt); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil
+			}
+			return fmt.Errorf("lock session for close: %w", err)
+		}
+		if closedAt != nil {
+			return nil
+		}
+		if err := endSessionWorkTx(ctx, tx, sessionID, now); err != nil {
+			return err
+		}
+		var turnID string
+		err := tx.QueryRow(ctx, `
+			UPDATE conversation.turn SET status = $2, error_code = $3, error_msg = $4, ended_at = $5
+			WHERE session_id = $1 AND status = $6
+			RETURNING id
+		`, sessionID, contract.TurnStatusInterrupted, int64(contract.ErrClosed.Code()), reason, now, contract.TurnStatusRunning).Scan(&turnID)
+		switch {
+		case errors.Is(err, pgx.ErrNoRows):
+		case err != nil:
+			return fmt.Errorf("interrupt turn on close: %w", err)
+		default:
+			curSeq++
+			if err := insertEventTx(ctx, tx, wsID, sessionID, curSeq, &turnID, "", "turn.completed", map[string]any{
+				"turn_id": turnID, "status": contract.TurnStatusInterrupted, "error_code": contract.ErrClosed.Code(), "error_msg": reason,
+			}, now); err != nil {
+				return err
+			}
+		}
+		curSeq++
+		if err := insertEventTx(ctx, tx, wsID, sessionID, curSeq, nil, "", "conversation.updated", map[string]any{
+			"closed_at": now, "close_reason": reason,
+		}, now); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+			UPDATE conversation.session SET closed_at = $2, close_reason = $3, last_seq = $4 WHERE id = $1
+		`, sessionID, now, reason, curSeq); err != nil {
+			return fmt.Errorf("mark session closed: %w", err)
+		}
+		lastSeq = curSeq
+		return nil
+	})
+	return lastSeq, err
+}
+
+// endSessionWorkTx cancels a closing session's unclaimed commands and ends its queued input,
+// background tasks and pending interactions.
+func endSessionWorkTx(ctx context.Context, tx pgx.Tx, sessionID string, now time.Time) error {
+	steps := []struct {
+		what string
+		sql  string
+		args []any
+	}{
+		{
+			"cancel commands", `UPDATE conversation.command SET status = $2 WHERE session_id = $1 AND status IN ($3, $4)`,
+			[]any{sessionID, contract.CommandStatusCancelled, contract.CommandStatusPending, contract.CommandStatusDelivered},
+		},
+		{
+			"end submissions", `UPDATE conversation.session_submission SET status = $2 WHERE session_id = $1 AND status IN ($3, $4)`,
+			[]any{sessionID, contract.SubmissionStatusDone, contract.SubmissionStatusQueued, contract.SubmissionStatusRunning},
+		},
+		{
+			"cancel background tasks", `UPDATE conversation.session_background_task SET status = $2 WHERE session_id = $1 AND status = $3`,
+			[]any{sessionID, contract.ItemStatusCancelled, contract.ItemStatusInProgress},
+		},
+		{
+			"cancel interactions", `UPDATE conversation.interaction SET status = $2, resolved_at = $3 WHERE session_id = $1 AND status = $4`,
+			[]any{sessionID, contract.InteractionStatusCancelled, now, contract.InteractionStatusPending},
+		},
+	}
+	for _, st := range steps {
+		if _, err := tx.Exec(ctx, st.sql, st.args...); err != nil {
+			return fmt.Errorf("%s on close: %w", st.what, err)
+		}
+	}
+	return nil
+}
+
 // lockSessionWithTurnTx locks the session row and reports whether turnID is still running.
 func lockSessionWithTurnTx(ctx context.Context, tx pgx.Tx, sessionID, turnID string) (wsID string, curSeq int64, running bool, err error) {
 	if err := tx.QueryRow(ctx, `SELECT workspace_id, last_seq FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq); err != nil {

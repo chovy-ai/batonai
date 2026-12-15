@@ -171,6 +171,10 @@ message Conversation {
   int32 queued_count = 20;
   google.protobuf.Timestamp created_at = 21;
   google.protobuf.Timestamp last_turn_sent_at = 22;
+  // Set when the conversation's sandbox disk was lost; a closed conversation accepts no more turns.
+  google.protobuf.Timestamp closed_at = 23;
+  // sandbox_replaced or sandbox_deleted.
+  string close_reason = 24;
 }
 
 message Turn {

@@ -13,6 +13,8 @@ type Querier interface {
 	InsertSandbox(ctx context.Context, arg InsertSandboxParams) error
 	ListSandboxesByUser(ctx context.Context, userID string) ([]SandboxSandbox, error)
 	ListSandboxesByWorkspace(ctx context.Context, workspaceID string) ([]SandboxSandbox, error)
+	// A new vendor instance has a new disk and a new executor: forget the old executor instance.
+	ReplaceSandboxVendorInstance(ctx context.Context, arg ReplaceSandboxVendorInstanceParams) error
 	UpdateSandboxEndpointAndState(ctx context.Context, arg UpdateSandboxEndpointAndStateParams) error
 	UpdateSandboxInstanceIfNewer(ctx context.Context, arg UpdateSandboxInstanceIfNewerParams) (SandboxSandbox, error)
 	UpdateSandboxRegistration(ctx context.Context, arg UpdateSandboxRegistrationParams) error

@@ -37,12 +37,14 @@ func (r *Repository) CreateSession(ctx context.Context, sess *contract.Conversat
 				id, workspace_id, sandbox_id, provider, cwd, model, reasoning_effort, speed,
 				permission_mode, active_native_session_id, last_seq, report_instance_id, acked_report_seq,
 				title, title_state, pinned, archived, last_turn_sent_at,
-				completed_turn_id, completion_seq, read_completion_seq, created_at
+				completed_turn_id, completion_seq, read_completion_seq, created_at,
+				last_command_seq, closed_at, close_reason
 			) VALUES (
 				$1, $2, $3, $4, $5, $6, $7, $8,
 				$9, '', 0, '', 0,
 				$10, $11, false, false, NULL,
-				'', 0, 0, $12
+				'', 0, 0, $12,
+				0, NULL, ''
 			)
 		`, sess.ID, sess.WorkspaceID, sess.SandboxID, sess.Provider, sess.Cwd, sess.Model,
 			sess.ReasoningEffort, sess.Speed, sess.PermissionMode, sess.Title, sess.TitleState, sess.CreatedAt)
@@ -66,7 +68,7 @@ func (r *Repository) GetSession(ctx context.Context, id string) (contract.Conver
 		SELECT s.id, s.workspace_id, s.sandbox_id, s.provider, s.cwd, s.model, s.reasoning_effort, s.speed,
 		       s.permission_mode, s.active_native_session_id, s.last_seq, s.report_instance_id, s.acked_report_seq,
 		       s.title, s.title_state, s.pinned, s.archived, s.last_turn_sent_at,
-		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at,
+		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at, s.closed_at, s.close_reason,
 		       COALESCE(q.paused, false), COALESCE(q.error_code, 0), COALESCE(q.error_msg, ''),
 		       COALESCE((SELECT t.id FROM conversation.turn t WHERE t.session_id = s.id AND t.status = $2 ORDER BY t.seq DESC LIMIT 1), ''),
 		       COALESCE((SELECT COUNT(*) FROM conversation.session_submission sub WHERE sub.session_id = s.id AND sub.status = $3), 0)
@@ -90,7 +92,7 @@ func (r *Repository) ListSessions(ctx context.Context, workspaceID string, inclu
 		SELECT s.id, s.workspace_id, s.sandbox_id, s.provider, s.cwd, s.model, s.reasoning_effort, s.speed,
 		       s.permission_mode, s.active_native_session_id, s.last_seq, s.report_instance_id, s.acked_report_seq,
 		       s.title, s.title_state, s.pinned, s.archived, s.last_turn_sent_at,
-		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at,
+		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at, s.closed_at, s.close_reason,
 		       COALESCE(q.paused, false), COALESCE(q.error_code, 0), COALESCE(q.error_msg, ''),
 		       COALESCE((SELECT t.id FROM conversation.turn t WHERE t.session_id = s.id AND t.status = $4 ORDER BY t.seq DESC LIMIT 1), ''),
 		       COALESCE((SELECT COUNT(*) FROM conversation.session_submission sub WHERE sub.session_id = s.id AND sub.status = $5), 0)
@@ -113,7 +115,7 @@ func (r *Repository) ListSessionsBySandbox(ctx context.Context, sandboxID string
 		SELECT s.id, s.workspace_id, s.sandbox_id, s.provider, s.cwd, s.model, s.reasoning_effort, s.speed,
 		       s.permission_mode, s.active_native_session_id, s.last_seq, s.report_instance_id, s.acked_report_seq,
 		       s.title, s.title_state, s.pinned, s.archived, s.last_turn_sent_at,
-		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at,
+		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at, s.closed_at, s.close_reason,
 		       COALESCE(q.paused, false), COALESCE(q.error_code, 0), COALESCE(q.error_msg, ''),
 		       COALESCE((SELECT t.id FROM conversation.turn t WHERE t.session_id = s.id AND t.status = $2 ORDER BY t.seq DESC LIMIT 1), ''),
 		       COALESCE((SELECT COUNT(*) FROM conversation.session_submission sub WHERE sub.session_id = s.id AND sub.status = $3), 0)
@@ -723,8 +725,12 @@ func (r *Repository) inTx(ctx context.Context, op string, fn func(context.Contex
 }
 
 func loadSubmitStateTx(ctx context.Context, tx pgx.Tx, sessionID string) (wsID string, curSeq int64, canStart bool, nextPos int64, err error) {
-	if err = tx.QueryRow(ctx, `SELECT workspace_id, last_seq FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq); err != nil {
+	var closedAt *time.Time
+	if err = tx.QueryRow(ctx, `SELECT workspace_id, last_seq, closed_at FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq, &closedAt); err != nil {
 		return "", 0, false, 0, fmt.Errorf("lock session for submit: %w", err)
+	}
+	if closedAt != nil {
+		return "", 0, false, 0, biz.ErrSessionClosed
 	}
 	var paused bool
 	if scanErr := tx.QueryRow(ctx, `SELECT paused FROM conversation.session_queue WHERE session_id = $1`, sessionID).Scan(&paused); scanErr != nil && !errors.Is(scanErr, pgx.ErrNoRows) {
@@ -867,7 +873,7 @@ func scanSession(row rowScanner) (contract.Conversation, error) {
 		&s.ID, &s.WorkspaceID, &s.SandboxID, &s.Provider, &s.Cwd, &s.Model, &s.ReasoningEffort, &s.Speed,
 		&s.PermissionMode, &s.ActiveNativeSessionID, &s.LastSeq, &s.ReportInstanceID, &s.AckedReportSeq,
 		&s.Title, &s.TitleState, &s.Pinned, &s.Archived, &s.LastTurnSentAt,
-		&s.CompletedTurnID, &s.CompletionSeq, &s.ReadCompletionSeq, &s.CreatedAt,
+		&s.CompletedTurnID, &s.CompletionSeq, &s.ReadCompletionSeq, &s.CreatedAt, &s.ClosedAt, &s.CloseReason,
 		&s.QueuePaused, &s.QueueErrorCode, &s.QueueErrorMsg, &s.RunningTurnID, &s.QueuedCount,
 	)
 	if err != nil {

@@ -110,8 +110,13 @@ func (m *Manager) Update(ctx context.Context, in *contract.UpdateInput) (contrac
 	if in == nil || in.ConversationID == "" {
 		return contract.Conversation{}, fmt.Errorf("update conversation: %w", contract.ErrInvalidArgument)
 	}
-	if _, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID); err != nil {
+	sess, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID)
+	if err != nil {
 		return contract.Conversation{}, err
+	}
+	runtimeChange := in.Provider != nil || in.Model != nil || in.ReasoningEffort != nil || in.Speed != nil || in.PermissionMode != nil
+	if sess.ClosedAt != nil && runtimeChange {
+		return contract.Conversation{}, fmt.Errorf("update conversation: %w", contract.ErrClosed.With("conversation_id", sess.ID))
 	}
 	var permCmd *CommandRecord
 	if in.PermissionMode != nil && *in.PermissionMode != "" {
@@ -135,18 +140,19 @@ func (m *Manager) Update(ctx context.Context, in *contract.UpdateInput) (contrac
 
 // Delete removes a conversation and writes a close command for its active native session.
 func (m *Manager) Delete(ctx context.Context, workspaceID, conversationID string) error {
-	if _, err := m.loadAuthorized(ctx, workspaceID, conversationID); err != nil {
+	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	if err != nil {
 		return err
 	}
-	cmdID, err := m.ids.NewID()
-	if err != nil {
-		return fmt.Errorf("generate close command id: %w", err)
+	var closeCmd *CommandRecord
+	if sess.ClosedAt == nil { // a closed conversation's native session went with the sandbox disk
+		cmdID, idErr := m.ids.NewID()
+		if idErr != nil {
+			return fmt.Errorf("generate close command id: %w", idErr)
+		}
+		closeCmd = &CommandRecord{ID: cmdID, Kind: contract.CommandKindClose, Payload: "{}"}
 	}
-	if err := m.store.DeleteSession(ctx, conversationID, &CommandRecord{
-		ID:      cmdID,
-		Kind:    contract.CommandKindClose,
-		Payload: "{}",
-	}, m.clock.Now().UTC()); err != nil {
+	if err := m.store.DeleteSession(ctx, conversationID, closeCmd, m.clock.Now().UTC()); err != nil {
 		return fmt.Errorf("delete conversation: %w", err)
 	}
 	return nil
@@ -157,7 +163,7 @@ func (m *Manager) Submit(ctx context.Context, in *contract.SubmitInput) (contrac
 	if in == nil || in.ConversationID == "" || strings.TrimSpace(in.Text) == "" {
 		return contract.SubmitResult{}, fmt.Errorf("submit input: %w", contract.ErrInvalidArgument)
 	}
-	sess, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID)
+	sess, err := m.loadOpen(ctx, in.WorkspaceID, in.ConversationID)
 	if err != nil {
 		return contract.SubmitResult{}, err
 	}
@@ -190,6 +196,9 @@ func (m *Manager) Submit(ctx context.Context, in *contract.SubmitInput) (contrac
 		StartedAt:      now,
 	}
 	started, lastSeq, err := m.store.SubmitInput(ctx, sess.ID, sub, newTurn, msgID, now)
+	if errors.Is(err, ErrSessionClosed) {
+		return contract.SubmitResult{}, fmt.Errorf("submit conversation input: %w", contract.ErrClosed.With("conversation_id", sess.ID))
+	}
 	if err != nil {
 		return contract.SubmitResult{}, fmt.Errorf("submit conversation input: %w", err)
 	}
@@ -207,7 +216,7 @@ func (m *Manager) Steer(ctx context.Context, workspaceID, conversationID, text s
 	if strings.TrimSpace(text) == "" {
 		return "", fmt.Errorf("steer conversation: %w", contract.ErrInvalidArgument)
 	}
-	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	sess, err := m.loadOpen(ctx, workspaceID, conversationID)
 	if err != nil {
 		return "", err
 	}
@@ -277,7 +286,7 @@ func (m *Manager) RespondInteraction(ctx context.Context, in *contract.RespondIn
 	if in == nil || in.ConversationID == "" || in.InteractionID == "" || in.Status == "" {
 		return fmt.Errorf("respond interaction: %w", contract.ErrInvalidArgument)
 	}
-	sess, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID)
+	sess, err := m.loadOpen(ctx, in.WorkspaceID, in.ConversationID)
 	if err != nil {
 		return err
 	}
@@ -326,7 +335,7 @@ func (m *Manager) RespondInteraction(ctx context.Context, in *contract.RespondIn
 
 // StopBackgroundTasks writes a stop_background_tasks command for the active native session.
 func (m *Manager) StopBackgroundTasks(ctx context.Context, workspaceID, conversationID string, taskRefs []string) error {
-	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	sess, err := m.loadOpen(ctx, workspaceID, conversationID)
 	if err != nil {
 		return err
 	}
@@ -410,7 +419,7 @@ func (m *Manager) ListEvents(ctx context.Context, workspaceID, conversationID st
 
 // ResumeQueue unpauses a paused queue and dispatches the next queued submission if idle.
 func (m *Manager) ResumeQueue(ctx context.Context, workspaceID, conversationID string) (string, error) {
-	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	sess, err := m.loadOpen(ctx, workspaceID, conversationID)
 	if err != nil {
 		return "", err
 	}
@@ -517,6 +526,18 @@ func (m *Manager) PurgeExpiredEvents(ctx context.Context) (int64, error) {
 		return n, fmt.Errorf("purge finished commands: %w", err)
 	}
 	return n + c, nil
+}
+
+// loadOpen is loadAuthorized for writes that need the conversation to continue (C27).
+func (m *Manager) loadOpen(ctx context.Context, workspaceID, conversationID string) (contract.Conversation, error) {
+	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	if err != nil {
+		return contract.Conversation{}, err
+	}
+	if sess.ClosedAt != nil {
+		return contract.Conversation{}, fmt.Errorf("load conversation: %w", contract.ErrClosed.With("conversation_id", sess.ID))
+	}
+	return sess, nil
 }
 
 func (m *Manager) loadAuthorized(ctx context.Context, workspaceID, conversationID string) (contract.Conversation, error) {

@@ -15,7 +15,7 @@
 
 - **业务数据全部在 server**：会话、原生会话、轮次、条目、消息、交互、排队、委派、智能体定义、技能、记忆的索引都存在 PostgreSQL；附件和记忆正文存在 `resource`（腾讯云 COS）。
 - **沙箱里只跑执行器**：daemon 新增一个入口 `daemon/cmd/executor`，只组装 `agentrun`、各 provider 和 `process`。它对外的接口照 daemon 会话模块现在用的运行时端口（`agentconversation/internal/biz/conversation/ports.go` 的 `Runtime`）来定，按原生会话 ID 操作。它不存业务数据，不排队，不做业务判断。
-- **只留在沙箱的**：provider 的原生对话记录、provider 的登录态、代码仓库。原生对话记录丢了，走 daemon 现有的 `recovery` 加交接（`agentconversation/internal/biz/turn/native.go`），交接内容由 server 生成。
+- **只留在沙箱的**：provider 的原生对话记录、provider 的登录态、代码仓库。只是原生对话记录丢了，走 daemon 现有的 `recovery` 加交接（`agentconversation/internal/biz/turn/native.go`），交接内容由 server 生成；整块持久盘没了（代码仓库、沙箱的命令库都没了），会话结束，不能再继续（C27）。
 - **执行事件走一条 WebSocket**：沙箱主动连 gateway，11 种执行事件（含逐字增量）按会话的上报序号依次上报。条目进行中的状态（逐字增量、中途变化）server 先存在 Redis，其余事件写 PostgreSQL，存好才确认，执行器收到确认才丢弃。
 - **命令经命令表下发**（7.1）：server 开一轮后由 outbox 写一条命令，中断、steer 等在各自的事务里写（`conversation.command`），推送给沙箱，沙箱另外兜底轮询；沙箱存进自己的 SQLite，开一轮之前先向 server claim。命令按 server 给的 ID 幂等。
 - **不做过渡期的副本**：没有“daemon 照旧存一份、server 再存一份”的阶段。云端的功能分三期补齐，但任何时候数据都只有 server 一份。
@@ -51,6 +51,7 @@
 | C24  | agent 开始跑就算这一轮派发出去了，成败由执行上报带结果标识报给 server；claim 之后不自动重跑（7.6）。执行器拒绝 `Open`、`Send` 时沙箱调 `FailCommand` 结束这一轮                        | 2026-12-14 |
 | C25  | 沙箱一侧的命令队列存在沙箱程序的 SQLite（持久目录）；执行器仍然不存数据（5.4）                                                                                                         | 2026-12-14 |
 | C26  | `control_key` 期 1 明文存在 `sandbox` 表，不加密                                                                                                                                       | 2026-12-14 |
+| C27  | 沙箱的持久盘没了（厂商实例被换掉、沙箱被删除），之前在上面建的会话结束（`closed_at`、`close_reason`），不能再继续聊。`vendor_instance_id` 一变就认为盘换了（7.6）                      | 2026-12-15 |
 
 ## 3. 架构
 
@@ -376,6 +377,7 @@ rpc FailCommand(FailCommandRequest) returns (FailCommandResponse);      // 执�
 - 会话加 `report_instance_id`、`acked_report_seq`（5.3）。不另建游标表。
 - 轮次加 `instance_id`：这一轮派发到了哪个执行器实例（claim 时记下），7.6 用它判断这一轮是否随旧实例一起没了。
 - 会话加 `last_command_seq`：分配命令的 `seq`，和事件的 `last_seq` 是两条序列。
+- 会话加 `closed_at`、`close_reason`（`sandbox_replaced` / `sandbox_deleted`）：持久盘没了时结束会话（C27）。
 - 取值不写 `CHECK`、部分索引不写状态常量、不用触发器（C8）。`turn_running`（一个会话最多一轮在跑）这类约束改在代码里、写入时的条件更新里保证。
 - 事务只在仓储方法里，只包本模块的写入（S16）。
 
@@ -434,7 +436,8 @@ CREATE INDEX sandbox_user_idx ON sandbox.sandbox (user_id);
 
 - `state` 只由 server 写，`status`、`idle`、`reason` 只由沙箱上报写，两边不互相覆盖。判断能不能接活先看 `state`，是 `running` 才看 `status` 和 `idle`；`reported_at` 说明快照有多旧。
 - `instance_id`、`instance_started_at` 更新时带条件“新的启动时间更晚”，晚到的旧实例不会把它改回去。
-- 删除是软删除（`state` 改为 `deleted`），会话还引用着 `sandbox_id`。期 1 每个用户一个沙箱，建会话时由 server 选，客户端不传 `sandbox_id`。
+- 删除是软删除（`state` 改为 `deleted`），会话还引用着 `sandbox_id`，但已被结束（C27）。
+- 同一行沙箱换厂商实例时，`vendor_instance_id`、`endpoint_url`、`control_key` 一起换，`instance_id` 清空，同一事务写 outbox `sandbox.disk_lost`。期 1 每个用户一个沙箱，建会话时由 server 选，客户端不传 `sandbox_id`。
 - 沙箱令牌不存：它是签名令牌，校验不查库。
 
 `conversation` 在 Redis 里的键（草案，C16）。只由 `conversation` 的仓储读写，同一个会话的键用同一个 hash tag，Lua 脚本能一次改完：
@@ -555,16 +558,18 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 
 收尾之后推一个提示。
 
+**持久盘没了**（C27）。叫醒沙箱时厂商说实例不存在，`sandbox` 新建一个厂商实例，同一行换掉 `vendor_instance_id`，同一事务写 outbox `sandbox.disk_lost`（`{sandbox_id, reason, at}`）；删除沙箱写同一个事件。`flow` 收到后让 `conversation` 结束这个沙箱里 `at` 之前建的会话：没 claim 的命令取消，正在跑的那一轮中断（`303009`），排队清掉，后台任务取消，没回答的交互取消，写 `closed_at`、`close_reason`，推一个提示。之后发消息、steer、回答交互、改运行参数都返回 `303009`；改标题、置顶、归档、删除照常。
+
 **其他情况**：
 
-| 情况                                  | server 怎么发现                                                  | 怎么处理                                                       |
-| ------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| provider 拒绝续接（沙箱重建、换厂商） | 失败事件，原因 `resume_rejected`（`turn/native.go` 的 `LostOn`） | 原生会话标为丢失，下一轮以 `recovery` 原因开新的，并带交接内容 |
-| 断线                                  | WebSocket 断开                                                   | 不处理。沙箱重连后续传，执行器的缓冲还在                       |
-| 沙箱暂停又恢复                        | 沙箱的状态上报                                                   | 不处理。执行器的内存还在，接着发                               |
-| 推送失败、确认收到的应答丢了          | 命令一直是 `pending`                                             | 沙箱兜底拉取时重新拿到，按 ID 去重（7.1）                      |
-| claim 的应答丢了                      | 沙箱没收到结果                                                   | 沙箱用同一个 ID 再 claim，返回同一个结果（7.1）                |
-| claim 之后、执行中沙箱或执行器崩溃    | 新实例的 `hello`                                                 | 按上面“执行器换了实例”结算，不重跑（C24）                      |
+| 情况                               | server 怎么发现                                                  | 怎么处理                                                       |
+| ---------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| provider 拒绝续接（原生记录丢了）  | 失败事件，原因 `resume_rejected`（`turn/native.go` 的 `LostOn`） | 原生会话标为丢失，下一轮以 `recovery` 原因开新的，并带交接内容 |
+| 断线                               | WebSocket 断开                                                   | 不处理。沙箱重连后续传，执行器的缓冲还在                       |
+| 沙箱暂停又恢复                     | 沙箱的状态上报                                                   | 不处理。执行器的内存还在，接着发                               |
+| 推送失败、确认收到的应答丢了       | 命令一直是 `pending`                                             | 沙箱兜底拉取时重新拿到，按 ID 去重（7.1）                      |
+| claim 的应答丢了                   | 沙箱没收到结果                                                   | 沙箱用同一个 ID 再 claim，返回同一个结果（7.1）                |
+| claim 之后、执行中沙箱或执行器崩溃 | 新实例的 `hello`                                                 | 按上面“执行器换了实例”结算，不重跑（C24）                      |
 
 **例子**：会话 C 在实例 I1 里跑第 T1 轮。server 确认到 9 号：思考已完成，`go test` 已完成（退出码 1），回复停在半句“测试失败是因为”。10–16 号（改 `foo.go`、回复的剩余部分、一个审批）还在执行器内存里，执行器崩溃了：
 

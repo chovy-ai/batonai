@@ -32,8 +32,16 @@ type Store interface {
 	UpdateStatus(ctx context.Context, id, status string, idle bool, reason string, reportedAt time.Time) error
 	UpdateEndpointAndState(ctx context.Context, id, endpointURL, state string, updatedAt time.Time) error
 	UpdateState(ctx context.Context, id, state string, updatedAt time.Time) error
+	// ReplaceVendorInstance points the sandbox at a new vendor instance and, in the same
+	// transaction, writes OutboxTopicDiskLost (C27).
+	ReplaceVendorInstance(ctx context.Context, id string, inst VendorInstance, controlKey, state string, at time.Time) error
+	// MarkDeleted soft-deletes the sandbox and writes OutboxTopicDiskLost in one transaction.
+	MarkDeleted(ctx context.Context, id string, at time.Time) error
 	UpdateInstanceIfNewer(ctx context.Context, id, instanceID string, startedAt, updatedAt time.Time) (Record, bool, error)
 }
+
+// ErrVendorInstanceNotFound is returned by Vendor when the instance no longer exists at the vendor.
+var ErrVendorInstanceNotFound = errors.New("vendor instance not found")
 
 // VendorCreateRequest provisions one remote cloud sandbox instance.
 type VendorCreateRequest struct {
@@ -139,32 +147,10 @@ func (m *Manager) Create(ctx context.Context, in *contract.CreateInput) (contrac
 	if err != nil {
 		return contract.Sandbox{}, fmt.Errorf("generate sandbox id: %w", err)
 	}
-	controlKey, err := randomHex(32)
-	if err != nil {
-		return contract.Sandbox{}, fmt.Errorf("generate control key: %w", err)
-	}
 	now := m.clock.Now().UTC()
-	sbToken, err := m.signer.SignSandboxToken(in.WorkspaceID, sandboxID, now.Add(m.cfg.TokenTTL))
+	vInst, controlKey, err := m.provision(ctx, in.WorkspaceID, sandboxID, in.Template, now)
 	if err != nil {
-		return contract.Sandbox{}, fmt.Errorf("sign sandbox token: %w", err)
-	}
-	template := in.Template
-	if template == "" {
-		template = m.cfg.DefaultTemplate
-	}
-	vInst, err := m.vendor.CreateInstance(ctx, &VendorCreateRequest{
-		Name:     "batonai-" + sandboxID,
-		Template: template,
-		Env: map[string]string{
-			"BATONAI_SERVER_URL":          m.cfg.ServerPublicURL,
-			"BATONAI_SANDBOX_TOKEN":       sbToken,
-			"BATONAI_SANDBOX_CONTROL_KEY": controlKey,
-			"BATONAI_SANDBOX_HOME":        "/home/node/batonai",
-			"BATONAI_REGISTRY_MODE":       "rest",
-		},
-	})
-	if err != nil {
-		return contract.Sandbox{}, fmt.Errorf("provision vendor sandbox: %w", contract.ErrVendorUnavailable.With("vendor", m.vendor.Name()))
+		return contract.Sandbox{}, err
 	}
 	rec := Record{
 		Sandbox: contract.Sandbox{
@@ -237,6 +223,9 @@ func (m *Manager) EnsureAwake(ctx context.Context, sandboxID string) (contract.S
 		return rec.Sandbox, nil
 	}
 	vInst, err := m.vendor.StartInstance(ctx, rec.Sandbox.VendorInstanceID)
+	if errors.Is(err, ErrVendorInstanceNotFound) {
+		return m.replaceInstance(ctx, &rec)
+	}
 	if err != nil {
 		return contract.Sandbox{}, fmt.Errorf("wake sandbox %s: %w", sandboxID, contract.ErrVendorUnavailable)
 	}
@@ -351,18 +340,20 @@ func (m *Manager) Shutdown(ctx context.Context, workspaceID, sandboxID string) e
 	return nil
 }
 
-// Delete removes the vendor instance and soft-deletes the record; conversations keep the sandbox_id.
+// Delete removes the vendor instance and soft-deletes the record; its conversations are closed
+// through OutboxTopicDiskLost (C27).
 func (m *Manager) Delete(ctx context.Context, workspaceID, sandboxID string) error {
 	rec, err := m.loadAuthorized(ctx, workspaceID, sandboxID)
 	if err != nil {
 		return err
 	}
 	if m.vendor != nil && rec.Sandbox.VendorInstanceID != "" {
-		if err := m.vendor.DeleteInstance(ctx, rec.Sandbox.VendorInstanceID); err != nil {
+		err := m.vendor.DeleteInstance(ctx, rec.Sandbox.VendorInstanceID)
+		if err != nil && !errors.Is(err, ErrVendorInstanceNotFound) {
 			return fmt.Errorf("delete vendor sandbox: %w", contract.ErrVendorUnavailable)
 		}
 	}
-	if err := m.store.UpdateState(ctx, sandboxID, contract.StateDeleted, m.clock.Now().UTC()); err != nil {
+	if err := m.store.MarkDeleted(ctx, sandboxID, m.clock.Now().UTC()); err != nil {
 		return fmt.Errorf("mark sandbox deleted: %w", err)
 	}
 	return nil
@@ -529,4 +520,55 @@ func randomHex(numBytes int) (string, error) {
 		return "", fmt.Errorf("generate random bytes: %w", err)
 	}
 	return hex.EncodeToString(buf), nil
+}
+
+// provision creates a vendor instance for sandboxID with a fresh control key and sandbox token.
+func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID, template string, now time.Time) (VendorInstance, string, error) {
+	controlKey, err := randomHex(32)
+	if err != nil {
+		return VendorInstance{}, "", fmt.Errorf("generate control key: %w", err)
+	}
+	sbToken, err := m.signer.SignSandboxToken(workspaceID, sandboxID, now.Add(m.cfg.TokenTTL))
+	if err != nil {
+		return VendorInstance{}, "", fmt.Errorf("sign sandbox token: %w", err)
+	}
+	if template == "" {
+		template = m.cfg.DefaultTemplate
+	}
+	vInst, err := m.vendor.CreateInstance(ctx, &VendorCreateRequest{
+		Name:     "batonai-" + sandboxID,
+		Template: template,
+		Env: map[string]string{
+			"BATONAI_SERVER_URL":          m.cfg.ServerPublicURL,
+			"BATONAI_SANDBOX_TOKEN":       sbToken,
+			"BATONAI_SANDBOX_CONTROL_KEY": controlKey,
+			"BATONAI_SANDBOX_HOME":        "/home/node/batonai",
+			"BATONAI_REGISTRY_MODE":       "rest",
+		},
+	})
+	if err != nil {
+		return VendorInstance{}, "", fmt.Errorf("provision vendor sandbox: %w", contract.ErrVendorUnavailable.With("vendor", m.vendor.Name()))
+	}
+	return vInst, controlKey, nil
+}
+
+// replaceInstance provisions a new vendor instance for a sandbox whose instance the vendor lost.
+// The old disk is gone, so conversations on it are closed through OutboxTopicDiskLost (C27).
+func (m *Manager) replaceInstance(ctx context.Context, rec *Record) (contract.Sandbox, error) {
+	now := m.clock.Now().UTC()
+	vInst, controlKey, err := m.provision(ctx, rec.Sandbox.WorkspaceID, rec.Sandbox.ID, "", now)
+	if err != nil {
+		return contract.Sandbox{}, err
+	}
+	if err := m.store.ReplaceVendorInstance(ctx, rec.Sandbox.ID, vInst, controlKey, contract.StateProvisioning, now); err != nil {
+		return contract.Sandbox{}, fmt.Errorf("record replaced vendor instance: %w", err)
+	}
+	sb := rec.Sandbox
+	sb.VendorInstanceID = vInst.VendorInstanceID
+	sb.EndpointURL = vInst.EndpointURL
+	sb.State = contract.StateProvisioning
+	sb.InstanceID = ""
+	sb.InstanceStartedAt = nil
+	sb.UpdatedAt = now
+	return sb, nil
 }

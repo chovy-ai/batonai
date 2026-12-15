@@ -3,6 +3,7 @@ package biz
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -11,8 +12,9 @@ import (
 )
 
 type memStore struct {
-	mu   sync.Mutex
-	rows map[string]Record
+	mu       sync.Mutex
+	rows     map[string]Record
+	diskLost []contract.DiskLostEvent
 }
 
 func newMemStore() *memStore { return &memStore{rows: make(map[string]Record)} }
@@ -62,6 +64,25 @@ func (s *memStore) UpdateState(_ context.Context, id, state string, _ time.Time)
 	return s.update(id, func(r *Record) { r.Sandbox.State = state })
 }
 
+func (s *memStore) ReplaceVendorInstance(_ context.Context, id string, inst VendorInstance, key, state string, at time.Time) error {
+	if err := s.update(id, func(r *Record) {
+		r.Sandbox.VendorInstanceID, r.Sandbox.EndpointURL, r.ControlKey, r.Sandbox.State = inst.VendorInstanceID, inst.EndpointURL, key, state
+		r.Sandbox.InstanceID, r.Sandbox.InstanceStartedAt = "", nil
+	}); err != nil {
+		return err
+	}
+	s.recordDiskLost(id, contract.DiskLostReasonInstanceReplaced, at)
+	return nil
+}
+
+func (s *memStore) MarkDeleted(_ context.Context, id string, at time.Time) error {
+	if err := s.update(id, func(r *Record) { r.Sandbox.State = contract.StateDeleted }); err != nil {
+		return err
+	}
+	s.recordDiskLost(id, contract.DiskLostReasonDeleted, at)
+	return nil
+}
+
 func (s *memStore) UpdateInstanceIfNewer(_ context.Context, id, instanceID string, startedAt, _ time.Time) (Record, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -91,6 +112,12 @@ func (s *memStore) list(match func(*Record) bool) []Record {
 	return out
 }
 
+func (s *memStore) recordDiskLost(id, reason string, at time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.diskLost = append(s.diskLost, contract.DiskLostEvent{SandboxID: id, Reason: reason, At: at})
+}
+
 func (s *memStore) update(id string, fn func(*Record)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -104,18 +131,27 @@ func (s *memStore) update(id string, fn func(*Record)) error {
 }
 
 type stubVendor struct {
-	lastEnv map[string]string
-	started int
+	lastEnv  map[string]string
+	started  int
+	created  int
+	startErr error
 }
 
 func (v *stubVendor) Name() string { return contract.VendorAgent37 }
 func (v *stubVendor) CreateInstance(_ context.Context, req *VendorCreateRequest) (VendorInstance, error) {
 	v.lastEnv = req.Env
+	v.created++
+	if v.created > 1 {
+		return VendorInstance{VendorInstanceID: "a37-2", EndpointURL: "https://a37-2.agent37.app"}, nil
+	}
 	return VendorInstance{VendorInstanceID: "a37-1", EndpointURL: "https://a37-1.agent37.app"}, nil
 }
 
 func (v *stubVendor) StartInstance(_ context.Context, id string) (VendorInstance, error) {
 	v.started++
+	if v.startErr != nil {
+		return VendorInstance{}, v.startErr
+	}
 	return VendorInstance{VendorInstanceID: id, EndpointURL: "https://a37-1b.agent37.app"}, nil
 }
 func (v *stubVendor) DeleteInstance(_ context.Context, _ string) error { return nil }
@@ -219,7 +255,7 @@ func TestStateAndReportedStatusAreSeparate(t *testing.T) {
 func TestPickForUserSkipsDeleted(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	mgr, _, _, _ := newTestManager(t)
+	mgr, st, _, _ := newTestManager(t)
 	if _, err := mgr.PickForUser(ctx, "ws-1", "u-1"); !errors.Is(err, contract.ErrNotFound) {
 		t.Fatalf("PickForUser with no sandbox err = %v, want ErrNotFound", err)
 	}
@@ -235,5 +271,40 @@ func TestPickForUserSkipsDeleted(t *testing.T) {
 	}
 	if _, err := mgr.PickForUser(ctx, "ws-1", "u-1"); !errors.Is(err, contract.ErrNotFound) {
 		t.Fatalf("PickForUser after delete err = %v, want ErrNotFound", err)
+	}
+	if len(st.diskLost) != 1 || st.diskLost[0].Reason != contract.DiskLostReasonDeleted {
+		t.Fatalf("disk lost events = %+v, want one deleted", st.diskLost)
+	}
+}
+
+func TestEnsureAwakeReplacesMissingVendorInstance(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	mgr, st, vendor, now := newTestManager(t)
+	if _, err := mgr.Create(ctx, &contract.CreateInput{WorkspaceID: "ws-1", UserID: "u-1"}); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	if _, _, err := st.UpdateInstanceIfNewer(ctx, "sb-1", "inst-old", now, now); err != nil {
+		t.Fatalf("seed instance: %v", err)
+	}
+	if err := st.UpdateState(ctx, "sb-1", contract.StatePaused, now); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+	oldKey := st.rows["sb-1"].ControlKey
+	vendor.startErr = fmt.Errorf("agent37 start instance a37-1: %w", ErrVendorInstanceNotFound)
+
+	sb, err := mgr.EnsureAwake(ctx, "sb-1")
+	if err != nil {
+		t.Fatalf("EnsureAwake: %v", err)
+	}
+	if sb.VendorInstanceID != "a37-2" || sb.State != contract.StateProvisioning || sb.InstanceID != "" {
+		t.Fatalf("EnsureAwake = %+v, want new vendor instance a37-2 provisioning without executor instance", sb)
+	}
+	rec := st.rows["sb-1"]
+	if rec.Sandbox.VendorInstanceID != "a37-2" || rec.ControlKey == oldKey || rec.Sandbox.InstanceStartedAt != nil {
+		t.Fatalf("stored record = %+v, want swapped instance and control key", rec)
+	}
+	if len(st.diskLost) != 1 || st.diskLost[0].Reason != contract.DiskLostReasonInstanceReplaced || !st.diskLost[0].At.Equal(now) {
+		t.Fatalf("disk lost events = %+v, want one instance_replaced at now", st.diskLost)
 	}
 }

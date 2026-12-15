@@ -197,6 +197,35 @@ func (q *Queries) ListSandboxesByWorkspace(ctx context.Context, workspaceID stri
 	return items, nil
 }
 
+const replaceSandboxVendorInstance = `-- name: ReplaceSandboxVendorInstance :exec
+UPDATE sandbox.sandbox
+SET vendor_instance_id = $2, endpoint_url = $3, control_key = $4, state = $5,
+    instance_id = '', instance_started_at = NULL, updated_at = $6
+WHERE id = $1
+`
+
+type ReplaceSandboxVendorInstanceParams struct {
+	ID               string
+	VendorInstanceID string
+	EndpointUrl      string
+	ControlKey       string
+	State            string
+	UpdatedAt        time.Time
+}
+
+// A new vendor instance has a new disk and a new executor: forget the old executor instance.
+func (q *Queries) ReplaceSandboxVendorInstance(ctx context.Context, arg ReplaceSandboxVendorInstanceParams) error {
+	_, err := q.db.Exec(ctx, replaceSandboxVendorInstance,
+		arg.ID,
+		arg.VendorInstanceID,
+		arg.EndpointUrl,
+		arg.ControlKey,
+		arg.State,
+		arg.UpdatedAt,
+	)
+	return err
+}
+
 const updateSandboxEndpointAndState = `-- name: UpdateSandboxEndpointAndState :exec
 UPDATE sandbox.sandbox
 SET endpoint_url = $2, state = $3, updated_at = $4

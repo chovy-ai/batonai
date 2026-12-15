@@ -74,6 +74,10 @@ const (
 	SubmissionStatusRunning = "running"
 	SubmissionStatusDone    = "done"
 
+	// Why a conversation was closed: its sandbox's persistent disk is gone (C27).
+	CloseReasonSandboxReplaced = "sandbox_replaced"
+	CloseReasonSandboxDeleted  = "sandbox_deleted"
+
 	TitleStatePending    = "pending"
 	TitleStateGenerating = "generating"
 	TitleStateGenerated  = "generated"
@@ -93,6 +97,7 @@ var (
 	ErrQueuePaused       = errs.New(303006, "cloud_conversation_queue_paused", "conversation queue is paused")
 	ErrCommandNotFound   = errs.New(303007, "cloud_conversation_command_not_found", "command not found for this sandbox")
 	ErrTurnNotDispatched = errs.New(303008, "cloud_conversation_turn_not_dispatched", "turn could not be started on the sandbox")
+	ErrClosed            = errs.New(303009, "cloud_conversation_closed", "conversation is closed because its sandbox was replaced or deleted")
 )
 
 // Conversation summarizes one cloud agent conversation session.
@@ -124,6 +129,9 @@ type Conversation struct {
 	CompletedTurnID       string
 	CompletionSeq         int64
 	ReadCompletionSeq     int64
+	// ClosedAt is set when the conversation can no longer continue (CloseReason says why).
+	ClosedAt    *time.Time
+	CloseReason string
 }
 
 // Turn records one execution turn inside a conversation.
@@ -328,6 +336,10 @@ type Service interface {
 	FailTurnCommand(ctx context.Context, sandboxID, commandID string, code int64, msg string) error
 	// FailUndispatchedTurns fails running turns whose command was not written within TurnDispatchTimeout.
 	FailUndispatchedTurns(ctx context.Context) (int64, error)
+	// CloseSandboxConversations closes the sandbox's conversations created before createdBefore
+	// (C27): unclaimed commands are cancelled, a running turn is interrupted, the queue is cleared,
+	// and later writes return ErrClosed. Idempotent; returns how many it closed.
+	CloseSandboxConversations(ctx context.Context, sandboxID string, createdBefore time.Time, reason string) (int, error)
 	PrepareTitleGeneration(ctx context.Context, conversationID string) (TitlePlan, error)
 	ApplyGeneratedTitle(ctx context.Context, conversationID, title string) error
 	PurgeExpiredEvents(ctx context.Context) (int64, error)

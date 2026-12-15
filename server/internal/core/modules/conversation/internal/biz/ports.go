@@ -11,6 +11,9 @@ import (
 // ErrRecordNotFound is returned by Store when a requested row does not exist.
 var ErrRecordNotFound = errors.New("conversation record not found")
 
+// ErrSessionClosed is returned by Store when a write reaches a closed session (C27).
+var ErrSessionClosed = errors.New("conversation session closed")
+
 // OutboxEntry is written atomically alongside conversation state mutations (C18).
 type OutboxEntry struct {
 	Topic    string
@@ -134,6 +137,7 @@ type Store interface {
 	MarkCommandsDelivered(ctx context.Context, sandboxID string, ids []string, now time.Time) error
 	ClaimCommand(ctx context.Context, sandboxID, commandID, instanceID string, now time.Time) (string, error)
 	PurgeCommandsBefore(ctx context.Context, cutoff time.Time) (int64, error)
+	CloseSession(ctx context.Context, sessionID, reason string, now time.Time) (lastSeq int64, err error)
 	FailClaimedTurnCommand(ctx context.Context, sandboxID, commandID string, code int64, msg, nextTurnID string, now time.Time) (sessionID string, lastSeq int64, err error)
 	ListUndispatchedTurns(ctx context.Context, startedBefore time.Time, limit int) ([]TurnRef, error)
 	FailUndispatchedTurn(ctx context.Context, sessionID, turnID string, code int64, msg, nextTurnID string, now time.Time) (lastSeq int64, err error)

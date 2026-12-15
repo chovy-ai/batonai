@@ -12,6 +12,7 @@ import (
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/internal/data/persistence"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/internal/data/provider/agent37"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/internal/data/sandboxapi"
+	"github.com/chovy-ai/batonai/server/internal/infra/outbox"
 	"github.com/chovy-ai/batonai/server/internal/infra/store"
 )
 
@@ -30,6 +31,7 @@ type TokenSigner = biz.TokenSigner
 // Deps lists infrastructure dependencies required to assemble the sandbox module.
 type Deps struct {
 	Store  store.Service
+	Outbox outbox.Writer
 	Signer TokenSigner
 	Config Config
 }
@@ -50,7 +52,7 @@ func (realClock) Now() time.Time { return time.Now().UTC() }
 
 // New assembles the sandbox module and returns only its contract.Service.
 func New(deps *Deps) contract.Service {
-	repo := persistence.NewRepository(deps.Store)
+	repo := persistence.NewRepository(deps.Store, deps.Outbox)
 	var vendor biz.Vendor
 	if deps.Config.Agent37APIKey != "" {
 		vendor = agent37.New(agent37.Config{

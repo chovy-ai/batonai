@@ -60,3 +60,10 @@ RETURNING id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_
 UPDATE sandbox.sandbox
 SET state = $2, updated_at = $3
 WHERE id = $1;
+
+-- name: ReplaceSandboxVendorInstance :exec
+-- A new vendor instance has a new disk and a new executor: forget the old executor instance.
+UPDATE sandbox.sandbox
+SET vendor_instance_id = $2, endpoint_url = $3, control_key = $4, state = $5,
+    instance_id = '', instance_started_at = NULL, updated_at = $6
+WHERE id = $1;

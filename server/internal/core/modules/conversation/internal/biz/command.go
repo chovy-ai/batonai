@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation/contract"
 )
@@ -309,6 +310,33 @@ func (m *Manager) FailUndispatchedTurns(ctx context.Context) (int64, error) {
 		}
 	}
 	return n, nil
+}
+
+// CloseSandboxConversations closes the sandbox's conversations created before createdBefore (C27).
+func (m *Manager) CloseSandboxConversations(ctx context.Context, sandboxID string, createdBefore time.Time, reason string) (int, error) {
+	if sandboxID == "" || reason == "" {
+		return 0, fmt.Errorf("close sandbox conversations: %w", contract.ErrInvalidArgument)
+	}
+	sessions, err := m.store.ListSessionsBySandbox(ctx, sandboxID)
+	if err != nil {
+		return 0, fmt.Errorf("list sandbox conversations: %w", err)
+	}
+	closed := 0
+	for i := range sessions {
+		sess := &sessions[i]
+		if sess.ClosedAt != nil || !sess.CreatedAt.Before(createdBefore) {
+			continue
+		}
+		seq, err := m.store.CloseSession(ctx, sess.ID, reason, m.clock.Now().UTC())
+		if err != nil {
+			return closed, fmt.Errorf("close conversation %s: %w", sess.ID, err)
+		}
+		if seq > 0 {
+			closed++
+			m.publishHint(ctx, sess.WorkspaceID, sess.ID, seq)
+		}
+	}
+	return closed, nil
 }
 
 func (m *Manager) publishSessionHint(ctx context.Context, sessionID string, seq int64) {

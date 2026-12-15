@@ -481,9 +481,13 @@ func toProtoConversation(c *contract.Conversation) *conversationv1.Conversation 
 		QueueErrorMsg:         c.QueueErrorMsg,
 		QueuedCount:           c.QueuedCount,
 		CreatedAt:             timestamppb.New(c.CreatedAt),
+		CloseReason:           c.CloseReason,
 	}
 	if c.LastTurnSentAt != nil {
 		out.LastTurnSentAt = timestamppb.New(*c.LastTurnSentAt)
+	}
+	if c.ClosedAt != nil {
+		out.ClosedAt = timestamppb.New(*c.ClosedAt)
 	}
 	return out
 }
