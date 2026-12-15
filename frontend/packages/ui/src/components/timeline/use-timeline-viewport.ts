@@ -175,14 +175,16 @@ export function useTimelineViewportController<T>(input: {
     return map;
   }, [getItemKey, items]);
 
-  const rangeExtractor = usePersistCallback((range: Range) =>
-    mergePinnedAndSelectedIndices(
-      defaultRangeExtractor(range),
-      alwaysRenderIds,
-      selectedRowIds,
-      keyToIndex,
-      items.length,
-    ),
+  const rangeExtractor = useMemo(
+    () => (range: Range) =>
+      mergePinnedAndSelectedIndices(
+        defaultRangeExtractor(range),
+        alwaysRenderIds,
+        selectedRowIds,
+        keyToIndex,
+        items.length,
+      ),
+    [alwaysRenderIds, items.length, keyToIndex, selectedRowIds],
   );
 
   const virtualizer = useVirtualizer({

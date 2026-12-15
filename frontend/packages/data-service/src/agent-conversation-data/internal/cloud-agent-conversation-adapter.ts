@@ -516,6 +516,18 @@ export async function interruptCloudTurn(
   );
 }
 
+export async function compactCloudConversation(
+  deps: CloudConversationDeps,
+  conversationId: string,
+): Promise<string> {
+  const raw = await deps.cloud.request(
+    'POST',
+    `/v1/conversations/${encodeURIComponent(conversationId)}/messages`,
+    { text: '/compact', compact: true },
+  );
+  return str(asRecord(raw)?.turn_id);
+}
+
 export async function answerCloudInteraction(
   deps: CloudConversationDeps,
   conversationId: string,
