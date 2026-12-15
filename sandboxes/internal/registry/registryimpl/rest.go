@@ -73,6 +73,9 @@ func (c *RESTClient) Register(ctx context.Context, kind, version string, protoco
 		return "", fmt.Errorf("register sandbox: %w", err)
 	}
 	if env.Code != 0 {
+		if env.Code == codeSandboxNotFound {
+			return "", fmt.Errorf("register sandbox: %w (code=%d msg=%s)", registry.ErrNotFound, env.Code, env.Msg)
+		}
 		if isRetryableRegisterCode(env.Code) {
 			return "", fmt.Errorf("register sandbox: transient server error code=%d msg=%s", env.Code, env.Msg)
 		}

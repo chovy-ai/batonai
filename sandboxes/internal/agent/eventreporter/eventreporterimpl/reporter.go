@@ -35,13 +35,14 @@ const (
 
 // Options tunes uplink path, timeouts, and backoff for tests.
 type Options struct {
-	UplinkPath   string
-	Heartbeat    time.Duration
-	StatusPoll   time.Duration
-	MaxInFlight  int
-	Backoff      func(int) time.Duration
-	Dialer       *websocket.Dialer
-	OnStatusFunc func(eventreporter.ExecutorStatus)
+	UplinkPath          string
+	Heartbeat           time.Duration
+	StatusPoll          time.Duration
+	MaxInFlight         int
+	WaitForRegistration bool
+	Backoff             func(int) time.Duration
+	Dialer              *websocket.Dialer
+	OnStatusFunc        func(eventreporter.ExecutorStatus)
 }
 
 // Reporter implements eventreporter.Reporter.
@@ -58,7 +59,9 @@ type Reporter struct {
 	onStatus   func(eventreporter.ExecutorStatus)
 	logger     *slog.Logger
 
-	readyCh chan struct{}
+	readyCh        chan struct{}
+	registered     chan struct{}
+	registeredOnce sync.Once
 
 	mu     sync.Mutex
 	cancel context.CancelFunc
@@ -96,6 +99,10 @@ func New(provider eventreporter.InstanceProvider, serverURL, token string, opts 
 	if dialer == nil {
 		dialer = websocket.DefaultDialer
 	}
+	registered := make(chan struct{})
+	if !opts.WaitForRegistration {
+		close(registered)
+	}
 	return &Reporter{
 		provider:   provider,
 		serverURL:  strings.TrimRight(serverURL, "/"),
@@ -109,7 +116,19 @@ func New(provider eventreporter.InstanceProvider, serverURL, token string, opts 
 		onStatus:   opts.OnStatusFunc,
 		logger:     logger.With("module", "eventreporter"),
 		readyCh:    make(chan struct{}, 1),
+		registered: registered,
 	}
+}
+
+// MarkRegistered unblocks the event uplink loop once sandbox registration succeeds.
+func (r *Reporter) MarkRegistered() {
+	r.registeredOnce.Do(func() {
+		select {
+		case <-r.registered:
+		default:
+			close(r.registered)
+		}
+	})
 }
 
 // Start begins background WebSocket event reporting and executor status polling.
@@ -156,6 +175,11 @@ func (r *Reporter) Stop() {
 }
 
 func (r *Reporter) reportLoop(ctx context.Context) {
+	select {
+	case <-ctx.Done():
+		return
+	case <-r.registered:
+	}
 	attempt := 0
 	for ctx.Err() == nil {
 		inst := r.provider.Current()

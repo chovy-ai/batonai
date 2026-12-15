@@ -95,3 +95,13 @@ func TestParseProgressInputCanonicalItemID(t *testing.T) {
 		t.Fatalf("updated = %+v", updated)
 	}
 }
+
+func TestProviderSupportsSteer(t *testing.T) {
+	t.Parallel()
+	if providerSupportsSteer("antigravity") {
+		t.Fatal("antigravity must not advertise active-turn steer support")
+	}
+	if !providerSupportsSteer("claude") || !providerSupportsSteer("codex") {
+		t.Fatal("claude and codex must support steer")
+	}
+}

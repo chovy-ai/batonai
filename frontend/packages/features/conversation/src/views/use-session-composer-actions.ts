@@ -121,11 +121,13 @@ export function buildComposerPrimaryActions(
     readonly handleAlternateSubmit: () => void;
     readonly handleInterrupt: () => void;
   },
+  canSteer = true,
 ) {
   return {
     isRunning: session?.isRunning ?? false,
     runId: session?.activeTurnId,
     canSend: model.canSend,
+    canSteer,
     isEditing: Boolean(model.editingSubmissionId),
     isSending: model.isSending,
     runningAction,
@@ -143,6 +145,7 @@ export function useSessionComposerActions(
   runningAction: 'steer' | 'queue' = 'steer',
   onPreviewImage?: (src: string, alt?: string, index?: number) => void,
   onPreviewGallery?: (images: readonly ImageLightboxItem[], index: number) => void,
+  canSteer = true,
 ) {
   const composers = useService(IConversationService).composers;
   const sessionBase = useService(IConversationService).sessions;
@@ -164,7 +167,7 @@ export function useSessionComposerActions(
     }
     if (sessionBase.session(composerKey)?.isRunning && !current.editingSubmissionId) {
       const action = alternate ? (runningAction === 'steer' ? 'queue' : 'steer') : runningAction;
-      if (action === 'steer') {
+      if (canSteer && action === 'steer') {
         void composers.steer(composerKey);
         return;
       }

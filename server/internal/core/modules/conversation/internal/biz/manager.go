@@ -226,6 +226,9 @@ func (m *Manager) Steer(ctx context.Context, workspaceID, conversationID, text s
 	if err != nil {
 		return "", err
 	}
+	if !providerSupportsSteer(sess.Provider) {
+		return "", fmt.Errorf("steer conversation: provider %q does not support steering an active turn: %w", sess.Provider, contract.ErrInvalidArgument)
+	}
 	running, ok, err := m.store.GetRunningTurn(ctx, sess.ID)
 	if err != nil {
 		return "", fmt.Errorf("load running turn: %w", err)
@@ -257,6 +260,12 @@ func (m *Manager) Steer(ctx context.Context, workspaceID, conversationID, text s
 	}
 	m.publishHint(ctx, sess.WorkspaceID, sess.ID, seq)
 	return msgID, nil
+}
+
+// providerSupportsSteer reports whether the provider accepts mid-turn steering inputs.
+// Antigravity ACP runs a single prompt per session at a time and rejects active-turn steer.
+func providerSupportsSteer(provider string) bool {
+	return provider != "antigravity"
 }
 
 // Interrupt ends the running turn at once when its command is not claimed yet; otherwise it writes

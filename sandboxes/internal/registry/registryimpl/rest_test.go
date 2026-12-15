@@ -28,6 +28,9 @@ func TestRESTClientRegisterNotFoundIsRetryable(t *testing.T) {
 	if errors.Is(err, registry.ErrRejected) {
 		t.Fatalf("sandbox_not_found must be retryable, not ErrRejected: %v", err)
 	}
+	if !errors.Is(err, registry.ErrNotFound) {
+		t.Fatalf("sandbox_not_found must wrap registry.ErrNotFound, got: %v", err)
+	}
 }
 
 func TestRESTClientRegisterUnauthenticatedIsRejected(t *testing.T) {

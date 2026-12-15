@@ -19,6 +19,7 @@ type fakeRegistry struct {
 	mu           sync.Mutex
 	failAttempts int
 	reject       bool
+	notFound     bool
 	attempts     int
 	statuses     []runtime.Status
 	statusCh     chan runtime.Status
@@ -34,6 +35,9 @@ func (f *fakeRegistry) Register(_ context.Context, _, _ string, _ uint32, _ stri
 	f.attempts++
 	if f.reject {
 		return "", registry.ErrRejected
+	}
+	if f.notFound {
+		return "", registry.ErrNotFound
 	}
 	if f.attempts <= f.failAttempts {
 		return "", errors.New("temporary network error")
@@ -222,6 +226,36 @@ func TestRunnerKindStartFailureKeepsHTTPAlive(t *testing.T) {
 	}
 	if !srv.closed.Load() {
 		t.Fatal("expected HTTP server to close on Shutdown")
+	}
+}
+
+func TestRunnerStopsAfterNotFoundGraceExpires(t *testing.T) {
+	t.Parallel()
+
+	reg := newFakeRegistry()
+	reg.notFound = true
+	kind := &fakeKind{}
+	runner := runtimeimpl.New(kind, reg, func(ctrl httpserver.Controller, _ []runtime.Route) httpserver.Server {
+		return &stubServer{ctrl: ctrl}
+	}, nil, runtimeimpl.Options{
+		Version:       "v-test",
+		NotFoundGrace: 20 * time.Millisecond,
+		Backoff:       func(int) time.Duration { return 5 * time.Millisecond },
+	})
+
+	err := runner.Run(t.Context())
+	if err == nil {
+		t.Fatal("expected fatal error after NotFoundGrace expired")
+	}
+	var procErr *handshake.ProcessError
+	if !errors.As(err, &procErr) || procErr.Reason != handshake.RuntimeUnrecoverable {
+		t.Fatalf("expected RuntimeUnrecoverable ProcessError, got %v", err)
+	}
+	reg.mu.Lock()
+	attempts := reg.attempts
+	reg.mu.Unlock()
+	if attempts < 2 {
+		t.Fatalf("expected at least 2 attempts before grace expiry, got %d", attempts)
 	}
 }
 
