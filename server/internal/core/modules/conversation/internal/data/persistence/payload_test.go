@@ -72,3 +72,22 @@ func decodeStrict(t *testing.T, raw []byte, msg proto.Message) {
 		t.Fatalf("decode %T from %s: %v", msg, raw, err)
 	}
 }
+
+func TestIngestItemDecodesCanonicalItemID(t *testing.T) {
+	t.Parallel()
+	var canonical ingestPayload
+	if err := json.Unmarshal([]byte(`{"item":{"item_id":"item-1","kind":"assistant_text","status":"completed","text":"hello"}}`), &canonical); err != nil {
+		t.Fatalf("unmarshal canonical payload: %v", err)
+	}
+	if canonical.Item.itemID() != "item-1" || canonical.Item.Kind != "assistant_text" {
+		t.Fatalf("canonical item = %+v", canonical.Item)
+	}
+
+	var legacy ingestPayload
+	if err := json.Unmarshal([]byte(`{"item":{"id":"item-2","kind":"reasoning","status":"in_progress"}}`), &legacy); err != nil {
+		t.Fatalf("unmarshal legacy payload: %v", err)
+	}
+	if legacy.Item.itemID() != "item-2" {
+		t.Fatalf("legacy item = %+v", legacy.Item)
+	}
+}

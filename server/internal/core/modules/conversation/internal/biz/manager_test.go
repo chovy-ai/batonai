@@ -76,3 +76,22 @@ func TestSplitEventSegments(t *testing.T) {
 		t.Fatalf("seg 2 = %+v", segs[2])
 	}
 }
+
+func TestParseProgressInputCanonicalItemID(t *testing.T) {
+	t.Parallel()
+	delta := parseProgressInput(3, contract.ExecutionEvent{
+		Type:        "item.delta",
+		PayloadJSON: `{"delta":{"item_id":"item-1","field":"text","text":"你好"}}`,
+	})
+	if delta.ItemID != "item-1" || delta.Field != "text" || delta.Delta != "你好" {
+		t.Fatalf("delta = %+v", delta)
+	}
+
+	updated := parseProgressInput(4, contract.ExecutionEvent{
+		Type:        "item.updated",
+		PayloadJSON: `{"item":{"item_id":"item-2","kind":"command","status":"in_progress","command":"pwd","output":"/work"}}`,
+	})
+	if updated.ItemID != "item-2" || !updated.HasOutput || updated.Output != "/work" || !strings.Contains(updated.ItemJSON, `"command":"pwd"`) {
+		t.Fatalf("updated = %+v", updated)
+	}
+}

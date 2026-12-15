@@ -24,9 +24,20 @@ type ingestPayload struct {
 }
 
 type ingestItem struct {
-	ID     string `json:"id"`
-	Kind   string `json:"kind"`
-	Status string `json:"status"`
+	ItemID   string `json:"item_id"`
+	LegacyID string `json:"id"`
+	Kind     string `json:"kind"`
+	Status   string `json:"status"`
+}
+
+func (i *ingestItem) itemID() string {
+	if i == nil {
+		return ""
+	}
+	if i.ItemID != "" {
+		return i.ItemID
+	}
+	return i.LegacyID
 }
 
 type ingestTask struct {
@@ -213,7 +224,8 @@ func applyItemEventTx(
 	p *ingestPayload,
 	now time.Time,
 ) (int64, string, error) {
-	if p.Item == nil || p.Item.ID == "" {
+	itemID := p.Item.itemID()
+	if p.Item == nil || itemID == "" {
 		return curSeq, "", errors.New("missing item payload")
 	}
 	itemRaw, err := json.Marshal(p.Item)
@@ -235,14 +247,14 @@ func applyItemEventTx(
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		ON CONFLICT (session_id, item_id) DO UPDATE
 		SET status = EXCLUDED.status, payload = EXCLUDED.payload, updated_at = EXCLUDED.updated_at
-	`, sessionID, p.Item.ID, wsID, ev.TurnID, curSeq, p.Item.Kind, status, itemJSON, now); execErr != nil {
+	`, sessionID, itemID, wsID, ev.TurnID, curSeq, p.Item.Kind, status, itemJSON, now); execErr != nil {
 		return curSeq, "", fmt.Errorf("upsert turn_item: %w", execErr)
 	}
-	if err := insertEventTx(ctx, tx, wsID, sessionID, curSeq, turnPtr, p.Item.ID, ev.Type, ev.PayloadJSON, now); err != nil {
+	if err := insertEventTx(ctx, tx, wsID, sessionID, curSeq, turnPtr, itemID, ev.Type, ev.PayloadJSON, now); err != nil {
 		return curSeq, "", err
 	}
 	if ev.Type == "item.completed" {
-		return curSeq, p.Item.ID, nil
+		return curSeq, itemID, nil
 	}
 	return curSeq, "", nil
 }
