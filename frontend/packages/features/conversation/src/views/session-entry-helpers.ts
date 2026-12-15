@@ -269,9 +269,10 @@ export function summarizeResolvedInteraction(interaction: SessionInteraction): {
 } {
   if (interaction.kind === 'approval') {
     const req = interaction.request as SessionApprovalRequest;
+    const rawPreview = req.command || req.reason;
     return {
       summary: req.tool,
-      preview: req.command || req.reason,
+      preview: rawPreview && rawPreview !== req.tool ? rawPreview : undefined,
       command: req.command,
       qaList: [],
     };

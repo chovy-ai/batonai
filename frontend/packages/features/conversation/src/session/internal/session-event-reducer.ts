@@ -54,6 +54,30 @@ export function setModelQueueState(
   }
 }
 
+function hasInteractionRequestDetails(interaction: TurnContent['interactions'][number]): boolean {
+  const req = interaction.request;
+  if ('questions' in req) {
+    return req.questions.length > 0;
+  }
+  return Boolean(req.tool || req.command || req.reason || req.paths.length > 0);
+}
+
+function mergeInteraction(
+  existing: TurnContent['interactions'][number],
+  incoming: TurnContent['interactions'][number],
+): TurnContent['interactions'][number] {
+  const useIncomingReq = hasInteractionRequestDetails(incoming);
+  return {
+    ...existing,
+    ...incoming,
+    kind: useIncomingReq ? incoming.kind : existing.kind,
+    itemId: incoming.itemId ?? existing.itemId,
+    createdAt: existing.createdAt || incoming.createdAt,
+    request: useIncomingReq ? incoming.request : existing.request,
+    answer: incoming.answer ?? existing.answer,
+  };
+}
+
 function applyTurnEvent(turnEntry: TurnContent, event: ConversationEvent): void {
   if (event.type === 'turn.started' || event.type === 'turn.completed') {
     turnEntry.turn = { ...event.payload };
@@ -71,7 +95,8 @@ function applyTurnEvent(turnEntry: TurnContent, event: ConversationEvent): void 
       (item) => item.interactionId === next.interactionId,
     );
     if (idx >= 0) {
-      turnEntry.interactions[idx] = next;
+      const existing = turnEntry.interactions[idx];
+      turnEntry.interactions[idx] = existing ? mergeInteraction(existing, next) : next;
     } else {
       turnEntry.interactions.push(next);
     }

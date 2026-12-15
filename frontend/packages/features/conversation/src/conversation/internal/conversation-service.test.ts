@@ -135,7 +135,10 @@ describe('ConversationService', () => {
       destroy: vi.fn(),
     } as unknown as IComposerService;
 
-    const list = {} as unknown as IConversationListService;
+    const list = {
+      removeDraft: vi.fn(),
+      setActiveSelection: vi.fn(),
+    } as unknown as IConversationListService;
     const container = new InstantiationService(
       new ServiceRegistry()
         .registerInstance(IAgentConversationDataService, conversationData)
@@ -179,6 +182,8 @@ describe('ConversationService', () => {
     expect(conversationData.submit).not.toHaveBeenCalled();
     expect(service.model.mode).toBe('conversation');
     expect(composers.destroy).toHaveBeenCalledWith('draft:d1');
+    expect(list.removeDraft).toHaveBeenCalledWith('d1');
+    expect(list.setActiveSelection).toHaveBeenCalledWith({ conversationId: 'c-new' });
     expect(sessionBase.open).toHaveBeenCalledWith('conversation:c-new', expect.anything());
 
     // The draft composer's target creates the conversation from what the composer sends.
@@ -254,7 +259,10 @@ describe('ConversationService', () => {
       destroy: vi.fn(),
     } as unknown as IComposerService;
 
-    const list = {} as unknown as IConversationListService;
+    const list = {
+      removeDraft: vi.fn(),
+      setActiveSelection: vi.fn(),
+    } as unknown as IConversationListService;
     const container = new InstantiationService(
       new ServiceRegistry()
         .registerInstance(IAgentConversationDataService, conversationData)
