@@ -1,7 +1,7 @@
 # 云端 agent：数据上云和执行器
 
 > 日期：2026-12-14
-> 状态：已确认（2026-12-14，第 2 节的 C1–C19）。做过一次独立评审，问题已改进正文；架构文档和 server 设计已随之更新（第 9 节）。第 5–8 节的接口、帧和表是草案，实施时再定细节。尚未实现
+> 状态：已确认（2026-12-14，第 2 节的 C1–C19）。同日第二次修订：本机不再执行 agent，命令改为经命令表下发、沙箱 claim 后执行（C20–C26，取代 C9 和 C18 的派发部分）。做过一次独立评审，问题已改进正文；架构文档和 server 设计已随之更新（第 9 节）。第 5–8 节的接口、帧和表是草案，实施时再定细节。尚未实现
 > 范围：云端工作区里，agent 的数据存在哪、沙箱里的 daemon 怎么改成执行器、执行内容怎么从沙箱到 server 再到客户端、server 要新增哪些模块，以及分期
 > 前提：[server 设计](../server-design.md) S1、S24–S26（server 是唯一可信的数据源，沙箱是普通客户端，云端的 daemon 只当执行器）；[架构文档](../architecture.md) §9.11（沙箱一端）；[resource 设计](resource-design.md)
 > 回答：server 设计第 15 节的“会话模型的迁移”“对接沙箱”两项，以及 §9.11.13、§9.11.15 的“daemon 的事件由 server 存一份，还是只实时转发”
@@ -16,9 +16,10 @@
 - **业务数据全部在 server**：会话、原生会话、轮次、条目、消息、交互、排队、委派、智能体定义、技能、记忆的索引都存在 PostgreSQL；附件和记忆正文存在 `resource`（腾讯云 COS）。
 - **沙箱里只跑执行器**：daemon 新增一个入口 `daemon/cmd/executor`，只组装 `agentrun`、各 provider 和 `process`。它对外的接口照 daemon 会话模块现在用的运行时端口（`agentconversation/internal/biz/conversation/ports.go` 的 `Runtime`）来定，按原生会话 ID 操作。它不存业务数据，不排队，不做业务判断。
 - **只留在沙箱的**：provider 的原生对话记录、provider 的登录态、代码仓库。原生对话记录丢了，走 daemon 现有的 `recovery` 加交接（`agentconversation/internal/biz/turn/native.go`），交接内容由 server 生成。
-- **执行事件走一条 WebSocket**：沙箱主动连 gateway，11 种执行事件（含逐字增量）按会话的上报序号依次上报。条目进行中的状态（逐字增量、中途变化）server 先存在 Redis，其余事件写 PostgreSQL，存好才确认，执行器收到确认才丢弃。命令由 server 经厂商 URL 用 Connect 下发，按 server 给的 ID 幂等。
+- **执行事件走一条 WebSocket**：沙箱主动连 gateway，11 种执行事件（含逐字增量）按会话的上报序号依次上报。条目进行中的状态（逐字增量、中途变化）server 先存在 Redis，其余事件写 PostgreSQL，存好才确认，执行器收到确认才丢弃。
+- **命令经命令表下发**（7.1）：server 开一轮、中断、steer 时在同一个事务里写一条命令（`conversation.command`），推送给沙箱，沙箱另外兜底轮询；沙箱存进自己的 SQLite，开一轮之前先向 server claim。命令按 server 给的 ID 幂等。
 - **不做过渡期的副本**：没有“daemon 照旧存一份、server 再存一份”的阶段。云端的功能分三期补齐，但任何时候数据都只有 server 一份。
-- **本机桌面端的 daemon 不变**。代价是会话的业务规则有两份实现（第 10 节）。
+- **本机不再执行 agent**（C20）：链路是渲染进程 ↔ 本机 daemon ↔ server ↔ 沙箱，本机 daemon 只服务渲染层。本机的会话、智能体、记忆、委派模块在主链路跑通后下线。
 
 ## 2. 已定的决定
 
@@ -32,7 +33,7 @@
 | C6   | 11 种执行事件（第 5.3 节）全部走沙箱主动连上来的 WebSocket，按上报序号排好、由 server 确认                                                                                             | 2026-12-14 |
 | C7   | 原生对话记录、provider 登录态、代码仓库只留在沙箱的持久目录，不上云                                                                                                                    | 2026-12-14 |
 | C8   | 表结构不放业务逻辑：不写取值枚举的 `CHECK`、部分索引里不写状态常量、不用触发器；取值常量放在所属模块里、在代码里校验（§9.3.10）。表按业务角色命名（`turn_item`、`message_attachment`） | 2026-12-14 |
-| C9   | 本机桌面端的 daemon 不变（server 设计第 15 节已定）                                                                                                                                    | 2026-12-13 |
+| C9   | ~~本机桌面端的 daemon 不变（server 设计第 15 节已定）~~ 已被 C20 取代                                                                                                                  | 2026-12-13 |
 | C10  | 推送给客户端分两种：提示（客户端按会话 `seq` 补读）和增量（带追加的文字或条目进行中的完整内容，可丢，最终以条目为准）（7.4）                                                           | 2026-12-14 |
 | C11  | 上报序号按会话编号，没有全局序号（5.3）                                                                                                                                                | 2026-12-14 |
 | C12  | 期 1 尽可能上报，不保证完整上报：执行器不在本地缓存，未确认的事件只在内存里；断线和暂停不丢，执行器崩溃、沙箱冷启动时丢掉未确认的那一段（5.3）。缓冲满了按中间过程合并丢弃，不中断轮次 | 2026-12-14 |
@@ -41,8 +42,15 @@
 | C15  | 执行器是 daemon 模块里的新入口 `daemon/cmd/executor`，单独的进程，由沙箱程序拉起。不编进沙箱程序，`agentrun` 也不挪出 daemon 模块（5.1）                                               | 2026-12-14 |
 | C16  | server 要存条目进行中的状态（逐字累计的文字和输出、中途变化），先放 Redis；条目完成或一轮结束时写进 PostgreSQL（7.3）                                                                  | 2026-12-14 |
 | C17  | 执行器按原生会话 ID 操作：`Open` 没开才开，`Close` 的时机照 daemon 现在的做法（5.2）                                                                                                   | 2026-12-14 |
-| C18  | 派发一轮、一轮结束后的事都走 outbox，由 consumer 调 `flow`（7.1）                                                                                                                      | 2026-12-14 |
+| C18  | 一轮结束后的事走 outbox，由 consumer 调 `flow`（7.1）。~~派发一轮走 outbox~~ 已被 C22 取代                                                                                             | 2026-12-14 |
 | C19  | 执行器实例 = 执行器进程的一次启动，用随机的 `instance_id` 加启动时间 `started_at` 标识；server 只往启动时间更新的实例切换。和 device 怎么绑定，上云做完后再讨论（5.1、7.6）            | 2026-12-14 |
+| C20  | 本机不执行 agent，全部在沙箱里执行。链路是渲染进程 ↔ 本机 daemon ↔ server ↔ 沙箱，本机 daemon 只服务渲染层（取代 C9）                                                                  | 2026-12-14 |
+| C21  | 下发链路里只有确定的命令：用户排队的消息（`session_submission`）只属于用户和 server，随时可改；server 开一轮时才生成命令，命令生成后不再改（7.1）                                       | 2026-12-14 |
+| C22  | 命令存在 `conversation.command`：uuid 去重，会话内的序号保序。server 推送、尽力送达，推送的应答就是确认收到；沙箱兜底轮询：启动、重连时各一次，之后每 30 秒（7.1、7.2）               | 2026-12-14 |
+| C23  | 开一轮的命令要先 claim 再执行。claim 是请求-应答，server 的事务先锁会话行。控制命令（中断、steer、回答交互等）不排队、不 claim，收到就执行（7.1）                                      | 2026-12-14 |
+| C24  | agent 开始跑就算这一轮派发出去了，成败由执行上报带结果标识报给 server；claim 之后不自动重跑（7.6）                                                                                     | 2026-12-14 |
+| C25  | 沙箱一侧的命令队列存在沙箱程序的 SQLite（持久目录）；执行器仍然不存数据（5.4）                                                                                                         | 2026-12-14 |
+| C26  | `control_key` 期 1 明文存在 `sandbox` 表，不加密                                                                                                                                       | 2026-12-14 |
 
 ## 3. 架构
 
@@ -51,12 +59,12 @@
 | 连线 | 方向              | 方式                                                     | 传什么                                                                                                     |
 | ---- | ----------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | ①    | 客户端 ↔ gateway  | HTTPS REST + WebSocket                                   | 客户端的调用；推送分提示和增量两种（7.4）                                                                  |
-| ②    | server → 沙箱     | Connect，`sandbox` 模块经厂商 URL 调用，带 `control_key` | `SandboxService`（状态、`drain`、`shutdown`）、执行器服务（5.2）、provider 登录（5.5）。请求本身能叫醒沙箱 |
-| ③    | 沙箱 → server     | 沙箱主动连 gateway，带沙箱令牌                           | WebSocket：执行事件和确认（第 6 节）。REST：注册、状态、provider 登录的进度、工具回调（5.5、7.5）          |
+| ②    | server → 沙箱     | Connect，`sandbox` 模块经厂商 URL 调用，带 `control_key` | 推送命令（7.1）；`SandboxService`（状态、`drain`、`shutdown`）；执行器的只读查询（5.2）；provider 登录（5.5）。请求本身能叫醒沙箱 |
+| ③    | 沙箱 → server     | 沙箱主动连 gateway，带沙箱令牌                           | WebSocket：执行事件和确认（第 6 节）。REST：拉取命令、确认收到、claim（7.1）；注册、状态、provider 登录的进度、工具回调（5.5、7.5） |
 | ④    | 沙箱程序 ↔ 执行器 | 只在 `127.0.0.1`                                         | 命令转发；执行器的上报流、确认、状态（5.4）                                                                |
 | ⑤    | 沙箱 ↔ COS        | `resource` 签发的预签名 URL                              | 附件的下载和上传。文件内容不经过 gateway（server 设计 5.2）                                                |
 
-指令只走 ②，WebSocket 上只有执行事件和确认，不传指令。
+命令由 ② 推送、③ 兜底拉取（C22）；WebSocket 上只有执行事件和确认，不传命令。
 
 ## 4. 数据去向
 
@@ -113,7 +121,7 @@
 
 ### 5.2 执行器服务
 
-照 daemon 会话模块现在驱动 `agentrun` 的端口（`agentconversation/internal/biz/conversation/ports.go` 的 `Runtime`）来定：**按原生会话 ID 操作**，`Open` 没开才开。这样切换 provider、`recovery` 时“退役旧的、开新的”的做法（`conversation/native.go`）原样搬到 server 就行。proto 建议放在 `proto/batonai/executor/v1/executor.proto`，沙箱程序原样转发，server 的 `sandbox` 模块经适配器调用（server 设计 S25）。
+照 daemon 会话模块现在驱动 `agentrun` 的端口（`agentconversation/internal/biz/conversation/ports.go` 的 `Runtime`）来定：**按原生会话 ID 操作**，`Open` 没开才开。这样切换 provider、`recovery` 时“退役旧的、开新的”的做法（`conversation/native.go`）原样搬到 server 就行。proto 建议放在 `proto/batonai/executor/v1/executor.proto`。改状态的命令由沙箱程序从本地命令队列取出后调用（7.1）；只读的查询由 server 的 `sandbox` 模块经适配器直接调用，沙箱程序原样转发（server 设计 S25）。
 
 ```proto
 // 示意。所有改状态的命令都带 server 给的 ID，执行器按 ID 幂等（见下）
@@ -138,7 +146,7 @@ service ExecutorService {
 // 每个返回都带执行器的 instance_id 和 started_at
 ```
 
-**ID 和幂等**（C13。跨境调用会超时，server 超时后用同样的 ID 重试，不直接记失败）：
+**ID 和幂等**（C13。命令会被重推、重拉，沙箱程序崩溃后也会补发，执行器都按同一个 ID 去重）：
 
 | 命令                         | 用哪个 ID 去重                   | 重复时执行器怎么做                                                           |
 | ---------------------------- | -------------------------------- | ---------------------------------------------------------------------------- |
@@ -217,12 +225,19 @@ service ExecutorService {
 
 | 接口                | 方向              | 内容                                                                                                                                                       |
 | ------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ExecutorService`   | 沙箱程序 → 执行器 | 5.2 的命令，沙箱程序收到 server 的调用后原样转发。`Drain` 之后沙箱程序拒绝 `Open` 和 `Send`（§9.11.5）                                                     |
+| `ExecutorService`   | 沙箱程序 → 执行器 | 改状态的命令：沙箱程序从本地命令队列取出，开一轮的先 claim（7.1）。只读的查询：收到 server 的调用后原样转发。`Drain` 之后沙箱程序不再 claim 新的轮次（§9.11.5） |
 | 上报流（只在本机）  | 执行器 → 沙箱程序 | 一个服务端流：执行器按会话推出已经编号的事件批次。沙箱程序把它们装进 WebSocket 帧发给 server                                                               |
 | 确认（只在本机）    | 沙箱程序 → 执行器 | 把 server 的 `ack`、`resume` 原样交给执行器：执行器丢掉已确认的事件；`resume` 之后从每个会话已确认的下一号重发                                             |
 | `GetStatus`（只读） | 沙箱程序 → 执行器 | `instance_id`、`started_at`；正在跑的轮次；进行中的后台任务；进行中的 provider 登录；未确认的事件数。沙箱判断空闲用它（§9.11.8），不再读 daemon 的业务接口 |
 
 上报流和确认只在本机，不经过代理转出去。
+
+**本地命令队列**（C25）：沙箱程序在持久目录 `sandbox/` 下用 SQLite（modernc，和 daemon 一样）存收到的命令，按命令 ID 去重，结构大致是 `command(id, conversation_id, kind, seq, payload, state, received_at, claimed_at, sent_at)`。
+
+- 开一轮的命令：同一个会话按 `seq` 依次 claim，上一轮结束才 claim 下一条；收到就下载附件（期 2，预签名 URL 会过期，不能等）。
+- 控制命令：收到就调执行器，不 claim。
+- 沙箱程序在 claim 之后、`Send` 之前崩溃：重启后找出“已 claim、没 `Send`”的命令。执行器还是同一个实例就补 `Send`（按 `turn_id` 去重）；换了实例就由 server 按 7.6 结算。
+- 沙箱被重建、库没了：server 上还没确认收到的命令，下次拉取会重新拿到；已经 claim 的由 server 按 7.6 结算。
 
 ### 5.5 provider 登录
 
@@ -300,23 +315,44 @@ message Ack { repeated SessionCursor sessions = 1; }
 
 | 模块           | 期   | 负责                                                                                                                  | 依赖                                                        |
 | -------------- | ---- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `conversation` | 1    | 会话、原生会话、轮次、条目、消息、交互、排队、后台任务、变更流水；接收上报、合并增量、发推送；交接内容；标题          | `resource`（期 2，附件）                                    |
-| `sandbox`      | 1    | 沙箱记录、状态、空闲、`control_key`、当前执行器实例；厂商适配；调沙箱的 Connect 客户端（含执行器服务、provider 登录） | —                                                           |
+| `conversation` | 1    | 会话、原生会话、轮次、条目、消息、交互、排队、后台任务、变更流水；命令表、拉取和 claim；接收上报、合并增量、发推送；交接内容；标题 | `resource`（期 2，附件）                                    |
+| `sandbox`      | 1    | 沙箱记录、状态、空闲、`control_key`、当前执行器实例；厂商适配（创建、唤醒、删除）；调沙箱的 Connect 客户端（推送命令、只读查询、provider 登录）；按用户选沙箱 | —                                                           |
 | `agent`        | 2    | 智能体定义、技能                                                                                                      | —                                                           |
 | `memory`       | 2    | 记忆条目的索引、回收站、每个会话的快照；记忆工具                                                                      | `resource`（正文）、`agent`（定义是否存在）                 |
 | `delegation`   | 3    | 调用树、交回和唤醒、提问转交、授权；委派工具                                                                          | `conversation`（建子会话、提交唤醒）、`agent`（预设的规格） |
 | `resource`     | 已有 | 文件的上传、校验、访问链接（[resource 设计](resource-design.md)）                                                     | —                                                           |
 
-**排队**：每个会话最多一轮在跑，其余消息排队。一轮结束（或中断）时，`conversation` 在同一个事务里把这个会话排队的下一条开成一轮。期 1 不限制每个沙箱同时跑的轮次（C14），daemon 现在的全局名额（`queue/queue.go`）不搬。
+**排队**：每个会话最多一轮在跑，其余消息排在 `session_submission` 里。排队的消息只属于用户和 server，随时可改、可删，不进下发链路（C21）。一轮结束（或中断）时，`conversation` 在同一个事务里把排队的下一条开成一轮。期 1 不限制每个沙箱同时跑的轮次（C14），daemon 现在的全局名额（`queue/queue.go`）不搬。
 
-**派发走 outbox**（C18，server 设计 6.5）：`conversation` 把一条排队记录开成一轮时，在同一个事务里写好轮次（进行中）和一条 outbox 记录“派发这一轮”。consumer 收到后调 `flow`，`flow` 失败了 outbox 会再投。这样 core 在“轮次已写、`Send` 还没调”之间挂掉，这一轮也会被派出去。
+**命令下发**（C21–C24）：
+
+![命令下发的流程](cloud-agent-design/command-flow.svg)
+
+1. **生成**：`conversation` 开一轮时，在同一个事务里写轮次（`running`）、消息、`turn.started` 事件，和一条命令 `command(kind=turn, status=pending)`。`payload` 是生成那一刻算好的完整执行器请求（`OpenSpec`、`TurnInput`、启动配置、交接内容），之后不再改。同一个事务里再写一条 outbox `conversation.command_created` 当门铃。
+2. **推送**（尽力）：consumer 调 `flow`：`sandbox.EnsureAwake`（经厂商 API 叫醒）→ 取这个沙箱所有 `pending` 的命令 → `sandbox.DeliverCommands` 推过去。沙箱存进 SQLite 后在应答里带上已存的 ID，`conversation` 把它们标成 `delivered`。推送失败只靠 outbox 的几次重试。
+3. **兜底拉取**：沙箱启动、重连时各拉一次，之后每 30 秒一次：`PullCommands` 返回发给它的 `pending` 命令，存好后 `AckCommands`。确认的应答丢了，下次还会拉到，按 ID 去重。
+4. **claim**（只有开一轮的命令）：沙箱按会话的 `seq` 依次 `ClaimCommand(id, instance_id)`。`conversation` 的事务先 `SELECT … FOR UPDATE` 锁住会话行（和其他改会话的写入一样，claim 和中断因此排成先后），命令是 `pending` 或 `delivered` 就改成 `claimed`，并把 `instance_id` 记到轮次上，回“可以执行”；已经 `cancelled` 就回“已取消”。重复 claim 返回同一个结果。
+5. **执行**：沙箱拿到“可以执行”后调执行器 `Open`（需要时）和 `Send`。从这里起这一轮就算派发出去了，成败由执行上报带结果标识报回（C24），server 不重派。
+
+**控制命令**：中断、steer、回答交互、切换权限级别、停止后台任务、关闭原生会话，都在各自的写事务里写一条命令，经第 2、3 步送达，沙箱收到就调执行器，不 claim，`delivered` 就是终态。中断还没 claim 的轮次不发命令：轮次改成 `interrupted`、它的命令改成 `cancelled`，沙箱 claim 时被拒，丢掉这条。
+
+**不进命令表的**：只改 server 数据的操作（建会话、改标题、置顶、归档、已读、改排队的消息）；要拿返回值的只读查询（`GenerateTitle`、`ListModels`、`Probe` 等），由 `sandbox` 模块直接调用。
+
+```proto
+// 示意。server → 沙箱（②，沙箱实现）
+rpc DeliverCommands(DeliverCommandsRequest) returns (DeliverCommandsResponse);  // 应答带已存进 SQLite 的命令 ID
+// 沙箱 → server（③，conversation 模块，google.api.http；调用方必须是 kind=sandbox，只能操作自己的 sandbox_id）
+rpc PullCommands(PullCommandsRequest) returns (PullCommandsResponse);   // 发给自己的 pending 命令
+rpc AckCommands(AckCommandsRequest) returns (AckCommandsResponse);      // pending → delivered
+rpc ClaimCommand(ClaimCommandRequest) returns (ClaimCommandResponse);   // id、instance_id → 可以执行 / 已取消
+```
 
 跨模块的操作放在 `flow`（S18），由 consumer 触发：
 
-| `flow`       | 做什么                                                                                                                                                                                                                                                                            | 失败了谁再触发                                                                             |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 派发一轮     | 向 `agent`、`memory`、`delegation` 取启动配置的各部分，交给 `conversation` 合并（同 daemon 的“准备一轮”，`turn/prepare.go`）→ `sandbox.EnsureAwake` → 需要时 `Open` → `Send`，都带同一组 ID。执行器返回明确的失败（参数无效、provider 不可用）时，`conversation` 把这一轮记为失败 | outbox 重投，`Send` 按 `turn_id` 幂等。重试到上限还不成功，`conversation` 把这一轮记为失败 |
-| 处理一轮结束 | `conversation` 写下结束时，在同一个事务里写 outbox → `delegation` 判断是否交回上级、提交唤醒（期 3）；标题还没生成时调执行器 `GenerateTitle`                                                                                                                                      | outbox 重投                                                                                |
+| `flow`       | 做什么                                                                                                                                       | 失败了谁再触发                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 推送命令     | 见上面第 2 步。期 2 起，开一轮前向 `agent`、`memory`、`delegation` 取启动配置的各部分，交给 `conversation` 合并后写进命令（`turn/prepare.go`） | outbox 重投几次；之后靠沙箱兜底拉取            |
+| 处理一轮结束 | `conversation` 写下结束时，在同一个事务里写 outbox → `delegation` 判断是否交回上级、提交唤醒（期 3）；标题还没生成时调执行器 `GenerateTitle`  | outbox 重投                                    |
 
 上报接口只负责存好事件和确认，一轮结束后的事都经 outbox 异步做，不在确认之前做（server 设计第 11 节）。
 
@@ -328,10 +364,68 @@ message Ack { repeated SessionCursor sessions = 1; }
 
 - 每张表加 `workspace_id`；会话加 `sandbox_id`（这个会话在哪个沙箱里跑）。
 - 会话加 `report_instance_id`、`acked_report_seq`（5.3）。不另建游标表。
-- 轮次加 `instance_id`：这一轮派发到了哪个执行器实例（取自 `Send` 的返回），7.6 用它判断这一轮是否随旧实例一起没了。
-- `sandbox` 模块的沙箱记录加 `instance_id`、`instance_started_at`：这个沙箱当前的执行器实例。更新时带条件“新的启动时间更晚”，晚到的旧实例不会把它改回去。
+- 轮次加 `instance_id`：这一轮派发到了哪个执行器实例（claim 时记下），7.6 用它判断这一轮是否随旧实例一起没了。
+- 会话加 `last_dispatch_seq`：分配命令的 `seq`，和事件的 `last_seq` 是两条序列。
 - 取值不写 `CHECK`、部分索引不写状态常量、不用触发器（C8）。`turn_running`（一个会话最多一轮在跑）这类约束改在代码里、写入时的条件更新里保证。
 - 事务只在仓储方法里，只包本模块的写入（S16）。
+
+命令表（C22）：
+
+```sql
+CREATE TABLE conversation.command (
+    id                TEXT PRIMARY KEY,     -- uuid，沙箱按它去重
+    workspace_id      TEXT NOT NULL,
+    session_id        TEXT NOT NULL,        -- 不加外键：删会话时写的 close 命令要留下来送达
+    sandbox_id        TEXT NOT NULL,        -- 生成时从会话复制，按沙箱拉取用
+    seq               BIGINT NOT NULL,      -- 会话内递增，沙箱按它的顺序开轮次
+    kind              TEXT NOT NULL,        -- turn / steer / respond / interrupt / set_permission_mode / stop_background_tasks / close
+    turn_id           TEXT NOT NULL,        -- turn：要开的这一轮；控制命令：作用在哪一轮；close 为空
+    native_session_id TEXT NOT NULL,
+    payload           BYTEA NOT NULL,       -- 生成时就定下的执行器请求（proto）；附件只存 resource_id，下发时再签 URL
+    status            TEXT NOT NULL,        -- pending / delivered / claimed / cancelled
+    created_at        TIMESTAMPTZ NOT NULL,
+    delivered_at      TIMESTAMPTZ,
+    claimed_at        TIMESTAMPTZ,
+    UNIQUE (session_id, seq)
+);
+CREATE INDEX conversation_command_sandbox_idx ON conversation.command (sandbox_id, status, created_at);
+```
+
+- 消息的正式记录仍在 `session_submission`、`message`；`payload` 里是生成那一刻的副本，故意不跟着改。
+- 结束了的命令（`claimed`、`cancelled`，以及控制命令的 `delivered`）留 7 天，由 consumer 的定时任务删除。
+
+`sandbox` 的表（`0005_sandbox.sql`）：
+
+```sql
+CREATE TABLE sandbox.sandbox (
+    id                  TEXT PRIMARY KEY,
+    workspace_id        TEXT NOT NULL,
+    user_id             TEXT NOT NULL,
+    kind                TEXT NOT NULL,
+    vendor              TEXT NOT NULL,          -- agent37 / e2b
+    vendor_instance_id  TEXT NOT NULL,
+    endpoint_url        TEXT NOT NULL,
+    control_key         TEXT NOT NULL,          -- 期 1 明文（C26）
+    state               TEXT NOT NULL,          -- server 决定的生命周期：provisioning / running / paused / deleted
+    status              TEXT NOT NULL,          -- 以下四列只由 Register、ReportStatus 整体覆盖写
+    idle                BOOLEAN NOT NULL,
+    reason              TEXT NOT NULL,
+    version             TEXT NOT NULL,
+    reported_at         TIMESTAMPTZ,
+    instance_id         TEXT NOT NULL,          -- 当前的执行器实例（C19）
+    instance_started_at TIMESTAMPTZ,
+    created_at          TIMESTAMPTZ NOT NULL,
+    updated_at          TIMESTAMPTZ NOT NULL,
+    UNIQUE (vendor, vendor_instance_id)
+);
+CREATE INDEX sandbox_workspace_created_idx ON sandbox.sandbox (workspace_id, created_at DESC);
+CREATE INDEX sandbox_user_idx ON sandbox.sandbox (user_id);
+```
+
+- `state` 只由 server 写，`status`、`idle`、`reason` 只由沙箱上报写，两边不互相覆盖。判断能不能接活先看 `state`，是 `running` 才看 `status` 和 `idle`；`reported_at` 说明快照有多旧。
+- `instance_id`、`instance_started_at` 更新时带条件“新的启动时间更晚”，晚到的旧实例不会把它改回去。
+- 删除是软删除（`state` 改为 `deleted`），会话还引用着 `sandbox_id`。期 1 每个用户一个沙箱，建会话时由 server 选，客户端不传 `sandbox_id`。
+- 沙箱令牌不存：它是签名令牌，校验不查库。
 
 `conversation` 在 Redis 里的键（草案，C16）。只由 `conversation` 的仓储读写，同一个会话的键用同一个 hash tag，Lua 脚本能一次改完：
 
@@ -406,7 +500,7 @@ CREATE TABLE memory.trashed_entry (
 
 **读条目**：客户端读一轮里的条目时，`conversation` 读 PostgreSQL 的快照，没完成的条目再叠上 Redis 里的累计内容。
 
-**无效事件**：一个事件校验不过（比如字段缺失、条目种类不认识），写日志，照样确认，把这一轮记为失败，并经 outbox 让执行器 `Interrupt` 这一轮。不能拒绝整批，否则沙箱会一直重发同一批，后面的 `turn.completed` 永远到不了。这对应 daemon 现在“记下失败、结束这一轮、关掉句柄”的做法（`conversation/ingest.go`）。
+**无效事件**：一个事件校验不过（比如字段缺失、条目种类不认识），写日志，照样确认，把这一轮记为失败，并写一条中断命令让执行器停下这一轮（7.1）。不能拒绝整批，否则沙箱会一直重发同一批，后面的 `turn.completed` 永远到不了。这对应 daemon 现在“记下失败、结束这一轮、关掉句柄”的做法（`conversation/ingest.go`）。
 
 **归属校验**（期 2）：事件里出现的 `resource_id`（agent 生成的图片）必须是 `conversation` 为这个会话签发上传时记下的。`resource` 本身不存归属（resource 设计 R1），不能只凭 ID 信任沙箱（§9.11.10：agent 读得到所有凭据）。
 
@@ -458,13 +552,15 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 | provider 拒绝续接（沙箱重建、换厂商） | 失败事件，原因 `resume_rejected`（`turn/native.go` 的 `LostOn`） | 原生会话标为丢失，下一轮以 `recovery` 原因开新的，并带交接内容 |
 | 断线                                  | WebSocket 断开                                                   | 不处理。沙箱重连后续传，执行器的缓冲还在                       |
 | 沙箱暂停又恢复                        | 沙箱的状态上报                                                   | 不处理。执行器的内存还在，接着发                               |
-| `Send` 等命令超时                     | 调用没有返回                                                     | 经 outbox 用同样的 ID 重试（5.2、7.1），不直接记失败           |
+| 推送失败、确认收到的应答丢了          | 命令一直是 `pending`                                             | 沙箱兜底拉取时重新拿到，按 ID 去重（7.1）                      |
+| claim 的应答丢了                      | 沙箱没收到结果                                                   | 沙箱用同一个 ID 再 claim，返回同一个结果（7.1）                |
+| claim 之后、执行中沙箱或执行器崩溃    | 新实例的 `hello`                                                 | 按上面“执行器换了实例”结算，不重跑（C24）                      |
 
 **例子**：会话 C 在实例 I1 里跑第 T1 轮。server 确认到 9 号：思考已完成，`go test` 已完成（退出码 1），回复停在半句“测试失败是因为”。10–16 号（改 `foo.go`、回复的剩余部分、一个审批）还在执行器内存里，执行器崩溃了：
 
 - 执行器被拉起，新实例 I2，沙箱发 `hello{I2}`。T1 的 `instance_id` 是 I1，按上表收尾：T1 中断，回复停在半句，排队暂停，推一个提示。
 - 用户看到“这一轮中断了”和半句回复，看不到改 `foo.go` 那一步，但文件确实改了。
-- 用户点继续：server 调 `Open` 带上原生引用，再 `Send`。原生对话记录还在沙箱磁盘上时（只是执行器崩溃，最常见），provider 能续接，agent 自己记得改过 `foo.go`；原生记录也没了时，provider 拒绝续接，走 `recovery` 加交接，交接只覆盖 server 记到的部分。
+- 用户点继续：server 开新的一轮、写命令，`payload` 里的 `Open` 带上原生引用。原生对话记录还在沙箱磁盘上时（只是执行器崩溃，最常见），provider 能续接，agent 自己记得改过 `foo.go`；原生记录也没了时，provider 拒绝续接，走 `recovery` 加交接，交接只覆盖 server 记到的部分。
 - 如果 T1 是这个会话的第一轮，崩溃时连原生引用（`session.updated`）都还没确认，原生会话还在 pending：按上表退役，下一轮直接走 `recovery` 加交接。
 
 **交接内容由 server 生成**：把 daemon 的 `turn/history.go`（最近 20 条消息，每条最多 8000 字）搬到 `conversation`，按 server 存的消息和回复生成，随 `Send` 的 `Input` 带下去。
@@ -474,7 +570,7 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 - server 在腾讯云广州（C5），对外的域名需要备案。
 - 沙箱在海外，②、③、⑤ 都跨境：
   - WebSocket 会被断开，靠第 6 节的续传保证不丢事件；客户端看到的逐字输出可能卡顿。
-  - 命令会超时，靠 5.2 的幂等和 7.1 的 outbox 重试。
+  - 推送会失败，靠沙箱兜底拉取和命令 ID 去重（7.1）。
   - 附件的下载、上传走 COS 广州的预签名 URL，大文件会慢。需要时再评估 COS 全球加速域名（第 11 节）。
 - 实测项（期 1 验收时一起做）：沙箱到 gateway 的往返时间、断线频率、命令超时的比例、一轮逐字输出的端到端延迟。
 
@@ -493,10 +589,14 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 | server 设计第 6 节 infra    | 加 Redis：`conversation` 存条目进行中的状态（C16、7.2）                                                                                                                                                                  |
 | server 设计 S25             | 沙箱调 server 除了 REST，还有上报用的 WebSocket（C6）                                                                                                                                                                    |
 | server 设计第 15 节         | “会话模型的迁移”“对接沙箱”两行指向本文                                                                                                                                                                                   |
+| server 设计第 1 节、1.1     | 第二次修订：规则 2 的“沙箱不排队”、1.1 的“沙箱不轮询、不领活”改为命令表下发（C21–C25）                                                                                                                                   |
+| 架构文档 §9.11.2            | 第二次修订：指令改为推送加兜底拉取，开一轮前 claim（C22、C23）                                                                                                                                                           |
+| 架构文档 §9.11.9            | 第二次修订：`sandbox/` 目录下多一个命令队列的 SQLite（C25）                                                                                                                                                              |
 
 ## 10. 代价
 
-- **会话的业务规则有两份实现**：本机桌面端的 daemon（SQLite，`biz` 控制事务）和 server（PostgreSQL，事务只在仓储里）。两边的事务写法本来就不同，代码不能共用，改业务规则要改两处。以后要不要让桌面端也走 server，另行讨论。
+- **本机必须联网、登录才能用 agent**（C20）：本机不再执行 agent，会话数据也只在 server。换来的是会话的业务规则只有 server 一份实现。
+- **沙箱多了状态**（C25）：沙箱程序有了自己的 SQLite 命令队列，不再是纯转发；但它丢了也不影响正确性，server 上的命令表才是准的。
 - **daemon 的执行层要保持“无业务”**：`agentrun` 以后加能力时，不能依赖业务表，否则执行器用不了。
 
 ## 11. 待定
@@ -526,7 +626,7 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 
 | 期  | 内容                                                                                                                                                                                                                                                                                                                       | 验收                                                                                                                                                                                                                                                                                                                                                                                             |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | 执行器：`daemon/cmd/executor`、执行器服务、上报流和缓冲、`GetStatus`、provider 登录。沙箱程序：拉起执行器、转发命令、WebSocket 上报、按 `GetStatus` 判断空闲。gateway：上行流、增量推送。server：`sandbox`、`conversation`（不含附件，进行中的状态存 Redis）、outbox。启动配置只有内置助理的说明，不带技能、记忆和委派工具 | 在 E2B 里登录 provider、建一个会话、发消息，客户端实时看到逐字输出；断网 30 秒后恢复，事件一条不丢、不重复；`Send` 的响应丢了，重试后不会开第二轮；执行器在一轮中被杀掉，这一轮标为中断，下一轮能继续；第一轮刚开始就杀掉执行器，下一轮走 `recovery`；删掉原生对话记录后，下一轮走 `recovery` 并带上交接内容；沙箱暂停再恢复后能继续；一轮进行中重启 Redis，这一轮能正常结束，完成的条目内容完整 |
+| 1   | 执行器：`daemon/cmd/executor`、执行器服务、上报流和缓冲、`GetStatus`、provider 登录。沙箱程序：拉起执行器、转发命令、WebSocket 上报、按 `GetStatus` 判断空闲。gateway：上行流、增量推送。沙箱程序的 SQLite 命令队列和 claim。server：`sandbox`（Agent37 创建）、`conversation`（不含附件，进行中的状态存 Redis；命令表）、outbox。启动配置只有内置助理的说明，不带技能、记忆和委派工具 | 在沙箱里登录 provider、建一个会话、发消息，客户端实时看到逐字输出；断网 30 秒后恢复，事件一条不丢、不重复；推送丢了，30 秒内靠兜底拉取送达；claim 的应答丢了，重试后不会开第二轮；一轮还没 claim 时中断，这一轮不会执行；执行器在一轮中被杀掉，这一轮标为中断，下一轮能继续；第一轮刚开始就杀掉执行器，下一轮走 `recovery`；删掉原生对话记录后，下一轮走 `recovery` 并带上交接内容；沙箱暂停再恢复后能继续；一轮进行中重启 Redis，这一轮能正常结束，完成的条目内容完整 |
 | 2   | server：`agent`、`memory`（含记忆工具）；附件和 agent 生成的图片走 `resource`（含归属校验）                                                                                                                                                                                                                                | 预设智能体的说明和技能生效；记忆的读写、搜索经工具回调落到 server，换一个沙箱后仍然在；发带附件的消息，provider 能读到附件；伪造别的会话的 `resource_id` 会被拒绝                                                                                                                                                                                                                                |
 | 3   | server：`delegation`（含委派工具、交回和唤醒、提问转交、授权）                                                                                                                                                                                                                                                             | 主会话派出子任务，子任务的提问转给上级或用户，完成后唤醒上级；执行器重启后，子任务由 `delegation` 恢复                                                                                                                                                                                                                                                                                           |
 

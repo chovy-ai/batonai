@@ -6593,6 +6593,7 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 | 流式内容      | WSS，server 连进沙箱（与 Connect 同方向）     | 只传流式内容（agent：daemon 的业务 `/stream`），不传指令                                       |
 
 - 指令只走 server → 沙箱的普通调用：沙箱不轮询、不领取指令，沙箱休眠时由 server 先叫醒再调用。
+  - **调整（待实施，2026-12-14）**：命令由 server 推送、尽力送达，沙箱另外兜底轮询拉取（启动、重连、每 30 秒），存进本地 SQLite；开一轮前向 server claim（[云端 agent 设计](domains/cloud-agent-design.md) 7.1，C22、C23）。
 - 两个方向用两份凭据，互不接受：沙箱调 server 用 `BATONAI_SANDBOX_TOKEN`，server 调沙箱用 `BATONAI_SANDBOX_CONTROL_KEY`，都放在 `Authorization: Bearer` 里。
 - 返回体照旧是 `{code, msg, trace_id, data}`（3.1）。
 
@@ -6756,7 +6757,7 @@ $BATONAI_SANDBOX_HOME/
 ├── daemon/          # daemon 的数据目录（SQLite、配置、证书、日志）
 ├── home/            # daemon 及其子进程的 HOME：Claude Code、Codex、gh 的登录凭据和配置都落在这里
 ├── workspaces/      # 代码仓库，对话的 cwd 放在这下面
-└── sandbox/         # 沙箱程序自己的日志
+└── sandbox/         # 沙箱程序自己的日志；调整（待实施）：命令队列的 SQLite 也放这里（云端 agent 设计 C25）
 ```
 
 - daemon 用文件锁锁住自己的数据目录（`shared/home`），进程死后锁就释放，冷启动后可以直接再锁上。

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1082" width="720" height="1082" role="img" aria-label="派发模型工作流程：客户端提交消息，conversation 生成 command，经推送或兜底轮询送达沙箱的 SQLite 队列，沙箱 claim 后交给执行器执行并上报">
+<style>
+  svg { font-family: var(--font-sans, -apple-system, "PingFang SC", sans-serif); }
+  .band { fill: var(--muted, #f4f4f5); }
+  .band.o { fill-opacity: .45; } .band.e { fill-opacity: .18; }
+  .ph { font-size: 11.5px; font-weight: 700; fill: var(--muted-foreground, #71717a); }
+  .region { fill: none; stroke: var(--border, #d4d4d8); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .rl { font-size: 11px; font-weight: 700; fill: var(--muted-foreground, #71717a); }
+  .hd { fill: var(--card, #ffffff); stroke: var(--border, #d4d4d8); stroke-width: 1.4; }
+  .hb { font-size: 13px; font-weight: 700; fill: var(--foreground, #18181b); text-anchor: middle; }
+  .hs { font-size: 11px; fill: var(--muted-foreground, #71717a); text-anchor: middle; }
+  .life { stroke: var(--border, #d4d4d8); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .m { fill: none; stroke: var(--primary, #2563eb); stroke-width: 1.7; }
+  .r { fill: none; stroke: var(--muted-foreground, #71717a); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .mk-m { fill: var(--primary, #2563eb); } .mk-r { fill: var(--muted-foreground, #71717a); }
+  .lb { font-size: 12px; font-weight: 600; fill: var(--foreground, #18181b); text-anchor: middle; }
+  .sb { font-size: 11px; fill: var(--muted-foreground, #71717a); text-anchor: middle; }
+  .note { fill: var(--card, #ffffff); stroke: var(--warning, #f59e0b); stroke-width: 1.3; }
+  .nb { font-size: 12px; font-weight: 700; fill: var(--foreground, #18181b); }
+  .nt { font-size: 11.5px; fill: var(--muted-foreground, #71717a); }
+  .card { fill: var(--card, #ffffff); stroke: var(--border, #d4d4d8); stroke-width: 1.3; }
+  .ct { font-size: 13px; font-weight: 700; fill: var(--foreground, #18181b); }
+  .cx { font-size: 12px; fill: var(--foreground, #18181b); }
+  .cm { font-size: 12px; fill: var(--muted-foreground, #71717a); }
+  .mono { font-family: var(--font-mono, ui-monospace, monospace); }
+</style>
+  <defs>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-m"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-r"/></marker>
+  </defs>
+
+  <!-- phase bands -->
+  <rect x="0" y="96"  width="720" height="194" class="band o"/>
+  <rect x="0" y="290" width="720" height="266" class="band e"/>
+  <rect x="0" y="556" width="720" height="156" class="band o"/>
+  <rect x="0" y="712" width="720" height="182" class="band e"/>
+  <text x="8" y="112" class="ph">1 生成</text>
+  <text x="8" y="306" class="ph">2 送达</text>
+  <text x="8" y="572" class="ph">3 claim</text>
+  <text x="8" y="728" class="ph">4 执行·上报</text>
+
+  <!-- regions -->
+  <rect x="134" y="18" width="296" height="878" rx="10" class="region"/>
+  <text x="144" y="33" class="rl">server（腾讯云广州）· core 进程</text>
+  <rect x="446" y="18" width="268" height="878" rx="10" class="region"/>
+  <text x="456" y="33" class="rl">沙箱（海外 Agent37 / E2B）</text>
+
+  <!-- lane headers -->
+  <rect x="6"   y="42" width="112" height="44" rx="7" class="hd"/>
+  <text x="62"  y="61" class="hb">客户端</text><text x="62" y="77" class="hs">渲染进程 · daemon</text>
+  <rect x="147" y="42" width="116" height="44" rx="7" class="hd"/>
+  <text x="205" y="61" class="hb">conversation</text><text x="205" y="77" class="hs">command 表</text>
+  <rect x="297" y="42" width="116" height="44" rx="7" class="hd"/>
+  <text x="355" y="61" class="hb">flow · sandbox</text><text x="355" y="77" class="hs">outbox 门铃 · 推送</text>
+  <rect x="462" y="42" width="116" height="44" rx="7" class="hd"/>
+  <text x="520" y="61" class="hb">沙箱程序</text><text x="520" y="77" class="hs">SQLite 队列</text>
+  <rect x="604" y="42" width="104" height="44" rx="7" class="hd"/>
+  <text x="656" y="61" class="hb">执行器</text><text x="656" y="77" class="hs">127.0.0.1</text>
+
+  <!-- lifelines -->
+  <line x1="62"  y1="86" x2="62"  y2="892" class="life"/>
+  <line x1="205" y1="86" x2="205" y2="892" class="life"/>
+  <line x1="355" y1="86" x2="355" y2="892" class="life"/>
+  <line x1="520" y1="86" x2="520" y2="892" class="life"/>
+  <line x1="656" y1="86" x2="656" y2="892" class="life"/>
+
+  <!-- 1 生成 -->
+  <line x1="66" y1="126" x2="200" y2="126" class="m" marker-end="url(#am)"/>
+  <text x="133" y="120" class="lb">① Submit 消息</text>
+  <text x="133" y="141" class="sb">进入用户队列，可随时改</text>
+
+  <rect x="140" y="152" width="284" height="76" rx="7" class="note"/>
+  <text x="152" y="172" class="nb">② 队列前进（没有在跑的轮次时）</text>
+  <text x="152" y="191" class="nt">一个事务里写：turn(running) · message ·</text>
+  <text x="152" y="208" class="nt">command(turn, pending) · outbox 门铃</text>
+  <text x="152" y="222" class="nt" font-size="10.5">此后这条命令不再改</text>
+
+  <line x1="209" y1="260" x2="350" y2="260" class="m" marker-end="url(#am)"/>
+  <text x="280" y="254" class="lb">③ outbox 门铃</text>
+  <text x="280" y="275" class="sb mono">command_created</text>
+
+  <!-- 2 送达 -->
+  <rect x="292" y="300" width="128" height="44" rx="7" class="note"/>
+  <text x="302" y="318" class="nb">④ EnsureAwake</text>
+  <text x="302" y="335" class="nt">经厂商 API 唤醒</text>
+
+  <line x1="359" y1="376" x2="515" y2="376" class="m" marker-end="url(#am)"/>
+  <text x="437" y="370" class="lb">⑤ DeliverCommands</text>
+  <text x="437" y="391" class="sb">厂商 URL + control_key</text>
+
+  <rect x="452" y="400" width="136" height="60" rx="7" class="note"/>
+  <text x="462" y="418" class="nb">⑥ 存进 SQLite</text>
+  <text x="462" y="435" class="nt">按 id 去重</text>
+  <text x="462" y="451" class="nt">收到就下载附件</text>
+
+  <line x1="515" y1="480" x2="360" y2="480" class="r" marker-end="url(#ar)"/>
+  <text x="437" y="474" class="lb">⑦ 应答：已存的 id</text>
+  <line x1="350" y1="504" x2="210" y2="504" class="m" marker-end="url(#am)"/>
+  <text x="280" y="498" class="lb">标 delivered</text>
+
+  <line x1="515" y1="530" x2="210" y2="530" class="r" marker-end="url(#ar)"/>
+  <text x="440" y="524" class="lb">兜底：PullCommands + Ack</text>
+  <text x="440" y="545" class="sb">启动、重连时各一次，之后每 30 秒</text>
+
+  <!-- 3 claim -->
+  <line x1="515" y1="588" x2="210" y2="588" class="m" marker-end="url(#am)"/>
+  <text x="362" y="582" class="lb">⑧ ClaimCommand(id, instance_id)</text>
+
+  <rect x="140" y="600" width="200" height="62" rx="7" class="note"/>
+  <text x="150" y="618" class="nb">⑨ 锁住 session 行</text>
+  <text x="150" y="635" class="nt">pending/delivered → claimed</text>
+  <text x="150" y="652" class="nt">记下 turn.instance_id</text>
+
+  <line x1="210" y1="684" x2="515" y2="684" class="r" marker-end="url(#ar)"/>
+  <text x="380" y="678" class="lb">可以执行 / 已取消</text>
+  <text x="380" y="699" class="sb">重复 claim 返回同一结果</text>
+
+  <!-- 4 执行·上报 -->
+  <line x1="524" y1="744" x2="651" y2="744" class="m" marker-end="url(#am)"/>
+  <text x="588" y="738" class="lb">⑩ Open + Send</text>
+  <text x="588" y="759" class="sb">按 ID 去重</text>
+
+  <line x1="651" y1="788" x2="524" y2="788" class="r" marker-end="url(#ar)"/>
+  <text x="588" y="782" class="lb">执行事件流</text>
+
+  <line x1="515" y1="826" x2="210" y2="826" class="m" marker-end="url(#am)"/>
+  <text x="362" y="820" class="lb">⑪ WSS 上报执行事件</text>
+  <text x="362" y="841" class="sb">成功、失败都带结果标识</text>
+
+  <rect x="140" y="852" width="232" height="32" rx="7" class="note"/>
+  <text x="150" y="873" class="nb">⑫ 一轮结束 → 队列前进，回到 ②</text>
+
+  <!-- bottom cards -->
+  <rect x="8" y="912" width="346" height="164" rx="10" class="card"/>
+  <text x="24" y="936" class="ct">中断和其他控制命令</text>
+  <text x="24" y="961" class="cx">还没 claim：turn → interrupted，</text>
+  <text x="24" y="978" class="cm">command → cancelled，沙箱 claim 被拒后丢掉</text>
+  <text x="24" y="1003" class="cx">已 claim：写 command(interrupt)，按 ⑤–⑦ 送达，</text>
+  <text x="24" y="1020" class="cm">收到就执行，不用 claim</text>
+  <text x="24" y="1045" class="cx">Steer / Respond / Stop / Close 同样走 ⑤–⑦，</text>
+  <text x="24" y="1062" class="cm">delivered 就是终态</text>
+
+  <rect x="366" y="912" width="346" height="164" rx="10" class="card"/>
+  <text x="382" y="936" class="ct">崩溃和重建</text>
+  <text x="382" y="961" class="cx">执行器重启：新实例发 Hello，</text>
+  <text x="382" y="978" class="cm">server 结算旧实例上在跑的轮次</text>
+  <text x="382" y="1003" class="cx">沙箱程序在 claim 后、Send 前崩溃：</text>
+  <text x="382" y="1020" class="cm">执行器没换就补 Send，换了就报失败</text>
+  <text x="382" y="1045" class="cx">沙箱被重建、SQLite 没了：</text>
+  <text x="382" y="1062" class="cm">没确认收到的 command 下次拉取会重新拿到</text>
+</svg>
