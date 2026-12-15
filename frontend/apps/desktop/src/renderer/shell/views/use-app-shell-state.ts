@@ -375,6 +375,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     ],
   );
 
+  const hasProjects = projects.length > 0;
   return {
     shell,
     settings,
@@ -386,7 +387,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     diffTargetPath,
     resourceLightboxImages,
     closeResourceLightbox,
-    projects,
+    projects: hasProjects ? projects : undefined,
     lineage,
     todos,
     historyNav,
@@ -407,13 +408,13 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     openDraft,
     navigateHome,
     handleDraftSubmitted,
-    addProject,
-    togglePinProject,
-    newInProject,
+    addProject: hasProjects ? addProject : undefined,
+    togglePinProject: hasProjects ? togglePinProject : undefined,
+    newInProject: hasProjects ? newInProject : undefined,
     renameHandled,
-    toggleActivePin,
-    toggleActiveArchive,
-    deleteActiveConversation,
+    toggleActivePin: activeConversationId ? toggleActivePin : undefined,
+    toggleActiveArchive: activeConversationId ? toggleActiveArchive : undefined,
+    deleteActiveConversation: activeConversationId ? deleteActiveConversation : undefined,
     toggleDetailsSection,
     openInEditor,
     openFile,

@@ -3,6 +3,7 @@ import {
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
   IAgentDataService,
+  ICloudSandboxDataService,
   IConversationPresentationDataService,
   IGithubAuthDataService,
   IPreferencesDataService,
@@ -112,12 +113,18 @@ function createMocks() {
     listSkills: vi.fn(async () => []),
   } as unknown as ISkillDataService;
 
+  const cloudSandboxData = {
+    _serviceBrand: undefined,
+    configured: false,
+  } as unknown as ICloudSandboxDataService;
+
   const container = new InstantiationService(
     new ServiceRegistry()
       .registerInstance(IPreferencesDataService, preferencesData)
       .registerInstance(IConversationPresentationDataService, conversationPresentation)
       .registerInstance(IPullRequestPresentationDataService, pullRequestPresentation)
       .registerInstance(IProviderDataService, providerData)
+      .registerInstance(ICloudSandboxDataService, cloudSandboxData)
       .registerInstance(IGithubAuthDataService, githubAuthData)
       .registerInstance(IAgentDataService, agentData)
       .registerInstance(ISkillDataService, skillData)

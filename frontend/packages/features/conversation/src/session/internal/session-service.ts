@@ -65,10 +65,12 @@ export class SessionService extends Disposable implements ISessionService {
     record.subscription = source.subscribe((events, toSeq) => {
       runInAction(() => {
         for (const event of events) {
-          if (event.seq <= record.lastSeq) {
-            continue;
+          if (event.seq > 0) {
+            if (event.seq <= record.lastSeq) {
+              continue;
+            }
+            record.lastSeq = event.seq;
           }
-          record.lastSeq = event.seq;
           applySessionEvent(model, event);
         }
         if (toSeq > record.lastSeq) {

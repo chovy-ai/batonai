@@ -1,11 +1,14 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
+  ICloudStreamService,
+  ICloudTransportService,
   IDaemonStreamService,
   type IDaemonSubscription,
   IDaemonTransportService,
 } from '@batonai/infra';
 import { AgentConversationService } from '@batonai/proto/daemon/v1/agent-conversation';
 import { timestampDate } from '@bufbuild/protobuf/wkt';
+import { ICloudSandboxDataService } from '../../cloud-sandbox-data';
 import { mapAttachment } from '../../common/attachment';
 import {
   decodeJson,
@@ -63,19 +66,61 @@ import {
   listPush,
   permissionSchema,
 } from './agent-conversation-schema';
+import {
+  answerCloudInteraction,
+  type CloudConversationDeps,
+  createCloudConversation,
+  deleteCloudConversation,
+  getCloudConversation,
+  interruptCloudTurn,
+  listCloudConversations,
+  listCloudConversationsSegment,
+  listCloudEvents,
+  listCloudResources,
+  saveCloudProviderPermission,
+  searchCloudConversations,
+  steerCloudConversation,
+  stopCloudBackgroundTasks,
+  submitCloudMessage,
+  subscribeCloudConversation,
+  subscribeCloudConversations,
+  updateCloudConversation,
+  updateCloudQueue,
+  updateCloudSettings,
+} from './cloud-agent-conversation-adapter';
 
 export class AgentConversationDataService
   extends Disposable
   implements IAgentConversationDataService
 {
-  static readonly deps = [IDaemonTransportService, IDaemonStreamService] as const;
+  static readonly deps = [
+    IDaemonTransportService,
+    IDaemonStreamService,
+    ICloudTransportService,
+    ICloudStreamService,
+    ICloudSandboxDataService,
+  ] as const;
   declare readonly _serviceBrand: undefined;
 
   constructor(
     private readonly transport: IDaemonTransportService,
     private readonly stream: IDaemonStreamService,
+    private readonly cloudTransport: ICloudTransportService,
+    private readonly cloudStream: ICloudStreamService,
+    private readonly cloudSandbox: ICloudSandboxDataService,
   ) {
     super();
+  }
+
+  private get cloudDeps(): CloudConversationDeps | undefined {
+    if (!this.cloudTransport.configured || !this.cloudTransport.authenticated) {
+      return undefined;
+    }
+    return {
+      cloud: this.cloudTransport,
+      stream: this.cloudStream,
+      sandbox: this.cloudSandbox,
+    };
   }
 
   private client() {
@@ -87,6 +132,9 @@ export class AgentConversationDataService
     conversationId: string,
     force: boolean,
   ): Promise<ConversationUsage> {
+    if (this.cloudDeps) {
+      return { windows: [], stale: false };
+    }
     const client = await this.client();
     const usage = required(await client.readUsage({ provider, conversationId, force }));
     const context = usage.context;
@@ -111,6 +159,10 @@ export class AgentConversationDataService
   }
 
   async stopBackgroundTasks(conversationId: string): Promise<void> {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return stopCloudBackgroundTasks(cloud, conversationId);
+    }
     const client = await this.client();
     await client.stopBackgroundTasks({ conversationId });
   }
@@ -119,6 +171,10 @@ export class AgentConversationDataService
     segment: ConversationListSegment,
     options?: { cursor?: string; limit?: number; signal?: AbortSignal },
   ): Promise<ConversationSegmentPage> {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return listCloudConversationsSegment(cloud, segment, options);
+    }
     const client = await this.client();
     const { conversations, providerPermissions, nextCursor } = required(
       await client.listConversations(
@@ -146,6 +202,10 @@ export class AgentConversationDataService
     query: string,
     options?: { cursor?: string; limit?: number; signal?: AbortSignal },
   ): Promise<ConversationSearchPage> {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return searchCloudConversations(cloud, query, options);
+    }
     const client = await this.client();
     const { conversations, nextCursor } = required(
       await client.searchConversations(
@@ -164,6 +224,10 @@ export class AgentConversationDataService
   }
 
   async listConversations(_afterListSeq = 0, signal?: AbortSignal) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return listCloudConversations(cloud, signal);
+    }
     const [pinned, recent, archived] = await Promise.all([
       this.listConversationsSegment('pinned', { signal }),
       this.listConversationsSegment('recent', { signal }),
@@ -195,6 +259,10 @@ export class AgentConversationDataService
   }
 
   async getConversation(conversationId: string, turnLimit: number, signal?: AbortSignal) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return getCloudConversation(cloud, conversationId, signal);
+    }
     const client = await this.client();
     return mapSnapshot(await client.getConversation({ conversationId, turnLimit }, { signal }));
   }
@@ -205,6 +273,9 @@ export class AgentConversationDataService
     limit: number,
     signal?: AbortSignal,
   ) {
+    if (this.cloudDeps) {
+      return { turns: [], hasOlderTurns: false };
+    }
     const client = await this.client();
     const { turns, hasOlderTurns } = required(
       await client.listTurns(
@@ -284,6 +355,10 @@ export class AgentConversationDataService
   }
 
   async listEvents(conversationId: string, afterSeq: number, limit: number, signal?: AbortSignal) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return listCloudEvents(cloud, conversationId, afterSeq, limit, signal);
+    }
     const client = await this.client();
     const { events, lastSeq } = required(
       await client.listEvents({ conversationId, afterSeq: BigInt(afterSeq), limit }, { signal }),
@@ -292,6 +367,9 @@ export class AgentConversationDataService
   }
 
   async getQueue(conversationId: string, signal?: AbortSignal) {
+    if (this.cloudDeps) {
+      return { queue: { revision: 0, paused: false, submissionIds: [] }, submissions: [] };
+    }
     const client = await this.client();
     const { queue, submissions } = required(await client.getQueue({ conversationId }, { signal }));
     return { queue: mapQueue(queue), submissions: submissions.map(mapSubmission) };
@@ -304,6 +382,10 @@ export class AgentConversationDataService
     input?: SubmitInput;
     clientRequestId?: string;
   }) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return createCloudConversation(cloud, input);
+    }
     const client = await this.client();
     return mapSummary(
       required(
@@ -348,6 +430,9 @@ export class AgentConversationDataService
   }
 
   async listResources(conversationId: string, before = 0, signal?: AbortSignal) {
+    if (this.cloudDeps) {
+      return listCloudResources();
+    }
     const client = await this.client();
     const { entries, nextBefore, incomplete } = required(
       await client.listResources(
@@ -412,11 +497,18 @@ export class AgentConversationDataService
     conversationId: string,
     patch: { title?: string; archived?: boolean; pinned?: boolean },
   ) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return updateCloudConversation(cloud, conversationId, patch);
+    }
     const client = await this.client();
     await client.updateConversation({ conversationId, ...patch });
   }
 
   async markCompletionRead(conversationId: string, shown: CompletionPosition): Promise<void> {
+    if (this.cloudDeps) {
+      return;
+    }
     const client = await this.client();
     await client.markCompletionRead({
       conversationId,
@@ -425,6 +517,10 @@ export class AgentConversationDataService
   }
 
   async updateSettings(conversationId: string, patch: Partial<Settings>) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return updateCloudSettings(cloud, conversationId, patch);
+    }
     const client = await this.client();
     await client.updateSettings({ conversationId, patch });
   }
@@ -434,6 +530,10 @@ export class AgentConversationDataService
     permissionMode: PermissionMode,
     conversationId?: string,
   ) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return saveCloudProviderPermission(cloud, provider, permissionMode);
+    }
     const client = await this.client();
     await client.saveProviderPermission({ provider, permissionMode, conversationId });
   }
@@ -443,11 +543,19 @@ export class AgentConversationDataService
   }
 
   async deleteConversation(conversationId: string) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return deleteCloudConversation(cloud, conversationId);
+    }
     const client = await this.client();
     await client.deleteConversation({ conversationId });
   }
 
   async submit(conversationId: string, input: SubmitInput, clientRequestId?: string) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return submitCloudMessage(cloud, conversationId, input);
+    }
     const client = await this.client();
     const { submission, queue, turn } = required(
       await client.submit({ conversationId, input: encodeInput(input), clientRequestId }),
@@ -460,6 +568,10 @@ export class AgentConversationDataService
   }
 
   async steer(conversationId: string, input: Pick<SubmitInput, 'text' | 'attachments'>) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return steerCloudConversation(cloud, conversationId, input);
+    }
     const client = await this.client();
     return {
       message: mapMessage(
@@ -469,11 +581,19 @@ export class AgentConversationDataService
   }
 
   async interruptTurn(conversationId: string, turnId: string) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return interruptCloudTurn(cloud, conversationId);
+    }
     const client = await this.client();
     await client.interruptTurn({ conversationId, turnId });
   }
 
   async answerInteraction(conversationId: string, interactionId: string, answer: Answer) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return answerCloudInteraction(cloud, conversationId, interactionId, answer);
+    }
     const client = await this.client();
     await client.answerInteraction({
       conversationId,
@@ -484,6 +604,10 @@ export class AgentConversationDataService
   }
 
   async updateQueue(conversationId: string, action: QueueAction, revision: number) {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return updateCloudQueue(cloud, conversationId, action);
+    }
     const client = await this.client();
     return mapQueue(
       required(
@@ -501,6 +625,10 @@ export class AgentConversationDataService
   }
 
   subscribeConversations(receive: (push: ListPush) => void): IDaemonSubscription {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return subscribeCloudConversations(cloud, receive);
+    }
     return this.stream.subscribe('conversations', ({ payload }) => {
       receive(readPush(() => parse(listPush, decodeJson(payload))));
     });
@@ -510,6 +638,10 @@ export class AgentConversationDataService
     conversationId: string,
     receive: (push: ConversationPush) => void,
   ): IDaemonSubscription {
+    const cloud = this.cloudDeps;
+    if (cloud) {
+      return subscribeCloudConversation(cloud, conversationId, receive);
+    }
     return this.stream.subscribe(`conversation/${conversationId}`, ({ payload }) => {
       receive(readPush(() => parse(conversationPush, decodeJson(payload))));
     });

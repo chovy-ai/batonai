@@ -1,5 +1,7 @@
 import {
   type AgentDefinition,
+  type CloudProviderLoginSession,
+  type CloudSandbox,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
   type GitHubAuthStatus,
@@ -24,6 +26,11 @@ export class SettingsModel implements ISettingsModel {
   providers: readonly ProviderRuntime[] = [];
   providersLoading = false;
   providersError?: string = undefined;
+  cloudSandboxConfigured = false;
+  sandbox?: CloudSandbox = undefined;
+  providerLogin?: CloudProviderLoginSession = undefined;
+  providerLoginLoading = false;
+  providerLoginError?: string = undefined;
   agents: readonly AgentDefinition[] = [];
   archivedAgents: readonly AgentDefinition[] = [];
   skills: readonly ListedSkill[] = [];

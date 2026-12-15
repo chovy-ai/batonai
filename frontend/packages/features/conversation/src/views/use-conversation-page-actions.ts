@@ -458,11 +458,7 @@ export function useConversationPageActions({
 
   const { model } = conversation;
   const isConversation = !isDraftHeroState;
-  const isNoProjectsState =
-    !isConversation &&
-    (pageProps.projects?.length ?? 0) === 0 &&
-    !model.cwd &&
-    Boolean(onAddProject);
+  const isNoProjectsState = false;
   const effectiveSummary = isConversation ? (pageProps.activeSummary ?? model.summary) : undefined;
   const breadcrumbProject = activeProject?.title ?? model.cwd.split(/[\\/]/).filter(Boolean).pop();
 

@@ -12,6 +12,9 @@ function cloud(routes: Record<string, Route>) {
   const transport: ICloudTransportService = {
     _serviceBrand: undefined,
     configured: true,
+    authenticated: false,
+    serverUrl: 'https://cloud.example',
+    authToken: '',
     request: vi.fn(async (method: string, path: string, body?: unknown) => {
       calls.push({ path: `${method} ${path}`, body });
       const route = routes[`${method} ${path}`];

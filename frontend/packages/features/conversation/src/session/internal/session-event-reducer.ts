@@ -103,7 +103,15 @@ export function applySessionEvent(model: SessionModel, event: ConversationEvent)
     return;
   }
 
-  let turnEntry = model.turns.find((item) => item.turn.turnId === event.turnId);
+  let turnEntry = event.turnId
+    ? model.turns.find((item) => item.turn.turnId === event.turnId)
+    : undefined;
+  if (!turnEntry && event.itemId) {
+    turnEntry =
+      model.turns.find((item) => item.events.some((ev) => ev.itemId === event.itemId)) ??
+      [...model.turns].reverse().find((item) => item.turn.status === 'running') ??
+      model.turns[model.turns.length - 1];
+  }
   if (!turnEntry && event.type === 'turn.started') {
     turnEntry = { turn: { ...event.payload }, messages: [], events: [], interactions: [] };
     model.turns.push(turnEntry);

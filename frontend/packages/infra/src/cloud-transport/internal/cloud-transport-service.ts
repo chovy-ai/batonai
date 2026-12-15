@@ -1,6 +1,7 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { StatusCode } from '../../daemon-transport';
 import {
+  type CloudHttpMethod,
   type CloudPutOptions,
   CloudRequestError,
   type ICloudTransportService,
@@ -11,18 +12,32 @@ export class CloudTransportService extends Disposable implements ICloudTransport
   declare readonly _serviceBrand: undefined;
 
   private readonly baseUrl: string;
+  private readonly token: string;
 
-  constructor(serverUrl: string) {
+  constructor(serverUrl: string, authToken = '') {
     super();
     this.baseUrl = serverUrl.replace(/\/+$/u, '');
+    this.token = authToken.trim();
   }
 
   get configured(): boolean {
     return this.baseUrl !== '';
   }
 
+  get authenticated(): boolean {
+    return this.token !== '';
+  }
+
+  get serverUrl(): string {
+    return this.baseUrl;
+  }
+
+  get authToken(): string {
+    return this.token;
+  }
+
   async request(
-    method: 'GET' | 'POST',
+    method: CloudHttpMethod,
     path: string,
     body?: unknown,
     signal?: AbortSignal,
@@ -30,11 +45,18 @@ export class CloudTransportService extends Disposable implements ICloudTransport
     if (!this.configured) {
       throw new CloudRequestError(StatusCode.unavailable, 'Cloud server is not configured');
     }
+    const headers: Record<string, string> = {};
+    if (this.token) {
+      headers.Authorization = `Bearer ${this.token}`;
+    }
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}${path}`, {
         method,
-        headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+        headers: Object.keys(headers).length > 0 ? headers : undefined,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal,
         redirect: 'error',

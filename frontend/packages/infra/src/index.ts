@@ -1,5 +1,6 @@
 // new:service:exports
 export * from './app-storage';
+export * from './cloud-stream';
 export * from './cloud-transport';
 export * from './daemon-endpoint';
 export * from './daemon-stream';

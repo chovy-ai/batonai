@@ -180,7 +180,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
       onNewConversation={handleNewConversation}
       onSelectDraft={handleSelectDraft}
       onDiscardDraft={handleDiscardDraft}
-      onDropFolderFiles={handleDropFolderFiles}
+      onDropFolderFiles={projectOptions.length > 0 ? handleDropFolderFiles : undefined}
     >
       <ConversationSidebarSections
         rowLabels={rowLabels}

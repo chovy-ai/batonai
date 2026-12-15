@@ -6,6 +6,8 @@ import {
   type AgentInput,
   type AgentProvider,
   type ChatWidthPreference,
+  type CloudProviderLoginSession,
+  type CloudSandbox,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
   type DiffColorSchemePreference,
@@ -13,6 +15,7 @@ import {
   type GitHubAuthStatus,
   type HtmlPreviewWidthPreference,
   type ListedSkill,
+  type Provider,
   type ProviderRuntime,
   type SidebarConversationSortOrder,
   type SidebarProjectSortOrder,
@@ -28,6 +31,8 @@ export {
   type AgentInput,
   type AgentProvider,
   type ChatWidthPreference,
+  type CloudProviderLoginSession,
+  type CloudSandbox,
   type ComposerPreferences,
   DEFAULT_USER_PREFERENCES,
   type DiffColorSchemePreference,
@@ -35,6 +40,7 @@ export {
   type GitHubAuthStatus,
   type HtmlPreviewWidthPreference,
   type ListedSkill,
+  type Provider,
   type ProviderRuntime,
   type SidebarConversationSortOrder,
   type SidebarProjectSortOrder,
@@ -67,6 +73,11 @@ export interface ISettingsModel {
   readonly providers: readonly ProviderRuntime[];
   readonly providersLoading: boolean;
   readonly providersError?: string;
+  readonly cloudSandboxConfigured: boolean;
+  readonly sandbox?: CloudSandbox;
+  readonly providerLogin?: CloudProviderLoginSession;
+  readonly providerLoginLoading: boolean;
+  readonly providerLoginError?: string;
   readonly agents: readonly AgentDefinition[];
   readonly archivedAgents: readonly AgentDefinition[];
   readonly skills: readonly ListedSkill[];
@@ -97,6 +108,10 @@ export interface ISettingsService extends BrandedService {
   resetComposerPreference<K extends keyof ComposerPreferences>(key: K): void;
   restoreDefaults(): void;
   refreshProviders(): Promise<void>;
+  startProviderLogin(provider: Provider): Promise<void>;
+  submitProviderAuthCode(code: string): Promise<void>;
+  cancelProviderLogin(): Promise<void>;
+  logoutProvider(provider: Provider): Promise<void>;
   refreshAgents(): Promise<void>;
   updateRouterInstructions(instructions: string): Promise<boolean>;
   createAgent(input: AgentInput): Promise<AgentDefinition | undefined>;

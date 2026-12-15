@@ -211,7 +211,7 @@ export class ConversationService extends Disposable implements IConversationServ
       this.state.conversationId = undefined;
       this.state.summary = undefined;
       this.state.provider = provider;
-      this.state.cwd = project?.path ?? this.state.cwd;
+      this.state.cwd = project?.path ?? (this.state.cwd || '/home/node/batonai/workspaces');
       this.state.settings = {
         ...DEFAULT_SETTINGS,
         ...(savedModel ?? {}),
