@@ -72,6 +72,20 @@ export interface SessionSource {
   clearDraft?(): void;
 }
 
+export interface ISessionItemModel extends Readonly<Item> {
+  readonly firstAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ISessionTurnModel {
+  readonly turnId: string;
+  readonly turn: Turn;
+  readonly messages: readonly Message[];
+  readonly items: readonly ISessionItemModel[];
+  readonly interactions: readonly Interaction[];
+  readonly timelineEntries: readonly TimelineEntry[];
+}
+
 export type TimelineEntry =
   | {
       readonly kind: 'user_message';
@@ -86,38 +100,38 @@ export type TimelineEntry =
       readonly kind: 'assistant_text';
       readonly id: string;
       readonly turnId: string;
-      readonly item: Item;
+      readonly item: ISessionItemModel;
     }
   | {
       readonly kind: 'work_group';
       readonly id: string;
       readonly turnId: string;
-      readonly items: readonly Item[];
+      readonly items: readonly ISessionItemModel[];
       readonly status: ItemStatus;
     }
   | {
       readonly kind: 'delegation';
       readonly id: string;
       readonly turnId: string;
-      readonly item: Item;
+      readonly item: ISessionItemModel;
     }
   | {
       readonly kind: 'delegation_group';
       readonly id: string;
       readonly turnId: string;
-      readonly items: readonly Item[];
+      readonly items: readonly ISessionItemModel[];
     }
   | {
       readonly kind: 'compaction';
       readonly id: string;
       readonly turnId: string;
-      readonly item: Item;
+      readonly item: ISessionItemModel;
     }
   | {
       readonly kind: 'error';
       readonly id: string;
       readonly turnId: string;
-      readonly item?: Item;
+      readonly item?: ISessionItemModel;
       readonly reason?: Reason;
     }
   | {
@@ -132,7 +146,9 @@ export interface ISessionModel {
   readonly loading: boolean;
   readonly error?: string;
   readonly cwd: string;
-  readonly turns: readonly TurnContent[];
+  readonly turns: readonly ISessionTurnModel[];
+  readonly turnsById: ReadonlyMap<string, ISessionTurnModel>;
+  readonly itemsById: ReadonlyMap<string, ISessionItemModel>;
   readonly hasOlderTurns: boolean;
   readonly loadingOlder: boolean;
   readonly queue: Queue;

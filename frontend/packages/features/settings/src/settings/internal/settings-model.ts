@@ -9,7 +9,7 @@ import {
   type ProviderRuntime,
   type UserPreferences,
 } from '@batonai/data-service';
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, observable } from 'mobx';
 import {
   DEFAULT_COMPOSER_PREFERENCES,
   type ISettingsModel,
@@ -40,7 +40,17 @@ export class SettingsModel implements ISettingsModel {
   githubAuth?: GitHubAuthStatus = undefined;
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      preferences: observable.ref,
+      composerPreferences: observable.ref,
+      providers: observable.ref,
+      sandbox: observable.ref,
+      providerLogin: observable.ref,
+      agents: observable.ref,
+      archivedAgents: observable.ref,
+      skills: observable.ref,
+      githubAuth: observable.ref,
+    });
   }
 
   get hasModifiedDefaults(): boolean {

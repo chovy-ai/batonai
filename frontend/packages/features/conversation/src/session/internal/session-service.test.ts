@@ -176,7 +176,7 @@ describe('SessionService', () => {
     service.setFindQuery('c1', 'First prompt');
     expect(model?.findMatchIds.length).toBeGreaterThan(0);
 
-    // Stream live turn & item delta
+    // Stream live turn & item delta (in-place MobX update keeps item identity & cached turn timeline)
     pushEvents?.(
       [
         {
@@ -203,6 +203,12 @@ describe('SessionService', () => {
           type: 'item.started',
           payload: { itemId: 'a3', kind: 'assistant_text', status: 'in_progress', text: 'Hel' },
         },
+      ],
+      22,
+    );
+    const itemBeforeDelta = model?.itemsById.get('a3');
+    pushEvents?.(
+      [
         {
           seq: 23,
           turnId: 't3',
@@ -219,6 +225,8 @@ describe('SessionService', () => {
       23,
     );
     expect(model?.isRunning).toBe(true);
+    expect(model?.itemsById.get('a3')).toBe(itemBeforeDelta);
+    expect(service.findItemEventSeq('c1', 'a3')).toBe(23);
     const lastEntry = model?.timelineEntries.at(-1);
     expect(lastEntry?.kind === 'assistant_text' ? lastEntry.item.text : '').toBe('Hello!');
 
@@ -368,6 +376,310 @@ describe('SessionService', () => {
 
     service.destroy('c1');
     expect(composers.destroy).toHaveBeenCalledWith('c1');
+    service.dispose();
+  });
+
+  it('preserves user message when message.created arrives before turn.started and keeps resolved interactions in chronological order', async () => {
+    let pushEvents: ((events: readonly ConversationEvent[], toSeq: number) => void) | undefined;
+
+    const fileData = {
+      _serviceBrand: undefined,
+      upload: vi.fn(),
+      importFile: vi.fn(),
+      fileUrl: vi.fn((id: string) => `/files/${id}`),
+      readFile: vi.fn(),
+      readImage: vi.fn(),
+    } as unknown as IFileDataService;
+    const resourceData = {
+      _serviceBrand: undefined,
+      available: false,
+      upload: vi.fn(),
+      accessUrls: vi.fn(async () => new Map()),
+    } as unknown as IResourceDataService;
+    const composers = {
+      open: vi.fn(),
+      destroy: vi.fn(),
+    } as unknown as IComposerService;
+
+    const source: SessionSource = {
+      loadSnapshot: vi.fn().mockResolvedValue({
+        turns: [makeTurn('t1', 1, 'hi')],
+        hasOlderTurns: false,
+        queue: { revision: 1, paused: false, submissionIds: [] },
+        submissions: [],
+        lastSeq: 12,
+        cwd: '/workspace',
+      }),
+      loadOlderTurns: vi.fn().mockResolvedValue({ turns: [], hasOlderTurns: false }),
+      subscribe: vi.fn((receive) => {
+        pushEvents = receive;
+        return { dispose: vi.fn(), ready: Promise.resolve(true) };
+      }),
+      submit: vi.fn().mockResolvedValue({
+        submission: {
+          submissionId: 's-unused',
+          status: 'attached',
+          input: { text: '', attachments: [] },
+          createdAt: '2026-12-15T15:02:00Z',
+        },
+        queue: { revision: 1, paused: false, submissionIds: [] },
+      }),
+      steer: vi.fn().mockResolvedValue({
+        message: {
+          messageId: 'm-steer',
+          turnId: 't2',
+          role: 'user',
+          submissionId: 's-steer',
+          text: '',
+          attachments: [],
+          steered: true,
+          createdAt: '2026-12-15T15:02:00Z',
+        },
+      }),
+      interruptTurn: vi.fn().mockResolvedValue(undefined),
+      answerInteraction: vi.fn().mockResolvedValue(undefined),
+      updateQueue: vi.fn().mockResolvedValue({ revision: 1, paused: false, submissionIds: [] }),
+    };
+
+    const service = new SessionService(fileData, resourceData, composers);
+    await service.open('c1', source);
+    const model = service.session('c1');
+
+    // Daemon emits message.created before turn.started, then command + anchored approval + second command + unanchored question + assistant_text.
+    pushEvents?.(
+      [
+        {
+          seq: 16,
+          turnId: 't2',
+          turnSeq: 1,
+          itemId: '',
+          final: false,
+          createdAt: '2026-12-15T15:02:01.260Z',
+          firstSeq: 16,
+          firstAt: '2026-12-15T15:02:01.260Z',
+          type: 'message.created',
+          payload: {
+            messageId: 'm-t2',
+            turnId: 't2',
+            role: 'user',
+            submissionId: 's-t2',
+            text: '当前文件夹有什么目录呢',
+            attachments: [],
+            steered: false,
+            createdAt: '2026-12-15T15:02:01.260Z',
+          },
+        },
+        {
+          seq: 17,
+          turnId: 't2',
+          turnSeq: 2,
+          itemId: '',
+          final: false,
+          createdAt: '2026-12-15T15:02:01.261Z',
+          firstSeq: 17,
+          firstAt: '2026-12-15T15:02:01.261Z',
+          type: 'turn.started',
+          payload: {
+            turnId: 't2',
+            index: 2,
+            status: 'running',
+            startedAt: '2026-12-15T15:02:01.261Z',
+          },
+        },
+        {
+          seq: 20,
+          turnId: 't2',
+          turnSeq: 3,
+          itemId: 'cmd-1',
+          final: false,
+          createdAt: '2026-12-15T15:02:04.500Z',
+          firstSeq: 20,
+          firstAt: '2026-12-15T15:02:04.500Z',
+          type: 'item.started',
+          payload: {
+            itemId: 'cmd-1',
+            kind: 'command',
+            status: 'in_progress',
+            command: 'ls -la',
+          },
+        },
+        {
+          seq: 22,
+          turnId: 't2',
+          turnSeq: 4,
+          itemId: 'cmd-1',
+          final: false,
+          createdAt: '2026-12-15T15:02:04.547Z',
+          firstSeq: 22,
+          firstAt: '2026-12-15T15:02:04.547Z',
+          type: 'interaction.requested',
+          payload: {
+            interactionId: 'int-1',
+            turnId: 't2',
+            itemId: 'cmd-1',
+            kind: 'approval',
+            status: 'pending',
+            detached: false,
+            request: {
+              tool: 'ls -la',
+              command: 'ls -la',
+              cwd: '',
+              paths: [],
+              reason: '',
+              input: {},
+            },
+            createdAt: '2026-12-15T15:02:04.547Z',
+          },
+        },
+        {
+          seq: 23,
+          turnId: 't2',
+          turnSeq: 5,
+          itemId: 'cmd-1',
+          final: false,
+          createdAt: '2026-12-15T15:02:06.907Z',
+          firstSeq: 23,
+          firstAt: '2026-12-15T15:02:06.907Z',
+          type: 'interaction.resolved',
+          payload: {
+            interactionId: 'int-1',
+            turnId: 't2',
+            itemId: 'cmd-1',
+            kind: 'approval',
+            status: 'approved',
+            detached: false,
+            request: {
+              tool: 'ls -la',
+              command: 'ls -la',
+              cwd: '',
+              paths: [],
+              reason: '',
+              input: {},
+            },
+            createdAt: '2026-12-15T15:02:04.547Z',
+            resolvedAt: '2026-12-15T15:02:06.907Z',
+          },
+        },
+        {
+          seq: 25,
+          turnId: 't2',
+          turnSeq: 6,
+          itemId: 'cmd-1',
+          final: true,
+          createdAt: '2026-12-15T15:02:06.939Z',
+          firstSeq: 20,
+          firstAt: '2026-12-15T15:02:04.500Z',
+          type: 'item.completed',
+          payload: {
+            itemId: 'cmd-1',
+            kind: 'command',
+            status: 'completed',
+            command: 'ls -la',
+            output: 'total 0',
+          },
+        },
+        {
+          seq: 26,
+          turnId: 't2',
+          turnSeq: 7,
+          itemId: 'cmd-2',
+          final: true,
+          createdAt: '2026-12-15T15:02:07.100Z',
+          firstSeq: 26,
+          firstAt: '2026-12-15T15:02:07.100Z',
+          type: 'item.completed',
+          payload: {
+            itemId: 'cmd-2',
+            kind: 'command',
+            status: 'completed',
+            command: 'pwd',
+            output: '/workspace',
+          },
+        },
+        {
+          seq: 27,
+          turnId: 't2',
+          turnSeq: 8,
+          itemId: '',
+          final: false,
+          createdAt: '2026-12-15T15:02:07.500Z',
+          firstSeq: 27,
+          firstAt: '2026-12-15T15:02:07.500Z',
+          type: 'interaction.resolved',
+          payload: {
+            interactionId: 'int-q1',
+            turnId: 't2',
+            kind: 'question',
+            status: 'answered',
+            detached: false,
+            request: {
+              questions: [
+                {
+                  id: 'q1',
+                  header: 'Confirm',
+                  text: 'Continue?',
+                  options: [],
+                  multiSelect: false,
+                  allowOther: false,
+                  secret: false,
+                },
+              ],
+            },
+            answer: { status: 'answered', answers: { q1: ['Yes'] } },
+            createdAt: '2026-12-15T15:02:07.500Z',
+            resolvedAt: '2026-12-15T15:02:08.000Z',
+          },
+        },
+        {
+          seq: 28,
+          turnId: 't2',
+          turnSeq: 9,
+          itemId: 'a-t2',
+          final: true,
+          createdAt: '2026-12-15T15:02:09.152Z',
+          firstSeq: 28,
+          firstAt: '2026-12-15T15:02:09.152Z',
+          type: 'item.completed',
+          payload: {
+            itemId: 'a-t2',
+            kind: 'assistant_text',
+            status: 'completed',
+            text: '当前文件夹 workspace 是空的。',
+          },
+        },
+        {
+          seq: 29,
+          turnId: 't2',
+          turnSeq: 10,
+          itemId: '',
+          final: true,
+          createdAt: '2026-12-15T15:02:09.200Z',
+          firstSeq: 29,
+          firstAt: '2026-12-15T15:02:09.200Z',
+          type: 'turn.completed',
+          payload: {
+            turnId: 't2',
+            index: 2,
+            status: 'completed',
+            startedAt: '2026-12-15T15:02:01.261Z',
+            completedAt: '2026-12-15T15:02:09.200Z',
+          },
+        },
+      ],
+      29,
+    );
+
+    const turn2Entries = (model?.timelineEntries ?? []).filter((entry) => entry.turnId === 't2');
+    expect(turn2Entries.map((entry) => `${entry.kind}:${entry.id}`)).toEqual([
+      'user_message:msg:m-t2',
+      'work_group:work:t2:cmd-1',
+      'interaction:interaction:int-1',
+      'work_group:work:t2:cmd-2',
+      'interaction:interaction:int-q1',
+      'assistant_text:item:a-t2',
+    ]);
+
+    service.destroy('c1');
     service.dispose();
   });
 });
