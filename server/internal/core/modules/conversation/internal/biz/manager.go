@@ -12,6 +12,8 @@ import (
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation/contract"
 )
 
+const defaultSandboxWorkspaceDir = "/home/node/batonai/workspaces"
+
 // Manager implements contract.Service for the cloud conversation domain.
 type Manager struct {
 	store  Store
@@ -65,12 +67,16 @@ func (m *Manager) Create(ctx context.Context, in *contract.CreateInput) (contrac
 	if strings.TrimSpace(in.Title) != "" {
 		titleState = contract.TitleStateManual
 	}
+	cwd := strings.TrimSpace(in.Cwd)
+	if cwd == "" {
+		cwd = defaultSandboxWorkspaceDir
+	}
 	sess := contract.Conversation{
 		ID:              id,
 		WorkspaceID:     in.WorkspaceID,
 		SandboxID:       in.SandboxID,
 		Provider:        provider,
-		Cwd:             in.Cwd,
+		Cwd:             cwd,
 		Model:           in.Model,
 		ReasoningEffort: in.ReasoningEffort,
 		Speed:           in.Speed,
