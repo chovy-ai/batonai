@@ -28,6 +28,10 @@ type Client interface {
 	ClearQueue(ctx context.Context, Req *v1.ClearQueueRequest, callOptions ...callopt.Option) (r *v1.ClearQueueResponse, err error)
 	StopBackgroundTasks(ctx context.Context, Req *v1.StopBackgroundTasksRequest, callOptions ...callopt.Option) (r *v1.StopBackgroundTasksResponse, err error)
 	SetProviderPermission(ctx context.Context, Req *v1.SetProviderPermissionRequest, callOptions ...callopt.Option) (r *v1.SetProviderPermissionResponse, err error)
+	PullCommands(ctx context.Context, Req *v1.PullCommandsRequest, callOptions ...callopt.Option) (r *v1.PullCommandsResponse, err error)
+	AckCommands(ctx context.Context, Req *v1.AckCommandsRequest, callOptions ...callopt.Option) (r *v1.AckCommandsResponse, err error)
+	ClaimCommand(ctx context.Context, Req *v1.ClaimCommandRequest, callOptions ...callopt.Option) (r *v1.ClaimCommandResponse, err error)
+	FailCommand(ctx context.Context, Req *v1.FailCommandRequest, callOptions ...callopt.Option) (r *v1.FailCommandResponse, err error)
 	ReportExecutionEvents(ctx context.Context, Req *v1.ReportExecutionEventsRequest, callOptions ...callopt.Option) (r *v1.ReportExecutionEventsResponse, err error)
 }
 
@@ -143,6 +147,26 @@ func (p *kConversationServiceClient) StopBackgroundTasks(ctx context.Context, Re
 func (p *kConversationServiceClient) SetProviderPermission(ctx context.Context, Req *v1.SetProviderPermissionRequest, callOptions ...callopt.Option) (r *v1.SetProviderPermissionResponse, err error) {
 	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
 	return p.kClient.SetProviderPermission(ctx, Req)
+}
+
+func (p *kConversationServiceClient) PullCommands(ctx context.Context, Req *v1.PullCommandsRequest, callOptions ...callopt.Option) (r *v1.PullCommandsResponse, err error) {
+	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
+	return p.kClient.PullCommands(ctx, Req)
+}
+
+func (p *kConversationServiceClient) AckCommands(ctx context.Context, Req *v1.AckCommandsRequest, callOptions ...callopt.Option) (r *v1.AckCommandsResponse, err error) {
+	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
+	return p.kClient.AckCommands(ctx, Req)
+}
+
+func (p *kConversationServiceClient) ClaimCommand(ctx context.Context, Req *v1.ClaimCommandRequest, callOptions ...callopt.Option) (r *v1.ClaimCommandResponse, err error) {
+	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
+	return p.kClient.ClaimCommand(ctx, Req)
+}
+
+func (p *kConversationServiceClient) FailCommand(ctx context.Context, Req *v1.FailCommandRequest, callOptions ...callopt.Option) (r *v1.FailCommandResponse, err error) {
+	ctx = client.NewCtxWithCallOptions(ctx, callOptions)
+	return p.kClient.FailCommand(ctx, Req)
 }
 
 func (p *kConversationServiceClient) ReportExecutionEvents(ctx context.Context, Req *v1.ReportExecutionEventsRequest, callOptions ...callopt.Option) (r *v1.ReportExecutionEventsResponse, err error) {

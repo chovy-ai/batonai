@@ -4,33 +4,36 @@ package conversation
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	conversationv1 "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/conversation/v1"
+	"github.com/chovy-ai/batonai/server/internal/core/flow"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation/contract"
 	"github.com/chovy-ai/batonai/server/internal/framework/principal"
 )
 
-// Handler translates Kitex ConversationService RPCs onto conversation/contract (S18).
+// Handler translates Kitex ConversationService RPCs onto conversation/contract and flow (S18).
 type Handler struct {
-	svc contract.Service
+	svc   contract.Service
+	flows *flow.Flows
 }
 
 var _ conversationv1.ConversationService = (*Handler)(nil)
 
 // New constructs a ConversationService Kitex handler.
-func New(svc contract.Service) *Handler {
-	return &Handler{svc: svc}
+func New(svc contract.Service, flows *flow.Flows) *Handler {
+	return &Handler{svc: svc, flows: flows}
 }
 
-// CreateConversation creates a new cloud conversation bound to a sandbox.
+// CreateConversation creates a new cloud conversation bound to the given sandbox or the caller's.
 func (h *Handler) CreateConversation(ctx context.Context, req *conversationv1.CreateConversationRequest) (*conversationv1.CreateConversationResponse, error) {
 	wsID, userID, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	conv, err := h.svc.Create(ctx, &contract.CreateInput{
+	conv, err := h.flows.CreateConversation(ctx, &contract.CreateInput{
 		WorkspaceID:     wsID,
 		UserID:          userID,
 		SandboxID:       req.GetSandboxId(),
@@ -103,13 +106,13 @@ func (h *Handler) UpdateConversation(ctx context.Context, req *conversationv1.Up
 	return &conversationv1.UpdateConversationResponse{Conversation: toProtoConversation(&conv)}, nil
 }
 
-// DeleteConversation deletes a conversation record.
+// DeleteConversation deletes a conversation; a close command goes to its active native session.
 func (h *Handler) DeleteConversation(ctx context.Context, req *conversationv1.DeleteConversationRequest) (*conversationv1.DeleteConversationResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := h.svc.Delete(ctx, wsID, req.GetConversationId()); err != nil {
+	if err := h.svc.Delete(ctx, wsID, req.GetConversationId()); err != nil {
 		return nil, fmt.Errorf("delete conversation: %w", err)
 	}
 	return &conversationv1.DeleteConversationResponse{}, nil
@@ -140,32 +143,32 @@ func (h *Handler) SubmitInput(ctx context.Context, req *conversationv1.SubmitInp
 	}, nil
 }
 
-// Steer records mid-turn guidance.
+// Steer records mid-turn guidance and writes a steer command.
 func (h *Handler) Steer(ctx context.Context, req *conversationv1.SteerRequest) (*conversationv1.SteerResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	target, err := h.svc.PrepareSteer(ctx, wsID, req.GetConversationId(), req.GetText())
+	msgID, err := h.svc.Steer(ctx, wsID, req.GetConversationId(), req.GetText())
 	if err != nil {
 		return nil, fmt.Errorf("steer conversation: %w", err)
 	}
-	return &conversationv1.SteerResponse{MessageId: target.MessageID}, nil
+	return &conversationv1.SteerResponse{MessageId: msgID}, nil
 }
 
-// Interrupt marks the active turn interrupted.
+// Interrupt interrupts the running turn.
 func (h *Handler) Interrupt(ctx context.Context, req *conversationv1.InterruptRequest) (*conversationv1.InterruptResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := h.svc.PrepareInterrupt(ctx, wsID, req.GetConversationId()); err != nil {
+	if err := h.svc.Interrupt(ctx, wsID, req.GetConversationId()); err != nil {
 		return nil, fmt.Errorf("interrupt conversation: %w", err)
 	}
 	return &conversationv1.InterruptResponse{}, nil
 }
 
-// RespondInteraction records a user's approval or question response.
+// RespondInteraction records a user's approval or question response and writes a respond command.
 func (h *Handler) RespondInteraction(ctx context.Context, req *conversationv1.RespondInteractionRequest) (*conversationv1.RespondInteractionResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
@@ -175,7 +178,7 @@ func (h *Handler) RespondInteraction(ctx context.Context, req *conversationv1.Re
 	for k, v := range req.GetAnswers() {
 		answers[k] = v.GetValues()
 	}
-	if _, err := h.svc.RecordInteractionResponse(ctx, &contract.RespondInteractionInput{
+	if err := h.svc.RespondInteraction(ctx, &contract.RespondInteractionInput{
 		WorkspaceID:    wsID,
 		ConversationID: req.GetConversationId(),
 		InteractionID:  req.GetInteractionId(),
@@ -286,13 +289,13 @@ func (h *Handler) ClearQueue(ctx context.Context, req *conversationv1.ClearQueue
 	return &conversationv1.ClearQueueResponse{}, nil
 }
 
-// StopBackgroundTasks prepares cancellation of active background tasks.
+// StopBackgroundTasks writes a command that cancels active background tasks.
 func (h *Handler) StopBackgroundTasks(ctx context.Context, req *conversationv1.StopBackgroundTasksRequest) (*conversationv1.StopBackgroundTasksResponse, error) {
 	wsID, _, err := requireWorkspaceCaller(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := h.svc.PrepareStopBackgroundTasks(ctx, wsID, req.GetConversationId(), req.GetTaskRefs()); err != nil {
+	if err := h.svc.StopBackgroundTasks(ctx, wsID, req.GetConversationId(), req.GetTaskRefs()); err != nil {
 		return nil, fmt.Errorf("stop background tasks: %w", err)
 	}
 	return &conversationv1.StopBackgroundTasksResponse{}, nil
@@ -324,7 +327,11 @@ func (h *Handler) ReportExecutionEvents(ctx context.Context, req *conversationv1
 				FirstHeldSeq:   f.GetFirstHeldSeq(),
 			})
 		}
-		cursors, err := h.svc.HandleHello(ctx, sandboxID, hello.GetInstanceId(), floors)
+		var startedAt time.Time
+		if hello.GetStartedAt() != nil {
+			startedAt = hello.GetStartedAt().AsTime().UTC()
+		}
+		cursors, err := h.flows.HandleReportHello(ctx, sandboxID, hello.GetInstanceId(), startedAt, floors)
 		if err != nil {
 			return nil, fmt.Errorf("handle report hello: %w", err)
 		}
@@ -352,7 +359,7 @@ func (h *Handler) ReportExecutionEvents(ctx context.Context, req *conversationv1
 				Events:         items,
 			})
 		}
-		cursors, err := h.svc.HandleEvents(ctx, sandboxID, evs.GetInstanceId(), sessions)
+		cursors, err := h.flows.HandleReportEvents(ctx, sandboxID, evs.GetInstanceId(), sessions)
 		if err != nil {
 			return nil, fmt.Errorf("handle report events: %w", err)
 		}
@@ -365,10 +372,73 @@ func (h *Handler) ReportExecutionEvents(ctx context.Context, req *conversationv1
 	return nil, fmt.Errorf("report execution events: %w", contract.ErrInvalidArgument)
 }
 
+// PullCommands returns the calling sandbox's pending commands (fallback pull, C22).
+func (h *Handler) PullCommands(ctx context.Context, req *conversationv1.PullCommandsRequest) (*conversationv1.PullCommandsResponse, error) {
+	sandboxID, err := requireSandboxCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	cmds, err := h.svc.ListPendingCommands(ctx, sandboxID, int(req.GetLimit()))
+	if err != nil {
+		return nil, fmt.Errorf("pull commands: %w", err)
+	}
+	out := make([]*conversationv1.Command, 0, len(cmds))
+	for i := range cmds {
+		c := &cmds[i]
+		out = append(out, &conversationv1.Command{
+			Id:              c.ID,
+			ConversationId:  c.ConversationID,
+			Seq:             c.Seq,
+			Kind:            c.Kind,
+			TurnId:          c.TurnID,
+			NativeSessionId: c.NativeSessionID,
+			Payload:         c.Payload,
+		})
+	}
+	return &conversationv1.PullCommandsResponse{Commands: out}, nil
+}
+
+// AckCommands marks commands the calling sandbox stored as delivered.
+func (h *Handler) AckCommands(ctx context.Context, req *conversationv1.AckCommandsRequest) (*conversationv1.AckCommandsResponse, error) {
+	sandboxID, err := requireSandboxCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.svc.MarkCommandsDelivered(ctx, sandboxID, req.GetCommandIds()); err != nil {
+		return nil, fmt.Errorf("ack commands: %w", err)
+	}
+	return &conversationv1.AckCommandsResponse{}, nil
+}
+
+// ClaimCommand claims a turn command for the calling sandbox before it runs (C23).
+func (h *Handler) ClaimCommand(ctx context.Context, req *conversationv1.ClaimCommandRequest) (*conversationv1.ClaimCommandResponse, error) {
+	sandboxID, err := requireSandboxCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res, err := h.svc.ClaimCommand(ctx, sandboxID, req.GetCommandId(), req.GetInstanceId())
+	if err != nil {
+		return nil, fmt.Errorf("claim command: %w", err)
+	}
+	return &conversationv1.ClaimCommandResponse{Result: res}, nil
+}
+
+// FailCommand ends the turn of a claimed command whose Open or Send the executor rejected.
+func (h *Handler) FailCommand(ctx context.Context, req *conversationv1.FailCommandRequest) (*conversationv1.FailCommandResponse, error) {
+	sandboxID, err := requireSandboxCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.svc.FailTurnCommand(ctx, sandboxID, req.GetCommandId(), req.GetCode(), req.GetMsg()); err != nil {
+		return nil, fmt.Errorf("fail command: %w", err)
+	}
+	return &conversationv1.FailCommandResponse{}, nil
+}
+
 func requireWorkspaceCaller(ctx context.Context) (workspaceID, userID string, err error) {
 	p, ok := principal.FromContext(ctx)
 	if !ok {
-		return "default", "anonymous", nil
+		return "", "", fmt.Errorf("authorize caller: %w", contract.ErrPermissionDenied)
 	}
 	if p.Kind != principal.KindUser && p.Kind != principal.KindService {
 		return "", "", fmt.Errorf("authorize caller: %w", contract.ErrPermissionDenied)
@@ -411,9 +481,13 @@ func toProtoConversation(c *contract.Conversation) *conversationv1.Conversation 
 		QueueErrorMsg:         c.QueueErrorMsg,
 		QueuedCount:           c.QueuedCount,
 		CreatedAt:             timestamppb.New(c.CreatedAt),
+		CloseReason:           c.CloseReason,
 	}
 	if c.LastTurnSentAt != nil {
 		out.LastTurnSentAt = timestamppb.New(*c.LastTurnSentAt)
+	}
+	if c.ClosedAt != nil {
+		out.ClosedAt = timestamppb.New(*c.ClosedAt)
 	}
 	return out
 }

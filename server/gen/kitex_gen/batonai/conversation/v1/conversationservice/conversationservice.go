@@ -134,6 +134,34 @@ var serviceMethods = map[string]kitex.MethodInfo{
 		false,
 		kitex.WithStreamingMode(kitex.StreamingUnary),
 	),
+	"PullCommands": kitex.NewMethodInfo(
+		pullCommandsHandler,
+		newPullCommandsArgs,
+		newPullCommandsResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingUnary),
+	),
+	"AckCommands": kitex.NewMethodInfo(
+		ackCommandsHandler,
+		newAckCommandsArgs,
+		newAckCommandsResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingUnary),
+	),
+	"ClaimCommand": kitex.NewMethodInfo(
+		claimCommandHandler,
+		newClaimCommandArgs,
+		newClaimCommandResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingUnary),
+	),
+	"FailCommand": kitex.NewMethodInfo(
+		failCommandHandler,
+		newFailCommandArgs,
+		newFailCommandResult,
+		false,
+		kitex.WithStreamingMode(kitex.StreamingUnary),
+	),
 	"ReportExecutionEvents": kitex.NewMethodInfo(
 		reportExecutionEventsHandler,
 		newReportExecutionEventsArgs,
@@ -2094,6 +2122,450 @@ func (p *SetProviderPermissionResult) GetResult() interface{} {
 	return p.Success
 }
 
+func pullCommandsHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	switch s := arg.(type) {
+	case *streaming.Args:
+		st := s.Stream
+		req := new(v1.PullCommandsRequest)
+		if err := st.RecvMsg(req); err != nil {
+			return err
+		}
+		resp, err := handler.(v1.ConversationService).PullCommands(ctx, req)
+		if err != nil {
+			return err
+		}
+		return st.SendMsg(resp)
+	case *PullCommandsArgs:
+		success, err := handler.(v1.ConversationService).PullCommands(ctx, s.Req)
+		if err != nil {
+			return err
+		}
+		realResult := result.(*PullCommandsResult)
+		realResult.Success = success
+		return nil
+	default:
+		return errInvalidMessageType
+	}
+}
+func newPullCommandsArgs() interface{} {
+	return &PullCommandsArgs{}
+}
+
+func newPullCommandsResult() interface{} {
+	return &PullCommandsResult{}
+}
+
+type PullCommandsArgs struct {
+	Req *v1.PullCommandsRequest
+}
+
+func (p *PullCommandsArgs) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetReq() {
+		return out, nil
+	}
+	return proto.Marshal(p.Req)
+}
+
+func (p *PullCommandsArgs) Unmarshal(in []byte) error {
+	msg := new(v1.PullCommandsRequest)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Req = msg
+	return nil
+}
+
+var PullCommandsArgs_Req_DEFAULT *v1.PullCommandsRequest
+
+func (p *PullCommandsArgs) GetReq() *v1.PullCommandsRequest {
+	if !p.IsSetReq() {
+		return PullCommandsArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *PullCommandsArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *PullCommandsArgs) GetFirstArgument() interface{} {
+	return p.Req
+}
+
+type PullCommandsResult struct {
+	Success *v1.PullCommandsResponse
+}
+
+var PullCommandsResult_Success_DEFAULT *v1.PullCommandsResponse
+
+func (p *PullCommandsResult) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetSuccess() {
+		return out, nil
+	}
+	return proto.Marshal(p.Success)
+}
+
+func (p *PullCommandsResult) Unmarshal(in []byte) error {
+	msg := new(v1.PullCommandsResponse)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Success = msg
+	return nil
+}
+
+func (p *PullCommandsResult) GetSuccess() *v1.PullCommandsResponse {
+	if !p.IsSetSuccess() {
+		return PullCommandsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *PullCommandsResult) SetSuccess(x interface{}) {
+	p.Success = x.(*v1.PullCommandsResponse)
+}
+
+func (p *PullCommandsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *PullCommandsResult) GetResult() interface{} {
+	return p.Success
+}
+
+func ackCommandsHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	switch s := arg.(type) {
+	case *streaming.Args:
+		st := s.Stream
+		req := new(v1.AckCommandsRequest)
+		if err := st.RecvMsg(req); err != nil {
+			return err
+		}
+		resp, err := handler.(v1.ConversationService).AckCommands(ctx, req)
+		if err != nil {
+			return err
+		}
+		return st.SendMsg(resp)
+	case *AckCommandsArgs:
+		success, err := handler.(v1.ConversationService).AckCommands(ctx, s.Req)
+		if err != nil {
+			return err
+		}
+		realResult := result.(*AckCommandsResult)
+		realResult.Success = success
+		return nil
+	default:
+		return errInvalidMessageType
+	}
+}
+func newAckCommandsArgs() interface{} {
+	return &AckCommandsArgs{}
+}
+
+func newAckCommandsResult() interface{} {
+	return &AckCommandsResult{}
+}
+
+type AckCommandsArgs struct {
+	Req *v1.AckCommandsRequest
+}
+
+func (p *AckCommandsArgs) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetReq() {
+		return out, nil
+	}
+	return proto.Marshal(p.Req)
+}
+
+func (p *AckCommandsArgs) Unmarshal(in []byte) error {
+	msg := new(v1.AckCommandsRequest)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Req = msg
+	return nil
+}
+
+var AckCommandsArgs_Req_DEFAULT *v1.AckCommandsRequest
+
+func (p *AckCommandsArgs) GetReq() *v1.AckCommandsRequest {
+	if !p.IsSetReq() {
+		return AckCommandsArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *AckCommandsArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *AckCommandsArgs) GetFirstArgument() interface{} {
+	return p.Req
+}
+
+type AckCommandsResult struct {
+	Success *v1.AckCommandsResponse
+}
+
+var AckCommandsResult_Success_DEFAULT *v1.AckCommandsResponse
+
+func (p *AckCommandsResult) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetSuccess() {
+		return out, nil
+	}
+	return proto.Marshal(p.Success)
+}
+
+func (p *AckCommandsResult) Unmarshal(in []byte) error {
+	msg := new(v1.AckCommandsResponse)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Success = msg
+	return nil
+}
+
+func (p *AckCommandsResult) GetSuccess() *v1.AckCommandsResponse {
+	if !p.IsSetSuccess() {
+		return AckCommandsResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *AckCommandsResult) SetSuccess(x interface{}) {
+	p.Success = x.(*v1.AckCommandsResponse)
+}
+
+func (p *AckCommandsResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *AckCommandsResult) GetResult() interface{} {
+	return p.Success
+}
+
+func claimCommandHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	switch s := arg.(type) {
+	case *streaming.Args:
+		st := s.Stream
+		req := new(v1.ClaimCommandRequest)
+		if err := st.RecvMsg(req); err != nil {
+			return err
+		}
+		resp, err := handler.(v1.ConversationService).ClaimCommand(ctx, req)
+		if err != nil {
+			return err
+		}
+		return st.SendMsg(resp)
+	case *ClaimCommandArgs:
+		success, err := handler.(v1.ConversationService).ClaimCommand(ctx, s.Req)
+		if err != nil {
+			return err
+		}
+		realResult := result.(*ClaimCommandResult)
+		realResult.Success = success
+		return nil
+	default:
+		return errInvalidMessageType
+	}
+}
+func newClaimCommandArgs() interface{} {
+	return &ClaimCommandArgs{}
+}
+
+func newClaimCommandResult() interface{} {
+	return &ClaimCommandResult{}
+}
+
+type ClaimCommandArgs struct {
+	Req *v1.ClaimCommandRequest
+}
+
+func (p *ClaimCommandArgs) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetReq() {
+		return out, nil
+	}
+	return proto.Marshal(p.Req)
+}
+
+func (p *ClaimCommandArgs) Unmarshal(in []byte) error {
+	msg := new(v1.ClaimCommandRequest)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Req = msg
+	return nil
+}
+
+var ClaimCommandArgs_Req_DEFAULT *v1.ClaimCommandRequest
+
+func (p *ClaimCommandArgs) GetReq() *v1.ClaimCommandRequest {
+	if !p.IsSetReq() {
+		return ClaimCommandArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *ClaimCommandArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *ClaimCommandArgs) GetFirstArgument() interface{} {
+	return p.Req
+}
+
+type ClaimCommandResult struct {
+	Success *v1.ClaimCommandResponse
+}
+
+var ClaimCommandResult_Success_DEFAULT *v1.ClaimCommandResponse
+
+func (p *ClaimCommandResult) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetSuccess() {
+		return out, nil
+	}
+	return proto.Marshal(p.Success)
+}
+
+func (p *ClaimCommandResult) Unmarshal(in []byte) error {
+	msg := new(v1.ClaimCommandResponse)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Success = msg
+	return nil
+}
+
+func (p *ClaimCommandResult) GetSuccess() *v1.ClaimCommandResponse {
+	if !p.IsSetSuccess() {
+		return ClaimCommandResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *ClaimCommandResult) SetSuccess(x interface{}) {
+	p.Success = x.(*v1.ClaimCommandResponse)
+}
+
+func (p *ClaimCommandResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *ClaimCommandResult) GetResult() interface{} {
+	return p.Success
+}
+
+func failCommandHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
+	switch s := arg.(type) {
+	case *streaming.Args:
+		st := s.Stream
+		req := new(v1.FailCommandRequest)
+		if err := st.RecvMsg(req); err != nil {
+			return err
+		}
+		resp, err := handler.(v1.ConversationService).FailCommand(ctx, req)
+		if err != nil {
+			return err
+		}
+		return st.SendMsg(resp)
+	case *FailCommandArgs:
+		success, err := handler.(v1.ConversationService).FailCommand(ctx, s.Req)
+		if err != nil {
+			return err
+		}
+		realResult := result.(*FailCommandResult)
+		realResult.Success = success
+		return nil
+	default:
+		return errInvalidMessageType
+	}
+}
+func newFailCommandArgs() interface{} {
+	return &FailCommandArgs{}
+}
+
+func newFailCommandResult() interface{} {
+	return &FailCommandResult{}
+}
+
+type FailCommandArgs struct {
+	Req *v1.FailCommandRequest
+}
+
+func (p *FailCommandArgs) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetReq() {
+		return out, nil
+	}
+	return proto.Marshal(p.Req)
+}
+
+func (p *FailCommandArgs) Unmarshal(in []byte) error {
+	msg := new(v1.FailCommandRequest)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Req = msg
+	return nil
+}
+
+var FailCommandArgs_Req_DEFAULT *v1.FailCommandRequest
+
+func (p *FailCommandArgs) GetReq() *v1.FailCommandRequest {
+	if !p.IsSetReq() {
+		return FailCommandArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+func (p *FailCommandArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *FailCommandArgs) GetFirstArgument() interface{} {
+	return p.Req
+}
+
+type FailCommandResult struct {
+	Success *v1.FailCommandResponse
+}
+
+var FailCommandResult_Success_DEFAULT *v1.FailCommandResponse
+
+func (p *FailCommandResult) Marshal(out []byte) ([]byte, error) {
+	if !p.IsSetSuccess() {
+		return out, nil
+	}
+	return proto.Marshal(p.Success)
+}
+
+func (p *FailCommandResult) Unmarshal(in []byte) error {
+	msg := new(v1.FailCommandResponse)
+	if err := proto.Unmarshal(in, msg); err != nil {
+		return err
+	}
+	p.Success = msg
+	return nil
+}
+
+func (p *FailCommandResult) GetSuccess() *v1.FailCommandResponse {
+	if !p.IsSetSuccess() {
+		return FailCommandResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+func (p *FailCommandResult) SetSuccess(x interface{}) {
+	p.Success = x.(*v1.FailCommandResponse)
+}
+
+func (p *FailCommandResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *FailCommandResult) GetResult() interface{} {
+	return p.Success
+}
+
 func reportExecutionEventsHandler(ctx context.Context, handler interface{}, arg, result interface{}) error {
 	switch s := arg.(type) {
 	case *streaming.Args:
@@ -2380,6 +2852,46 @@ func (p *kClient) SetProviderPermission(ctx context.Context, Req *v1.SetProvider
 	_args.Req = Req
 	var _result SetProviderPermissionResult
 	if err = p.c.Call(ctx, "SetProviderPermission", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) PullCommands(ctx context.Context, Req *v1.PullCommandsRequest) (r *v1.PullCommandsResponse, err error) {
+	var _args PullCommandsArgs
+	_args.Req = Req
+	var _result PullCommandsResult
+	if err = p.c.Call(ctx, "PullCommands", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) AckCommands(ctx context.Context, Req *v1.AckCommandsRequest) (r *v1.AckCommandsResponse, err error) {
+	var _args AckCommandsArgs
+	_args.Req = Req
+	var _result AckCommandsResult
+	if err = p.c.Call(ctx, "AckCommands", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) ClaimCommand(ctx context.Context, Req *v1.ClaimCommandRequest) (r *v1.ClaimCommandResponse, err error) {
+	var _args ClaimCommandArgs
+	_args.Req = Req
+	var _result ClaimCommandResult
+	if err = p.c.Call(ctx, "ClaimCommand", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
+
+func (p *kClient) FailCommand(ctx context.Context, Req *v1.FailCommandRequest) (r *v1.FailCommandResponse, err error) {
+	var _args FailCommandArgs
+	_args.Req = Req
+	var _result FailCommandResult
+	if err = p.c.Call(ctx, "FailCommand", &_args, &_result); err != nil {
 		return
 	}
 	return _result.GetSuccess(), nil

@@ -175,6 +175,44 @@ func ConversationServiceEndpoints(client conversationservice.Client) []hertzsuit
 				return client.SetProviderPermission(ctx, req.(*v1.SetProviderPermissionRequest))
 			},
 		},
+		{
+			Method: "POST",
+			Path:   "/v1/commands/pull",
+			Body:   true,
+			New:    func() proto.Message { return new(v1.PullCommandsRequest) },
+			Call: func(ctx context.Context, req proto.Message) (proto.Message, error) {
+				return client.PullCommands(ctx, req.(*v1.PullCommandsRequest))
+			},
+		},
+		{
+			Method: "POST",
+			Path:   "/v1/commands/ack",
+			Body:   true,
+			New:    func() proto.Message { return new(v1.AckCommandsRequest) },
+			Call: func(ctx context.Context, req proto.Message) (proto.Message, error) {
+				return client.AckCommands(ctx, req.(*v1.AckCommandsRequest))
+			},
+		},
+		{
+			Method: "POST",
+			Path:   "/v1/commands/:command_id/claim",
+			Params: []string{"command_id"},
+			Body:   true,
+			New:    func() proto.Message { return new(v1.ClaimCommandRequest) },
+			Call: func(ctx context.Context, req proto.Message) (proto.Message, error) {
+				return client.ClaimCommand(ctx, req.(*v1.ClaimCommandRequest))
+			},
+		},
+		{
+			Method: "POST",
+			Path:   "/v1/commands/:command_id/fail",
+			Params: []string{"command_id"},
+			Body:   true,
+			New:    func() proto.Message { return new(v1.FailCommandRequest) },
+			Call: func(ctx context.Context, req proto.Message) (proto.Message, error) {
+				return client.FailCommand(ctx, req.(*v1.FailCommandRequest))
+			},
+		},
 	}
 }
 

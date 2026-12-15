@@ -75,7 +75,10 @@ func errorOutput(err error) any {
 
 func execute(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return &usageError{"expected up, status, methods, call, watch, logs, db, evidence, snapshot, renew, down or gc"}
+		return &usageError{"expected up, status, methods, call, watch, logs, db, evidence, snapshot, renew, down, gc or token"}
+	}
+	if args[0] == "token" {
+		return signToken(args[1:], os.Stdout, time.Now())
 	}
 	_, socket, err := lab.Paths()
 	if err != nil {

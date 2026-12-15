@@ -110,30 +110,52 @@ func (m *Manager) Update(ctx context.Context, in *contract.UpdateInput) (contrac
 	if in == nil || in.ConversationID == "" {
 		return contract.Conversation{}, fmt.Errorf("update conversation: %w", contract.ErrInvalidArgument)
 	}
-	if _, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID); err != nil {
+	sess, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID)
+	if err != nil {
 		return contract.Conversation{}, err
 	}
-	updated, err := m.store.UpdateSession(ctx, in)
+	runtimeChange := in.Provider != nil || in.Model != nil || in.ReasoningEffort != nil || in.Speed != nil || in.PermissionMode != nil
+	if sess.ClosedAt != nil && runtimeChange {
+		return contract.Conversation{}, fmt.Errorf("update conversation: %w", contract.ErrClosed.With("conversation_id", sess.ID))
+	}
+	var permCmd *CommandRecord
+	if in.PermissionMode != nil && *in.PermissionMode != "" {
+		cmdID, idErr := m.ids.NewID()
+		if idErr != nil {
+			return contract.Conversation{}, fmt.Errorf("generate permission command id: %w", idErr)
+		}
+		payload, encErr := EncodePayload(SetPermissionModePayload{PermissionMode: *in.PermissionMode})
+		if encErr != nil {
+			return contract.Conversation{}, encErr
+		}
+		// The repository writes it only when the mode changes and a native session is open.
+		permCmd = &CommandRecord{ID: cmdID, Kind: contract.CommandKindSetPermissionMode, Payload: payload}
+	}
+	updated, err := m.store.UpdateSession(ctx, in, permCmd, m.clock.Now().UTC())
 	if err != nil {
 		return contract.Conversation{}, fmt.Errorf("update conversation: %w", err)
 	}
 	return updated, nil
 }
 
-// Delete removes a conversation and returns any active native session for flow to close.
-func (m *Manager) Delete(ctx context.Context, workspaceID, conversationID string) (contract.DeleteResult, error) {
+// Delete removes a conversation and writes a close command for its active native session.
+func (m *Manager) Delete(ctx context.Context, workspaceID, conversationID string) error {
 	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
 	if err != nil {
-		return contract.DeleteResult{}, err
+		return err
 	}
-	if err := m.store.DeleteSession(ctx, conversationID); err != nil {
-		return contract.DeleteResult{}, fmt.Errorf("delete conversation: %w", err)
+	var closeCmd *CommandRecord
+	if sess.ClosedAt == nil { // a closed conversation's native session went with the sandbox disk
+		cmdID, idErr := m.ids.NewID()
+		if idErr != nil {
+			return fmt.Errorf("generate close command id: %w", idErr)
+		}
+		closeCmd = &CommandRecord{ID: cmdID, Kind: contract.CommandKindClose, Payload: "{}"}
 	}
-	return contract.DeleteResult{
-		WorkspaceID:     sess.WorkspaceID,
-		SandboxID:       sess.SandboxID,
-		NativeSessionID: sess.ActiveNativeSessionID,
-	}, nil
+	if err := m.store.DeleteSession(ctx, conversationID, closeCmd, m.clock.Now().UTC()); err != nil {
+		return fmt.Errorf("delete conversation: %w", err)
+	}
+	return nil
 }
 
 // Submit queues a user message and opens a running turn + outbox dispatch atomically when idle (C18).
@@ -141,7 +163,7 @@ func (m *Manager) Submit(ctx context.Context, in *contract.SubmitInput) (contrac
 	if in == nil || in.ConversationID == "" || strings.TrimSpace(in.Text) == "" {
 		return contract.SubmitResult{}, fmt.Errorf("submit input: %w", contract.ErrInvalidArgument)
 	}
-	sess, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID)
+	sess, err := m.loadOpen(ctx, in.WorkspaceID, in.ConversationID)
 	if err != nil {
 		return contract.SubmitResult{}, err
 	}
@@ -174,6 +196,9 @@ func (m *Manager) Submit(ctx context.Context, in *contract.SubmitInput) (contrac
 		StartedAt:      now,
 	}
 	started, lastSeq, err := m.store.SubmitInput(ctx, sess.ID, sub, newTurn, msgID, now)
+	if errors.Is(err, ErrSessionClosed) {
+		return contract.SubmitResult{}, fmt.Errorf("submit conversation input: %w", contract.ErrClosed.With("conversation_id", sess.ID))
+	}
 	if err != nil {
 		return contract.SubmitResult{}, fmt.Errorf("submit conversation input: %w", err)
 	}
@@ -186,69 +211,84 @@ func (m *Manager) Submit(ctx context.Context, in *contract.SubmitInput) (contrac
 	return contract.SubmitResult{SubmissionID: subID, Queued: true}, nil
 }
 
-// PrepareSteer records a steered user message and returns the active sandbox target for flow.
-func (m *Manager) PrepareSteer(ctx context.Context, workspaceID, conversationID, text string) (contract.SteerTarget, error) {
+// Steer records a steered user message on the running turn and writes a steer command.
+func (m *Manager) Steer(ctx context.Context, workspaceID, conversationID, text string) (string, error) {
 	if strings.TrimSpace(text) == "" {
-		return contract.SteerTarget{}, fmt.Errorf("steer conversation: %w", contract.ErrInvalidArgument)
+		return "", fmt.Errorf("steer conversation: %w", contract.ErrInvalidArgument)
 	}
-	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	sess, err := m.loadOpen(ctx, workspaceID, conversationID)
 	if err != nil {
-		return contract.SteerTarget{}, err
+		return "", err
 	}
 	running, ok, err := m.store.GetRunningTurn(ctx, sess.ID)
 	if err != nil {
-		return contract.SteerTarget{}, fmt.Errorf("load running turn: %w", err)
+		return "", fmt.Errorf("load running turn: %w", err)
 	}
 	if !ok {
-		return contract.SteerTarget{}, fmt.Errorf("steer conversation: %w", contract.ErrNoRunningTurn)
+		return "", fmt.Errorf("steer conversation: %w", contract.ErrNoRunningTurn)
 	}
 	msgID, err := m.ids.NewID()
 	if err != nil {
-		return contract.SteerTarget{}, fmt.Errorf("generate steer message id: %w", err)
+		return "", fmt.Errorf("generate steer message id: %w", err)
 	}
-	seq, err := m.store.RecordSteerMessage(ctx, sess.ID, running.ID, msgID, text, m.clock.Now().UTC())
+	cmdID, err := m.ids.NewID()
 	if err != nil {
-		return contract.SteerTarget{}, fmt.Errorf("record steer message: %w", err)
+		return "", fmt.Errorf("generate steer command id: %w", err)
+	}
+	payload, err := EncodePayload(SteerPayload{MessageID: msgID, Input: TurnInputPayload{Text: text}})
+	if err != nil {
+		return "", err
+	}
+	seq, err := m.store.RecordSteerMessage(ctx, sess.ID, running.ID, msgID, text, &CommandRecord{
+		ID:              cmdID,
+		Kind:            contract.CommandKindSteer,
+		TurnID:          running.ID,
+		NativeSessionID: running.NativeSessionID,
+		Payload:         payload,
+	}, m.clock.Now().UTC())
+	if err != nil {
+		return "", fmt.Errorf("record steer message: %w", err)
 	}
 	m.publishHint(ctx, sess.WorkspaceID, sess.ID, seq)
-	return contract.SteerTarget{
-		WorkspaceID:     sess.WorkspaceID,
-		SandboxID:       sess.SandboxID,
-		NativeSessionID: running.NativeSessionID,
-		MessageID:       msgID,
-		Text:            text,
-	}, nil
+	return msgID, nil
 }
 
-// PrepareInterrupt marks interrupt_requested_at on the running turn and returns the sandbox target.
-func (m *Manager) PrepareInterrupt(ctx context.Context, workspaceID, conversationID string) (contract.InterruptTarget, error) {
+// Interrupt ends the running turn at once when its command is not claimed yet; otherwise it writes
+// an interrupt command and the turn ends when the sandbox reports (C23).
+func (m *Manager) Interrupt(ctx context.Context, workspaceID, conversationID string) error {
 	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
 	if err != nil {
-		return contract.InterruptTarget{}, err
+		return err
 	}
-	turn, err := m.store.RequestInterrupt(ctx, sess.ID, m.clock.Now().UTC())
+	cmdID, err := m.ids.NewID()
+	if err != nil {
+		return fmt.Errorf("generate interrupt command id: %w", err)
+	}
+	nextTurnID, err := m.ids.NewID()
+	if err != nil {
+		return fmt.Errorf("generate next turn id: %w", err)
+	}
+	res, err := m.store.RequestInterrupt(ctx, sess.ID, cmdID, nextTurnID, m.clock.Now().UTC())
 	if err != nil {
 		if errors.Is(err, ErrRecordNotFound) {
-			return contract.InterruptTarget{}, fmt.Errorf("interrupt conversation: %w", contract.ErrNoRunningTurn)
+			return fmt.Errorf("interrupt conversation: %w", contract.ErrNoRunningTurn)
 		}
-		return contract.InterruptTarget{}, fmt.Errorf("request turn interrupt: %w", err)
+		return fmt.Errorf("request turn interrupt: %w", err)
 	}
-	return contract.InterruptTarget{
-		WorkspaceID:     sess.WorkspaceID,
-		SandboxID:       sess.SandboxID,
-		NativeSessionID: turn.NativeSessionID,
-		TurnID:          turn.ID,
-	}, nil
+	if res.Settled && res.LastSeq > 0 {
+		m.publishHint(ctx, sess.WorkspaceID, sess.ID, res.LastSeq)
+	}
+	return nil
 }
 
-// RecordInteractionResponse persists the user's answer and returns the sandbox target for flow.
-func (m *Manager) RecordInteractionResponse(ctx context.Context, in *contract.RespondInteractionInput) (contract.RespondInteractionTarget, error) {
+// RespondInteraction records the user's answer and writes a respond command.
+func (m *Manager) RespondInteraction(ctx context.Context, in *contract.RespondInteractionInput) error {
 	if in == nil || in.ConversationID == "" || in.InteractionID == "" || in.Status == "" {
-		return contract.RespondInteractionTarget{}, fmt.Errorf("respond interaction: %w", contract.ErrInvalidArgument)
+		return fmt.Errorf("respond interaction: %w", contract.ErrInvalidArgument)
 	}
-	sess, err := m.loadAuthorized(ctx, in.WorkspaceID, in.ConversationID)
+	sess, err := m.loadOpen(ctx, in.WorkspaceID, in.ConversationID)
 	if err != nil {
-		return contract.RespondInteractionTarget{}, err
+		return err
 	}
 	ansRaw, err := json.Marshal(map[string]any{
 		"scope":   in.Scope,
@@ -256,43 +296,70 @@ func (m *Manager) RecordInteractionResponse(ctx context.Context, in *contract.Re
 		"msg":     in.Msg,
 	})
 	if err != nil {
-		return contract.RespondInteractionTarget{}, fmt.Errorf("marshal interaction answer: %w", err)
+		return fmt.Errorf("marshal interaction answer: %w", err)
 	}
-	nativeID, seq, err := m.store.RecordInteractionResponse(ctx, sess.ID, in.InteractionID, in.Status, string(ansRaw), m.clock.Now().UTC())
+	answers := make(map[string]AnswerValuesPayload, len(in.Answers))
+	for k, v := range in.Answers {
+		answers[k] = AnswerValuesPayload{Values: v}
+	}
+	payload, err := EncodePayload(RespondPayload{
+		InteractionID: in.InteractionID,
+		Response: InteractionResponsePayload{
+			Status:  in.Status,
+			Scope:   in.Scope,
+			Answers: answers,
+			Msg:     in.Msg,
+		},
+	})
+	if err != nil {
+		return err
+	}
+	cmdID, err := m.ids.NewID()
+	if err != nil {
+		return fmt.Errorf("generate respond command id: %w", err)
+	}
+	seq, err := m.store.RecordInteractionResponse(ctx, sess.ID, in.InteractionID, in.Status, string(ansRaw), &CommandRecord{
+		ID:      cmdID,
+		Kind:    contract.CommandKindRespond,
+		Payload: payload,
+	}, m.clock.Now().UTC())
 	if err != nil {
 		if errors.Is(err, ErrRecordNotFound) {
-			return contract.RespondInteractionTarget{}, fmt.Errorf("respond interaction: %w", contract.ErrInteractionClosed)
+			return fmt.Errorf("respond interaction: %w", contract.ErrInteractionClosed)
 		}
-		return contract.RespondInteractionTarget{}, fmt.Errorf("persist interaction response: %w", err)
+		return fmt.Errorf("persist interaction response: %w", err)
 	}
 	m.publishHint(ctx, sess.WorkspaceID, sess.ID, seq)
-	return contract.RespondInteractionTarget{
-		WorkspaceID:     sess.WorkspaceID,
-		SandboxID:       sess.SandboxID,
-		NativeSessionID: nativeID,
-		InteractionID:   in.InteractionID,
-		Status:          in.Status,
-		Scope:           in.Scope,
-		Answers:         in.Answers,
-		Msg:             in.Msg,
-	}, nil
+	return nil
 }
 
-// PrepareStopBackgroundTasks authorizes and returns the sandbox target for StopBackgroundTasks.
-func (m *Manager) PrepareStopBackgroundTasks(ctx context.Context, workspaceID, conversationID string, taskRefs []string) (contract.BackgroundTasksTarget, error) {
-	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+// StopBackgroundTasks writes a stop_background_tasks command for the active native session.
+func (m *Manager) StopBackgroundTasks(ctx context.Context, workspaceID, conversationID string, taskRefs []string) error {
+	sess, err := m.loadOpen(ctx, workspaceID, conversationID)
 	if err != nil {
-		return contract.BackgroundTasksTarget{}, err
+		return err
 	}
 	if sess.ActiveNativeSessionID == "" {
-		return contract.BackgroundTasksTarget{}, fmt.Errorf("stop background tasks: %w", contract.ErrNoRunningTurn)
+		return fmt.Errorf("stop background tasks: %w", contract.ErrNoRunningTurn)
 	}
-	return contract.BackgroundTasksTarget{
-		WorkspaceID:     sess.WorkspaceID,
-		SandboxID:       sess.SandboxID,
+	payload, err := EncodePayload(StopBackgroundTasksPayload{TaskRefs: taskRefs})
+	if err != nil {
+		return err
+	}
+	cmdID, err := m.ids.NewID()
+	if err != nil {
+		return fmt.Errorf("generate stop command id: %w", err)
+	}
+	if err := m.store.InsertCommand(ctx, sess.ID, &CommandRecord{
+		ID:              cmdID,
+		Kind:            contract.CommandKindStopBackgroundTasks,
+		TurnID:          sess.RunningTurnID,
 		NativeSessionID: sess.ActiveNativeSessionID,
-		TaskRefs:        taskRefs,
-	}, nil
+		Payload:         payload,
+	}, m.clock.Now().UTC()); err != nil {
+		return fmt.Errorf("write stop background tasks command: %w", err)
+	}
+	return nil
 }
 
 // ListTurns lists turns for a conversation.
@@ -352,7 +419,7 @@ func (m *Manager) ListEvents(ctx context.Context, workspaceID, conversationID st
 
 // ResumeQueue unpauses a paused queue and dispatches the next queued submission if idle.
 func (m *Manager) ResumeQueue(ctx context.Context, workspaceID, conversationID string) (string, error) {
-	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	sess, err := m.loadOpen(ctx, workspaceID, conversationID)
 	if err != nil {
 		return "", err
 	}
@@ -388,78 +455,6 @@ func (m *Manager) SetProviderPermission(ctx context.Context, workspaceID, userID
 	}
 	if err := m.store.SetProviderPermission(ctx, workspaceID, userID, provider, mode); err != nil {
 		return fmt.Errorf("persist provider permission: %w", err)
-	}
-	return nil
-}
-
-// PrepareTurnDispatch prepares native session selection, handoff context, and built-in router launch config (§7.1, §7.6).
-func (m *Manager) PrepareTurnDispatch(ctx context.Context, conversationID, turnID string) (contract.TurnDispatchPlan, error) {
-	sess, err := m.store.GetSession(ctx, conversationID)
-	if err != nil {
-		return contract.TurnDispatchPlan{}, fmt.Errorf("load session for dispatch: %w", err)
-	}
-	turn, err := m.store.GetTurn(ctx, turnID)
-	if err != nil {
-		return contract.TurnDispatchPlan{}, fmt.Errorf("load turn for dispatch: %w", err)
-	}
-	if turn.Status != contract.TurnStatusRunning {
-		return contract.TurnDispatchPlan{}, fmt.Errorf("turn %s is %s: %w", turnID, turn.Status, contract.ErrNoRunningTurn)
-	}
-
-	nativeID, nativeRef, retiredID, handoff, err := m.resolveTurnNative(ctx, &sess, &turn)
-	if err != nil {
-		return contract.TurnDispatchPlan{}, err
-	}
-	promptText := m.latestUserPrompt(ctx, sess.ID)
-
-	return contract.TurnDispatchPlan{
-		WorkspaceID:     sess.WorkspaceID,
-		SandboxID:       sess.SandboxID,
-		ConversationID:  sess.ID,
-		TurnID:          turn.ID,
-		NativeSessionID: nativeID,
-		NeedOpen:        true,
-		RetiredNativeID: retiredID,
-		Provider:        sess.Provider,
-		Cwd:             sess.Cwd,
-		Model:           sess.Model,
-		ReasoningEffort: sess.ReasoningEffort,
-		Speed:           sess.Speed,
-		PermissionMode:  sess.PermissionMode,
-		NativeRef:       nativeRef,
-		Text:            promptText,
-		Instructions:    contract.RouterInstructions,
-		HandoffContext:  handoff,
-	}, nil
-}
-
-// RecordTurnDispatched stores the executor instance_id that accepted Send (§7.2).
-func (m *Manager) RecordTurnDispatched(ctx context.Context, _, turnID, instanceID string) error {
-	if instanceID == "" {
-		return nil
-	}
-	if err := m.store.RecordTurnInstance(ctx, turnID, instanceID); err != nil {
-		return fmt.Errorf("record turn instance: %w", err)
-	}
-	return nil
-}
-
-// FailTurnDispatch records a permanent dispatch failure and advances the queue if unpaused.
-func (m *Manager) FailTurnDispatch(ctx context.Context, conversationID, turnID string, errorCode int64, errorMsg string) error {
-	sess, err := m.store.GetSession(ctx, conversationID)
-	if err != nil {
-		return fmt.Errorf("load session for failed dispatch: %w", err)
-	}
-	nextTurnID, err := m.ids.NewID()
-	if err != nil {
-		return fmt.Errorf("generate next turn id: %w", err)
-	}
-	seq, err := m.store.FailTurnAndAdvance(ctx, conversationID, turnID, errorCode, errorMsg, nextTurnID, m.clock.Now().UTC())
-	if err != nil {
-		return fmt.Errorf("fail turn dispatch: %w", err)
-	}
-	if seq > 0 {
-		m.publishHint(ctx, sess.WorkspaceID, sess.ID, seq)
 	}
 	return nil
 }
@@ -518,14 +513,31 @@ func (m *Manager) ApplyGeneratedTitle(ctx context.Context, conversationID, title
 	return nil
 }
 
-// PurgeExpiredEvents deletes durable change-log events older than EventRetention (24h, §7.3).
+// PurgeExpiredEvents deletes durable change-log events older than EventRetention (24h, §7.3) and
+// finished commands older than CommandRetention (7.2).
 func (m *Manager) PurgeExpiredEvents(ctx context.Context) (int64, error) {
-	cutoff := m.clock.Now().UTC().Add(-contract.EventRetention)
-	n, err := m.store.PurgeEventsBefore(ctx, cutoff)
+	now := m.clock.Now().UTC()
+	n, err := m.store.PurgeEventsBefore(ctx, now.Add(-contract.EventRetention))
 	if err != nil {
 		return 0, fmt.Errorf("purge expired events: %w", err)
 	}
-	return n, nil
+	c, err := m.store.PurgeCommandsBefore(ctx, now.Add(-contract.CommandRetention))
+	if err != nil {
+		return n, fmt.Errorf("purge finished commands: %w", err)
+	}
+	return n + c, nil
+}
+
+// loadOpen is loadAuthorized for writes that need the conversation to continue (C27).
+func (m *Manager) loadOpen(ctx context.Context, workspaceID, conversationID string) (contract.Conversation, error) {
+	sess, err := m.loadAuthorized(ctx, workspaceID, conversationID)
+	if err != nil {
+		return contract.Conversation{}, err
+	}
+	if sess.ClosedAt != nil {
+		return contract.Conversation{}, fmt.Errorf("load conversation: %w", contract.ErrClosed.With("conversation_id", sess.ID))
+	}
+	return sess, nil
 }
 
 func (m *Manager) loadAuthorized(ctx context.Context, workspaceID, conversationID string) (contract.Conversation, error) {
@@ -602,7 +614,7 @@ func (m *Manager) resolveTurnNative(
 	choice := ChooseNative(active, sess.Provider, "")
 	if choice.Keep && active != nil {
 		if turn.NativeSessionID == "" {
-			if _, _, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, active.ID, sess.Provider, "", false, "", m.clock.Now().UTC()); err != nil {
+			if _, _, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, active.ID, sess.Provider, "", false, "", "", m.clock.Now().UTC()); err != nil {
 				return "", "", "", "", fmt.Errorf("bind existing native session: %w", err)
 			}
 		}
@@ -613,7 +625,11 @@ func (m *Manager) resolveTurnNative(
 	if idErr != nil {
 		return "", "", "", "", fmt.Errorf("generate native session id: %w", idErr)
 	}
-	nativeID, retiredID, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, newNativeID, sess.Provider, "", choice.Retire, choice.Reason, m.clock.Now().UTC())
+	closeCmdID, idErr := m.ids.NewID()
+	if idErr != nil {
+		return "", "", "", "", fmt.Errorf("generate close command id: %w", idErr)
+	}
+	nativeID, retiredID, err = m.store.PrepareTurnNative(ctx, sess.ID, turn.ID, newNativeID, sess.Provider, "", choice.Retire, choice.Reason, closeCmdID, m.clock.Now().UTC())
 	if err != nil {
 		return "", "", "", "", fmt.Errorf("prepare native session: %w", err)
 	}

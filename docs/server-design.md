@@ -16,7 +16,7 @@ agent 改为在云端 sandbox 里执行。server 是**唯一可信的数据源**
 三条基本规则：
 
 1. **server 做所有决定**：鉴权、准入、排队、顺序、派活、唤醒上级、提问往上转交、审批交给谁、要不要唤醒 sandbox。这些决定都依据 server 自己保存的数据。
-2. **sandbox 只执行、只上报事实**：收到命令后要么执行，要么带原因码拒绝。进行中的状态只在它自己的进程里。它不排队，也不做业务判断。
+2. **sandbox 只执行、只上报事实**：收到命令后要么执行，要么带原因码拒绝。它不做业务判断。它在本地 SQLite 里存收到的命令，只为送达和按序执行；开一轮之前要向 server claim，命令以 server 的命令表为准（2026-12-14 修订，[云端 agent 设计](domains/cloud-agent-design.md) C21–C25）。
 3. **sandbox 只为两种事调用 server**：原生 agent 调了工具（派活、读记忆、提问），或者上报（自己的状态、执行内容）。执行一条命令需要的东西（提示词、记忆快照、凭据、技能）由 server 在下发前准备好，随命令带下去。这是产品规则，由各个接口的授权保证；server 不为沙箱开专门的通道（S24）。
 
 server 和 sandbox 之间的契约、会话模型怎么从 daemon 迁过来，另行设计（第 15 节）。
@@ -27,7 +27,7 @@ server 和 sandbox 之间的契约、会话模型怎么从 daemon 迁过来，�
 
 **原本就一致的地方**：
 
-- 指令只从 server 发往沙箱，沙箱只上报；沙箱不轮询、不领活；什么时候叫醒、什么时候休眠由 server 决定（本文第 1 节的三条规则）。
+- 指令只从 server 发往沙箱，沙箱只上报；什么时候叫醒、什么时候休眠由 server 决定（本文第 1 节的三条规则）。2026-12-14 修订：命令由 server 推送、沙箱兜底轮询拉取，开一轮前沙箱向 server claim（云端 agent 设计 C22、C23）。
 - server 按 `sandbox_id` 和厂商给的 URL 找到一个特定的沙箱，不走服务发现（第 10 节）。
 - 返回体都是 `{code, msg, trace_id, data}`，`trace_id` 在 server、沙箱、daemon 之间透传。
 - 词汇：本文沿用 §9.11 已确认的 `sandbox` / `sandbox_id`、`kind`、`idle`、`drain`、`shutdown`、`control_key`；Principal 里沙箱这种调用方也叫 `sandbox`（9.1）。

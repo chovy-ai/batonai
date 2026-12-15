@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/agentimpl"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/commandqueue/commandqueueimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess/daemonprocessimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonproxy"
@@ -93,7 +94,11 @@ func run(args []string, getenv func(string) string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	runner := assembleAgentSandbox(&cfg, resolvedBin, executorMode, registryMode, idleGrace, logger)
+	runner, closeQueue, err := assembleAgentSandbox(ctx, &cfg, resolvedBin, executorMode, registryMode, idleGrace, logger)
+	if err != nil {
+		return writeFatal(handshake.HomeUnavailable, err)
+	}
+	defer closeQueue()
 	if err := runner.Run(ctx); err != nil {
 		reason := handshake.RuntimeUnrecoverable
 		if procErr, ok := errors.AsType[*handshake.ProcessError](err); ok && procErr.Reason != "" {
@@ -106,13 +111,14 @@ func run(args []string, getenv func(string) string) int {
 }
 
 func assembleAgentSandbox(
+	ctx context.Context,
 	cfg *runtime.Config,
 	childBinary string,
 	executorMode bool,
 	registryMode string,
 	idleGrace time.Duration,
 	logger *slog.Logger,
-) *runtimeimpl.Runner {
+) (*runtimeimpl.Runner, func(), error) {
 	refs := &sandboxRefs{}
 	procMgr := daemonprocessimpl.New(&daemonprocessimpl.Options{
 		Binary:          childBinary,
@@ -139,17 +145,42 @@ func assembleAgentSandbox(
 		}
 	}, logger)
 
-	kind := buildAgentKind(cfg, procMgr, proxy, refs, executorMode, idleGrace, logger)
+	var queue *commandqueueimpl.Queue
+	closeQueue := func() {}
+	if executorMode {
+		// The local command queue lives in the persistent sandbox home (C25).
+		store, err := commandqueueimpl.OpenStore(ctx, filepath.Join(cfg.HomeDir, "sandbox", "commands.db"))
+		if err != nil {
+			return nil, nil, fmt.Errorf("open command queue: %w", err)
+		}
+		queue = commandqueueimpl.New(store,
+			commandqueueimpl.NewServerClient(nil, cfg.ServerURL, cfg.SandboxToken),
+			commandqueueimpl.NewExecutor(procMgr),
+			commandqueueimpl.Options{}, logger)
+		closeQueue = queue.Stop
+	}
+	kind := buildAgentKind(cfg, procMgr, proxy, refs, queue, idleGrace, logger)
 	regClient := buildRegistryClient(cfg, registryMode, executorMode)
 	serverFactory := func(controller httpserver.Controller, routes []runtime.Route) httpserver.Server {
 		return httpserverimpl.New(cfg.ListenAddr, cfg.ControlKey, controller, routes, logger)
 	}
+	diskID, err := runtimeimpl.EnsureDiskID(cfg.HomeDir)
+	if err != nil {
+		closeQueue()
+		return nil, nil, fmt.Errorf("load disk id: %w", err)
+	}
 	runner := runtimeimpl.New(kind, regClient, serverFactory, logger, runtimeimpl.Options{
 		Version: buildinfo.Version,
+		DiskID:  diskID,
+		OnRegistered: func(string) {
+			if queue != nil {
+				queue.MarkRegistered()
+			}
+		},
 	})
 	refs.set(kind, runner)
 	kind.SetStatusNotifier(runner.NotifyStatusChange)
-	return runner
+	return runner, closeQueue, nil
 }
 
 type sandboxRefs struct {
@@ -186,10 +217,11 @@ func buildAgentKind(
 	procMgr daemonprocess.Manager,
 	proxy daemonproxy.Proxy,
 	refs *sandboxRefs,
-	executorMode bool,
+	queue *commandqueueimpl.Queue,
 	idleGrace time.Duration,
 	logger *slog.Logger,
 ) *agentimpl.Kind {
+	executorMode := queue != nil
 	opts := agentimpl.Options{
 		Process:         procMgr,
 		Proxy:           proxy,
@@ -198,6 +230,7 @@ func buildAgentKind(
 		BackgroundGrace: cfg.BackgroundGrace,
 	}
 	if executorMode {
+		opts.Commands = queue
 		opts.Reporter = eventreporterimpl.New(procMgr, cfg.ServerURL, cfg.SandboxToken, eventreporterimpl.Options{
 			OnStatusFunc: func(st eventreporter.ExecutorStatus) {
 				if k := refs.kind(); k != nil {

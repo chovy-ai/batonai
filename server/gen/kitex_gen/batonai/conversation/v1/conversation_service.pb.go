@@ -49,8 +49,12 @@ type Conversation struct {
 	QueuedCount           int32                  `protobuf:"varint,20,opt,name=queued_count,json=queuedCount,proto3" json:"queued_count,omitempty"`
 	CreatedAt             *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	LastTurnSentAt        *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=last_turn_sent_at,json=lastTurnSentAt,proto3" json:"last_turn_sent_at,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Set when the conversation's sandbox disk was lost; a closed conversation accepts no more turns.
+	ClosedAt *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=closed_at,json=closedAt,proto3" json:"closed_at,omitempty"`
+	// sandbox_replaced or sandbox_deleted.
+	CloseReason   string `protobuf:"bytes,24,opt,name=close_reason,json=closeReason,proto3" json:"close_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Conversation) Reset() {
@@ -235,6 +239,20 @@ func (x *Conversation) GetLastTurnSentAt() *timestamppb.Timestamp {
 		return x.LastTurnSentAt
 	}
 	return nil
+}
+
+func (x *Conversation) GetClosedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ClosedAt
+	}
+	return nil
+}
+
+func (x *Conversation) GetCloseReason() string {
+	if x != nil {
+		return x.CloseReason
+	}
+	return ""
 }
 
 type Turn struct {
@@ -2365,6 +2383,462 @@ func (*SetProviderPermissionResponse) Descriptor() ([]byte, []int) {
 	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{38}
 }
 
+// Command is one command for the sandbox's local queue. payload is JSON whose fields mirror the
+// batonai.executor.v1 request(s) for kind, without native_session_id (docs/domains/cloud-agent-design.md 7.1).
+type Command struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ConversationId  string                 `protobuf:"bytes,2,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	Seq             int64                  `protobuf:"varint,3,opt,name=seq,proto3" json:"seq,omitempty"`
+	Kind            string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	TurnId          string                 `protobuf:"bytes,5,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
+	NativeSessionId string                 `protobuf:"bytes,6,opt,name=native_session_id,json=nativeSessionId,proto3" json:"native_session_id,omitempty"`
+	Payload         string                 `protobuf:"bytes,7,opt,name=payload,proto3" json:"payload,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Command) Reset() {
+	*x = Command{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Command) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Command) ProtoMessage() {}
+
+func (x *Command) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Command.ProtoReflect.Descriptor instead.
+func (*Command) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *Command) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Command) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *Command) GetSeq() int64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+func (x *Command) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *Command) GetTurnId() string {
+	if x != nil {
+		return x.TurnId
+	}
+	return ""
+}
+
+func (x *Command) GetNativeSessionId() string {
+	if x != nil {
+		return x.NativeSessionId
+	}
+	return ""
+}
+
+func (x *Command) GetPayload() string {
+	if x != nil {
+		return x.Payload
+	}
+	return ""
+}
+
+type PullCommandsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PullCommandsRequest) Reset() {
+	*x = PullCommandsRequest{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PullCommandsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PullCommandsRequest) ProtoMessage() {}
+
+func (x *PullCommandsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PullCommandsRequest.ProtoReflect.Descriptor instead.
+func (*PullCommandsRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *PullCommandsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type PullCommandsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Commands      []*Command             `protobuf:"bytes,1,rep,name=commands,proto3" json:"commands,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PullCommandsResponse) Reset() {
+	*x = PullCommandsResponse{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PullCommandsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PullCommandsResponse) ProtoMessage() {}
+
+func (x *PullCommandsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PullCommandsResponse.ProtoReflect.Descriptor instead.
+func (*PullCommandsResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *PullCommandsResponse) GetCommands() []*Command {
+	if x != nil {
+		return x.Commands
+	}
+	return nil
+}
+
+type AckCommandsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommandIds    []string               `protobuf:"bytes,1,rep,name=command_ids,json=commandIds,proto3" json:"command_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AckCommandsRequest) Reset() {
+	*x = AckCommandsRequest{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AckCommandsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AckCommandsRequest) ProtoMessage() {}
+
+func (x *AckCommandsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AckCommandsRequest.ProtoReflect.Descriptor instead.
+func (*AckCommandsRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *AckCommandsRequest) GetCommandIds() []string {
+	if x != nil {
+		return x.CommandIds
+	}
+	return nil
+}
+
+type AckCommandsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AckCommandsResponse) Reset() {
+	*x = AckCommandsResponse{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AckCommandsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AckCommandsResponse) ProtoMessage() {}
+
+func (x *AckCommandsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AckCommandsResponse.ProtoReflect.Descriptor instead.
+func (*AckCommandsResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{43}
+}
+
+type ClaimCommandRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommandId     string                 `protobuf:"bytes,1,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
+	InstanceId    string                 `protobuf:"bytes,2,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimCommandRequest) Reset() {
+	*x = ClaimCommandRequest{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimCommandRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimCommandRequest) ProtoMessage() {}
+
+func (x *ClaimCommandRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimCommandRequest.ProtoReflect.Descriptor instead.
+func (*ClaimCommandRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ClaimCommandRequest) GetCommandId() string {
+	if x != nil {
+		return x.CommandId
+	}
+	return ""
+}
+
+func (x *ClaimCommandRequest) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+type ClaimCommandResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// result is "execute" or "cancelled".
+	Result        string `protobuf:"bytes,1,opt,name=result,proto3" json:"result,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimCommandResponse) Reset() {
+	*x = ClaimCommandResponse{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimCommandResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimCommandResponse) ProtoMessage() {}
+
+func (x *ClaimCommandResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimCommandResponse.ProtoReflect.Descriptor instead.
+func (*ClaimCommandResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ClaimCommandResponse) GetResult() string {
+	if x != nil {
+		return x.Result
+	}
+	return ""
+}
+
+type FailCommandRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	CommandId string                 `protobuf:"bytes,1,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
+	// Business code the executor returned; 0 means the server picks a generic one.
+	Code          int64  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string `protobuf:"bytes,3,opt,name=msg,proto3" json:"msg,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FailCommandRequest) Reset() {
+	*x = FailCommandRequest{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailCommandRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailCommandRequest) ProtoMessage() {}
+
+func (x *FailCommandRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailCommandRequest.ProtoReflect.Descriptor instead.
+func (*FailCommandRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *FailCommandRequest) GetCommandId() string {
+	if x != nil {
+		return x.CommandId
+	}
+	return ""
+}
+
+func (x *FailCommandRequest) GetCode() int64 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *FailCommandRequest) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+type FailCommandResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FailCommandResponse) Reset() {
+	*x = FailCommandResponse{}
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailCommandResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailCommandResponse) ProtoMessage() {}
+
+func (x *FailCommandResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailCommandResponse.ProtoReflect.Descriptor instead.
+func (*FailCommandResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{47}
+}
+
 // WebSocket uplink frames wire-compatible with batonai.executor.v1.ReportFrame/ReportReply (§6.2).
 type ReportExecutionEventsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2379,7 +2853,7 @@ type ReportExecutionEventsRequest struct {
 
 func (x *ReportExecutionEventsRequest) Reset() {
 	*x = ReportExecutionEventsRequest{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[39]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2391,7 +2865,7 @@ func (x *ReportExecutionEventsRequest) String() string {
 func (*ReportExecutionEventsRequest) ProtoMessage() {}
 
 func (x *ReportExecutionEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[39]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2404,7 +2878,7 @@ func (x *ReportExecutionEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportExecutionEventsRequest.ProtoReflect.Descriptor instead.
 func (*ReportExecutionEventsRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{39}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ReportExecutionEventsRequest) GetBody() isReportExecutionEventsRequest_Body {
@@ -2459,7 +2933,7 @@ type Hello struct {
 
 func (x *Hello) Reset() {
 	*x = Hello{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[40]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2471,7 +2945,7 @@ func (x *Hello) String() string {
 func (*Hello) ProtoMessage() {}
 
 func (x *Hello) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[40]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2484,7 +2958,7 @@ func (x *Hello) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hello.ProtoReflect.Descriptor instead.
 func (*Hello) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{40}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *Hello) GetInstanceId() string {
@@ -2518,7 +2992,7 @@ type SessionFloor struct {
 
 func (x *SessionFloor) Reset() {
 	*x = SessionFloor{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[41]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2530,7 +3004,7 @@ func (x *SessionFloor) String() string {
 func (*SessionFloor) ProtoMessage() {}
 
 func (x *SessionFloor) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[41]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2543,7 +3017,7 @@ func (x *SessionFloor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionFloor.ProtoReflect.Descriptor instead.
 func (*SessionFloor) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{41}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SessionFloor) GetConversationId() string {
@@ -2570,7 +3044,7 @@ type Events struct {
 
 func (x *Events) Reset() {
 	*x = Events{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[42]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2582,7 +3056,7 @@ func (x *Events) String() string {
 func (*Events) ProtoMessage() {}
 
 func (x *Events) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[42]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2595,7 +3069,7 @@ func (x *Events) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Events.ProtoReflect.Descriptor instead.
 func (*Events) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{42}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *Events) GetInstanceId() string {
@@ -2623,7 +3097,7 @@ type SessionEvents struct {
 
 func (x *SessionEvents) Reset() {
 	*x = SessionEvents{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[43]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2635,7 +3109,7 @@ func (x *SessionEvents) String() string {
 func (*SessionEvents) ProtoMessage() {}
 
 func (x *SessionEvents) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[43]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2648,7 +3122,7 @@ func (x *SessionEvents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionEvents.ProtoReflect.Descriptor instead.
 func (*SessionEvents) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{43}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *SessionEvents) GetConversationId() string {
@@ -2684,7 +3158,7 @@ type ExecutionEvent struct {
 
 func (x *ExecutionEvent) Reset() {
 	*x = ExecutionEvent{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[44]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2696,7 +3170,7 @@ func (x *ExecutionEvent) String() string {
 func (*ExecutionEvent) ProtoMessage() {}
 
 func (x *ExecutionEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[44]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2709,7 +3183,7 @@ func (x *ExecutionEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutionEvent.ProtoReflect.Descriptor instead.
 func (*ExecutionEvent) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{44}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ExecutionEvent) GetNativeSessionId() string {
@@ -2753,7 +3227,7 @@ type ReportExecutionEventsResponse struct {
 
 func (x *ReportExecutionEventsResponse) Reset() {
 	*x = ReportExecutionEventsResponse{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[45]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2765,7 +3239,7 @@ func (x *ReportExecutionEventsResponse) String() string {
 func (*ReportExecutionEventsResponse) ProtoMessage() {}
 
 func (x *ReportExecutionEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[45]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2778,7 +3252,7 @@ func (x *ReportExecutionEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportExecutionEventsResponse.ProtoReflect.Descriptor instead.
 func (*ReportExecutionEventsResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{45}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ReportExecutionEventsResponse) GetBody() isReportExecutionEventsResponse_Body {
@@ -2833,7 +3307,7 @@ type SessionCursor struct {
 
 func (x *SessionCursor) Reset() {
 	*x = SessionCursor{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[46]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2845,7 +3319,7 @@ func (x *SessionCursor) String() string {
 func (*SessionCursor) ProtoMessage() {}
 
 func (x *SessionCursor) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[46]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2858,7 +3332,7 @@ func (x *SessionCursor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionCursor.ProtoReflect.Descriptor instead.
 func (*SessionCursor) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{46}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *SessionCursor) GetConversationId() string {
@@ -2891,7 +3365,7 @@ type Resume struct {
 
 func (x *Resume) Reset() {
 	*x = Resume{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[47]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2903,7 +3377,7 @@ func (x *Resume) String() string {
 func (*Resume) ProtoMessage() {}
 
 func (x *Resume) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[47]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2916,7 +3390,7 @@ func (x *Resume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Resume.ProtoReflect.Descriptor instead.
 func (*Resume) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{47}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *Resume) GetSessions() []*SessionCursor {
@@ -2935,7 +3409,7 @@ type Ack struct {
 
 func (x *Ack) Reset() {
 	*x = Ack{}
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[48]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2947,7 +3421,7 @@ func (x *Ack) String() string {
 func (*Ack) ProtoMessage() {}
 
 func (x *Ack) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[48]
+	mi := &file_batonai_conversation_v1_conversation_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2960,7 +3434,7 @@ func (x *Ack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ack.ProtoReflect.Descriptor instead.
 func (*Ack) Descriptor() ([]byte, []int) {
-	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{48}
+	return file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *Ack) GetSessions() []*SessionCursor {
@@ -2974,7 +3448,7 @@ var File_batonai_conversation_v1_conversation_service_proto protoreflect.FileDes
 
 const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\n" +
-	"2batonai/conversation/v1/conversation_service.proto\x12\x17batonai.conversation.v1\x1a!batonai/http/v1/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8f\x06\n" +
+	"2batonai/conversation/v1/conversation_service.proto\x12\x17batonai.conversation.v1\x1a!batonai/http/v1/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xeb\x06\n" +
 	"\fConversation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x1d\n" +
@@ -3001,7 +3475,9 @@ const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\fqueued_count\x18\x14 \x01(\x05R\vqueuedCount\x129\n" +
 	"\n" +
 	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12E\n" +
-	"\x11last_turn_sent_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastTurnSentAt\"\xa2\x04\n" +
+	"\x11last_turn_sent_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastTurnSentAt\x127\n" +
+	"\tclosed_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\bclosedAt\x12!\n" +
+	"\fclose_reason\x18\x18 \x01(\tR\vcloseReason\"\xa2\x04\n" +
 	"\x04Turn\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x10\n" +
@@ -3155,7 +3631,36 @@ const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\x1cSetProviderPermissionRequest\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12'\n" +
 	"\x0fpermission_mode\x18\x02 \x01(\tR\x0epermissionMode\"\x1f\n" +
-	"\x1dSetProviderPermissionResponse\"\x99\x01\n" +
+	"\x1dSetProviderPermissionResponse\"\xc7\x01\n" +
+	"\aCommand\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
+	"\x0fconversation_id\x18\x02 \x01(\tR\x0econversationId\x12\x10\n" +
+	"\x03seq\x18\x03 \x01(\x03R\x03seq\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x12\x17\n" +
+	"\aturn_id\x18\x05 \x01(\tR\x06turnId\x12*\n" +
+	"\x11native_session_id\x18\x06 \x01(\tR\x0fnativeSessionId\x12\x18\n" +
+	"\apayload\x18\a \x01(\tR\apayload\"+\n" +
+	"\x13PullCommandsRequest\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\"T\n" +
+	"\x14PullCommandsResponse\x12<\n" +
+	"\bcommands\x18\x01 \x03(\v2 .batonai.conversation.v1.CommandR\bcommands\"5\n" +
+	"\x12AckCommandsRequest\x12\x1f\n" +
+	"\vcommand_ids\x18\x01 \x03(\tR\n" +
+	"commandIds\"\x15\n" +
+	"\x13AckCommandsResponse\"U\n" +
+	"\x13ClaimCommandRequest\x12\x1d\n" +
+	"\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\x12\x1f\n" +
+	"\vinstance_id\x18\x02 \x01(\tR\n" +
+	"instanceId\".\n" +
+	"\x14ClaimCommandResponse\x12\x16\n" +
+	"\x06result\x18\x01 \x01(\tR\x06result\"Y\n" +
+	"\x12FailCommandRequest\x12\x1d\n" +
+	"\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\x03R\x04code\x12\x10\n" +
+	"\x03msg\x18\x03 \x01(\tR\x03msg\"\x15\n" +
+	"\x13FailCommandResponse\"\x99\x01\n" +
 	"\x1cReportExecutionEventsRequest\x126\n" +
 	"\x05hello\x18\x01 \x01(\v2\x1e.batonai.conversation.v1.HelloH\x00R\x05hello\x129\n" +
 	"\x06events\x18\x02 \x01(\v2\x1f.batonai.conversation.v1.EventsH\x00R\x06eventsB\x06\n" +
@@ -3193,7 +3698,7 @@ const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\x06Resume\x12B\n" +
 	"\bsessions\x18\x01 \x03(\v2&.batonai.conversation.v1.SessionCursorR\bsessions\"I\n" +
 	"\x03Ack\x12B\n" +
-	"\bsessions\x18\x01 \x03(\v2&.batonai.conversation.v1.SessionCursorR\bsessions2\xce\x17\n" +
+	"\bsessions\x18\x01 \x03(\v2&.batonai.conversation.v1.SessionCursorR\bsessions2\x92\x1c\n" +
 	"\x13ConversationService\x12\x9b\x01\n" +
 	"\x12CreateConversation\x122.batonai.conversation.v1.CreateConversationRequest\x1a3.batonai.conversation.v1.CreateConversationResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/conversations\x12\x95\x01\n" +
 	"\x11ListConversations\x121.batonai.conversation.v1.ListConversationsRequest\x1a2.batonai.conversation.v1.ListConversationsResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/conversations\x12\xa1\x01\n" +
@@ -3213,7 +3718,11 @@ const file_batonai_conversation_v1_conversation_service_proto_rawDesc = "" +
 	"\n" +
 	"ClearQueue\x12*.batonai.conversation.v1.ClearQueueRequest\x1a+.batonai.conversation.v1.ClearQueueResponse\"1\x82\xd3\xe4\x93\x02+*)/v1/conversations/{conversation_id}/queue\x12\xc6\x01\n" +
 	"\x13StopBackgroundTasks\x123.batonai.conversation.v1.StopBackgroundTasksRequest\x1a4.batonai.conversation.v1.StopBackgroundTasksResponse\"D\x82\xd3\xe4\x93\x02>:\x01*\"9/v1/conversations/{conversation_id}/background-tasks/stop\x12\xba\x01\n" +
-	"\x15SetProviderPermission\x125.batonai.conversation.v1.SetProviderPermissionRequest\x1a6.batonai.conversation.v1.SetProviderPermissionResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\x1a'/v1/conversation-permissions/{provider}\x12\xa6\x01\n" +
+	"\x15SetProviderPermission\x125.batonai.conversation.v1.SetProviderPermissionRequest\x1a6.batonai.conversation.v1.SetProviderPermissionResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\x1a'/v1/conversation-permissions/{provider}\x12\x89\x01\n" +
+	"\fPullCommands\x12,.batonai.conversation.v1.PullCommandsRequest\x1a-.batonai.conversation.v1.PullCommandsResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/commands/pull\x12\x85\x01\n" +
+	"\vAckCommands\x12+.batonai.conversation.v1.AckCommandsRequest\x1a,.batonai.conversation.v1.AckCommandsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/commands/ack\x12\x97\x01\n" +
+	"\fClaimCommand\x12,.batonai.conversation.v1.ClaimCommandRequest\x1a-.batonai.conversation.v1.ClaimCommandResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/commands/{command_id}/claim\x12\x93\x01\n" +
+	"\vFailCommand\x12+.batonai.conversation.v1.FailCommandRequest\x1a,.batonai.conversation.v1.FailCommandResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/commands/{command_id}/fail\x12\xa6\x01\n" +
 	"\x15ReportExecutionEvents\x125.batonai.conversation.v1.ReportExecutionEventsRequest\x1a6.batonai.conversation.v1.ReportExecutionEventsResponse\"\x1e\x8a\xb5\x18\x1a\n" +
 	"\x18/v1/conversations/reportBYZWgithub.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/conversation/v1;conversationv1b\x06proto3"
 
@@ -3229,7 +3738,7 @@ func file_batonai_conversation_v1_conversation_service_proto_rawDescGZIP() []byt
 	return file_batonai_conversation_v1_conversation_service_proto_rawDescData
 }
 
-var file_batonai_conversation_v1_conversation_service_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_batonai_conversation_v1_conversation_service_proto_msgTypes = make([]protoimpl.MessageInfo, 59)
 var file_batonai_conversation_v1_conversation_service_proto_goTypes = []any{
 	(*Conversation)(nil),                  // 0: batonai.conversation.v1.Conversation
 	(*Turn)(nil),                          // 1: batonai.conversation.v1.Turn
@@ -3270,87 +3779,106 @@ var file_batonai_conversation_v1_conversation_service_proto_goTypes = []any{
 	(*StopBackgroundTasksResponse)(nil),   // 36: batonai.conversation.v1.StopBackgroundTasksResponse
 	(*SetProviderPermissionRequest)(nil),  // 37: batonai.conversation.v1.SetProviderPermissionRequest
 	(*SetProviderPermissionResponse)(nil), // 38: batonai.conversation.v1.SetProviderPermissionResponse
-	(*ReportExecutionEventsRequest)(nil),  // 39: batonai.conversation.v1.ReportExecutionEventsRequest
-	(*Hello)(nil),                         // 40: batonai.conversation.v1.Hello
-	(*SessionFloor)(nil),                  // 41: batonai.conversation.v1.SessionFloor
-	(*Events)(nil),                        // 42: batonai.conversation.v1.Events
-	(*SessionEvents)(nil),                 // 43: batonai.conversation.v1.SessionEvents
-	(*ExecutionEvent)(nil),                // 44: batonai.conversation.v1.ExecutionEvent
-	(*ReportExecutionEventsResponse)(nil), // 45: batonai.conversation.v1.ReportExecutionEventsResponse
-	(*SessionCursor)(nil),                 // 46: batonai.conversation.v1.SessionCursor
-	(*Resume)(nil),                        // 47: batonai.conversation.v1.Resume
-	(*Ack)(nil),                           // 48: batonai.conversation.v1.Ack
-	nil,                                   // 49: batonai.conversation.v1.RespondInteractionRequest.AnswersEntry
-	(*timestamppb.Timestamp)(nil),         // 50: google.protobuf.Timestamp
+	(*Command)(nil),                       // 39: batonai.conversation.v1.Command
+	(*PullCommandsRequest)(nil),           // 40: batonai.conversation.v1.PullCommandsRequest
+	(*PullCommandsResponse)(nil),          // 41: batonai.conversation.v1.PullCommandsResponse
+	(*AckCommandsRequest)(nil),            // 42: batonai.conversation.v1.AckCommandsRequest
+	(*AckCommandsResponse)(nil),           // 43: batonai.conversation.v1.AckCommandsResponse
+	(*ClaimCommandRequest)(nil),           // 44: batonai.conversation.v1.ClaimCommandRequest
+	(*ClaimCommandResponse)(nil),          // 45: batonai.conversation.v1.ClaimCommandResponse
+	(*FailCommandRequest)(nil),            // 46: batonai.conversation.v1.FailCommandRequest
+	(*FailCommandResponse)(nil),           // 47: batonai.conversation.v1.FailCommandResponse
+	(*ReportExecutionEventsRequest)(nil),  // 48: batonai.conversation.v1.ReportExecutionEventsRequest
+	(*Hello)(nil),                         // 49: batonai.conversation.v1.Hello
+	(*SessionFloor)(nil),                  // 50: batonai.conversation.v1.SessionFloor
+	(*Events)(nil),                        // 51: batonai.conversation.v1.Events
+	(*SessionEvents)(nil),                 // 52: batonai.conversation.v1.SessionEvents
+	(*ExecutionEvent)(nil),                // 53: batonai.conversation.v1.ExecutionEvent
+	(*ReportExecutionEventsResponse)(nil), // 54: batonai.conversation.v1.ReportExecutionEventsResponse
+	(*SessionCursor)(nil),                 // 55: batonai.conversation.v1.SessionCursor
+	(*Resume)(nil),                        // 56: batonai.conversation.v1.Resume
+	(*Ack)(nil),                           // 57: batonai.conversation.v1.Ack
+	nil,                                   // 58: batonai.conversation.v1.RespondInteractionRequest.AnswersEntry
+	(*timestamppb.Timestamp)(nil),         // 59: google.protobuf.Timestamp
 }
 var file_batonai_conversation_v1_conversation_service_proto_depIdxs = []int32{
-	50, // 0: batonai.conversation.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
-	50, // 1: batonai.conversation.v1.Conversation.last_turn_sent_at:type_name -> google.protobuf.Timestamp
-	50, // 2: batonai.conversation.v1.Turn.started_at:type_name -> google.protobuf.Timestamp
-	50, // 3: batonai.conversation.v1.Turn.ended_at:type_name -> google.protobuf.Timestamp
-	50, // 4: batonai.conversation.v1.TurnItem.updated_at:type_name -> google.protobuf.Timestamp
-	50, // 5: batonai.conversation.v1.ConversationEvent.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: batonai.conversation.v1.CreateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
-	0,  // 7: batonai.conversation.v1.ListConversationsResponse.conversations:type_name -> batonai.conversation.v1.Conversation
-	0,  // 8: batonai.conversation.v1.GetConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
-	0,  // 9: batonai.conversation.v1.UpdateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
-	49, // 10: batonai.conversation.v1.RespondInteractionRequest.answers:type_name -> batonai.conversation.v1.RespondInteractionRequest.AnswersEntry
-	1,  // 11: batonai.conversation.v1.ListTurnsResponse.turns:type_name -> batonai.conversation.v1.Turn
-	2,  // 12: batonai.conversation.v1.ListItemsResponse.items:type_name -> batonai.conversation.v1.TurnItem
-	2,  // 13: batonai.conversation.v1.GetItemResponse.item:type_name -> batonai.conversation.v1.TurnItem
-	3,  // 14: batonai.conversation.v1.ListEventsResponse.events:type_name -> batonai.conversation.v1.ConversationEvent
-	40, // 15: batonai.conversation.v1.ReportExecutionEventsRequest.hello:type_name -> batonai.conversation.v1.Hello
-	42, // 16: batonai.conversation.v1.ReportExecutionEventsRequest.events:type_name -> batonai.conversation.v1.Events
-	41, // 17: batonai.conversation.v1.Hello.sessions:type_name -> batonai.conversation.v1.SessionFloor
-	50, // 18: batonai.conversation.v1.Hello.started_at:type_name -> google.protobuf.Timestamp
-	43, // 19: batonai.conversation.v1.Events.sessions:type_name -> batonai.conversation.v1.SessionEvents
-	44, // 20: batonai.conversation.v1.SessionEvents.events:type_name -> batonai.conversation.v1.ExecutionEvent
-	47, // 21: batonai.conversation.v1.ReportExecutionEventsResponse.resume:type_name -> batonai.conversation.v1.Resume
-	48, // 22: batonai.conversation.v1.ReportExecutionEventsResponse.ack:type_name -> batonai.conversation.v1.Ack
-	46, // 23: batonai.conversation.v1.Resume.sessions:type_name -> batonai.conversation.v1.SessionCursor
-	46, // 24: batonai.conversation.v1.Ack.sessions:type_name -> batonai.conversation.v1.SessionCursor
-	20, // 25: batonai.conversation.v1.RespondInteractionRequest.AnswersEntry.value:type_name -> batonai.conversation.v1.AnswerValues
-	4,  // 26: batonai.conversation.v1.ConversationService.CreateConversation:input_type -> batonai.conversation.v1.CreateConversationRequest
-	6,  // 27: batonai.conversation.v1.ConversationService.ListConversations:input_type -> batonai.conversation.v1.ListConversationsRequest
-	8,  // 28: batonai.conversation.v1.ConversationService.GetConversation:input_type -> batonai.conversation.v1.GetConversationRequest
-	10, // 29: batonai.conversation.v1.ConversationService.UpdateConversation:input_type -> batonai.conversation.v1.UpdateConversationRequest
-	12, // 30: batonai.conversation.v1.ConversationService.DeleteConversation:input_type -> batonai.conversation.v1.DeleteConversationRequest
-	14, // 31: batonai.conversation.v1.ConversationService.SubmitInput:input_type -> batonai.conversation.v1.SubmitInputRequest
-	16, // 32: batonai.conversation.v1.ConversationService.Steer:input_type -> batonai.conversation.v1.SteerRequest
-	18, // 33: batonai.conversation.v1.ConversationService.Interrupt:input_type -> batonai.conversation.v1.InterruptRequest
-	21, // 34: batonai.conversation.v1.ConversationService.RespondInteraction:input_type -> batonai.conversation.v1.RespondInteractionRequest
-	23, // 35: batonai.conversation.v1.ConversationService.ListTurns:input_type -> batonai.conversation.v1.ListTurnsRequest
-	25, // 36: batonai.conversation.v1.ConversationService.ListItems:input_type -> batonai.conversation.v1.ListItemsRequest
-	27, // 37: batonai.conversation.v1.ConversationService.GetItem:input_type -> batonai.conversation.v1.GetItemRequest
-	29, // 38: batonai.conversation.v1.ConversationService.ListEvents:input_type -> batonai.conversation.v1.ListEventsRequest
-	31, // 39: batonai.conversation.v1.ConversationService.ResumeQueue:input_type -> batonai.conversation.v1.ResumeQueueRequest
-	33, // 40: batonai.conversation.v1.ConversationService.ClearQueue:input_type -> batonai.conversation.v1.ClearQueueRequest
-	35, // 41: batonai.conversation.v1.ConversationService.StopBackgroundTasks:input_type -> batonai.conversation.v1.StopBackgroundTasksRequest
-	37, // 42: batonai.conversation.v1.ConversationService.SetProviderPermission:input_type -> batonai.conversation.v1.SetProviderPermissionRequest
-	39, // 43: batonai.conversation.v1.ConversationService.ReportExecutionEvents:input_type -> batonai.conversation.v1.ReportExecutionEventsRequest
-	5,  // 44: batonai.conversation.v1.ConversationService.CreateConversation:output_type -> batonai.conversation.v1.CreateConversationResponse
-	7,  // 45: batonai.conversation.v1.ConversationService.ListConversations:output_type -> batonai.conversation.v1.ListConversationsResponse
-	9,  // 46: batonai.conversation.v1.ConversationService.GetConversation:output_type -> batonai.conversation.v1.GetConversationResponse
-	11, // 47: batonai.conversation.v1.ConversationService.UpdateConversation:output_type -> batonai.conversation.v1.UpdateConversationResponse
-	13, // 48: batonai.conversation.v1.ConversationService.DeleteConversation:output_type -> batonai.conversation.v1.DeleteConversationResponse
-	15, // 49: batonai.conversation.v1.ConversationService.SubmitInput:output_type -> batonai.conversation.v1.SubmitInputResponse
-	17, // 50: batonai.conversation.v1.ConversationService.Steer:output_type -> batonai.conversation.v1.SteerResponse
-	19, // 51: batonai.conversation.v1.ConversationService.Interrupt:output_type -> batonai.conversation.v1.InterruptResponse
-	22, // 52: batonai.conversation.v1.ConversationService.RespondInteraction:output_type -> batonai.conversation.v1.RespondInteractionResponse
-	24, // 53: batonai.conversation.v1.ConversationService.ListTurns:output_type -> batonai.conversation.v1.ListTurnsResponse
-	26, // 54: batonai.conversation.v1.ConversationService.ListItems:output_type -> batonai.conversation.v1.ListItemsResponse
-	28, // 55: batonai.conversation.v1.ConversationService.GetItem:output_type -> batonai.conversation.v1.GetItemResponse
-	30, // 56: batonai.conversation.v1.ConversationService.ListEvents:output_type -> batonai.conversation.v1.ListEventsResponse
-	32, // 57: batonai.conversation.v1.ConversationService.ResumeQueue:output_type -> batonai.conversation.v1.ResumeQueueResponse
-	34, // 58: batonai.conversation.v1.ConversationService.ClearQueue:output_type -> batonai.conversation.v1.ClearQueueResponse
-	36, // 59: batonai.conversation.v1.ConversationService.StopBackgroundTasks:output_type -> batonai.conversation.v1.StopBackgroundTasksResponse
-	38, // 60: batonai.conversation.v1.ConversationService.SetProviderPermission:output_type -> batonai.conversation.v1.SetProviderPermissionResponse
-	45, // 61: batonai.conversation.v1.ConversationService.ReportExecutionEvents:output_type -> batonai.conversation.v1.ReportExecutionEventsResponse
-	44, // [44:62] is the sub-list for method output_type
-	26, // [26:44] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	59, // 0: batonai.conversation.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
+	59, // 1: batonai.conversation.v1.Conversation.last_turn_sent_at:type_name -> google.protobuf.Timestamp
+	59, // 2: batonai.conversation.v1.Conversation.closed_at:type_name -> google.protobuf.Timestamp
+	59, // 3: batonai.conversation.v1.Turn.started_at:type_name -> google.protobuf.Timestamp
+	59, // 4: batonai.conversation.v1.Turn.ended_at:type_name -> google.protobuf.Timestamp
+	59, // 5: batonai.conversation.v1.TurnItem.updated_at:type_name -> google.protobuf.Timestamp
+	59, // 6: batonai.conversation.v1.ConversationEvent.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: batonai.conversation.v1.CreateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
+	0,  // 8: batonai.conversation.v1.ListConversationsResponse.conversations:type_name -> batonai.conversation.v1.Conversation
+	0,  // 9: batonai.conversation.v1.GetConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
+	0,  // 10: batonai.conversation.v1.UpdateConversationResponse.conversation:type_name -> batonai.conversation.v1.Conversation
+	58, // 11: batonai.conversation.v1.RespondInteractionRequest.answers:type_name -> batonai.conversation.v1.RespondInteractionRequest.AnswersEntry
+	1,  // 12: batonai.conversation.v1.ListTurnsResponse.turns:type_name -> batonai.conversation.v1.Turn
+	2,  // 13: batonai.conversation.v1.ListItemsResponse.items:type_name -> batonai.conversation.v1.TurnItem
+	2,  // 14: batonai.conversation.v1.GetItemResponse.item:type_name -> batonai.conversation.v1.TurnItem
+	3,  // 15: batonai.conversation.v1.ListEventsResponse.events:type_name -> batonai.conversation.v1.ConversationEvent
+	39, // 16: batonai.conversation.v1.PullCommandsResponse.commands:type_name -> batonai.conversation.v1.Command
+	49, // 17: batonai.conversation.v1.ReportExecutionEventsRequest.hello:type_name -> batonai.conversation.v1.Hello
+	51, // 18: batonai.conversation.v1.ReportExecutionEventsRequest.events:type_name -> batonai.conversation.v1.Events
+	50, // 19: batonai.conversation.v1.Hello.sessions:type_name -> batonai.conversation.v1.SessionFloor
+	59, // 20: batonai.conversation.v1.Hello.started_at:type_name -> google.protobuf.Timestamp
+	52, // 21: batonai.conversation.v1.Events.sessions:type_name -> batonai.conversation.v1.SessionEvents
+	53, // 22: batonai.conversation.v1.SessionEvents.events:type_name -> batonai.conversation.v1.ExecutionEvent
+	56, // 23: batonai.conversation.v1.ReportExecutionEventsResponse.resume:type_name -> batonai.conversation.v1.Resume
+	57, // 24: batonai.conversation.v1.ReportExecutionEventsResponse.ack:type_name -> batonai.conversation.v1.Ack
+	55, // 25: batonai.conversation.v1.Resume.sessions:type_name -> batonai.conversation.v1.SessionCursor
+	55, // 26: batonai.conversation.v1.Ack.sessions:type_name -> batonai.conversation.v1.SessionCursor
+	20, // 27: batonai.conversation.v1.RespondInteractionRequest.AnswersEntry.value:type_name -> batonai.conversation.v1.AnswerValues
+	4,  // 28: batonai.conversation.v1.ConversationService.CreateConversation:input_type -> batonai.conversation.v1.CreateConversationRequest
+	6,  // 29: batonai.conversation.v1.ConversationService.ListConversations:input_type -> batonai.conversation.v1.ListConversationsRequest
+	8,  // 30: batonai.conversation.v1.ConversationService.GetConversation:input_type -> batonai.conversation.v1.GetConversationRequest
+	10, // 31: batonai.conversation.v1.ConversationService.UpdateConversation:input_type -> batonai.conversation.v1.UpdateConversationRequest
+	12, // 32: batonai.conversation.v1.ConversationService.DeleteConversation:input_type -> batonai.conversation.v1.DeleteConversationRequest
+	14, // 33: batonai.conversation.v1.ConversationService.SubmitInput:input_type -> batonai.conversation.v1.SubmitInputRequest
+	16, // 34: batonai.conversation.v1.ConversationService.Steer:input_type -> batonai.conversation.v1.SteerRequest
+	18, // 35: batonai.conversation.v1.ConversationService.Interrupt:input_type -> batonai.conversation.v1.InterruptRequest
+	21, // 36: batonai.conversation.v1.ConversationService.RespondInteraction:input_type -> batonai.conversation.v1.RespondInteractionRequest
+	23, // 37: batonai.conversation.v1.ConversationService.ListTurns:input_type -> batonai.conversation.v1.ListTurnsRequest
+	25, // 38: batonai.conversation.v1.ConversationService.ListItems:input_type -> batonai.conversation.v1.ListItemsRequest
+	27, // 39: batonai.conversation.v1.ConversationService.GetItem:input_type -> batonai.conversation.v1.GetItemRequest
+	29, // 40: batonai.conversation.v1.ConversationService.ListEvents:input_type -> batonai.conversation.v1.ListEventsRequest
+	31, // 41: batonai.conversation.v1.ConversationService.ResumeQueue:input_type -> batonai.conversation.v1.ResumeQueueRequest
+	33, // 42: batonai.conversation.v1.ConversationService.ClearQueue:input_type -> batonai.conversation.v1.ClearQueueRequest
+	35, // 43: batonai.conversation.v1.ConversationService.StopBackgroundTasks:input_type -> batonai.conversation.v1.StopBackgroundTasksRequest
+	37, // 44: batonai.conversation.v1.ConversationService.SetProviderPermission:input_type -> batonai.conversation.v1.SetProviderPermissionRequest
+	40, // 45: batonai.conversation.v1.ConversationService.PullCommands:input_type -> batonai.conversation.v1.PullCommandsRequest
+	42, // 46: batonai.conversation.v1.ConversationService.AckCommands:input_type -> batonai.conversation.v1.AckCommandsRequest
+	44, // 47: batonai.conversation.v1.ConversationService.ClaimCommand:input_type -> batonai.conversation.v1.ClaimCommandRequest
+	46, // 48: batonai.conversation.v1.ConversationService.FailCommand:input_type -> batonai.conversation.v1.FailCommandRequest
+	48, // 49: batonai.conversation.v1.ConversationService.ReportExecutionEvents:input_type -> batonai.conversation.v1.ReportExecutionEventsRequest
+	5,  // 50: batonai.conversation.v1.ConversationService.CreateConversation:output_type -> batonai.conversation.v1.CreateConversationResponse
+	7,  // 51: batonai.conversation.v1.ConversationService.ListConversations:output_type -> batonai.conversation.v1.ListConversationsResponse
+	9,  // 52: batonai.conversation.v1.ConversationService.GetConversation:output_type -> batonai.conversation.v1.GetConversationResponse
+	11, // 53: batonai.conversation.v1.ConversationService.UpdateConversation:output_type -> batonai.conversation.v1.UpdateConversationResponse
+	13, // 54: batonai.conversation.v1.ConversationService.DeleteConversation:output_type -> batonai.conversation.v1.DeleteConversationResponse
+	15, // 55: batonai.conversation.v1.ConversationService.SubmitInput:output_type -> batonai.conversation.v1.SubmitInputResponse
+	17, // 56: batonai.conversation.v1.ConversationService.Steer:output_type -> batonai.conversation.v1.SteerResponse
+	19, // 57: batonai.conversation.v1.ConversationService.Interrupt:output_type -> batonai.conversation.v1.InterruptResponse
+	22, // 58: batonai.conversation.v1.ConversationService.RespondInteraction:output_type -> batonai.conversation.v1.RespondInteractionResponse
+	24, // 59: batonai.conversation.v1.ConversationService.ListTurns:output_type -> batonai.conversation.v1.ListTurnsResponse
+	26, // 60: batonai.conversation.v1.ConversationService.ListItems:output_type -> batonai.conversation.v1.ListItemsResponse
+	28, // 61: batonai.conversation.v1.ConversationService.GetItem:output_type -> batonai.conversation.v1.GetItemResponse
+	30, // 62: batonai.conversation.v1.ConversationService.ListEvents:output_type -> batonai.conversation.v1.ListEventsResponse
+	32, // 63: batonai.conversation.v1.ConversationService.ResumeQueue:output_type -> batonai.conversation.v1.ResumeQueueResponse
+	34, // 64: batonai.conversation.v1.ConversationService.ClearQueue:output_type -> batonai.conversation.v1.ClearQueueResponse
+	36, // 65: batonai.conversation.v1.ConversationService.StopBackgroundTasks:output_type -> batonai.conversation.v1.StopBackgroundTasksResponse
+	38, // 66: batonai.conversation.v1.ConversationService.SetProviderPermission:output_type -> batonai.conversation.v1.SetProviderPermissionResponse
+	41, // 67: batonai.conversation.v1.ConversationService.PullCommands:output_type -> batonai.conversation.v1.PullCommandsResponse
+	43, // 68: batonai.conversation.v1.ConversationService.AckCommands:output_type -> batonai.conversation.v1.AckCommandsResponse
+	45, // 69: batonai.conversation.v1.ConversationService.ClaimCommand:output_type -> batonai.conversation.v1.ClaimCommandResponse
+	47, // 70: batonai.conversation.v1.ConversationService.FailCommand:output_type -> batonai.conversation.v1.FailCommandResponse
+	54, // 71: batonai.conversation.v1.ConversationService.ReportExecutionEvents:output_type -> batonai.conversation.v1.ReportExecutionEventsResponse
+	50, // [50:72] is the sub-list for method output_type
+	28, // [28:50] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_batonai_conversation_v1_conversation_service_proto_init() }
@@ -3359,11 +3887,11 @@ func file_batonai_conversation_v1_conversation_service_proto_init() {
 		return
 	}
 	file_batonai_conversation_v1_conversation_service_proto_msgTypes[10].OneofWrappers = []any{}
-	file_batonai_conversation_v1_conversation_service_proto_msgTypes[39].OneofWrappers = []any{
+	file_batonai_conversation_v1_conversation_service_proto_msgTypes[48].OneofWrappers = []any{
 		(*ReportExecutionEventsRequest_Hello)(nil),
 		(*ReportExecutionEventsRequest_Events)(nil),
 	}
-	file_batonai_conversation_v1_conversation_service_proto_msgTypes[45].OneofWrappers = []any{
+	file_batonai_conversation_v1_conversation_service_proto_msgTypes[54].OneofWrappers = []any{
 		(*ReportExecutionEventsResponse_Resume)(nil),
 		(*ReportExecutionEventsResponse_Ack)(nil),
 	}
@@ -3373,7 +3901,7 @@ func file_batonai_conversation_v1_conversation_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_conversation_v1_conversation_service_proto_rawDesc), len(file_batonai_conversation_v1_conversation_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   50,
+			NumMessages:   59,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
@@ -3408,5 +3936,9 @@ type ConversationService interface {
 	ClearQueue(ctx context.Context, req *ClearQueueRequest) (res *ClearQueueResponse, err error)
 	StopBackgroundTasks(ctx context.Context, req *StopBackgroundTasksRequest) (res *StopBackgroundTasksResponse, err error)
 	SetProviderPermission(ctx context.Context, req *SetProviderPermissionRequest) (res *SetProviderPermissionResponse, err error)
+	PullCommands(ctx context.Context, req *PullCommandsRequest) (res *PullCommandsResponse, err error)
+	AckCommands(ctx context.Context, req *AckCommandsRequest) (res *AckCommandsResponse, err error)
+	ClaimCommand(ctx context.Context, req *ClaimCommandRequest) (res *ClaimCommandResponse, err error)
+	FailCommand(ctx context.Context, req *FailCommandRequest) (res *FailCommandResponse, err error)
 	ReportExecutionEvents(ctx context.Context, req *ReportExecutionEventsRequest) (res *ReportExecutionEventsResponse, err error)
 }

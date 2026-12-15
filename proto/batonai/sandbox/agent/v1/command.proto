@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package batonai.sandbox.agent.v1;
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/sandbox/agent/v1;agentsandboxv1";
+
+// AgentCommandService is implemented by the agent sandbox and called by the server through the
+// provider's public URL with `Authorization: Bearer <BATONAI_SANDBOX_CONTROL_KEY>`
+// (docs/domains/cloud-agent-design.md 7.1, C22). Delivery is best effort: the sandbox also polls
+// the server for commands it has not acknowledged.
+service AgentCommandService {
+  // DeliverCommands stores the commands in the sandbox's local queue (deduplicated by id) and
+  // returns the ids it stored. Storing a command does not execute it: turn commands are claimed
+  // from the server first.
+  rpc DeliverCommands(DeliverCommandsRequest) returns (DeliverCommandsResponse);
+}
+
+// Command is one immutable command written by the server's conversation module.
+message Command {
+  // Server-issued id; the sandbox deduplicates by it.
+  string id = 1;
+  string conversation_id = 2;
+  // Increases per conversation; turn commands start in this order.
+  int64 seq = 3;
+  // turn / steer / respond / interrupt / set_permission_mode / stop_background_tasks / close.
+  string kind = 4;
+  // turn: the turn to start; control commands: the turn they act on; empty for close.
+  string turn_id = 5;
+  string native_session_id = 6;
+  // JSON body of the executor request(s) for this kind, fixed when the command was written.
+  string payload = 7;
+}
+
+message DeliverCommandsRequest {
+  repeated Command commands = 1;
+}
+
+message DeliverCommandsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DeliverCommandsData data = 4;
+}
+
+message DeliverCommandsData {
+  // Ids now stored in the local queue, including ones that were already there.
+  repeated string stored_ids = 1;
+}

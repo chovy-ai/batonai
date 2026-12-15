@@ -28,7 +28,9 @@ type RegisterRequest struct {
 	// Build version of the sandbox program (shared/buildinfo).
 	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
 	// Version of the sandbox protocol the program speaks.
-	Protocol      uint32 `protobuf:"varint,3,opt,name=protocol,proto3" json:"protocol,omitempty"`
+	Protocol uint32 `protobuf:"varint,3,opt,name=protocol,proto3" json:"protocol,omitempty"`
+	// Identity of the sandbox's persistent disk, written once on first start and read-only after.
+	DiskId        string `protobuf:"bytes,4,opt,name=disk_id,json=diskId,proto3" json:"disk_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -82,6 +84,13 @@ func (x *RegisterRequest) GetProtocol() uint32 {
 		return x.Protocol
 	}
 	return 0
+}
+
+func (x *RegisterRequest) GetDiskId() string {
+	if x != nil {
+		return x.DiskId
+	}
+	return ""
 }
 
 type RegisterResponse struct {
@@ -412,11 +421,12 @@ var File_batonai_sandbox_v1_sandbox_registry_proto protoreflect.FileDescriptor
 
 const file_batonai_sandbox_v1_sandbox_registry_proto_rawDesc = "" +
 	"\n" +
-	")batonai/sandbox/v1/sandbox_registry.proto\x12\x12batonai.sandbox.v1\"[\n" +
+	")batonai/sandbox/v1/sandbox_registry.proto\x12\x12batonai.sandbox.v1\"t\n" +
 	"\x0fRegisterRequest\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x1a\n" +
-	"\bprotocol\x18\x03 \x01(\rR\bprotocol\"\x89\x01\n" +
+	"\bprotocol\x18\x03 \x01(\rR\bprotocol\x12\x17\n" +
+	"\adisk_id\x18\x04 \x01(\tR\x06diskId\"\x89\x01\n" +
 	"\x10RegisterResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +

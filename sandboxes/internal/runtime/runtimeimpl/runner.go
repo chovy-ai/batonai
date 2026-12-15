@@ -27,7 +27,9 @@ type ServerFactory func(controller httpserver.Controller, routes []runtime.Route
 
 // Options configures optional hooks and timing overrides for Runner.
 type Options struct {
-	Version      string
+	Version string
+	// DiskID identifies the persistent disk and is sent with Register (C27).
+	DiskID       string
 	StartTimeout time.Duration
 	Backoff      func(attempt int) time.Duration
 	OnRegistered func(sandboxID string)
@@ -229,7 +231,7 @@ func (r *Runner) startKind(ctx context.Context) {
 
 func (r *Runner) registerLoop(ctx context.Context, onFatal func(error)) {
 	for attempt := 0; ; attempt++ {
-		id, err := r.registry.Register(ctx, r.kind.Name(), r.opts.Version, runtime.ProtocolVersion)
+		id, err := r.registry.Register(ctx, r.kind.Name(), r.opts.Version, runtime.ProtocolVersion, r.opts.DiskID)
 		if err == nil {
 			r.mu.Lock()
 			r.sandboxID = id

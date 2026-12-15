@@ -37,12 +37,14 @@ func (r *Repository) CreateSession(ctx context.Context, sess *contract.Conversat
 				id, workspace_id, sandbox_id, provider, cwd, model, reasoning_effort, speed,
 				permission_mode, active_native_session_id, last_seq, report_instance_id, acked_report_seq,
 				title, title_state, pinned, archived, last_turn_sent_at,
-				completed_turn_id, completion_seq, read_completion_seq, created_at
+				completed_turn_id, completion_seq, read_completion_seq, created_at,
+				last_command_seq, closed_at, close_reason
 			) VALUES (
 				$1, $2, $3, $4, $5, $6, $7, $8,
 				$9, '', 0, '', 0,
 				$10, $11, false, false, NULL,
-				'', 0, 0, $12
+				'', 0, 0, $12,
+				0, NULL, ''
 			)
 		`, sess.ID, sess.WorkspaceID, sess.SandboxID, sess.Provider, sess.Cwd, sess.Model,
 			sess.ReasoningEffort, sess.Speed, sess.PermissionMode, sess.Title, sess.TitleState, sess.CreatedAt)
@@ -66,7 +68,7 @@ func (r *Repository) GetSession(ctx context.Context, id string) (contract.Conver
 		SELECT s.id, s.workspace_id, s.sandbox_id, s.provider, s.cwd, s.model, s.reasoning_effort, s.speed,
 		       s.permission_mode, s.active_native_session_id, s.last_seq, s.report_instance_id, s.acked_report_seq,
 		       s.title, s.title_state, s.pinned, s.archived, s.last_turn_sent_at,
-		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at,
+		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at, s.closed_at, s.close_reason,
 		       COALESCE(q.paused, false), COALESCE(q.error_code, 0), COALESCE(q.error_msg, ''),
 		       COALESCE((SELECT t.id FROM conversation.turn t WHERE t.session_id = s.id AND t.status = $2 ORDER BY t.seq DESC LIMIT 1), ''),
 		       COALESCE((SELECT COUNT(*) FROM conversation.session_submission sub WHERE sub.session_id = s.id AND sub.status = $3), 0)
@@ -90,7 +92,7 @@ func (r *Repository) ListSessions(ctx context.Context, workspaceID string, inclu
 		SELECT s.id, s.workspace_id, s.sandbox_id, s.provider, s.cwd, s.model, s.reasoning_effort, s.speed,
 		       s.permission_mode, s.active_native_session_id, s.last_seq, s.report_instance_id, s.acked_report_seq,
 		       s.title, s.title_state, s.pinned, s.archived, s.last_turn_sent_at,
-		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at,
+		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at, s.closed_at, s.close_reason,
 		       COALESCE(q.paused, false), COALESCE(q.error_code, 0), COALESCE(q.error_msg, ''),
 		       COALESCE((SELECT t.id FROM conversation.turn t WHERE t.session_id = s.id AND t.status = $4 ORDER BY t.seq DESC LIMIT 1), ''),
 		       COALESCE((SELECT COUNT(*) FROM conversation.session_submission sub WHERE sub.session_id = s.id AND sub.status = $5), 0)
@@ -113,7 +115,7 @@ func (r *Repository) ListSessionsBySandbox(ctx context.Context, sandboxID string
 		SELECT s.id, s.workspace_id, s.sandbox_id, s.provider, s.cwd, s.model, s.reasoning_effort, s.speed,
 		       s.permission_mode, s.active_native_session_id, s.last_seq, s.report_instance_id, s.acked_report_seq,
 		       s.title, s.title_state, s.pinned, s.archived, s.last_turn_sent_at,
-		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at,
+		       s.completed_turn_id, s.completion_seq, s.read_completion_seq, s.created_at, s.closed_at, s.close_reason,
 		       COALESCE(q.paused, false), COALESCE(q.error_code, 0), COALESCE(q.error_msg, ''),
 		       COALESCE((SELECT t.id FROM conversation.turn t WHERE t.session_id = s.id AND t.status = $2 ORDER BY t.seq DESC LIMIT 1), ''),
 		       COALESCE((SELECT COUNT(*) FROM conversation.session_submission sub WHERE sub.session_id = s.id AND sub.status = $3), 0)
@@ -129,38 +131,74 @@ func (r *Repository) ListSessionsBySandbox(ctx context.Context, sandboxID string
 }
 
 // UpdateSession applies partial patches to a conversation session.
-func (r *Repository) UpdateSession(ctx context.Context, in *contract.UpdateInput) (contract.Conversation, error) {
+func (r *Repository) UpdateSession(ctx context.Context, in *contract.UpdateInput, permCmd *biz.CommandRecord, now time.Time) (contract.Conversation, error) {
 	titleState := ""
 	if in.Title != nil {
 		titleState = contract.TitleStateManual
 	}
-	_, err := r.store.Pool().Exec(ctx, `
-		UPDATE conversation.session
-		SET title = COALESCE($2, title),
-		    title_state = CASE WHEN $3 <> '' THEN $3 ELSE title_state END,
-		    pinned = COALESCE($4, pinned),
-		    archived = COALESCE($5, archived),
-		    provider = COALESCE($6, provider),
-		    model = COALESCE($7, model),
-		    reasoning_effort = COALESCE($8, reasoning_effort),
-		    speed = COALESCE($9, speed),
-		    permission_mode = COALESCE($10, permission_mode),
-		    read_completion_seq = COALESCE($11, read_completion_seq)
-		WHERE id = $1
-	`, in.ConversationID, in.Title, titleState, in.Pinned, in.Archived, in.Provider, in.Model,
-		in.ReasoningEffort, in.Speed, in.PermissionMode, in.ReadCompletionSeq)
+	err := r.inTx(ctx, "update session tx", func(ctx context.Context, tx pgx.Tx) error {
+		var activeNativeID, oldMode string
+		if err := tx.QueryRow(ctx, `
+			SELECT active_native_session_id, permission_mode FROM conversation.session WHERE id = $1 FOR UPDATE
+		`, in.ConversationID).Scan(&activeNativeID, &oldMode); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return biz.ErrRecordNotFound
+			}
+			return fmt.Errorf("lock session for update: %w", err)
+		}
+		if _, err := tx.Exec(ctx, `
+			UPDATE conversation.session
+			SET title = COALESCE($2, title),
+			    title_state = CASE WHEN $3 <> '' THEN $3 ELSE title_state END,
+			    pinned = COALESCE($4, pinned),
+			    archived = COALESCE($5, archived),
+			    provider = COALESCE($6, provider),
+			    model = COALESCE($7, model),
+			    reasoning_effort = COALESCE($8, reasoning_effort),
+			    speed = COALESCE($9, speed),
+			    permission_mode = COALESCE($10, permission_mode),
+			    read_completion_seq = COALESCE($11, read_completion_seq)
+			WHERE id = $1
+		`, in.ConversationID, in.Title, titleState, in.Pinned, in.Archived, in.Provider, in.Model,
+			in.ReasoningEffort, in.Speed, in.PermissionMode, in.ReadCompletionSeq); err != nil {
+			return fmt.Errorf("update session: %w", err)
+		}
+		if permCmd == nil || in.PermissionMode == nil || *in.PermissionMode == oldMode || activeNativeID == "" {
+			return nil
+		}
+		cmd := *permCmd
+		cmd.NativeSessionID = activeNativeID
+		return r.insertCommandLocked(ctx, tx, in.ConversationID, &cmd, now)
+	})
 	if err != nil {
-		return contract.Conversation{}, fmt.Errorf("update session: %w", err)
+		return contract.Conversation{}, err
 	}
 	return r.GetSession(ctx, in.ConversationID)
 }
 
-// DeleteSession deletes a conversation and cascades its child rows.
-func (r *Repository) DeleteSession(ctx context.Context, id string) error {
-	if _, err := r.store.Pool().Exec(ctx, `DELETE FROM conversation.session WHERE id = $1`, id); err != nil {
-		return fmt.Errorf("delete session: %w", err)
-	}
-	return nil
+// DeleteSession writes closeCmd (when the session has an active native session) and deletes the
+// session with its child rows in one transaction; the command has no foreign key and stays.
+func (r *Repository) DeleteSession(ctx context.Context, id string, closeCmd *biz.CommandRecord, now time.Time) error {
+	return r.inTx(ctx, "delete session tx", func(ctx context.Context, tx pgx.Tx) error {
+		var activeNativeID string
+		if err := tx.QueryRow(ctx, `SELECT active_native_session_id FROM conversation.session WHERE id = $1 FOR UPDATE`, id).Scan(&activeNativeID); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return biz.ErrRecordNotFound
+			}
+			return fmt.Errorf("lock session for delete: %w", err)
+		}
+		if closeCmd != nil && activeNativeID != "" {
+			cmd := *closeCmd
+			cmd.NativeSessionID = activeNativeID
+			if err := r.insertCommandLocked(ctx, tx, id, &cmd, now); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM conversation.session WHERE id = $1`, id); err != nil {
+			return fmt.Errorf("delete session: %w", err)
+		}
+		return nil
+	})
 }
 
 // SubmitInput enqueues a submission and opens a running turn + outbox dispatch atomically when idle (C18).
@@ -206,8 +244,8 @@ func (r *Repository) SubmitInput(
 	return started, lastSeq, err
 }
 
-// RecordSteerMessage appends a steered user message and event inside one transaction.
-func (r *Repository) RecordSteerMessage(ctx context.Context, sessionID, turnID, msgID, text string, now time.Time) (int64, error) {
+// RecordSteerMessage appends a steered user message, its event and the steer command in one transaction.
+func (r *Repository) RecordSteerMessage(ctx context.Context, sessionID, turnID, msgID, text string, cmd *biz.CommandRecord, now time.Time) (int64, error) {
 	var seq int64
 	err := r.inTx(ctx, "record steer message tx", func(ctx context.Context, tx pgx.Tx) error {
 		var wsID string
@@ -228,43 +266,14 @@ func (r *Repository) RecordSteerMessage(ctx context.Context, sessionID, turnID, 
 		if _, execErr := tx.Exec(ctx, `UPDATE conversation.session SET last_seq = $2 WHERE id = $1`, sessionID, seq); execErr != nil {
 			return fmt.Errorf("bump session seq: %w", execErr)
 		}
-		return nil
+		return r.insertCommandLocked(ctx, tx, sessionID, cmd, now)
 	})
 	return seq, err
 }
 
-// RequestInterrupt marks interrupt_requested_at on the currently running turn.
-func (r *Repository) RequestInterrupt(ctx context.Context, sessionID string, now time.Time) (contract.Turn, error) {
-	var out contract.Turn
-	err := r.inTx(ctx, "request interrupt tx", func(ctx context.Context, tx pgx.Tx) error {
-		row := tx.QueryRow(ctx, `
-			UPDATE conversation.turn
-			SET interrupt_requested_at = COALESCE(interrupt_requested_at, $3)
-			WHERE id = (
-				SELECT id FROM conversation.turn
-				WHERE session_id = $1 AND status = $2
-				ORDER BY seq DESC LIMIT 1
-				FOR UPDATE
-			)
-			RETURNING id, workspace_id, session_id, seq, native_session_id, instance_id, status,
-			          error_code, error_msg, input_tokens, cached_input_tokens, output_tokens,
-			          reasoning_tokens, cost_usd, started_at, ended_at
-		`, sessionID, contract.TurnStatusRunning, now)
-		t, scanErr := scanTurn(row)
-		if scanErr != nil {
-			if errors.Is(scanErr, pgx.ErrNoRows) {
-				return biz.ErrRecordNotFound
-			}
-			return fmt.Errorf("mark turn interrupt: %w", scanErr)
-		}
-		out = t
-		return nil
-	})
-	return out, err
-}
-
-// RecordInteractionResponse persists a user's approval/question response and appends an event.
-func (r *Repository) RecordInteractionResponse(ctx context.Context, sessionID, interactionID, status, answerJSON string, now time.Time) (nativeID string, seq int64, err error) {
+// RecordInteractionResponse persists a user's approval/question response, appends an event and
+// writes the respond command (its native session comes from the interaction's turn).
+func (r *Repository) RecordInteractionResponse(ctx context.Context, sessionID, interactionID, status, answerJSON string, cmd *biz.CommandRecord, now time.Time) (seq int64, err error) {
 	err = r.inTx(ctx, "record interaction response tx", func(ctx context.Context, tx pgx.Tx) error {
 		var wsID string
 		var curSeq int64
@@ -284,6 +293,7 @@ func (r *Repository) RecordInteractionResponse(ctx context.Context, sessionID, i
 			}
 			return fmt.Errorf("update interaction: %w", scanErr)
 		}
+		var nativeID string
 		if scanErr := tx.QueryRow(ctx, `SELECT native_session_id FROM conversation.turn WHERE id = $1`, turnID).Scan(&nativeID); scanErr != nil {
 			return fmt.Errorf("load interaction turn native id: %w", scanErr)
 		}
@@ -294,9 +304,12 @@ func (r *Repository) RecordInteractionResponse(ctx context.Context, sessionID, i
 		if _, execErr := tx.Exec(ctx, `UPDATE conversation.session SET last_seq = $2 WHERE id = $1`, sessionID, seq); execErr != nil {
 			return fmt.Errorf("bump session seq: %w", execErr)
 		}
-		return nil
+		respond := *cmd
+		respond.TurnID = turnID
+		respond.NativeSessionID = nativeID
+		return r.insertCommandLocked(ctx, tx, sessionID, &respond, now)
 	})
-	return nativeID, seq, err
+	return seq, err
 }
 
 // ListTurns lists turns in ascending sequence order.
@@ -493,6 +506,28 @@ func (r *Repository) FirstUserMessageText(ctx context.Context, sessionID string)
 	return text, nil
 }
 
+// GetTurnSubmission loads the submission that started turnID (its first non-steered user message).
+func (r *Repository) GetTurnSubmission(ctx context.Context, turnID string) (biz.SubmissionRecord, bool, error) {
+	var raw string
+	err := r.store.Pool().QueryRow(ctx, `
+		SELECT s.input FROM conversation.message m
+		JOIN conversation.session_submission s ON s.id = m.submission_id
+		WHERE m.turn_id = $1 AND m.steered = false
+		ORDER BY m.seq ASC LIMIT 1
+	`, turnID).Scan(&raw)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return biz.SubmissionRecord{}, false, nil
+		}
+		return biz.SubmissionRecord{}, false, fmt.Errorf("select turn submission: %w", err)
+	}
+	var sub biz.SubmissionRecord
+	if err := json.Unmarshal([]byte(raw), &sub); err != nil {
+		return biz.SubmissionRecord{}, false, fmt.Errorf("decode turn submission: %w", err)
+	}
+	return sub, true, nil
+}
+
 // ResumeQueue unpauses the queue and starts the next queued submission if no turn is running.
 func (r *Repository) ResumeQueue(ctx context.Context, sessionID, newTurnID string, now time.Time) (startedTurnID string, lastSeq int64, err error) {
 	err = r.inTx(ctx, "resume queue tx", func(ctx context.Context, tx pgx.Tx) error {
@@ -580,7 +615,7 @@ func (r *Repository) PrepareTurnNative(
 	ctx context.Context,
 	sessionID, turnID, newNativeID, provider, home string,
 	retireOld bool,
-	reason string,
+	reason, closeCmdID string,
 	now time.Time,
 ) (nativeID, retiredID string, err error) {
 	err = r.inTx(ctx, "prepare turn native tx", func(ctx context.Context, tx pgx.Tx) error {
@@ -595,7 +630,16 @@ func (r *Repository) PrepareTurnNative(
 		if _, execErr := tx.Exec(ctx, `UPDATE conversation.turn SET native_session_id = $2 WHERE id = $1`, turnID, nativeID); execErr != nil {
 			return fmt.Errorf("bind turn native session: %w", execErr)
 		}
-		return nil
+		if retiredID == "" || closeCmdID == "" {
+			return nil
+		}
+		// Close the retired native session on the sandbox; this command comes before the turn's.
+		return r.insertCommandLocked(ctx, tx, sessionID, &biz.CommandRecord{
+			ID:              closeCmdID,
+			Kind:            contract.CommandKindClose,
+			NativeSessionID: retiredID,
+			Payload:         "{}",
+		}, now)
 	})
 	return nativeID, retiredID, err
 }
@@ -627,14 +671,6 @@ func ensureNativeSessionTx(
 		return "", "", fmt.Errorf("update active native session: %w", execErr)
 	}
 	return newNativeID, retiredID, nil
-}
-
-// RecordTurnInstance saves the executor instance_id that accepted Send (§7.2).
-func (r *Repository) RecordTurnInstance(ctx context.Context, turnID, instanceID string) error {
-	if _, err := r.store.Pool().Exec(ctx, `UPDATE conversation.turn SET instance_id = $2 WHERE id = $1`, turnID, instanceID); err != nil {
-		return fmt.Errorf("update turn instance_id: %w", err)
-	}
-	return nil
 }
 
 // MarkTitleGenerating atomically transitions title_state from pending to generating.
@@ -689,8 +725,12 @@ func (r *Repository) inTx(ctx context.Context, op string, fn func(context.Contex
 }
 
 func loadSubmitStateTx(ctx context.Context, tx pgx.Tx, sessionID string) (wsID string, curSeq int64, canStart bool, nextPos int64, err error) {
-	if err = tx.QueryRow(ctx, `SELECT workspace_id, last_seq FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq); err != nil {
+	var closedAt *time.Time
+	if err = tx.QueryRow(ctx, `SELECT workspace_id, last_seq, closed_at FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq, &closedAt); err != nil {
 		return "", 0, false, 0, fmt.Errorf("lock session for submit: %w", err)
+	}
+	if closedAt != nil {
+		return "", 0, false, 0, biz.ErrSessionClosed
 	}
 	var paused bool
 	if scanErr := tx.QueryRow(ctx, `SELECT paused FROM conversation.session_queue WHERE session_id = $1`, sessionID).Scan(&paused); scanErr != nil && !errors.Is(scanErr, pgx.ErrNoRows) {
@@ -833,7 +873,7 @@ func scanSession(row rowScanner) (contract.Conversation, error) {
 		&s.ID, &s.WorkspaceID, &s.SandboxID, &s.Provider, &s.Cwd, &s.Model, &s.ReasoningEffort, &s.Speed,
 		&s.PermissionMode, &s.ActiveNativeSessionID, &s.LastSeq, &s.ReportInstanceID, &s.AckedReportSeq,
 		&s.Title, &s.TitleState, &s.Pinned, &s.Archived, &s.LastTurnSentAt,
-		&s.CompletedTurnID, &s.CompletionSeq, &s.ReadCompletionSeq, &s.CreatedAt,
+		&s.CompletedTurnID, &s.CompletionSeq, &s.ReadCompletionSeq, &s.CreatedAt, &s.ClosedAt, &s.CloseReason,
 		&s.QueuePaused, &s.QueueErrorCode, &s.QueueErrorMsg, &s.RunningTurnID, &s.QueuedCount,
 	)
 	if err != nil {

@@ -21,7 +21,8 @@ var ErrRejected = errors.New("sandbox registration rejected by server")
 
 // Client calls the server's SandboxRegistryService (§9.11.5).
 type Client interface {
-	Register(ctx context.Context, kind, version string, protocol uint32) (string, error)
+	// Register announces the process; diskID identifies the persistent disk (C27).
+	Register(ctx context.Context, kind, version string, protocol uint32, diskID string) (string, error)
 	ReportStatus(ctx context.Context, status runtime.Status) error
 }
 
