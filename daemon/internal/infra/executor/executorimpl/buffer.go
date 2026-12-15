@@ -49,6 +49,7 @@ type eventBuffer struct {
 
 	mu         sync.Mutex
 	sessions   map[string]*sessionBuffer
+	lastSeq    map[string]int64
 	totalBytes int
 	notify     chan struct{}
 }
@@ -69,6 +70,7 @@ func newEventBuffer(instanceID string, maxBufferBytes, maxBatchEvents, maxBatchB
 		maxBatchEvents: maxBatchEvents,
 		maxBatchBytes:  maxBatchBytes,
 		sessions:       make(map[string]*sessionBuffer),
+		lastSeq:        make(map[string]int64),
 		notify:         make(chan struct{}, 1),
 	}
 }
@@ -133,6 +135,9 @@ func (b *eventBuffer) Ack(isResume bool, cursors []executor.SessionCursor) {
 			signal = true
 		}
 		if len(sb.inflight) == 0 && len(sb.unsent) == 0 && len(sb.items) == 0 {
+			if sb.nextSeq > b.lastSeq[id] {
+				b.lastSeq[id] = sb.nextSeq
+			}
 			delete(b.sessions, id)
 		}
 	}
@@ -423,6 +428,7 @@ func (b *eventBuffer) getOrCreateLocked(conversationID string) *sessionBuffer {
 	if !ok {
 		sb = &sessionBuffer{
 			conversationID: conversationID,
+			nextSeq:        b.lastSeq[conversationID],
 			items:          make(map[string]*itemAccum),
 		}
 		b.sessions[conversationID] = sb
