@@ -3,9 +3,12 @@ package conversation
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"log/slog"
 	"time"
 
+	"github.com/chovy-ai/batonai/server/internal/core/flow"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/conversation/contract"
 )
 
@@ -17,17 +20,19 @@ type TopicHandler func(ctx context.Context, payload []byte) error
 // Consumer wires conversation outbox handlers and periodic event retention cleanup (C18, §7.3).
 type Consumer struct {
 	conversations contract.Service
+	flows         *flow.Flows
 	logger        *slog.Logger
 	purgeInterval time.Duration
 }
 
 // New constructs a conversation Consumer.
-func New(conversations contract.Service, logger *slog.Logger) *Consumer {
+func New(conversations contract.Service, flows *flow.Flows, logger *slog.Logger) *Consumer {
 	if logger == nil {
 		logger = slog.New(slog.DiscardHandler)
 	}
 	return &Consumer{
 		conversations: conversations,
+		flows:         flows,
 		logger:        logger.With("module", "conversation-consumer"),
 		purgeInterval: defaultPurgeInterval,
 	}
@@ -35,12 +40,12 @@ func New(conversations contract.Service, logger *slog.Logger) *Consumer {
 
 // Register binds all conversation outbox topics via register.
 func (c *Consumer) Register(register func(topic string, handler TopicHandler)) {
-	register(contract.OutboxTopicDispatchTurn, c.skipTopic(contract.OutboxTopicDispatchTurn))
-	register(contract.OutboxTopicTurnEnded, c.skipTopic(contract.OutboxTopicTurnEnded))
-	register(contract.OutboxTopicInterruptTurn, c.skipTopic(contract.OutboxTopicInterruptTurn))
+	register(contract.OutboxTopicDispatchTurn, c.handleDispatchTurn)
+	register(contract.OutboxTopicTurnEnded, c.handleTurnEnded)
+	register(contract.OutboxTopicCommandCreated, c.handleCommandCreated)
 }
 
-// RunMaintenance periodically purges conversation change-log events older than 24h (§7.3).
+// RunMaintenance periodically purges change-log events older than 24h (§7.3) and finished commands older than 7 days (7.2).
 func (c *Consumer) RunMaintenance(ctx context.Context) error {
 	ticker := time.NewTicker(c.purgeInterval)
 	defer ticker.Stop()
@@ -58,9 +63,46 @@ func (c *Consumer) RunMaintenance(ctx context.Context) error {
 	}
 }
 
-func (c *Consumer) skipTopic(topic string) TopicHandler {
-	return func(ctx context.Context, _ []byte) error {
-		c.logger.WarnContext(ctx, "skipping conversation outbox topic: sandbox module is not configured", "topic", topic)
+func (c *Consumer) handleDispatchTurn(ctx context.Context, raw []byte) error {
+	var payload struct {
+		ConversationID string `json:"conversation_id"`
+		TurnID         string `json:"turn_id"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return fmt.Errorf("decode dispatch_turn payload: %w", err)
+	}
+	if err := c.flows.DispatchTurn(ctx, payload.ConversationID, payload.TurnID); err != nil {
+		return fmt.Errorf("dispatch turn %s: %w", payload.TurnID, err)
+	}
+	return nil
+}
+
+func (c *Consumer) handleTurnEnded(ctx context.Context, raw []byte) error {
+	var payload struct {
+		ConversationID string `json:"conversation_id"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return fmt.Errorf("decode turn_ended payload: %w", err)
+	}
+	if err := c.flows.HandleTurnEnded(ctx, payload.ConversationID); err != nil {
+		return fmt.Errorf("handle turn ended %s: %w", payload.ConversationID, err)
+	}
+	return nil
+}
+
+// handleCommandCreated is the doorbell: push the sandbox's pending commands (C22).
+func (c *Consumer) handleCommandCreated(ctx context.Context, raw []byte) error {
+	var payload struct {
+		SandboxID string `json:"sandbox_id"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return fmt.Errorf("decode command_created payload: %w", err)
+	}
+	if payload.SandboxID == "" {
 		return nil
 	}
+	if err := c.flows.DeliverCommands(ctx, payload.SandboxID); err != nil {
+		return fmt.Errorf("deliver commands to sandbox %s: %w", payload.SandboxID, err)
+	}
+	return nil
 }

@@ -15,10 +15,30 @@ const (
 
 	EventRetention = 24 * time.Hour
 
-	OutboxTopicDispatchTurn  = "conversation.dispatch_turn"
-	OutboxTopicTurnEnded     = "conversation.turn_ended"
-	OutboxTopicInterruptTurn = "conversation.interrupt_turn"
-	OutboxTopicCloseNative   = "conversation.close_native"
+	// CommandRetention keeps finished commands this long before maintenance deletes them (7.2).
+	CommandRetention = 7 * 24 * time.Hour
+
+	// OutboxTopicDispatchTurn asks flow to write the turn's command (payload fixed then) and push it.
+	OutboxTopicDispatchTurn = "conversation.dispatch_turn"
+	OutboxTopicTurnEnded    = "conversation.turn_ended"
+	// OutboxTopicCommandCreated is the doorbell that asks flow to push pending commands (C22).
+	OutboxTopicCommandCreated = "conversation.command_created"
+
+	CommandKindTurn                = "turn"
+	CommandKindSteer               = "steer"
+	CommandKindRespond             = "respond"
+	CommandKindInterrupt           = "interrupt"
+	CommandKindStopBackgroundTasks = "stop_background_tasks"
+	CommandKindClose               = "close"
+
+	CommandStatusPending   = "pending"
+	CommandStatusDelivered = "delivered"
+	CommandStatusClaimed   = "claimed"
+	CommandStatusCancelled = "cancelled"
+
+	// ClaimResultExecute tells the sandbox to run the turn; ClaimResultCancelled to drop it (C23).
+	ClaimResultExecute   = "execute"
+	ClaimResultCancelled = "cancelled"
 
 	TurnStatusRunning     = "running"
 	TurnStatusCompleted   = "completed"
@@ -66,6 +86,7 @@ var (
 	ErrNoRunningTurn     = errs.New(303004, "cloud_conversation_no_running_turn", "conversation has no running turn")
 	ErrInteractionClosed = errs.New(303005, "cloud_conversation_interaction_closed", "interaction has already been resolved")
 	ErrQueuePaused       = errs.New(303006, "cloud_conversation_queue_paused", "conversation queue is paused")
+	ErrCommandNotFound   = errs.New(303007, "cloud_conversation_command_not_found", "command not found for this sandbox")
 )
 
 // Conversation summarizes one cloud agent conversation session.
@@ -189,23 +210,6 @@ type SubmitResult struct {
 	Queued       bool
 }
 
-// SteerTarget returns the active native session and message ID prepared for Steer.
-type SteerTarget struct {
-	WorkspaceID     string
-	SandboxID       string
-	NativeSessionID string
-	MessageID       string
-	Text            string
-}
-
-// InterruptTarget returns the active native session and turn ID to interrupt.
-type InterruptTarget struct {
-	WorkspaceID     string
-	SandboxID       string
-	NativeSessionID string
-	TurnID          string
-}
-
 // RespondInteractionInput records a user response to a pending interaction.
 type RespondInteractionInput struct {
 	WorkspaceID    string
@@ -215,33 +219,6 @@ type RespondInteractionInput struct {
 	Scope          string
 	Answers        map[string][]string
 	Msg            string
-}
-
-// RespondInteractionTarget identifies the sandbox target to forward a recorded response.
-type RespondInteractionTarget struct {
-	WorkspaceID     string
-	SandboxID       string
-	NativeSessionID string
-	InteractionID   string
-	Status          string
-	Scope           string
-	Answers         map[string][]string
-	Msg             string
-}
-
-// BackgroundTasksTarget identifies the sandbox target for StopBackgroundTasks.
-type BackgroundTasksTarget struct {
-	WorkspaceID     string
-	SandboxID       string
-	NativeSessionID string
-	TaskRefs        []string
-}
-
-// DeleteResult returns any active native session that flow should close on the sandbox.
-type DeleteResult struct {
-	WorkspaceID     string
-	SandboxID       string
-	NativeSessionID string
 }
 
 // SessionFloor is sent in Hello frames to communicate the executor's earliest held sequence.
@@ -272,27 +249,20 @@ type SessionEvents struct {
 	Events         []ExecutionEvent
 }
 
-// TurnDispatchPlan contains everything flow needs to wake, open, and send a turn to the sandbox.
-type TurnDispatchPlan struct {
+// Command is one immutable command for the sandbox's local queue (C21, C22). Payload is the JSON of
+// the executor request(s) for Kind, fixed when the command was written.
+type Command struct {
+	ID              string
 	WorkspaceID     string
-	SandboxID       string
 	ConversationID  string
+	SandboxID       string
+	Seq             int64
+	Kind            string
 	TurnID          string
 	NativeSessionID string
-	NeedOpen        bool
-	RetiredNativeID string
-	Provider        string
-	Cwd             string
-	Home            string
-	Model           string
-	ReasoningEffort string
-	Speed           string
-	PermissionMode  string
-	NativeRef       string
-	Text            string
-	Compact         bool
-	Instructions    string
-	HandoffContext  string
+	Payload         string
+	Status          string
+	CreatedAt       time.Time
 }
 
 // TitlePlan contains the prompt text and target sandbox to synthesize a conversation title.
@@ -312,13 +282,19 @@ type Service interface {
 	List(ctx context.Context, workspaceID string, includeArchived bool, limit int) ([]Conversation, error)
 	Get(ctx context.Context, workspaceID, conversationID string) (Conversation, error)
 	Update(ctx context.Context, in *UpdateInput) (Conversation, error)
-	Delete(ctx context.Context, workspaceID, conversationID string) (DeleteResult, error)
+	// Delete removes the conversation and writes a close command for its active native session.
+	Delete(ctx context.Context, workspaceID, conversationID string) error
 
 	Submit(ctx context.Context, in *SubmitInput) (SubmitResult, error)
-	PrepareSteer(ctx context.Context, workspaceID, conversationID, text string) (SteerTarget, error)
-	PrepareInterrupt(ctx context.Context, workspaceID, conversationID string) (InterruptTarget, error)
-	RecordInteractionResponse(ctx context.Context, in *RespondInteractionInput) (RespondInteractionTarget, error)
-	PrepareStopBackgroundTasks(ctx context.Context, workspaceID, conversationID string, taskRefs []string) (BackgroundTasksTarget, error)
+	// Steer records a steered user message on the running turn and writes a steer command.
+	Steer(ctx context.Context, workspaceID, conversationID, text string) (messageID string, err error)
+	// Interrupt ends the running turn at once when its command is not claimed yet (cancelling the
+	// command); otherwise it writes an interrupt command and the turn ends when the sandbox reports.
+	Interrupt(ctx context.Context, workspaceID, conversationID string) error
+	// RespondInteraction records the user's answer and writes a respond command.
+	RespondInteraction(ctx context.Context, in *RespondInteractionInput) error
+	// StopBackgroundTasks writes a stop_background_tasks command for the active native session.
+	StopBackgroundTasks(ctx context.Context, workspaceID, conversationID string, taskRefs []string) error
 
 	ListTurns(ctx context.Context, workspaceID, conversationID string) ([]Turn, error)
 	ListItems(ctx context.Context, workspaceID, conversationID, turnID string) ([]TurnItem, error)
@@ -332,9 +308,15 @@ type Service interface {
 	HandleEvents(ctx context.Context, sandboxID, instanceID string, sessions []SessionEvents) ([]SessionCursor, error)
 	RecoverExecutorRestart(ctx context.Context, sandboxID, newInstanceID string) error
 
-	PrepareTurnDispatch(ctx context.Context, conversationID, turnID string) (TurnDispatchPlan, error)
-	RecordTurnDispatched(ctx context.Context, conversationID, turnID, instanceID string) error
-	FailTurnDispatch(ctx context.Context, conversationID, turnID string, errorCode int64, errorMsg string) error
+	// CreateTurnCommand writes the running turn's command once and returns its sandbox; empty when
+	// the turn is no longer running (for example interrupted before its command was written).
+	CreateTurnCommand(ctx context.Context, conversationID, turnID string) (sandboxID string, err error)
+	// ListPendingCommands returns commands for sandboxID not yet acknowledged, oldest first.
+	ListPendingCommands(ctx context.Context, sandboxID string, limit int) ([]Command, error)
+	// MarkCommandsDelivered moves the sandbox's pending commands with these ids to delivered.
+	MarkCommandsDelivered(ctx context.Context, sandboxID string, ids []string) error
+	// ClaimCommand claims a turn command before execution; repeated claims return the same result.
+	ClaimCommand(ctx context.Context, sandboxID, commandID, instanceID string) (string, error)
 	PrepareTitleGeneration(ctx context.Context, conversationID string) (TitlePlan, error)
 	ApplyGeneratedTitle(ctx context.Context, conversationID, title string) error
 	PurgeExpiredEvents(ctx context.Context) (int64, error)

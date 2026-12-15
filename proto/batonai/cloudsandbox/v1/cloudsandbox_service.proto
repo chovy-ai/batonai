@@ -1,0 +1,267 @@
+syntax = "proto3";
+
+package batonai.cloudsandbox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/cloudsandbox/v1;cloudsandboxv1";
+
+// CloudSandboxService exposes sandbox lifecycle, registration, status reporting, and provider
+// authentication endpoints on the cloud server (docs/server-design.md §6.6, S24-S25).
+service CloudSandboxService {
+  rpc CreateSandbox(CreateSandboxRequest) returns (CreateSandboxResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes"
+      body: "*"
+    };
+  }
+
+  rpc GetSandbox(GetSandboxRequest) returns (GetSandboxResponse) {
+    option (google.api.http) = {get: "/v1/sandboxes/{sandbox_id}"};
+  }
+
+  rpc ListSandboxes(ListSandboxesRequest) returns (ListSandboxesResponse) {
+    option (google.api.http) = {get: "/v1/sandboxes"};
+  }
+
+  rpc RegisterSandbox(RegisterSandboxRequest) returns (RegisterSandboxResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/register"
+      body: "*"
+    };
+  }
+
+  rpc ReportSandboxStatus(ReportSandboxStatusRequest) returns (ReportSandboxStatusResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/status"
+      body: "*"
+    };
+  }
+
+  rpc DrainSandbox(DrainSandboxRequest) returns (DrainSandboxResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/drain"
+      body: "*"
+    };
+  }
+
+  rpc ShutdownSandbox(ShutdownSandboxRequest) returns (ShutdownSandboxResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/shutdown"
+      body: "*"
+    };
+  }
+
+  rpc DeleteSandbox(DeleteSandboxRequest) returns (DeleteSandboxResponse) {
+    option (google.api.http) = {delete: "/v1/sandboxes/{sandbox_id}"};
+  }
+
+  rpc GetProviderAuthStatus(GetProviderAuthStatusRequest) returns (GetProviderAuthStatusResponse) {
+    option (google.api.http) = {get: "/v1/sandboxes/{sandbox_id}/provider-auth"};
+  }
+
+  rpc StartProviderLogin(StartProviderLoginRequest) returns (StartProviderLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/provider-auth/login"
+      body: "*"
+    };
+  }
+
+  rpc GetProviderLoginSession(GetProviderLoginSessionRequest) returns (GetProviderLoginSessionResponse) {
+    option (google.api.http) = {get: "/v1/sandboxes/{sandbox_id}/provider-auth/login/{login_id}"};
+  }
+
+  rpc SubmitProviderAuthCode(SubmitProviderAuthCodeRequest) returns (SubmitProviderAuthCodeResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/provider-auth/login/{login_id}/code"
+      body: "*"
+    };
+  }
+
+  rpc CancelProviderLogin(CancelProviderLoginRequest) returns (CancelProviderLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/provider-auth/login/{login_id}/cancel"
+      body: "*"
+    };
+  }
+
+  rpc LogoutProvider(LogoutProviderRequest) returns (LogoutProviderResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/provider-auth/logout"
+      body: "*"
+    };
+  }
+
+  rpc ReportProviderLoginProgress(ReportProviderLoginProgressRequest) returns (ReportProviderLoginProgressResponse) {
+    option (google.api.http) = {
+      post: "/v1/sandboxes/{sandbox_id}/provider-auth/progress"
+      body: "*"
+    };
+  }
+}
+
+message Sandbox {
+  string id = 1;
+  string workspace_id = 2;
+  string kind = 3;
+  string vendor = 4;
+  string vendor_instance_id = 5;
+  string endpoint_url = 6;
+  string status = 7;
+  bool idle = 8;
+  string reason = 9;
+  string version = 10;
+  string instance_id = 11;
+  google.protobuf.Timestamp instance_started_at = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  // state is written by the server (provisioning / running / paused / deleted); status, idle and
+  // reason are what the sandbox last reported.
+  string state = 15;
+  google.protobuf.Timestamp reported_at = 16;
+}
+
+message CreateSandboxRequest {
+  string kind = 1;
+  string vendor = 2;
+  string template = 3;
+}
+
+message CreateSandboxResponse {
+  Sandbox sandbox = 1;
+}
+
+message GetSandboxRequest {
+  string sandbox_id = 1;
+}
+
+message GetSandboxResponse {
+  Sandbox sandbox = 1;
+}
+
+message ListSandboxesRequest {}
+
+message ListSandboxesResponse {
+  repeated Sandbox sandboxes = 1;
+}
+
+message RegisterSandboxRequest {
+  string kind = 1;
+  string version = 2;
+  uint32 protocol = 3;
+}
+
+message RegisterSandboxResponse {
+  string sandbox_id = 1;
+}
+
+message ReportSandboxStatusRequest {
+  string sandbox_id = 1;
+  string status = 2;
+  bool idle = 3;
+  string reason = 4;
+}
+
+message ReportSandboxStatusResponse {}
+
+message DrainSandboxRequest {
+  string sandbox_id = 1;
+}
+
+message DrainSandboxResponse {}
+
+message ShutdownSandboxRequest {
+  string sandbox_id = 1;
+}
+
+message ShutdownSandboxResponse {}
+
+message DeleteSandboxRequest {
+  string sandbox_id = 1;
+}
+
+message DeleteSandboxResponse {}
+
+message ProviderAccount {
+  string provider = 1;
+  bool logged_in = 2;
+  string account = 3;
+  string detail = 4;
+}
+
+message ProviderLoginSession {
+  string id = 1;
+  string provider = 2;
+  string status = 3;
+  string verification_url = 4;
+  string one_time_code = 5;
+  string account = 6;
+  string error_msg = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message GetProviderAuthStatusRequest {
+  string sandbox_id = 1;
+  string provider = 2;
+}
+
+message GetProviderAuthStatusResponse {
+  repeated ProviderAccount accounts = 1;
+}
+
+message StartProviderLoginRequest {
+  string sandbox_id = 1;
+  string provider = 2;
+}
+
+message StartProviderLoginResponse {
+  ProviderLoginSession session = 1;
+}
+
+message GetProviderLoginSessionRequest {
+  string sandbox_id = 1;
+  string login_id = 2;
+}
+
+message GetProviderLoginSessionResponse {
+  ProviderLoginSession session = 1;
+}
+
+message SubmitProviderAuthCodeRequest {
+  string sandbox_id = 1;
+  string login_id = 2;
+  string code = 3;
+}
+
+message SubmitProviderAuthCodeResponse {
+  ProviderLoginSession session = 1;
+}
+
+message CancelProviderLoginRequest {
+  string sandbox_id = 1;
+  string login_id = 2;
+}
+
+message CancelProviderLoginResponse {
+  ProviderLoginSession session = 1;
+}
+
+message LogoutProviderRequest {
+  string sandbox_id = 1;
+  string provider = 2;
+}
+
+message LogoutProviderResponse {}
+
+message ReportProviderLoginProgressRequest {
+  string sandbox_id = 1;
+  string login_id = 2;
+  string provider = 3;
+  string status = 4;
+  string account = 5;
+  string error_msg = 6;
+}
+
+message ReportProviderLoginProgressResponse {}

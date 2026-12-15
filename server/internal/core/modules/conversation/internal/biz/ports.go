@@ -120,13 +120,20 @@ type Store interface {
 	GetSession(ctx context.Context, id string) (contract.Conversation, error)
 	ListSessions(ctx context.Context, workspaceID string, includeArchived bool, limit int) ([]contract.Conversation, error)
 	UpdateSession(ctx context.Context, in *contract.UpdateInput) (contract.Conversation, error)
-	DeleteSession(ctx context.Context, id string) error
+	DeleteSession(ctx context.Context, id string, closeCmd *CommandRecord, now time.Time) error
 	ListSessionsBySandbox(ctx context.Context, sandboxID string) ([]contract.Conversation, error)
 
 	SubmitInput(ctx context.Context, sessionID string, sub *SubmissionRecord, newTurn *contract.Turn, msgID string, now time.Time) (started bool, lastSeq int64, err error)
-	RecordSteerMessage(ctx context.Context, sessionID, turnID, msgID, text string, now time.Time) (int64, error)
-	RequestInterrupt(ctx context.Context, sessionID string, now time.Time) (contract.Turn, error)
-	RecordInteractionResponse(ctx context.Context, sessionID, interactionID, status, answerJSON string, now time.Time) (turnNativeID string, lastSeq int64, err error)
+	RecordSteerMessage(ctx context.Context, sessionID, turnID, msgID, text string, cmd *CommandRecord, now time.Time) (int64, error)
+	RequestInterrupt(ctx context.Context, sessionID, cmdID, nextTurnID string, now time.Time) (InterruptResult, error)
+	RecordInteractionResponse(ctx context.Context, sessionID, interactionID, status, answerJSON string, cmd *CommandRecord, now time.Time) (lastSeq int64, err error)
+
+	CreateTurnCommand(ctx context.Context, sessionID string, cmd *CommandRecord, now time.Time) (created bool, err error)
+	InsertCommand(ctx context.Context, sessionID string, cmd *CommandRecord, now time.Time) error
+	ListPendingCommands(ctx context.Context, sandboxID string, limit int) ([]contract.Command, error)
+	MarkCommandsDelivered(ctx context.Context, sandboxID string, ids []string, now time.Time) error
+	ClaimCommand(ctx context.Context, sandboxID, commandID, instanceID string, now time.Time) (string, error)
+	PurgeCommandsBefore(ctx context.Context, cutoff time.Time) (int64, error)
 
 	ListTurns(ctx context.Context, sessionID string) ([]contract.Turn, error)
 	GetTurn(ctx context.Context, turnID string) (contract.Turn, error)
@@ -136,6 +143,7 @@ type Store interface {
 	ListEvents(ctx context.Context, sessionID string, afterSeq int64, limit int) ([]contract.Event, error)
 	ListHistoryLines(ctx context.Context, sessionID string, limit int) ([]HistoryLine, error)
 	FirstUserMessageText(ctx context.Context, sessionID string) (string, error)
+	GetTurnSubmission(ctx context.Context, turnID string) (SubmissionRecord, bool, error)
 
 	ResumeQueue(ctx context.Context, sessionID, newTurnID string, now time.Time) (startedTurnID string, lastSeq int64, err error)
 	ClearQueue(ctx context.Context, sessionID string) error
@@ -144,8 +152,6 @@ type Store interface {
 
 	GetNativeSession(ctx context.Context, id string) (NativeRecord, error)
 	PrepareTurnNative(ctx context.Context, sessionID, turnID, newNativeID, provider, home string, retireOld bool, reason string, now time.Time) (nativeID, retiredID string, err error)
-	RecordTurnInstance(ctx context.Context, turnID, instanceID string) error
-	FailTurnAndAdvance(ctx context.Context, sessionID, turnID string, errorCode int64, errorMsg, nextTurnID string, now time.Time) (lastSeq int64, err error)
 	AdvanceReportCursor(ctx context.Context, sessionID, instanceID string, ackedSeq int64) error
 	ApplyDurableSegment(ctx context.Context, sessionID, instanceID string, firstSeq int64, expectedFloor int64, events []contract.ExecutionEvent, flushedItems map[string]InProgressItem, nextTurnID string, now time.Time) (DurableSegmentResult, error)
 	RecoverSessionAfterRestart(ctx context.Context, sessionID, newInstanceID string, flushedItems map[string]InProgressItem, now time.Time) (lastSeq int64, recovered bool, itemIDs []string, err error)

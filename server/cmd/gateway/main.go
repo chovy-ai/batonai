@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/cloudsandbox/v1/cloudsandboxservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/conversation/v1/conversationservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/info/v1/infoservice"
 	"github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/resource/v1/resourceservice"
@@ -99,6 +100,10 @@ func newClients(cfg *config, logger *slog.Logger) (*route.Clients, error) {
 	if err != nil {
 		return nil, fmt.Errorf("create ResourceService client: %w", err)
 	}
+	sbCli, err := cloudsandboxservice.NewClient("core", opts...)
+	if err != nil {
+		return nil, fmt.Errorf("create CloudSandboxService client: %w", err)
+	}
 	convCli, err := conversationservice.NewClient("core", opts...)
 	if err != nil {
 		return nil, fmt.Errorf("create ConversationService client: %w", err)
@@ -120,6 +125,7 @@ func newClients(cfg *config, logger *slog.Logger) (*route.Clients, error) {
 	return &route.Clients{
 		Info:         infoCli,
 		Resource:     resCli,
+		Sandbox:      sbCli,
 		Conversation: convCli,
 		Push:         pushSub,
 		Close:        closeFn,

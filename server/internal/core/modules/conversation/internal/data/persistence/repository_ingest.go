@@ -69,61 +69,6 @@ func (r *Repository) AdvanceReportCursor(ctx context.Context, sessionID, instanc
 	return nil
 }
 
-// FailTurnAndAdvance marks a turn failed and advances the next queued submission in one transaction.
-func (r *Repository) FailTurnAndAdvance(
-	ctx context.Context,
-	sessionID, turnID string,
-	errorCode int64,
-	errorMsg, nextTurnID string,
-	now time.Time,
-) (int64, error) {
-	var lastSeq int64
-	err := r.inTx(ctx, "fail turn and advance tx", func(ctx context.Context, tx pgx.Tx) error {
-		var wsID string
-		var curSeq int64
-		if scanErr := tx.QueryRow(ctx, `SELECT workspace_id, last_seq FROM conversation.session WHERE id = $1 FOR UPDATE`, sessionID).Scan(&wsID, &curSeq); scanErr != nil {
-			return fmt.Errorf("lock session for fail turn: %w", scanErr)
-		}
-		if _, execErr := tx.Exec(ctx, `
-			UPDATE conversation.turn
-			SET status = $2, error_code = $3, error_msg = $4, ended_at = $5
-			WHERE id = $1 AND status = $6
-		`, turnID, contract.TurnStatusFailed, errorCode, errorMsg, now, contract.TurnStatusRunning); execErr != nil {
-			return fmt.Errorf("mark turn failed: %w", execErr)
-		}
-		if _, execErr := tx.Exec(ctx, `
-			UPDATE conversation.session_submission
-			SET status = $2
-			WHERE session_id = $1 AND status = $3
-		`, sessionID, contract.SubmissionStatusDone, contract.SubmissionStatusRunning); execErr != nil {
-			return fmt.Errorf("complete running submission: %w", execErr)
-		}
-		curSeq++
-		if err := insertEventTx(ctx, tx, wsID, sessionID, curSeq, &turnID, "", "turn.completed", map[string]any{
-			"turn_id": turnID, "status": contract.TurnStatusFailed, "error_code": errorCode, "error_msg": errorMsg,
-		}, now); err != nil {
-			return err
-		}
-		if _, execErr := tx.Exec(ctx, `UPDATE conversation.session SET last_seq = $2, completed_turn_id = $3, completion_seq = $2 WHERE id = $1`, sessionID, curSeq, turnID); execErr != nil {
-			return fmt.Errorf("update session seq after failure: %w", execErr)
-		}
-		if r.outbox != nil {
-			if err := r.outbox.EnqueueTx(ctx, tx, contract.OutboxTopicTurnEnded, turnID, map[string]string{
-				"conversation_id": sessionID, "turn_id": turnID,
-			}); err != nil {
-				return fmt.Errorf("enqueue turn_ended outbox: %w", err)
-			}
-		}
-		_, seq, advErr := r.advanceQueueLocked(ctx, tx, wsID, sessionID, curSeq, nextTurnID, now)
-		if advErr != nil {
-			return advErr
-		}
-		lastSeq = seq
-		return nil
-	})
-	return lastSeq, err
-}
-
 // ApplyDurableSegment applies durable execution events atomically under SELECT ... FOR UPDATE (§7.3).
 func (r *Repository) ApplyDurableSegment(
 	ctx context.Context,
@@ -515,17 +460,33 @@ func (r *Repository) handleInvalidEventTx(
 	now time.Time,
 ) (int64, error) {
 	if ev.TurnID != "" {
-		if _, err := tx.Exec(ctx, `
+		var nativeID string
+		err := tx.QueryRow(ctx, `
 			UPDATE conversation.turn SET status = $2, error_msg = $3, ended_at = $4
 			WHERE id = $1 AND status = $5
-		`, ev.TurnID, contract.TurnStatusFailed, cause.Error(), now, contract.TurnStatusRunning); err != nil {
+			RETURNING native_session_id
+		`, ev.TurnID, contract.TurnStatusFailed, cause.Error(), now, contract.TurnStatusRunning).Scan(&nativeID)
+		switch {
+		case errors.Is(err, pgx.ErrNoRows):
+		case err != nil:
 			return curSeq, fmt.Errorf("fail turn on invalid event: %w", err)
-		}
-		if r.outbox != nil {
-			if err := r.outbox.EnqueueTx(ctx, tx, contract.OutboxTopicInterruptTurn, "invalid-"+ev.TurnID, map[string]string{
-				"conversation_id": sessionID, "turn_id": ev.TurnID, "native_session_id": ev.NativeSessionID,
-			}); err != nil {
-				return curSeq, fmt.Errorf("enqueue interrupt on invalid event: %w", err)
+		default:
+			// Stop the executor from running the failed turn (7.3). The turn id makes the command id unique.
+			if nativeID == "" {
+				nativeID = ev.NativeSessionID
+			}
+			payload, encErr := biz.EncodePayload(biz.InterruptPayload{TurnID: ev.TurnID})
+			if encErr != nil {
+				return curSeq, fmt.Errorf("encode invalid-event interrupt: %w", encErr)
+			}
+			if err := r.insertCommandLocked(ctx, tx, sessionID, &biz.CommandRecord{
+				ID:              invalidInterruptCommandID(ev.TurnID),
+				Kind:            contract.CommandKindInterrupt,
+				TurnID:          ev.TurnID,
+				NativeSessionID: nativeID,
+				Payload:         payload,
+			}, now); err != nil {
+				return curSeq, err
 			}
 		}
 	}
@@ -561,7 +522,8 @@ func (r *Repository) RecoverSessionAfterRestart(
 		}
 
 		turnID, turnInst, findErr := loadRunningTurnTx(ctx, tx, sessionID)
-		if findErr != nil || turnID == "" || turnInst == newInstanceID {
+		// An unclaimed turn (no instance yet) was never run; the new instance claims it.
+		if findErr != nil || turnID == "" || turnInst == "" || turnInst == newInstanceID {
 			return findErr
 		}
 		if flushErr := flushInProgressItemsTx(ctx, tx, sessionID, turnID, flushedItems, now); flushErr != nil {
@@ -687,4 +649,10 @@ func extractSubJSON(parentJSON, key, fallback string) string {
 		return string(sub)
 	}
 	return fallback
+}
+
+// invalidInterruptCommandID derives the id of the interrupt command written when a turn fails on an
+// invalid event; a turn fails at most once, so the id is unique.
+func invalidInterruptCommandID(turnID string) string {
+	return "invalid-interrupt-" + turnID
 }

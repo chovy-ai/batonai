@@ -107,6 +107,32 @@ service ConversationService {
     };
   }
 
+  // PullCommands returns the calling sandbox's pending commands, oldest first (fallback pull, C22).
+  // Caller must be a sandbox principal; the sandbox comes from its token.
+  rpc PullCommands(PullCommandsRequest) returns (PullCommandsResponse) {
+    option (google.api.http) = {
+      post: "/v1/commands/pull"
+      body: "*"
+    };
+  }
+
+  // AckCommands marks commands the calling sandbox stored in its local queue as delivered.
+  rpc AckCommands(AckCommandsRequest) returns (AckCommandsResponse) {
+    option (google.api.http) = {
+      post: "/v1/commands/ack"
+      body: "*"
+    };
+  }
+
+  // ClaimCommand claims a turn command before the sandbox runs it (C23). Repeated claims return the
+  // first result.
+  rpc ClaimCommand(ClaimCommandRequest) returns (ClaimCommandResponse) {
+    option (google.api.http) = {
+      post: "/v1/commands/{command_id}/claim"
+      body: "*"
+    };
+  }
+
   // ReportExecutionEvents handles sequential WebSocket uplink frames sent by sandboxes (§6.1-§6.2).
   rpc ReportExecutionEvents(ReportExecutionEventsRequest) returns (ReportExecutionEventsResponse) {
     option (batonai.http.v1.ws_uplink) = {path: "/v1/conversations/report"};
@@ -340,6 +366,42 @@ message SetProviderPermissionRequest {
 }
 
 message SetProviderPermissionResponse {}
+
+// Command is one command for the sandbox's local queue. payload is JSON whose fields mirror the
+// batonai.executor.v1 request(s) for kind, without native_session_id (docs/domains/cloud-agent-design.md 7.1).
+message Command {
+  string id = 1;
+  string conversation_id = 2;
+  int64 seq = 3;
+  string kind = 4;
+  string turn_id = 5;
+  string native_session_id = 6;
+  string payload = 7;
+}
+
+message PullCommandsRequest {
+  int32 limit = 1;
+}
+
+message PullCommandsResponse {
+  repeated Command commands = 1;
+}
+
+message AckCommandsRequest {
+  repeated string command_ids = 1;
+}
+
+message AckCommandsResponse {}
+
+message ClaimCommandRequest {
+  string command_id = 1;
+  string instance_id = 2;
+}
+
+message ClaimCommandResponse {
+  // result is "execute" or "cancelled".
+  string result = 1;
+}
 
 // WebSocket uplink frames wire-compatible with batonai.executor.v1.ReportFrame/ReportReply (§6.2).
 message ReportExecutionEventsRequest {
