@@ -47,3 +47,31 @@ it('rejects business failures, invalid replies and a missing server', async () =
   service.dispose();
   unconfigured.dispose();
 });
+
+it('skips browser-forbidden headers such as Content-Length during presigned PUT', async () => {
+  const setHeaders: Array<[string, string]> = [];
+  class FakeXhr {
+    status = 200;
+    upload: { onprogress?: (e: ProgressEvent) => void } = {};
+    onload?: () => void;
+    onerror?: () => void;
+    onabort?: () => void;
+    onloadend?: () => void;
+    open() {}
+    setRequestHeader(name: string, value: string) {
+      setHeaders.push([name, value]);
+    }
+    send() {
+      this.onload?.();
+      this.onloadend?.();
+    }
+    abort() {}
+  }
+  vi.stubGlobal('XMLHttpRequest', FakeXhr);
+  const service = new CloudTransportService('https://cloud.example');
+  await service.put('https://cos.example/obj', new Blob(['hi']), {
+    headers: { 'Content-Type': 'text/plain', 'Content-Length': '2', Host: 'cos.example' },
+  });
+  expect(setHeaders).toEqual([['Content-Type', 'text/plain']]);
+  service.dispose();
+});

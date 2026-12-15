@@ -58,5 +58,21 @@ describe('Markdown rendering (M4.1–M4.5)', () => {
     expect(fileChip).toBeTruthy();
     fileChip?.click();
     expect(onOpenLink).toHaveBeenCalledWith('src/app/index.ts:42', true);
+    expect(container.querySelector('img[src*="google.com/s2/favicons"]')).toBeNull();
+  });
+
+  it('recognizes data and document file links such as csv as file chips', async () => {
+    const onOpenLink = vi.fn();
+    const { container } = await renderUi(
+      <MarkdownContent
+        text="See [data.csv](qa-outputs/data.csv) and [report.xlsx](qa-outputs/report.xlsx)."
+        cwd="/repo"
+        onOpenLink={onOpenLink}
+      />,
+    );
+    const chips = container.querySelectorAll<HTMLAnchorElement>('.chat-markdown-file-link');
+    expect(chips).toHaveLength(2);
+    expect(chips[0]?.textContent).toContain('data.csv');
+    expect(chips[1]?.textContent).toContain('report.xlsx');
   });
 });
