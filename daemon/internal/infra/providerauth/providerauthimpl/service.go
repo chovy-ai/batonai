@@ -24,11 +24,12 @@ import (
 )
 
 const (
-	providerClaude  = "claude"
-	providerCodex   = "codex"
-	loginStartupTTL = 15 * time.Second
-	loginSessionTTL = 15 * time.Minute
-	maxRetained     = 32
+	providerClaude      = "claude"
+	providerCodex       = "codex"
+	providerAntigravity = "antigravity"
+	loginStartupTTL     = 15 * time.Second
+	loginSessionTTL     = 15 * time.Minute
+	maxRetained         = 32
 )
 
 // Options customizes CLI lookup and timeouts for tests.
@@ -447,12 +448,31 @@ func (s *Service) checkProviderStatus(ctx context.Context, provider string) prov
 	if combined == "" {
 		combined = strings.TrimSpace(stderr)
 	}
-	loggedIn := exitCode == 0 && !strings.Contains(strings.ToLower(combined), "not logged in")
+	lower := strings.ToLower(combined)
+	loggedIn := exitCode == 0 && !strings.Contains(lower, "not logged in") && !strings.Contains(lower, "not signed in")
+	account := ""
+	if loggedIn && provider == providerAntigravity {
+		account = parseSignedInAccount(combined)
+	}
 	return providerauth.Account{
 		Provider: provider,
 		LoggedIn: loggedIn,
+		Account:  account,
 		Detail:   truncateDetail(combined, 256),
 	}
+}
+
+func parseSignedInAccount(output string) string {
+	const prefix = "Signed in as "
+	_, rest, ok := strings.Cut(output, prefix)
+	if !ok {
+		return ""
+	}
+	fields := strings.Fields(rest)
+	if len(fields) == 0 {
+		return ""
+	}
+	return strings.TrimRight(fields[0], ".,;)")
 }
 
 func (s *Service) runCommand(ctx context.Context, bin string, args []string) (stdout, stderr string, exitCode int, err error) {
@@ -512,18 +532,18 @@ func (s *Service) closeStream(c io.Closer) {
 }
 
 func (s *Service) loginCommand(provider string) (string, []string, error) {
-	return s.resolveCommand(provider, []string{"login", "--device-auth"}, []string{"auth", "login"})
+	return s.resolveCommand(provider, []string{"login", "--device-auth"}, []string{"auth", "login"}, []string{"login", "--no-browser"})
 }
 
 func (s *Service) statusCommand(provider string) (string, []string, error) {
-	return s.resolveCommand(provider, []string{"login", "status"}, []string{"auth", "status"})
+	return s.resolveCommand(provider, []string{"login", "status"}, []string{"auth", "status"}, []string{"login", "--status"})
 }
 
 func (s *Service) logoutCommand(provider string) (string, []string, error) {
-	return s.resolveCommand(provider, []string{"logout"}, []string{"auth", "logout"})
+	return s.resolveCommand(provider, []string{"logout"}, []string{"auth", "logout"}, []string{"logout"})
 }
 
-func (s *Service) resolveCommand(provider string, codexArgs, claudeArgs []string) (string, []string, error) {
+func (s *Service) resolveCommand(provider string, codexArgs, claudeArgs, agyArgs []string) (string, []string, error) {
 	switch provider {
 	case providerCodex:
 		bin, err := s.lookPath("codex")
@@ -537,6 +557,12 @@ func (s *Service) resolveCommand(provider string, codexArgs, claudeArgs []string
 			return "", nil, fmt.Errorf("find claude binary: %w", providerauth.ErrNotInstalled.With("provider", provider))
 		}
 		return bin, claudeArgs, nil
+	case providerAntigravity:
+		bin, err := s.lookPath("agy")
+		if err != nil {
+			return "", nil, fmt.Errorf("find agy binary: %w", providerauth.ErrNotInstalled.With("provider", provider))
+		}
+		return bin, agyArgs, nil
 	default:
 		return "", nil, fmt.Errorf("unsupported provider %q: %w", provider, providerauth.ErrUnsupportedProvider.With("provider", provider))
 	}
@@ -570,9 +596,9 @@ func (l *activeLogin) snapshot() providerauth.LoginSession {
 func normalizeProviders(provider string) ([]string, error) {
 	p := strings.ToLower(strings.TrimSpace(provider))
 	if p == "" {
-		return []string{providerClaude, providerCodex}, nil
+		return []string{providerClaude, providerCodex, providerAntigravity}, nil
 	}
-	if p != providerClaude && p != providerCodex {
+	if p != providerClaude && p != providerCodex && p != providerAntigravity {
 		return nil, fmt.Errorf("normalize provider %q: %w", p, providerauth.ErrUnsupportedProvider.With("provider", p))
 	}
 	return []string{p}, nil

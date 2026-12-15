@@ -1,7 +1,7 @@
 # Declarative configuration for the base BatonAI Agent sandbox template.
 id: agent
 display_name: Agent (Base)
-description: Lightweight coding-agent sandbox with Node.js 24, git, gh, ripgrep, Python 3, Claude Code, and Codex CLIs.
+description: Lightweight coding-agent sandbox with Node.js 24, git, gh, ripgrep, Python 3, Claude Code, Codex, and Antigravity CLIs.
 kind: agent
 is_default: true
 tags:
@@ -22,4 +22,4 @@ build:
     CLAUDE_CODE_VERSION: "2.1.346"
     CODEX_VERSION: "0.177.4"
 verify:
-  check_command: "id; git --version; gh --version | head -n 1; node --version; claude --version; codex --version; ls -la /home/node/batonai"
+  check_command: "id; git --version; gh --version | head -n 1; node --version; claude --version; codex --version; agy --version; ls -la /home/node/batonai"
