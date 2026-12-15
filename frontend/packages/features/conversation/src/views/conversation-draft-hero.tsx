@@ -57,6 +57,16 @@ export const ConversationDraftHero = observer(function ConversationDraftHero({
     void conversation.setDirectory(project.path);
   });
 
+  if (projects.length === 0) {
+    return (
+      <div className="mx-auto w-full max-w-2xl pb-2 text-center">
+        <h1 className="font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
+          {t('welcomeTitle')}
+        </h1>
+      </div>
+    );
+  }
+
   return (
     <DraftHeroHeadline
       activeProject={activeProject}

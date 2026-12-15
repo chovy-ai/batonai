@@ -3,6 +3,8 @@ import { IAgentConversationDataService } from './agent-conversation-data';
 import { AgentConversationDataService } from './agent-conversation-data/internal/agent-conversation-data-service';
 import { IAgentDataService } from './agent-data';
 import { AgentDataService } from './agent-data/internal/agent-data-service';
+import { ICloudSandboxDataService } from './cloud-sandbox-data';
+import { CloudSandboxDataService } from './cloud-sandbox-data/internal/cloud-sandbox-data-service';
 import { IConversationDraftDataService } from './conversation-draft-data';
 import { ConversationDraftDataService } from './conversation-draft-data/internal/conversation-draft-data-service';
 import { IConversationPresentationDataService } from './conversation-presentation-data';
@@ -37,7 +39,8 @@ type RequiredServices =
   | 'daemonTransportService'
   | 'daemonStreamService'
   | 'appStorageService'
-  | 'cloudTransportService';
+  | 'cloudTransportService'
+  | 'cloudStreamService';
 type DataServices = (typeof dataServiceIds)[number]['name'];
 type DataRegistration = ReturnType<
   typeof defineModule<RequiredServices, RequiredServices | DataServices, DataServices>
@@ -48,6 +51,7 @@ export const configureDataServices: DataRegistration = defineModule(
     registry
       // new:service:register
       .register(IShellLayoutDataService, ShellLayoutDataService)
+      .register(ICloudSandboxDataService, CloudSandboxDataService)
       .register(IResourceDataService, ResourceDataService)
       .register(IPreferencesDataService, PreferencesDataService)
       .register(IDelegationDataService, DelegationDataService)
@@ -68,6 +72,7 @@ export const configureDataServices: DataRegistration = defineModule(
 export const dataServiceIds = [
   // new:service:ids
   IShellLayoutDataService,
+  ICloudSandboxDataService,
   IResourceDataService,
   IPreferencesDataService,
   IDelegationDataService,

@@ -4,6 +4,7 @@ import type {
   AgentDefinition,
   AgentInput,
   ComposerPreferences,
+  Provider,
   UserPreferences,
 } from '@batonai/data-service';
 import { runInAction } from 'mobx';
@@ -105,6 +106,22 @@ export class SettingsService extends Disposable implements ISettingsService {
 
   refreshProviders(): Promise<void> {
     return this.providers.refreshProviders();
+  }
+
+  startProviderLogin(provider: Provider): Promise<void> {
+    return this.providers.startProviderLogin(provider);
+  }
+
+  submitProviderAuthCode(code: string): Promise<void> {
+    return this.providers.submitProviderAuthCode(code);
+  }
+
+  cancelProviderLogin(): Promise<void> {
+    return this.providers.cancelProviderLogin();
+  }
+
+  logoutProvider(provider: Provider): Promise<void> {
+    return this.providers.logoutProvider(provider);
   }
 
   refreshAgents(): Promise<void> {

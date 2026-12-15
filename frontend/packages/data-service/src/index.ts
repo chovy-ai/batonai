@@ -2,6 +2,7 @@
 
 export * from './agent-conversation-data';
 export * from './agent-data';
+export * from './cloud-sandbox-data';
 export * from './conversation-draft-data';
 export * from './conversation-presentation-data';
 export * from './delegation-data';

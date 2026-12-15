@@ -774,16 +774,25 @@ func (r *Repository) openTurnLocked(
 		return 0, fmt.Errorf("insert turn: %w", err)
 	}
 	seq := curSeq + 1
+	if err := insertEventTx(ctx, tx, wsID, sessionID, seq, &turnID, "", "turn.started", map[string]any{"turn_id": turnID}, now); err != nil {
+		return 0, err
+	}
 	if msgID != "" {
+		seq++
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO conversation.message (id, workspace_id, session_id, turn_id, kind, text, steered, submission_id, seq, created_at)
 			VALUES ($1, $2, $3, $4, 'user', $5, false, $6, $7, $8)
 		`, msgID, wsID, sessionID, turnID, text, subID, seq, now); err != nil {
 			return 0, fmt.Errorf("insert turn user message: %w", err)
 		}
-	}
-	if err := insertEventTx(ctx, tx, wsID, sessionID, seq, &turnID, "", "turn.started", map[string]any{"turn_id": turnID}, now); err != nil {
-		return 0, err
+		if err := insertEventTx(ctx, tx, wsID, sessionID, seq, &turnID, "", "message.created", map[string]any{
+			"message_id":    msgID,
+			"submission_id": subID,
+			"text":          text,
+			"steered":       false,
+		}, now); err != nil {
+			return 0, err
+		}
 	}
 	if _, err := tx.Exec(ctx, `UPDATE conversation.session SET last_seq = $2, last_turn_sent_at = $3 WHERE id = $1`, sessionID, seq, now); err != nil {
 		return 0, fmt.Errorf("update session seq: %w", err)

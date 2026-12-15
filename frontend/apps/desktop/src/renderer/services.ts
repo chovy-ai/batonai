@@ -38,6 +38,7 @@ export function createRendererServices(
   api: DesktopBridgeApi,
   useBinaryFormat = !import.meta.env.DEV,
   cloudServerUrl = import.meta.env.BATONAI_SERVER_URL ?? '',
+  cloudAuthToken = import.meta.env.BATONAI_CLOUD_TOKEN ?? '',
 ) {
   const registry = new ServiceRegistry()
     // new:service:register
@@ -45,7 +46,11 @@ export function createRendererServices(
     .register(IHostWebPreviewService, HostWebPreviewService)
     .register(IDaemonEndpointService, DaemonEndpointService)
     .register(IHostFileService, HostFileService);
-  const withInfra = configureInfraServices(useBinaryFormat, cloudServerUrl)(registry);
+  const withInfra = configureInfraServices(
+    useBinaryFormat,
+    cloudServerUrl,
+    cloudAuthToken,
+  )(registry);
   const withData = configureDataServices(withInfra);
   const withConversation = configureConversationFeature(withData);
   const withMemory = configureMemoryFeature(withConversation);

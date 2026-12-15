@@ -132,13 +132,9 @@ const ShellContent = observer(function ShellContent() {
                   onTogglePinProject={state.togglePinProject}
                   onNewInProject={state.newInProject}
                   onDraftSubmitted={state.handleDraftSubmitted}
-                  onTogglePinConversation={activeConversationId ? state.toggleActivePin : undefined}
-                  onToggleArchiveConversation={
-                    activeConversationId ? state.toggleActiveArchive : undefined
-                  }
-                  onDeleteConversation={
-                    activeConversationId ? state.deleteActiveConversation : undefined
-                  }
+                  onTogglePinConversation={state.toggleActivePin}
+                  onToggleArchiveConversation={state.toggleActiveArchive}
+                  onDeleteConversation={state.deleteActiveConversation}
                   onToggleDetails={state.toggleDetails}
                   onSetDetailsOpen={state.setDetailsOpen}
                   onToggleRightPanel={state.toggleRightPanel}

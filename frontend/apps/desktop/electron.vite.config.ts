@@ -9,6 +9,8 @@ const defaultServerUrl = 'http://101.33.221.22';
  * deployed server when unset, and no cloud when set to an empty string.
  */
 const cloudServerUrl = cloudServer(process.env.BATONAI_SERVER_URL ?? defaultServerUrl);
+/** Dev bearer token for the cloud server during phase-1 testing (empty when unset). */
+const cloudAuthToken = (process.env.BATONAI_CLOUD_TOKEN ?? '').trim();
 /** Presigned object storage URLs (Tencent COS) that uploads and previews use. */
 const objectStorage = 'https://*.myqcloud.com';
 
@@ -27,10 +29,12 @@ function cloudPolicy(html: string): string {
   if (!cloudServerUrl) {
     return html;
   }
+  const parsed = new URL(cloudServerUrl);
+  const wsOrigin = `${parsed.protocol === 'https:' ? 'wss:' : 'ws:'}//${parsed.host}`;
   return html
     .replace(
       "connect-src 'self'",
-      `connect-src 'self' ${new URL(cloudServerUrl).origin} ${objectStorage}`,
+      `connect-src 'self' ${parsed.origin} ${wsOrigin} ${objectStorage}`,
     )
     .replace("img-src 'self'", `img-src 'self' ${objectStorage}`);
 }
@@ -43,7 +47,10 @@ export default defineConfig(({ command }) => ({
   },
   preload: { build: { rollupOptions: { output: { format: 'cjs', entryFileNames: 'index.cjs' } } } },
   renderer: {
-    define: { 'import.meta.env.BATONAI_SERVER_URL': JSON.stringify(cloudServerUrl) },
+    define: {
+      'import.meta.env.BATONAI_SERVER_URL': JSON.stringify(cloudServerUrl),
+      'import.meta.env.BATONAI_CLOUD_TOKEN': JSON.stringify(cloudAuthToken),
+    },
     plugins: [
       react(),
       tailwindcss(),

@@ -10,6 +10,7 @@ type RequiredServices =
   | 'conversationPresentationDataService'
   | 'pullRequestPresentationDataService'
   | 'providerDataService'
+  | 'cloudSandboxDataService'
   | 'githubAuthDataService'
   | 'agentDataService'
   | 'skillDataService';
