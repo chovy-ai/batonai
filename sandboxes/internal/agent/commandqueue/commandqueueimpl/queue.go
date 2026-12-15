@@ -47,12 +47,14 @@ type Queue struct {
 
 	draining atomic.Bool
 
-	wake      chan struct{}
-	pull      chan struct{}
-	mu        sync.Mutex
-	cancel    context.CancelFunc
-	wg        sync.WaitGroup
-	closeOnce sync.Once
+	wake           chan struct{}
+	pull           chan struct{}
+	registered     chan struct{}
+	registeredOnce sync.Once
+	mu             sync.Mutex
+	cancel         context.CancelFunc
+	wg             sync.WaitGroup
+	closeOnce      sync.Once
 }
 
 var (
@@ -78,13 +80,14 @@ func New(store *Store, server commandqueue.ServerClient, executor commandqueue.E
 		opts.Now = time.Now
 	}
 	return &Queue{
-		store:    store,
-		server:   server,
-		executor: executor,
-		logger:   logger.With("module", "commandqueue"),
-		opts:     opts,
-		wake:     make(chan struct{}, 1),
-		pull:     make(chan struct{}, 1),
+		store:      store,
+		server:     server,
+		executor:   executor,
+		logger:     logger.With("module", "commandqueue"),
+		opts:       opts,
+		wake:       make(chan struct{}, 1),
+		pull:       make(chan struct{}, 1),
+		registered: make(chan struct{}),
 	}
 }
 
@@ -148,6 +151,15 @@ func (q *Queue) Start(ctx context.Context) {
 	signal(q.pull)
 }
 
+// MarkRegistered lets the loops run; until then pushed commands are stored but nothing is pulled
+// or run (C27).
+func (q *Queue) MarkRegistered() {
+	q.registeredOnce.Do(func() {
+		close(q.registered)
+		signal(q.wake)
+	})
+}
+
 // NotifyExecutorReady pulls again and resumes queued work after the executor (re)starts.
 func (q *Queue) NotifyExecutorReady() {
 	signal(q.pull)
@@ -202,6 +214,9 @@ func (q *Queue) RunOnce(ctx context.Context) {
 
 func (q *Queue) pullLoop(ctx context.Context) {
 	defer q.wg.Done()
+	if !q.waitRegistered(ctx) {
+		return
+	}
 	ticker := time.NewTicker(q.opts.PullInterval)
 	defer ticker.Stop()
 	for {
@@ -244,6 +259,9 @@ func (q *Queue) pullOnce(ctx context.Context) {
 
 func (q *Queue) workLoop(ctx context.Context) {
 	defer q.wg.Done()
+	if !q.waitRegistered(ctx) {
+		return
+	}
 	retry := time.NewTicker(q.opts.RetryInterval)
 	defer retry.Stop()
 	lastPurge := q.opts.Now()
@@ -314,6 +332,15 @@ func (q *Queue) finish(ctx context.Context, cmd *commandqueue.Command, status, e
 		return false
 	}
 	return true
+}
+
+func (q *Queue) waitRegistered(ctx context.Context) bool {
+	select {
+	case <-ctx.Done():
+		return false
+	case <-q.registered:
+		return true
+	}
 }
 
 func signal(ch chan struct{}) {

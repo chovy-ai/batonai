@@ -13,7 +13,7 @@ import (
 const getSandbox = `-- name: GetSandbox :one
 SELECT id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
        control_key, state, status, idle, reason, version, reported_at, instance_id,
-       instance_started_at, created_at, updated_at
+       instance_started_at, disk_id, created_at, updated_at
 FROM sandbox.sandbox
 WHERE id = $1
 `
@@ -38,6 +38,7 @@ func (q *Queries) GetSandbox(ctx context.Context, id string) (SandboxSandbox, er
 		&i.ReportedAt,
 		&i.InstanceID,
 		&i.InstanceStartedAt,
+		&i.DiskID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -48,11 +49,11 @@ const insertSandbox = `-- name: InsertSandbox :exec
 INSERT INTO sandbox.sandbox (
     id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
     control_key, state, status, idle, reason, version, reported_at, instance_id,
-    instance_started_at, created_at, updated_at
+    instance_started_at, disk_id, created_at, updated_at
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7,
     $8, $9, $10, $11, $12, $13, $14, $15,
-    $16, $17, $18
+    $16, $17, $18, $19
 )
 `
 
@@ -73,6 +74,7 @@ type InsertSandboxParams struct {
 	ReportedAt        *time.Time
 	InstanceID        string
 	InstanceStartedAt *time.Time
+	DiskID            string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 }
@@ -95,6 +97,7 @@ func (q *Queries) InsertSandbox(ctx context.Context, arg InsertSandboxParams) er
 		arg.ReportedAt,
 		arg.InstanceID,
 		arg.InstanceStartedAt,
+		arg.DiskID,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -104,7 +107,7 @@ func (q *Queries) InsertSandbox(ctx context.Context, arg InsertSandboxParams) er
 const listSandboxesByUser = `-- name: ListSandboxesByUser :many
 SELECT id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
        control_key, state, status, idle, reason, version, reported_at, instance_id,
-       instance_started_at, created_at, updated_at
+       instance_started_at, disk_id, created_at, updated_at
 FROM sandbox.sandbox
 WHERE user_id = $1
 ORDER BY created_at DESC
@@ -136,6 +139,7 @@ func (q *Queries) ListSandboxesByUser(ctx context.Context, userID string) ([]San
 			&i.ReportedAt,
 			&i.InstanceID,
 			&i.InstanceStartedAt,
+			&i.DiskID,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -152,7 +156,7 @@ func (q *Queries) ListSandboxesByUser(ctx context.Context, userID string) ([]San
 const listSandboxesByWorkspace = `-- name: ListSandboxesByWorkspace :many
 SELECT id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
        control_key, state, status, idle, reason, version, reported_at, instance_id,
-       instance_started_at, created_at, updated_at
+       instance_started_at, disk_id, created_at, updated_at
 FROM sandbox.sandbox
 WHERE workspace_id = $1
 ORDER BY created_at DESC
@@ -184,6 +188,7 @@ func (q *Queries) ListSandboxesByWorkspace(ctx context.Context, workspaceID stri
 			&i.ReportedAt,
 			&i.InstanceID,
 			&i.InstanceStartedAt,
+			&i.DiskID,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -197,10 +202,21 @@ func (q *Queries) ListSandboxesByWorkspace(ctx context.Context, workspaceID stri
 	return items, nil
 }
 
+const lockSandboxDisk = `-- name: LockSandboxDisk :one
+SELECT disk_id FROM sandbox.sandbox WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) LockSandboxDisk(ctx context.Context, id string) (string, error) {
+	row := q.db.QueryRow(ctx, lockSandboxDisk, id)
+	var disk_id string
+	err := row.Scan(&disk_id)
+	return disk_id, err
+}
+
 const replaceSandboxVendorInstance = `-- name: ReplaceSandboxVendorInstance :exec
 UPDATE sandbox.sandbox
 SET vendor_instance_id = $2, endpoint_url = $3, control_key = $4, state = $5,
-    instance_id = '', instance_started_at = NULL, updated_at = $6
+    instance_id = '', instance_started_at = NULL, disk_id = '', updated_at = $6
 WHERE id = $1
 `
 
@@ -256,7 +272,7 @@ WHERE id = $1
   AND (instance_started_at IS NULL OR instance_started_at < $3)
 RETURNING id, workspace_id, user_id, kind, vendor, vendor_instance_id, endpoint_url,
           control_key, state, status, idle, reason, version, reported_at, instance_id,
-          instance_started_at, created_at, updated_at
+          instance_started_at, disk_id, created_at, updated_at
 `
 
 type UpdateSandboxInstanceIfNewerParams struct {
@@ -291,6 +307,7 @@ func (q *Queries) UpdateSandboxInstanceIfNewer(ctx context.Context, arg UpdateSa
 		&i.ReportedAt,
 		&i.InstanceID,
 		&i.InstanceStartedAt,
+		&i.DiskID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -299,7 +316,7 @@ func (q *Queries) UpdateSandboxInstanceIfNewer(ctx context.Context, arg UpdateSa
 
 const updateSandboxRegistration = `-- name: UpdateSandboxRegistration :exec
 UPDATE sandbox.sandbox
-SET version = $2, state = $3, reported_at = $4, updated_at = $4
+SET version = $2, state = $3, disk_id = $4, reported_at = $5, updated_at = $5
 WHERE id = $1
 `
 
@@ -307,6 +324,7 @@ type UpdateSandboxRegistrationParams struct {
 	ID         string
 	Version    string
 	State      string
+	DiskID     string
 	ReportedAt *time.Time
 }
 
@@ -315,6 +333,7 @@ func (q *Queries) UpdateSandboxRegistration(ctx context.Context, arg UpdateSandb
 		arg.ID,
 		arg.Version,
 		arg.State,
+		arg.DiskID,
 		arg.ReportedAt,
 	)
 	return err

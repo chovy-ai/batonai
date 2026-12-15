@@ -177,7 +177,7 @@ func newOptionalDomains(ctx context.Context, cfg *config, logger *slog.Logger) (
 	var bgWG sync.WaitGroup
 	return &domainBundle{
 		resource:     resHandler,
-		sandbox:      sandboxhandler.New(sbSvc),
+		sandbox:      sandboxhandler.New(sbSvc, flows),
 		conversation: convhandler.New(convSvc, flows),
 		startBG: func(bgCtx context.Context) {
 			bgWG.Add(2)

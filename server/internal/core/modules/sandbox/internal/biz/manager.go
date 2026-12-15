@@ -20,6 +20,9 @@ var ErrRecordNotFound = errors.New("sandbox record not found")
 type Record struct {
 	Sandbox    contract.Sandbox
 	ControlKey string
+	// DiskID is the persistent disk the sandbox last registered with; empty until the first Register
+	// and after the vendor instance is replaced (C27).
+	DiskID string
 }
 
 // Store is the single-module PostgreSQL repository interface for sandbox.
@@ -28,7 +31,9 @@ type Store interface {
 	Get(ctx context.Context, id string) (Record, error)
 	ListByWorkspace(ctx context.Context, workspaceID string) ([]Record, error)
 	ListByUser(ctx context.Context, userID string) ([]Record, error)
-	UpdateRegistration(ctx context.Context, id, version, state string, reportedAt time.Time) error
+	// UpdateRegistration records the announced version and disk. A disk_id different from a recorded
+	// non-empty one returns diskReplaced and writes OutboxTopicDiskLost in the same transaction (C27).
+	UpdateRegistration(ctx context.Context, id, version, diskID, state string, reportedAt time.Time) (diskReplaced bool, err error)
 	UpdateStatus(ctx context.Context, id, status string, idle bool, reason string, reportedAt time.Time) error
 	UpdateEndpointAndState(ctx context.Context, id, endpointURL, state string, updatedAt time.Time) error
 	UpdateState(ctx context.Context, id, state string, updatedAt time.Time) error
@@ -265,23 +270,29 @@ func (m *Manager) DeliverCommands(ctx context.Context, sandboxID string, cmds []
 
 // Register records a sandbox's startup announcement. A sandbox that registers is up, so the
 // server moves it to running unless it was deleted.
-func (m *Manager) Register(ctx context.Context, in *contract.RegisterInput) (string, error) {
+func (m *Manager) Register(ctx context.Context, in *contract.RegisterInput) (contract.RegisterResult, error) {
 	if in == nil || in.SandboxID == "" {
-		return "", fmt.Errorf("register sandbox: %w", contract.ErrInvalidArgument.With("field", "sandbox_id"))
+		return contract.RegisterResult{}, fmt.Errorf("register sandbox: %w", contract.ErrInvalidArgument.With("field", "sandbox_id"))
 	}
 	if in.Kind != contract.KindAgent {
-		return "", fmt.Errorf("register sandbox: %w", contract.ErrUnsupportedKind.With("kind", in.Kind))
+		return contract.RegisterResult{}, fmt.Errorf("register sandbox: %w", contract.ErrUnsupportedKind.With("kind", in.Kind))
 	}
 	if in.Protocol != contract.ProtocolVersion {
-		return "", fmt.Errorf("register sandbox: %w", contract.ErrUnsupportedProtocol.With("protocol", in.Protocol))
+		return contract.RegisterResult{}, fmt.Errorf("register sandbox: %w", contract.ErrUnsupportedProtocol.With("protocol", in.Protocol))
 	}
 	if _, err := m.loadByID(ctx, in.SandboxID); err != nil {
-		return "", err
+		return contract.RegisterResult{}, err
 	}
-	if err := m.store.UpdateRegistration(ctx, in.SandboxID, in.Version, contract.StateRunning, m.clock.Now().UTC()); err != nil {
-		return "", fmt.Errorf("update sandbox registration: %w", err)
+	now := m.clock.Now().UTC()
+	replaced, err := m.store.UpdateRegistration(ctx, in.SandboxID, in.Version, in.DiskID, contract.StateRunning, now)
+	if err != nil {
+		return contract.RegisterResult{}, fmt.Errorf("update sandbox registration: %w", err)
 	}
-	return in.SandboxID, nil
+	out := contract.RegisterResult{SandboxID: in.SandboxID}
+	if replaced {
+		out.DiskReplacedAt = &now
+	}
+	return out, nil
 }
 
 // RecordStatus overwrites the reported status snapshot; status, idle and reason are written together.

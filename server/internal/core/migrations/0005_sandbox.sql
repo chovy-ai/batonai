@@ -20,6 +20,7 @@ CREATE TABLE sandbox.sandbox (
     reported_at TIMESTAMPTZ,
     instance_id TEXT NOT NULL,
     instance_started_at TIMESTAMPTZ,
+    disk_id TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL,
     UNIQUE (vendor, vendor_instance_id)

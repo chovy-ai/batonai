@@ -26,10 +26,12 @@ const (
 	StatusRunning  = "running"
 	StatusFailed   = "failed"
 
-	// OutboxTopicDiskLost is written when the sandbox's persistent disk is gone: its vendor
-	// instance was replaced, or the sandbox was deleted (C27). Payload: DiskLostEvent.
+	// OutboxTopicDiskLost is written when the sandbox's persistent disk is gone: Register reported a
+	// different disk_id, the vendor instance was replaced, or the sandbox was deleted (C27).
+	// Payload: DiskLostEvent.
 	OutboxTopicDiskLost = "sandbox.disk_lost"
 
+	DiskLostReasonDiskReplaced     = "disk_replaced"
 	DiskLostReasonInstanceReplaced = "instance_replaced"
 	DiskLostReasonDeleted          = "deleted"
 )
@@ -90,6 +92,15 @@ type RegisterInput struct {
 	Kind      string
 	Version   string
 	Protocol  uint32
+	// DiskID identifies the persistent disk; the sandbox writes it once on first start (C27).
+	DiskID string
+}
+
+// RegisterResult is the outcome of Register. DiskReplacedAt is set when the reported disk_id differs
+// from the recorded one: conversations created before it ran on the lost disk.
+type RegisterResult struct {
+	SandboxID      string
+	DiskReplacedAt *time.Time
 }
 
 // RecordStatusInput updates lifecycle and idle state reported by a sandbox.
@@ -166,7 +177,9 @@ type Service interface {
 	EnsureAwake(ctx context.Context, sandboxID string) (Sandbox, error)
 	// DeliverCommands pushes commands to the sandbox and returns the IDs it stored (best effort, C22).
 	DeliverCommands(ctx context.Context, sandboxID string, cmds []Command) ([]string, error)
-	Register(ctx context.Context, in *RegisterInput) (string, error)
+	// Register records a sandbox process start. A changed disk_id writes OutboxTopicDiskLost in the
+	// same transaction and is returned in DiskReplacedAt (C27).
+	Register(ctx context.Context, in *RegisterInput) (RegisterResult, error)
 	RecordStatus(ctx context.Context, in *RecordStatusInput) error
 	RecordInstance(ctx context.Context, sandboxID string, inst ExecutorInstance) (RecordInstanceResult, error)
 	Drain(ctx context.Context, workspaceID, sandboxID string) error

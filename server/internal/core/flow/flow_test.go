@@ -19,6 +19,12 @@ type stubConversations struct {
 	recoveredInst string
 	appliedTitle  string
 	cursors       []convcontract.SessionCursor
+	closedBefore  []time.Time
+}
+
+func (s *stubConversations) CloseSandboxConversations(_ context.Context, _ string, before time.Time, _ string) (int, error) {
+	s.closedBefore = append(s.closedBefore, before)
+	return 1, nil
 }
 
 func (s *stubConversations) CreateTurnCommand(context.Context, string, string) (string, error) {
@@ -59,6 +65,11 @@ type stubSandboxes struct {
 	stored   []string
 	advanced bool
 	genTitle string
+	register sbcontract.RegisterResult
+}
+
+func (s *stubSandboxes) Register(context.Context, *sbcontract.RegisterInput) (sbcontract.RegisterResult, error) {
+	return s.register, nil
 }
 
 func (s *stubSandboxes) EnsureAwake(context.Context, string) (sbcontract.Sandbox, error) {
@@ -153,5 +164,23 @@ func TestHandleTurnEndedGeneratesTitle(t *testing.T) {
 	}
 	if conv.appliedTitle != "Fix Login Flow" {
 		t.Fatalf("appliedTitle = %q, want Fix Login Flow", conv.appliedTitle)
+	}
+}
+
+func TestRegisterSandboxClosesConversationsOnReplacedDisk(t *testing.T) {
+	t.Parallel()
+	at := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
+	conv := &stubConversations{}
+	sb := &stubSandboxes{register: sbcontract.RegisterResult{SandboxID: "sb-1"}}
+	f := flow.New(conv, sb)
+	if id, err := f.RegisterSandbox(t.Context(), &sbcontract.RegisterInput{SandboxID: "sb-1"}); err != nil || id != "sb-1" || len(conv.closedBefore) != 0 {
+		t.Fatalf("same disk: id=%q err=%v closed=%v", id, err, conv.closedBefore)
+	}
+	sb.register.DiskReplacedAt = &at
+	if _, err := f.RegisterSandbox(t.Context(), &sbcontract.RegisterInput{SandboxID: "sb-1"}); err != nil {
+		t.Fatalf("RegisterSandbox: %v", err)
+	}
+	if len(conv.closedBefore) != 1 || !conv.closedBefore[0].Equal(at) {
+		t.Fatalf("closed before = %v, want [%v]", conv.closedBefore, at)
 	}
 }

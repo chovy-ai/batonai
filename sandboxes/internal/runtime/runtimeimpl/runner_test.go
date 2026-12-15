@@ -28,7 +28,7 @@ func newFakeRegistry() *fakeRegistry {
 	return &fakeRegistry{statusCh: make(chan runtime.Status, 16)}
 }
 
-func (f *fakeRegistry) Register(_ context.Context, _, _ string, _ uint32) (string, error) {
+func (f *fakeRegistry) Register(_ context.Context, _, _ string, _ uint32, _ string) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.attempts++

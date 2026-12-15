@@ -164,8 +164,19 @@ func assembleAgentSandbox(
 	serverFactory := func(controller httpserver.Controller, routes []runtime.Route) httpserver.Server {
 		return httpserverimpl.New(cfg.ListenAddr, cfg.ControlKey, controller, routes, logger)
 	}
+	diskID, err := runtimeimpl.EnsureDiskID(cfg.HomeDir)
+	if err != nil {
+		closeQueue()
+		return nil, nil, fmt.Errorf("load disk id: %w", err)
+	}
 	runner := runtimeimpl.New(kind, regClient, serverFactory, logger, runtimeimpl.Options{
 		Version: buildinfo.Version,
+		DiskID:  diskID,
+		OnRegistered: func(string) {
+			if queue != nil {
+				queue.MarkRegistered()
+			}
+		},
 	})
 	refs.set(kind, runner)
 	kind.SetStatusNotifier(runner.NotifyStatusChange)

@@ -463,10 +463,12 @@ func (x *ListSandboxesResponse) GetSandboxes() []*Sandbox {
 }
 
 type RegisterSandboxRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Version       string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
-	Protocol      uint32                 `protobuf:"varint,3,opt,name=protocol,proto3" json:"protocol,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Kind     string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Version  string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	Protocol uint32                 `protobuf:"varint,3,opt,name=protocol,proto3" json:"protocol,omitempty"`
+	// Identity of the sandbox's persistent disk, written once on first start (C27).
+	DiskId        string `protobuf:"bytes,4,opt,name=disk_id,json=diskId,proto3" json:"disk_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -520,6 +522,13 @@ func (x *RegisterSandboxRequest) GetProtocol() uint32 {
 		return x.Protocol
 	}
 	return 0
+}
+
+func (x *RegisterSandboxRequest) GetDiskId() string {
+	if x != nil {
+		return x.DiskId
+	}
+	return ""
 }
 
 type RegisterSandboxResponse struct {
@@ -1822,11 +1831,12 @@ const file_batonai_cloudsandbox_v1_cloudsandbox_service_proto_rawDesc = "" +
 	"\asandbox\x18\x01 \x01(\v2 .batonai.cloudsandbox.v1.SandboxR\asandbox\"\x16\n" +
 	"\x14ListSandboxesRequest\"W\n" +
 	"\x15ListSandboxesResponse\x12>\n" +
-	"\tsandboxes\x18\x01 \x03(\v2 .batonai.cloudsandbox.v1.SandboxR\tsandboxes\"b\n" +
+	"\tsandboxes\x18\x01 \x03(\v2 .batonai.cloudsandbox.v1.SandboxR\tsandboxes\"{\n" +
 	"\x16RegisterSandboxRequest\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x1a\n" +
-	"\bprotocol\x18\x03 \x01(\rR\bprotocol\"8\n" +
+	"\bprotocol\x18\x03 \x01(\rR\bprotocol\x12\x17\n" +
+	"\adisk_id\x18\x04 \x01(\tR\x06diskId\"8\n" +
 	"\x17RegisterSandboxResponse\x12\x1d\n" +
 	"\n" +
 	"sandbox_id\x18\x01 \x01(\tR\tsandboxId\"\x7f\n" +

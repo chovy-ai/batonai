@@ -49,6 +49,7 @@ func (r *Repository) Insert(ctx context.Context, rec *biz.Record) error {
 		ReportedAt:        sb.ReportedAt,
 		InstanceID:        sb.InstanceID,
 		InstanceStartedAt: sb.InstanceStartedAt,
+		DiskID:            rec.DiskID,
 		CreatedAt:         sb.CreatedAt,
 		UpdatedAt:         sb.UpdatedAt,
 	})
@@ -88,18 +89,39 @@ func (r *Repository) ListByUser(ctx context.Context, userID string) ([]biz.Recor
 	return fromRows(rows), nil
 }
 
-// UpdateRegistration records the version a sandbox announced and the server-decided state.
-func (r *Repository) UpdateRegistration(ctx context.Context, id, version, state string, reportedAt time.Time) error {
-	ts := reportedAt
-	if err := r.q.UpdateSandboxRegistration(ctx, UpdateSandboxRegistrationParams{
-		ID:         id,
-		Version:    version,
-		State:      state,
-		ReportedAt: &ts,
-	}); err != nil {
-		return fmt.Errorf("update sandbox registration: %w", err)
+// UpdateRegistration records the version and disk a sandbox announced and the server-decided state.
+// A disk_id different from a recorded non-empty one also writes OutboxTopicDiskLost (C27).
+func (r *Repository) UpdateRegistration(ctx context.Context, id, version, diskID, state string, reportedAt time.Time) (bool, error) {
+	replaced := false
+	err := r.store.InTx(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		q := r.q.WithTx(tx)
+		recorded, err := q.LockSandboxDisk(ctx, id)
+		if err != nil {
+			return fmt.Errorf("lock sandbox disk: %w", err)
+		}
+		if diskID == "" {
+			diskID = recorded
+		}
+		replaced = recorded != "" && diskID != recorded
+		ts := reportedAt
+		if err := q.UpdateSandboxRegistration(ctx, UpdateSandboxRegistrationParams{
+			ID:         id,
+			Version:    version,
+			State:      state,
+			DiskID:     diskID,
+			ReportedAt: &ts,
+		}); err != nil {
+			return fmt.Errorf("update registration: %w", err)
+		}
+		if !replaced {
+			return nil
+		}
+		return r.enqueueDiskLostTx(ctx, tx, id, contract.DiskLostReasonDiskReplaced, reportedAt)
+	})
+	if err != nil {
+		return false, fmt.Errorf("update sandbox registration: %w", err)
 	}
-	return nil
+	return replaced, nil
 }
 
 // UpdateStatus overwrites the reported status snapshot (status, idle, reason) as one unit.
@@ -234,5 +256,6 @@ func fromRow(row *SandboxSandbox) biz.Record {
 			UpdatedAt:         row.UpdatedAt,
 		},
 		ControlKey: row.ControlKey,
+		DiskID:     row.DiskID,
 	}
 }

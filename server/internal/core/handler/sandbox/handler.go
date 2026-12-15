@@ -8,20 +8,22 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	cloudsandboxv1 "github.com/chovy-ai/batonai/server/gen/kitex_gen/batonai/cloudsandbox/v1"
+	"github.com/chovy-ai/batonai/server/internal/core/flow"
 	"github.com/chovy-ai/batonai/server/internal/core/modules/sandbox/contract"
 	"github.com/chovy-ai/batonai/server/internal/framework/principal"
 )
 
 // Handler translates Kitex CloudSandboxService RPCs onto sandbox/contract.Service.
 type Handler struct {
-	svc contract.Service
+	svc   contract.Service
+	flows *flow.Flows
 }
 
 var _ cloudsandboxv1.CloudSandboxService = (*Handler)(nil)
 
 // New constructs a CloudSandboxService Kitex handler.
-func New(svc contract.Service) *Handler {
-	return &Handler{svc: svc}
+func New(svc contract.Service, flows *flow.Flows) *Handler {
+	return &Handler{svc: svc, flows: flows}
 }
 
 // CreateSandbox provisions a new sandbox in the caller's workspace.
@@ -79,11 +81,12 @@ func (h *Handler) RegisterSandbox(ctx context.Context, req *cloudsandboxv1.Regis
 	if err != nil {
 		return nil, err
 	}
-	id, err := h.svc.Register(ctx, &contract.RegisterInput{
+	id, err := h.flows.RegisterSandbox(ctx, &contract.RegisterInput{
 		SandboxID: sandboxID,
 		Kind:      req.GetKind(),
 		Version:   req.GetVersion(),
 		Protocol:  req.GetProtocol(),
+		DiskID:    req.GetDiskId(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("register sandbox: %w", err)

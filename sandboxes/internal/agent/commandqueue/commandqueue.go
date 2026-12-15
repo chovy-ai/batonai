@@ -82,7 +82,11 @@ type Queue interface {
 	Route() runtime.Route
 	// Store saves commands (deduplicated by id) and returns the ids now stored.
 	Store(ctx context.Context, cmds []Command) ([]string, error)
+	// Start begins the pull and work loops; they wait for MarkRegistered before the first pull.
 	Start(ctx context.Context)
+	// MarkRegistered lets the loops run once Register succeeded, so the server has compared the
+	// disk and closed conversations from a lost one before any of their commands is pulled (C27).
+	MarkRegistered()
 	// NotifyExecutorReady pulls and resumes work after the executor (re)starts.
 	NotifyExecutorReady()
 	// SetDraining stops claiming new turns; control commands still run (§9.11.5).

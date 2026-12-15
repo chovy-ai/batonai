@@ -44,10 +44,21 @@ func (s *memStore) ListByUser(_ context.Context, userID string) ([]Record, error
 	return s.list(func(r *Record) bool { return r.Sandbox.UserID == userID }), nil
 }
 
-func (s *memStore) UpdateRegistration(_ context.Context, id, version, state string, at time.Time) error {
-	return s.update(id, func(r *Record) {
-		r.Sandbox.Version, r.Sandbox.State, r.Sandbox.ReportedAt = version, state, &at
-	})
+func (s *memStore) UpdateRegistration(_ context.Context, id, version, diskID, state string, at time.Time) (bool, error) {
+	replaced := false
+	if err := s.update(id, func(r *Record) {
+		if diskID == "" {
+			diskID = r.DiskID
+		}
+		replaced = r.DiskID != "" && diskID != r.DiskID
+		r.Sandbox.Version, r.Sandbox.State, r.Sandbox.ReportedAt, r.DiskID = version, state, &at, diskID
+	}); err != nil {
+		return false, err
+	}
+	if replaced {
+		s.recordDiskLost(id, contract.DiskLostReasonDiskReplaced, at)
+	}
+	return replaced, nil
 }
 
 func (s *memStore) UpdateStatus(_ context.Context, id, status string, idle bool, reason string, at time.Time) error {
@@ -67,7 +78,7 @@ func (s *memStore) UpdateState(_ context.Context, id, state string, _ time.Time)
 func (s *memStore) ReplaceVendorInstance(_ context.Context, id string, inst VendorInstance, key, state string, at time.Time) error {
 	if err := s.update(id, func(r *Record) {
 		r.Sandbox.VendorInstanceID, r.Sandbox.EndpointURL, r.ControlKey, r.Sandbox.State = inst.VendorInstanceID, inst.EndpointURL, key, state
-		r.Sandbox.InstanceID, r.Sandbox.InstanceStartedAt = "", nil
+		r.Sandbox.InstanceID, r.Sandbox.InstanceStartedAt, r.DiskID = "", nil, ""
 	}); err != nil {
 		return err
 	}
@@ -306,5 +317,38 @@ func TestEnsureAwakeReplacesMissingVendorInstance(t *testing.T) {
 	}
 	if len(st.diskLost) != 1 || st.diskLost[0].Reason != contract.DiskLostReasonInstanceReplaced || !st.diskLost[0].At.Equal(now) {
 		t.Fatalf("disk lost events = %+v, want one instance_replaced at now", st.diskLost)
+	}
+}
+
+func TestRegisterDetectsReplacedDisk(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	mgr, st, _, now := newTestManager(t)
+	if _, err := mgr.Create(ctx, &contract.CreateInput{WorkspaceID: "ws-1", UserID: "u-1"}); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	reg := func(disk string) contract.RegisterResult {
+		t.Helper()
+		res, err := mgr.Register(ctx, &contract.RegisterInput{SandboxID: "sb-1", Kind: contract.KindAgent, Protocol: contract.ProtocolVersion, DiskID: disk})
+		if err != nil {
+			t.Fatalf("Register(%q): %v", disk, err)
+		}
+		return res
+	}
+	if res := reg("disk-a"); res.DiskReplacedAt != nil {
+		t.Fatalf("first disk reported as replaced: %+v", res)
+	}
+	if res := reg("disk-a"); res.DiskReplacedAt != nil {
+		t.Fatalf("same disk reported as replaced: %+v", res)
+	}
+	if res := reg(""); res.DiskReplacedAt != nil || st.rows["sb-1"].DiskID != "disk-a" {
+		t.Fatalf("empty disk_id must keep the recorded disk: %+v %q", res, st.rows["sb-1"].DiskID)
+	}
+	res := reg("disk-b")
+	if res.DiskReplacedAt == nil || !res.DiskReplacedAt.Equal(now) {
+		t.Fatalf("new disk not reported: %+v", res)
+	}
+	if len(st.diskLost) != 1 || st.diskLost[0].Reason != contract.DiskLostReasonDiskReplaced {
+		t.Fatalf("disk lost events = %+v, want one disk_replaced", st.diskLost)
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"connectrpc.com/connect"
@@ -29,11 +30,13 @@ type fakeServer struct {
 	failed  []string
 	pending []commandqueue.Command
 	acked   []string
+	pulls   int
 }
 
 func (s *fakeServer) Pull(context.Context, int) ([]commandqueue.Command, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.pulls++
 	out := s.pending
 	s.pending = nil
 	return out, nil
@@ -205,6 +208,25 @@ func TestPullStoresAndAcks(t *testing.T) {
 	if n, err := q.store.QueuedCount(t.Context()); err != nil || n != 1 {
 		t.Fatalf("queued = %d, %v", n, err)
 	}
+}
+
+func TestStartWaitsForRegistration(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		server := &fakeServer{pending: []commandqueue.Command{cmd("a1", "a", 1, commandqueue.KindTurn)}}
+		exec := &fakeExecutor{instance: "i1"}
+		q := newTestQueue(t, server, exec)
+		q.Start(t.Context())
+		synctest.Wait()
+		if server.pulls != 0 {
+			t.Fatalf("pulled %d times before MarkRegistered", server.pulls)
+		}
+		q.MarkRegistered()
+		synctest.Wait()
+		if !slices.Equal(exec.ran, []string{"a1"}) {
+			t.Fatalf("ran = %v after MarkRegistered, want [a1]", exec.ran)
+		}
+	})
 }
 
 func TestDeliverCommandsHandlerStoresAndReportsIDs(t *testing.T) {

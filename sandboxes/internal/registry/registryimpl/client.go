@@ -38,11 +38,12 @@ func New(httpClient connect.HTTPClient, serverURL, token string) *Client {
 }
 
 // Register announces this sandbox process to the server and returns its assigned sandbox_id.
-func (c *Client) Register(ctx context.Context, kind, version string, protocol uint32) (string, error) {
+func (c *Client) Register(ctx context.Context, kind, version string, protocol uint32, diskID string) (string, error) {
 	req := connect.NewRequest(&sandboxv1.RegisterRequest{
 		Kind:     kind,
 		Version:  version,
 		Protocol: protocol,
+		DiskId:   diskID,
 	})
 	req.Header().Set("Authorization", "Bearer "+c.token)
 	res, err := c.rpc.Register(ctx, req)

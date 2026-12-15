@@ -25,6 +25,7 @@ type SandboxSandbox struct {
 	ReportedAt        *time.Time
 	InstanceID        string
 	InstanceStartedAt *time.Time
+	DiskID            string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 }

@@ -150,6 +150,8 @@ message RegisterSandboxRequest {
   string kind = 1;
   string version = 2;
   uint32 protocol = 3;
+  // Identity of the sandbox's persistent disk, written once on first start (C27).
+  string disk_id = 4;
 }
 
 message RegisterSandboxResponse {

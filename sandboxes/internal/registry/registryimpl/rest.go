@@ -49,15 +49,17 @@ type restEnvelope[T any] struct {
 }
 
 // Register announces this sandbox process via POST /v1/sandboxes/register and stores sandbox_id.
-func (c *RESTClient) Register(ctx context.Context, kind, version string, protocol uint32) (string, error) {
+func (c *RESTClient) Register(ctx context.Context, kind, version string, protocol uint32, diskID string) (string, error) {
 	body := struct {
 		Kind     string `json:"kind"`
 		Version  string `json:"version"`
 		Protocol uint32 `json:"protocol"`
+		DiskID   string `json:"disk_id"`
 	}{
 		Kind:     kind,
 		Version:  version,
 		Protocol: protocol,
+		DiskID:   diskID,
 	}
 	var env restEnvelope[struct {
 		SandboxID string `json:"sandbox_id"`

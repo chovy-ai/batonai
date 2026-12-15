@@ -21,6 +21,8 @@ message RegisterRequest {
   string version = 2;
   // Version of the sandbox protocol the program speaks.
   uint32 protocol = 3;
+  // Identity of the sandbox's persistent disk, written once on first start and read-only after.
+  string disk_id = 4;
 }
 
 message RegisterResponse {
