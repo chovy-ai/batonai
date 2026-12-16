@@ -10,7 +10,7 @@ tags:
 agent37:
   template_name: batonai-agent
   default_port: 8080
-  instance_type: default
+  instance_type: vm
 build:
   dockerfile: Dockerfile
   local_tag: batonai-agent-sandbox:local

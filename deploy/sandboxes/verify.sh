@@ -128,6 +128,8 @@ import json, os
 body = {
     "template": os.environ["TEMPLATE_NAME"],
     "type": os.environ["INSTANCE_TYPE"],
+    # The image runs as root; without this Agent37 mounts the persistent disk at /root.
+    "mount_path": "/home/node",
     "auto_sleep": os.environ["AUTO_SLEEP"].lower() == "true",
     "env": {
         "BATONAI_SERVER_URL": os.environ["BATONAI_SERVER_URL"],

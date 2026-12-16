@@ -6888,15 +6888,15 @@ $BATONAI_SANDBOX_HOME/
 
 2026-12-15：假 server 随 daemon 模式删除。本机只做镜像冒烟（用 `sandboxserver status` 调 `SandboxService`），端到端联调连真实的 server（[镜像 README](../deploy/sandboxes/agent/README.md)）。下表是当时的分期，保留作记录。
 
-| 阶段 | 内容                                                                                                                                      | 完成的标准                                                                           |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| 1    | `sandboxes/` 模块骨架：`runtime`、`httpserver`、`registry`，`SandboxService` 三个接口；proto 草案移到 `proto/batonai/sandbox/` 并生成代码 | 假 server 能看到注册和状态上报，`Drain`、`Shutdown` 生效                             |
-| 2    | agent kind：`daemonprocess`                                                                                                               | daemon 被拉起、意外退出能被发现并重启，`GetStatus` 反映出来                          |
-| 3    | agent kind：`daemonproxy` 的 Connect 和业务 `/stream`                                                                                     | 假 server 经代理完成一次对话（创建、提交、收到逐字推送、断线后续传）                 |
-| 4    | 空闲判断、原生能力转交                                                                                                                    | 一轮结束 30 秒后上报 `idle`；任务完成的通知到达假 server                             |
-| 4.5  | daemon 的 provider 登录（先在本机桌面端可用）                                                                                             | Codex 设备码、Claude Code 授权码都能走通，凭据落在 `HOME` 下；经沙箱代理同样可用     |
-| 5    | `deploy/sandboxes/agent/` 镜像，先上 E2B                                                                                                  | 在 E2B 里跑通阶段 3 的流程，暂停、恢复后能继续                                       |
-| 6    | 上 Agent37                                                                                                                                | 在 Agent37 标准档（gVisor）里跑通，确认 daemon、git、两个 CLI 都能用；不行就换 VM 档 |
+| 阶段 | 内容                                                                                                                                      | 完成的标准                                                                                            |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1    | `sandboxes/` 模块骨架：`runtime`、`httpserver`、`registry`，`SandboxService` 三个接口；proto 草案移到 `proto/batonai/sandbox/` 并生成代码 | 假 server 能看到注册和状态上报，`Drain`、`Shutdown` 生效                                              |
+| 2    | agent kind：`daemonprocess`                                                                                                               | daemon 被拉起、意外退出能被发现并重启，`GetStatus` 反映出来                                           |
+| 3    | agent kind：`daemonproxy` 的 Connect 和业务 `/stream`                                                                                     | 假 server 经代理完成一次对话（创建、提交、收到逐字推送、断线后续传）                                  |
+| 4    | 空闲判断、原生能力转交                                                                                                                    | 一轮结束 30 秒后上报 `idle`；任务完成的通知到达假 server                                              |
+| 4.5  | daemon 的 provider 登录（先在本机桌面端可用）                                                                                             | Codex 设备码、Claude Code 授权码都能走通，凭据落在 `HOME` 下；经沙箱代理同样可用                      |
+| 5    | `deploy/sandboxes/agent/` 镜像，先上 E2B                                                                                                  | 在 E2B 里跑通阶段 3 的流程，暂停、恢复后能继续                                                        |
+| 6    | 上 Agent37                                                                                                                                | 在 Agent37 的 VM 档里跑通，确认 daemon、git、两个 CLI 都能用（2026-12-16 改为默认 VM 档，见 9.11.15） |
 
 #### 9.11.13 对 server 的期望（待和 server 方案对齐）
 
@@ -6918,14 +6918,14 @@ $BATONAI_SANDBOX_HOME/
 
 #### 9.11.15 待定事项
 
-| 事项                                                       | 现状                                                                                                                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| daemon 的事件由 server 存一份，还是只实时转发              | 已定：server 存一份（9.11.13，[cloud-agent-design](domains/cloud-agent-design.md)）                                                                                                  |
-| 委派的子任务、定时维护能否从 daemon 现有接口看出来         | 已核对并在阶段 4 落地：委派由 `DelegationService.ListSummaries` 与 `delegation` 主题可见；定时维护由 `MemoryService.ListMemoryStores` 新增只读 `dreaming_running` 字段可见（9.11.8） |
-| daemon 意外退出后的重启策略                                | 和桌面端一起定（第 13 节）                                                                                                                                                           |
-| daemon 的 provider 登录接口细节                            | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施                                                                                                                |
-| Claude Code 在 Linux 上的凭据文件位置                      | 做法已定（照 Codex 软链接），阶段 4.5 实测文件位置（9.11.9）                                                                                                                         |
-| Agent37 标准档（gVisor）的兼容性、对健康检查端口有没有要求 | 阶段 6 实测                                                                                                                                                                          |
+| 事项                                               | 现状                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| daemon 的事件由 server 存一份，还是只实时转发      | 已定：server 存一份（9.11.13，[cloud-agent-design](domains/cloud-agent-design.md)）                                                                                                                                                                                                                                                                      |
+| 委派的子任务、定时维护能否从 daemon 现有接口看出来 | 已核对并在阶段 4 落地：委派由 `DelegationService.ListSummaries` 与 `delegation` 主题可见；定时维护由 `MemoryService.ListMemoryStores` 新增只读 `dreaming_running` 字段可见（9.11.8）                                                                                                                                                                     |
+| daemon 意外退出后的重启策略                        | 和桌面端一起定（第 13 节）                                                                                                                                                                                                                                                                                                                               |
+| daemon 的 provider 登录接口细节                    | 9.11.9 只定了位置和方式，接口和推送在 daemon 的章节里单独设计后再实施                                                                                                                                                                                                                                                                                    |
+| Claude Code 在 Linux 上的凭据文件位置              | 做法已定（照 Codex 软链接），阶段 4.5 实测文件位置（9.11.9）                                                                                                                                                                                                                                                                                             |
+| Agent37 用哪一档                                   | 已定（2026-12-16）：默认 VM 档（`type: "vm"`）。标准档（gVisor）不能挂载文件系统，记忆的工作副本要用 FUSE（[cloud-agent-design](domains/cloud-agent-design.md)）。按 Agent37 文档，VM 档和标准档共用模板，镜像入口仍是 1 号进程；镜像以 root 运行，创建时显式传 `mount_path: /home/node`，否则持久盘会挂到 `/root`。FUSE 挂载、健康检查端口在阶段 6 实测 |
 
 ## 10. 搭建计划
 

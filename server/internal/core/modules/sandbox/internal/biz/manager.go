@@ -47,6 +47,9 @@ type Store interface {
 	UpdateInstanceIfNewer(ctx context.Context, id, instanceID string, startedAt, updatedAt time.Time) (Record, bool, error)
 }
 
+// sandboxMountPath is the persistent disk mount point every sandbox image expects (deploy/sandboxes).
+const sandboxMountPath = "/home/node"
+
 // ErrVendorInstanceNotFound is returned by Vendor when the instance no longer exists at the vendor.
 var ErrVendorInstanceNotFound = errors.New("vendor instance not found")
 
@@ -55,7 +58,9 @@ type VendorCreateRequest struct {
 	Name         string
 	Template     string
 	InstanceType string
-	Env          map[string]string
+	// MountPath is where the vendor mounts the instance's persistent disk; empty keeps the vendor default.
+	MountPath string
+	Env       map[string]string
 }
 
 // VendorInstance describes a vendor-provisioned sandbox instance.
@@ -585,11 +590,13 @@ func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID string, 
 		Name:         "batonai-" + sandboxID,
 		Template:     tpl.VendorTemplateName,
 		InstanceType: tpl.InstanceType,
+		// The image runs as root, so Agent37 would otherwise mount the disk at /root.
+		MountPath: sandboxMountPath,
 		Env: map[string]string{
 			"BATONAI_SERVER_URL":          m.cfg.ServerPublicURL,
 			"BATONAI_SANDBOX_TOKEN":       sbToken,
 			"BATONAI_SANDBOX_CONTROL_KEY": controlKey,
-			"BATONAI_SANDBOX_HOME":        "/home/node/batonai",
+			"BATONAI_SANDBOX_HOME":        sandboxMountPath + "/batonai",
 		},
 	})
 	if err != nil {
@@ -690,7 +697,7 @@ func normalizeCatalog(in []contract.Template, defaultVendorTemplate string) []co
 				Vendor:             contract.VendorAgent37,
 				VendorTemplateName: vendorName,
 				DefaultPort:        8080,
-				InstanceType:       "default",
+				InstanceType:       "vm",
 				IsDefault:          true,
 			},
 		}
