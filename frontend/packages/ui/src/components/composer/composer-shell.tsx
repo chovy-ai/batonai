@@ -48,24 +48,8 @@ function hasFilePayload(event: DragEvent<HTMLElement>): boolean {
   return Boolean(types && Array.from(types).includes('Files'));
 }
 
-export const ComposerShell = memo(function ComposerShell({
-  banner,
-  dockedInteraction,
-  attachedDrawers,
-  quoteBanner,
-  editBanner,
-  triggerMenu,
-  attachments,
-  editor,
-  leadingActions,
-  trailingActions,
-  primaryActions,
-  contextStrip,
-  cwd,
-  dragActive = false,
-  onDropFiles,
-  className,
-}: ComposerShellProps) {
+export const ComposerShell = memo(function ComposerShell(props: ComposerShellProps) {
+  const { onDropFiles, dragActive = false, className } = props;
   const [draggingOver, setDraggingOver] = useState(false);
   const dragDepthRef = useRef(0);
 
@@ -108,7 +92,7 @@ export const ComposerShell = memo(function ComposerShell({
   });
 
   const isDragHighlighted = dragActive || draggingOver;
-  const hasContextRow = Boolean(contextStrip || cwd);
+  const hasContextRow = Boolean(props.contextStrip || props.cwd);
   const drawerClass = cn(
     '@container/composer-surface group/composer-surface relative isolate mx-auto w-full max-w-(--baton-chat-content-max-width)',
     className,
@@ -119,38 +103,38 @@ export const ComposerShell = memo(function ComposerShell({
       data-context-row={hasContextRow || undefined}
       className={drawerClass}
     >
-      {attachedDrawers}
-      {editBanner ? (
+      {props.attachedDrawers}
+      {props.editBanner ? (
         <ComposerBanner
           variant="info"
           icon={<Pencil className="size-3.5" aria-hidden />}
-          label={editBanner.label}
+          label={props.editBanner.label}
           actions={
-            <Button variant="ghost" size="xs" onClick={editBanner.onCancel}>
-              {editBanner.cancelLabel}
+            <Button variant="ghost" size="xs" onClick={props.editBanner.onCancel}>
+              {props.editBanner.cancelLabel}
             </Button>
           }
         />
       ) : null}
-      {quoteBanner ? (
+      {props.quoteBanner ? (
         <ComposerBanner
           variant="default"
           icon={<Reply className="size-3.5" aria-hidden />}
-          label={quoteBanner.text}
-          contentTooltip={quoteBanner.text}
-          dismissLabel={quoteBanner.clearLabel}
-          onDismiss={quoteBanner.onClear}
+          label={props.quoteBanner.text}
+          contentTooltip={props.quoteBanner.text}
+          dismissLabel={props.quoteBanner.clearLabel}
+          onDismiss={props.quoteBanner.onClear}
         />
       ) : null}
-      {banner ? <ComposerBanner variant="default">{banner}</ComposerBanner> : null}
-      {dockedInteraction ? (
+      {props.banner ? <ComposerBanner variant="default">{props.banner}</ComposerBanner> : null}
+      {props.dockedInteraction ? (
         <ComposerBannerAttachment>
           <ComposerBannerSurface className="min-w-0 after:block after:h-(--baton-composer-attachment-overlap)">
-            {dockedInteraction}
+            {props.dockedInteraction}
           </ComposerBannerSurface>
         </ComposerBannerAttachment>
       ) : null}
-      {triggerMenu}
+      {props.triggerMenu}
 
       <fieldset
         data-slot="composer-main-surface"
@@ -167,31 +151,40 @@ export const ComposerShell = memo(function ComposerShell({
           isDragHighlighted && 'bg-accent/45 ring-1 ring-inset ring-primary/70',
         )}
       >
-        {attachments}
-        {editor}
-        <div className="flex items-center justify-between gap-2 px-2 pt-0.5 pb-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-1">{leadingActions}</div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {trailingActions}
-            {primaryActions ? <ComposerPrimaryActions {...primaryActions} /> : null}
+        {props.attachments}
+        {props.editor}
+        <div
+          data-slot="composer-footer"
+          className="flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2"
+        >
+          {props.leadingActions ? (
+            <div className="me-2 flex shrink-0 items-center gap-1">{props.leadingActions}</div>
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2">
+            {props.trailingActions ? (
+              <div className="relative flex min-w-0 flex-1 items-center justify-end gap-0.5">
+                {props.trailingActions}
+              </div>
+            ) : null}
+            {props.primaryActions ? <ComposerPrimaryActions {...props.primaryActions} /> : null}
           </div>
         </div>
       </fieldset>
 
-      {contextStrip ? (
+      {props.contextStrip ? (
         <div
           data-slot="composer-context-strip"
-          className="group/composer-context surface-glass relative flex w-full items-center justify-between gap-2 overflow-x-clip px-2 pt-2 text-xs font-normal text-muted-foreground"
+          className="group/composer-context surface-glass relative flex w-full items-center gap-1 overflow-x-clip px-2 pt-2 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
         >
-          {contextStrip}
+          {props.contextStrip}
         </div>
-      ) : cwd ? (
+      ) : props.cwd ? (
         <div
           data-slot="composer-context-strip"
-          className="group/composer-context surface-glass relative flex w-full items-center gap-1.5 overflow-x-clip px-2 pt-2 text-xs font-normal text-muted-foreground"
+          className="group/composer-context surface-glass relative flex w-full items-center gap-1.5 overflow-x-clip px-2 pt-2 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
         >
-          <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
-          <span className="truncate font-mono">{cwd}</span>
+          <Folder className="size-3 shrink-0 opacity-75" aria-hidden />
+          <span className="truncate font-mono">{props.cwd}</span>
         </div>
       ) : null}
     </div>

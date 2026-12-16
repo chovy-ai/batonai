@@ -17,6 +17,7 @@ import { useConversationSidebarLabels } from './conversation-sidebar-labels';
 import { ConversationSidebarSections } from './conversation-sidebar-sections';
 
 export interface ConversationSidebarProps {
+  readonly environmentLabel?: string;
   readonly showJumpHints?: boolean;
   readonly confirmDelete?: boolean;
   readonly renameRequestId?: string;
@@ -26,15 +27,11 @@ export interface ConversationSidebarProps {
   readonly onActiveTargetRemoved?: () => void;
 }
 
-export const ConversationSidebar = observer(function ConversationSidebar({
-  showJumpHints = false,
-  confirmDelete = true,
-  renameRequestId,
-  onRenameRequestHandled,
-  onOpenConversation,
-  onOpenDraft,
-  onActiveTargetRemoved,
-}: ConversationSidebarProps) {
+export const ConversationSidebar = observer(function ConversationSidebar(
+  props: ConversationSidebarProps,
+) {
+  const showJumpHints = props.showJumpHints ?? false;
+  const confirmDelete = props.confirmDelete ?? true;
   const list = useService(IConversationService).list;
   const locale = useLocale();
   const { t, shellLabels, rowLabels } = useConversationSidebarLabels();
@@ -78,7 +75,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
   const handleSelectConversation = usePersistCallback((conversationId: string) => {
     list.setActiveSelection({ conversationId });
     void list.markCompletionRead(conversationId);
-    onOpenConversation(conversationId);
+    props.onOpenConversation(conversationId);
   });
   const handleSelectSearchResult = usePersistCallback((conversationId: string) => {
     setRecentSearchQueries((prev) => pushRecentSearchQuery(prev, model.searchQuery));
@@ -87,21 +84,23 @@ export const ConversationSidebar = observer(function ConversationSidebar({
   const handleClearSearchHistory = usePersistCallback(() => setRecentSearchQueries([]));
   const handleSelectDraft = usePersistCallback((draftId: string) => {
     list.setActiveSelection({ draftId });
-    onOpenDraft(draftId);
+    props.onOpenDraft(draftId);
   });
   const handleDiscardDraft = usePersistCallback((draftId: string) => {
     const wasActive = model.activeDraftId === draftId;
     list.removeDraft(draftId);
     if (wasActive) {
-      onActiveTargetRemoved?.();
+      props.onActiveTargetRemoved?.();
     }
   });
   const handleNewConversation = usePersistCallback(() =>
-    onOpenDraft(list.createDraft(model.selectedProjectIds[0]).draftId),
+    props.onOpenDraft(list.createDraft(model.selectedProjectIds[0]).draftId),
   );
   const handleNewInProject = usePersistCallback((sectionId: string) => {
     const projectId = sectionId.replace(/^project:/, '');
-    onOpenDraft(list.createDraft(projectId === '__unassigned__' ? undefined : projectId).draftId);
+    props.onOpenDraft(
+      list.createDraft(projectId === '__unassigned__' ? undefined : projectId).draftId,
+    );
   });
   const handleAddProject = usePersistCallback(() => void list.addProject());
   const handleSearchChange = usePersistCallback((query: string) => list.setSearchQuery(query));
@@ -126,7 +125,7 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     const wasActive = model.activeConversationId === id;
     void list.remove(id).then(() => {
       if (wasActive) {
-        onActiveTargetRemoved?.();
+        props.onActiveTargetRemoved?.();
       }
     });
   };
@@ -184,12 +183,13 @@ export const ConversationSidebar = observer(function ConversationSidebar({
     >
       <ConversationSidebarSections
         rowLabels={rowLabels}
+        environmentLabel={props.environmentLabel}
         minuteNow={minuteNow}
         secondNow={secondNow}
         jumpIndexById={jumpIndexById}
         showJumpHints={showJumpHints}
-        renameRequestId={renameRequestId}
-        onRenameRequestHandled={onRenameRequestHandled}
+        renameRequestId={props.renameRequestId}
+        onRenameRequestHandled={props.onRenameRequestHandled}
         onSelectConversation={handleSelectConversation}
         onNewInProject={handleNewInProject}
         onRequestDelete={handleRequestDelete}

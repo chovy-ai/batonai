@@ -64,7 +64,7 @@ export const ConversationDraftBlock = memo(function ConversationDraftBlock({
             className={cn(
               'group/draft relative overflow-hidden rounded-md transition-colors',
               draft.active
-                ? 'bg-sidebar-row-active text-sidebar-foreground forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2'
+                ? 'bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2'
                 : 'bg-warning/4 text-sidebar-foreground hover:bg-warning/8',
             )}
           >

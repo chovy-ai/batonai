@@ -5,6 +5,7 @@ export interface DaemonEndpoint {
   readonly baseUrl: string;
   readonly wsUrl: string;
   readonly token: string;
+  readonly hostname?: string;
 }
 
 /** Function-only API exposed from the isolated preload context. */

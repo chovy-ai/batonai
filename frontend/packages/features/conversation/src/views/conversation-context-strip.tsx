@@ -9,46 +9,26 @@ import {
   Popover,
   PopoverPopup,
   PopoverTrigger,
+  Separator,
   SharedTooltipTrigger,
 } from '@batonai/ui/components';
-import { Check, ChevronDown, Folder, FolderPlus, Gauge } from '@batonai/ui/icons';
+import { Check, Folder, FolderPlus, Gauge, HostMachineIcon } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type MouseEvent, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation';
 import { conversationMessages } from './conversation-i18n';
+import { formatContextUsage } from './conversation-sidebar-format';
 
 export interface ConversationContextStripProps {
+  readonly environmentLabel?: string;
   readonly projects?: readonly DraftHeroProjectOption[];
   readonly onAddProject?: () => void;
 }
 
 const EMPTY_PROJECTS: readonly DraftHeroProjectOption[] = [];
 
-function formatUsage(used?: number, limit?: number) {
-  if (!used || used <= 0) {
-    return null;
-  }
-  const fmt = (n: number) =>
-    n >= 1_000_000
-      ? `${(n / 1_000_000).toFixed(1)}M`
-      : n >= 1_000
-        ? `${Math.round(n / 1_000)}k`
-        : String(n);
-  const usedStr = fmt(used);
-  if (!limit || limit <= 0) {
-    return { compact: usedStr, detail: usedStr, toneClass: 'text-muted-foreground' };
-  }
-  const pct = Math.min(100, Math.round((used / limit) * 100));
-  const toneClass =
-    pct >= 90
-      ? 'text-error-foreground'
-      : pct >= 80
-        ? 'text-warning-foreground'
-        : 'text-muted-foreground';
-  return { compact: `${pct}%`, detail: `${usedStr} / ${fmt(limit)}`, toneClass };
-}
-
 export const ConversationContextStrip = observer(function ConversationContextStrip({
+  environmentLabel,
   projects = EMPTY_PROJECTS,
   onAddProject,
 }: ConversationContextStripProps) {
@@ -92,13 +72,29 @@ export const ConversationContextStrip = observer(function ConversationContextStr
     onAddProject?.();
   });
 
-  const usage = formatUsage(model.usage?.context?.usedTokens, model.usage?.context?.limitTokens);
+  const usage = formatContextUsage(
+    model.usage?.context?.usedTokens,
+    model.usage?.context?.limitTokens,
+  );
   const dirLabel = activeProject?.title ?? model.cwd;
   const dirClass = activeProject ? 'truncate text-xs' : 'truncate font-mono text-xs';
+  const showDirectory = projects.length > 0 || Boolean(onAddProject) || Boolean(model.cwd);
 
   return (
     <>
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 items-center gap-1">
+        {environmentLabel ? (
+          <>
+            <span
+              data-slot="context-environment-label"
+              className="inline-flex h-6 min-w-0 max-w-44 items-center gap-1 rounded-lg px-1.75 text-xs font-normal text-foreground/70 dark:text-muted-foreground"
+            >
+              <HostMachineIcon label={environmentLabel} className="size-3 shrink-0" />
+              <span className="truncate">{environmentLabel}</span>
+            </span>
+            {showDirectory ? <Separator orientation="vertical" className="mx-0.5 h-3.5!" /> : null}
+          </>
+        ) : null}
         {projects.length > 0 || onAddProject ? (
           <Popover open={dirOpen} onOpenChange={setDirOpen}>
             <SharedTooltipTrigger label={model.cwd || t('draftChooseProject')} side="top">
@@ -108,11 +104,10 @@ export const ConversationContextStrip = observer(function ConversationContextStr
                     variant="ghost"
                     size="xs"
                     data-slot="context-directory-trigger"
-                    className="h-6 max-w-64 gap-1.5 rounded-md px-1.5 font-normal text-foreground/70 hover:text-foreground dark:text-muted-foreground"
+                    className="h-6 max-w-64 gap-1 rounded-lg px-1.75 font-normal text-foreground/70 hover:text-foreground dark:text-muted-foreground [&_svg]:mx-0"
                   >
-                    <Folder className="size-3.5 shrink-0" aria-hidden />
+                    <Folder className="size-3 shrink-0" aria-hidden />
                     <span className={dirClass}>{dirLabel || t('draftChooseProject')}</span>
-                    <ChevronDown className="size-3 shrink-0" aria-hidden />
                   </Button>
                 }
               />
@@ -171,13 +166,13 @@ export const ConversationContextStrip = observer(function ConversationContextStr
             </PopoverPopup>
           </Popover>
         ) : model.cwd ? (
-          <div className="flex min-w-0 items-center gap-1.5 px-1">
-            <Folder className="size-3.5 shrink-0 opacity-75" aria-hidden />
+          <div className="flex min-w-0 items-center gap-1 px-1.75">
+            <Folder className="size-3 shrink-0 opacity-75" aria-hidden />
             <span className="truncate font-mono">{model.cwd}</span>
           </div>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="ms-auto flex shrink-0 items-center gap-1.5">
         {usage ? (
           <SharedTooltipTrigger label={`${t('usage')}: ${usage.detail}`} side="top">
             <span

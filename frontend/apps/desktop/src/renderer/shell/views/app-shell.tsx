@@ -89,6 +89,7 @@ const ShellContent = observer(function ShellContent() {
         </SidebarHeader>
         <SidebarContent>
           <ConversationSidebar
+            environmentLabel={state.hostLabel}
             showJumpHints={shell.model.jumpHintsVisible}
             confirmDelete={state.settings.model.preferences.confirmConversationDelete}
             renameRequestId={shell.model.renamingConversationId}
@@ -116,6 +117,7 @@ const ShellContent = observer(function ShellContent() {
                   conversationId={activeConversationId}
                   draftId={state.activeDraftId}
                   draftCwd={state.activeDraftCwd}
+                  environmentLabel={state.hostLabel}
                   activeSummary={state.activeSummary}
                   detailsOpen={shell.model.detailsPanelOpen}
                   rightPanelOpen={shell.model.rightPanelOpen}

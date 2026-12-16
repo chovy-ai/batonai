@@ -392,6 +392,7 @@ export {
   ConversationSidebarRow,
   type ConversationSidebarRowLabels,
   type ConversationSidebarRowProps,
+  type ConversationSidebarRowVariant,
 } from './components/conversation-sidebar/conversation-sidebar-row';
 export {
   ConversationSidebarShell,

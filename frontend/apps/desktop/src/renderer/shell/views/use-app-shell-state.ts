@@ -95,6 +95,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
   const historyRef = useRef({ index: 0, keys: [location.key] });
   const [historyNav, setHistoryNav] = useState({ canBack: false, canForward: false });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hostLabel, setHostLabel] = useState<string | undefined>(undefined);
   const [diffTargetPath, setDiffTargetPath] = useState<string | undefined>(undefined);
   const [resourceLightbox, setResourceLightbox] = useState<{ src: string; alt: string } | null>(
     null,
@@ -136,6 +137,23 @@ export function useAppShellState(untitledLabel = 'New conversation') {
       canForward: history.index < history.keys.length - 1,
     });
   }, [location.key, navigationType]);
+
+  useEffect(() => {
+    let active = true;
+    void desktopBridge.getDaemonEndpoint().then(
+      (endpoint) => {
+        if (active && endpoint.hostname) {
+          setHostLabel(endpoint.hostname);
+        }
+      },
+      () => {
+        // Hostname label is optional when running headless or before daemon attaches.
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [desktopBridge]);
 
   useEffect(() => {
     let active = true;
@@ -392,6 +410,7 @@ export function useAppShellState(untitledLabel = 'New conversation') {
     todos,
     historyNav,
     isFullscreen,
+    hostLabel,
     isCompact,
     isMac,
     detailsVisibleSections,

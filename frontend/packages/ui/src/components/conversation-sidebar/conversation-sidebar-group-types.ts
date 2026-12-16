@@ -8,7 +8,7 @@ export interface ConversationSidebarGroupProps {
   readonly label: string;
   readonly count?: number;
   readonly expanded: boolean;
-  readonly variant?: 'default' | 'shelf';
+  readonly variant?: 'default' | 'shelf' | 'plain';
   readonly shelfTone?: 'muted' | 'emphasized' | 'accent';
   readonly showFolderIcon?: boolean;
   readonly projectIconDataUrl?: string;

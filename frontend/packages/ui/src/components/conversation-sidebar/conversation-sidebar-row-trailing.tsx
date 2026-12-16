@@ -18,6 +18,7 @@ import {
   type ConversationRowStatus,
   type ConversationSidebarRowTrailingProps,
   JUMP_HINT_SLOT_CLASS_NAME,
+  resolveSidebarIdleMetaClass,
 } from './conversation-sidebar-row-types';
 
 export type { ConversationSidebarRowTrailingProps };
@@ -38,6 +39,7 @@ const STATUS_META: Partial<Record<ConversationRowStatus, StatusMeta>> = {
 
 function renderStatusBadge(
   status: ConversationRowStatus,
+  isCard: boolean,
   statusLabel?: string,
   runningDuration?: string,
 ) {
@@ -46,15 +48,15 @@ function renderStatusBadge(
     return null;
   }
   const Icon = meta.icon;
+  const iconSizeClass = isCard ? 'size-4' : 'size-3';
   return (
     <span className={cn('inline-flex items-center gap-1 text-xs font-medium', meta.toneClass)}>
-      <Icon className={cn('size-3 shrink-0', meta.spin && 'animate-spin')} aria-hidden />
+      <Icon className={cn(iconSizeClass, 'shrink-0', meta.spin && 'animate-spin')} aria-hidden />
+      {statusLabel ? <span>{statusLabel}</span> : null}
       {status === 'running' && runningDuration ? (
         <span data-slot="running-duration" className="tabular-nums">
           {runningDuration}
         </span>
-      ) : statusLabel ? (
-        <span>{statusLabel}</span>
       ) : null}
     </span>
   );
@@ -63,6 +65,7 @@ function renderStatusBadge(
 function renderQuickArchiveControl(
   archived: boolean,
   status: ConversationRowStatus,
+  isCard: boolean,
   menuOpen: boolean,
   label: string,
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void,
@@ -70,27 +73,41 @@ function renderQuickArchiveControl(
   if (!onClick) {
     return null;
   }
+  const wrapperClass = cn(
+    'pointer-events-none absolute inset-y-0 right-0 flex opacity-0 transition-opacity group-hover/sidebar-row:pointer-events-auto group-hover/sidebar-row:static group-hover/sidebar-row:opacity-100 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:static has-[:focus-visible]:opacity-100',
+    isCard ? 'items-stretch' : 'items-center',
+    menuOpen && 'pointer-events-auto static opacity-100',
+  );
+  const icon = archived ? (
+    <Undo2 className="size-3.5 shrink-0" aria-hidden />
+  ) : (
+    <Check className={cn(isCard ? 'size-3.5' : 'size-3', 'shrink-0')} aria-hidden />
+  );
   return (
-    <span
-      className={cn(
-        'pointer-events-none absolute inset-y-0 right-0 flex items-center opacity-0 transition-opacity group-hover/sidebar-row:pointer-events-auto group-hover/sidebar-row:static group-hover/sidebar-row:opacity-100 focus-within:pointer-events-auto focus-within:static focus-within:opacity-100',
-        menuOpen && 'pointer-events-auto static opacity-100',
-      )}
-    >
+    <span className={wrapperClass}>
       <SharedTooltipTrigger label={label} side="right">
-        <Button
-          variant="ghost-muted"
-          size="icon-xs"
-          aria-label={label}
-          disabled={!archived && status === 'running'}
-          onClick={onClick}
-        >
-          {archived ? (
-            <Undo2 className="size-3.5" aria-hidden />
-          ) : (
-            <Check className="size-3" aria-hidden />
-          )}
-        </Button>
+        {isCard ? (
+          <button
+            type="button"
+            aria-label={label}
+            disabled={!archived && status === 'running'}
+            onClick={onClick}
+            className="-mr-1 inline-flex cursor-pointer items-center gap-1 rounded-md bg-transparent px-1.5 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          >
+            {icon}
+            <span>{label}</span>
+          </button>
+        ) : (
+          <Button
+            variant="ghost-muted"
+            size="icon-xs"
+            aria-label={label}
+            disabled={!archived && status === 'running'}
+            onClick={onClick}
+          >
+            {icon}
+          </Button>
+        )}
       </SharedTooltipTrigger>
     </span>
   );
@@ -122,67 +139,55 @@ function renderPinButton(
   );
 }
 
-export const ConversationSidebarRowTrailing = memo(function ConversationSidebarRowTrailing({
-  status,
-  statusLabel,
-  pinned,
-  archived,
-  isDraft,
-  menuOpen,
-  timestamp,
-  runningDuration,
-  jumpIndex,
-  showJumpHints,
-  unpinLabel,
-  archiveLabel,
-  restoreLabel,
-  onQuickUnpin,
-  onQuickArchive,
-}: ConversationSidebarRowTrailingProps) {
-  const quickActionLabel = archived ? restoreLabel : archiveLabel;
-  const showQuickArchive = !isDraft && Boolean(onQuickArchive);
-  const showJump = Boolean(showJumpHints && jumpIndex && !menuOpen);
-  const statusBadge = renderStatusBadge(status, statusLabel, runningDuration);
-  const hasIdleMeta = Boolean(statusBadge || timestamp);
+export const ConversationSidebarRowTrailing = memo(function ConversationSidebarRowTrailing(
+  props: ConversationSidebarRowTrailingProps,
+) {
+  const isCard = (props.variant ?? 'slim') === 'card';
+  const quickActionLabel = props.archived ? props.restoreLabel : props.archiveLabel;
+  const showQuickArchive = !props.isDraft && Boolean(props.onQuickArchive);
+  const showJump = Boolean(props.showJumpHints && props.jumpIndex && !props.menuOpen);
+  const statusBadge = renderStatusBadge(
+    props.status,
+    isCard,
+    props.statusLabel,
+    props.runningDuration,
+  );
+  const hasIdleMeta = Boolean(statusBadge || props.timestamp);
+  const showSlot = hasIdleMeta || showQuickArchive || showJump;
 
   return (
     <>
-      {renderPinButton(pinned, unpinLabel, onQuickUnpin)}
-      {hasIdleMeta || showQuickArchive || showJump ? (
+      {isCard ? null : renderPinButton(props.pinned, props.unpinLabel, props.onQuickUnpin)}
+      {showSlot ? (
         <span
           className={cn(
-            'relative ml-auto flex h-6 shrink-0 items-center justify-end',
+            'group/sidebar-status-slot relative ml-auto flex shrink-0 items-center justify-end',
+            isCard ? 'h-5 min-w-8 items-stretch text-xs' : 'h-6',
             showJump && JUMP_HINT_SLOT_CLASS_NAME,
           )}
         >
           {hasIdleMeta ? (
-            <span
-              className={cn(
-                'inline-flex items-center justify-end transition-opacity',
-                (showQuickArchive || menuOpen) &&
-                  'group-hover/sidebar-row:pointer-events-none group-hover/sidebar-row:absolute group-hover/sidebar-row:right-0 group-hover/sidebar-row:opacity-0 group-focus-within/sidebar-row:pointer-events-none group-focus-within/sidebar-row:absolute group-focus-within/sidebar-row:right-0 group-focus-within/sidebar-row:opacity-0',
-                menuOpen && 'pointer-events-none absolute right-0 opacity-0',
-              )}
-            >
+            <span className={resolveSidebarIdleMetaClass(showQuickArchive, props.menuOpen)}>
               {statusBadge ?? (
-                <span className="text-xs tabular-nums text-secondary-label">{timestamp}</span>
+                <span className="text-xs tabular-nums text-secondary-label">{props.timestamp}</span>
               )}
             </span>
           ) : null}
 
-          {isDraft
+          {props.isDraft
             ? null
             : renderQuickArchiveControl(
-                archived,
-                status,
-                menuOpen,
+                props.archived,
+                props.status,
+                isCard,
+                props.menuOpen,
                 quickActionLabel,
-                onQuickArchive,
+                props.onQuickArchive,
               )}
 
           {showJump ? (
             <Kbd aria-hidden data-jump-hint>
-              {jumpIndex}
+              {props.jumpIndex}
             </Kbd>
           ) : null}
         </span>

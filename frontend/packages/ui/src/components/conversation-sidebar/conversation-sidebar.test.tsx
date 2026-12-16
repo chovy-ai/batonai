@@ -385,4 +385,79 @@ describe('ConversationSidebar components', () => {
     assert(archiveItem);
     expect(archiveItem.hasAttribute('data-disabled')).toBe(true);
   });
+
+  it('renders 3-line session card with project header, title, environment, and running status+duration', async () => {
+    const onSelect = vi.fn();
+    const { container } = await renderUi(
+      <div>
+        <ConversationSidebarRow
+          id="c-done"
+          title="Baton AI Worktree From Remote"
+          projectTitle="code"
+          environmentLabel="Vision004's Mac Mini"
+          provider="claude"
+          status="unread"
+          active={true}
+          labels={{ ...ROW_LABELS, statusUnread: 'Done' }}
+          onSelect={onSelect}
+        />
+        <ConversationSidebarRow
+          id="c-work"
+          title="Active worker session"
+          projectTitle="baton-ai-workspace"
+          environmentLabel="chovy的Mac mini"
+          provider="antigravity"
+          status="running"
+          runningDuration="12s"
+          active={false}
+          labels={{ ...ROW_LABELS, statusRunning: 'Working' }}
+          onSelect={onSelect}
+        />
+      </div>,
+    );
+
+    const cards = container.querySelectorAll(
+      '[data-slot="conversation-sidebar-row"][data-variant="card"]',
+    );
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.textContent).toContain('code');
+    expect(cards[0]?.textContent).toContain('Done');
+    expect(cards[0]?.textContent).toContain('Baton AI Worktree From Remote');
+    expect(cards[0]?.textContent).toContain("Vision004's Mac Mini");
+    expect(
+      cards[0]?.querySelector('[data-slot="host-machine-icon"]')?.getAttribute('data-kind'),
+    ).toBe('mac-mini');
+    expect(cards[1]?.textContent).toContain('Working');
+    expect(cards[1]?.querySelector('[data-slot="running-duration"]')?.textContent).toBe('12s');
+    expect(cards[1]?.textContent).toContain('chovy的Mac mini');
+    // Status slot must not hide when the card button holds mouse focus (no group-focus-within/sidebar-row)
+    const statusSlot = cards[0]?.querySelector('.group\\/sidebar-status-slot');
+    expect(statusSlot).not.toBeNull();
+    expect(statusSlot?.innerHTML).not.toContain('group-focus-within/sidebar-row');
+
+    cards[0]?.querySelector<HTMLButtonElement>('button')?.click();
+    expect(onSelect).toHaveBeenCalledWith('c-done');
+  });
+
+  it('renders archived conversations in compact single-line slim variant without preview', async () => {
+    const { container } = await renderUi(
+      <ConversationSidebarRow
+        id="c-arch"
+        title="Settled thread"
+        preview="Should not show in slim row"
+        projectTitle="code"
+        timestamp="3d"
+        archived={true}
+        status="ready"
+        active={false}
+        labels={ROW_LABELS}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    const row = container.querySelector('[data-slot="conversation-sidebar-row"]');
+    expect(row?.getAttribute('data-variant')).toBe('slim');
+    expect(row?.textContent).toContain('Settled thread');
+    expect(row?.textContent).not.toContain('Should not show in slim row');
+  });
 });

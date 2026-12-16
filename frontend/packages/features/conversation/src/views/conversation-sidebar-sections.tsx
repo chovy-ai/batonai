@@ -16,6 +16,8 @@ type DropZoneKind = NonNullable<ConversationSidebarGroupProps['dropZone']>;
 
 export interface ConversationSidebarSectionsProps {
   readonly rowLabels: ConversationSidebarRowLabels;
+  readonly environmentLabel?: string;
+  readonly groupByProject?: boolean;
   readonly minuteNow: number;
   readonly secondNow: number;
   readonly jumpIndexById: ReadonlyMap<string, number>;
@@ -27,68 +29,60 @@ export interface ConversationSidebarSectionsProps {
   readonly onRequestDelete: (conversationId: string) => void;
 }
 
-export const ConversationSidebarSections = observer(function ConversationSidebarSections({
-  rowLabels,
-  minuteNow,
-  secondNow,
-  jumpIndexById,
-  showJumpHints,
-  renameRequestId,
-  onRenameRequestHandled,
-  onSelectConversation,
-  onNewInProject,
-  onRequestDelete,
-}: ConversationSidebarSectionsProps) {
+export const ConversationSidebarSections = observer(function ConversationSidebarSections(
+  props: ConversationSidebarSectionsProps,
+) {
+  const { groupByProject = false } = props;
   const list = useService(IConversationService).list;
   const t = useTranslator(conversationListMessages);
   const { model } = list;
 
   const handleToggleSection = usePersistCallback((id: string) => list.toggleSection(id));
-  const handleShowMoreRecent = usePersistCallback(() => {
-    void list.showMoreRecent();
-  });
-  const handleShowMoreArchived = usePersistCallback(() => {
-    void list.showMoreArchived();
-  });
+  const handleShowMoreRecent = usePersistCallback(() => void list.showMoreRecent());
+  const handleShowMoreArchived = usePersistCallback(() => void list.showMoreArchived());
   const handleClearFilter = usePersistCallback(() => list.clearProjectFilter());
-  const handleDropConversation = usePersistCallback(
-    (conversationId: string, zone: DropZoneKind) => {
-      const target = model.conversations.find((item) => item.conversationId === conversationId);
-      if (zone === 'archived') {
-        void list.archive(conversationId);
-        return;
-      }
-      if (target?.archived) {
-        void list.restore(conversationId);
-      }
-      if (zone === 'pinned') {
-        void list.pin(conversationId, true);
-      } else if (target?.pinned) {
-        void list.pin(conversationId, false);
-      }
-    },
-  );
+  const handleDropConversation = usePersistCallback((id: string, zone: DropZoneKind) => {
+    const target = model.conversations.find((item) => item.conversationId === id);
+    if (zone === 'archived') {
+      void list.archive(id);
+      return;
+    }
+    if (target?.archived) {
+      void list.restore(id);
+    }
+    if (zone === 'pinned') {
+      void list.pin(id, true);
+    } else if (target?.pinned) {
+      void list.pin(id, false);
+    }
+  });
 
   const sharedRowProps = {
-    rowLabels,
-    minuteNow,
-    secondNow,
-    jumpIndexById,
-    showJumpHints,
-    renameRequestId,
-    onRenameRequestHandled,
-    onSelectConversation,
-    onRequestDelete,
+    rowLabels: props.rowLabels,
+    environmentLabel: props.environmentLabel,
+    minuteNow: props.minuteNow,
+    secondNow: props.secondNow,
+    jumpIndexById: props.jumpIndexById,
+    showJumpHints: props.showJumpHints,
+    renameRequestId: props.renameRequestId,
+    onRenameRequestHandled: props.onRenameRequestHandled,
+    onSelectConversation: props.onSelectConversation,
+    onRequestDelete: props.onRequestDelete,
   };
 
-  const hasProjects = model.visibleProjects.length > 0;
+  const useProjectFolders =
+    groupByProject && model.visibleProjects.length > 0 && model.projectGroups.length > 0;
+  const workingItems = model.recentConversations.filter(
+    (item) => list.statusOf(item) === 'running',
+  );
+  const activeItems = model.recentConversations.filter((item) => list.statusOf(item) !== 'running');
   const hasActiveRows =
     model.drafts.length > 0 ||
     model.pinnedConversations.length > 0 ||
-    (hasProjects
+    (useProjectFolders
       ? model.projectGroups.some((group) => group.totalCount > 0)
       : model.recentConversations.length > 0);
-  const hasProjectFilter = model.selectedProjectIds.length > 0;
+  const archivedMargin = useProjectFolders || workingItems.length === 0 ? 'mt-auto pt-2' : 'pt-1';
 
   return (
     <>
@@ -105,21 +99,26 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
         onToggle={handleToggleSection}
         onDropConversation={handleDropConversation}
       >
-        <ConversationSidebarRows items={model.pinnedConversations} {...sharedRowProps} />
+        <ConversationSidebarRows
+          items={model.pinnedConversations}
+          variant="card"
+          {...sharedRowProps}
+        />
       </ConversationSidebarGroup>
 
-      {hasProjects && model.projectGroups.length > 0 ? (
+      {useProjectFolders ? (
         <ConversationSidebarProjectGroups
           {...sharedRowProps}
-          onNewInProject={onNewInProject}
+          onNewInProject={props.onNewInProject}
           onDropConversation={handleDropConversation}
         />
       ) : (
         <ConversationSidebarGroup
-          id="working"
+          id="active"
+          variant="plain"
           label={t('activeSection')}
-          count={model.recentConversations.length}
-          expanded={model.expandedSections.working ?? true}
+          count={activeItems.length}
+          expanded={true}
           hiddenCount={model.hasMoreRecent ? 1 : 0}
           showMoreLabel={t('showMore', { count: 25 })}
           dropZone="active"
@@ -130,13 +129,13 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
           onShowMore={model.hasMoreRecent ? handleShowMoreRecent : undefined}
           onDropConversation={handleDropConversation}
         >
-          <ConversationSidebarRows items={model.recentConversations} {...sharedRowProps} />
+          <ConversationSidebarRows items={activeItems} variant="card" {...sharedRowProps} />
         </ConversationSidebarGroup>
       )}
 
       {!hasActiveRows ? (
         <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-sidebar-muted-foreground">
-          {hasProjectFilter ? (
+          {model.selectedProjectIds.length > 0 ? (
             <>
               <span>{t('emptyFiltered')}</span>
               <Button
@@ -152,6 +151,21 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
             <span>{t('empty')}</span>
           )}
         </div>
+      ) : null}
+
+      {!useProjectFolders ? (
+        <ConversationSidebarGroup
+          id="working"
+          variant="shelf"
+          label={t('runningSection')}
+          count={workingItems.length}
+          expanded={model.expandedSections.working ?? true}
+          hideWhenEmpty
+          onToggle={handleToggleSection}
+          className="mt-auto pt-2"
+        >
+          <ConversationSidebarRows items={workingItems} variant="card" {...sharedRowProps} />
+        </ConversationSidebarGroup>
       ) : null}
 
       <ConversationSidebarGroup
@@ -171,9 +185,13 @@ export const ConversationSidebarSections = observer(function ConversationSidebar
         onToggle={handleToggleSection}
         onShowMore={handleShowMoreArchived}
         onDropConversation={handleDropConversation}
-        className="mt-auto pt-2"
+        className={archivedMargin}
       >
-        <ConversationSidebarRows items={model.visibleArchivedConversations} {...sharedRowProps} />
+        <ConversationSidebarRows
+          items={model.visibleArchivedConversations}
+          variant="slim"
+          {...sharedRowProps}
+        />
       </ConversationSidebarGroup>
     </>
   );

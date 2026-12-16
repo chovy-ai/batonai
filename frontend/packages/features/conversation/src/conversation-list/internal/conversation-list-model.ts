@@ -14,6 +14,7 @@ import {
   ARCHIVED_INITIAL_LIMIT,
   buildProjectGroups,
   buildSearchResults,
+  deriveConversationStatus,
   filterConversations,
   sortConversations,
   sortVisibleProjects,
@@ -166,17 +167,16 @@ export class ConversationListModel implements IConversationListModel {
         items.push({ kind: 'conversation', id: conversation.conversationId });
       }
     }
-    if (this.projectGroups.length > 0) {
-      for (const group of this.projectGroups) {
-        if (this.expandedSections[`project:${group.project.id}`] ?? true) {
-          for (const conversation of group.conversations) {
-            items.push({ kind: 'conversation', id: conversation.conversationId });
-          }
-        }
-      }
-    } else if (this.expandedSections.working ?? true) {
-      for (const conversation of this.recentConversations) {
+    for (const conversation of this.recentConversations) {
+      if (deriveConversationStatus(conversation) !== 'running') {
         items.push({ kind: 'conversation', id: conversation.conversationId });
+      }
+    }
+    if (this.expandedSections.working ?? true) {
+      for (const conversation of this.recentConversations) {
+        if (deriveConversationStatus(conversation) === 'running') {
+          items.push({ kind: 'conversation', id: conversation.conversationId });
+        }
       }
     }
     if (this.expandedSections.archived ?? false) {

@@ -48,7 +48,6 @@ export interface SessionComposerProps {
   readonly onSubmitOverride?: (payload: SessionComposerSubmitPayload) => void;
   readonly canSteer?: boolean;
   readonly placeholder?: string;
-  readonly cwd?: string;
 }
 
 const DEFAULT_PREFERENCES: SessionComposerPreferences = {
@@ -70,7 +69,6 @@ export const SessionComposer = observer(function SessionComposer({
   onSubmitOverride,
   canSteer = true,
   placeholder,
-  cwd,
 }: SessionComposerProps) {
   const sessionBase = useService(IConversationService).sessions;
   const composers = useService(IConversationService).composers;
@@ -105,16 +103,14 @@ export const SessionComposer = observer(function SessionComposer({
   const dockedInteraction = dockedEntry ? (
     <SessionInteractionCard sessionKey={composerKey} presentation="composer" entry={dockedEntry} />
   ) : undefined;
-  const primaryActions = trailingControls
-    ? undefined
-    : buildComposerPrimaryActions(
-        model,
-        session,
-        composerPreferences.runningAction,
-        labels.primary,
-        actions,
-        canSteer,
-      );
+  const primaryActions = buildComposerPrimaryActions(
+    model,
+    session,
+    composerPreferences.runningAction,
+    labels.primary,
+    actions,
+    canSteer,
+  );
   const activeSuggestionId =
     triggers.trigger && triggers.options.length > 0 && triggers.activeIndex >= 0
       ? `${suggestionListId}-option-${triggers.activeIndex}`
@@ -123,7 +119,6 @@ export const SessionComposer = observer(function SessionComposer({
 
   return (
     <ComposerShell
-      cwd={cwd ?? session?.cwd}
       contextStrip={contextStrip}
       attachedDrawers={attachedDrawers}
       onDropFiles={actions.handleSelectFiles}

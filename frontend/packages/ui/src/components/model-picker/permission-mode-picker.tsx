@@ -107,10 +107,10 @@ export const PermissionModePicker = memo(function PermissionModePicker({
       data-slot="permission-mode-trigger"
       aria-label={`${labels.permissionMode}: ${currentLabel}`}
       className={cn(
-        'inline-flex cursor-pointer items-center gap-1.5 rounded-md text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-popup-open:text-foreground disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex cursor-pointer items-center rounded-lg text-xs font-normal outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-popup-open:text-foreground disabled:pointer-events-none disabled:opacity-50',
         compact
-          ? 'h-7 px-2 hover:bg-foreground/[0.09] data-popup-open:bg-foreground/[0.09]'
-          : 'h-6 px-1.5 hover:bg-accent data-popup-open:bg-accent',
+          ? 'h-7 gap-1.5 px-2 text-muted-foreground hover:bg-foreground/[0.09] data-popup-open:bg-foreground/[0.09]'
+          : 'h-6 gap-1 px-1.75 text-foreground/70 hover:bg-accent data-popup-open:bg-accent dark:text-muted-foreground',
         emphasized && 'text-foreground/85',
       )}
     >

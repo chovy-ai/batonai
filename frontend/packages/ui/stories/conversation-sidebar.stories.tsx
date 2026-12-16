@@ -109,43 +109,60 @@ export const Default: Story = {
         onNewConversation={noop}
       >
         <ConversationSidebarGroup
-          id="p1"
-          label="batonai-core"
-          count={3}
+          id="active"
+          variant="plain"
+          label="Active"
+          count={2}
           expanded={true}
-          showFolderIcon
-          projectIconDataUrl={SAMPLE_FAVICON_BLUE}
           onToggle={noop}
-          onAdd={noop}
-          addLabel="New conversation in batonai-core"
         >
           <ConversationSidebarRow
             id="c1"
-            title="Implement sidebar & timeline"
-            preview="Running tests…"
-            status="running"
+            title="Baton AI Worktree From Remote Main"
+            projectTitle="code"
+            environmentLabel="Vision004's Mac Mini"
+            provider="claude"
+            status="unread"
             active={true}
-            pinned={true}
             labels={rowLabels}
             onSelect={noop}
+            onToggleArchive={noop}
           />
           <ConversationSidebarRow
             id="c2"
             title="Approve tool command"
-            preview="Waiting for approval"
+            projectTitle="batonai-core"
+            projectIconDataUrl={SAMPLE_FAVICON_BLUE}
+            environmentLabel="chovy的Mac mini"
+            provider="codex"
             status="waiting"
             active={false}
             labels={rowLabels}
             onSelect={noop}
+            onToggleArchive={noop}
           />
+        </ConversationSidebarGroup>
+        <ConversationSidebarGroup
+          id="working"
+          variant="shelf"
+          label="Working"
+          count={1}
+          expanded={true}
+          onToggle={noop}
+          className="mt-auto pt-2"
+        >
           <ConversationSidebarRow
             id="c3"
-            title="Review migration plan"
-            preview="Completed 2m ago"
-            status="unread"
+            title="Implement sidebar & timeline"
+            projectTitle="baton-ai-workspace"
+            environmentLabel="chovy的Mac mini"
+            provider="antigravity"
+            status="running"
+            runningDuration="25s"
             active={false}
             labels={rowLabels}
             onSelect={noop}
+            onToggleArchive={noop}
           />
         </ConversationSidebarGroup>
       </ConversationSidebarShell>
