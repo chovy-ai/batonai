@@ -1,3 +1,4 @@
+// Package registryimpl implements the REST client for sandbox registration and status reporting.
 package registryimpl
 
 import (
@@ -21,9 +22,9 @@ import (
 // sandbox can boot and call Register before the server commits the sandbox row, so it is retried.
 const codeSandboxNotFound int32 = 302001
 
-// RESTClient calls the cloud server's public REST sandbox endpoints (/v1/sandboxes/...)
+// Client calls the cloud server's public REST sandbox endpoints (/v1/sandboxes/...)
 // authenticated with `Authorization: Bearer <BATONAI_SANDBOX_TOKEN>` (docs/server-design.md S25).
-type RESTClient struct {
+type Client struct {
 	httpClient *http.Client
 	serverURL  string
 	token      string
@@ -32,14 +33,14 @@ type RESTClient struct {
 	sandboxID string
 }
 
-var _ registry.Client = (*RESTClient)(nil)
+var _ registry.Client = (*Client)(nil)
 
-// NewREST constructs a REST registry client targeting the cloud gateway.
-func NewREST(httpClient *http.Client, serverURL, token string) *RESTClient {
+// New constructs a REST registry client targeting the cloud gateway.
+func New(httpClient *http.Client, serverURL, token string) *Client {
 	if httpClient == nil {
 		httpClient = &http.Client{Timeout: 15 * time.Second}
 	}
-	return &RESTClient{
+	return &Client{
 		httpClient: httpClient,
 		serverURL:  strings.TrimRight(serverURL, "/"),
 		token:      token,
@@ -54,7 +55,7 @@ type restEnvelope[T any] struct {
 }
 
 // Register announces this sandbox process via POST /v1/sandboxes/register and stores sandbox_id.
-func (c *RESTClient) Register(ctx context.Context, kind, version string, protocol uint32, diskID string) (string, error) {
+func (c *Client) Register(ctx context.Context, kind, version string, protocol uint32, diskID string) (string, error) {
 	body := struct {
 		Kind     string `json:"kind"`
 		Version  string `json:"version"`
@@ -91,7 +92,7 @@ func (c *RESTClient) Register(ctx context.Context, kind, version string, protoco
 }
 
 // ReportStatus sends lifecycle and idle changes via POST /v1/sandboxes/{sandbox_id}/status.
-func (c *RESTClient) ReportStatus(ctx context.Context, status runtime.Status) error {
+func (c *Client) ReportStatus(ctx context.Context, status runtime.Status) error {
 	c.mu.RLock()
 	sandboxID := c.sandboxID
 	c.mu.RUnlock()
@@ -129,7 +130,7 @@ func isRetryableRegisterCode(code int32) bool {
 	}
 }
 
-func (c *RESTClient) postJSON(ctx context.Context, path string, payload any, out any) error {
+func (c *Client) postJSON(ctx context.Context, path string, payload any, out any) error {
 	raw, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("marshal request: %w", err)

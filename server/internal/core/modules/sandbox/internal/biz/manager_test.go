@@ -184,7 +184,7 @@ func (v *stubVendor) DeleteInstance(ctx context.Context, id string) error {
 
 type stubSigner struct{}
 
-func (stubSigner) SignSandboxToken(_, id string, _ time.Time) (string, error) {
+func (stubSigner) SignSandboxToken(_, id string) (string, error) {
 	return "tok-" + id, nil
 }
 

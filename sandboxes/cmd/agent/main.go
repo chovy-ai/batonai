@@ -24,11 +24,10 @@ import (
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess/daemonprocessimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonproxy"
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonproxy/daemonproxyimpl"
-	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter"
-	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter/eventreporterimpl"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/sessionsync"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/sessionsync/sessionsyncimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/httpserver"
 	"github.com/chovy-ai/batonai/sandboxes/internal/httpserver/httpserverimpl"
-	"github.com/chovy-ai/batonai/sandboxes/internal/registry"
 	"github.com/chovy-ai/batonai/sandboxes/internal/registry/registryimpl"
 	"github.com/chovy-ai/batonai/sandboxes/internal/runtime"
 	"github.com/chovy-ai/batonai/sandboxes/internal/runtime/runtimeimpl"
@@ -42,17 +41,13 @@ func run(args []string, getenv func(string) string) int {
 	flags := flag.NewFlagSet("agent", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var (
-		showVersion  bool
-		executorBin  string
-		daemonBin    string
-		registryMode string
-		idleGrace    time.Duration
-		logLevel     string
+		showVersion bool
+		executorBin string
+		idleGrace   time.Duration
+		logLevel    string
 	)
 	flags.BoolVar(&showVersion, "version", false, "print build version")
 	flags.StringVar(&executorBin, "executor-bin", "", "override executor binary path")
-	flags.StringVar(&daemonBin, "daemon-bin", "", "override daemon binary path (legacy)")
-	flags.StringVar(&registryMode, "registry-mode", "", "registry client mode: rest or connect")
 	flags.DurationVar(&idleGrace, "idle-grace", agentimpl.DefaultNormalIdleGrace, "normal idle wait duration")
 	flags.StringVar(&logLevel, "log-level", "info", "log level (debug, info, warn, error)")
 	if err := flags.Parse(args); err != nil {
@@ -70,15 +65,14 @@ func run(args []string, getenv func(string) string) int {
 	if executorBin == "" {
 		executorBin = strings.TrimSpace(getenv("BATONAI_EXECUTOR_BIN"))
 	}
-	if daemonBin == "" {
-		daemonBin = strings.TrimSpace(getenv("BATONAI_DAEMON_BIN"))
-	}
-	if registryMode == "" {
-		registryMode = strings.TrimSpace(getenv("BATONAI_SANDBOX_REGISTRY_MODE"))
-	}
-	resolvedBin, executorMode, err := resolveRuntimeBinary(executorBin, daemonBin)
+	resolvedBin, err := resolveExecutorBinary(executorBin)
 	if err != nil {
 		return writeFatal(handshake.ConfigInvalid, err)
+	}
+
+	owner, envIgnored, err := secureHome(&cfg)
+	if err != nil {
+		return writeFatal(handshake.HomeUnavailable, err)
 	}
 
 	logger, closeLog, err := configureLogging(cfg.HomeDir, parseLogLevel(logLevel))
@@ -90,11 +84,14 @@ func run(args []string, getenv func(string) string) int {
 			fmt.Fprintln(os.Stderr, closeErr)
 		}
 	}()
+	if envIgnored {
+		logger.Warn("environment credentials differ from the credentials file; using the file")
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	runner, closeQueue, err := assembleAgentSandbox(ctx, &cfg, resolvedBin, executorMode, registryMode, idleGrace, logger)
+	runner, closeQueue, err := assembleAgentSandbox(ctx, &cfg, owner, resolvedBin, idleGrace, logger)
 	if err != nil {
 		return writeFatal(handshake.HomeUnavailable, err)
 	}
@@ -110,34 +107,41 @@ func run(args []string, getenv func(string) string) int {
 	return 0
 }
 
+// secureHome prepares the sandbox home (root-only sandbox/ when RunAs is set), loads the permanent
+// credentials into cfg and removes them from the process environment so no child inherits them
+// (§9.11.10). envIgnored reports that the environment carried credentials other than the file's.
+func secureHome(cfg *runtime.Config) (owner *runtimeimpl.Owner, envIgnored bool, err error) {
+	if cfg.RunAs != "" {
+		if owner, err = runtimeimpl.LookupOwner(cfg.RunAs); err != nil {
+			return nil, false, fmt.Errorf("resolve BATONAI_SANDBOX_RUN_AS: %w", err)
+		}
+	}
+	if err := runtimeimpl.PrepareHome(cfg.HomeDir, owner); err != nil {
+		return nil, false, fmt.Errorf("prepare sandbox home: %w", err)
+	}
+	creds, envIgnored, err := runtimeimpl.EnsureCredentials(cfg.HomeDir, cfg.SandboxToken, cfg.ControlKey)
+	if err != nil {
+		return nil, false, fmt.Errorf("load sandbox credentials: %w", err)
+	}
+	cfg.SandboxToken, cfg.ControlKey = creds.SandboxToken, creds.ControlKey
+	for _, key := range []string{runtime.EnvSandboxToken, runtime.EnvControlKey} {
+		if err := os.Unsetenv(key); err != nil {
+			return nil, false, fmt.Errorf("unset %s: %w", key, err)
+		}
+	}
+	return owner, envIgnored, nil
+}
+
 func assembleAgentSandbox(
 	ctx context.Context,
 	cfg *runtime.Config,
-	childBinary string,
-	executorMode bool,
-	registryMode string,
+	owner *runtimeimpl.Owner,
+	executorBinary string,
 	idleGrace time.Duration,
 	logger *slog.Logger,
 ) (*runtimeimpl.Runner, func(), error) {
 	refs := &sandboxRefs{}
-	procMgr := daemonprocessimpl.New(&daemonprocessimpl.Options{
-		Binary:          childBinary,
-		SandboxHome:     cfg.HomeDir,
-		ExpectedVersion: buildinfo.Version,
-		AlwaysRestart:   executorMode,
-		Callbacks: daemonprocess.Callbacks{
-			OnReady: func(inst *daemonprocess.Instance) {
-				if k := refs.kind(); k != nil {
-					k.OnDaemonReady(inst)
-				}
-			},
-			OnExit: func(reason string, willRestart bool) {
-				if k := refs.kind(); k != nil {
-					k.OnDaemonExit(reason, willRestart)
-				}
-			},
-		},
-	}, logger)
+	procMgr := newExecutorManager(cfg, owner, executorBinary, refs, logger)
 
 	proxy := daemonproxyimpl.New(procMgr, func(act daemonproxy.Activity) {
 		if k := refs.kind(); k != nil {
@@ -145,24 +149,33 @@ func assembleAgentSandbox(
 		}
 	}, logger)
 
-	var queue *commandqueueimpl.Queue
-	var reporter *eventreporterimpl.Reporter
-	closeQueue := func() {}
-	if executorMode {
-		// The local command queue lives in the persistent sandbox home (C25).
-		store, err := commandqueueimpl.OpenStore(ctx, filepath.Join(cfg.HomeDir, "sandbox", "commands.db"))
-		if err != nil {
-			return nil, nil, fmt.Errorf("open command queue: %w", err)
-		}
-		queue = commandqueueimpl.New(store,
-			commandqueueimpl.NewServerClient(nil, cfg.ServerURL, cfg.SandboxToken),
-			commandqueueimpl.NewExecutor(procMgr),
-			commandqueueimpl.Options{}, logger)
-		closeQueue = queue.Stop
-		reporter = buildEventReporter(cfg, procMgr, refs, logger)
+	// The local command queue lives in the persistent sandbox home (C25).
+	store, err := commandqueueimpl.OpenStore(ctx, filepath.Join(cfg.HomeDir, "sandbox", "commands.db"))
+	if err != nil {
+		return nil, nil, fmt.Errorf("open command queue: %w", err)
 	}
-	kind := buildAgentKind(cfg, procMgr, proxy, refs, queue, reporter, idleGrace, logger)
-	regClient := buildRegistryClient(cfg, registryMode, executorMode)
+	queue := commandqueueimpl.New(store,
+		commandqueueimpl.NewServerClient(nil, cfg.ServerURL, cfg.SandboxToken),
+		commandqueueimpl.NewExecutor(procMgr),
+		commandqueueimpl.Options{}, logger)
+	closeQueue := queue.Stop
+	sessionSync := sessionsyncimpl.New(procMgr, cfg.ServerURL, cfg.SandboxToken, sessionsyncimpl.Options{
+		WaitForRegistration: true,
+		OnStatusFunc: func(st sessionsync.ExecutorStatus) {
+			if k := refs.kind(); k != nil {
+				k.OnExecutorStatus(st)
+			}
+		},
+	}, logger)
+	kind := agentimpl.New(&agentimpl.Options{
+		Process:         procMgr,
+		Proxy:           proxy,
+		SessionSync:     sessionSync,
+		Commands:        queue,
+		NormalIdleGrace: idleGrace,
+		BackgroundGrace: cfg.BackgroundGrace,
+	}, logger)
+	regClient := registryimpl.New(nil, cfg.ServerURL, cfg.SandboxToken)
 	serverFactory := func(controller httpserver.Controller, routes []runtime.Route) httpserver.Server {
 		return httpserverimpl.New(cfg.ListenAddr, cfg.ControlKey, controller, routes, logger)
 	}
@@ -175,29 +188,56 @@ func assembleAgentSandbox(
 		Version: buildinfo.Version,
 		DiskID:  diskID,
 		OnRegistered: func(string) {
-			if queue != nil {
-				queue.MarkRegistered()
-			}
-			if reporter != nil {
-				reporter.MarkRegistered()
-			}
+			queue.MarkRegistered()
+			sessionSync.MarkRegistered()
 		},
 	})
-	refs.set(kind, runner)
+	refs.set(kind)
 	kind.SetStatusNotifier(runner.NotifyStatusChange)
 	return runner, closeQueue, nil
 }
 
+// newExecutorManager launches the executor as the sandbox owner and routes its lifecycle to the Kind.
+func newExecutorManager(
+	cfg *runtime.Config,
+	owner *runtimeimpl.Owner,
+	executorBinary string,
+	refs *sandboxRefs,
+	logger *slog.Logger,
+) daemonprocess.Manager {
+	var runAs *daemonprocessimpl.User
+	if owner != nil {
+		runAs = &daemonprocessimpl.User{Name: owner.Name, UID: owner.UID, GID: owner.GID}
+	}
+	return daemonprocessimpl.New(&daemonprocessimpl.Options{
+		RunAs:           runAs,
+		Binary:          executorBinary,
+		SandboxHome:     cfg.HomeDir,
+		ExpectedVersion: buildinfo.Version,
+		Callbacks: daemonprocess.Callbacks{
+			OnReady: func(inst *daemonprocess.Instance) {
+				if k := refs.kind(); k != nil {
+					k.OnExecutorReady(inst)
+				}
+			},
+			OnExit: func(reason string, willRestart bool) {
+				if k := refs.kind(); k != nil {
+					k.OnExecutorExit(reason, willRestart)
+				}
+			},
+		},
+	}, logger)
+}
+
+// sandboxRefs lets callbacks created before the Kind reach it once it exists.
 type sandboxRefs struct {
 	mu      sync.RWMutex
 	kindRef *agentimpl.Kind
-	runRef  *runtimeimpl.Runner
 }
 
-func (r *sandboxRefs) set(k *agentimpl.Kind, run *runtimeimpl.Runner) {
+func (r *sandboxRefs) set(k *agentimpl.Kind) {
 	r.mu.Lock()
 	r.kindRef = k
-	r.runRef = run
 	r.mu.Unlock()
 }
 
@@ -207,107 +247,24 @@ func (r *sandboxRefs) kind() *agentimpl.Kind {
 	return r.kindRef
 }
 
-func (r *sandboxRefs) sandboxID() string {
-	r.mu.RLock()
-	run := r.runRef
-	r.mu.RUnlock()
-	if run == nil {
-		return ""
-	}
-	return run.SandboxID()
-}
-
-func buildEventReporter(
-	cfg *runtime.Config,
-	procMgr daemonprocess.Manager,
-	refs *sandboxRefs,
-	logger *slog.Logger,
-) *eventreporterimpl.Reporter {
-	return eventreporterimpl.New(procMgr, cfg.ServerURL, cfg.SandboxToken, eventreporterimpl.Options{
-		WaitForRegistration: true,
-		OnStatusFunc: func(st eventreporter.ExecutorStatus) {
-			if k := refs.kind(); k != nil {
-				k.OnExecutorStatus(st)
-			}
-		},
-	}, logger)
-}
-
-func buildAgentKind(
-	cfg *runtime.Config,
-	procMgr daemonprocess.Manager,
-	proxy daemonproxy.Proxy,
-	refs *sandboxRefs,
-	queue *commandqueueimpl.Queue,
-	reporter eventreporter.Reporter,
-	idleGrace time.Duration,
-	logger *slog.Logger,
-) *agentimpl.Kind {
-	executorMode := queue != nil
-	opts := agentimpl.Options{
-		Process:         procMgr,
-		Proxy:           proxy,
-		ExecutorMode:    executorMode,
-		NormalIdleGrace: idleGrace,
-		BackgroundGrace: cfg.BackgroundGrace,
-	}
-	if executorMode {
-		opts.Commands = queue
-		opts.Reporter = reporter
-	} else {
-		reportClient := daemonproxyimpl.NewReportClient(nil, cfg.ServerURL, cfg.SandboxToken)
-		opts.Native = daemonproxyimpl.NewNativeBridge(procMgr, reportClient, refs.sandboxID, logger)
-	}
-	return agentimpl.New(&opts, logger)
-}
-
-func buildRegistryClient(cfg *runtime.Config, registryMode string, executorMode bool) registry.Client {
-	if useRESTRegistry(registryMode, executorMode) {
-		return registryimpl.NewREST(nil, cfg.ServerURL, cfg.SandboxToken)
-	}
-	return registryimpl.New(nil, cfg.ServerURL, cfg.SandboxToken)
-}
-
-func useRESTRegistry(mode string, executorMode bool) bool {
-	switch strings.ToLower(strings.TrimSpace(mode)) {
-	case "rest":
-		return true
-	case "connect":
-		return false
-	default:
-		return executorMode
-	}
-}
-
-func resolveRuntimeBinary(explicitExecutor, explicitDaemon string) (path string, executorMode bool, err error) {
-	if explicitExecutor != "" {
-		if _, statErr := os.Stat(explicitExecutor); statErr != nil {
-			return "", false, fmt.Errorf("executor binary %s: %w", explicitExecutor, statErr)
+// resolveExecutorBinary finds the executor: the explicit path, else the executor next to this
+// binary, else the one on PATH.
+func resolveExecutorBinary(explicit string) (string, error) {
+	if explicit != "" {
+		if _, err := os.Stat(explicit); err != nil {
+			return "", fmt.Errorf("executor binary %s: %w", explicit, err)
 		}
-		return explicitExecutor, true, nil
+		return explicit, nil
 	}
-	if explicitDaemon != "" {
-		if _, statErr := os.Stat(explicitDaemon); statErr != nil {
-			return "", false, fmt.Errorf("daemon binary %s: %w", explicitDaemon, statErr)
-		}
-		return explicitDaemon, strings.HasSuffix(filepath.Base(explicitDaemon), "executor"), nil
-	}
-	if exe, exeErr := os.Executable(); exeErr == nil {
-		dir := filepath.Dir(exe)
-		if sibling := filepath.Join(dir, "executor"); fileExists(sibling) {
-			return sibling, true, nil
-		}
-		if sibling := filepath.Join(dir, "daemon"); fileExists(sibling) {
-			return sibling, false, nil
+	if exe, err := os.Executable(); err == nil {
+		if sibling := filepath.Join(filepath.Dir(exe), "executor"); fileExists(sibling) {
+			return sibling, nil
 		}
 	}
-	if found, lookErr := exec.LookPath("executor"); lookErr == nil {
-		return found, true, nil
+	if found, err := exec.LookPath("executor"); err == nil {
+		return found, nil
 	}
-	if found, lookErr := exec.LookPath("daemon"); lookErr == nil {
-		return found, false, nil
-	}
-	return "", false, errors.New("locate executor or daemon binary (set --executor-bin / BATONAI_EXECUTOR_BIN)")
+	return "", errors.New("locate executor binary (set --executor-bin / BATONAI_EXECUTOR_BIN)")
 }
 
 func fileExists(p string) bool {

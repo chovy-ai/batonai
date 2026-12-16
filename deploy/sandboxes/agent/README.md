@@ -7,7 +7,7 @@ Base `agent` template (`batonai-agent`, default) for deploying BatonAI's coding-
 ## Agent37 Design Constraints
 
 - **Persistent volume masking**: Agent37 bind-mounts an empty persistent volume at `/home/node` at runtime. Anything baked into `/home/node` during `docker build` is hidden. All binaries (`agent-sandbox`, `executor`) and global npm CLIs (`@anthropic-ai/claude-code`, `@openai/codex`) are installed under `/usr/local`, while `BATONAI_SANDBOX_HOME` is set to `/home/node/batonai`.
-- **Non-root user**: Runs as `node` (uid `1000`, matching `/home/node` ownership and Claude Code CLI non-root requirements) with passwordless `sudo`.
+- **Privilege split**: only `agent-sandbox` runs as root. The executor, its process supervisor and every agent process (Claude Code, Codex and the commands they run) run as `node` (uid `1000`, `BATONAI_SANDBOX_RUN_AS`; Claude Code refuses root) with no `sudo` and no `BATONAI_*` secrets. The sandbox token, control key (`/home/node/batonai/sandbox/credentials`, written on first start) and `disk_id` are root-only; the executor's data (`/home/node/batonai/daemon`) belongs to `node`; `/home/node` and `/home/node/batonai` are `root 0755` so they cannot be renamed away. The executor talks to `agent-sandbox` only over a socket pair it inherits as descriptor 3 (no socket file, nothing another `node` process can connect to) and marks itself non-dumpable so other `node` processes cannot ptrace it or read its `/proc` entries. `verify-agent37.sh` checks this split. Tools agents need must be preinstalled in the image.
 - **Dual edge + sandbox auth**: Agent37's edge (`https://{instanceId}.agent37.app`) authenticates `X-Agent37-Key: <AGENT37_API_KEY>` and forwards `Authorization: Bearer <BATONAI_SANDBOX_CONTROL_KEY>` unchanged to `agent-sandbox`.
 - **PID 1 entrypoint**: No `systemd`; `ENTRYPOINT ["/usr/local/bin/agent-sandbox"]` binds `0.0.0.0:8080` and supports cold-start re-entry cleanly.
 
@@ -19,26 +19,20 @@ Build the local `linux/amd64` image:
 ./deploy/sandboxes/agent/build-agent37.sh --local
 ```
 
-Start the local fake server in one terminal:
-
-```bash
-make build-devtools
-./bin/sandboxserver serve --listen 0.0.0.0:19090 --token local-token
-```
-
-Run the container in another terminal (macOS Docker Desktop reaches host via `host.docker.internal`):
+Run the container. Without a reachable BatonAI server it keeps retrying registration, but `SandboxService` still answers, which is all this smoke test needs. For an end-to-end run, point `BATONAI_SERVER_URL` at a BatonAI server and use a sandbox token that server issued.
 
 ```bash
 docker run --rm -p 18080:8080 \
-  -e BATONAI_SERVER_URL=http://host.docker.internal:19090 \
+  -e BATONAI_SERVER_URL=http://host.docker.internal:8080 \
   -e BATONAI_SANDBOX_TOKEN=local-token \
   -e BATONAI_SANDBOX_CONTROL_KEY=local-control-key \
   batonai-agent-sandbox:local
 ```
 
-Verify control calls:
+Verify control calls (`sandboxserver` is the `SandboxService` control CLI from `make build-devtools`):
 
 ```bash
+make build-devtools
 ./bin/sandboxserver status --url http://127.0.0.1:18080 --control-key local-control-key
 ```
 
@@ -57,17 +51,13 @@ export AGENT37_API_KEY="sk_live_..."
 
 ## 3. Live Verification on Agent37 (Stage 6)
 
-Expose a local `sandboxserver` over HTTPS (for example with `cloudflared`):
-
-```bash
-./bin/sandboxserver serve --listen 127.0.0.1:19090 --token dev-sandbox-token
-cloudflared tunnel --url http://127.0.0.1:19090
-```
+Pick a BatonAI server reachable from Agent37 over HTTPS (a dev or staging server) and a sandbox token it issued. The script only waits for `SandboxService.GetStatus` and checks the image layout, so an unreachable server still lets it pass; registration is then just retried.
 
 Run the smoke script against Agent37's default gVisor tier (pass `--type vm` if gVisor hits a syscall incompatibility):
 
 ```bash
 AGENT37_API_KEY="sk_live_..." \
-BATONAI_SERVER_URL="https://<your-tunnel-host>" \
+BATONAI_SERVER_URL="https://<batonai-server>" \
+BATONAI_SANDBOX_TOKEN="<token issued by that server>" \
 ./deploy/sandboxes/agent/verify-agent37.sh
 ```

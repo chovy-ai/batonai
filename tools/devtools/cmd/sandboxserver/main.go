@@ -1,4 +1,4 @@
-// Command sandboxserver runs a local fake server and control CLI for verifying BatonAI sandboxes (§9.11.12).
+// Command sandboxserver calls a running sandbox's SandboxService (status, drain, shutdown) for verification (§9.11.12).
 package main
 
 import (
@@ -7,10 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"log/slog"
 	"os"
-	"os/signal"
-	"syscall"
 
 	"github.com/chovy-ai/batonai/devtools/internal/sandboxserver"
 )
@@ -19,63 +16,16 @@ func main() { os.Exit(run(os.Args[1:])) }
 
 func run(args []string) int {
 	if len(args) == 0 {
-		return runServe(nil)
+		fmt.Fprintln(os.Stderr, "usage: sandboxserver status|drain|shutdown --url <sandbox URL> --control-key <key>")
+		return 2
 	}
 	switch args[0] {
-	case "serve":
-		return runServe(args[1:])
 	case "status", "drain", "shutdown":
 		return runControl(args[0], args[1:])
 	default:
-		return runServe(args)
-	}
-}
-
-func runServe(args []string) int {
-	flags := flag.NewFlagSet("sandboxserver serve", flag.ContinueOnError)
-	flags.SetOutput(io.Discard)
-	var (
-		listen    string
-		token     string
-		sandboxID string
-	)
-	flags.StringVar(&listen, "listen", "127.0.0.1:0", "listen address")
-	flags.StringVar(&token, "token", "", "expected BATONAI_SANDBOX_TOKEN (empty disables auth)")
-	flags.StringVar(&sandboxID, "sandbox-id", "sbx-local-1", "sandbox_id returned on Register")
-	if err := flags.Parse(args); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		fmt.Fprintf(os.Stderr, "unknown command %q (want status, drain or shutdown)\n", args[0])
 		return 2
 	}
-
-	logger := slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
-	srv := sandboxserver.New(sandboxserver.Options{
-		Token:     token,
-		SandboxID: sandboxID,
-	}, logger)
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
-	if err := srv.Start(ctx, listen); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	ready := map[string]string{
-		"event":      "ready",
-		"server_url": srv.URL(),
-		"sandbox_id": sandboxID,
-	}
-	if err := json.NewEncoder(os.Stdout).Encode(ready); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-
-	<-ctx.Done()
-	if err := srv.Close(context.Background()); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	return 0
 }
 
 func runControl(cmd string, args []string) int {

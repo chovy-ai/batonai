@@ -89,9 +89,10 @@ type SandboxClient interface {
 	LogoutProvider(ctx context.Context, endpointURL, controlKey, provider string) error
 }
 
-// TokenSigner signs sandbox Bearer tokens verified by the gateway.
+// TokenSigner signs sandbox Bearer tokens verified by the gateway. Sandbox tokens are permanent:
+// they carry no expiry, and the sandbox keeps them root-only (architecture §9.11.10).
 type TokenSigner interface {
-	SignSandboxToken(workspaceID, sandboxID string, expiresAt time.Time) (string, error)
+	SignSandboxToken(workspaceID, sandboxID string) (string, error)
 }
 
 // IDGen generates unique sandbox IDs.
@@ -104,12 +105,11 @@ type Clock interface {
 	Now() time.Time
 }
 
-// ManagerConfig configures available templates, default template, public server URL, and token lifetimes.
+// ManagerConfig configures available templates, default template, and public server URL.
 type ManagerConfig struct {
 	ServerPublicURL string
 	DefaultTemplate string
 	Templates       []contract.Template
-	TokenTTL        time.Duration
 }
 
 // Manager implements contract.Service.
@@ -130,9 +130,6 @@ var _ contract.Service = (*Manager)(nil)
 func NewManager(store Store, vendor Vendor, client SandboxClient, signer TokenSigner, ids IDGen, clk Clock, cfg ManagerConfig) *Manager {
 	if cfg.DefaultTemplate == "" {
 		cfg.DefaultTemplate = "batonai-agent"
-	}
-	if cfg.TokenTTL <= 0 {
-		cfg.TokenTTL = 30 * 24 * time.Hour
 	}
 	templates := normalizeCatalog(cfg.Templates, cfg.DefaultTemplate)
 	return &Manager{
@@ -172,7 +169,7 @@ func (m *Manager) Create(ctx context.Context, in *contract.CreateInput) (contrac
 		return contract.Sandbox{}, fmt.Errorf("generate sandbox id: %w", err)
 	}
 	now := m.clock.Now().UTC()
-	vInst, controlKey, err := m.provision(ctx, in.WorkspaceID, sandboxID, &tpl, now)
+	vInst, controlKey, err := m.provision(ctx, in.WorkspaceID, sandboxID, &tpl)
 	if err != nil {
 		return contract.Sandbox{}, err
 	}
@@ -575,12 +572,12 @@ func randomHex(numBytes int) (string, error) {
 }
 
 // provision creates a vendor instance for sandboxID with a fresh control key and sandbox token.
-func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID string, tpl *contract.Template, now time.Time) (VendorInstance, string, error) {
+func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID string, tpl *contract.Template) (VendorInstance, string, error) {
 	controlKey, err := randomHex(32)
 	if err != nil {
 		return VendorInstance{}, "", fmt.Errorf("generate control key: %w", err)
 	}
-	sbToken, err := m.signer.SignSandboxToken(workspaceID, sandboxID, now.Add(m.cfg.TokenTTL))
+	sbToken, err := m.signer.SignSandboxToken(workspaceID, sandboxID)
 	if err != nil {
 		return VendorInstance{}, "", fmt.Errorf("sign sandbox token: %w", err)
 	}
@@ -593,7 +590,6 @@ func (m *Manager) provision(ctx context.Context, workspaceID, sandboxID string, 
 			"BATONAI_SANDBOX_TOKEN":       sbToken,
 			"BATONAI_SANDBOX_CONTROL_KEY": controlKey,
 			"BATONAI_SANDBOX_HOME":        "/home/node/batonai",
-			"BATONAI_REGISTRY_MODE":       "rest",
 		},
 	})
 	if err != nil {
@@ -632,7 +628,7 @@ func (m *Manager) replaceInstance(ctx context.Context, rec *Record) (contract.Sa
 			return contract.Sandbox{}, fmt.Errorf("resolve replacement sandbox template: %w", err)
 		}
 	}
-	vInst, controlKey, err := m.provision(ctx, rec.Sandbox.WorkspaceID, rec.Sandbox.ID, &tpl, now)
+	vInst, controlKey, err := m.provision(ctx, rec.Sandbox.WorkspaceID, rec.Sandbox.ID, &tpl)
 	if err != nil {
 		return contract.Sandbox{}, err
 	}

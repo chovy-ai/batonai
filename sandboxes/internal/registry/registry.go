@@ -24,7 +24,7 @@ var ErrRejected = errors.New("sandbox registration rejected by server")
 // fatal after the runner's not-found grace window expires.
 var ErrNotFound = errors.New("sandbox not found on server")
 
-// Client calls the server's SandboxRegistryService (§9.11.5).
+// Client registers the sandbox with the server and reports its status (§9.11.5).
 type Client interface {
 	// Register announces the process; diskID identifies the persistent disk (C27).
 	Register(ctx context.Context, kind, version string, protocol uint32, diskID string) (string, error)

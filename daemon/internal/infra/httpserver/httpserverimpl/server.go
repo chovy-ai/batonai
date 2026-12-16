@@ -1,4 +1,5 @@
-// Package httpserverimpl owns the loopback listener and HTTP server lifecycle.
+// Package httpserverimpl owns the loopback listener, or the inherited connection, and the HTTP
+// server lifecycle.
 package httpserverimpl
 
 import (
@@ -10,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"os"
 	"sync/atomic"
 	"time"
 
@@ -29,6 +31,7 @@ type Server struct {
 	listener  net.Listener
 	routes    http.Handler
 	addr      netip.AddrPort
+	inherited bool
 	identity  tlscert.Identity
 	accepting atomic.Bool
 }
@@ -65,10 +68,14 @@ func New(cfg config.Values, logger *slog.Logger) *Server {
 // SetHandler attaches the routes during composition, before the listener starts.
 func (s *Server) SetHandler(routes http.Handler) { s.routes = routes }
 
-// Starting loads the TLS identity and binds the configured loopback address.
+// Starting loads the TLS identity and binds the configured loopback address, or takes over the
+// inherited connection.
 func (s *Server) Starting(ctx context.Context) error {
 	if s.routes == nil {
 		return errors.New("daemon HTTP routes are not configured")
+	}
+	if fd := s.config.ListenFD(); fd != 0 {
+		return s.serveInherited(fd)
 	}
 	identity, err := tlscert.Load(s.config.TLSDirectory())
 	if err != nil {
@@ -88,8 +95,20 @@ func (s *Server) Starting(ctx context.Context) error {
 	return nil
 }
 
-// Running serves TLS requests until Stopping invokes HTTP shutdown.
+// Running serves requests until Stopping invokes HTTP shutdown: TLS on loopback, plain HTTP/2 on
+// the inherited connection. Serving the inherited connection also ends when the parent closes its
+// end, which is an error: the parent no longer reaches this process.
 func (s *Server) Running(ctx context.Context) error {
+	if s.inherited {
+		err := s.server.Serve(s.listener)
+		if errors.Is(err, net.ErrClosed) && ctx.Err() == nil {
+			return fmt.Errorf("serve inherited connection: parent closed it: %w", err)
+		}
+		if err != nil && (!errors.Is(err, http.ErrServerClosed) || ctx.Err() == nil) {
+			return fmt.Errorf("serve inherited connection: %w", err)
+		}
+		return nil
+	}
 	err := s.server.ServeTLS(s.listener, "", "")
 	if err != nil && (!errors.Is(err, http.ErrServerClosed) || ctx.Err() == nil) {
 		return fmt.Errorf("serve daemon HTTPS: %w", err)
@@ -110,8 +129,33 @@ func (s *Server) Stopping(ctx context.Context, _ error) error {
 	return nil
 }
 
-// Addr returns the loopback address reserved during Starting.
+// Addr returns the loopback address reserved during Starting; empty on an inherited connection.
 func (s *Server) Addr() netip.AddrPort { return s.addr }
 
-// Certificate returns the public identity for the ready handshake.
+// Certificate returns the public identity for the ready handshake; empty on an inherited connection.
 func (s *Server) Certificate() (string, string) { return s.identity.Fingerprint, s.identity.PEM }
+
+// serveInherited takes over descriptor fd, one end of a connected socket pair whose other end the
+// parent keeps (architecture §9.11.10). It is the only connection this server ever serves, so it
+// speaks HTTP/2 without TLS and is never closed for being idle.
+func (s *Server) serveInherited(fd int) error {
+	file := os.NewFile(uintptr(fd), "inherited-connection")
+	if file == nil {
+		return &handshake.ProcessError{Reason: handshake.ListenFailed, Err: fmt.Errorf("descriptor %d is not open", fd)}
+	}
+	conn, err := net.FileConn(file)
+	// FileConn holds its own duplicate of the descriptor.
+	if closeErr := file.Close(); err == nil && closeErr != nil {
+		err = errors.Join(fmt.Errorf("close inherited descriptor: %w", closeErr), conn.Close())
+	}
+	if err != nil {
+		return &handshake.ProcessError{Reason: handshake.ListenFailed, Err: fmt.Errorf("use inherited descriptor %d: %w", fd, err)}
+	}
+	protocols := new(http.Protocols)
+	protocols.SetUnencryptedHTTP2(true)
+	s.server.Protocols = protocols
+	s.server.IdleTimeout = 0
+	s.listener, s.inherited = newConnListener(conn), true
+	s.accepting.Store(true)
+	return nil
+}

@@ -26,7 +26,6 @@ type Config struct {
 	SandboxTemplatesDir    string
 	SandboxTemplatesJSON   string
 	SandboxDefaultTemplate string
-	SandboxTokenTTL        time.Duration
 }
 
 // Service aliases the sandbox module's public contract for composition roots.
@@ -90,6 +89,5 @@ func New(deps *Deps) (contract.Service, error) {
 		ServerPublicURL: deps.Config.ServerPublicURL,
 		DefaultTemplate: defaultVendorTemplate,
 		Templates:       templates,
-		TokenTTL:        deps.Config.SandboxTokenTTL,
 	}), nil
 }

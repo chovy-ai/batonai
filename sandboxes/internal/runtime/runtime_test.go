@@ -28,6 +28,14 @@ func TestParseConfig(t *testing.T) {
 		t.Fatalf("BackgroundGrace = %v, want %v", cfg.BackgroundGrace, runtime.DefaultBackgroundGrace)
 	}
 
+	// Credentials may come from the credentials file instead of the environment.
+	noCreds := maps.Clone(valid)
+	delete(noCreds, "BATONAI_SANDBOX_TOKEN")
+	delete(noCreds, "BATONAI_SANDBOX_CONTROL_KEY")
+	if _, err := runtime.ParseConfig(func(k string) string { return noCreds[k] }); err != nil {
+		t.Fatalf("ParseConfig without env credentials: %v", err)
+	}
+
 	valid["BATONAI_SANDBOX_BACKGROUND_GRACE"] = "5m"
 	cfg, err = runtime.ParseConfig(func(k string) string { return valid[k] })
 	if err != nil {
@@ -44,8 +52,6 @@ func TestParseConfig(t *testing.T) {
 	}{
 		{"missing server url", "BATONAI_SERVER_URL", ""},
 		{"invalid server scheme", "BATONAI_SERVER_URL", "ftp://example.com"},
-		{"missing token", "BATONAI_SANDBOX_TOKEN", ""},
-		{"missing control key", "BATONAI_SANDBOX_CONTROL_KEY", ""},
 		{"invalid listen", "BATONAI_SANDBOX_LISTEN", "8080"},
 		{"relative home", "BATONAI_SANDBOX_HOME", "relative/path"},
 		{"negative grace", "BATONAI_SANDBOX_BACKGROUND_GRACE", "-1m"},

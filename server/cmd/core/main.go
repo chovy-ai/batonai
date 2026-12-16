@@ -110,12 +110,12 @@ type principalTokenSigner struct {
 	signer *principal.Signer
 }
 
-func (s principalTokenSigner) SignSandboxToken(workspaceID, sandboxID string, expiresAt time.Time) (string, error) {
+// SignSandboxToken signs a permanent sandbox token: no expiry (architecture §9.11.10).
+func (s principalTokenSigner) SignSandboxToken(workspaceID, sandboxID string) (string, error) {
 	token, err := s.signer.Sign(&principal.Principal{
 		Kind:        principal.KindSandbox,
 		WorkspaceID: workspaceID,
 		SandboxID:   sandboxID,
-		ExpiresAt:   expiresAt,
 	})
 	if err != nil {
 		return "", fmt.Errorf("sign sandbox principal token: %w", err)

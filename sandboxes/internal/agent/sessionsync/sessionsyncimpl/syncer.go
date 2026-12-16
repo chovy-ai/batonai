@@ -1,5 +1,6 @@
-// Package eventreporterimpl relays executor execution events to the cloud gateway over WebSocket (§6).
-package eventreporterimpl
+// Package sessionsyncimpl relays executor execution events to the cloud gateway over WebSocket and
+// returns the server's Resume/Ack cursors to the executor (§6).
+package sessionsyncimpl
 
 import (
 	"context"
@@ -18,7 +19,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess"
-	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/sessionsync"
 	"github.com/chovy-ai/batonai/sandboxes/internal/registry"
 	executorv1 "github.com/chovy-ai/batonai/shared/gen/batonai/executor/v1"
 	"github.com/chovy-ai/batonai/shared/gen/batonai/executor/v1/executorv1connect"
@@ -42,12 +43,12 @@ type Options struct {
 	WaitForRegistration bool
 	Backoff             func(int) time.Duration
 	Dialer              *websocket.Dialer
-	OnStatusFunc        func(eventreporter.ExecutorStatus)
+	OnStatusFunc        func(sessionsync.ExecutorStatus)
 }
 
-// Reporter implements eventreporter.Reporter.
-type Reporter struct {
-	provider   eventreporter.InstanceProvider
+// Syncer implements sessionsync.Syncer.
+type Syncer struct {
+	provider   sessionsync.InstanceProvider
 	serverURL  string
 	token      string
 	uplinkPath string
@@ -56,7 +57,7 @@ type Reporter struct {
 	maxInFly   int
 	backoff    func(int) time.Duration
 	dialer     *websocket.Dialer
-	onStatus   func(eventreporter.ExecutorStatus)
+	onStatus   func(sessionsync.ExecutorStatus)
 	logger     *slog.Logger
 
 	readyCh        chan struct{}
@@ -68,10 +69,10 @@ type Reporter struct {
 	wg     sync.WaitGroup
 }
 
-var _ eventreporter.Reporter = (*Reporter)(nil)
+var _ sessionsync.Syncer = (*Syncer)(nil)
 
-// New constructs a WebSocket execution-event reporter targeting serverURL.
-func New(provider eventreporter.InstanceProvider, serverURL, token string, opts Options, logger *slog.Logger) *Reporter {
+// New constructs a WebSocket session syncer targeting serverURL.
+func New(provider sessionsync.InstanceProvider, serverURL, token string, opts Options, logger *slog.Logger) *Syncer {
 	if logger == nil {
 		logger = slog.New(slog.DiscardHandler)
 	}
@@ -103,7 +104,7 @@ func New(provider eventreporter.InstanceProvider, serverURL, token string, opts 
 	if !opts.WaitForRegistration {
 		close(registered)
 	}
-	return &Reporter{
+	return &Syncer{
 		provider:   provider,
 		serverURL:  strings.TrimRight(serverURL, "/"),
 		token:      token,
@@ -114,14 +115,14 @@ func New(provider eventreporter.InstanceProvider, serverURL, token string, opts 
 		backoff:    backoff,
 		dialer:     dialer,
 		onStatus:   opts.OnStatusFunc,
-		logger:     logger.With("module", "eventreporter"),
+		logger:     logger.With("module", "sessionsync"),
 		readyCh:    make(chan struct{}, 1),
 		registered: registered,
 	}
 }
 
-// MarkRegistered unblocks the event uplink loop once sandbox registration succeeds.
-func (r *Reporter) MarkRegistered() {
+// MarkRegistered unblocks the session sync loop once sandbox registration succeeds.
+func (r *Syncer) MarkRegistered() {
 	r.registeredOnce.Do(func() {
 		select {
 		case <-r.registered:
@@ -132,7 +133,7 @@ func (r *Reporter) MarkRegistered() {
 }
 
 // Start begins background WebSocket event reporting and executor status polling.
-func (r *Reporter) Start(ctx context.Context) {
+func (r *Syncer) Start(ctx context.Context) {
 	r.mu.Lock()
 	if r.cancel != nil {
 		r.mu.Unlock()
@@ -145,7 +146,7 @@ func (r *Reporter) Start(ctx context.Context) {
 
 	go func() {
 		defer r.wg.Done()
-		r.reportLoop(runCtx)
+		r.syncLoop(runCtx)
 	}()
 	go func() {
 		defer r.wg.Done()
@@ -153,9 +154,9 @@ func (r *Reporter) Start(ctx context.Context) {
 	}()
 }
 
-// NotifyExecutorReady wakes the reporter after executor startup or restart so it immediately
+// NotifyExecutorReady wakes the syncer after executor startup or restart so it immediately
 // reconnects/sends a fresh Hello frame for the new executor instance (§6.2).
-func (r *Reporter) NotifyExecutorReady(_ *daemonprocess.Instance) {
+func (r *Syncer) NotifyExecutorReady(_ *daemonprocess.Instance) {
 	select {
 	case r.readyCh <- struct{}{}:
 	default:
@@ -163,7 +164,7 @@ func (r *Reporter) NotifyExecutorReady(_ *daemonprocess.Instance) {
 }
 
 // Stop cancels background loops and waits for clean shutdown.
-func (r *Reporter) Stop() {
+func (r *Syncer) Stop() {
 	r.mu.Lock()
 	cancel := r.cancel
 	r.cancel = nil
@@ -174,7 +175,7 @@ func (r *Reporter) Stop() {
 	r.wg.Wait()
 }
 
-func (r *Reporter) reportLoop(ctx context.Context) {
+func (r *Syncer) syncLoop(ctx context.Context) {
 	select {
 	case <-ctx.Done():
 		return
@@ -210,7 +211,7 @@ func (r *Reporter) reportLoop(ctx context.Context) {
 
 var errExecutorRestarted = errors.New("executor instance restarted")
 
-func (r *Reporter) runSession(ctx context.Context, inst *daemonprocess.Instance) error {
+func (r *Syncer) runSession(ctx context.Context, inst *daemonprocess.Instance) error {
 	wsURL, err := buildWSURL(r.serverURL, r.uplinkPath)
 	if err != nil {
 		return fmt.Errorf("build uplink ws url: %w", err)
@@ -240,7 +241,7 @@ func (r *Reporter) runSession(ctx context.Context, inst *daemonprocess.Instance)
 	return r.relayBatches(ctx, conn, execClient, inst)
 }
 
-func (r *Reporter) performHello(
+func (r *Syncer) performHello(
 	ctx context.Context,
 	conn *websocket.Conn,
 	execClient executorv1connect.ExecutorServiceClient,
@@ -252,11 +253,12 @@ func (r *Reporter) performHello(
 	}
 	r.publishStatus(statusData)
 
+	// The status must come from the instance the sandbox program launched and shook hands with.
 	instID := statusData.GetInstance().GetInstanceId()
-	startedAt := statusData.GetInstance().GetStartedAt()
-	if instID == "" {
-		instID = inst.InstanceID
+	if instID != inst.InstanceID {
+		return fmt.Errorf("%w: status from instance %q, expected %q", errInvalidEvents, instID, inst.InstanceID)
 	}
+	startedAt := statusData.GetInstance().GetStartedAt()
 	if startedAt == nil && !inst.StartedAt.IsZero() {
 		startedAt = timestamppb.New(inst.StartedAt)
 	}
@@ -288,7 +290,7 @@ func (r *Reporter) performHello(
 	return nil
 }
 
-func (r *Reporter) relayBatches(
+func (r *Syncer) relayBatches(
 	ctx context.Context,
 	conn *websocket.Conn,
 	execClient executorv1connect.ExecutorServiceClient,
@@ -317,7 +319,7 @@ func (r *Reporter) relayBatches(
 
 	// Stream goroutine: reads numbered batches from local executor and writes Events frames.
 	go func() {
-		errCh <- r.streamExecutorBatches(sessCtx, conn, &writeMu, execClient, inst.Token, inFlight)
+		errCh <- r.streamExecutorBatches(sessCtx, conn, &writeMu, execClient, inst, inFlight)
 	}()
 
 	err := <-errCh
@@ -328,7 +330,7 @@ func (r *Reporter) relayBatches(
 	return err
 }
 
-func (r *Reporter) readReplyLoop(
+func (r *Syncer) readReplyLoop(
 	ctx context.Context,
 	conn *websocket.Conn,
 	execClient executorv1connect.ExecutorServiceClient,
@@ -352,7 +354,7 @@ func (r *Reporter) readReplyLoop(
 	}
 }
 
-func (r *Reporter) heartbeatLoop(ctx context.Context, conn *websocket.Conn, writeMu *sync.Mutex, inst *daemonprocess.Instance) error {
+func (r *Syncer) heartbeatLoop(ctx context.Context, conn *websocket.Conn, writeMu *sync.Mutex, inst *daemonprocess.Instance) error {
 	ticker := time.NewTicker(r.heartbeat)
 	defer ticker.Stop()
 	for {
@@ -360,7 +362,7 @@ func (r *Reporter) heartbeatLoop(ctx context.Context, conn *websocket.Conn, writ
 		case <-ctx.Done():
 			return fmt.Errorf("heartbeat stopped: %w", ctx.Err())
 		case <-r.readyCh:
-			if cur := r.provider.Current(); cur != nil && cur.PID != inst.PID {
+			if cur := r.provider.Current(); cur != nil && cur.InstanceID != inst.InstanceID {
 				return errExecutorRestarted
 			}
 		case <-ticker.C:
@@ -374,16 +376,16 @@ func (r *Reporter) heartbeatLoop(ctx context.Context, conn *websocket.Conn, writ
 	}
 }
 
-func (r *Reporter) streamExecutorBatches(
+func (r *Syncer) streamExecutorBatches(
 	ctx context.Context,
 	conn *websocket.Conn,
 	writeMu *sync.Mutex,
 	execClient executorv1connect.ExecutorServiceClient,
-	token string,
+	inst *daemonprocess.Instance,
 	inFlight chan struct{},
 ) error {
 	req := connect.NewRequest(&executorv1.StreamEventsRequest{})
-	req.Header().Set("Authorization", "Bearer "+token)
+	req.Header().Set("Authorization", "Bearer "+inst.Token)
 	stream, err := execClient.StreamEvents(ctx, req)
 	if err != nil {
 		return fmt.Errorf("open executor event stream: %w", err)
@@ -398,6 +400,10 @@ func (r *Reporter) streamExecutorBatches(
 		msg := stream.Msg()
 		if len(msg.GetSessions()) == 0 {
 			continue
+		}
+		if err := validateEvents(msg, inst.InstanceID); err != nil {
+			r.logger.ErrorContext(ctx, "drop invalid events from executor", "error", err)
+			return err
 		}
 		select {
 		case inFlight <- struct{}{}:
@@ -425,7 +431,7 @@ func (r *Reporter) streamExecutorBatches(
 	return errors.New("executor event stream closed")
 }
 
-func (r *Reporter) statusLoop(ctx context.Context) {
+func (r *Syncer) statusLoop(ctx context.Context) {
 	ticker := time.NewTicker(r.statusPoll)
 	defer ticker.Stop()
 	for {
@@ -438,7 +444,7 @@ func (r *Reporter) statusLoop(ctx context.Context) {
 	}
 }
 
-func (r *Reporter) pollOnce(ctx context.Context) {
+func (r *Syncer) pollOnce(ctx context.Context) {
 	inst := r.provider.Current()
 	if inst == nil {
 		return
@@ -452,11 +458,11 @@ func (r *Reporter) pollOnce(ctx context.Context) {
 	r.publishStatus(data)
 }
 
-func (r *Reporter) publishStatus(data *executorv1.GetStatusData) {
+func (r *Syncer) publishStatus(data *executorv1.GetStatusData) {
 	if r.onStatus == nil || data == nil {
 		return
 	}
-	r.onStatus(eventreporter.ExecutorStatus{
+	r.onStatus(sessionsync.ExecutorStatus{
 		RunningTurns:          int(data.GetRunningTurns()),
 		ActiveBackgroundTasks: int(data.GetActiveBackgroundTasks()),
 		ActiveLogins:          int(data.GetActiveLogins()),
@@ -465,7 +471,8 @@ func (r *Reporter) publishStatus(data *executorv1.GetStatusData) {
 }
 
 func newExecutorClient(inst *daemonprocess.Instance) executorv1connect.ExecutorServiceClient {
-	return executorv1connect.NewExecutorServiceClient(inst.HTTPClient, inst.BaseURL)
+	return executorv1connect.NewExecutorServiceClient(inst.HTTPClient, inst.BaseURL,
+		connect.WithReadMaxBytes(maxExecutorMessageBytes))
 }
 
 func fetchExecutorStatus(ctx context.Context, client executorv1connect.ExecutorServiceClient, token string) (*executorv1.GetStatusData, error) {

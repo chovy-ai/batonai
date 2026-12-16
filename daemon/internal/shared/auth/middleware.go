@@ -21,11 +21,17 @@ func New(token string, logger *slog.Logger) Middleware {
 	return Middleware{tokenHash: sha256.Sum256([]byte(token)), logger: logger.With("module", "auth")}
 }
 
-// WrapHost rejects requests addressed to a different host or port.
+// WrapHost rejects requests addressed to a different host or port. The check defends a loopback TCP
+// listener against DNS rebinding. Requests on a Unix-domain connection pass: the sandbox executor's
+// is one end of a socket pair its parent created, which no browser or other process can reach.
 func WrapHost(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		host, port, err := net.SplitHostPort(r.Host)
 		local, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
+		if ok && local.Network() == "unix" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		host, port, err := net.SplitHostPort(r.Host)
 		localPort := ""
 		var localErr error
 		if ok {

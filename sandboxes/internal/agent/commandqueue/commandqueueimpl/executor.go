@@ -21,7 +21,7 @@ type InstanceProvider interface {
 	Current() *daemonprocess.Instance
 }
 
-// Executor runs commands against the local executor's ExecutorService (loopback, instance token).
+// Executor runs commands against the local executor's ExecutorService (socket pair, instance token).
 type Executor struct {
 	provider InstanceProvider
 }
@@ -41,6 +41,10 @@ func (e *Executor) InstanceID() string {
 	return ""
 }
 
+// maxReplyBytes bounds one reply from the executor. It runs as the agent user, so its replies are
+// external input (architecture §9.11.10); command replies carry little more than a status.
+const maxReplyBytes = 1 << 20
+
 type replyEnvelope interface {
 	GetCode() int32
 	GetMsg() string
@@ -52,7 +56,7 @@ func (e *Executor) Run(ctx context.Context, cmd *commandqueue.Command) error {
 	if inst == nil {
 		return commandqueue.ErrExecutorUnavailable
 	}
-	client := executorv1connect.NewExecutorServiceClient(inst.HTTPClient, inst.BaseURL)
+	client := executorv1connect.NewExecutorServiceClient(inst.HTTPClient, inst.BaseURL, connect.WithReadMaxBytes(maxReplyBytes))
 	run := &call{ctx: ctx, client: client, token: inst.Token, native: cmd.NativeSessionID}
 	switch cmd.Kind {
 	case commandqueue.KindTurn:

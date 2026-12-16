@@ -50,6 +50,11 @@ type application struct {
 func main() { os.Exit(run()) }
 
 func run() int {
+	// First, before anything else can be observed: in a cloud sandbox this process runs as the
+	// same user as the agents it starts, which must not reach into it (protect.go).
+	if err := protectProcess(); err != nil {
+		return startupFatal(handshake.RuntimeUnrecoverable, fmt.Errorf("protect executor process: %w", err))
+	}
 	if len(os.Args) == 4 && os.Args[1] == processimpl.SupervisorCommand {
 		return runSupervisor(os.Args[2], os.Args[3])
 	}

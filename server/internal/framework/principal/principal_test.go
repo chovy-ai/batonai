@@ -40,6 +40,22 @@ func TestSignerRoundTripAndExpiration(t *testing.T) {
 	}
 }
 
+func TestSignerTokenWithoutExpiryNeverExpires(t *testing.T) {
+	t.Parallel()
+	signer := NewSigner("test-secret-key")
+	token, err := signer.Sign(&Principal{Kind: KindSandbox, WorkspaceID: "ws-1", SandboxID: "sb-1"})
+	if err != nil {
+		t.Fatalf("Sign: %v", err)
+	}
+	got, err := signer.Verify(token, time.Now().AddDate(50, 0, 0))
+	if err != nil {
+		t.Fatalf("Verify far in the future: %v", err)
+	}
+	if !got.ExpiresAt.IsZero() || got.SandboxID != "sb-1" {
+		t.Fatalf("got %+v, want sb-1 without expiry", got)
+	}
+}
+
 func TestContextPropagation(t *testing.T) {
 	t.Parallel()
 	want := Principal{Kind: KindUser, WorkspaceID: "ws-2", UserID: "u-9"}
