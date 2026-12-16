@@ -5,7 +5,7 @@ set -euo pipefail
 #
 # Usage:
 #   AGENT37_API_KEY=sk_live_... \
-#   BATONAI_SERVER_URL=https://<your-tunnel> \
+#   BATONAI_SERVER_URL=https://<batonai-server> \
 #   ./deploy/sandboxes/verify.sh [--template agent] [--type default|vm] [--keep]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,9 +29,9 @@ Usage: verify.sh [options]
 
 Environment:
   AGENT37_API_KEY             Required Agent37 workspace API key (sk_live_...)
-  BATONAI_SERVER_URL          Required HTTPS URL reachable from Agent37 (e.g. sandboxserver behind tunnel)
+  BATONAI_SERVER_URL          Required BatonAI server URL reachable from Agent37 (dev or staging)
   BATONAI_SANDBOX_TEMPLATE    Optional template ID (default: default template in catalog)
-  BATONAI_SANDBOX_TOKEN       Optional token expected by sandboxserver (default: dev-sandbox-token)
+  BATONAI_SANDBOX_TOKEN       Optional sandbox token issued by that server (default: dev-sandbox-token)
   BATONAI_SANDBOX_CONTROL_KEY Optional control key (default: random 48-hex string)
   AGENT37_TEMPLATE_NAME       Optional Agent37 template name override
 
@@ -84,7 +84,7 @@ if [[ -z "${AGENT37_API_KEY:-}" ]]; then
   exit 1
 fi
 if [[ -z "${BATONAI_SERVER_URL:-}" ]]; then
-  echo "BATONAI_SERVER_URL is required (public HTTPS URL for sandboxserver)." >&2
+  echo "BATONAI_SERVER_URL is required (BatonAI server URL reachable from Agent37)." >&2
   exit 1
 fi
 
@@ -93,6 +93,7 @@ RESOLVED_ID="$(printf '%s' "${META_JSON}" | python3 -c 'import json,sys; print(j
 TEMPLATE_NAME="$(printf '%s' "${META_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["agent37"]["template_name"])')"
 INSTANCE_TYPE="$(printf '%s' "${META_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["agent37"]["instance_type"])')"
 CHECK_CMD="$(printf '%s' "${META_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["verify"]["check_command"])')"
+TEMPLATE_KIND="$(printf '%s' "${META_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["kind"])')"
 
 [[ -n "${TEMPLATE_NAME_OVERRIDE}" ]] && TEMPLATE_NAME="${TEMPLATE_NAME_OVERRIDE}"
 [[ -n "${INSTANCE_TYPE_OVERRIDE}" ]] && INSTANCE_TYPE="${INSTANCE_TYPE_OVERRIDE}"
@@ -189,6 +190,47 @@ curl --fail-with-body -sS -X POST "${EXEC_BASE}/instances/${INSTANCE_ID}/exec" \
   -H "Content-Type: application/json" \
   -d "${exec_payload}"
 echo
+
+# Privilege split (§9.11.10): agent-sandbox is root; the executor and its supervisor run as node and
+# are non-dumpable, which shows as root-owned /proc/<pid>/fd; sandbox/ is root-only and daemon/
+# belongs to node. The image has no procps, so processes are read from /proc.
+# Match argv exactly: the shell running this check has both names in its command line.
+if [[ "${TEMPLATE_KIND}" == "agent" ]]; then
+  echo "==> Checking the privilege split inside instance via Agent37 exec"
+  privilege_script=""
+  read -r -d '' privilege_script <<'SH' || true
+set -eu
+fail() { echo "FAIL: $*"; exit 1; }
+uid_of() { awk '/^Uid:/{print $2}' "/proc/$1/status"; }
+sandbox_pid=""; executor_pid=""
+for dir in /proc/[0-9]*; do
+  args="$(tr '\0' ' ' < "$dir/cmdline" 2>/dev/null || true)"
+  case "$args" in
+    "/usr/local/bin/agent-sandbox"*) sandbox_pid="${dir#/proc/}" ;;
+    "/usr/local/bin/executor --listen fd:3 "*) executor_pid="${dir#/proc/}" ;;
+  esac
+done
+[ -n "$sandbox_pid" ] || fail "agent-sandbox not running"
+[ -n "$executor_pid" ] || fail "executor not running"
+[ "$(uid_of "$sandbox_pid")" = 0 ] || fail "agent-sandbox is not root"
+[ "$(uid_of "$executor_pid")" = "$(id -u node)" ] || fail "executor is not node"
+[ "$(stat -c %u "/proc/$executor_pid/fd")" = 0 ] || fail "executor is dumpable"
+[ "$(stat -c '%U %a' /home/node/batonai/sandbox)" = "root 700" ] || fail "sandbox/ is not root 0700"
+[ "$(stat -c '%U %a' /home/node/batonai/daemon)" = "node 700" ] || fail "daemon/ is not node 0700"
+[ ! -e /home/node/batonai/sandbox/executor.sock ] || fail "stale executor socket file"
+echo "privilege split OK: agent-sandbox=$sandbox_pid executor=$executor_pid"
+SH
+  privilege_payload="$(PRIVILEGE_SCRIPT="${privilege_script}" python3 -c 'import json,os; print(json.dumps({"command": os.environ["PRIVILEGE_SCRIPT"]}))')"
+  privilege_out="$(curl --fail-with-body -sS -X POST "${EXEC_BASE}/instances/${INSTANCE_ID}/exec" \
+    -H "X-Agent37-Key: ${AGENT37_API_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "${privilege_payload}")"
+  echo "${privilege_out}"
+  if [[ "${privilege_out}" != *"privilege split OK"* ]]; then
+    echo "Privilege split check failed." >&2
+    exit 1
+  fi
+fi
 
 if [[ "${KEEP_INSTANCE}" == "true" ]]; then
   echo "==> Keeping instance ${INSTANCE_ID} (${SANDBOX_URL}) because --keep was passed."

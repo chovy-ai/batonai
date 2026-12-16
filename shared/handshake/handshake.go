@@ -16,6 +16,9 @@ const (
 )
 
 // Ready is emitted once the app has started its lifecycle units.
+//
+// A process listening on loopback TCP reports Port and its TLS certificate. The sandbox executor
+// serves a connection its parent passed in, so it reports Port 0 and no certificate.
 type Ready struct {
 	Event      string `json:"event"`
 	Port       int    `json:"port"`

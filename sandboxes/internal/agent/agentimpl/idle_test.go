@@ -18,34 +18,32 @@ func TestIdleTrackerNormalAndDirectWork(t *testing.T) {
 	})
 	t.Cleanup(tracker.Stop)
 
-	// Start with an active stream -> must stay busy.
-	tracker.SetProxyActivity(1, 0)
+	// Start with an in-flight proxied RPC -> must stay busy.
+	tracker.SetProxyActivity(1)
 	tracker.Start()
 	expectNoChange(t, changes, 60*time.Millisecond)
 	if tracker.Idle() {
-		t.Fatal("sandbox should not be idle with active stream")
+		t.Fatal("sandbox should not be idle with an in-flight RPC")
 	}
 
-	// End stream -> should become idle after NormalGrace.
-	tracker.SetProxyActivity(0, 0)
+	// RPC ends -> should become idle after NormalGrace.
+	tracker.SetProxyActivity(0)
 	expectIdle(t, changes, true)
 
-	// Running conversation -> immediately busy again.
-	tracker.SetConversationActivity(1, 0)
+	// Running turn -> immediately busy again.
+	tracker.SetExecutorActivity(1, 0, 0, 0)
 	expectIdle(t, changes, false)
 
-	// Conversation ends, but delegation is running -> must stay busy.
-	tracker.SetDelegationActivity(1)
-	tracker.SetConversationActivity(0, 0)
+	// Turn ends, but a provider login is in progress -> must stay busy.
+	tracker.SetExecutorActivity(0, 0, 1, 0)
 	expectNoChange(t, changes, 60*time.Millisecond)
 
-	// Delegation ends, but memory dreaming is running -> must stay busy.
-	tracker.SetDreamingRunning(true)
-	tracker.SetDelegationActivity(0)
+	// Login ends, but events are still unacknowledged -> must stay busy.
+	tracker.SetExecutorActivity(0, 0, 0, 3)
 	expectNoChange(t, changes, 60*time.Millisecond)
 
-	// Dreaming finishes -> becomes idle after NormalGrace.
-	tracker.SetDreamingRunning(false)
+	// Everything acknowledged -> becomes idle after NormalGrace.
+	tracker.SetExecutorActivity(0, 0, 0, 0)
 	expectIdle(t, changes, true)
 }
 
@@ -61,7 +59,7 @@ func TestIdleTrackerBackgroundGraceAndReset(t *testing.T) {
 	t.Cleanup(tracker.Stop)
 
 	// Only a background task remains -> must wait BackgroundGrace, NOT NormalGrace (§9.11.8).
-	tracker.SetConversationActivity(0, 1)
+	tracker.SetExecutorActivity(0, 1, 0, 0)
 	tracker.Start()
 	expectNoChange(t, changes, 60*time.Millisecond)
 	if tracker.Idle() {
@@ -69,8 +67,8 @@ func TestIdleTrackerBackgroundGraceAndReset(t *testing.T) {
 	}
 
 	// Direct work arrives during wait -> timer must reset (§9.11.8 rule 2).
-	tracker.SetProxyActivity(0, 1)
-	tracker.SetProxyActivity(0, 0)
+	tracker.SetProxyActivity(1)
+	tracker.SetProxyActivity(0)
 	expectNoChange(t, changes, 70*time.Millisecond)
 
 	// After full BackgroundGrace from reset -> becomes idle even though background task still exists.
@@ -80,7 +78,7 @@ func TestIdleTrackerBackgroundGraceAndReset(t *testing.T) {
 	}
 
 	// Redundant background update while already idle must not flicker back to busy.
-	tracker.SetConversationActivity(0, 1)
+	tracker.SetExecutorActivity(0, 1, 0, 0)
 	expectNoChange(t, changes, 40*time.Millisecond)
 }
 

@@ -13,7 +13,10 @@
 #      so all binaries, tools, and global npm packages MUST live under /usr/local.
 #   2. Container runs as PID 1 without systemd; ENTRYPOINT launches agent-sandbox
 #      directly on 0.0.0.0:8080 and must be safe to re-run on cold starts.
-#   3. Runs as non-root `node` (uid 1000) to match /home/node ownership and CLI rules.
+#   3. agent-sandbox runs as root and keeps the sandbox token, control key and disk_id
+#      root-only; the executor and every agent process (Claude Code, Codex and the commands
+#      they run) run as non-root `node` (uid 1000, BATONAI_SANDBOX_RUN_AS), which has no
+#      sudo. The executor reaches agent-sandbox only over an inherited socket pair (§9.11.10).
 
 ARG NODE_IMAGE=node:24-bookworm-slim
 FROM ${NODE_IMAGE}
@@ -38,11 +41,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-client \
     python3 \
     ripgrep \
-    sudo \
     tzdata \
-    && rm -rf /var/lib/apt/lists/* \
-    && echo "node ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/node \
-    && chmod 0440 /etc/sudoers.d/node
+    && rm -rf /var/lib/apt/lists/*
 
 # Pin provider CLIs in /usr/local so they are never masked by /home/node mounts (§9.11.9).
 RUN npm install -g --no-audit --no-fund \
@@ -60,14 +60,14 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr
 COPY --chmod=0755 agent-sandbox /usr/local/bin/agent-sandbox
 COPY --chmod=0755 executor /usr/local/bin/executor
 
-USER node
 WORKDIR /home/node
 
 # Default sandbox runtime settings; per-instance BATONAI_SERVER_URL,
-# BATONAI_SANDBOX_TOKEN, BATONAI_SANDBOX_CONTROL_KEY, and BATONAI_REGISTRY_MODE
-# are injected at instance creation.
+# BATONAI_SANDBOX_TOKEN and BATONAI_SANDBOX_CONTROL_KEY are injected at instance creation. The first start saves the token and control key to
+# /home/node/batonai/sandbox/credentials (root, 0400); later starts read that file.
 ENV BATONAI_SANDBOX_LISTEN=0.0.0.0:8080 \
     BATONAI_SANDBOX_HOME=/home/node/batonai \
+    BATONAI_SANDBOX_RUN_AS=node \
     BATONAI_EXECUTOR_BIN=/usr/local/bin/executor
 
 EXPOSE 8080

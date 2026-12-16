@@ -58,13 +58,26 @@ type Kind interface {
 	Stop(ctx context.Context) error
 }
 
+// Environment variables carrying the sandbox credentials. The sandbox program removes them from
+// its own environment once loaded, so no child process inherits them (§9.11.10).
+const (
+	EnvSandboxToken = "BATONAI_SANDBOX_TOKEN"
+	EnvControlKey   = "BATONAI_SANDBOX_CONTROL_KEY"
+)
+
 // Config holds the environment configuration injected into a sandbox process (§9.11.4).
+//
+// SandboxToken and ControlKey are what the environment carried and may be empty: the credentials
+// file under the sandbox home is authoritative once written (runtimeimpl.EnsureCredentials).
 type Config struct {
-	ServerURL       string
-	SandboxToken    string
-	ControlKey      string
-	ListenAddr      string
-	HomeDir         string
+	ServerURL    string
+	SandboxToken string
+	ControlKey   string
+	ListenAddr   string
+	HomeDir      string
+	// RunAs is the unprivileged user that runs the executor and agents. When set, the sandbox
+	// program must run as root; it keeps the credentials and disk_id root-only (§9.11.10).
+	RunAs           string
 	BackgroundGrace time.Duration
 }
 
@@ -72,20 +85,15 @@ type Config struct {
 func ParseConfig(getenv func(string) string) (Config, error) {
 	cfg := Config{
 		ServerURL:       strings.TrimSpace(getenv("BATONAI_SERVER_URL")),
-		SandboxToken:    strings.TrimSpace(getenv("BATONAI_SANDBOX_TOKEN")),
-		ControlKey:      strings.TrimSpace(getenv("BATONAI_SANDBOX_CONTROL_KEY")),
+		SandboxToken:    strings.TrimSpace(getenv(EnvSandboxToken)),
+		ControlKey:      strings.TrimSpace(getenv(EnvControlKey)),
 		ListenAddr:      strings.TrimSpace(getenv("BATONAI_SANDBOX_LISTEN")),
 		HomeDir:         strings.TrimSpace(getenv("BATONAI_SANDBOX_HOME")),
+		RunAs:           strings.TrimSpace(getenv("BATONAI_SANDBOX_RUN_AS")),
 		BackgroundGrace: DefaultBackgroundGrace,
 	}
 	if err := validateURL(cfg.ServerURL); err != nil {
 		return Config{}, fmt.Errorf("BATONAI_SERVER_URL: %w", err)
-	}
-	if cfg.SandboxToken == "" {
-		return Config{}, errors.New("BATONAI_SANDBOX_TOKEN is required")
-	}
-	if cfg.ControlKey == "" {
-		return Config{}, errors.New("BATONAI_SANDBOX_CONTROL_KEY is required")
 	}
 	if err := validateListenAddr(cfg.ListenAddr); err != nil {
 		return Config{}, fmt.Errorf("BATONAI_SANDBOX_LISTEN: %w", err)

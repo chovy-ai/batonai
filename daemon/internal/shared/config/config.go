@@ -12,11 +12,13 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Values supplies the resolved daemon settings to composition providers.
 type Values interface {
 	ListenAddress() string
+	ListenFD() int
 	LogLevel() slog.Level
 	Token() string
 	TLSDirectory() string
@@ -111,8 +113,19 @@ type Config struct {
 	UnknownFields []string
 }
 
-// ListenAddress returns the configured bind address.
-func (c *Config) ListenAddress() string { return c.flags.address }
+// ListenAddress returns the configured loopback TCP bind address; it is empty when ListenFD is set.
+func (c *Config) ListenAddress() string {
+	if c.ListenFD() != 0 {
+		return ""
+	}
+	return c.flags.address
+}
+
+// ListenFD returns the inherited connection descriptor to serve (`--listen fd:<n>`), or 0 for TCP.
+func (c *Config) ListenFD() int {
+	fd, _ := parseListenFD(c.flags.address)
+	return fd
+}
 
 // LogLevel returns the structured logging threshold.
 func (c *Config) LogLevel() slog.Level { return c.level }
@@ -144,12 +157,30 @@ func (c *Config) DevSettings() *Dev {
 	return &out
 }
 
+// fdListenPrefix selects an inherited, already connected socket in `--listen`. Only the sandbox
+// executor uses it: the sandbox program creates a socket pair and passes one end, so the parent is
+// the only peer and there is no address anyone else could connect to (architecture §9.11.10).
+const fdListenPrefix = "fd:"
+
+// parseListenFD reads `fd:<n>`. ok reports the prefix; the descriptor must not be stdio.
+func parseListenFD(address string) (fd int, ok bool) {
+	value, ok := strings.CutPrefix(address, fdListenPrefix)
+	if !ok {
+		return 0, false
+	}
+	fd, err := strconv.Atoi(value)
+	if err != nil || fd < 3 {
+		return 0, true
+	}
+	return fd, true
+}
+
 // ParseFlags validates the CLI syntax before any local files are accessed.
 func ParseFlags(args []string) (Flags, error) {
 	var values Flags
 	flags := flag.NewFlagSet("daemon", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	flags.StringVar(&values.address, "listen", "127.0.0.1:0", "HTTPS listen address")
+	flags.StringVar(&values.address, "listen", "127.0.0.1:0", "HTTPS listen address, or fd:<n> for an inherited connected socket")
 	flags.BoolVar(&values.Version, "version", false, "print build version")
 	flags.StringVar(&values.level, "log-level", "", "log level override")
 	flags.BoolVar(&values.exitOnEOF, "exit-on-stdin-eof", true, "exit when parent stdin closes")
@@ -165,6 +196,12 @@ func ParseFlags(args []string) (Flags, error) {
 	}
 	if flags.NArg() != 0 {
 		return Flags{}, errors.New("unexpected positional arguments")
+	}
+	if fd, ok := parseListenFD(values.address); ok && !values.Version {
+		if fd == 0 {
+			return Flags{}, errors.New("listen descriptor must be a number of at least 3")
+		}
+		return values, nil
 	}
 	if !values.Version {
 		host, port, err := net.SplitHostPort(values.address)

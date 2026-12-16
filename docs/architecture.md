@@ -5226,13 +5226,15 @@ MCP 服务名为 `batonai_delegation`，工具为 `delegation_targets`、`delega
 
 云端 agent（2026-12-14 登记，见 [cloud-agent-design.md](domains/cloud-agent-design.md)）：
 
-| 意思                                               | 统一的词                                                | 不再用的说法                        |
-| -------------------------------------------------- | ------------------------------------------------------- | ----------------------------------- |
-| 沙箱里只执行、不存业务数据的 daemon 入口           | 执行器（executor）                                      | 云端 daemon（指这个意思时）、runner |
-| 执行器进程的一次启动和它的标识                     | 执行器实例，`instance_id`、`started_at`                 | `stream_id`、`open_no`、`boot_id`   |
-| 执行器按会话给执行事件编的号，用于去重、确认、续传 | 上报序号，`report_seq`；已确认到的叫 `acked_report_seq` | 全局序号；和会话 `seq` 混用         |
-| 推送给客户端、让它按会话 `seq` 补读的那种          | 提示                                                    | 通知（指这个意思时）                |
-| 推送给客户端、带着追加内容或进行中完整内容的那种   | 增量                                                    | 流式推送                            |
+| 意思                                                                                          | 统一的词                                                | 不再用的说法                                   |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| 沙箱里只执行、不存业务数据的 daemon 入口                                                      | 执行器（executor）                                      | 云端 daemon（指这个意思时）、runner            |
+| 执行器进程的一次启动和它的标识                                                                | 执行器实例，`instance_id`、`started_at`                 | `stream_id`、`open_no`、`boot_id`              |
+| 执行器按会话给执行事件编的号，用于去重、确认、续传                                            | 上报序号，`report_seq`；已确认到的叫 `acked_report_seq` | 全局序号；和会话 `seq` 混用                    |
+| 沙箱程序里让 server 和执行器对齐会话进度的模块（转发执行事件，把 `resume`、`ack` 交回执行器） | 会话同步，`sessionsync`                                 | `eventreporter`、`reporter`（2026-12-15 改名） |
+| 产品埋点的采集和上报（预留，尚未设计）                                                        | 埋点，`telemetry`                                       | 单独用 `event`、`report` 作模块名              |
+| 推送给客户端、让它按会话 `seq` 补读的那种                                                     | 提示                                                    | 通知（指这个意思时）                           |
+| 推送给客户端、带着追加内容或进行中完整内容的那种                                              | 增量                                                    | 流式推送                                       |
 
 agent：
 
@@ -6575,6 +6577,8 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 > 2026-12-13：[server 设计](server-design.md) 确认了两条原则（1.1、S24–S26）：server 不为沙箱做特殊处理，沙箱是普通客户端；云端的 daemon 只当执行器，业务以 server 为准。本节怎么随之调整，等讨论对接沙箱时再定。
 >
 > 2026-12-14：对接沙箱的方案已定，见 [云端 agent 设计](domains/cloud-agent-design.md)：沙箱里的 daemon 换成执行器，执行事件改为经 WebSocket 上报给 server。9.11.6、9.11.8、9.11.13、9.11.15 已标出要改的地方；实施前，已实施的代码保持现状。
+>
+> 2026-12-15：旧的“拉起完整 daemon”模式已从代码里删除。沙箱程序只拉起执行器，注册和上报状态走 gateway 的 REST 接口；`SandboxRegistryService`、`AgentSandboxReportService` 两个 proto 服务，以及 devtools 里实现它们的假 server 和端到端测试一并删除，`sandboxserver` 只剩调 `SandboxService` 的控制命令。下文描述 daemon 模式的段落（9.11.6 的转发表、9.11.8 的数据来源、9.11.12 的分期）只作历史记录，以各段的“2026-12-14 调整”为准。
 
 #### 9.11.1 定位
 
@@ -6582,16 +6586,16 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 
 - 沙箱里运行的程序放在新的顶层 Go 模块 `sandboxes/`（`github.com/chovy-ai/batonai/sandboxes`），和 `server/`、`daemon/` 平级，加入 `go.work`。
 - **沙箱有多种 `kind`**。第一种是 `agent`，以后会有别的种类。所有种类共用一套沙箱通用协议，每种再加自己的协议。
-- **agent 沙箱在云端扮演 Electron 主进程的角色**：拉起 daemon、读握手、看护进程。daemon 照旧只监听 `127.0.0.1`，不知道自己在沙箱里，转发不需要改 daemon。
+- **agent 沙箱在云端扮演 Electron 主进程的角色**：拉起执行器、读握手、看护进程。执行器以普通用户运行，只通过沙箱程序创建的 socketpair 和它通信；这条连接没有地址，别的进程连不上（2026-12-16，9.11.6、9.11.10）。
 - 唯一要给 daemon 新增的是 **provider 登录的转发**（9.11.9）：登录态由 Claude Code、Codex 自己保管，daemon 只把登录流程和账号状态转给客户端。本机桌面端同样用得上，不是沙箱专属的逻辑。
 
 #### 9.11.2 和 server 的分工（2026-12-12 确认）
 
-| 方向          | 方式                                          | 内容                                                                                           |
-| ------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 沙箱 → server | Connect，server 实现                          | 启动后注册（kind、版本 → `sandbox_id`）；上报状态和是否空闲                                    |
-| server → 沙箱 | Connect，沙箱实现，server 经厂商给的 URL 调用 | 查状态、`drain`、`shutdown`；agent 沙箱还把 daemon 的 Connect 接口转出去。请求本身就能叫醒沙箱 |
-| 流式内容      | WSS，server 连进沙箱（与 Connect 同方向）     | 只传流式内容（agent：daemon 的业务 `/stream`），不传指令                                       |
+| 方向          | 方式                                          | 内容                                                                                                     |
+| ------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 沙箱 → server | REST，gateway 的公开接口（server 设计 S25）   | 启动后注册（kind、版本、`disk_id` → `sandbox_id`）；上报状态和是否空闲；agent：拉取、claim 命令          |
+| server → 沙箱 | Connect，沙箱实现，server 经厂商给的 URL 调用 | 查状态、`drain`、`shutdown`；agent：推送命令，转发执行器的只读查询和 provider 登录。请求本身就能叫醒沙箱 |
+| 执行事件      | WebSocket，沙箱主动连 gateway                 | agent：执行器的执行事件和确认（[cloud-agent-design](domains/cloud-agent-design.md) 第 6 节），不传指令   |
 
 - 指令只走 server → 沙箱的普通调用：沙箱不轮询、不领取指令，沙箱休眠时由 server 先叫醒再调用。
   - **调整（2026-12-14，已实施：`sandboxes/internal/agent/commandqueue`）**：命令由 server 推送、尽力送达，沙箱另外兜底轮询拉取（启动、执行器起来时、每 30 秒），存进本地 SQLite；开一轮前向 server claim（[云端 agent 设计](domains/cloud-agent-design.md) 5.4、7.1，C22、C23）。
@@ -6606,19 +6610,21 @@ sandboxes/
 ├── cmd/
 │   └── agent/                     # agent 沙箱的入口；每个 kind 一个二进制
 └── internal/
-    ├── registry/                  # 通用：调用 server 的 SandboxRegistryService（注册、上报状态，失败退避重试）
+    ├── serverlink/                # 通用（待实施）：出站。持有 token；HTTP 调用；全局唯一的 WebSocket，按 topic 分发
+    ├── registry/                  # 通用：调 gateway 的 REST 接口注册、上报状态，失败退避重试
     ├── httpserver/                # 通用：沙箱的 HTTP 服务，校验 control key，挂 SandboxService 和各 kind 的路由
-    ├── runtime/                   # 通用：进程骨架。读配置、组装、优雅退出；定义 Kind 接口
-    └── agent/                     # agent kind：实现 Kind
-        ├── daemonprocess/         #   拉起 daemon、握手、意外退出时重启
-        └── daemonproxy/           #   把 daemon 的 Connect 和 /stream 转给 server，接住原生能力请求
+    ├── runtime/                   # 通用：进程骨架。读配置、凭据和 disk_id、组装、优雅退出；定义 Kind 接口
+    └── agent/                     # agent kind：实现 Kind，判断空闲
+        ├── daemonprocess/         #   拉起执行器、握手、意外退出时重启
+        ├── daemonproxy/           #   把执行器的只读查询和 provider 登录转给 server
+        ├── commandqueue/          #   本地命令队列：接推送、兜底拉取、claim，按顺序交给执行器
+        └── sessionsync/           #   会话同步：经 WebSocket 转发执行事件，把 resume、ack 交回执行器
 
 proto/batonai/sandbox/
-├── v1/                            # 沙箱通用协议
-│   ├── sandbox_registry.proto     #   SandboxRegistryService（server 实现）
-│   └── sandbox.proto              #   SandboxService（沙箱实现）
+├── v1/
+│   └── sandbox.proto              # 沙箱通用协议：SandboxService（沙箱实现）
 └── agent/v1/
-    └── agent_sandbox.proto        # agent 协议：AgentSandboxReportService（server 实现）
+    └── command.proto              # agent 协议：AgentCommandService（沙箱实现，接 server 推送的命令）
 
 deploy/sandboxes/agent/            # 镜像：agent 二进制、daemon 二进制、Node、Claude Code、Codex、git；
                                    # E2B 模板配置、Agent37 模板清单。不是 Go 代码，放在 Go 目录外
@@ -6627,6 +6633,30 @@ deploy/sandboxes/agent/            # 镜像：agent 二进制、daemon 二进制
 - 模块内部沿用 server 的写法：`<module>.go` 放契约，`<module>impl/` 放实现，实现只被组合根（`cmd/<kind>/`）引用。
 - 依赖方向：`shared ← sandboxes`。sandboxes 不 import `daemon` 和 `server`，只通过 proto 通信。生成的 Go 代码照旧放在 `shared/gen/`；握手行复用 `shared/handshake`。
 - 业务状态码段：`4` 开头给 sandboxes（`1` shared、`2` daemon、`3` server），登记在 `shared/errs/prefixes.json`。
+
+**沙箱程序分两层（2026-12-15 确认，待实施）**
+
+| 层                       | 模块                                                                 | 负责                                                                     |
+| ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 基础层（与 kind 无关）   | `runtime`                                                            | 生命周期、凭据和 `disk_id`、存活状态                                     |
+|                          | `httpserver`                                                         | 入站：校验 control key，业务模块往上挂路由                               |
+|                          | `serverlink`                                                         | 出站：持有 server 地址和沙箱 token；HTTP 调用；全局唯一的一条 WebSocket  |
+|                          | `registry`                                                           | 报到、上报状态，经 `serverlink` 发出                                     |
+| 业务层（每个 kind 一个） | `agent`：Kind、执行器看护、执行器代理、`commandqueue`、`sessionsync` | agent 的能力在模块内闭环；入站挂到 `httpserver`，出站全部经 `serverlink` |
+
+- **凭据只在基础层**：沙箱 token 由 `runtime` 读出、交给 `serverlink`，业务模块拿不到，也不自己拼鉴权头。
+- **HTTP 调用**：`Call(ctx, path, 请求, 返回)`，带上鉴权头和 `X-Trace-Id`，解析 3.1 的返回体。
+  - 取消以 `ctx` 为准：取消后立即中断进行中的请求和退避等待；`serverlink` 关闭时取消全部进行中的请求；调用方没设截止时间时，单次请求默认 15 秒。
+  - 默认只发一次；调用方要求时按 9.11.5 的退避重试，直到成功或 `ctx` 取消。
+  - 取消只代表沙箱不再等结果，server 可能已经处理了，所以经它调的接口都要能安全重发。现有的都满足：报到和状态上报是覆盖写；拉取、确认按命令 ID 去重；claim 重复调用返回同样的结果（C23）；`FailCommand` 在这一轮已经结束时什么都不做。
+- **WebSocket 全局只有一条**，业务模块复用：
+  - `serverlink` 连 gateway 的 `/v1/link`，带沙箱 token；断线按 9.11.5 退避重连，每 20 秒心跳。连接状态（是否连上、最近一次成功的时间）交给 `runtime`，作为存活信息的一部分。
+  - 每帧套一层信封 `{topic, body}`。`serverlink` 只看 `topic` 来分发，不解析 `body`；`body` 是这个 topic 自己的 proto 消息（二进制）。
+  - 业务模块按 topic 收发：取一个 topic，发帧、收帧；连上或重连后收到回调，业务在回调里发 `hello`、从确认位置续传。续传和确认仍是各 topic 自己的协议。
+  - 每个 topic 有自己的发送队列，一个 topic 慢了不拖住别的。
+  - 第一个 topic 是 `conversation.report`（执行事件上报，[cloud-agent-design](domains/cloud-agent-design.md) 第 6 节）。
+  - server 推命令暂时仍走 HTTP（`DeliverCommands`，经厂商 URL，能叫醒沙箱）。沙箱醒着时是否改走这条连接的下行，以后再定。
+- server 一侧见 [server 设计](server-design.md) 5.5 和 S25：gateway 只挂一个 `/v1/link` 入口，各模块在自己的 proto 方法上声明 topic。
 
 `Kind` 接口（`runtime`）：
 
@@ -6648,8 +6678,9 @@ type Kind interface {
 | 变量                               | 含义                                                                                 |
 | ---------------------------------- | ------------------------------------------------------------------------------------ |
 | `BATONAI_SERVER_URL`               | server 的 Connect 地址                                                               |
-| `BATONAI_SANDBOX_TOKEN`            | 沙箱调 server 的凭据，按沙箱区分                                                     |
-| `BATONAI_SANDBOX_CONTROL_KEY`      | server 调沙箱的凭据，按沙箱区分                                                      |
+| `BATONAI_SANDBOX_TOKEN`            | 沙箱调 server 的凭据，按沙箱区分，永久有效。首次启动后以凭据文件为准（9.11.10）      |
+| `BATONAI_SANDBOX_CONTROL_KEY`      | server 调沙箱的凭据，按沙箱区分。首次启动后以凭据文件为准（9.11.10）                 |
+| `BATONAI_SANDBOX_RUN_AS`           | 跑 agent 的普通用户（镜像里是 `node`）。设了它，沙箱程序和执行器都必须以 root 运行   |
 | `BATONAI_SANDBOX_LISTEN`           | 沙箱 HTTP 服务的监听地址。TLS 由厂商的公网入口负责（E2B 端口代理、Agent37 实例 URL） |
 | `BATONAI_SANDBOX_HOME`             | 持久数据目录，必须在厂商会保留的磁盘上。agent 沙箱把 daemon 的数据目录放在这里       |
 | `BATONAI_SANDBOX_BACKGROUND_GRACE` | agent 沙箱：只剩后台任务时，等多久才上报空闲，默认 `30m`（9.11.8）                   |
@@ -6671,8 +6702,12 @@ type Kind interface {
 
 **拉起 daemon**（`daemonprocess`，照搬 4.2 的第 1–4 步）
 
-- 生成 32 字节随机 token，用 `--listen 127.0.0.1:0 --allowed-origin <固定的代理来源>` 启动 daemon，token 走 `BATONAI_DAEMON_TOKEN`，数据目录放在 `BATONAI_SANDBOX_HOME` 下。
-- 读 stdout 的 `ready` 行，检查版本和 sandboxes 一致（镜像里一起打包，不一致就是构建错误，上报 `failed`），之后只信任 `cert_pem` 里的证书。
+- 每次拉起前创建一对已经互相连接的 Unix socket（socketpair），两端都设 close-on-exec。一端留在沙箱程序；另一端经 `ExtraFiles` 交给执行器，成为它的 3 号描述符，父进程随即关掉自己手里的这一份。
+- 以普通用户（`BATONAI_SANDBOX_RUN_AS`，附加组清空）启动执行器：`--listen fd:3 --exit-on-stdin-eof`，工作目录是 `daemon/`，`USER`、`LOGNAME` 设为普通用户。另外生成 32 字节随机 token，走 `BATONAI_DAEMON_TOKEN`。
+- 读 stdout 的 `ready` 行：版本必须和 sandboxes 一致（镜像里一起打包，不一致就是构建错误，上报 `failed`）。`port` 为 0，没有证书。
+- 握手成功后，在自己那一端建立**唯一一条** HTTP/2 连接（h2c，标准库 `Transport.NewClientConn`）。命令、查询、`StreamEvents` 长流和代理转发都是这条连接上的流；到达执行器的并发上限时排队等待，不会去开第二条连接。执行器那边把 3 号描述符当作唯一的连接来服务，关闭空闲超时。
+- **传输用继承的 socketpair**（2026-12-16，取代 12-15 的 socket 文件）：执行器和 agent 是同一个用户，socket 文件属于这个用户，agent 也能 `connect()`；socketpair 没有路径，持有描述符本身就是凭证（见 9.11.10）。所以不需要 TLS 和证书锁定，Connect 和 proto 不变。token 保留，但不再是防线。执行器的 Host 检查（防 DNS 重绑定）只对本机 TCP 生效，Unix socket 上的请求直接放行。
+- 任何一端退出，另一端都会读到 EOF：执行器读到 EOF 就停止服务并退出；沙箱程序发现执行器退出后重新拉起，每次都用一对新的 socketpair。不会留下 socket 文件。
 - 子进程的 stdin 一直保持打开，沙箱进程退出时 daemon 跟着退出（`--exit-on-stdin-eof`）。
 - daemon 意外退出时按 `fatal` 的 `reason` 上报 `failed`。`runtime_unrecoverable` 这类原因自动重启，配置和数据库类原因不重启。具体重启策略和桌面端一起定（第 13 节）。
 
@@ -6687,7 +6722,7 @@ type Kind interface {
 - 代理**不解析** daemon 的业务内容，不做转换（7.1）。
 - 空闲的判断见 9.11.8。
 
-**2026-12-14 调整（待实施，[cloud-agent-design](domains/cloud-agent-design.md) 5.1、5.4、第 6 节）**
+**2026-12-14 调整（已实施，2026-12-15 删除了 daemon 模式的代码；[cloud-agent-design](domains/cloud-agent-design.md) 5.1、5.4、第 6 节）**
 
 - `daemonprocess` 拉起的是执行器 `daemon/cmd/executor`，不再是完整的 daemon。握手行多了 `instance_id` 和 `started_at`。执行器没有要保护的数据，意外退出总是立刻重新拉起。
 - `daemonproxy` 不再转发 daemon 的业务 Connect 和业务 `/stream`，改为转发执行器服务（`ExecutorService`）和 provider 登录；`Drain` 之后拒绝 `Open` 和 `Send`。
@@ -6743,7 +6778,7 @@ daemon 里的活分三类，对空闲的影响不同：
 - 后台任务：`agentrun` 已经在跟踪 agent 的后台任务（`BackgroundTask`，进行中为 `in_progress`）。
 - 委派的子任务、定时维护：能不能从 daemon 现有的接口看出来，实现阶段 4 前核对。看不出来就由 daemon 补一个只读的查询，不让沙箱去猜。
 
-**2026-12-14 调整（待实施，[cloud-agent-design](domains/cloud-agent-design.md) 5.3、5.4）**
+**2026-12-14 调整（已实施，[cloud-agent-design](domains/cloud-agent-design.md) 5.3、5.4）**
 
 - 数据来源改为执行器的只读 `GetStatus`：正在跑的轮次、进行中的后台任务、进行中的 provider 登录、未确认的事件数。不再读对话、委派、记忆的业务接口：这些搬到了 server，委派和定时维护是否在做由 server 判断。
 - “有人在用”一类里，代理上的业务 `/stream` 不再存在；进行中的 Connect 调用和 provider 登录照旧。
@@ -6755,11 +6790,14 @@ daemon 里的活分三类，对空闲的影响不同：
 
 ```
 $BATONAI_SANDBOX_HOME/
-├── daemon/          # daemon 的数据目录（SQLite、配置、证书、日志）
+├── daemon/          # 执行器的数据目录（配置 daemon.json、日志、supervisor 的运行目录），归普通用户
 ├── home/            # daemon 及其子进程的 HOME：Claude Code、Codex、gh 的登录凭据和配置都落在这里
 ├── workspaces/      # 代码仓库，对话的 cwd 放在这下面
-└── sandbox/         # 沙箱程序自己的日志，以及命令队列 commands.db（云端 agent 设计 C25）
+└── sandbox/         # 只有 root 能读写：凭据文件 credentials、disk_id、命令队列 commands.db（云端 agent 设计 C25）、沙箱程序的日志
 ```
+
+- 设了 `BATONAI_SANDBOX_RUN_AS` 时，沙箱程序每次启动都把属主重新设一遍：持久卷根目录和 `$BATONAI_SANDBOX_HOME` 归 root（0755），普通用户删不掉、也改不了名下面的目录；`sandbox/` 及其内容归 root（0700），里面的软链接一律删掉；`daemon/` 归普通用户（0700）；`home/`、`workspaces/` 归普通用户（0750）。
+- `daemon/` 还归 root 时（新盘，或执行器还以 root 运行时的旧盘），普通用户不可能在里面放过东西，沙箱程序先把里面的内容交给普通用户，最后再交出目录本身。之后 root 不再遍历这个目录：普通用户可以在里面放一个指向 root 文件的硬链接，root 一 chown 就把那个文件交出去了。
 
 - daemon 用文件锁锁住自己的数据目录（`shared/home`），进程死后锁就释放，冷启动后可以直接再锁上。
 - 沙箱拉起 daemon 时把 `HOME` 设为 `home/`，CLI 的凭据因此跟着持久目录走，冷启动和换镜像后都不用重新登录。
@@ -6794,9 +6832,43 @@ $BATONAI_SANDBOX_HOME/
 
 #### 9.11.10 安全
 
-- **沙箱里的代码能读到所有凭据**：agent 有执行命令的权限，环境变量、`BATONAI_SANDBOX_TOKEN` 和 control key 都能被读到。所以 server 对这两份凭据的授权只能限于这一个沙箱自己的事，不能用来访问别的沙箱和账号数据。
-- daemon 的 token 只在沙箱进程和 daemon 之间使用，不出沙箱。
-- 代理只转发 daemon 对外的 Connect 服务和业务 `/stream`。`lab` 这类调试接口和原生能力 `/stream` 不转发。
+- **我们自己的程序用 root，用户的 agent 用普通用户**（2026-12-15 确认）：官方的能力都是 root；用户的操作和 agent 的执行环境都是普通用户。root 只用来保护我们自己的信息，agent 的信息和会话都放在普通用户的环境里。划分看行为由谁决定，不看程序是谁写的：provider CLI 虽然打在镜像里，但它做什么由模型和用户的输入决定，归普通用户。
+
+  |      | root（官方）                                                                         | 普通用户（`BATONAI_SANDBOX_RUN_AS`，没有 sudo）                                                  |
+  | ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+  | 进程 | 沙箱程序                                            | 执行器和它的 supervisor、provider CLI、它执行的命令、它拉起的 MCP server 和 hooks、生成标题、用户的终端 |
+  | 数据 | `sandbox/`：凭据、`disk_id`、命令队列、沙箱程序日志 | `daemon/`：执行器的配置和日志；`home/`：provider 的登录信息和配置、技能、CLI 自己的会话记录、对话专用 HOME；`workspaces/`：代码 |
+
+- **执行器（adapter 层）也以普通用户运行**（2026-12-16 确认）：降权发生在沙箱程序拉起执行器的那一步，只做一次。执行器拉起的 agent 天然是同一个用户，supervisor 不再切换身份；执行器读写 agent 的文件也直接用自己的权限，和桌面端一样，不再需要以普通用户运行的辅助子进程。root 只剩沙箱程序一个进程：持有凭据、代码改动少的部分留在 root，改动频繁、解析外部输出的部分都在普通用户这边。
+  - **前提：一个沙箱只属于一个用户**（2026-12-16 确认）。执行器被攻破，最多只能伪造这个用户自己对话的内容，而 agent 本来就做得到。以后一个沙箱里要是有多个用户的会话，就要按用户分别跑执行器。
+  - **执行器按不可信对待**：它和 agent 同一个用户，被 prompt 注入的 agent 能做的事，对执行器也能做。所以：
+    - 沙箱程序和执行器之间只有一条继承的 socketpair（9.11.6），没有 socket 文件或端口可连。
+    - 执行器启动第一件事就设 `PR_SET_DUMPABLE=0`：同一用户的进程不能 ptrace 它，它的 `/proc/<pid>/fd`、`environ` 归 root，偷不走那条连接和 token。子进程 exec 时这个标志会复位，provider CLI 不受影响。
+    - 执行器的二进制在镜像里，归 root、只读；`daemon/` 里的配置普通用户能改，改了也只影响同一个用户。
+    - 沙箱程序把执行器送来的东西当外部输入（`sessionsync`、`commandqueue`、`daemonproxy`）：
+      - 事件批次和状态必须来自沙箱程序自己拉起、握过手的那个实例（`instance_id` 一致）；
+      - 每个会话要有 `conversation_id`（同一批不重复）、`first_seq` 从 1 起、至少一条事件；事件类型符合 `对象.过去式`，载荷是合法 JSON；
+      - 大小有上限：执行器的单条消息 16 MiB、一批最多 1024 个会话和 4096 条事件，命令回复 1 MiB，代理转发的响应 4 MiB。上限远高于执行器自己的分批（默认一批 256 条、256 KiB），正常的执行器碰不到；
+      - 不合格的批次不转发、不确认，结束这次上行连接后退避重连；代理遇到超限的响应直接中断，不转发截断的内容；
+      - 会话归不归这个沙箱，由 server 按沙箱身份判断（`HandleEvents` 带着 `sandbox_id`）。
+    - agent 能杀掉执行器，只影响自己的会话，沙箱程序会重新拉起。
+  - **supervisor 保留**：它按进程组清理子进程。`PR_SET_PDEATHSIG` 只管直接子进程，Claude Code 起的 bash、dev server 这类孙进程在执行器崩溃后会变成孤儿；supervisor 读到管道 EOF 后按进程组结束它们。它和执行器同一个用户，没有任何特权。
+  - 沙箱 token 永久有效，没有过期时间，也不做作废。
+  - 首次启动时，沙箱程序把环境变量里的 token 和 control key 写进 `sandbox/credentials`（root，0400）；之后以文件为准，环境变量里的值不同就记一条警告。`disk_id` 同样由 root 写、普通用户读不到也改不了。
+  - 读完后从沙箱程序自己的环境变量里删掉；拉起执行器时不传沙箱程序自己的 `BATONAI_*` 变量，执行器和 agent 都看不到这两份凭据。
+  - 即使这样，server 对这两份凭据的授权仍只限于这一个沙箱自己的事。
+- **三种访问凭据怎么进沙箱**（2026-12-15）：
+
+| 凭据                          | 用途               | 怎么进来                                               | 进来之后                                                         |
+| ----------------------------- | ------------------ | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `BATONAI_SANDBOX_TOKEN`       | 沙箱访问 server    | 创建实例时经厂商接口的环境变量注入（唯一的通道）       | 首次启动写进 `sandbox/credentials`，从进程环境变量删掉，不往下传 |
+| `BATONAI_SANDBOX_CONTROL_KEY` | server 访问沙箱    | 同上                                                   | 同上                                                             |
+| `BATONAI_DAEMON_TOKEN`        | 沙箱程序访问执行器 | 沙箱程序每次拉起执行器时随机生成，放进执行器的环境变量 | 执行器不可被 ptrace，`/proc/<pid>/environ` 归 root，agent 读不到；执行器拉起子进程时也会去掉它。不再是防线：执行器只有一条继承的连接，没有地址可连 |
+
+- 删环境变量只改沙箱程序自己的副本，`/proc/1/environ` 里还留着原始值；它只有 root 能读，靠的是普通用户没有 sudo，不是靠删除。
+- 厂商的实例配置一直存着这份环境变量，每次冷启动都会重新注入；有厂商 API key 的人能看到，这属于运维权限，沙箱里防不了。
+- 有了凭据文件后，环境变量里的值只在首次启动时用到；之后不一致只记警告。
+- 代理只转发执行器对外的服务：`ExecutorService`（本机专用的 `GetStatus`、`StreamEvents`、`AckEvents` 除外）和 `ProviderAuthService`。`lab`、反射这类接口回 403，其余路径回 404。
 - control key 用定长比较校验。校验失败直接回 HTTP 401，不带返回体（3.1）。
 - 厂商入口自带的鉴权（如 Agent37 的 `X-Agent37-Key`）由 server 处理，沙箱只认自己的 control key。
 
@@ -6808,10 +6880,13 @@ $BATONAI_SANDBOX_HOME/
   - `daemon_unavailable`：代理时 daemon 不在
 - **日志**：沙箱程序用 `shared/logging` 输出结构化日志到 stdout（厂商控制台能看到），同时写到 `sandbox/` 目录。代理原样转发 `X-Trace-Id`，一个请求在 server、沙箱、daemon 三处的日志可以用同一个 `trace_id` 串起来。
 - **升级**：沙箱程序和 daemon 打在同一个镜像里，版本一致。第一版不做自升级，升级就是换镜像版本：server 用 `Register` 带上来的 `version` 判断，需要时用新镜像重建沙箱，持久目录保留。
+- **以后：单独升级执行器（adapter 层）**（2026-12-16 定方向，未实施）：执行器独立成进程的理由就是能和沙箱程序分开发版，Claude Code、Codex 改了输出格式只需要发新的执行器。做法：沙箱程序从 server 拉新版本、校验签名或哈希，以 root 安装成只读文件；等这个 provider 没有进行中的轮次（新轮次先在命令队列里排队，有超时），停掉旧执行器，拉起新版本，握手核对协议版本和能力声明；会话在下次 `Send` 时按 `NativeRef` 重新打开；握手失败就回滚。以后可以按 provider 拆成多个进程分别升级，前提是共用层不出现 provider 名字、能力改为声明式。
 
 #### 9.11.12 验证和实施分期
 
 **本机验证**：不依赖厂商。`devtools` 加一个假的 server（实现 `SandboxRegistryService`、`AgentSandboxReportService`，并能调沙箱），在本机用环境变量直接启动沙箱程序，用 `batonctl` 那套方式取日志和证据（9.7）。镜像在本机用 Docker 跑一遍，再上厂商。
+
+2026-12-15：假 server 随 daemon 模式删除。本机只做镜像冒烟（用 `sandboxserver status` 调 `SandboxService`），端到端联调连真实的 server（[镜像 README](../deploy/sandboxes/agent/README.md)）。下表是当时的分期，保留作记录。
 
 | 阶段 | 内容                                                                                                                                      | 完成的标准                                                                           |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -6825,7 +6900,7 @@ $BATONAI_SANDBOX_HOME/
 
 #### 9.11.13 对 server 的期望（待和 server 方案对齐）
 
-- 实现 `SandboxRegistryService` 和 `AgentSandboxReportService`，按 token 认出沙箱。
+- 注册和上报状态由 gateway 的 REST 接口实现（server 设计 S25），按 token 认出沙箱。（原定的 `SandboxRegistryService`、`AgentSandboxReportService` 已于 2026-12-15 删除。）
 - 创建沙箱时注入 9.11.4 的环境变量；保存厂商给的沙箱 URL，经它调用 `SandboxService` 和 agent 的代理路由。
 - 按空闲决定休眠或回收，需要执行时先叫醒再调用。厂商的差别（E2B 的会话时长上限和续期、Agent37 的自动休眠）由 server 处理，沙箱一端不感知厂商。
 - daemon 的事件是由 server 存一份再推给客户端，还是只经 WSS 实时转发，是 server 方案的一部分。前者在沙箱休眠时客户端也能看历史，代价是 server 要存储并按 `seq` 去重。
@@ -7096,3 +7171,10 @@ $BATONAI_SANDBOX_HOME/
 | 2026-12-13 | server 设计和沙箱方案（9.11）对齐：server 不为沙箱做特殊处理，沙箱管理是 `core` 里的普通模块 `sandbox`，沙箱进程是一种客户端，调用的接口归各自的模块；沙箱调 server 用生成的 REST 客户端，server 调沙箱保留 Connect，只出现在 `sandbox` 模块的适配器里；云端的 daemon 只当执行器，执行内容由沙箱按 `seq` 上报给 server（[server-design.md](server-design.md) 1.1、S24–S26；9.11 的调整等讨论对接沙箱时再定）                                                                                                                                                                                                                                                                                                                                                                                                                                              | server 是唯一可信的数据源（S1），沙箱里的 daemon 不能再保存业务数据；给沙箱开专门的路由、认证和协议，会让 gateway 和 server 为一种客户端长出特例                                                                                                                                                      |
 | 2026-12-13 | server 实现时补的工具（[server-design.md](server-design.md) 13.4、S27）：`make gen` 是唯一的生成入口，`pnpm gen:proto` 改为调用它；`google.api.http` 的定义文件放进仓库；server 用 sqlc + goose，迁移文件放在服务的 `migrations/`，由部署时的 k8s Job 执行，不在服务启动时跑；加 Go 的 CI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Kitex 要从磁盘读这两个定义文件；多副本同时启动时不能各自迁移；Go 的检查现在只靠本机 lefthook                                                                                                                                                                                                          |
 | 2026-12-14 | 云端 agent 的数据上云和执行器（[cloud-agent-design.md](domains/cloud-agent-design.md) C1–C19）：不做过渡期的副本；沙箱里的 daemon 换成执行器 `daemon/cmd/executor`，只组装 `agentrun`、provider 和 `process`，按原生会话 ID 操作，命令按 server 给的 ID 幂等；11 种执行事件经沙箱主动连上 gateway 的 WebSocket，按会话的上报序号上报，执行器实例用 `instance_id` 加 `started_at` 区分；条目进行中的状态存 Redis，其余写 PostgreSQL；期 1 尽可能上报，执行器只在内存里缓冲；派发和一轮结束后的事走 outbox；推送分提示和增量两种                                                                                                                                                                                                                                                                                                                            | server 是唯一可信的数据源（S1、S26）；跨境链路会断、命令会超时；多副本下进程里不能攒状态                                                                                                                                                                                                              |
+| 2026-12-15 | 沙箱凭据加固（9.11.10）：我们自己的程序（沙箱程序、执行器）以 root 运行，用户的 agent 以普通用户运行、去掉 sudo，执行器读写普通用户的文件一律交给以普通用户运行的子进程；沙箱 token 永久有效、不做作废；token 和 control key 首次启动时存进 root 只读的 `sandbox/credentials`，之后以文件为准；`disk_id` 同样 root 只读；不再把 `BATONAI_*` 变量传给执行器                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 原来 token 和 control key 经环境变量一路传给 agent 执行的每条命令，且 agent 有免密 sudo                                                                                                                                                                                                               |
+| 2026-12-15 | 删除沙箱的 daemon 模式（9.11）：沙箱程序只拉起执行器，去掉 `--daemon-bin`、`--registry-mode`、`NativeBridge`、`DaemonMonitor`，代理只转发执行器的服务；删除 proto 的 `SandboxRegistryService`（注册走 REST）和 `AgentSandboxReportService`（`SandboxStatus` 移入 `sandbox.proto`），以及 devtools 的假 server 和旧端到端测试；server 不再下发 `BATONAI_SANDBOX_REGISTRY_MODE`                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 上云方案 C1 不做过渡，执行器模式上线后旧模式没有调用方，留着只会让两套逻辑并存                                                                                                                                                                                                                        |
+| 2026-12-15 | 沙箱程序分两层（9.11.3）：基础层（`runtime`、`httpserver`、新增的 `serverlink`、`registry`）负责和 server 的通信和存活状态；业务层（`agent`）闭环自己的能力，入站挂到 `httpserver`、出站全部经 `serverlink`。全局只有一条 WebSocket（gateway 的 `/v1/link`），帧带 `topic`，业务模块按 topic 复用；HTTP 调用以 `ctx` 为准支持取消，经它调的接口都要能安全重发                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 用户要求：基础能力集中在守护进程里，token 不散到业务模块；业务侧只复用一条连接                                                                                                                                                                                                                        |
+| 2026-12-15 | 沙箱程序和执行器之间改用 Unix socket（9.11.6）：执行器 `--listen unix:<路径>`，socket 放在 root 专用的 `sandbox/executor.sock`（0600），HTTP/2 走明文，去掉 TLS 和证书锁定，token 保留；握手 `ready` 行新增 `socket` 字段，`port` 为 0。桌面端 daemon 仍用本机 HTTPS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 本机 TCP 端口以普通用户运行的 agent 也连得上，只能靠 token 和证书挡；Unix socket 由文件权限在内核层面拦住。同类产品父子进程之间也多用 stdio 或 Unix socket（Codex app-server、Docker、containerd）                                                                                                    |
+| 2026-12-16 | 执行器改为以普通用户运行（9.11.10）：降权从“supervisor 拉起每个 agent 时”提前到“沙箱程序拉起执行器时”，root 只剩沙箱程序；supervisor 保留但不再切换身份；去掉 `BATONAI_AGENT_USER`、`agentfs` 和 `__agent-job` 辅助子进程，执行器直接读写 agent 的文件；`daemon/` 归普通用户，旧盘一次性迁移；执行器启动时设 `PR_SET_DUMPABLE=0`。前提是一个沙箱只属于一个用户 | 用户提议在 adapter 这层切换身份，并确认一沙箱一用户。真正要隔离的是 agent，它本来就是普通用户；执行器解析外部输出、改动频繁，不该是 root。执行器和 agent 同一用户后按不可信对待。代读写那套机制只是为了让 root 执行器不碰 agent 的文件，执行器不是 root 后就没有必要 |
+| 2026-12-16 | 沙箱程序和执行器之间改用继承的 socketpair（9.11.6），取代 12-15 的 socket 文件：执行器 `--listen fd:3`，沙箱程序在自己那一端建立唯一一条 HTTP/2 连接；握手 `ready` 去掉 `socket` 字段；token 保留 | 执行器改为普通用户后，socket 文件归这个用户，agent 也能连上；socketpair 没有地址，持有描述符就是凭证，也不会留下 socket 文件 |
+| 2026-12-16 | 执行器（adapter 层）保持独立进程，理由改为能和沙箱程序分开升级（9.11.11）；撤回当天“把执行器并进沙箱程序”的建议。单独升级执行器的方案定了方向，未实施 | 崩溃隔离的收益小：执行器一崩，supervisor 会结束所有 agent，会话照样中断；独立发版才是实打实的收益 |

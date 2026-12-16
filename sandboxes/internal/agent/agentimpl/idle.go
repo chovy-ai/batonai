@@ -1,4 +1,4 @@
-// Package agentimpl implements the agent sandbox Kind, idle tracker, and daemon state monitor.
+// Package agentimpl implements the agent sandbox Kind and its idle tracker.
 package agentimpl
 
 import (
@@ -19,28 +19,20 @@ const (
 	waitBackground
 )
 
-// WorkState captures all daemon/executor and proxy activity inputs for idle evaluation (§9.11.8).
+// WorkState captures the executor and proxy activity inputs for idle evaluation (§9.11.8).
 type WorkState struct {
-	ActiveStreams        int
-	ActiveRPCs           int
-	RunningConversations int
-	RunningDelegations   int
-	RunningAgentSessions int
-	ActiveLogins         int
-	UnackedEvents        int64
-	DreamingRunning      bool
-	BackgroundTasks      int
+	ActiveRPCs      int
+	RunningTurns    int
+	ActiveLogins    int
+	UnackedEvents   int64
+	BackgroundTasks int
 }
 
 func (w WorkState) hasDirectWork() bool {
-	return w.ActiveStreams > 0 ||
-		w.ActiveRPCs > 0 ||
-		w.RunningConversations > 0 ||
-		w.RunningDelegations > 0 ||
-		w.RunningAgentSessions > 0 ||
+	return w.ActiveRPCs > 0 ||
+		w.RunningTurns > 0 ||
 		w.ActiveLogins > 0 ||
-		w.UnackedEvents > 0 ||
-		w.DreamingRunning
+		w.UnackedEvents > 0
 }
 
 // IdleTracker implements the three-category idle rules from architecture §9.11.8.
@@ -49,7 +41,6 @@ type IdleTracker struct {
 	backgroundGrace time.Duration
 	now             func() time.Time
 	onIdleChange    func(idle bool)
-	beforeIdle      func() bool
 
 	mu                sync.Mutex
 	work              WorkState
@@ -68,8 +59,6 @@ type IdleOptions struct {
 	BackgroundGrace time.Duration
 	Now             func() time.Time
 	OnIdleChange    func(idle bool)
-	// BeforeIdle, if non-nil, is invoked before declaring idle; returning false aborts idle.
-	BeforeIdle func() bool
 }
 
 // NewIdleTracker constructs an IdleTracker starting in the busy state until grace elapses.
@@ -88,7 +77,6 @@ func NewIdleTracker(opts IdleOptions) *IdleTracker {
 		backgroundGrace: opts.BackgroundGrace,
 		now:             opts.Now,
 		onIdleChange:    opts.OnIdleChange,
-		beforeIdle:      opts.BeforeIdle,
 	}
 }
 
@@ -121,63 +109,30 @@ func (t *IdleTracker) Idle() bool {
 	return t.idle
 }
 
-// SetProxyActivity updates active proxied stream and RPC counts.
-func (t *IdleTracker) SetProxyActivity(activeStreams, activeRPCs int) {
+// SetProxyActivity updates the count of in-flight proxied RPCs.
+func (t *IdleTracker) SetProxyActivity(activeRPCs int) {
 	t.update(func(w *WorkState) {
-		w.ActiveStreams = activeStreams
 		w.ActiveRPCs = activeRPCs
-	})
-}
-
-// SetConversationActivity updates running conversation and background task counts.
-func (t *IdleTracker) SetConversationActivity(runningConversations, backgroundTasks int) {
-	t.update(func(w *WorkState) {
-		w.RunningConversations = runningConversations
-		w.BackgroundTasks = backgroundTasks
-	})
-}
-
-// SetDelegationActivity updates running delegated subtask count.
-func (t *IdleTracker) SetDelegationActivity(runningDelegations int) {
-	t.update(func(w *WorkState) {
-		w.RunningDelegations = runningDelegations
-	})
-}
-
-// SetAgentSessionActivity updates running agent session count.
-func (t *IdleTracker) SetAgentSessionActivity(runningSessions int) {
-	t.update(func(w *WorkState) {
-		w.RunningAgentSessions = runningSessions
-	})
-}
-
-// SetDreamingRunning updates whether scheduled memory maintenance is running.
-func (t *IdleTracker) SetDreamingRunning(running bool) {
-	t.update(func(w *WorkState) {
-		w.DreamingRunning = running
 	})
 }
 
 // SetExecutorActivity updates workload inputs polled from ExecutorService.GetStatus (§5.3-§5.4).
 func (t *IdleTracker) SetExecutorActivity(runningTurns, backgroundTasks, activeLogins int, unackedEvents int64) {
 	t.update(func(w *WorkState) {
-		w.RunningConversations = runningTurns
+		w.RunningTurns = runningTurns
 		w.BackgroundTasks = backgroundTasks
 		w.ActiveLogins = activeLogins
 		w.UnackedEvents = unackedEvents
 	})
 }
 
-// ResetForDaemonRestart clears cached daemon work state and marks the sandbox busy.
-func (t *IdleTracker) ResetForDaemonRestart() {
+// ResetForExecutorRestart clears cached executor work state; the new instance reports afresh.
+func (t *IdleTracker) ResetForExecutorRestart() {
 	t.update(func(w *WorkState) {
-		w.RunningConversations = 0
-		w.RunningDelegations = 0
-		w.RunningAgentSessions = 0
+		w.RunningTurns = 0
+		w.BackgroundTasks = 0
 		w.ActiveLogins = 0
 		w.UnackedEvents = 0
-		w.DreamingRunning = false
-		w.BackgroundTasks = 0
 	})
 }
 
@@ -258,9 +213,6 @@ func (t *IdleTracker) scheduleGraceLocked(mode waitMode, grace time.Duration) fu
 }
 
 func (t *IdleTracker) onTimer(gen uint64, mode waitMode) {
-	if t.beforeIdle != nil && !t.beforeIdle() {
-		return
-	}
 	t.mu.Lock()
 	if t.stopped || t.timerGen != gen || t.work.hasDirectWork() {
 		t.mu.Unlock()

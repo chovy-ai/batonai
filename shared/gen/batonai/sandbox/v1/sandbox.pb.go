@@ -473,11 +473,75 @@ func (*ShutdownData) Descriptor() ([]byte, []int) {
 	return file_batonai_sandbox_v1_sandbox_proto_rawDescGZIP(), []int{8}
 }
 
+// SandboxStatus is the sandbox's lifecycle and idle state, returned by GetStatus.
+type SandboxStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// starting / running / failed (the process values of the 9.8 glossary).
+	Status string `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	// Whether the sandbox has no work in progress. The kind decides what counts as work.
+	Idle bool `protobuf:"varint,2,opt,name=idle,proto3" json:"idle,omitempty"`
+	// Machine-readable reason when status is failed.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SandboxStatus) Reset() {
+	*x = SandboxStatus{}
+	mi := &file_batonai_sandbox_v1_sandbox_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SandboxStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SandboxStatus) ProtoMessage() {}
+
+func (x *SandboxStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_sandbox_v1_sandbox_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SandboxStatus.ProtoReflect.Descriptor instead.
+func (*SandboxStatus) Descriptor() ([]byte, []int) {
+	return file_batonai_sandbox_v1_sandbox_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SandboxStatus) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *SandboxStatus) GetIdle() bool {
+	if x != nil {
+		return x.Idle
+	}
+	return false
+}
+
+func (x *SandboxStatus) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_batonai_sandbox_v1_sandbox_proto protoreflect.FileDescriptor
 
 const file_batonai_sandbox_v1_sandbox_proto_rawDesc = "" +
 	"\n" +
-	" batonai/sandbox/v1/sandbox.proto\x12\x12batonai.sandbox.v1\x1a)batonai/sandbox/v1/sandbox_registry.proto\"\x12\n" +
+	" batonai/sandbox/v1/sandbox.proto\x12\x12batonai.sandbox.v1\"\x12\n" +
 	"\x10GetStatusRequest\"\x8b\x01\n" +
 	"\x11GetStatusResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
@@ -503,7 +567,11 @@ const file_batonai_sandbox_v1_sandbox_proto_rawDesc = "" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x124\n" +
 	"\x04data\x18\x04 \x01(\v2 .batonai.sandbox.v1.ShutdownDataR\x04data\"\x0e\n" +
-	"\fShutdownData2\x8f\x02\n" +
+	"\fShutdownData\"S\n" +
+	"\rSandboxStatus\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x12\n" +
+	"\x04idle\x18\x02 \x01(\bR\x04idle\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason2\x8f\x02\n" +
 	"\x0eSandboxService\x12X\n" +
 	"\tGetStatus\x12$.batonai.sandbox.v1.GetStatusRequest\x1a%.batonai.sandbox.v1.GetStatusResponse\x12L\n" +
 	"\x05Drain\x12 .batonai.sandbox.v1.DrainRequest\x1a!.batonai.sandbox.v1.DrainResponse\x12U\n" +
@@ -521,7 +589,7 @@ func file_batonai_sandbox_v1_sandbox_proto_rawDescGZIP() []byte {
 	return file_batonai_sandbox_v1_sandbox_proto_rawDescData
 }
 
-var file_batonai_sandbox_v1_sandbox_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_batonai_sandbox_v1_sandbox_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_batonai_sandbox_v1_sandbox_proto_goTypes = []any{
 	(*GetStatusRequest)(nil),  // 0: batonai.sandbox.v1.GetStatusRequest
 	(*GetStatusResponse)(nil), // 1: batonai.sandbox.v1.GetStatusResponse
@@ -557,14 +625,13 @@ func file_batonai_sandbox_v1_sandbox_proto_init() {
 	if File_batonai_sandbox_v1_sandbox_proto != nil {
 		return
 	}
-	file_batonai_sandbox_v1_sandbox_registry_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_sandbox_v1_sandbox_proto_rawDesc), len(file_batonai_sandbox_v1_sandbox_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

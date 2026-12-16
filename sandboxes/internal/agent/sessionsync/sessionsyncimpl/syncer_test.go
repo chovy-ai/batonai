@@ -1,4 +1,4 @@
-package eventreporterimpl
+package sessionsyncimpl
 
 import (
 	"context"
@@ -15,7 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/chovy-ai/batonai/sandboxes/internal/agent/daemonprocess"
-	"github.com/chovy-ai/batonai/sandboxes/internal/agent/eventreporter"
+	"github.com/chovy-ai/batonai/sandboxes/internal/agent/sessionsync"
 	executorv1 "github.com/chovy-ai/batonai/shared/gen/batonai/executor/v1"
 	"github.com/chovy-ai/batonai/shared/gen/batonai/executor/v1/executorv1connect"
 )
@@ -146,7 +146,7 @@ func buildMockGatewayReply(state *mockGatewayState, frame *executorv1.ReportFram
 	return nil
 }
 
-func TestReporterHelloStreamAndAck(t *testing.T) {
+func TestSyncerHelloStreamAndAck(t *testing.T) {
 	t.Parallel()
 	execStub := &stubExecutor{
 		batches: make(chan *executorv1.StreamEventsResponse, 4),
@@ -162,7 +162,7 @@ func TestReporterHelloStreamAndAck(t *testing.T) {
 	gwSrv := startMockGateway(t, state)
 	defer gwSrv.Close()
 
-	statusCh := make(chan eventreporter.ExecutorStatus, 4)
+	statusCh := make(chan sessionsync.ExecutorStatus, 4)
 	rep := New(staticProvider{inst: &daemonprocess.Instance{
 		PID:        100,
 		InstanceID: "inst-1",
@@ -173,7 +173,7 @@ func TestReporterHelloStreamAndAck(t *testing.T) {
 	}}, gwSrv.URL, "sb-tok", Options{
 		Heartbeat:  5 * time.Second,
 		StatusPoll: 5 * time.Second,
-		OnStatusFunc: func(st eventreporter.ExecutorStatus) {
+		OnStatusFunc: func(st sessionsync.ExecutorStatus) {
 			statusCh <- st
 		},
 	}, slog.New(slog.DiscardHandler))
@@ -210,5 +210,61 @@ func TestReporterHelloStreamAndAck(t *testing.T) {
 	st := <-statusCh
 	if st.RunningTurns != 1 || st.UnackedEvents != 2 {
 		t.Fatalf("unexpected status: %+v", st)
+	}
+}
+
+// TestSyncerDropsInvalidEvents ends the uplink session instead of forwarding a batch from another
+// instance: the executor runs as the agent user, so its output is external input.
+func TestSyncerDropsInvalidEvents(t *testing.T) {
+	t.Parallel()
+	execStub := &stubExecutor{
+		batches: make(chan *executorv1.StreamEventsResponse, 4),
+		acked:   make(chan *executorv1.AckEventsRequest, 4),
+	}
+	mux := http.NewServeMux()
+	path, handler := executorv1connect.NewExecutorServiceHandler(execStub)
+	mux.Handle(path, handler)
+	execSrv := httptest.NewServer(mux)
+	defer execSrv.Close()
+
+	state := &mockGatewayState{}
+	gwSrv := startMockGateway(t, state)
+	defer gwSrv.Close()
+
+	rep := New(staticProvider{inst: &daemonprocess.Instance{
+		PID:        100,
+		InstanceID: "inst-1",
+		StartedAt:  time.Now().UTC(),
+		BaseURL:    execSrv.URL,
+		Token:      "exec-tok",
+		HTTPClient: execSrv.Client(),
+	}}, gwSrv.URL, "sb-tok", Options{Heartbeat: 5 * time.Second, StatusPoll: 5 * time.Second}, slog.New(slog.DiscardHandler))
+	rep.Start(t.Context())
+	defer rep.Stop()
+
+	if resume := <-execStub.acked; !resume.GetIsResume() {
+		t.Fatalf("first ack should be Resume, got %+v", resume)
+	}
+	execStub.batches <- &executorv1.StreamEventsResponse{
+		InstanceId: "inst-forged",
+		Sessions: []*executorv1.SessionEvents{{
+			ConversationId: "conv-1",
+			FirstSeq:       1,
+			Events:         []*executorv1.ExecutionEvent{{Type: "turn.started", PayloadJson: "{}"}},
+		}},
+	}
+	// The session ends and reconnects with a new Hello, whose Resume reaches the executor again.
+	select {
+	case ack := <-execStub.acked:
+		if !ack.GetIsResume() {
+			t.Fatalf("invalid batch was acknowledged: %+v", ack)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("uplink did not reconnect after an invalid batch")
+	}
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	if state.events != nil {
+		t.Fatalf("invalid batch was forwarded: %+v", state.events)
 	}
 }

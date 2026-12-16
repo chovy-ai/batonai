@@ -20,6 +20,9 @@ func TestParse(t *testing.T) {
 		{"ipv6", []string{"--listen", "[::1]:9000"}, "secret", true},
 		{"bad port", []string{"--listen", "127.0.0.1:70000"}, "secret", true},
 		{"hostname", []string{"--listen", "localhost:9000"}, "secret", true},
+		{"inherited socket", []string{"--listen", "fd:3"}, "secret", false},
+		{"stdio descriptor", []string{"--listen", "fd:2"}, "secret", true},
+		{"malformed descriptor", []string{"--listen", "fd:x"}, "secret", true},
 		{"unknown flag", []string{"--unknown"}, "secret", true},
 		{"bad origin", []string{"--allowed-origin", "https://example.org/path"}, "secret", true},
 		{"bad level", []string{"--log-level", "wrong"}, "secret", true},
@@ -36,6 +39,21 @@ func TestParse(t *testing.T) {
 				t.Fatalf("Parse returned %v", err)
 			}
 		})
+	}
+}
+
+func TestListenFD(t *testing.T) {
+	t.Parallel()
+	flags, err := ParseFlags([]string{"--listen", "fd:3"})
+	if err != nil {
+		t.Fatalf("ParseFlags: %v", err)
+	}
+	cfg, err := Resolve(flags, "secret", "fixture/tls", nil)
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if cfg.ListenFD() != 3 || cfg.ListenAddress() != "" {
+		t.Fatalf("listen fd=%d address=%q", cfg.ListenFD(), cfg.ListenAddress())
 	}
 }
 

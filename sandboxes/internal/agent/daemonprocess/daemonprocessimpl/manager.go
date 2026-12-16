@@ -1,4 +1,4 @@
-// Package daemonprocessimpl launches and supervises the local daemon process inside an agent sandbox.
+// Package daemonprocessimpl launches and supervises the executor process inside an agent sandbox.
 package daemonprocessimpl
 
 import (
@@ -6,13 +6,8 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
-	"crypto/tls"
-	"crypto/x509"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -22,7 +17,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -46,23 +40,51 @@ type Options struct {
 	Binary          string
 	SandboxHome     string
 	ExpectedVersion string
-	AllowedOrigin   string
 	ExtraArgs       []string
 	ReadyTimeout    time.Duration
 	ExitTimeout     time.Duration
 	MaxRestarts     int
-	AlwaysRestart   bool
 	HealthyWindow   time.Duration
 	RestartBackoff  func(attempt int) time.Duration
 	Callbacks       daemonprocess.Callbacks
+	// RunAs, when set, is the agent user: the executor, and so every agent it starts, runs as this
+	// user (architecture §9.11.10). The sandbox program must then be root. Nil keeps the sandbox
+	// program's own user (local development).
+	RunAs *User
+}
+
+// User is the account the executor runs as.
+type User struct {
+	Name string
+	UID  uint32
+	GID  uint32
 }
 
 type runningChild struct {
 	cmd      *exec.Cmd
 	stdin    io.WriteCloser
+	channel  net.Conn         // the sandbox program's end of the socket pair
+	client   *http.ClientConn // the HTTP/2 connection over channel, once the executor is ready
 	instance *daemonprocess.Instance
 	done     chan childExit
 	started  time.Time
+}
+
+// closeChannel ends the connection to the executor; it is idempotent.
+func (c *runningChild) closeChannel() error {
+	if c.client != nil {
+		// Closing the HTTP/2 connection also closes channel.
+		if err := c.client.Close(); err != nil {
+			return fmt.Errorf("close HTTP/2 connection to executor: %w", err)
+		}
+		return nil
+	}
+	if c.channel != nil {
+		if err := c.channel.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+			return fmt.Errorf("close executor connection: %w", err)
+		}
+	}
+	return nil
 }
 
 type childExit struct {
@@ -98,9 +120,6 @@ func New(opts *Options, logger *slog.Logger) *Manager {
 	cfg := *opts
 	if cfg.ExpectedVersion == "" {
 		cfg.ExpectedVersion = buildinfo.Version
-	}
-	if cfg.AllowedOrigin == "" {
-		cfg.AllowedOrigin = daemonprocess.DefaultOrigin
 	}
 	if cfg.ReadyTimeout <= 0 {
 		cfg.ReadyTimeout = handshake.ReadyBudget
@@ -213,13 +232,6 @@ func IsRestartable(reason string) bool {
 	}
 }
 
-func (m *Manager) shouldRestart(reason string, consecutiveFailures int) bool {
-	if m.opts.AlwaysRestart {
-		return true
-	}
-	return IsRestartable(reason) && consecutiveFailures < m.opts.MaxRestarts
-}
-
 func (m *Manager) superviseLoop(ctx context.Context, current *runningChild) {
 	consecutiveFailures := 0
 	for {
@@ -234,10 +246,14 @@ func (m *Manager) superviseLoop(ctx context.Context, current *runningChild) {
 			if uptime >= m.opts.HealthyWindow {
 				consecutiveFailures = 0
 			}
+			// The executor keeps no data, so an unexpected exit is always followed by a restart
+			// (cloud-agent-design 5.1); only failed relaunches are bounded below.
 			reason := exitFailureReason(&exit)
-			willRestart := m.shouldRestart(reason, consecutiveFailures)
-			m.logger.Error("daemon exited unexpectedly",
-				"code", exit.code, "reason", reason, "uptime", uptime, "will_restart", willRestart)
+			m.logger.Error("executor exited unexpectedly",
+				"code", exit.code, "reason", reason, "uptime", uptime)
+			if err := current.closeChannel(); err != nil {
+				m.logger.Debug("close connection to exited executor", "error", err)
+			}
 
 			m.mu.Lock()
 			m.running = false
@@ -245,10 +261,7 @@ func (m *Manager) superviseLoop(ctx context.Context, current *runningChild) {
 			m.child = nil
 			m.mu.Unlock()
 			if m.opts.Callbacks.OnExit != nil {
-				m.opts.Callbacks.OnExit(reason, willRestart)
-			}
-			if !willRestart {
-				return
+				m.opts.Callbacks.OnExit(reason, true)
 			}
 			next, ok := m.restartLoop(ctx, &consecutiveFailures)
 			if !ok {
@@ -310,7 +323,7 @@ func (m *Manager) acceptRestartedChild(ctx context.Context, child *runningChild)
 	m.running = true
 	m.reason = ""
 	m.mu.Unlock()
-	m.logger.Info("daemon restarted successfully", "pid", child.instance.PID, "port", child.instance.Port)
+	m.logger.Info("daemon restarted successfully", "pid", child.instance.PID)
 	if m.opts.Callbacks.OnReady != nil {
 		m.opts.Callbacks.OnReady(child.instance)
 	}
@@ -328,68 +341,78 @@ func sleepFor(ctx context.Context, d time.Duration) bool {
 	}
 }
 
+// executorChannelFD is the descriptor the executor inherits its end of the socket pair on: the
+// first of exec.Cmd.ExtraFiles.
+const executorChannelFD = 3
+
 func (m *Manager) launchOnce(ctx context.Context) (*runningChild, error) {
 	token, err := generateToken()
 	if err != nil {
 		return nil, fmt.Errorf("generate daemon token: %w", err)
 	}
+	channel, executorEnd, err := newChannel()
+	if err != nil {
+		return nil, &handshake.ProcessError{Reason: handshake.ListenFailed, Err: err}
+	}
 	args := []string{
-		"--listen", "127.0.0.1:0",
-		"--allowed-origin", m.opts.AllowedOrigin,
+		"--listen", fmt.Sprintf("fd:%d", executorChannelFD),
 		"--exit-on-stdin-eof",
 	}
 	args = append(args, m.opts.ExtraArgs...)
 
 	//nolint:gosec // The daemon binary path is explicitly configured by the sandbox runtime.
 	cmd := exec.CommandContext(context.WithoutCancel(ctx), m.opts.Binary, args...)
-	cmd.Env = buildDaemonEnv(os.Environ(), m.opts.SandboxHome, token)
+	cmd.Env = buildDaemonEnv(os.Environ(), m.opts.SandboxHome, token, m.opts.RunAs)
+	cmd.Dir = filepath.Join(m.opts.SandboxHome, "daemon")
+	cmd.ExtraFiles = []*os.File{executorEnd}
+	cmd.SysProcAttr = runAs(m.opts.RunAs)
 
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
-		return nil, fmt.Errorf("open daemon stdin: %w", err)
+		return nil, fmt.Errorf("open daemon stdin: %w", errors.Join(err, channel.Close(), executorEnd.Close()))
 	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		return nil, fmt.Errorf("open daemon stdout: %w", errors.Join(err, stdin.Close()))
+		return nil, fmt.Errorf("open daemon stdout: %w", errors.Join(err, stdin.Close(), channel.Close(), executorEnd.Close()))
 	}
 	stderr := &redactingTail{secret: token}
 	cmd.Stderr = stderr
 
-	if err := cmd.Start(); err != nil {
+	startErr := cmd.Start()
+	// The executor holds its own copy; ours must go so the executor alone owns that end.
+	closeErr := executorEnd.Close()
+	if startErr != nil {
 		return nil, &handshake.ProcessError{
 			Reason: handshake.RuntimeUnrecoverable,
-			Err:    fmt.Errorf("start daemon binary %s: %w", m.opts.Binary, errors.Join(err, stdin.Close(), stdout.Close())),
+			Err:    fmt.Errorf("start daemon binary %s: %w", m.opts.Binary, errors.Join(startErr, closeErr, stdin.Close(), stdout.Close(), channel.Close())),
 		}
+	}
+	child := &runningChild{cmd: cmd, stdin: stdin, channel: channel}
+	if closeErr != nil {
+		m.logger.Warn("close executor end of socket pair", "error", closeErr)
 	}
 
 	readyCh := make(chan handshake.Ready, 1)
 	doneCh := make(chan childExit, 1)
+	child.done = doneCh
 	go observeDaemonOutput(cmd, stdout, stderr, readyCh, doneCh)
 
 	ready, err := m.awaitReady(ctx, readyCh, doneCh)
+	if err == nil {
+		child.client, err = channelClient(ctx, channel)
+	}
+	if err == nil {
+		child.instance, err = buildInstance(&ready, token, child.client, m.opts.ExpectedVersion)
+	}
 	if err != nil {
-		temp := &runningChild{cmd: cmd, stdin: stdin, done: doneCh}
-		if stopErr := m.terminateChild(context.WithoutCancel(ctx), temp); stopErr != nil {
+		if stopErr := m.terminateChild(context.WithoutCancel(ctx), child); stopErr != nil {
 			m.logger.Warn("terminate daemon after failed startup", "error", stopErr)
 		}
 		return nil, err
 	}
-	inst, err := buildInstance(&ready, token, m.opts.AllowedOrigin, m.opts.ExpectedVersion)
-	if err != nil {
-		temp := &runningChild{cmd: cmd, stdin: stdin, done: doneCh}
-		if stopErr := m.terminateChild(context.WithoutCancel(ctx), temp); stopErr != nil {
-			m.logger.Warn("terminate daemon after invalid handshake", "error", stopErr)
-		}
-		return nil, err
-	}
-	m.logger.Info("daemon ready", "pid", inst.PID, "port", inst.Port, "version", inst.Version)
-	return &runningChild{
-		cmd:      cmd,
-		stdin:    stdin,
-		instance: inst,
-		done:     doneCh,
-		started:  time.Now(),
-	}, nil
+	m.logger.Info("daemon ready", "pid", child.instance.PID, "version", child.instance.Version)
+	child.started = time.Now()
+	return child, nil
 }
 
 func (m *Manager) awaitReady(ctx context.Context, readyCh <-chan handshake.Ready, doneCh <-chan childExit) (handshake.Ready, error) {
@@ -416,8 +439,8 @@ func (m *Manager) terminateChild(ctx context.Context, child *runningChild) error
 	if child == nil || child.cmd == nil || child.cmd.Process == nil {
 		return nil
 	}
-	if child.instance != nil && child.instance.HTTPClient != nil {
-		child.instance.HTTPClient.CloseIdleConnections()
+	if err := child.closeChannel(); err != nil {
+		m.logger.Debug("close executor connection", "error", err)
 	}
 	if child.stdin != nil {
 		if err := child.stdin.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
@@ -517,66 +540,86 @@ func waitExitCode(err error) int {
 	return -1
 }
 
-func buildInstance(ready *handshake.Ready, token, origin, expectedVersion string) (*daemonprocess.Instance, error) {
-	if ready.Port <= 0 || ready.Port > 65535 {
-		return nil, &handshake.ProcessError{Reason: handshake.RuntimeUnrecoverable, Err: fmt.Errorf("invalid daemon port %d", ready.Port)}
+// newChannel creates the connected socket pair between the sandbox program and the executor
+// (architecture §9.11.10). It has no address: whoever holds a descriptor is the peer, so no other
+// process, the agents included, can connect. Both ends are close-on-exec; exec.Cmd hands the
+// executor's end to the executor alone.
+func newChannel() (parent net.Conn, executor *os.File, err error) {
+	syscall.ForkLock.RLock()
+	fds, err := syscall.Socketpair(syscall.AF_UNIX, syscall.SOCK_STREAM, 0)
+	if err == nil {
+		syscall.CloseOnExec(fds[0])
+		syscall.CloseOnExec(fds[1])
 	}
+	syscall.ForkLock.RUnlock()
+	if err != nil {
+		return nil, nil, fmt.Errorf("create executor socket pair: %w", err)
+	}
+	parentFile := os.NewFile(uintptr(fds[0]), "executor-channel")
+	executor = os.NewFile(uintptr(fds[1]), "executor-channel")
+	parent, err = net.FileConn(parentFile) // a duplicate; parentFile itself is no longer needed
+	if closeErr := parentFile.Close(); err != nil || closeErr != nil {
+		if parent != nil {
+			closeErr = errors.Join(closeErr, parent.Close())
+		}
+		return nil, nil, fmt.Errorf("use executor socket pair: %w", errors.Join(err, closeErr, executor.Close()))
+	}
+	return parent, executor, nil
+}
+
+// channelClient opens the single HTTP/2 connection (h2c) over channel. Every call to the executor,
+// the event stream included, is a stream on it; at the executor's concurrency limit a call waits
+// rather than opening a second connection, which channel could not provide.
+func channelClient(ctx context.Context, channel net.Conn) (*http.ClientConn, error) {
+	protocols := new(http.Protocols)
+	protocols.SetUnencryptedHTTP2(true)
+	transport := &http.Transport{
+		Protocols:   protocols,
+		DialContext: func(context.Context, string, string) (net.Conn, error) { return channel, nil },
+	}
+	client, err := transport.NewClientConn(ctx, "http", executorHost)
+	if err != nil {
+		return nil, &handshake.ProcessError{Reason: handshake.RuntimeUnrecoverable, Err: fmt.Errorf("open HTTP/2 connection to executor: %w", err)}
+	}
+	return client, nil
+}
+
+// runAs starts the executor as user; nil keeps the sandbox program's identity.
+func runAs(user *User) *syscall.SysProcAttr {
+	if user == nil {
+		return nil
+	}
+	return &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: user.UID, Gid: user.GID, Groups: []uint32{}}}
+}
+
+// executorHost names the executor in request URLs; requests go over the socket pair, never to DNS.
+const (
+	executorHost    = "executor:80"
+	executorBaseURL = "http://executor"
+)
+
+func buildInstance(ready *handshake.Ready, token string, client *http.ClientConn, expectedVersion string) (*daemonprocess.Instance, error) {
 	if expectedVersion != "" && ready.Version != expectedVersion {
 		return nil, &handshake.ProcessError{
 			Reason: handshake.Reason(reasonVersionMismatch),
 			Err:    fmt.Errorf("daemon version %q does not match sandbox version %q", ready.Version, expectedVersion),
 		}
 	}
-	tlsCfg, err := pinnedTLSConfig(ready.CertPEM, ready.CertSHA256)
-	if err != nil {
-		return nil, &handshake.ProcessError{Reason: handshake.TLSUnavailable, Err: err}
-	}
-	host := net.JoinHostPort("127.0.0.1", strconv.Itoa(ready.Port))
-	httpClient := &http.Client{
-		Transport: &http.Transport{
-			TLSClientConfig:   tlsCfg.Clone(),
-			ForceAttemptHTTP2: true,
-		},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}
 	var startedAt time.Time
 	if ready.StartedAt > 0 {
 		startedAt = time.UnixMilli(ready.StartedAt).UTC()
 	}
 	return &daemonprocess.Instance{
-		Port:       ready.Port,
 		PID:        ready.PID,
 		Version:    ready.Version,
 		InstanceID: ready.InstanceID,
 		StartedAt:  startedAt,
-		BaseURL:    "https://" + host,
-		WSURL:      "wss://" + host + "/stream",
+		BaseURL:    executorBaseURL,
 		Token:      token,
-		Origin:     origin,
-		CertSHA256: ready.CertSHA256,
-		CertPEM:    ready.CertPEM,
-		TLSConfig:  tlsCfg,
-		HTTPClient: httpClient,
-	}, nil
-}
-
-func pinnedTLSConfig(certPEM, expectedSHA256 string) (*tls.Config, error) {
-	block, _ := pem.Decode([]byte(certPEM))
-	if block == nil {
-		return nil, errors.New("missing daemon certificate PEM")
-	}
-	sum := sha256.Sum256(block.Bytes)
-	actual := "sha256/" + base64.StdEncoding.EncodeToString(sum[:])
-	if actual != expectedSHA256 {
-		return nil, fmt.Errorf("daemon certificate fingerprint mismatch: got %s, expected %s", actual, expectedSHA256)
-	}
-	roots := x509.NewCertPool()
-	if !roots.AppendCertsFromPEM([]byte(certPEM)) {
-		return nil, errors.New("failed to load daemon certificate into trust pool")
-	}
-	return &tls.Config{
-		MinVersion: tls.VersionTLS12,
-		RootCAs:    roots,
+		HTTPClient: &http.Client{
+			Transport:     client,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
 	}, nil
 }
 
@@ -590,19 +633,27 @@ func ensureLayout(sandboxHome string) error {
 	return nil
 }
 
-func buildDaemonEnv(base []string, sandboxHome, token string) []string {
+// buildDaemonEnv returns the child's environment: the sandbox program's own environment without
+// any BATONAI_* variable (the sandbox token and control key must never reach the executor, the
+// agents or their shell commands; §9.11.10), plus the child's own settings. HOME is the agent's
+// home so providers find their configuration there; USER and LOGNAME name the agent user.
+func buildDaemonEnv(base []string, sandboxHome, token string, user *User) []string {
 	overrides := map[string]string{
 		"BATONAI_HOME":         filepath.Join(sandboxHome, "daemon"),
 		"HOME":                 filepath.Join(sandboxHome, "home"),
 		"BATONAI_DAEMON_TOKEN": token,
 	}
+	if user != nil {
+		overrides["USER"], overrides["LOGNAME"] = user.Name, user.Name
+	}
 	out := make([]string, 0, len(base)+len(overrides))
 	for _, entry := range base {
-		key, _, ok := strings.Cut(entry, "=")
-		if ok {
-			if _, replaced := overrides[key]; replaced {
-				continue
-			}
+		key, _, _ := strings.Cut(entry, "=")
+		if strings.HasPrefix(key, "BATONAI_") {
+			continue
+		}
+		if _, replaced := overrides[key]; replaced {
+			continue
 		}
 		out = append(out, entry)
 	}
