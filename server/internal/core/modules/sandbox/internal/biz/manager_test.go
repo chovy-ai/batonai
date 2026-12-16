@@ -149,6 +149,7 @@ type stubVendor struct {
 	lastEnv          map[string]string
 	lastTemplate     string
 	lastInstanceType string
+	lastMountPath    string
 	started          int
 	created          int
 	deleted          []string
@@ -161,6 +162,7 @@ func (v *stubVendor) CreateInstance(_ context.Context, req *VendorCreateRequest)
 	v.lastEnv = req.Env
 	v.lastTemplate = req.Template
 	v.lastInstanceType = req.InstanceType
+	v.lastMountPath = req.MountPath
 	v.created++
 	if v.created > 1 {
 		return VendorInstance{VendorInstanceID: "a37-2", EndpointURL: "https://a37-2.agent37.app"}, nil
@@ -418,7 +420,7 @@ func TestMultiTemplateCatalogValidationAndReplacement(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create(agent-go): %v", err)
 	}
-	if sb.Template != "agent-go" || vendor.lastTemplate != "batonai-agent-go" || vendor.lastInstanceType != "vm" {
+	if sb.Template != "agent-go" || vendor.lastTemplate != "batonai-agent-go" || vendor.lastInstanceType != "vm" || vendor.lastMountPath != "/home/node" {
 		t.Fatalf("unexpected template resolution: sb=%+v vendor=(%q,%q)", sb, vendor.lastTemplate, vendor.lastInstanceType)
 	}
 

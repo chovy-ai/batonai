@@ -53,7 +53,7 @@ export AGENT37_API_KEY="sk_live_..."
 
 Pick a BatonAI server reachable from Agent37 over HTTPS (a dev or staging server) and a sandbox token it issued. The script only waits for `SandboxService.GetStatus` and checks the image layout, so an unreachable server still lets it pass; registration is then just retried.
 
-Run the smoke script against Agent37's default gVisor tier (pass `--type vm` if gVisor hits a syscall incompatibility):
+Run the smoke script against Agent37's VM tier, the default since 2026-12-16 (`instance_type: vm` in `template.yaml`; the gVisor `default` tier cannot mount filesystems, and the memory working copy needs FUSE). Pass `--type default` only to compare against gVisor:
 
 ```bash
 AGENT37_API_KEY="sk_live_..." \

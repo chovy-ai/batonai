@@ -21,7 +21,7 @@ const (
 	defaultTemplateID         = "agent"
 	defaultAgent37Template    = "batonai-agent"
 	defaultTemplatePort       = int32(8080)
-	defaultInstanceType       = "default"
+	defaultInstanceType       = "vm"
 	manifestFilename          = "template.yaml"
 	bakedTemplatesDefaultPath = "/etc/batonai/sandboxes"
 	repoTemplatesDefaultPath  = "deploy/sandboxes"

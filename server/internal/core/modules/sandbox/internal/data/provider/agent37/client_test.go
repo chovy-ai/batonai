@@ -28,7 +28,7 @@ func handleFakeAgent37Request(t *testing.T, w http.ResponseWriter, r *http.Reque
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Errorf("decode create body: %v", err)
 		}
-		if body["template"] != "batonai-agent-go" || body["type"] != "vm" {
+		if body["template"] != "batonai-agent-go" || body["type"] != "vm" || body["mount_path"] != "/home/node" {
 			t.Errorf("unexpected create body: %+v", body)
 		}
 		writeJSONResp(t, w, map[string]any{
@@ -67,6 +67,7 @@ func TestAgent37ClientCreateStartDelete(t *testing.T) {
 		Name:         "batonai-sb1",
 		Template:     "batonai-agent-go",
 		InstanceType: "vm",
+		MountPath:    "/home/node",
 		Env:          map[string]string{"BATONAI_SERVER_URL": "https://api.example.com"},
 	})
 	if err != nil {

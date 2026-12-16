@@ -208,7 +208,7 @@ def normalize_and_validate_one(
     if not isinstance(default_port, int) or default_port <= 0 or default_port > 65535:
         raise ValueError(f"{manifest}: invalid agent37.default_port {default_port!r}")
 
-    instance_type = str(agent37.get("instance_type", "default")).strip()
+    instance_type = str(agent37.get("instance_type", "vm")).strip()
     if instance_type not in VALID_INSTANCE_TYPES:
         raise ValueError(f"{manifest}: invalid agent37.instance_type {instance_type!r}")
 
