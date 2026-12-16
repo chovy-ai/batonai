@@ -13,7 +13,6 @@ import {
   PinOff,
   Trash2,
 } from '../../icons';
-import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Menu } from '../menu/menu';
 import { MenuItem } from '../menu/menu-item';
@@ -23,9 +22,10 @@ import { MenuSub } from '../menu/menu-sub';
 import { MenuSubPopup } from '../menu/menu-sub-popup';
 import { MenuSubTrigger } from '../menu/menu-sub-trigger';
 import { MenuTrigger } from '../menu/menu-trigger';
-import type {
-  ConversationSidebarRowMenuLabels,
-  ConversationSidebarRowMenuProps,
+import {
+  type ConversationSidebarRowMenuLabels,
+  type ConversationSidebarRowMenuProps,
+  resolveSidebarMenuWrapperClass,
 } from './conversation-sidebar-row-types';
 
 export type { ConversationSidebarRowMenuLabels, ConversationSidebarRowMenuProps };
@@ -129,6 +129,7 @@ export const ConversationSidebarRowMenu = memo(function ConversationSidebarRowMe
   props: ConversationSidebarRowMenuProps,
 ) {
   const { id, pinned, archived, isDraft, open, anchorPosition, labels, onOpenChange } = props;
+  const contextOnly = props.contextOnly ?? false;
   const stopPropagation = usePersistCallback((e: MouseEvent<HTMLButtonElement>) =>
     e.stopPropagation(),
   );
@@ -155,21 +156,16 @@ export const ConversationSidebarRowMenu = memo(function ConversationSidebarRowMe
   );
 
   return (
-    <div
-      className={cn(
-        'flex shrink-0 items-center transition-opacity',
-        open
-          ? 'w-auto overflow-visible opacity-100'
-          : 'w-0 overflow-hidden opacity-0 group-hover/sidebar-row:w-auto group-hover/sidebar-row:overflow-visible group-hover/sidebar-row:opacity-100 focus-within:w-auto focus-within:overflow-visible focus-within:opacity-100',
-      )}
-    >
+    <div className={resolveSidebarMenuWrapperClass(contextOnly, open)}>
       <Menu open={open} onOpenChange={onOpenChange}>
         <MenuTrigger
           render={
             <Button
               variant="ghost-muted"
               size="icon-xs"
-              aria-label={labels.actions}
+              tabIndex={contextOnly ? -1 : undefined}
+              aria-hidden={contextOnly || undefined}
+              aria-label={contextOnly ? undefined : labels.actions}
               onClick={stopPropagation}
             >
               <MoreHorizontal className="size-3.5" />

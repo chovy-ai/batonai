@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { hostname } from 'node:os';
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   BrowserWindow,
@@ -31,6 +33,7 @@ export class IpcService extends Disposable implements IIpcService {
     IWebPreviewService,
   ] as const;
   declare readonly _serviceBrand: undefined;
+  private cachedHostLabel?: string | null;
   constructor(
     private readonly environment: IDesktopEnvironmentService,
     private readonly daemon: IDaemonProcessService,
@@ -41,7 +44,9 @@ export class IpcService extends Disposable implements IIpcService {
   register(): void {
     ipcMain.handle(daemonEndpointChannel, (event) => {
       this.assertTrusted(event);
-      return this.daemon.getDaemonEndpoint();
+      const endpoint = this.daemon.getDaemonEndpoint();
+      const hostLabel = this.resolveHostLabel();
+      return hostLabel ? { ...endpoint, hostname: hostLabel } : endpoint;
     });
     ipcMain.handle(webPreviewChannel, (event, command: unknown) => {
       this.assertTrusted(event);
@@ -82,6 +87,32 @@ export class IpcService extends Disposable implements IIpcService {
       ? await dialog.showOpenDialog(parent, options)
       : await dialog.showOpenDialog(options);
     return selection.canceled ? undefined : selection.filePaths[0];
+  }
+
+  private resolveHostLabel(): string | undefined {
+    if (this.cachedHostLabel !== undefined) {
+      return this.cachedHostLabel ?? undefined;
+    }
+    if (process.platform === 'darwin') {
+      try {
+        const name = execFileSync('scutil', ['--get', 'ComputerName'], {
+          encoding: 'utf8',
+          timeout: 500,
+        }).trim();
+        if (name) {
+          this.cachedHostLabel = name;
+          return name;
+        }
+      } catch {
+        // Fall back to os.hostname below.
+      }
+    }
+    const fallback =
+      hostname()
+        .replace(/\.local$/i, '')
+        .trim() || null;
+    this.cachedHostLabel = fallback;
+    return fallback ?? undefined;
   }
 
   private assertTrusted(event: IpcMainInvokeEvent): void {

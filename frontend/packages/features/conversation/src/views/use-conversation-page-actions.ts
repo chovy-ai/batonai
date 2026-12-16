@@ -22,6 +22,7 @@ export interface ConversationPageProps {
   readonly conversationId?: string;
   readonly draftId?: string;
   readonly draftCwd?: string;
+  readonly environmentLabel?: string;
   readonly activeSummary?: ConversationSummary;
   readonly detailsOpen: boolean;
   readonly rightPanelOpen: boolean;

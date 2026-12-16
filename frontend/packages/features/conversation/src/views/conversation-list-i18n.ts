@@ -90,7 +90,7 @@ export const conversationListMessages = defineMessages('conversation-list', {
     discardDraft: 'Discard draft',
     pinnedSection: 'Pinned',
     activeSection: 'Active',
-    runningSection: 'Running',
+    runningSection: 'Working',
     archivedSection: 'Archived',
     archivedBadge: 'Archived',
     newInProject: 'New conversation in project',

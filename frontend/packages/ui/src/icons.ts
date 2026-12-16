@@ -210,4 +210,5 @@ export {
 } from 'lucide-react';
 export { AntigravityLogo } from './icons/antigravity-logo';
 export { ClaudeLogo } from './icons/claude-logo';
+export { HostMachineIcon, type HostMachineIconProps } from './icons/host-machine-icon';
 export { OpenAIBlossom } from './icons/openai-blossom';

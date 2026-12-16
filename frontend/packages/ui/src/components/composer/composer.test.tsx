@@ -402,4 +402,34 @@ describe('Composer helpers and components', () => {
     });
     expect(onActiveIndexChange).toHaveBeenCalledWith(1);
   });
+
+  it('keeps attach leading on the left and pairs trailing model controls beside primary send button', async () => {
+    const { container } = await renderUi(
+      <ComposerShell
+        editor={<div>Editor area</div>}
+        leadingActions={<ComposerAttachButton label="Attach file" onSelectFiles={vi.fn()} />}
+        trailingActions={<span data-testid="model-trigger">4 Neon High</span>}
+        primaryActions={{
+          isRunning: false,
+          canSend: true,
+          labels: {
+            send: 'Send',
+            stop: 'Stop',
+            steer: 'Steer',
+            queue: 'Queue',
+            saveEdit: 'Save',
+          },
+          onSubmit: vi.fn(),
+          onInterrupt: vi.fn(),
+        }}
+      />,
+    );
+
+    const footer = container.querySelector('[data-slot="composer-footer"]');
+    expect(footer).not.toBeNull();
+    expect(footer?.querySelector('button[aria-label="Attach file"]')).not.toBeNull();
+    expect(footer?.querySelector('[data-testid="model-trigger"]')).not.toBeNull();
+    expect(footer?.querySelector('[data-slot="composer-submit-button"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="composer-context-strip"]')).toBeNull();
+  });
 });

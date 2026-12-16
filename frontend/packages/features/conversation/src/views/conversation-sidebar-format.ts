@@ -4,6 +4,48 @@ import type { ConversationDraftItem, ConversationSearchResult } from '../convers
 
 const MAX_RECENT_SEARCH_QUERIES = 6;
 
+export function resolveRowProject(
+  projectId: string | undefined,
+  cwd: string | undefined,
+  projectById: ReadonlyMap<string, { readonly title: string; readonly iconDataUrl?: string }>,
+  projectByPath: ReadonlyMap<string, { readonly title: string; readonly iconDataUrl?: string }>,
+): { readonly title?: string; readonly iconDataUrl?: string } {
+  const matched =
+    (projectId ? projectById.get(projectId) : undefined) ??
+    (cwd ? projectByPath.get(cwd) : undefined);
+  if (matched) {
+    return matched;
+  }
+  const fallbackTitle = cwd
+    ? cwd.trim().replace(/\/+$/, '').split('/').filter(Boolean).at(-1)
+    : undefined;
+  return { title: fallbackTitle };
+}
+
+export function formatContextUsage(used?: number, limit?: number) {
+  if (!used || used <= 0) {
+    return null;
+  }
+  const fmt = (n: number) =>
+    n >= 1_000_000
+      ? `${(n / 1_000_000).toFixed(1)}M`
+      : n >= 1_000
+        ? `${Math.round(n / 1_000)}k`
+        : String(n);
+  const usedStr = fmt(used);
+  if (!limit || limit <= 0) {
+    return { compact: usedStr, detail: usedStr, toneClass: 'text-muted-foreground' };
+  }
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+  const toneClass =
+    pct >= 90
+      ? 'text-error-foreground'
+      : pct >= 80
+        ? 'text-warning-foreground'
+        : 'text-muted-foreground';
+  return { compact: `${pct}%`, detail: `${usedStr} / ${fmt(limit)}`, toneClass };
+}
+
 const MINUTE_MS = 60_000;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;

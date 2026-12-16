@@ -688,3 +688,13 @@
     transform: scaleX(0.9);
   }
 }
+
+.draft-hero-top-spacer {
+  flex-basis: max(0px, calc(50% - 5rem));
+}
+
+@media (max-height: 34rem) {
+  .draft-hero-top-spacer {
+    flex-basis: max(0px, calc(100% - 12rem));
+  }
+}

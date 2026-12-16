@@ -36,7 +36,7 @@ export const COMPOSER_EDITOR_ATTRIBUTES = {
   role: 'textbox',
   'aria-multiline': 'true',
   class:
-    'composer-tiptap block min-h-12 max-h-52 overflow-y-auto text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
+    'composer-tiptap block min-h-[calc(2lh+0.5rem)] max-h-52 overflow-y-auto text-sm leading-relaxed text-foreground outline-none whitespace-pre-wrap break-words',
 };
 
 export interface ComposerMentionDescriptor {

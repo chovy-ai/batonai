@@ -1,7 +1,7 @@
 import { memo, useMemo, useRef } from 'react';
-import { cn } from '../../lib/cn';
 import { SharedTooltipTrigger } from '../shared-tooltip/shared-tooltip-trigger';
 import { ConversationHoverCard } from './conversation-hover-card';
+import { ConversationSidebarCard } from './conversation-sidebar-card';
 import { ConversationSidebarRowBody } from './conversation-sidebar-row-body';
 import { ConversationSidebarRowMenu } from './conversation-sidebar-row-menu';
 import { ConversationSidebarRowTrailing } from './conversation-sidebar-row-trailing';
@@ -9,6 +9,7 @@ import {
   type ConversationSidebarRowProps,
   normalizeRowFlags,
   resolveRowStatusLabel,
+  resolveSidebarRowSurfaceClass,
 } from './conversation-sidebar-row-types';
 import { useSidebarRowDrag } from './use-sidebar-row-drag';
 import { useSidebarRowHandlers } from './use-sidebar-row-handlers';
@@ -17,6 +18,7 @@ export type {
   ConversationRowStatus,
   ConversationSidebarRowLabels,
   ConversationSidebarRowProps,
+  ConversationSidebarRowVariant,
 } from './conversation-sidebar-row-types';
 
 const HOVER_CARD_POPUP_CLASS = 'max-w-80 text-left whitespace-normal';
@@ -24,55 +26,30 @@ const HOVER_CARD_POPUP_CLASS = 'max-w-80 text-left whitespace-normal';
 export const ConversationSidebarRow = memo(function ConversationSidebarRow(
   props: ConversationSidebarRowProps,
 ) {
-  const { id, title, preview, labels } = props;
-  const {
-    pinned,
-    archived,
-    isDraft,
-    hasUnsentDraft,
-    inFolder,
-    editing,
-    editingValue,
-    showJumpHints,
-    draggableEnabled,
-  } = normalizeRowFlags(props);
-
+  const { id, title, preview, labels, status } = props;
+  const flags = normalizeRowFlags(props);
+  const isCard = flags.variant === 'card';
   const rowRef = useRef<HTMLDivElement | null>(null);
   const dragging = useSidebarRowDrag(rowRef, {
     id,
-    pinned,
-    archived,
-    enabled: draggableEnabled && !isDraft && !editing,
+    pinned: flags.pinned,
+    archived: flags.archived,
+    enabled: flags.draggableEnabled && !flags.isDraft && !flags.editing,
   });
-  const {
-    menuOpen,
-    menuPos,
-    handleSelect,
-    handleDoubleClick,
-    handleContextMenu,
-    handleRowKeyDown,
-    handleMenuOpenChange,
-    handleQuickArchive,
-    handleQuickUnpin,
-    handleRenameInput,
-    handleRenameFocus,
-    handleRenameKeyDown,
-    handleRenameBlur,
-  } = useSidebarRowHandlers(props, { archived, isDraft, editing });
-
+  const handlers = useSidebarRowHandlers(props, flags);
   const displayTitle = title.trim() || labels.untitled;
-  const statusLabel = resolveRowStatusLabel(props.status, labels);
-  const shouldRecede = props.status === 'ready' && !props.active && !hasUnsentDraft;
-  const { backgroundTasks, cwd, projectIconDataUrl, projectTitle, provider, status } = props;
+  const statusLabel = resolveRowStatusLabel(status, labels);
+  const shouldRecede = status === 'ready' && !props.active && !flags.hasUnsentDraft;
+
   const hoverCard = useMemo(
     () => (
       <ConversationHoverCard
         title={displayTitle}
-        projectTitle={projectTitle}
-        projectIconDataUrl={projectIconDataUrl}
-        cwd={cwd}
-        provider={provider}
-        backgroundTasks={backgroundTasks}
+        projectTitle={props.projectTitle}
+        projectIconDataUrl={props.projectIconDataUrl}
+        cwd={props.cwd}
+        provider={props.provider}
+        backgroundTasks={props.backgroundTasks}
         backgroundTasksLabel={labels.backgroundTasksCount}
         status={status}
         statusLabel={statusLabel}
@@ -80,105 +57,126 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow(
       />
     ),
     [
-      backgroundTasks,
-      cwd,
       displayTitle,
       labels.backgroundTasksCount,
       preview,
-      projectIconDataUrl,
-      projectTitle,
-      provider,
+      props.backgroundTasks,
+      props.cwd,
+      props.projectIconDataUrl,
+      props.projectTitle,
+      props.provider,
       status,
       statusLabel,
     ],
   );
 
+  const trailing = (
+    <ConversationSidebarRowTrailing
+      status={status}
+      statusLabel={statusLabel}
+      variant={flags.variant}
+      pinned={flags.pinned}
+      archived={flags.archived}
+      isDraft={flags.isDraft}
+      menuOpen={handlers.menuOpen}
+      timestamp={props.timestamp}
+      runningDuration={props.runningDuration}
+      jumpIndex={props.jumpIndex}
+      showJumpHints={flags.showJumpHints}
+      unpinLabel={labels.unpin}
+      archiveLabel={labels.archive}
+      restoreLabel={labels.restore}
+      onQuickUnpin={props.onTogglePin ? handlers.handleQuickUnpin : undefined}
+      onQuickArchive={props.onToggleArchive ? handlers.handleQuickArchive : undefined}
+    />
+  );
+
+  const sharedInput = {
+    displayTitle,
+    projectTitle: props.projectTitle,
+    projectIconDataUrl: props.projectIconDataUrl,
+    provider: props.provider,
+    backgroundTasks: props.backgroundTasks,
+    status,
+    active: props.active,
+    hasUnsentDraft: flags.hasUnsentDraft,
+    editing: flags.editing,
+    editingValue: flags.editingValue,
+    renameAriaLabel: labels.rename,
+    onSelect: handlers.handleSelect,
+    onDoubleClick: handlers.handleDoubleClick,
+    onContextMenu: handlers.handleContextMenu,
+    onKeyDown: handlers.handleRowKeyDown,
+    onRenameInput: handlers.handleRenameInput,
+    onRenameFocus: handlers.handleRenameFocus,
+    onRenameKeyDown: handlers.handleRenameKeyDown,
+    onRenameBlur: handlers.handleRenameBlur,
+  };
+
+  const rowSurfaceClass = resolveSidebarRowSurfaceClass({
+    variant: flags.variant,
+    inFolder: flags.inFolder,
+    active: props.active,
+    hasUnsentDraft: flags.hasUnsentDraft,
+    shouldRecede,
+    dragging,
+  });
+
   const rowContent = (
     <div
       ref={rowRef}
       data-slot="conversation-sidebar-row"
+      data-variant={flags.variant}
       data-active={props.active || undefined}
-      data-archived={archived || undefined}
-      data-status={props.status}
+      data-archived={flags.archived || undefined}
+      data-status={status}
       data-dragging={dragging || undefined}
-      className={cn(
-        'group/sidebar-row relative flex min-h-8 items-center gap-2 rounded-md px-(--baton-sidebar-row-content-inset) py-1.5 text-left transition-colors',
-        inFolder ? 'ps-9' : 'group-data-[folder-rows=true]/folder-list:ps-9',
-        props.active
-          ? 'bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2'
-          : hasUnsentDraft
-            ? 'bg-warning/4 text-sidebar-foreground hover:bg-warning/8'
-            : 'hover:bg-sidebar-row-hover hover:text-sidebar-foreground',
-        !props.active && !hasUnsentDraft && shouldRecede
-          ? 'text-sidebar-muted-foreground dark:text-sidebar-muted-foreground/75'
-          : 'text-sidebar-foreground',
-        dragging && 'opacity-45',
-      )}
+      className={rowSurfaceClass}
     >
-      <ConversationSidebarRowBody
-        displayTitle={displayTitle}
-        preview={preview}
-        projectTitle={projectTitle}
-        projectIconDataUrl={projectIconDataUrl}
-        provider={provider}
-        backgroundTasks={backgroundTasks}
-        status={status}
-        active={props.active}
-        archived={archived}
-        inFolder={inFolder}
-        hasUnsentDraft={hasUnsentDraft}
-        editing={editing}
-        editingValue={editingValue}
-        renameAriaLabel={labels.rename}
-        onSelect={handleSelect}
-        onDoubleClick={handleDoubleClick}
-        onContextMenu={handleContextMenu}
-        onKeyDown={handleRowKeyDown}
-        onRenameInput={handleRenameInput}
-        onRenameFocus={handleRenameFocus}
-        onRenameKeyDown={handleRenameKeyDown}
-        onRenameBlur={handleRenameBlur}
-      />
-      {!editing ? (
+      {isCard ? (
+        <ConversationSidebarCard
+          {...sharedInput}
+          environmentLabel={props.environmentLabel}
+          cwd={props.cwd}
+          pinned={flags.pinned}
+          unpinLabel={labels.unpin}
+          trailing={trailing}
+          onQuickUnpin={props.onTogglePin ? handlers.handleQuickUnpin : undefined}
+        />
+      ) : (
         <>
-          <ConversationSidebarRowTrailing
-            status={status}
-            statusLabel={statusLabel}
-            pinned={pinned}
-            archived={archived}
-            isDraft={isDraft}
-            menuOpen={menuOpen}
-            timestamp={props.timestamp}
-            runningDuration={props.runningDuration}
-            jumpIndex={props.jumpIndex}
-            showJumpHints={showJumpHints}
-            unpinLabel={labels.unpin}
-            archiveLabel={labels.archive}
-            restoreLabel={labels.restore}
-            onQuickUnpin={props.onTogglePin ? handleQuickUnpin : undefined}
-            onQuickArchive={props.onToggleArchive ? handleQuickArchive : undefined}
+          <ConversationSidebarRowBody
+            {...sharedInput}
+            preview={flags.variant === 'slim' ? undefined : preview}
+            provider={flags.variant === 'slim' ? undefined : props.provider}
+            archived={flags.archived}
+            inFolder={flags.inFolder}
           />
-          <ConversationSidebarRowMenu
-            id={id}
-            pinned={pinned}
-            archived={archived}
-            isDraft={isDraft}
-            isRunning={status === 'running'}
-            open={menuOpen}
-            anchorPosition={menuPos}
-            labels={labels}
-            onOpenChange={handleMenuOpenChange}
-            onStartRename={props.onStartRename}
-            onTogglePin={props.onTogglePin}
-            onToggleArchive={props.onToggleArchive}
-            onFilterProject={props.onFilterProject}
-            onCopyPath={props.onCopyPath}
-            onOpenInEditor={props.onOpenInEditor}
-            onCopyId={props.onCopyId}
-            onFork={props.onFork}
-            onRemove={props.onRemove}
-          />
+          {!flags.editing ? trailing : null}
         </>
+      )}
+      {!flags.editing ? (
+        <ConversationSidebarRowMenu
+          id={id}
+          pinned={flags.pinned}
+          archived={flags.archived}
+          isDraft={flags.isDraft}
+          isRunning={status === 'running'}
+          contextOnly={isCard}
+          open={handlers.menuOpen}
+          anchorPosition={handlers.menuPos}
+          labels={labels}
+          onOpenChange={handlers.handleMenuOpenChange}
+          onStartRename={props.onStartRename}
+          onTogglePin={props.onTogglePin}
+          onToggleArchive={props.onToggleArchive}
+          onFilterProject={props.onFilterProject}
+          onCopyPath={props.onCopyPath}
+          onOpenInEditor={props.onOpenInEditor}
+          onCopyId={props.onCopyId}
+          onFork={props.onFork}
+          onRemove={props.onRemove}
+        />
       ) : null}
     </div>
   );
@@ -191,7 +189,7 @@ export const ConversationSidebarRow = memo(function ConversationSidebarRow(
       align="start"
       sideOffset={6}
       delay={450}
-      disabled={editing || menuOpen || dragging || isDraft}
+      disabled={flags.editing || handlers.menuOpen || dragging || flags.isDraft}
       className={HOVER_CARD_POPUP_CLASS}
     >
       {rowContent}

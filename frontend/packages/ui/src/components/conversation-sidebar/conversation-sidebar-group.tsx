@@ -26,6 +26,9 @@ function renderHeader(
     readonly onContextMenuKey?: (pos: { readonly x: number; readonly y: number }) => void;
   },
 ) {
+  if (props.variant === 'plain') {
+    return null;
+  }
   if (props.variant === 'shelf') {
     return (
       <CollapsibleSectionHeader
@@ -156,7 +159,7 @@ export const ConversationSidebarGroup = memo(function ConversationSidebarGroup(
       {expanded ? (
         <div
           data-folder-rows={showFolderIcon ? 'true' : undefined}
-          className={cn('flex flex-col gap-px', showFolderIcon && 'group/folder-list')}
+          className={cn('flex flex-col gap-1', showFolderIcon && 'group/folder-list gap-px')}
         >
           {props.children}
           {renderOverflow(props, handleShowMore, handleShowLess)}

@@ -1,6 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
-import { ConversationSidebarRow, type ConversationSidebarRowLabels } from '@batonai/ui/components';
+import {
+  ConversationSidebarRow,
+  type ConversationSidebarRowLabels,
+  type ConversationSidebarRowVariant,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { IConversationService } from '../conversation';
@@ -8,11 +12,14 @@ import { conversationListMessages } from './conversation-list-i18n';
 import {
   formatCompactRelativeTime,
   formatCompactRunningDuration,
+  resolveRowProject,
 } from './conversation-sidebar-format';
 
 export interface ConversationSidebarRowsProps {
   readonly items: IConversationService['list']['model']['conversations'];
   readonly inFolder?: boolean;
+  readonly variant?: ConversationSidebarRowVariant;
+  readonly environmentLabel?: string;
   readonly rowLabels: ConversationSidebarRowLabels;
   readonly minuteNow: number;
   readonly secondNow: number;
@@ -27,6 +34,8 @@ export interface ConversationSidebarRowsProps {
 export const ConversationSidebarRows = observer(function ConversationSidebarRows({
   items,
   inFolder = false,
+  variant,
+  environmentLabel,
   rowLabels,
   minuteNow,
   secondNow,
@@ -45,6 +54,10 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
 
   const projectById = useMemo(
     () => new Map(list.model.projects.map((project) => [project.id, project])),
+    [list.model.projects],
+  );
+  const projectByPath = useMemo(
+    () => new Map(list.model.projects.map((project) => [project.path, project])),
     [list.model.projects],
   );
 
@@ -121,7 +134,7 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
             ? t('backgroundTasksCount', { count: item.backgroundTasks })
             : undefined;
 
-        const project = item.projectId ? projectById.get(item.projectId) : undefined;
+        const project = resolveRowProject(item.projectId, item.cwd, projectById, projectByPath);
 
         return (
           <ConversationSidebarRow
@@ -131,12 +144,14 @@ export const ConversationSidebarRows = observer(function ConversationSidebarRows
             preview={item.lastMessagePreview}
             timestamp={timestamp}
             runningDuration={runningDuration}
-            projectTitle={project?.title}
-            projectIconDataUrl={project?.iconDataUrl}
+            projectTitle={project.title}
+            projectIconDataUrl={project.iconDataUrl}
+            environmentLabel={environmentLabel}
             cwd={item.cwd}
             provider={item.provider}
             backgroundTasks={item.backgroundTasks}
             status={status}
+            variant={variant}
             active={list.model.activeConversationId === item.conversationId}
             pinned={item.pinned}
             archived={item.archived}

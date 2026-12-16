@@ -60,14 +60,22 @@ function renderComposerDock(
   actions: PageActions,
 ) {
   const projects = props.projects ?? EMPTY_PROJECTS;
-  const sessionKey = model.sessionKey;
+  const attachedDrawers =
+    isConversation && model.sessionKey ? (
+      <SessionQueueView
+        sessionKey={model.sessionKey}
+        embedded
+        onPreviewImage={actions.handlePreviewImage}
+        onPreviewGallery={actions.handlePreviewGallery}
+      />
+    ) : undefined;
   return (
     <div
       ref={actions.transitionGroupRef}
       className={cn('relative shrink-0 px-4', isConversation ? 'pb-3' : 'pb-4')}
     >
       {!isConversation ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-full px-4 pb-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-full px-4 pb-6">
           <ConversationDraftHero
             projects={projects}
             onAddProject={actions.handleAddProject}
@@ -76,32 +84,25 @@ function renderComposerDock(
         </div>
       ) : null}
       <div ref={actions.composerAnchorRef}>
-        {sessionKey ? (
+        {model.sessionKey ? (
           <SessionComposer
-            composerKey={sessionKey}
-            cwd={model.cwd}
+            composerKey={model.sessionKey}
             canSteer={model.provider !== 'antigravity'}
             composerPreferences={props.composerPreferences ?? model.composerPreferences}
-            attachedDrawers={
-              isConversation ? (
-                <SessionQueueView
-                  sessionKey={sessionKey}
-                  embedded
-                  onPreviewImage={actions.handlePreviewImage}
-                  onPreviewGallery={actions.handlePreviewGallery}
-                />
-              ) : undefined
-            }
+            attachedDrawers={attachedDrawers}
             citationAnchor={isConversation ? actions.citationAnchor : undefined}
             onJumpToCitation={actions.handleJumpToCitation}
             onPreviewImage={actions.handlePreviewImage}
             onPreviewGallery={actions.handlePreviewGallery}
-            leadingControls={<ConversationModelControls />}
+            trailingControls={<ConversationModelControls />}
             contextStrip={
-              <ConversationContextStrip
-                projects={projects}
-                onAddProject={props.onAddProject ? actions.handleAddProject : undefined}
-              />
+              !isConversation ? (
+                <ConversationContextStrip
+                  environmentLabel={props.environmentLabel}
+                  projects={projects}
+                  onAddProject={props.onAddProject ? actions.handleAddProject : undefined}
+                />
+              ) : undefined
             }
             onSubmitOverride={isConversation ? undefined : actions.handleSubmitDraft}
           />
@@ -117,12 +118,11 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
   const { model } = conversation;
   const sessionKey = model.sessionKey;
   const isConversation = model.mode === 'conversation' && Boolean(sessionKey);
-  const activeProject = projects.find((item) => item.path === model.cwd) ?? projects[0];
   const actions = useConversationPageActions({
     conversation,
     pageProps: props,
     isDraftHeroState: !isConversation,
-    activeProject,
+    activeProject: projects.find((item) => item.path === model.cwd) ?? projects[0],
   });
 
   const renderEntry = usePersistCallback(
@@ -153,9 +153,6 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
       ) : null,
   );
 
-  const timelineHeaderSlot = actions.lineageProps ? (
-    <SystemEventRow {...actions.lineageProps} />
-  ) : undefined;
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
       <div ref={actions.headerAnchorRef} className="shrink-0">
@@ -174,14 +171,16 @@ export const ConversationPage = observer(function ConversationPage(props: Conver
               <SessionTimeline
                 sessionKey={sessionKey}
                 renderEntry={renderEntry}
-                headerSlot={timelineHeaderSlot}
+                headerSlot={
+                  actions.lineageProps ? <SystemEventRow {...actions.lineageProps} /> : undefined
+                }
                 footerSlot={<ThreadNowRow {...actions.threadNowProps} />}
                 topFadeEnabled
                 jumpToCitationRef={actions.jumpToCitationRef}
                 onCiteSelection={actions.handleCiteSelection}
               />
             ) : (
-              <div className="min-h-0 flex-1" />
+              <div className="draft-hero-top-spacer min-h-0 shrink-0" />
             )}
             {renderComposerDock(props, model, isConversation, actions)}
             {!isConversation ? <div className="min-h-0 flex-1" /> : null}
