@@ -13,7 +13,7 @@
 
 ## 1. 结论
 
-- **业务数据全部在 server**：会话、原生会话、轮次、条目、消息、交互、排队、委派、智能体定义、技能、记忆的索引都存在 PostgreSQL；附件和记忆正文存在 `resource`（腾讯云 COS）。
+- **业务数据全部在 server**：会话、原生会话、轮次、条目、消息、交互、排队、委派、智能体定义、技能、记忆的版本清单都存在 PostgreSQL；附件和记忆正文存在 `resource`（腾讯云 COS）。
 - **沙箱里只跑执行器**：daemon 新增一个入口 `daemon/cmd/executor`，只组装 `agentrun`、各 provider 和 `process`。它对外的接口照 daemon 会话模块现在用的运行时端口（`agentconversation/internal/biz/conversation/ports.go` 的 `Runtime`）来定，按原生会话 ID 操作。它不存业务数据，不排队，不做业务判断。
 - **只留在沙箱的**：provider 的原生对话记录、provider 的登录态、代码仓库。只是原生对话记录丢了，走 daemon 现有的 `recovery` 加交接（`agentconversation/internal/biz/turn/native.go`），交接内容由 server 生成；整块持久盘没了（代码仓库、沙箱的命令库都没了），会话结束，不能再继续（C27）。
 - **执行事件走一条 WebSocket**：沙箱主动连 gateway，11 种执行事件（含逐字增量）按会话的上报序号依次上报。条目进行中的状态（逐字增量、中途变化）server 先存在 Redis，其余事件写 PostgreSQL，存好才确认，执行器收到确认才丢弃。
@@ -27,7 +27,7 @@
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | C1   | 不做过渡期的副本：不先让沙箱里完整的 daemon 存业务数据、server 只收副本，直接拆成执行器                                                                                                                                                           | 2026-12-14 |
 | C2   | 云端的 daemon 只当执行器：只有 `agentrun` 的执行能力，不存业务数据。业务模块（`agentconversation`、`agent`、`memory`、`delegation`）的规则搬到 server                                                                                             | 2026-12-14 |
-| C3   | 记忆 = 文件 + SQL：正文作为文件存在 `resource`，`memory` 模块在 PostgreSQL 里存条目的索引                                                                                                                                                         | 2026-12-14 |
+| C3   | 记忆 = 文件 + SQL：正文作为文件存在 `resource`，`memory` 模块在 PostgreSQL 里存每个记忆库的当前版本和历史版本。沙箱里所有会话共用一份工作副本，按提交点提交，冲突交给合并任务（[记忆模块设计](memory-design.md) §9，2026-12-17 改）               | 2026-12-14 |
 | C4   | 消息附件全部走 `resource`：`message_attachment` 每行指向一个 `resource_id`，会话附件的 `namespace` 是 `agent`（会话表评审时定，本机 daemon 也一样）                                                                                               | 2026-12-14 |
 | C5   | server 部署在腾讯云广州；沙箱在海外（E2B、Agent37）。沙箱到 server 的跨境链路接受                                                                                                                                                                 | 2026-12-14 |
 | C6   | 11 种执行事件（第 5.3 节）全部走沙箱主动连上来的 WebSocket，按上报序号排好、由 server 确认                                                                                                                                                        | 2026-12-14 |
@@ -85,7 +85,7 @@
 | 变更流水                                          | `event`                                                    | server `conversation` 自己的流水，按会话 `seq` 推送和补读，按时间清理（7.3）                               | 1   |
 | 每个 provider 默认的权限级别                      | `conversation_provider_permission`                         | server `conversation`，按用户                                                                              | 1   |
 | 智能体定义、技能                                  | `agent`、`skill`、`skill_file`、`agent_skill`              | server `agent`                                                                                             | 2   |
-| 记忆条目、回收站、每个会话的快照                  | 文件：`data/agents/<id>/memory/`、`sessions/<id>/`         | 正文在 `resource`（`namespace` 为 `agent`），索引和可搜索的正文在 server `memory`（C3，7.2）               | 2   |
+| 记忆库                                            | 文件：`data/agents/<id>/memory/`、`sessions/<id>/`         | 正文在 `resource`，版本清单和来源在 server `memory`；沙箱里是工作副本（C3，7.2）                           | 2   |
 | 附件                                              | `file`、`file_ref`、`message_file`（`message_attachment`） | 内容和元数据在 `resource`；`message_attachment` 在 server `conversation`（C4）                             | 2   |
 | 委派树、交回、提问转交、授权                      | `delegation_*`                                             | server `delegation`                                                                                        | 3   |
 | 原生对话记录（Claude 的 jsonl、Codex 的 rollout） | provider 写在 HOME 下                                      | **留在沙箱** `home/`（C7）                                                                                 | —   |
@@ -323,7 +323,7 @@ message Ack { repeated SessionCursor sessions = 1; }
 | `conversation` | 1    | 会话、原生会话、轮次、条目、消息、交互、排队、后台任务、变更流水；命令表、拉取和 claim；接收上报、合并增量、发推送；交接内容；标题                            | `resource`（期 2，附件）                                    |
 | `sandbox`      | 1    | 沙箱记录、状态、空闲、`control_key`、当前执行器实例；厂商适配（创建、唤醒、删除）；调沙箱的 Connect 客户端（推送命令、只读查询、provider 登录）；按用户选沙箱 | —                                                           |
 | `agent`        | 2    | 智能体定义、技能                                                                                                                                              | —                                                           |
-| `memory`       | 2    | 记忆条目的索引、回收站、每个会话的快照；记忆工具                                                                                                              | `resource`（正文）、`agent`（定义是否存在）                 |
+| `memory`       | 2    | 记忆库的当前版本和历史版本、提交（核对改前哈希）、拉取新版本（记忆模块设计 §9）                                                                               | `resource`（正文）、`agent`（定义是否存在）                 |
 | `delegation`   | 3    | 调用树、交回和唤醒、提问转交、授权；委派工具                                                                                                                  | `conversation`（建子会话、提交唤醒）、`agent`（预设的规格） |
 | `resource`     | 已有 | 文件的上传、校验、访问链接（[resource 设计](resource-design.md)）                                                                                             | —                                                           |
 
@@ -451,47 +451,9 @@ CREATE INDEX sandbox_user_idx ON sandbox.sandbox (user_id);
 
 Redis 只存进行中的状态，丢了不影响已经完成的条目；Redis 重启只会让进行中的条目回退到上一次写进 PostgreSQL 的样子，等 `item.completed` 到了再补全（C12 的尽可能上报）。
 
-`memory` 的表（期 2，草案）：
+`memory` 的表（期 2）：见[记忆模块设计](memory-design.md) §9.1，两张表 `memory.memory_store`（当前版本）和 `memory.memory_revision`（历史版本和来源）。原来照条目模型画的 `memory.entry`、`memory.trashed_entry` 不再用（2026-12-17）。`conversation` 的轮次记录加一个字段，记这一轮开始时各记忆库的版本号（记忆模块设计 M38）。
 
-```sql
-CREATE TABLE memory.entry (
-  id           TEXT PRIMARY KEY,
-  workspace_id TEXT NOT NULL,
-  agent_id     TEXT NOT NULL,          -- 哪条智能体定义的记忆
-  path         TEXT NOT NULL,          -- 条目在这份记忆里的路径，模型按它读写
-  title        TEXT NOT NULL,
-  description  TEXT NOT NULL,
-  source       TEXT NOT NULL,
-  body         TEXT NOT NULL,          -- 可搜索的正文，memory_search 用；和 resource 里的文件内容一致
-  resource_id  TEXT NOT NULL,          -- 正文文件，存在 resource（namespace 为 agent）
-  size         BIGINT NOT NULL,
-  version      BIGINT NOT NULL,        -- 乐观锁：写入时带上读到的版本
-  created_at   TIMESTAMPTZ NOT NULL,
-  updated_at   TIMESTAMPTZ NOT NULL,
-  UNIQUE (agent_id, path)
-);
-
--- 回收站单独一张表：删除时从 entry 挪过来，同一路径可以有多份旧版本，原路径可以马上写新条目
-CREATE TABLE memory.trashed_entry (
-  id           TEXT PRIMARY KEY,
-  workspace_id TEXT NOT NULL,
-  agent_id     TEXT NOT NULL,
-  path         TEXT NOT NULL,
-  title        TEXT NOT NULL,
-  description  TEXT NOT NULL,
-  source       TEXT NOT NULL,
-  body         TEXT NOT NULL,
-  resource_id  TEXT NOT NULL,
-  size         BIGINT NOT NULL,
-  trashed_at   TIMESTAMPTZ NOT NULL,
-  created_at   TIMESTAMPTZ NOT NULL,
-  updated_at   TIMESTAMPTZ NOT NULL
-);
-```
-
-- 记忆正文改一次就存一份新的 `resource`，`entry.resource_id` 换成新的。旧的正文由 `memory` 主动调 `resource` 删除（`resource` 不会自己删）。
-- 正文同时存在 `body` 和 `resource` 里：搜索用 `body`，文件形态（导出、挂载）用 `resource`（C3）。全文检索的方式期 2 再定。
-- `MEMORY.md` 这类索引文件不单独存，按 `entry` 现算。每个会话的快照和“已告知的位置”存在 `memory.session_snapshot`（字段在期 2 设计）。
+`conversation.turn` 加一列 `model TEXT NOT NULL`：这一轮用的模型，在轮次开始时从会话当前的模型抄过来（2026-12-19）。会话表里的 `model` 只是当前值，以后支持中途换模型，按轮次统计和评测要靠这一列。provider 不用另加：轮次的 `native_session_id` 指向的原生会话里有。
 
 ### 7.3 接收上报
 
@@ -539,7 +501,8 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 记忆和委派的工具现在由 daemon 的 stdio MCP 子命令提供（`modules/memory/mcp.go`、`modules/delegation/mcp.go`），它回调 daemon 的本机接口，带会话级的工具令牌（business-layer-design 第 6 节）。云端改为：
 
 - 启动配置里的 MCP 服务换成执行器二进制的同名子命令，回调地址是 gateway，令牌由 `conversation` 按会话签发，gateway 用同一套机制校验（server 设计 5.1 的“多种令牌”）。
-- 工具接口归各自的模块：`memory_*` 归 `memory`（期 2），`delegation_*` 归 `delegation`（期 3）。每个模块在自己的接口里检查令牌对应的会话。
+- 工具接口归各自的模块：`delegation_*` 归 `delegation`（期 3），在自己的接口里检查令牌对应的会话。记忆只剩 `memory_mark`，由沙箱里的子命令直接追加到工作副本，不回调 server（记忆模块设计 §9.2）。
+- 沙箱程序另外调用 `memory` 的提交和拉取接口，同步记忆的工作副本（记忆模块设计 §9.3、§9.4），用沙箱令牌。
 - 令牌只能操作这一个会话能操作的东西（§9.11.10：agent 读得到环境变量）。
 
 期 1 的启动配置里不带这两组工具。
@@ -626,31 +589,31 @@ server 设计 5.1 写的是“推送只是提示”。逐字增量必须带着�
 
 **还没定的**：
 
-| 事项                           | 现状和倾向                                                                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 执行器实例和 device 绑定       | 用户 2026-12-14 决定：上云做完后再讨论（C19）。server 现在没有 device 的概念                                                                        |
-| 每个沙箱的轮次上限             | 期 1 不做（C14）。一个沙箱里同时跑的会话多了，provider 进程会占满沙箱的内存和 CPU；要限制时由 server 准入                                           |
-| 期 1 对话的工作目录            | 默认目录由谁在沙箱里建、代码仓库从哪来，还没定（server 设计第 15 节：代码仓库是否只支持 git 待定）                                                  |
-| 沙箱令牌过期                   | 令牌过期后 WebSocket 认证不过，未确认的事件会一直堆着，沙箱也一直不空闲。依赖令牌续期（server 设计第 15 节）和暂缓的“死亡检测”，期 1 先记为已知风险 |
-| 执行器缓冲的上限               | 建议 64 MiB，满了按中间过程合并（C12）；期 1 实测后再调                                                                                             |
-| 完整上报                       | 期 1 不做（C12）。要做时在执行器里加本地发件箱（存在沙箱持久目录），确认后删除                                                                      |
-| Redis 的部署                   | 腾讯云 Redis 广州，和 gateway 登记连接（server 设计 5.1）共用一个实例还是分开，待定。进行中的状态不要求持久化                                       |
-| 上报帧的编码                   | 建议 protobuf 二进制；也可以 JSON，和其他接口一致                                                                                                   |
-| 批量和在途窗口                 | 建议一批 256 个事件或 256 KiB，最多 8 批在途，期 1 实测后再调                                                                                       |
-| 执行器记住的命令 ID 数         | 建议每个原生会话各类留最近 64 个                                                                                                                    |
-| outbox 的实现                  | server 设计第 15 节：第一期可以先用数据库实现                                                                                                       |
-| 工具令牌的有效期和吊销         | 跟着沙箱令牌一起定（server 设计第 15 节）                                                                                                           |
-| 执行器 proto 放哪              | 建议 `proto/batonai/executor/v1`                                                                                                                    |
-| server 模块的名字              | `conversation`、`agent`、`memory`、`delegation`，实施时按 §9.8 核对                                                                                 |
-| 记忆的全文检索、每个会话的快照 | 期 2 设计                                                                                                                                           |
-| COS 全球加速                   | 附件跨境慢的时候再评估                                                                                                                              |
+| 事项                     | 现状和倾向                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 执行器实例和 device 绑定 | 用户 2026-12-14 决定：上云做完后再讨论（C19）。server 现在没有 device 的概念                                                                        |
+| 每个沙箱的轮次上限       | 期 1 不做（C14）。一个沙箱里同时跑的会话多了，provider 进程会占满沙箱的内存和 CPU；要限制时由 server 准入                                           |
+| 期 1 对话的工作目录      | 默认目录由谁在沙箱里建、代码仓库从哪来，还没定（server 设计第 15 节：代码仓库是否只支持 git 待定）                                                  |
+| 沙箱令牌过期             | 令牌过期后 WebSocket 认证不过，未确认的事件会一直堆着，沙箱也一直不空闲。依赖令牌续期（server 设计第 15 节）和暂缓的“死亡检测”，期 1 先记为已知风险 |
+| 执行器缓冲的上限         | 建议 64 MiB，满了按中间过程合并（C12）；期 1 实测后再调                                                                                             |
+| 完整上报                 | 期 1 不做（C12）。要做时在执行器里加本地发件箱（存在沙箱持久目录），确认后删除                                                                      |
+| Redis 的部署             | 腾讯云 Redis 广州，和 gateway 登记连接（server 设计 5.1）共用一个实例还是分开，待定。进行中的状态不要求持久化                                       |
+| 上报帧的编码             | 建议 protobuf 二进制；也可以 JSON，和其他接口一致                                                                                                   |
+| 批量和在途窗口           | 建议一批 256 个事件或 256 KiB，最多 8 批在途，期 1 实测后再调                                                                                       |
+| 执行器记住的命令 ID 数   | 建议每个原生会话各类留最近 64 个                                                                                                                    |
+| outbox 的实现            | server 设计第 15 节：第一期可以先用数据库实现                                                                                                       |
+| 工具令牌的有效期和吊销   | 跟着沙箱令牌一起定（server 设计第 15 节）                                                                                                           |
+| 执行器 proto 放哪        | 建议 `proto/batonai/executor/v1`                                                                                                                    |
+| server 模块的名字        | `conversation`、`agent`、`memory`、`delegation`，实施时按 §9.8 核对                                                                                 |
+| 记忆的待定项             | 见记忆模块设计 §12：dreaming 在云端跑在哪里、`repository` 记忆库是否共享、正文上传接口等。全文检索先不做（M10）                                     |
+| COS 全球加速             | 附件跨境慢的时候再评估                                                                                                                              |
 
 ## 12. 分期和验收
 
 | 期  | 内容                                                                                                                                                                                                                                                                                                                                                                                   | 验收                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | 执行器：`daemon/cmd/executor`、执行器服务、上报流和缓冲、`GetStatus`、provider 登录。沙箱程序：拉起执行器、转发命令、WebSocket 上报、按 `GetStatus` 判断空闲。gateway：上行流、增量推送。沙箱程序的 SQLite 命令队列和 claim。server：`sandbox`（Agent37 创建）、`conversation`（不含附件，进行中的状态存 Redis；命令表）、outbox。启动配置只有内置助理的说明，不带技能、记忆和委派工具 | 在沙箱里登录 provider、建一个会话、发消息，客户端实时看到逐字输出；断网 30 秒后恢复，事件一条不丢、不重复；推送丢了，30 秒内靠兜底拉取送达；claim 的应答丢了，重试后不会开第二轮；一轮还没 claim 时中断，这一轮不会执行；执行器在一轮中被杀掉，这一轮标为中断，下一轮能继续；第一轮刚开始就杀掉执行器，下一轮走 `recovery`；删掉原生对话记录后，下一轮走 `recovery` 并带上交接内容；沙箱暂停再恢复后能继续；一轮进行中重启 Redis，这一轮能正常结束，完成的条目内容完整 |
-| 2   | server：`agent`、`memory`（含记忆工具）；附件和 agent 生成的图片走 `resource`（含归属校验）                                                                                                                                                                                                                                                                                            | 预设智能体的说明和技能生效；记忆的读写、搜索经工具回调落到 server，换一个沙箱后仍然在；发带附件的消息，provider 能读到附件；伪造别的会话的 `resource_id` 会被拒绝                                                                                                                                                                                                                                                                                                      |
+| 2   | server：`agent`、`memory`（含提交和拉取接口）；附件和 agent 生成的图片走 `resource`（含归属校验）                                                                                                                                                                                                                                                                                      | 预设智能体的说明和技能生效；agent 在沙箱里改记忆目录，轮次结束后提交到 server，换一个沙箱后仍然在；server 上被别处改过的文件提交时交给合并任务，两边的内容都不丢；每个版本能查到改它的会话、轮次和工具调用；发带附件的消息，provider 能读到附件；伪造别的会话的 `resource_id` 会被拒绝                                                                                                                                                                                 |
 | 3   | server：`delegation`（含委派工具、交回和唤醒、提问转交、授权）                                                                                                                                                                                                                                                                                                                         | 主会话派出子任务，子任务的提问转给上级或用户，完成后唤醒上级；执行器重启后，子任务由 `delegation` 恢复                                                                                                                                                                                                                                                                                                                                                                 |
 
 每一期内部的任务拆分和顺序，在开始那一期时再写。
