@@ -29,6 +29,8 @@
     "prepare": "lefthook install",
     "new:service": "node tools/scripts/new-service.mjs",
     "test:scaffold": "node tools/scripts/new-service-test.mjs",
+    "contract": "node tools/scripts/contract.mjs",
+    "test:contract": "node tools/scripts/contract-test.mjs",
     "new:feature": "node tools/scripts/new-feature.mjs",
     "test:browser": "pnpm --filter @batonai/ui test:browser"
   },

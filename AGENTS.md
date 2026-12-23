@@ -6,7 +6,11 @@ BatonAI is a polyglot monorepo combining a cloud Go backend (`server`), cloud sa
 
 1. Pick the target directory from the table below and scope your grep/search to that directory.
 2. Read the owning directory's `AGENTS.md` for domain rules and its auto-generated **Module index**.
-3. **Look for the interface before the code**: read the contract first (`contract/`, `<module>.go`, or `<module>/contract/*.interface.ts`); enter implementation directories (`internal/`, `<module>impl/`) only when changing or debugging.
+3. **Look for the interface before the code** (especially when consuming a module or checking whether it supports a capability):
+   - Read contracts first via `make contract MOD=<module>` (lists all modules when `MOD` is omitted) or read the contract file directly (`contract/`, `<module>.go`, or `<module>/contract/*.interface.ts` plus its sibling `<module>.md`).
+   - Search contracts before grepping implementations: run `make contract-search Q=<pattern> [DOMAIN=daemon|frontend|server|sandboxes|proto]` instead of unscoped repo-wide `rg` that lands in `internal/` or `*impl/`.
+   - **Never bundle contract and implementation reads in one command or batch** (e.g. `cat foo.interface.ts internal/*.ts` or `cat foo/{*.go,*impl/*.go}`) when you only intend to consume or check capability. Read the contract alone first; enter `internal/` or `*impl/` only when modifying that module, debugging it, studying a reference template, or when the contract genuinely lacks a needed semantic (and then document that missing semantic back into the contract/`<module>.md`).
+   - **Delegated tasks / subagents**: explicitly list editable target modules vs read-only dependency modules so subagents read only contracts for dependencies.
 
 ## Repository Map & Grep Routing
 
@@ -34,6 +38,6 @@ BatonAI is a polyglot monorepo combining a cloud Go backend (`server`), cloud sa
   - **Response body**: every business Connect method of the daemon and every public endpoint of the cloud server returns `{code, msg, trace_id, data}` (internal Kitex calls use `BizStatusError`). Business failures are returned as normal responses; frontend checks `code === 0` ([§3.1](docs/architecture.md#31-返回体2026-11-20-确认)).
   - **Business status codes**: 6-digit integers segmented by owner/module. Register new prefixes in `shared/errs`; define errors with `errs.New(code, reason, description)` in the module's contract; never change or reuse a code; run `make gen-codes`. Put diagnostics in logs indexed by `trace_id`, never in response bodies ([§3.2](docs/architecture.md#32-业务状态码2026-11-20-确认)).
 - **Proto changes**: run `pnpm gen:proto` (= `make gen`; needs protoc 37.0) and `pnpm breaking:proto` (`*_internal.proto` exempt). Commit generated code.
-- **Module docs & index**: module comments state inputs, outputs, errors, concurrency, and side effects. Run `make gen-index` after adding or renaming any Go or TS contract (updates each domain's `AGENTS.md`).
+- **Module docs & index**: module comments and sibling `<module>.md` files state inputs, outputs, validation limits, allowed enum/status values, error codes, concurrency/transaction rules, side effects, and provider capability differences so callers do not need to inspect implementations. Run `make gen-index` after adding or renaming any Go or TS contract (updates each domain's `AGENTS.md`).
 - **Troubleshooting**: read code and tests first, write down data/state flow and verifiable hypotheses, locate the first wrong state, explain root cause/scope/plan, make the smallest fix, then report verification results and uncovered risks.
 - **Formatting, linting & hooks**: run `make fmt` or `pnpm format` before lint. For lint errors, check `pnpm biome explain <rule>` or golangci-lint docs; ask the user before changing rules/thresholds or adding suppressions (single-line suppression with rule + reason, see [§7.9](docs/architecture.md#79-第三方检查规则2026-11-18-确认)). Keep lefthook checks when committing. Run `make check` after Go changes and `pnpm check` after TS changes.

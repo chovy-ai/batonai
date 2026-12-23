@@ -1,6 +1,6 @@
 # Daemon (`daemon/`)
 
-Local Go daemon module (`github.com/chovy-ai/batonai/daemon`). Read contracts first (`internal/modules/<module>/contract/` or `internal/infra/<capability>/<capability>.go`) and global wiring in `daemon/cmd/daemon/wire_gen.go` and each module's `module.go`.
+Local Go daemon module (`github.com/chovy-ai/batonai/daemon`). Read contracts first (`make contract MOD=<module>`, `make contract-search Q=<pattern> DOMAIN=daemon`, or directly in `internal/modules/<module>/contract/` and `internal/infra/<capability>/<capability>.go`) and global wiring in `daemon/cmd/daemon/wire_gen.go` and each module's `module.go`. Do not bundle contract and `internal/` or `*impl/` reads in one command when only consuming or checking capability.
 
 ## Four Areas & Module Structure
 
