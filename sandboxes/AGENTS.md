@@ -6,7 +6,7 @@ Cloud sandbox executor Go module (`github.com/chovy-ai/batonai/sandboxes`). See 
 
 - In the cloud, the sandbox is a pure executor: it supervises the stateless executor (`daemon/cmd/executor`), feeds it server commands and reports execution facts to the server through the gateway. The server remains the sole trusted data source and decision centre.
 - Entry binary: `sandboxes/cmd/agent` (`make build-sandboxes` → `bin/agent-sandbox`).
-- Packages under `sandboxes/internal/` follow the `<module>.go` + `<module>impl/` contract/implementation split; depend only on contracts across packages.
+- Packages under `sandboxes/internal/` follow the `<module>.go` + `<module>impl/` contract/implementation split; depend only on contracts across packages and inspect contracts first via `make contract MOD=<module>` or `make contract-search Q=<pattern> DOMAIN=sandboxes`.
 
 ## Verification
 

@@ -1,6 +1,6 @@
 # Server (`server/`)
 
-Cloud backend Go module (`github.com/chovy-ai/batonai/server`). Read [docs/server-design.md](../docs/server-design.md) before any server work; it overrides [docs/architecture.md §9.4](../docs/architecture.md#94-server-的设计第一版).
+Cloud backend Go module (`github.com/chovy-ai/batonai/server`). Read [docs/server-design.md](../docs/server-design.md) before any server work; it overrides [docs/architecture.md §9.4](../docs/architecture.md#94-server-的设计第一版). Inspect module contracts first via `make contract MOD=<module>` or `make contract-search Q=<pattern> DOMAIN=server` before opening `internal/` or `*impl/`.
 
 ## Direction & Architecture
 

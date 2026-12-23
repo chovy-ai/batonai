@@ -23,6 +23,17 @@ Codex 的恢复会保留旧的 developer 消息。指令变更时，适配器通
 
 `ReadUsage` 读账户额度，按 provider 缓存一分钟（`force` 时 15 秒），刷新失败时返回上次的值并标记 `Stale`。`GenerateTitle` 用 provider 的单次维护请求生成标题，provider 不支持时返回空字符串。`StopBackgroundTasks` 只停当前连接上指定的 provider 后台任务。详见 [架构文档 §9.3.26](../../../../docs/architecture.md#9326-智能体第一批2026-11-22-确认)。
 
+## Provider 能力矩阵
+
+| 能力                                  | `claude` | `codex` | `antigravity`                               | `scripted`           | 未支持时的契约行为                                              |
+| ------------------------------------- | -------- | ------- | ------------------------------------------- | -------------------- | --------------------------------------------------------------- |
+| `Steer`（运行中插话）                 | 支持     | 支持    | **不支持**（ACP `session/prompt` 单轮执行） | 接受（场景内无操作） | 返回包装 `ErrInvalid` 的错误                                    |
+| `StopBackgroundTasks`                 | 支持     | 不支持  | 不支持                                      | 不支持               | 连接不存在返回 `ErrUnknownSession`；不支持返回 `ErrUnavailable` |
+| `GenerateTitle`                       | 支持     | 支持    | 支持                                        | 不支持               | 返回空字符串 `""`                                               |
+| `ReadUsage`                           | 支持     | 支持    | 支持                                        | 不支持               | 未实现 `UsageReader` 时跳过/不可用                              |
+| `RuntimeSkills` / `RuntimeMCPServers` | 支持     | 支持    | 支持                                        | 不支持               | 未实现时返回空列表                                              |
+| `SetPermissionMode`                   | 支持     | 支持    | 支持                                        | 支持                 | 按 provider 协议切换权限档位                                    |
+
 ## 事件
 
 | 事件                    | 含义                                    | 常量                                         |

@@ -3,7 +3,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 LDFLAGS := -X $(GO_PREFIX)/shared/buildinfo.Version=$(VERSION) -X $(GO_PREFIX)/shared/buildinfo.Commit=$(COMMIT)
 LINT_VERSION := v2.15.0
-.PHONY: build build-daemon build-daemon-release build-executor build-sandboxes build-server test lint fmt wire wire-check mock tidy gen gen-check gen-index index-check goarch-check arch-check check check-server check-daemon check-sandboxes lint-tool
+.PHONY: build build-daemon build-daemon-release build-executor build-sandboxes build-server test lint fmt wire wire-check mock tidy gen gen-check gen-index index-check goarch-check arch-check check check-server check-daemon check-sandboxes lint-tool contract contract-search
 build: build-daemon build-executor build-sandboxes build-server
 # One binary per backend process: bin/gateway, bin/core (docs/server-design.md §13.4).
 build-server:
@@ -40,6 +40,10 @@ gen-index:
 	node tools/scripts/gen-index.mjs
 index-check:
 	node tools/scripts/gen-index.mjs --check
+contract:
+	@if [ -n "$(MOD)" ]; then node tools/scripts/contract.mjs read "$(MOD)"; else node tools/scripts/contract.mjs list; fi
+contract-search:
+	@if [ -n "$(DOMAIN)" ]; then node tools/scripts/contract.mjs search "$(Q)" --domain "$(DOMAIN)"; else node tools/scripts/contract.mjs search "$(Q)"; fi
 .tools/bin/goarch: $(wildcard tools/devtools/cmd/goarch/*.go tools/devtools/internal/archcheck/*.go)
 	@mkdir -p .tools/bin
 	go build -C tools/devtools -o $(CURDIR)/.tools/bin/goarch ./cmd/goarch
