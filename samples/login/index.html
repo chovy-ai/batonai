@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录 · BatonAI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-labelledby="login-title">
+        <header class="card-header">
+          <span class="mark" aria-hidden="true"></span>
+          <p class="eyebrow">BatonAI</p>
+          <h1 id="login-title">登录</h1>
+          <p class="lede">使用邮箱继续进入工作台。此页只在浏览器里检查输入，不会把密码发到服务器。</p>
+        </header>
+
+        <form id="login-form" class="form" novalidate>
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              inputmode="email"
+              placeholder="name@example.com"
+              required
+              aria-describedby="email-error"
+            />
+            <p id="email-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="password">密码</label>
+              <button type="button" class="text-button" id="forgot-password">忘记密码</button>
+            </div>
+            <div class="password-row">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="至少 8 位"
+                minlength="8"
+                required
+                aria-describedby="password-error"
+              />
+              <button
+                type="button"
+                class="ghost-button"
+                id="toggle-password"
+                aria-pressed="false"
+                aria-controls="password"
+              >
+                显示
+              </button>
+            </div>
+            <p id="password-error" class="field-error" hidden></p>
+          </div>
+
+          <label class="remember">
+            <input id="remember" name="remember" type="checkbox" />
+            <span>在这台设备上记住我</span>
+          </label>
+
+          <button type="submit" class="submit" id="submit">登录</button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="signed-in" class="signed-in" hidden>
+          <h2>已通过本地检查</h2>
+          <p id="signed-in-copy"></p>
+          <button type="button" class="submit" id="back-to-form">返回登录</button>
+        </div>
+      </section>
+    </main>
+    <script src="login.js" defer></script>
+  </body>
+</html>
